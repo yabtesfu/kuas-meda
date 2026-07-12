@@ -5,6 +5,9 @@
 // The weights & signals here are intentionally simple/mock so the UI can show
 // meaningful numbers today, but the shape is designed to be replaced by real
 // logic (geo distance, historical reliability, live availability) later.
+//
+// Note: players don't pick positions in Kuas Meda - teams are balanced at game
+// time - so the score is based on distance, skill fit, reliability and timing.
 // ---------------------------------------------------------------------------
 
 import type { Group, Profile, SkillLevel } from "@/types/database";
@@ -12,17 +15,15 @@ import type { Group, Profile, SkillLevel } from "@/types/database";
 export interface MatchBreakdown {
   distance: number; // 0-100 - closeness of the field (mocked)
   skill: number; // 0-100 - skill level compatibility
-  position: number; // 0-100 - does the group need the player's position
   reliability: number; // 0-100 - player's reliability score
   availability: number; // 0-100 - time-slot fit (mocked)
 }
 
 const WEIGHTS: Record<keyof MatchBreakdown, number> = {
-  distance: 0.2,
-  skill: 0.25,
-  position: 0.2,
-  reliability: 0.2,
-  availability: 0.15,
+  distance: 0.25,
+  skill: 0.3,
+  reliability: 0.25,
+  availability: 0.2,
 };
 
 function skillCompatibility(player: SkillLevel, group: SkillLevel): number {
@@ -58,15 +59,9 @@ export function computeMatchBreakdown(
   player: Profile,
   group: Group,
 ): MatchBreakdown {
-  const positionNeeded =
-    group.positions_needed.length === 0 ||
-    group.positions_needed.includes(player.preferred_position) ||
-    group.positions_needed.includes("any");
-
   return {
     distance: mockDistanceScore(player.id, group),
     skill: skillCompatibility(player.skill_level, group.skill_level),
-    position: positionNeeded ? 100 : 50,
     reliability: player.reliability_score,
     availability: mockAvailabilityScore(player.id, group),
   };
@@ -77,7 +72,6 @@ export function computeMatchScore(player: Profile, group: Group): number {
   const score =
     b.distance * WEIGHTS.distance +
     b.skill * WEIGHTS.skill +
-    b.position * WEIGHTS.position +
     b.reliability * WEIGHTS.reliability +
     b.availability * WEIGHTS.availability;
   return Math.round(score);

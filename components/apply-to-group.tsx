@@ -89,7 +89,7 @@ export function ApplyToGroup({
           id="msg"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Tell them your position, availability, and experience…"
+          placeholder="Tell them your availability and experience…"
         />
       </div>
       <Button type="submit" size="lg" className="w-full">

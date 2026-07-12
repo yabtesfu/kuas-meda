@@ -123,7 +123,7 @@ export default function HomePage() {
               {[
                 { icon: MapPin, t: "Nearby fields", d: "See pitches around you with type, price, and open slots." },
                 { icon: CalendarClock, t: "Clear time slots", d: "Book a real time slot instead of racing to the gate." },
-                { icon: Users, t: "Open groups", d: "Join a group that needs your position and skill level." },
+                { icon: Users, t: "Open groups", d: "Join a group that matches your skill level and schedule." },
                 { icon: ShieldCheck, t: "Fair & reliable", d: "Ratings and reliability keep games friendly and on-time." },
               ].map((f) => (
                 <Card key={f.t} className="p-4">
@@ -158,7 +158,7 @@ export default function HomePage() {
                 title: "Just want to play?",
                 points: [
                   "Browse nearby fields and open groups",
-                  "Filter by skill level and position",
+                  "Filter by skill level and area",
                   "Apply to join with one tap",
                   "Track your upcoming matches",
                 ],

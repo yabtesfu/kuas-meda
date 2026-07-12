@@ -9,18 +9,9 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { useSession } from "@/lib/auth";
 import { getFields, getSlotsForField } from "@/lib/mock-data";
 import { formatBirr, formatDate, formatTimeRange } from "@/lib/utils";
-import type { PlayerPosition } from "@/types/database";
-
-const POSITIONS: PlayerPosition[] = [
-  "goalkeeper",
-  "defender",
-  "midfielder",
-  "forward",
-];
 
 export default function CreateGroupPage() {
   const { user, loading } = useSession();
@@ -33,19 +24,12 @@ export default function CreateGroupPage() {
   const [skill, setSkill] = useState("intermediate");
   const [maxPlayers, setMaxPlayers] = useState(10);
   const [price, setPrice] = useState(120);
-  const [positions, setPositions] = useState<PlayerPosition[]>([]);
   const [created, setCreated] = useState(false);
 
   const slots = useMemo(
     () => (fieldId ? getSlotsForField(fieldId).filter((s) => s.status === "available") : []),
     [fieldId],
   );
-
-  function togglePosition(p: PlayerPosition) {
-    setPositions((prev) =>
-      prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p],
-    );
-  }
 
   if (created) {
     return (
@@ -206,26 +190,10 @@ export default function CreateGroupPage() {
               </div>
             </div>
 
-            <div>
-              <Label>Positions needed</Label>
-              <div className="flex flex-wrap gap-2">
-                {POSITIONS.map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => togglePosition(p)}
-                    className="focus:outline-none"
-                  >
-                    <Badge
-                      variant={positions.includes(p) ? "navy" : "outline"}
-                      className="cursor-pointer capitalize"
-                    >
-                      {p}
-                    </Badge>
-                  </button>
-                ))}
-              </div>
-            </div>
+            <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
+              No need to pick positions - players just join, and teams are
+              balanced fairly at game time.
+            </p>
 
             <Button type="submit" size="lg" className="w-full">
               Create group

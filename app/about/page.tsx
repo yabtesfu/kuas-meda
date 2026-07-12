@@ -60,7 +60,7 @@ export default function AboutPage() {
           {[
             { icon: Search, t: "1. Find a field", d: "Browse pitches near you filtered by sub-city, field type (5v5, 7v7, 11v11), and price per hour." },
             { icon: CalendarClock, t: "2. See real availability", d: "Each field publishes time slots. No more showing up to a field that's already booked." },
-            { icon: UserPlus, t: "3. Join or create a group", d: "Solo? Join an open group that needs your position. Have a squad? Create a session and invite applicants." },
+            { icon: UserPlus, t: "3. Join or create a group", d: "Solo? Just join an open group as a player - teams are balanced at game time. Have a squad? Create a session and invite applicants." },
             { icon: Building2, t: "4. Book & play", d: "Organizers book the slot, operators approve it, and everyone gets clear match details." },
           ].map((s) => (
             <div key={s.t} className="flex gap-4">
@@ -83,15 +83,14 @@ export default function AboutPage() {
           </h2>
           <p className="mt-3 max-w-2xl text-white/70">
             Every open group shows a <strong>match score</strong> - how well it
-            fits you. In this demo it's a transparent placeholder built from five
+            fits you. In this demo it's a transparent placeholder built from four
             simple signals, and it's structured so it can become real matchmaking
             later.
           </p>
-          <div className="mt-6 grid gap-3 sm:grid-cols-5">
+          <div className="mt-6 grid gap-3 sm:grid-cols-4">
             {[
               "Distance",
               "Skill match",
-              "Position need",
               "Reliability",
               "Time fit",
             ].map((s) => (

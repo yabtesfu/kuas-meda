@@ -111,25 +111,17 @@ export default function SignupPage() {
           </div>
 
           {role === "player" && (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <Label htmlFor="position">Preferred position</Label>
-                <Select id="position" defaultValue="midfielder">
-                  <option value="goalkeeper">Goalkeeper</option>
-                  <option value="defender">Defender</option>
-                  <option value="midfielder">Midfielder</option>
-                  <option value="forward">Forward</option>
-                  <option value="any">Any</option>
-                </Select>
-              </div>
-              <div>
-                <Label htmlFor="skill">Skill level</Label>
-                <Select id="skill" defaultValue="intermediate">
-                  <option value="beginner">Beginner</option>
-                  <option value="intermediate">Intermediate</option>
-                  <option value="advanced">Advanced</option>
-                </Select>
-              </div>
+            <div>
+              <Label htmlFor="skill">Skill level</Label>
+              <Select id="skill" defaultValue="intermediate">
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </Select>
+              <p className="mt-1.5 text-xs text-muted-foreground">
+                No need to choose a position - you just join as a player and
+                teams are balanced at game time.
+              </p>
             </div>
           )}
 

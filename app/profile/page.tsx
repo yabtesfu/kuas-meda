@@ -29,7 +29,6 @@ export default function ProfilePage() {
 
   const [fullName, setFullName] = useState(user?.full_name ?? baseProfile.full_name);
   const [phone, setPhone] = useState(baseProfile.phone_number ?? "");
-  const [position, setPosition] = useState(baseProfile.preferred_position);
   const [skill, setSkill] = useState(baseProfile.skill_level);
   const [saved, setSaved] = useState(false);
 
@@ -95,34 +94,18 @@ export default function ProfilePage() {
               </div>
 
               {role === "player" && (
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <Label htmlFor="position">Preferred position</Label>
-                    <Select
-                      id="position"
-                      value={position}
-                      onChange={(e) => setPosition(e.target.value as typeof position)}
-                    >
-                      <option value="goalkeeper">Goalkeeper</option>
-                      <option value="defender">Defender</option>
-                      <option value="midfielder">Midfielder</option>
-                      <option value="forward">Forward</option>
-                      <option value="any">Any</option>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label htmlFor="skill">Skill level</Label>
-                    <Select
-                      id="skill"
-                      value={skill}
-                      onChange={(e) => setSkill(e.target.value as typeof skill)}
-                    >
-                      <option value="beginner">Beginner</option>
-                      <option value="intermediate">Intermediate</option>
-                      <option value="advanced">Advanced</option>
-                      <option value="mixed">Mixed</option>
-                    </Select>
-                  </div>
+                <div>
+                  <Label htmlFor="skill">Skill level</Label>
+                  <Select
+                    id="skill"
+                    value={skill}
+                    onChange={(e) => setSkill(e.target.value as typeof skill)}
+                  >
+                    <option value="beginner">Beginner</option>
+                    <option value="intermediate">Intermediate</option>
+                    <option value="advanced">Advanced</option>
+                    <option value="mixed">Mixed</option>
+                  </Select>
                 </div>
               )}
 

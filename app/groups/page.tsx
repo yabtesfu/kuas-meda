@@ -54,7 +54,7 @@ export default function GroupsPage() {
           <p className="mt-2 max-w-2xl text-muted-foreground">
             Join a game that fits you. Each group shows a{" "}
             <span className="font-medium text-foreground">match score</span> based
-            on distance, skill, position, reliability and timing.
+            on distance, skill level, reliability and timing.
           </p>
         </div>
         <Button asChild>
@@ -67,8 +67,7 @@ export default function GroupsPage() {
       <div className="mb-4 flex items-center gap-2 rounded-lg bg-pitch-100 px-3 py-2 text-sm text-pitch-dark">
         <Sparkles className="h-4 w-4" />
         Sorted by best match for{" "}
-        <strong>{player.full_name}</strong> ({player.skill_level},{" "}
-        {player.preferred_position})
+        <strong>{player.full_name}</strong> ({player.skill_level} level)
       </div>
 
       {/* Filters */}

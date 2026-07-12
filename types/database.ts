@@ -15,19 +15,12 @@ export type ApplicationStatus = "pending" | "accepted" | "rejected";
 export type BookingStatus = "pending" | "approved" | "cancelled" | "completed";
 export type PaymentStatus = "unpaid" | "partially_paid" | "paid";
 export type ReportStatus = "pending" | "reviewed" | "dismissed";
-export type PlayerPosition =
-  | "goalkeeper"
-  | "defender"
-  | "midfielder"
-  | "forward"
-  | "any";
 
 export interface Profile {
   id: string;
   full_name: string;
   phone_number: string | null;
   role: UserRole;
-  preferred_position: PlayerPosition;
   skill_level: SkillLevel;
   rating: number; // 0 - 5
   reliability_score: number; // 0 - 100
@@ -75,7 +68,6 @@ export interface Group {
   current_players: number;
   price_per_player: number;
   status: GroupStatus;
-  positions_needed: PlayerPosition[];
   created_at: string;
 }
 

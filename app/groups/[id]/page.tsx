@@ -59,7 +59,6 @@ export default async function GroupDetailPage({
   const breakdownRows = [
     { label: "Distance", value: breakdown.distance },
     { label: "Skill match", value: breakdown.skill },
-    { label: "Position need", value: breakdown.position },
     { label: "Reliability", value: breakdown.reliability },
     { label: "Time fit", value: breakdown.availability },
   ];
@@ -120,20 +119,6 @@ export default async function GroupDetailPage({
             />
           </div>
 
-          {/* Positions needed */}
-          {group.positions_needed.length > 0 && (
-            <div className="mt-6">
-              <p className="text-sm font-semibold">Positions needed</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {group.positions_needed.map((p) => (
-                  <Badge key={p} variant="navy" className="capitalize">
-                    {p}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* Location map */}
           {group.field && (
             <div className="mt-8">
@@ -174,7 +159,7 @@ export default async function GroupDetailPage({
                         <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
                         {m.player?.rating.toFixed(1)} ·{" "}
                         <span className="capitalize">
-                          {m.player?.preferred_position}
+                          {m.player?.skill_level}
                         </span>
                       </p>
                     </div>

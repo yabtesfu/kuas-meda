@@ -53,17 +53,13 @@ do $$ begin
   create type report_status as enum ('pending', 'reviewed', 'dismissed');
 exception when duplicate_object then null; end $$;
 
-do $$ begin
-  create type player_position as enum ('goalkeeper', 'defender', 'midfielder', 'forward', 'any');
-exception when duplicate_object then null; end $$;
-
 -- --- profiles --------------------------------------------------------------
+-- Players don't pick positions in Kuas Meda - teams are balanced at game time.
 create table if not exists profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   full_name text not null,
   phone_number text,
   role user_role not null default 'player',
-  preferred_position player_position not null default 'any',
   skill_level skill_level not null default 'intermediate',
   rating numeric(2,1) not null default 0,
   reliability_score int not null default 100,
@@ -118,7 +114,6 @@ create table if not exists groups (
   current_players int not null default 1,
   price_per_player numeric not null default 0,
   status group_status not null default 'open',
-  positions_needed player_position[] not null default '{}',
   created_at timestamptz not null default now()
 );
 create index if not exists groups_field_idx on groups(field_id);
