@@ -8,29 +8,37 @@ import { cn } from "@/lib/utils";
 /**
  * Google Maps for a field location.
  *
+ * We geocode by the field's real place name / address (`query`) rather than raw
+ * coordinates, so the pin lands on the actual landmark Google knows (e.g. "Bole
+ * Medhanialem, Addis Ababa") instead of an approximate lat/lng. Coordinates are
+ * used only as a fallback when no place text is available.
+ *
  * By default this uses Google's keyless embed (`output=embed`) so the demo
- * shows a real, interactive Google map with a pin without any API key. If you
- * set NEXT_PUBLIC_GOOGLE_MAPS_API_KEY it upgrades to the official Maps Embed
- * API (Place mode) for a cleaner marker + info card.
+ * shows a real, interactive Google map with a pin without any API key. Set
+ * NEXT_PUBLIC_GOOGLE_MAPS_API_KEY to upgrade to the official Maps Embed API.
  */
 export function FieldMap({
   latitude,
   longitude,
   name,
   address,
+  query,
   className,
 }: {
-  latitude: number | null;
-  longitude: number | null;
+  latitude?: number | null;
+  longitude?: number | null;
   name: string;
   address?: string;
+  query?: string;
   className?: string;
 }) {
   const [loaded, setLoaded] = useState(false);
+
+  // Prefer a geocodable place string; fall back to coordinates.
+  const place = (query || address || "").trim();
   const hasCoords = latitude != null && longitude != null;
 
-  // No coordinates yet -> friendly placeholder instead of an empty map.
-  if (!hasCoords) {
+  if (!place && !hasCoords) {
     return (
       <div
         className={cn(
@@ -48,14 +56,15 @@ export function FieldMap({
   }
 
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
-  const query = `${latitude},${longitude}`;
+  // q is what Google geocodes: the place name, or "lat,lng" as a fallback.
+  const q = place ? encodeURIComponent(place) : `${latitude},${longitude}`;
 
   const src = apiKey
-    ? `https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${query}&zoom=15`
-    : `https://www.google.com/maps?q=${query}&z=15&output=embed`;
+    ? `https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${q}&zoom=16`
+    : `https://www.google.com/maps?q=${q}&z=16&output=embed`;
 
-  const linkUrl = `https://www.google.com/maps/search/?api=1&query=${query}`;
-  const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${query}`;
+  const linkUrl = `https://www.google.com/maps/search/?api=1&query=${q}`;
+  const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${q}`;
 
   return (
     <div className={cn("overflow-hidden rounded-2xl border border-border", className)}>

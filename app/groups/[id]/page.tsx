@@ -127,6 +127,7 @@ export default async function GroupDetailPage({
               </h2>
               <FieldMap
                 className="mt-4"
+                query={`${group.field.location_name}, ${group.field.city}, Ethiopia`}
                 latitude={group.field.latitude}
                 longitude={group.field.longitude}
                 name={group.field.name}

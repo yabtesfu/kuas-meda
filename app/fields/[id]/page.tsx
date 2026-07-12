@@ -100,6 +100,7 @@ export default async function FieldDetailPage({
             </p>
             <FieldMap
               className="mt-4"
+              query={`${field.location_name}, ${field.city}, Ethiopia`}
               latitude={field.latitude}
               longitude={field.longitude}
               name={field.name}
