@@ -73,6 +73,50 @@ export const profiles: Profile[] = [
     created_at: TODAY,
   },
   {
+    id: "u-player-5",
+    full_name: "Samuel Tadesse",
+    phone_number: "+251918901234",
+    role: "player",
+    preferred_position: "midfielder",
+    skill_level: "intermediate",
+    rating: 4.4,
+    reliability_score: 85,
+    created_at: TODAY,
+  },
+  {
+    id: "u-player-6",
+    full_name: "Bethlehem Assefa",
+    phone_number: "+251919012345",
+    role: "player",
+    preferred_position: "forward",
+    skill_level: "advanced",
+    rating: 4.7,
+    reliability_score: 91,
+    created_at: TODAY,
+  },
+  {
+    id: "u-player-7",
+    full_name: "Kaleb Mengistu",
+    phone_number: "+251920123456",
+    role: "player",
+    preferred_position: "defender",
+    skill_level: "beginner",
+    rating: 3.9,
+    reliability_score: 70,
+    created_at: TODAY,
+  },
+  {
+    id: "u-player-8",
+    full_name: "Robel Desta",
+    phone_number: "+251921234567",
+    role: "player",
+    preferred_position: "goalkeeper",
+    skill_level: "intermediate",
+    rating: 4.2,
+    reliability_score: 82,
+    created_at: TODAY,
+  },
+  {
     id: "u-operator-1",
     full_name: "Dawit Haile",
     phone_number: "+251915678901",
@@ -92,6 +136,17 @@ export const profiles: Profile[] = [
     skill_level: "mixed",
     rating: 4.5,
     reliability_score: 90,
+    created_at: TODAY,
+  },
+  {
+    id: "u-operator-3",
+    full_name: "Henok Assefa",
+    phone_number: "+251922345678",
+    role: "field_operator",
+    preferred_position: "any",
+    skill_level: "mixed",
+    rating: 4.6,
+    reliability_score: 93,
     created_at: TODAY,
   },
   {
@@ -225,6 +280,114 @@ export const fields: Field[] = [
       "https://images.unsplash.com/photo-1487466365202-1afdb86c764e?w=1200&q=80",
     created_at: TODAY,
   },
+  {
+    id: "f-7",
+    operator_id: "u-operator-3",
+    name: "Ayat Astro Turf",
+    description:
+      "Bright 5v5 astro turf in Ayat with affordable evening rates. Family-friendly and easy parking off the ring road.",
+    location_name: "Ayat, near Ayat Square",
+    city: "Addis Ababa",
+    sub_city: "Yeka",
+    latitude: 9.0246,
+    longitude: 38.8756,
+    price_per_hour: 1000,
+    field_type: "5v5",
+    status: "active",
+    image_url:
+      "https://images.unsplash.com/photo-1556056504-5c7696c4c28d?w=1200&q=80",
+    created_at: TODAY,
+  },
+  {
+    id: "f-8",
+    operator_id: "u-operator-1",
+    name: "Megenagna Sky Pitch",
+    description:
+      "Rooftop 7v7 pitch above Megenagna with city views and full floodlighting. A favourite for late-night league games.",
+    location_name: "Megenagna, on top of Zefmesh Grand Mall",
+    city: "Addis Ababa",
+    sub_city: "Bole",
+    latitude: 9.0201,
+    longitude: 38.8005,
+    price_per_hour: 1500,
+    field_type: "7v7",
+    status: "active",
+    image_url:
+      "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=1200&q=80",
+    created_at: TODAY,
+  },
+  {
+    id: "f-9",
+    operator_id: "u-operator-2",
+    name: "Sarbet Community Ground",
+    description:
+      "Spacious 11v11 grass ground in Sarbet. Real pitch dimensions with dugouts, ideal for weekend league matches.",
+    location_name: "Sarbet, near the Total station",
+    city: "Addis Ababa",
+    sub_city: "Nifas Silk-Lafto",
+    latitude: 8.9847,
+    longitude: 38.7449,
+    price_per_hour: 2000,
+    field_type: "11v11",
+    status: "active",
+    image_url:
+      "https://images.unsplash.com/photo-1600679472829-3044539ce8ed?w=1200&q=80",
+    created_at: TODAY,
+  },
+  {
+    id: "f-10",
+    operator_id: "u-operator-3",
+    name: "Piassa Heritage Court",
+    description:
+      "Central 5v5 caged court in historic Piassa. Steps from the light rail, popular for after-work games.",
+    location_name: "Piassa, near De Gaulle Square",
+    city: "Addis Ababa",
+    sub_city: "Arada",
+    latitude: 9.0357,
+    longitude: 38.7513,
+    price_per_hour: 950,
+    field_type: "5v5",
+    status: "active",
+    image_url:
+      "https://images.unsplash.com/photo-1518604666860-9ed391f76460?w=1200&q=80",
+    created_at: TODAY,
+  },
+  {
+    id: "f-11",
+    operator_id: "u-operator-1",
+    name: "Jemo Corridor Turf",
+    description:
+      "New neighbourhood 5v5 turf from the Jemo corridor works. Cheap sunrise and late-night slots for local crews.",
+    location_name: "Jemo, along the new corridor road",
+    city: "Addis Ababa",
+    sub_city: "Nifas Silk-Lafto",
+    latitude: 8.9532,
+    longitude: 38.7126,
+    price_per_hour: 900,
+    field_type: "5v5",
+    status: "active",
+    image_url:
+      "https://images.unsplash.com/photo-1553778263-73a83bab9b0c?w=1200&q=80",
+    created_at: TODAY,
+  },
+  {
+    id: "f-12",
+    operator_id: "u-operator-2",
+    name: "22 Mazoria Night Arena",
+    description:
+      "Competitive 7v7 arena at 22 Mazoria with premium turf and stands. Books out fast for evening league nights.",
+    location_name: "22 Mazoria, near Bole Dembel",
+    city: "Addis Ababa",
+    sub_city: "Bole",
+    latitude: 9.0092,
+    longitude: 38.7841,
+    price_per_hour: 1700,
+    field_type: "7v7",
+    status: "active",
+    image_url:
+      "https://images.unsplash.com/photo-1493924191574-2d8a55d8b0dc?w=1200&q=80",
+    created_at: TODAY,
+  },
 ];
 
 // --- Field slots -----------------------------------------------------------
@@ -271,6 +434,29 @@ export const fieldSlots: FieldSlot[] = [
   makeSlot("f-6", 0, "18:30", "19:30", 1400),
   makeSlot("f-6", 1, "18:30", "19:30", 1400),
   makeSlot("f-6", 2, "19:30", "20:30", 1400, "blocked"),
+  // f-7 Ayat Astro Turf
+  makeSlot("f-7", 0, "17:00", "18:00", 1000), // s-20
+  makeSlot("f-7", 0, "18:00", "19:00", 1000), // s-21
+  makeSlot("f-7", 1, "17:00", "18:00", 1000), // s-22
+  // f-8 Megenagna Sky Pitch
+  makeSlot("f-8", 0, "19:00", "20:00", 1500), // s-23
+  makeSlot("f-8", 1, "19:00", "20:00", 1500), // s-24
+  makeSlot("f-8", 2, "20:00", "21:00", 1500, "booked"), // s-25
+  // f-9 Sarbet Community Ground
+  makeSlot("f-9", 1, "14:00", "15:30", 2000), // s-26
+  makeSlot("f-9", 2, "14:00", "15:30", 2000), // s-27
+  // f-10 Piassa Heritage Court
+  makeSlot("f-10", 0, "16:00", "17:00", 950), // s-28
+  makeSlot("f-10", 0, "20:00", "21:00", 950), // s-29
+  makeSlot("f-10", 1, "20:00", "21:00", 950), // s-30
+  // f-11 Jemo Corridor Turf
+  makeSlot("f-11", 0, "06:30", "07:30", 800), // s-31
+  makeSlot("f-11", 0, "21:00", "22:00", 900), // s-32
+  makeSlot("f-11", 1, "21:00", "22:00", 900), // s-33
+  // f-12 22 Mazoria Night Arena
+  makeSlot("f-12", 0, "20:00", "21:00", 1700), // s-34
+  makeSlot("f-12", 1, "20:00", "21:00", 1700), // s-35
+  makeSlot("f-12", 2, "21:00", "22:00", 1700, "blocked"), // s-36
 ];
 
 // --- Groups ----------------------------------------------------------------
@@ -372,6 +558,102 @@ export const groups: Group[] = [
     positions_needed: [],
     created_at: TODAY,
   },
+  {
+    id: "g-7",
+    field_id: "f-7",
+    slot_id: "s-20",
+    created_by: "u-player-5",
+    title: "Ayat Evening 5s",
+    description:
+      "Chilled but competitive 5-a-side in Ayat every evening. Looking for a midfielder and a striker to complete the squad.",
+    skill_level: "intermediate",
+    max_players: 10,
+    current_players: 6,
+    price_per_player: 110,
+    status: "open",
+    positions_needed: ["midfielder", "forward"],
+    created_at: TODAY,
+  },
+  {
+    id: "g-8",
+    field_id: "f-8",
+    slot_id: "s-23",
+    created_by: "u-player-6",
+    title: "Megenagna Rooftop 7v7",
+    description:
+      "High-tempo 7v7 under the lights on the Megenagna rooftop. Advanced players only. We need a keeper and a defender.",
+    skill_level: "advanced",
+    max_players: 14,
+    current_players: 10,
+    price_per_player: 160,
+    status: "open",
+    positions_needed: ["goalkeeper", "defender"],
+    created_at: TODAY,
+  },
+  {
+    id: "g-9",
+    field_id: "f-9",
+    slot_id: "s-26",
+    created_by: "u-player-2",
+    title: "Sarbet Sunday League 11v11",
+    description:
+      "Full 11-a-side league match on the Sarbet grass ground. Referees, bibs and water provided. Two spots still open.",
+    skill_level: "intermediate",
+    max_players: 22,
+    current_players: 16,
+    price_per_player: 130,
+    status: "open",
+    positions_needed: ["midfielder", "forward"],
+    created_at: TODAY,
+  },
+  {
+    id: "g-10",
+    field_id: "f-10",
+    slot_id: "s-28",
+    created_by: "u-player-7",
+    title: "Piassa After-Work 5s",
+    description:
+      "Beginner-friendly kickabout in central Piassa right after work. Come as you are, all positions welcome.",
+    skill_level: "beginner",
+    max_players: 10,
+    current_players: 4,
+    price_per_player: 100,
+    status: "open",
+    positions_needed: ["goalkeeper", "defender", "midfielder", "forward"],
+    created_at: TODAY,
+  },
+  {
+    id: "g-11",
+    field_id: "f-11",
+    slot_id: "s-31",
+    created_by: "u-player-8",
+    title: "Jemo Sunrise Turf",
+    description:
+      "Early 6:30am turf session in Jemo. Quick, cheap and great cardio before the day begins. Need one more defender.",
+    skill_level: "intermediate",
+    max_players: 10,
+    current_players: 7,
+    price_per_player: 90,
+    status: "open",
+    positions_needed: ["defender"],
+    created_at: TODAY,
+  },
+  {
+    id: "g-12",
+    field_id: "f-12",
+    slot_id: "s-34",
+    created_by: "u-player-5",
+    title: "22 Mazoria Night League",
+    description:
+      "Competitive 7v7 night league at 22 Mazoria. This week's squad is full - follow to catch the next open slot.",
+    skill_level: "mixed",
+    max_players: 14,
+    current_players: 14,
+    price_per_player: 140,
+    status: "full",
+    positions_needed: [],
+    created_at: TODAY,
+  },
 ];
 
 // --- Group members ---------------------------------------------------------
@@ -384,6 +666,13 @@ export const groupMembers: GroupMember[] = [
   { id: "gm-5", group_id: "g-3", player_id: "u-player-4", role_in_group: "player", joined_at: TODAY },
   { id: "gm-6", group_id: "g-4", player_id: "u-player-1", role_in_group: "captain", joined_at: TODAY },
   { id: "gm-7", group_id: "g-5", player_id: "u-player-2", role_in_group: "captain", joined_at: TODAY },
+  { id: "gm-8", group_id: "g-7", player_id: "u-player-5", role_in_group: "captain", joined_at: TODAY },
+  { id: "gm-9", group_id: "g-7", player_id: "u-player-7", role_in_group: "player", joined_at: TODAY },
+  { id: "gm-10", group_id: "g-8", player_id: "u-player-6", role_in_group: "captain", joined_at: TODAY },
+  { id: "gm-11", group_id: "g-9", player_id: "u-player-2", role_in_group: "captain", joined_at: TODAY },
+  { id: "gm-12", group_id: "g-10", player_id: "u-player-7", role_in_group: "captain", joined_at: TODAY },
+  { id: "gm-13", group_id: "g-11", player_id: "u-player-8", role_in_group: "captain", joined_at: TODAY },
+  { id: "gm-14", group_id: "g-12", player_id: "u-player-5", role_in_group: "captain", joined_at: TODAY },
 ];
 
 // --- Group applications ----------------------------------------------------
@@ -419,6 +708,30 @@ export const groupApplications: GroupApplication[] = [
     player_id: "u-player-1",
     message: "Attacking mid, decent pace. Hope to get a spot.",
     status: "pending",
+    created_at: TODAY,
+  },
+  {
+    id: "ga-5",
+    group_id: "g-7",
+    player_id: "u-player-1",
+    message: "Box-to-box midfielder, free most evenings in Ayat.",
+    status: "pending",
+    created_at: TODAY,
+  },
+  {
+    id: "ga-6",
+    group_id: "g-8",
+    player_id: "u-player-4",
+    message: "Goalkeeper here, played rooftop pitches before. Count me in!",
+    status: "pending",
+    created_at: TODAY,
+  },
+  {
+    id: "ga-7",
+    group_id: "g-9",
+    player_id: "u-player-1",
+    message: "Can cover midfield or wing for the Sunday league.",
+    status: "accepted",
     created_at: TODAY,
   },
 ];
