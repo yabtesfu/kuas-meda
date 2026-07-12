@@ -82,7 +82,7 @@ export default function AboutPage() {
             The smart matching idea
           </h2>
           <p className="mt-3 max-w-2xl text-white/70">
-            Every open group shows a <strong>match score</strong> — how well it
+            Every open group shows a <strong>match score</strong> - how well it
             fits you. In this demo it's a transparent placeholder built from five
             simple signals, and it's structured so it can become real matchmaking
             later.

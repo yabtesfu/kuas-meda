@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSession, dashboardPathForRole } from "@/lib/auth";
 
-/** Entry point — routes each user to their role-specific dashboard. */
+/** Entry point - routes each user to their role-specific dashboard. */
 export default function DashboardRedirect() {
   const { user, loading } = useSession();
   const router = useRouter();

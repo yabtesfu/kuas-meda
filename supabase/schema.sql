@@ -1,5 +1,5 @@
 -- ===========================================================================
--- Kuas Meda — Supabase schema
+-- Kuas Meda - Supabase schema
 -- Run this in the Supabase SQL editor (or via `supabase db push`) to create the
 -- full database. Enums, tables, indexes, a profile trigger, and starter RLS
 -- policies are included. Mirrors types/database.ts.
@@ -209,7 +209,7 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 
 -- ===========================================================================
--- Row Level Security (starter policies — tighten before production)
+-- Row Level Security (starter policies - tighten before production)
 -- ===========================================================================
 alter table profiles enable row level security;
 alter table fields enable row level security;

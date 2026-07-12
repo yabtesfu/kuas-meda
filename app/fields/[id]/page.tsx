@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { GroupCard } from "@/components/group-card";
 import { SlotRow } from "@/components/book-slot-button";
+import { FieldMap } from "@/components/field-map";
 import { formatBirr } from "@/lib/utils";
 import {
   getField,
@@ -87,6 +88,23 @@ export default async function FieldDetailPage({
                 value={`${availableCount}`}
               />
             </div>
+          </div>
+
+          {/* Location map */}
+          <div className="mt-10">
+            <h2 className="flex items-center gap-2 text-xl font-bold">
+              <MapPin className="h-5 w-5 text-pitch" /> Location
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              See the pitch on the map and get directions.
+            </p>
+            <FieldMap
+              className="mt-4"
+              latitude={field.latitude}
+              longitude={field.longitude}
+              name={field.name}
+              address={`${field.location_name}, ${field.sub_city}, ${field.city}`}
+            />
           </div>
 
           {/* Groups on this field */}

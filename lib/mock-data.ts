@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Kuas Meda — mock data layer
+// Kuas Meda - mock data layer
 // Realistic Addis Ababa sample data so the whole UI works with zero backend.
 // When Supabase is connected, the data-access helpers at the bottom of this
 // file are the only thing that needs to be swapped to real queries.
@@ -489,7 +489,7 @@ export const reports: Report[] = [
 ];
 
 // ---------------------------------------------------------------------------
-// Data-access helpers — swap these bodies for Supabase queries later.
+// Data-access helpers - swap these bodies for Supabase queries later.
 // The rest of the app only imports these functions, never the raw arrays.
 // ---------------------------------------------------------------------------
 

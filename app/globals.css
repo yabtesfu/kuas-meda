@@ -27,4 +27,46 @@
   .text-balance {
     text-wrap: balance;
   }
+
+  /* Scroll-reveal: hidden until the Reveal component adds .is-visible */
+  .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+      opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Card hover lift used across field & group cards */
+  .hover-lift {
+    transition:
+      transform 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+  .hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 12px 30px -12px rgba(11, 18, 32, 0.25);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+    .animate-float,
+    .animate-fade-up,
+    .animate-fade-in,
+    .animate-scale-in,
+    .animate-pulse-ring,
+    .animate-marquee {
+      animation: none !important;
+    }
+  }
 }

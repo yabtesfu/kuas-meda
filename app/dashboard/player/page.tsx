@@ -26,7 +26,7 @@ export default function PlayerDashboard() {
   return (
     <DashboardShell
       title="Player dashboard"
-      description={`Welcome back, ${profile.full_name.split(" ")[0]} — here's your football at a glance.`}
+      description={`Welcome back, ${profile.full_name.split(" ")[0]} - here's your football at a glance.`}
       nav={playerNav}
       allow={["player"]}
       actions={

@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { MatchScoreRing } from "@/components/match-score";
 import { ApplyToGroup } from "@/components/apply-to-group";
+import { FieldMap } from "@/components/field-map";
 import {
   formatBirr,
   formatDate,
@@ -133,6 +134,22 @@ export default async function GroupDetailPage({
             </div>
           )}
 
+          {/* Location map */}
+          {group.field && (
+            <div className="mt-8">
+              <h2 className="flex items-center gap-2 text-xl font-bold">
+                <MapPin className="h-5 w-5 text-pitch" /> Where you&apos;ll play
+              </h2>
+              <FieldMap
+                className="mt-4"
+                latitude={group.field.latitude}
+                longitude={group.field.longitude}
+                name={group.field.name}
+                address={`${group.field.location_name}, ${group.field.sub_city}`}
+              />
+            </div>
+          )}
+
           {/* Members */}
           <div className="mt-8">
             <h2 className="flex items-center gap-2 text-xl font-bold">
@@ -175,7 +192,7 @@ export default async function GroupDetailPage({
                 {group.applications.filter((a) => a.status === "pending").length})
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Organizer view — accept or reject from your dashboard.
+                Organizer view - accept or reject from your dashboard.
               </p>
               <div className="mt-4 space-y-3">
                 {group.applications.map((a) => (

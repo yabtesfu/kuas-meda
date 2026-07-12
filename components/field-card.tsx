@@ -14,7 +14,7 @@ export function FieldCard({ field }: { field: Field }) {
 
   return (
     <Link href={`/fields/${field.id}`} className="group block">
-      <Card className="overflow-hidden transition-shadow hover:shadow-md">
+      <Card className="hover-lift overflow-hidden">
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
           {field.image_url && (
             <Image

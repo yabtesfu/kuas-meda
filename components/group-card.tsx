@@ -23,7 +23,7 @@ export function GroupCard({
   const spotsLeft = group.max_players - group.current_players;
 
   return (
-    <Card className="flex h-full flex-col overflow-hidden transition-shadow hover:shadow-md">
+    <Card className="hover-lift flex h-full flex-col overflow-hidden">
       <CardContent className="flex-1 p-5">
         <div className="mb-2 flex items-center justify-between gap-2">
           <Badge variant="outline">{SKILL_LABEL[group.skill_level]}</Badge>

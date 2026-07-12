@@ -271,7 +271,7 @@ function FieldManager({
             ))
           ) : (
             <p className="text-sm text-muted-foreground">
-              No slots yet — add one below.
+              No slots yet - add one below.
             </p>
           )}
         </div>

@@ -87,7 +87,7 @@ export default function CreateGroupPage() {
 
       {!loading && !user && (
         <div className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
-          You&apos;re not logged in — this demo will still let you create a group,
+          You&apos;re not logged in - this demo will still let you create a group,
           but{" "}
           <Link href="/login" className="font-semibold underline">
             log in
@@ -139,7 +139,7 @@ export default function CreateGroupPage() {
                 >
                   {fields.map((f) => (
                     <option key={f.id} value={f.id}>
-                      {f.name} — {f.sub_city}
+                      {f.name} - {f.sub_city}
                     </option>
                   ))}
                 </Select>
@@ -163,7 +163,7 @@ export default function CreateGroupPage() {
                 </Select>
                 {slots.length === 0 && (
                   <p className="mt-1 text-xs text-muted-foreground">
-                    No open slots for this field — pick another.
+                    No open slots for this field - pick another.
                   </p>
                 )}
               </div>

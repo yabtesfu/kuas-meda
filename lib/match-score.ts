@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Kuas Meda — match score (placeholder)
+// Kuas Meda - match score (placeholder)
 //
 // Produces a 0-100 "match score" for how well a group fits a given player.
 // The weights & signals here are intentionally simple/mock so the UI can show
@@ -10,11 +10,11 @@
 import type { Group, Profile, SkillLevel } from "@/types/database";
 
 export interface MatchBreakdown {
-  distance: number; // 0-100 — closeness of the field (mocked)
-  skill: number; // 0-100 — skill level compatibility
-  position: number; // 0-100 — does the group need the player's position
-  reliability: number; // 0-100 — player's reliability score
-  availability: number; // 0-100 — time-slot fit (mocked)
+  distance: number; // 0-100 - closeness of the field (mocked)
+  skill: number; // 0-100 - skill level compatibility
+  position: number; // 0-100 - does the group need the player's position
+  reliability: number; // 0-100 - player's reliability score
+  availability: number; // 0-100 - time-slot fit (mocked)
 }
 
 const WEIGHTS: Record<keyof MatchBreakdown, number> = {

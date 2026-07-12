@@ -1,12 +1,12 @@
 "use client";
 
 // ---------------------------------------------------------------------------
-// Kuas Meda — demo auth
+// Kuas Meda - demo auth
 //
 // A lightweight client-side "session" backed by localStorage so the demo has
 // working login / signup / role-based redirects without a real backend.
 // When Supabase is wired up, replace the body of these functions with real
-// auth calls — the component API stays the same.
+// auth calls - the component API stays the same.
 // ---------------------------------------------------------------------------
 
 import * as React from "react";

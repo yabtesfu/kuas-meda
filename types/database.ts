@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Kuas Meda — shared domain & database types
+// Kuas Meda - shared domain & database types
 // These mirror the Supabase SQL schema (see supabase/schema.sql) so the mock
 // layer and a future real Supabase layer share the exact same shapes.
 // ---------------------------------------------------------------------------

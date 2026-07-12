@@ -1,7 +1,7 @@
 import * as React from "react";
 
 /**
- * Minimal `asChild` slot implementation — merges the parent's props/className
+ * Minimal `asChild` slot implementation - merges the parent's props/className
  * onto its single child so we can render buttons as links, etc., without
  * pulling in the full Radix dependency.
  */

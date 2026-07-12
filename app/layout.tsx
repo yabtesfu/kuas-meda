@@ -8,7 +8,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
   title: {
-    default: "Kuas Meda — Book fields & find your football game in Addis Ababa",
+    default: "Kuas Meda - Book fields & find your football game in Addis Ababa",
     template: "%s · Kuas Meda",
   },
   description:

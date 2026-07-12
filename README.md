@@ -3,7 +3,7 @@
 A football field booking and player-matching platform for **Addis Ababa, Ethiopia**.
 
 Kuas Meda helps players find nearby fields, see available time slots, join open
-groups, and lets field operators manage bookings — replacing the manual,
+groups, and lets field operators manage bookings - replacing the manual,
 first-come-first-shout system that dominates the city's fast-growing pitches.
 
 This repo is the **demo MVP**: a responsive Next.js website that runs entirely on
@@ -17,7 +17,7 @@ with minimal changes.
 - **Next.js 15** (App Router) + **TypeScript**
 - **Tailwind CSS** with a custom football-inspired theme
 - Lightweight **shadcn-style** UI components (no heavy dependencies)
-- **Supabase** (Auth + Postgres + Storage) — schema included, wiring optional
+- **Supabase** (Auth + Postgres + Storage) - schema included, wiring optional
 - **Vercel**-ready
 
 ---
@@ -37,7 +37,7 @@ npm run typecheck
 npm run build
 ```
 
-No environment variables are required — the app ships with a full mock-data
+No environment variables are required - the app ships with a full mock-data
 layer so every page works immediately.
 
 ---
@@ -77,7 +77,7 @@ supabase/
 
 The complete schema lives in [`supabase/schema.sql`](supabase/schema.sql):
 `profiles`, `fields`, `field_slots`, `groups`, `group_members`,
-`group_applications`, `bookings`, `ratings`, `reports` — with enums, indexes,
+`group_applications`, `bookings`, `ratings`, `reports` - with enums, indexes,
 a `handle_new_user` trigger that auto-creates a profile on signup, and starter
 Row Level Security policies.
 
@@ -107,16 +107,16 @@ return `null` and the app uses `lib/mock-data.ts`.
 
 ## 5. Demo walkthrough
 
-- **Landing / About** — the pitch: problem, solution, audiences, how it works.
-- **Fields** — browse & filter Addis Ababa pitches; open a field to see slots.
-- **Groups** — open games sorted by a **match score** for the demo player; apply
+- **Landing / About** - the pitch: problem, solution, audiences, how it works.
+- **Fields** - browse & filter Addis Ababa pitches; open a field to see slots.
+- **Groups** - open games sorted by a **match score** for the demo player; apply
   to join; **create a group** from any field + slot.
-- **Login / Signup** — pick a role (player, field operator, admin). No password
+- **Login / Signup** - pick a role (player, field operator, admin). No password
   needed; you're redirected to the matching dashboard.
-- **Player dashboard** — upcoming matches, applications, rating & reliability.
-- **Operator dashboard** — add fields, publish time slots, approve/cancel
+- **Player dashboard** - upcoming matches, applications, rating & reliability.
+- **Operator dashboard** - add fields, publish time slots, approve/cancel
   bookings.
-- **Admin dashboard** — platform stats and tables for users, fields, groups,
+- **Admin dashboard** - platform stats and tables for users, fields, groups,
   bookings.
 
 ---

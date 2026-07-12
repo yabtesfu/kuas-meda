@@ -99,7 +99,7 @@ export default function AdminDashboard() {
           <tr key={b.id} className="border-t border-border">
             <td className="px-4 py-3 font-medium">{b.group?.title}</td>
             <td className="px-4 py-3 text-muted-foreground">{b.field?.name}</td>
-            <td className="px-4 py-3">{b.slot ? formatDate(b.slot.date) : "—"}</td>
+            <td className="px-4 py-3">{b.slot ? formatDate(b.slot.date) : "-"}</td>
             <td className="px-4 py-3">
               <Badge
                 variant={

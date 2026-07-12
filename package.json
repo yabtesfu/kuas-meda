@@ -2,7 +2,7 @@
   "name": "kuas-meda",
   "version": "0.1.0",
   "private": true,
-  "description": "Kuas Meda — football field booking & player-matching platform for Addis Ababa",
+  "description": "Kuas Meda - football field booking & player-matching platform for Addis Ababa",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

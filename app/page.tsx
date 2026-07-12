@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { FieldCard } from "@/components/field-card";
+import { Reveal } from "@/components/reveal";
 import { getFields, getAdminStats } from "@/lib/mock-data";
 
 export default function HomePage() {
@@ -35,7 +36,7 @@ export default function HomePage() {
               <span className="text-pitch-light">Play more football.</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-white/75">
-              Addis Ababa is building new pitches everywhere — but finding an
+              Addis Ababa is building new pitches everywhere - but finding an
               open slot or a team to play with is still a guessing game. Kuas
               Meda gives players fair time slots, open groups to join, and one
               clear place to book.
@@ -78,7 +79,8 @@ export default function HomePage() {
               {featuredFields.slice(0, 2).map((field, i) => (
                 <div
                   key={field.id}
-                  className={i === 1 ? "sm:mt-10" : ""}
+                  className={`animate-float ${i === 1 ? "sm:mt-10" : ""}`}
+                  style={{ animationDelay: `${i * 1.3}s` }}
                 >
                   <div className="rounded-2xl bg-white p-1 shadow-2xl shadow-black/40">
                     <FieldCard field={field} />
@@ -92,7 +94,7 @@ export default function HomePage() {
 
       {/* Problem / Solution ------------------------------------------- */}
       <section className="container py-20">
-        <div className="grid gap-10 lg:grid-cols-2">
+        <Reveal className="grid gap-10 lg:grid-cols-2">
           <div>
             <Badge variant="danger" className="mb-3">The problem</Badge>
             <h2 className="text-3xl font-extrabold tracking-tight">
@@ -132,7 +134,7 @@ export default function HomePage() {
               ))}
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* Audience sections -------------------------------------------- */}
@@ -143,7 +145,7 @@ export default function HomePage() {
               Built for everyone on the pitch
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Whether you play, organize, or run a field — Kuas Meda has a home
+              Whether you play, organize, or run a field - Kuas Meda has a home
               for you.
             </p>
           </div>
@@ -186,8 +188,9 @@ export default function HomePage() {
                 ],
                 cta: { href: "/dashboard/operator", label: "Operator dashboard" },
               },
-            ].map((c) => (
-              <Card key={c.tag} className="flex flex-col p-6">
+            ].map((c, i) => (
+              <Reveal key={c.tag} delay={i * 120} className="flex">
+              <Card className="flex flex-1 flex-col p-6 transition-shadow hover:shadow-md">
                 <span className="grid h-12 w-12 place-items-center rounded-xl bg-pitch-100 text-pitch-dark">
                   <c.icon className="h-6 w-6" />
                 </span>
@@ -207,6 +210,7 @@ export default function HomePage() {
                   <Link href={c.cta.href}>{c.cta.label}</Link>
                 </Button>
               </Card>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -226,14 +230,14 @@ export default function HomePage() {
             { n: 2, t: "Pick a slot or group", d: "Choose an open time slot or join an existing group." },
             { n: 3, t: "Apply & get accepted", d: "Send a quick application; the organizer confirms you." },
             { n: 4, t: "Show up & play", d: "Get your booking details and enjoy the game." },
-          ].map((s) => (
-            <div key={s.n} className="relative">
+          ].map((s, i) => (
+            <Reveal key={s.n} delay={i * 120} className="relative">
               <div className="grid h-11 w-11 place-items-center rounded-full bg-navy text-lg font-extrabold text-white">
                 {s.n}
               </div>
               <h3 className="mt-4 font-bold">{s.t}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{s.d}</p>
-            </div>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -256,15 +260,17 @@ export default function HomePage() {
           </Button>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {featuredFields.map((field) => (
-            <FieldCard key={field.id} field={field} />
+          {featuredFields.map((field, i) => (
+            <Reveal key={field.id} delay={i * 120}>
+              <FieldCard field={field} />
+            </Reveal>
           ))}
         </div>
       </section>
 
       {/* Final CTA ----------------------------------------------------- */}
       <section className="container pb-24">
-        <div className="overflow-hidden rounded-3xl bg-pitch-gradient px-8 py-14 text-center text-white">
+        <Reveal className="overflow-hidden rounded-3xl bg-pitch-gradient px-8 py-14 text-center text-white">
           <Trophy className="mx-auto h-10 w-10 text-pitch-light" />
           <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
             Ready to play more football?
@@ -288,7 +294,7 @@ export default function HomePage() {
               <Link href="/about">See how it works</Link>
             </Button>
           </div>
-        </div>
+        </Reveal>
       </section>
     </>
   );
