@@ -8,16 +8,19 @@ import {
   Building2,
   Users,
   Target,
+  MapPin,
+  Clock3,
+  ArrowRight,
+  Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
+import { LogoMark } from "@/components/logo";
 import { TiltCard } from "@/components/tilt-card";
 import { Reveal } from "@/components/reveal";
 import { getServerT } from "@/lib/i18n-server";
 
 export const metadata: Metadata = {
-  title: "How it works",
+  title: "About",
   description:
     "How Kuas Meda helps players, organizers, and field operators in Addis Ababa manage football fields fairly.",
 };
@@ -25,205 +28,314 @@ export const metadata: Metadata = {
 export default async function AboutPage() {
   const { t } = await getServerT();
 
+  const principles = [
+    {
+      icon: Target,
+      number: "01",
+      title: t("The mission", "ተልዕኮው"),
+      description: t(
+        "Make every pitch in the city easy to find, fair to book, and full of players.",
+        "በከተማው ውስጥ ያለ እያንዳንዱ ሜዳ ለማግኘት ቀላል፣ ለማስያዝ ፍትሃዊ እና በተጫዋቾች የተሞላ ማድረግ",
+      ),
+    },
+    {
+      icon: Users,
+      number: "02",
+      title: t("For the community", "ለማህበረሰቡ"),
+      description: t(
+        "Help newcomers find a team and organizers keep their weekly game alive.",
+        "አዲስ መጤዎች ቡድን እንዲያገኙ እና አዘጋጆች ሳምንታዊ ጨዋታቸውን እንዲቀጥሉ መርዳት",
+      ),
+    },
+    {
+      icon: ShieldCheck,
+      number: "03",
+      title: t("Built on trust", "በመተማመን ላይ የተገነባ"),
+      description: t(
+        "Ratings and reliability scores keep games friendly, punctual, and paid.",
+        "ደረጃዎች እና የታማኝነት ነጥቦች ጨዋታዎችን ወዳጃዊ፣ በሰዓቱ እና የተከፈለ ያደርጋሉ",
+      ),
+    },
+  ];
+
+  const steps = [
+    {
+      icon: Search,
+      number: "01",
+      title: t("Find a field", "ሜዳ ያግኙ"),
+      description: t(
+        "Browse pitches near you by sub-city, field type, and price per hour.",
+        "በአቅራቢያዎ ያሉ ሜዳዎችን በክፍለ ከተማ፣ በሜዳ አይነት እና በሰዓት ዋጋ ይመልከቱ",
+      ),
+    },
+    {
+      icon: CalendarClock,
+      number: "02",
+      title: t("See real availability", "ትክክለኛ ክፍትነትን ይመልከቱ"),
+      description: t(
+        "Choose a published time slot instead of arriving at a pitch that is already taken.",
+        "ቀድሞ ወደተያዘ ሜዳ ከመሄድ ይልቅ የታተመ የሰዓት ክፍተት ይምረጡ",
+      ),
+    },
+    {
+      icon: UserPlus,
+      number: "03",
+      title: t("Join or create a group", "ቡድን ይቀላቀሉ ወይም ይፍጠሩ"),
+      description: t(
+        "Join an open game as a solo player, or create a session for your own squad.",
+        "እንደ ብቸኛ ተጫዋች ክፍት ጨዋታ ይቀላቀሉ፣ ወይም ለራስዎ ቡድን ክፍለ ጊዜ ይፍጠሩ",
+      ),
+    },
+    {
+      icon: Building2,
+      number: "04",
+      title: t("Book and play", "ያስይዙ እና ይጫወቱ"),
+      description: t(
+        "Operators approve the booking and everyone receives one clear set of match details.",
+        "አንቀሳቃሾች ማስያዣውን ያጸድቃሉ እና ሁሉም አንድ ግልጽ የጨዋታ ዝርዝር ያገኛሉ",
+      ),
+    },
+  ];
+
   return (
-    <div className="pb-20">
-      <section className="relative overflow-hidden bg-pitch-gradient text-foreground">
-        <div aria-hidden className="glow-blob -left-20 top-0 h-72 w-72 bg-pitch-light" />
-        <div aria-hidden className="glow-blob -bottom-40 right-0 h-96 w-96 bg-pitch" />
-        <div aria-hidden className="grain pointer-events-none absolute inset-0" />
-        <div className="container relative max-w-3xl animate-fade-up py-20 text-center sm:py-24">
-          <Badge variant="success" className="mb-4">
-            {t("About Kuas Meda", "ስለ Kuas Meda")}
-          </Badge>
-          <h1 className="text-balance text-4xl font-extrabold tracking-tight sm:text-5xl">
-            {t(
-              "Fair football for a fast-growing city",
-              "ለፈጣን እድገት ላለ ከተማ ፍትሃዊ እግር ኳስ",
-            )}
-          </h1>
-          <p className="mt-5 text-lg text-muted-foreground dark:text-white/75">
-            {t(
-              "Addis Ababa is building pitches faster than anyone can keep track of. Kuas Meda turns manual, first-come-first-shout field management into a simple digital system for slots, teams, and bookings.",
-              "አዲስ አበባ ማንም ሊከታተለው ከሚችለው በላይ በፍጥነት ሜዳዎችን እየገነባች ነው። Kuas Meda በእጅ የሚሰራውን፣ 'ቀድሞ የመጣ ቀድሞ ይጫወት' የሜዳ አስተዳደር ወደ ቀላል ዲጂታል ስርዓት ለሰዓት ክፍተቶች፣ ለቡድኖች እና ለማስያዣዎች ይለውጣል",
-            )}
-          </p>
+    <main className="about-stage">
+      <section className="about-hero">
+        <div aria-hidden className="about-hero__glow about-hero__glow--left" />
+        <div aria-hidden className="about-hero__glow about-hero__glow--right" />
+        <div aria-hidden className="about-hero__texture" />
+        <div className="container relative max-w-[1180px] py-20 text-center sm:py-24 lg:py-28">
+          <div className="animate-fade-up">
+            <span className="about-eyebrow">
+              <span aria-hidden className="about-eyebrow__dot" />
+              {t("About Kuas Meda", "ስለ Kuas Meda")}
+            </span>
+            <h1 className="about-hero__title text-balance">
+              {t(
+                "Fair football for a fast-growing city",
+                "ለፈጣን እድገት ላለ ከተማ ፍትሃዊ እግር ኳስ",
+              )}
+            </h1>
+            <p className="about-hero__copy">
+              {t(
+                "Addis Ababa is building pitches faster than anyone can keep track of. Kuas Meda turns manual, first-come-first-shout field management into one clear digital system for slots, teams, and bookings.",
+                "አዲስ አበባ ማንም ሊከታተለው ከሚችለው በላይ በፍጥነት ሜዳዎችን እየገነባች ነው። Kuas Meda በእጅ የሚሰራውን የሜዳ አስተዳደር ለሰዓት ክፍተቶች፣ ለቡድኖች እና ለማስያዣዎች ወደ አንድ ግልጽ ዲጂታል ስርዓት ይለውጣል",
+              )}
+            </p>
+            <div className="about-hero__signals" aria-label={t("Platform highlights", "የመድረኩ ዋና ነጥቦች")}>
+              <span><MapPin className="h-4 w-4" />{t("Nearby fields", "ቅርብ ሜዳዎች")}</span>
+              <span><Clock3 className="h-4 w-4" />{t("Clear slots", "ግልጽ ሰዓቶች")}</span>
+              <span><Users className="h-4 w-4" />{t("Open groups", "ክፍት ቡድኖች")}</span>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="container max-w-4xl py-16">
-        <div className="grid gap-6 sm:grid-cols-3">
-          {[
-            {
-              icon: Target,
-              t: t("The mission", "ተልዕኮው"),
-              d: t(
-                "Make every pitch in the city easy to find, fair to book, and full of players.",
-                "በከተማው ውስጥ ያለ እያንዳንዱ ሜዳ ለማግኘት ቀላል፣ ለማስያዝ ፍትሃዊ እና በተጫዋቾች የተሞላ ማድረግ",
-              ),
-            },
-            {
-              icon: Users,
-              t: t("For the community", "ለማህበረሰቡ"),
-              d: t(
-                "Help newcomers find a team and organizers keep their weekly game alive.",
-                "አዲስ መጤዎች ቡድን እንዲያገኙ እና አዘጋጆች ሳምንታዊ ጨዋታቸውን እንዲቀጥሉ መርዳት",
-              ),
-            },
-            {
-              icon: ShieldCheck,
-              t: t("Built on trust", "በመተማመን ላይ የተገነባ"),
-              d: t(
-                "Ratings and reliability scores keep games friendly, punctual, and paid.",
-                "ደረጃዎች እና የታማኝነት ነጥቦች ጨዋታዎችን ወዳጃዊ፣ በሰዓቱ እና የተከፈለ ያደርጋሉ",
-              ),
-            },
-          ].map((c, index) => (
-            <Reveal key={c.t} delay={index * 110} className="flex">
-              <TiltCard
-                className="flex flex-1 rounded-2xl"
-                max={9}
-                rest={[-1.4, 0.8, -0.8][index] ?? 0}
-                lift={9}
-              >
-                <Card className="group flex flex-1 flex-col overflow-hidden p-5">
-                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-pitch-100 text-pitch-dark transition-all duration-300 group-hover:rotate-[-5deg] group-hover:scale-110 group-active:rotate-[-5deg] group-active:scale-110 dark:bg-pitch/15 dark:text-pitch-light">
-                    <c.icon className="h-6 w-6" />
-                  </span>
-                  <h3 className="mt-4 font-bold">{c.t}</h3>
-                  <p className="mt-1 text-sm leading-6 text-muted-foreground">{c.d}</p>
-                </Card>
-              </TiltCard>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      <section className="container max-w-4xl">
+      <section className="container max-w-[1180px] px-4 sm:px-6">
         <Reveal>
-          <Badge className="mb-3">{t("Simple by design", "በንድፍ ቀላል")}</Badge>
-          <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-            {t("The four steps", "አራቱ ደረጃዎች")}
-          </h2>
-          <p className="mt-2 max-w-2xl text-muted-foreground">
-            {t(
-              "From discovering a pitch to kick-off, every step stays visible and easy to understand.",
-              "ሜዳ ከማግኘት እስከ ጨዋታው መጀመሪያ ድረስ እያንዳንዱ ደረጃ ግልጽ እና ለመረዳት ቀላል ነው።",
-            )}
-          </p>
-        </Reveal>
-        <div className="mt-8 grid gap-5 sm:grid-cols-2">
-          {[
-            {
-              icon: Search,
-              t: t("1. Find a field", "1. ሜዳ ያግኙ"),
-              d: t(
-                "Browse pitches near you filtered by sub-city, field type (5v5, 7v7, 11v11), and price per hour.",
-                "በአቅራቢያዎ ያሉ ሜዳዎችን በክፍለ ከተማ፣ በሜዳ አይነት (5v5, 7v7, 11v11) እና በሰዓት ዋጋ ተጣርተው ይመልከቱ",
-              ),
-            },
-            {
-              icon: CalendarClock,
-              t: t("2. See real availability", "2. ትክክለኛ ክፍትነትን ይመልከቱ"),
-              d: t(
-                "Each field publishes time slots. No more showing up to a field that's already booked.",
-                "እያንዳንዱ ሜዳ የሰዓት ክፍተቶችን ያሳያል። ቀድሞ ወደተያዘ ሜዳ መሄድ ቀረ",
-              ),
-            },
-            {
-              icon: UserPlus,
-              t: t("3. Join or create a group", "3. ቡድን ይቀላቀሉ ወይም ይፍጠሩ"),
-              d: t(
-                "Solo? Just join an open group as a player, teams are balanced at game time. Have a squad? Create a session and invite applicants.",
-                "ብቻዎን ነዎት? እንደ ተጫዋች ክፍት ቡድን ይቀላቀሉ፣ ቡድኖች በጨዋታ ሰዓት ይመጣጠናሉ። ቡድን አለዎት? ክፍለ ጊዜ ይፍጠሩ እና አመልካቾችን ይጋብዙ",
-              ),
-            },
-            {
-              icon: Building2,
-              t: t("4. Book & play", "4. ያስይዙ እና ይጫወቱ"),
-              d: t(
-                "Organizers book the slot, operators approve it, and everyone gets clear match details.",
-                "አዘጋጆች ክፍተቱን ያስይዛሉ፣ አንቀሳቃሾች ያጸድቁታል፣ እና ሁሉም ግልጽ የጨዋታ ዝርዝሮችን ያገኛል",
-              ),
-            },
-          ].map((s, index) => (
-            <Reveal key={s.t} delay={index * 90} className="flex">
-              <TiltCard
-                className="flex flex-1 rounded-2xl"
-                max={8}
-                rest={[-1, 1, 0.8, -0.8][index] ?? 0}
-                lift={7}
-              >
-                <Card className="group relative flex flex-1 gap-4 overflow-hidden p-5 sm:p-6">
-                  <span aria-hidden className="absolute -right-2 -top-5 text-7xl font-black text-pitch/[0.06]">
-                    {index + 1}
-                  </span>
-                  <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-pitch-100 text-pitch-dark transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 group-active:scale-110 group-active:rotate-3 dark:bg-pitch/15 dark:text-pitch-light">
-                    <s.icon className="h-6 w-6" />
-                  </span>
-                  <div className="relative">
-                    <h3 className="font-bold">{s.t}</h3>
-                    <p className="mt-1 text-sm leading-6 text-muted-foreground">{s.d}</p>
-                  </div>
-                </Card>
-              </TiltCard>
-            </Reveal>
-          ))}
-        </div>
-      </section>
+          <div className="about-showcase">
+            <div aria-hidden className="about-showcase__grid" />
+            <div aria-hidden className="about-mesh about-mesh--left" />
+            <div aria-hidden className="about-mesh about-mesh--right" />
+            <div aria-hidden className="about-showcase__beam" />
 
-      <section className="container max-w-4xl py-16">
-        <Reveal>
-        <TiltCard className="rounded-2xl" max={4} lift={5} rest={-0.4}>
-        <Card className="relative overflow-hidden bg-gradient-to-br from-pitch-50 via-card to-emerald-50 p-8 text-foreground dark:from-navy dark:via-navy dark:to-navy-800 dark:text-white sm:p-12">
-          <div aria-hidden className="glow-blob -right-20 -top-24 h-72 w-72 bg-pitch" />
-          <div className="relative">
-          <h2 className="text-2xl font-extrabold tracking-tight">
-            {t("The smart matching idea", "ብልጥ የማዛመድ ሀሳብ")}
-          </h2>
-          <p className="mt-3 max-w-2xl text-muted-foreground dark:text-white/70">
-            {t("Every open group shows a ", "እያንዳንዱ ክፍት ቡድን ")}
-            <strong>{t("match score", "የማዛመድ ነጥብ")}</strong>
-            {t(
-              ": how well it fits you. In this demo it's a transparent placeholder built from four simple signals, and it's structured so it can become real matchmaking later.",
-              " ያሳያል: ለእርስዎ ምን ያህል እንደሚስማማ። በዚህ ማሳያ ውስጥ ከአራት ቀላል ምልክቶች የተገነባ ግልጽ ቦታ ያዥ ነው፣ እና በኋላ እውነተኛ ማዛመድ ሊሆን እንዲችል የተዋቀረ ነው",
-            )}
-          </p>
-          <div className="mt-6 grid gap-3 sm:grid-cols-4">
-            {[
-              t("Distance", "ርቀት"),
-              t("Skill match", "የክህሎት ተመሳሳይነት"),
-              t("Reliability", "ታማኝነት"),
-              t("Time fit", "የሰዓት ተስማሚነት"),
-            ].map((s) => (
-              <div
-                key={s}
-                className="rounded-lg border border-border bg-card/70 px-3 py-3 text-center text-sm font-medium transition-all duration-300 hover:-translate-y-1 hover:border-pitch/40 hover:bg-pitch/10 hover:text-pitch-dark active:-translate-y-1 active:border-pitch/40 active:bg-pitch/10 active:text-pitch-dark dark:border-white/10 dark:bg-white/5 dark:hover:border-pitch-light/40 dark:hover:bg-pitch/15 dark:hover:text-pitch-light dark:active:border-pitch-light/40 dark:active:bg-pitch/15 dark:active:text-pitch-light"
-              >
-                {s}
+            <div className="about-showcase__intro">
+              <div>
+                <span className="about-kicker">{t("The city matchboard", "የከተማው የጨዋታ ሰሌዳ")}</span>
+                <h2 className="mt-3 text-balance text-3xl font-extrabold tracking-[-0.035em] sm:text-4xl lg:text-5xl">
+                  {t("One live view for every game.", "ለእያንዳንዱ ጨዋታ አንድ ቀጥታ እይታ።")}
+                </h2>
               </div>
+              <p>
+                {t(
+                  "See what is nearby, what is open, and who is ready—without chasing calls or racing to the gate.",
+                  "ስልክ ሳያደርጉ ወይም ወደ በሩ ሳይሮጡ ቅርብ ያለውን፣ ክፍት የሆነውን እና ዝግጁ የሆነውን ይመልከቱ።",
+                )}
+              </p>
+            </div>
+
+            <div className="about-console-wrap">
+              <TiltCard className="about-console-tilt" max={4.5} rest={-0.45} lift={7} scale={1.012}>
+                <div className="about-console">
+                  <div className="about-console__header">
+                    <div className="flex items-center gap-3">
+                      <span className="about-console__logo"><LogoMark className="h-8 w-8" idPrefix="about-console" /></span>
+                      <div>
+                        <p className="font-extrabold tracking-tight">Kuas Meda</p>
+                        <p className="text-xs opacity-60">{t("City matchboard", "የከተማ ጨዋታ ሰሌዳ")}</p>
+                      </div>
+                    </div>
+                    <span className="about-live-pill"><span aria-hidden />{t("Live in Addis", "በአዲስ ቀጥታ")}</span>
+                  </div>
+
+                  <div className="about-console__title-row">
+                    <div>
+                      <span className="about-kicker">{t("Tonight", "ዛሬ ማታ")}</span>
+                      <h3>{t("Your route to kick-off", "ወደ ጨዋታ መጀመሪያ መንገድዎ")}</h3>
+                    </div>
+                    <span className="about-console__count">03</span>
+                  </div>
+
+                  <div className="about-console__rows">
+                    {[
+                      {
+                        icon: Search,
+                        title: t("Find the nearest pitch", "ቅርብ ሜዳውን ያግኙ"),
+                        meta: t("Bole · 1.8 km away", "ቦሌ · 1.8 ኪ.ሜ ርቀት"),
+                      },
+                      {
+                        icon: CalendarClock,
+                        title: t("Pick a clear time slot", "ክፍት ሰዓት ይምረጡ"),
+                        meta: t("18:30 · 7v7 pitch", "18:30 · 7v7 ሜዳ"),
+                      },
+                      {
+                        icon: UserPlus,
+                        title: t("Join the right group", "ተስማሚውን ቡድን ይቀላቀሉ"),
+                        meta: t("2 places still open", "2 ቦታዎች ክፍት ናቸው"),
+                      },
+                    ].map((row, index) => (
+                      <div className="about-console__row" key={row.title}>
+                        <span className="about-console__row-icon"><row.icon className="h-5 w-5" /></span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-semibold">{row.title}</p>
+                          <p className="truncate text-xs opacity-60">{row.meta}</p>
+                        </div>
+                        <span className="about-console__check"><Check className="h-4 w-4" /></span>
+                        <span aria-hidden className="about-console__row-number">0{index + 1}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </TiltCard>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      <section className="container max-w-[1120px] py-20 sm:py-24">
+        <Reveal className="mx-auto max-w-2xl text-center">
+          <span className="about-eyebrow">
+            <span aria-hidden className="about-eyebrow__dot" />
+            {t("Why Kuas Meda", "ለምን Kuas Meda")}
+          </span>
+          <h2 className="mt-5 text-balance text-3xl font-extrabold tracking-[-0.035em] sm:text-5xl">
+            {t("Built around the people who keep Addis playing.", "አዲስ አበባን በጨዋታ ላይ በሚያቆዩ ሰዎች ዙሪያ የተገነባ።")}
+          </h2>
+        </Reveal>
+
+        <div className="mt-12 grid gap-5 md:grid-cols-3">
+          {principles.map((principle, index) => (
+            <Reveal key={principle.title} delay={index * 100} className="flex">
+              <TiltCard className="flex flex-1 rounded-[1.75rem]" max={8} rest={[-1.1, 0.7, -0.65][index]} lift={9}>
+                <article className="about-principle group">
+                  <div className="flex items-start justify-between gap-5">
+                    <span className="about-principle__icon"><principle.icon className="h-6 w-6" /></span>
+                    <span className="about-principle__number">{principle.number}</span>
+                  </div>
+                  <h3>{principle.title}</h3>
+                  <p>{principle.description}</p>
+                  <span aria-hidden className="about-principle__line" />
+                </article>
+              </TiltCard>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      <section className="container max-w-[1180px] px-4 sm:px-6">
+        <div className="about-steps-panel">
+          <div aria-hidden className="about-steps-panel__texture" />
+          <Reveal className="relative max-w-3xl">
+            <span className="about-kicker">{t("From search to kick-off", "ከፍለጋ እስከ ጨዋታ")}</span>
+            <h2 className="mt-3 text-balance text-3xl font-extrabold tracking-[-0.035em] sm:text-5xl">
+              {t("The four steps", "አራቱ ደረጃዎች")}
+            </h2>
+            <p className="mt-4 max-w-2xl opacity-60">
+              {t(
+                "Every step stays visible, so players, organizers, and operators always know what happens next.",
+                "እያንዳንዱ ደረጃ ግልጽ ስለሆነ ተጫዋቾች፣ አዘጋጆች እና አንቀሳቃሾች ቀጥሎ ምን እንደሚሆን ሁልጊዜ ያውቃሉ።",
+              )}
+            </p>
+          </Reveal>
+
+          <div className="relative mt-10 grid gap-4 md:grid-cols-2">
+            {steps.map((step, index) => (
+              <Reveal key={step.title} delay={index * 90} className="flex">
+                <TiltCard className="flex flex-1 rounded-3xl" max={7} rest={[-0.6, 0.7, 0.5, -0.55][index]} lift={7}>
+                  <article className="about-step-card group">
+                    <span className="about-step-card__ghost">{step.number}</span>
+                    <span className="about-step-card__icon"><step.icon className="h-6 w-6" /></span>
+                    <div className="relative">
+                      <span className="about-step-card__number">{t("Step", "ደረጃ")} {step.number}</span>
+                      <h3>{step.title}</h3>
+                      <p>{step.description}</p>
+                    </div>
+                  </article>
+                </TiltCard>
+              </Reveal>
             ))}
           </div>
-          </div>
-        </Card>
-        </TiltCard>
+        </div>
+      </section>
+
+      <section className="container max-w-[1120px] py-20 sm:py-24">
+        <Reveal>
+          <TiltCard className="rounded-[2rem]" max={3.5} rest={-0.25} lift={5} scale={1.008}>
+            <div className="about-match-panel">
+              <div aria-hidden className="about-match-panel__orb" />
+              <div aria-hidden className="about-match-panel__dots" />
+              <div className="relative max-w-xl">
+                <span className="about-kicker">{t("Transparent matching", "ግልጽ ማዛመድ")}</span>
+                <h2 className="mt-3 text-balance text-3xl font-extrabold tracking-[-0.035em] sm:text-4xl">
+                  {t("The smart matching idea", "ብልጥ የማዛመድ ሀሳብ")}
+                </h2>
+                <p className="mt-4 leading-7 opacity-60">
+                  {t(
+                    "Every open group shows how well it fits you. The score is built from four clear signals, so the recommendation never feels like a black box.",
+                    "እያንዳንዱ ክፍት ቡድን ለእርስዎ ምን ያህል እንደሚስማማ ያሳያል። ነጥቡ ከአራት ግልጽ ምልክቶች ስለሚገነባ ምክሩ ምስጢር አይሆንም።",
+                  )}
+                </p>
+              </div>
+
+              <div className="about-match-signals">
+                {[
+                  t("Distance", "ርቀት"),
+                  t("Skill match", "የክህሎት ተመሳሳይነት"),
+                  t("Reliability", "ታማኝነት"),
+                  t("Time fit", "የሰዓት ተስማሚነት"),
+                ].map((signal, index) => (
+                  <div className="about-match-signal" key={signal}>
+                    <span>0{index + 1}</span>
+                    <p>{signal}</p>
+                    <Check className="h-4 w-4" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </TiltCard>
         </Reveal>
       </section>
 
-      <section className="container max-w-4xl text-center">
+      <section className="container max-w-[1120px] pb-20 sm:pb-24">
         <Reveal>
-          <h2 className="text-2xl font-extrabold tracking-tight">
-            {t("Ready to get on the pitch?", "ወደ ሜዳ ለመውጣት ዝግጁ ነዎት?")}
-          </h2>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Button asChild size="lg" className="km-action">
-              <Link href="/signup">{t("Create an account", "መለያ ይፍጠሩ")}</Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="km-action">
-              <Link href="/fields">{t("Browse fields", "ሜዳዎችን ይመልከቱ")}</Link>
-            </Button>
+          <div className="about-cta">
+            <div aria-hidden className="about-cta__texture" />
+            <div className="relative max-w-2xl">
+              <span className="about-kicker">{t("Your next match", "ቀጣይ ጨዋታዎ")}</span>
+              <h2 className="mt-3 text-balance text-3xl font-extrabold tracking-[-0.04em] sm:text-5xl">
+                {t("Ready to get on the pitch?", "ወደ ሜዳ ለመውጣት ዝግጁ ነዎት?")}
+              </h2>
+            </div>
+            <div className="relative flex flex-wrap gap-3">
+              <Button asChild size="lg" className="km-action rounded-full px-6">
+                <Link href="/signup">{t("Create an account", "መለያ ይፍጠሩ")}<ArrowRight className="h-4 w-4" /></Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="km-action rounded-full px-6">
+                <Link href="/fields">{t("Browse fields", "ሜዳዎችን ይመልከቱ")}</Link>
+              </Button>
+            </div>
           </div>
         </Reveal>
       </section>
-    </div>
+    </main>
   );
 }

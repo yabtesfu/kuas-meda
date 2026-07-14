@@ -1,51 +1,76 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
-import { getServerT } from "@/lib/i18n-server";
 
-export async function SiteFooter() {
-  const { t } = await getServerT();
+const FOOTER_COLUMNS = [
+  {
+    title: "Explore",
+    links: [
+      { href: "/fields", label: "Browse fields" },
+      { href: "/groups", label: "Open groups" },
+      { href: "/about", label: "About" },
+      { href: "/support", label: "Support" },
+    ],
+  },
+  {
+    title: "Account",
+    links: [
+      { href: "/signup", label: "Get started" },
+      { href: "/login", label: "Log in" },
+      { href: "/dashboard/player", label: "Player dashboard" },
+      { href: "/dashboard/operator", label: "Operator dashboard" },
+    ],
+  },
+  {
+    title: "Play",
+    links: [
+      { href: "/groups/create", label: "Create a group" },
+      { href: "/fields", label: "Find a time slot" },
+      { href: "/groups", label: "Join a game" },
+      { href: "/support", label: "Help center" },
+    ],
+  },
+];
 
+export function SiteFooter() {
   return (
-    <footer className="border-t border-border bg-card text-card-foreground dark:bg-navy dark:text-white">
-      <div className="container grid gap-8 py-12 md:grid-cols-4">
-        <div className="md:col-span-2">
-          <Logo className="text-foreground dark:text-white" showAmharic />
-          <p className="mt-3 max-w-sm text-sm text-muted-foreground dark:text-white/70">
-            {t(
-              "Find nearby football fields, join open groups, and book fair time slots across Addis Ababa. Built for players, organizers, and field operators.",
-              "በአዲስ አበባ አቅራቢያ ያሉ የእግር ኳስ ሜዳዎችን ያግኙ፣ ክፍት ቡድኖችን ይቀላቀሉ፣ ፍትሃዊ የሰዓት ክፍተቶችን ያስይዙ። ለተጫዋቾች፣ ለአዘጋጆች እና ለሜዳ አንቀሳቃሾች የተሰራ",
-            )}
+    <footer className="site-footer-surface">
+      <div aria-hidden className="site-footer-texture" />
+      <div className="container relative max-w-[1240px] py-12 sm:py-14">
+        <div className="site-footer-grid">
+          <div className="max-w-sm">
+            <Logo className="site-footer-logo" markClassName="h-10 w-10" wordClassName="text-xl" />
+            <p className="mt-4 text-sm leading-6 opacity-60">
+              Find nearby football fields, join open groups, and book fair time
+              slots across Addis Ababa. Built for players, organizers, and field
+              operators.
+            </p>
+          </div>
+
+          {FOOTER_COLUMNS.map((column) => (
+            <div key={column.title}>
+              <h2 className="site-footer-heading">{column.title}</h2>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                {column.links.map((link) => (
+                  <li key={`${column.title}-${link.label}`}>
+                    <Link href={link.href} className="site-footer-link">
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div className="site-footer-bottom">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>Privacy Policy</span>
+            <span aria-hidden>·</span>
+            <span>Returns and refunds</span>
+            <span aria-hidden>·</span>
+            <span>Terms and conditions</span>
           </p>
-        </div>
-
-        <div>
-          <h4 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground dark:text-white/60">
-            {t("Product", "ምርት")}
-          </h4>
-          <ul className="space-y-2 text-sm text-foreground/80 dark:text-white/80">
-            <li><Link href="/fields" className="hover:text-pitch-dark dark:hover:text-pitch-light">{t("Browse fields", "ሜዳዎችን ይመልከቱ")}</Link></li>
-            <li><Link href="/groups" className="hover:text-pitch-dark dark:hover:text-pitch-light">{t("Open groups", "ክፍት ቡድኖች")}</Link></li>
-            <li><Link href="/groups/create" className="hover:text-pitch-dark dark:hover:text-pitch-light">{t("Create a group", "ቡድን ይፍጠሩ")}</Link></li>
-            <li><Link href="/about" className="hover:text-pitch-dark dark:hover:text-pitch-light">{t("How it works", "እንዴት እንደሚሰራ")}</Link></li>
-            <li><Link href="/support" className="hover:text-pitch-dark dark:hover:text-pitch-light">{t("Support", "ድጋፍ")}</Link></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground dark:text-white/60">
-            {t("Get started", "ይጀምሩ")}
-          </h4>
-          <ul className="space-y-2 text-sm text-foreground/80 dark:text-white/80">
-            <li><Link href="/signup" className="hover:text-pitch-dark dark:hover:text-pitch-light">{t("Sign up", "ይመዝገቡ")}</Link></li>
-            <li><Link href="/login" className="hover:text-pitch-dark dark:hover:text-pitch-light">{t("Log in", "ይግቡ")}</Link></li>
-            <li><Link href="/dashboard/operator" className="hover:text-pitch-dark dark:hover:text-pitch-light">{t("For field operators", "ለሜዳ አንቀሳቃሾች")}</Link></li>
-          </ul>
-        </div>
-      </div>
-      <div className="border-t border-border dark:border-white/10">
-        <div className="container flex flex-col items-center justify-between gap-2 py-5 text-xs text-muted-foreground dark:text-white/50 sm:flex-row">
-          <p>{t("© 2026 Kuas Meda. Demo build for Addis Ababa.", "© 2026 ኳስ ሜዳ። ለአዲስ አበባ የተሰራ የናሙና ስሪት")}</p>
-          <p>{t("Made for the beautiful game ⚽", "ለውቢቷ ጨዋታ የተሰራ ⚽")}</p>
+          <p>© 2026 Kuas Meda. Build for Addis Ababa.</p>
         </div>
       </div>
     </footer>

@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { ThemeToggle, LangToggle } from "@/components/site-controls";
-import { SupportWidget } from "@/components/support-widget";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
@@ -15,8 +14,59 @@ import { useSession, logout, dashboardPathForRole } from "@/lib/auth";
 const NAV = [
   { href: "/fields", en: "Fields", am: "ሜዳዎች" },
   { href: "/groups", en: "Groups", am: "ቡድኖች" },
-  { href: "/about", en: "How it works", am: "እንዴት እንደሚሰራ" },
+  { href: "/about", en: "About", am: "ስለ እኛ" },
+  { href: "/support", en: "Support", am: "ድጋፍ" },
 ];
+
+function MagneticNavLink({
+  href,
+  active,
+  children,
+  onNavigate,
+}: {
+  href: string;
+  active: boolean;
+  children: React.ReactNode;
+  onNavigate?: () => void;
+}) {
+  const ref = useRef<HTMLAnchorElement>(null);
+
+  function handlePointerMove(event: ReactPointerEvent<HTMLAnchorElement>) {
+    if (event.pointerType === "touch") return;
+    const element = ref.current;
+    if (!element) return;
+    const bounds = element.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+    element.style.setProperty("--nav-x", `${x * 8}px`);
+    element.style.setProperty("--nav-y", `${Math.max(0, y * 9 + 2)}px`);
+    element.style.setProperty("--nav-r", `${x * 3.2}deg`);
+  }
+
+  function resetMotion() {
+    const element = ref.current;
+    if (!element) return;
+    element.style.setProperty("--nav-x", "0px");
+    element.style.setProperty("--nav-y", "0px");
+    element.style.setProperty("--nav-r", "0deg");
+  }
+
+  return (
+    <Link
+      ref={ref}
+      href={href}
+      aria-current={active ? "page" : undefined}
+      data-active={active ? "true" : undefined}
+      className="site-nav-link"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetMotion}
+      onBlur={resetMotion}
+      onClick={onNavigate}
+    >
+      <span className="site-nav-link__label">{children}</span>
+    </Link>
+  );
+}
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -32,114 +82,125 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur">
-      <div className="container flex h-16 items-center justify-between gap-4">
-        <Logo markClassName="h-8 w-8" />
+    <header className="site-header sticky top-0 z-40 w-full">
+      <div className="container max-w-[1240px]">
+        <div className="site-nav-shell">
+          <div className="site-nav-brand">
+            <Logo
+              className="site-nav-brand__lockup"
+              markClassName="h-9 w-9"
+              wordClassName="text-[1.05rem]"
+            />
+          </div>
 
-        {/* Oval capsule nav + support */}
-        <nav className="hidden items-center rounded-full border border-border bg-muted/50 p-1 shadow-sm backdrop-blur md:flex">
-          {NAV.map((item) => {
-            const active = pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
-                  active
-                    ? "bg-card text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground active:text-foreground",
-                )}
-              >
-                {t(item.en, item.am)}
-              </Link>
-            );
-          })}
-          <span aria-hidden className="mx-1 h-5 w-px self-center bg-border" />
-          <SupportWidget />
-        </nav>
-
-        <div className="hidden items-center gap-2 md:flex">
-          <LangToggle />
-          <ThemeToggle />
-          {user ? (
-            <>
-              <Button asChild variant="ghost" size="sm">
-                <Link href={dashboardPathForRole(user.role)}>
-                  {t("Dashboard", "ዳሽቦርድ")}
-                </Link>
-              </Button>
-              <Button variant="outline" size="sm" onClick={handleLogout}>
-                {t("Log out", "ይውጡ")}
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button asChild variant="ghost" size="sm">
-                <Link href="/login">{t("Log in", "ይግቡ")}</Link>
-              </Button>
-              <Button asChild size="sm">
-                <Link href="/signup">{t("Get started", "ይጀምሩ")}</Link>
-              </Button>
-            </>
-          )}
-        </div>
-
-        <div className="flex items-center gap-1 md:hidden">
-          <LangToggle />
-          <ThemeToggle />
-          <button
-            className="grid h-10 w-10 place-items-center rounded-md text-foreground transition-transform active:scale-90"
-            onClick={() => setOpen((v) => !v)}
-            aria-label="Toggle menu"
+          <nav
+            aria-label={t("Primary navigation", "ዋና አሰሳ")}
+            className="site-nav-links hidden lg:flex"
           >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
-      </div>
-
-      {open && (
-        <div className="border-t border-border bg-background md:hidden">
-          <div className="container flex flex-col gap-1 py-3">
             {NAV.map((item) => (
-              <Link
+              <MagneticNavLink
                 key={item.href}
                 href={item.href}
-                onClick={() => setOpen(false)}
-                className="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted active:bg-muted"
+                active={pathname.startsWith(item.href)}
               >
                 {t(item.en, item.am)}
-              </Link>
+              </MagneticNavLink>
             ))}
-            <div className="mt-1 rounded-lg border border-border p-1">
-              <SupportWidget fullWidth onNavigate={() => setOpen(false)} />
-            </div>
-            <div className="mt-2 flex flex-col gap-2 border-t border-border pt-3">
-              {user ? (
-                <>
-                  <Button asChild variant="outline" onClick={() => setOpen(false)}>
-                    <Link href={dashboardPathForRole(user.role)}>
-                      {t("Dashboard", "ዳሽቦርድ")}
-                    </Link>
-                  </Button>
-                  <Button variant="ghost" onClick={handleLogout}>
-                    {t("Log out", "ይውጡ")}
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Button asChild variant="outline" onClick={() => setOpen(false)}>
-                    <Link href="/login">{t("Log in", "ይግቡ")}</Link>
-                  </Button>
-                  <Button asChild onClick={() => setOpen(false)}>
-                    <Link href="/signup">{t("Get started", "ይጀምሩ")}</Link>
-                  </Button>
-                </>
-              )}
-            </div>
+          </nav>
+
+          <div className="site-nav-end hidden lg:flex">
+            <LangToggle className="site-nav-control" />
+            <ThemeToggle className="site-nav-control site-nav-control--square" />
+            <span aria-hidden className="site-nav-divider" />
+            {user ? (
+              <>
+                <Button asChild variant="ghost" size="sm" className="site-nav-auth-link">
+                  <Link href={dashboardPathForRole(user.role)}>
+                    {t("Dashboard", "ዳሽቦርድ")}
+                  </Link>
+                </Button>
+                <Button size="sm" onClick={handleLogout} className="site-nav-cta">
+                  {t("Log out", "ይውጡ")}
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button asChild variant="ghost" size="sm" className="site-nav-auth-link">
+                  <Link href="/login">{t("Log in", "ይግቡ")}</Link>
+                </Button>
+                <Button asChild size="sm" className="site-nav-cta">
+                  <Link href="/signup">{t("Get started", "ይጀምሩ")}</Link>
+                </Button>
+              </>
+            )}
+          </div>
+
+          <div className="site-nav-mobile-controls flex lg:hidden">
+            <LangToggle className="site-nav-control" />
+            <ThemeToggle className="site-nav-control site-nav-control--square" />
+            <button
+              type="button"
+              className="site-nav-menu-button"
+              onClick={() => setOpen((value) => !value)}
+              aria-label={open ? t("Close menu", "ምናሌውን ዝጋ") : t("Open menu", "ምናሌውን ክፈት")}
+              aria-expanded={open}
+              aria-controls="mobile-navigation"
+            >
+              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
         </div>
-      )}
+
+        <div
+          id="mobile-navigation"
+          className={cn("site-nav-mobile lg:hidden", open && "site-nav-mobile--open")}
+          aria-hidden={!open}
+        >
+          <nav aria-label={t("Mobile navigation", "የሞባይል አሰሳ")} className="grid gap-1.5">
+            {NAV.map((item) => {
+              const active = pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  data-active={active ? "true" : undefined}
+                  tabIndex={open ? 0 : -1}
+                  onClick={() => setOpen(false)}
+                  className="site-nav-mobile-link"
+                >
+                  <span>{t(item.en, item.am)}</span>
+                  <span aria-hidden className="site-nav-mobile-link__dot" />
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="mt-3 grid gap-2 border-t border-current/10 pt-3 sm:grid-cols-2">
+            {user ? (
+              <>
+                <Button asChild variant="outline" tabIndex={open ? 0 : -1} className="rounded-full">
+                  <Link href={dashboardPathForRole(user.role)} onClick={() => setOpen(false)}>
+                    {t("Dashboard", "ዳሽቦርድ")}
+                  </Link>
+                </Button>
+                <Button tabIndex={open ? 0 : -1} onClick={handleLogout} className="rounded-full">
+                  {t("Log out", "ይውጡ")}
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button asChild variant="outline" tabIndex={open ? 0 : -1} className="rounded-full">
+                  <Link href="/login" onClick={() => setOpen(false)}>{t("Log in", "ይግቡ")}</Link>
+                </Button>
+                <Button asChild tabIndex={open ? 0 : -1} className="rounded-full">
+                  <Link href="/signup" onClick={() => setOpen(false)}>{t("Get started", "ይጀምሩ")}</Link>
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
     </header>
   );
 }
