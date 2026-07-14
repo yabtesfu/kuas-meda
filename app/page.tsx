@@ -1,15 +1,16 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   MapPin,
   Users,
+  Clock3,
   CalendarClock,
   ShieldCheck,
   Trophy,
   Search,
   UserPlus,
   Building2,
-  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -17,48 +18,94 @@ import { Card, CardContent } from "@/components/ui/card";
 import { FieldCard } from "@/components/field-card";
 import { TiltCard } from "@/components/tilt-card";
 import { Reveal } from "@/components/reveal";
-import { getFields, getAdminStats } from "@/lib/mock-data";
+import { getFields, getAdminStats, getSlotsForField } from "@/lib/mock-data";
 import { getServerT } from "@/lib/i18n-server";
+import { formatBirr } from "@/lib/utils";
 
 export default async function HomePage() {
   const { t } = await getServerT();
   const featuredFields = getFields().slice(0, 3);
   const stats = getAdminStats();
+  const heroSteps = [
+    {
+      icon: MapPin,
+      title: t("Find a field", "ሜዳ ያግኙ"),
+      description: t(
+        "Explore trusted pitches nearby with clear prices and live slots.",
+        "በአቅራቢያዎ ያሉ የታመኑ ሜዳዎችን ከግልጽ ዋጋ እና ክፍት ሰዓቶች ጋር ያግኙ።",
+      ),
+    },
+    {
+      icon: Users,
+      title: t("Join a game", "ጨዋታ ይቀላቀሉ"),
+      description: t(
+        "Match with an open group that fits your level and schedule.",
+        "ከክህሎትዎ እና ከሰዓትዎ ጋር የሚስማማ ክፍት ቡድን ይቀላቀሉ።",
+      ),
+    },
+    {
+      icon: Trophy,
+      title: t("Play more", "ተጨማሪ ይጫወቱ"),
+      description: t(
+        "Book fairly, show up with confidence, and keep your game moving.",
+        "በፍትሃዊነት ያስይዙ፣ በእርግጠኝነት ይምጡ እና ጨዋታዎን ይቀጥሉ።",
+      ),
+    },
+  ];
 
   return (
     <>
       {/* Hero ---------------------------------------------------------- */}
-      <section className="relative overflow-hidden bg-pitch-gradient text-white">
-        <div aria-hidden className="glow-blob -left-16 -top-24 h-72 w-72 bg-pitch-light" />
-        <div aria-hidden className="glow-blob -bottom-28 right-0 h-80 w-80 bg-pitch" />
+      <section className="home-hero relative overflow-hidden bg-pitch-gradient text-white">
+        <div aria-hidden className="glow-blob -left-20 -top-24 h-80 w-80 bg-pitch-light" />
+        <div aria-hidden className="glow-blob -bottom-40 right-0 h-[28rem] w-[28rem] bg-pitch" />
+        <div aria-hidden className="home-hero__beam home-hero__beam--one" />
+        <div aria-hidden className="home-hero__beam home-hero__beam--two" />
         <div aria-hidden className="grain pointer-events-none absolute inset-0 z-0" />
-        <div className="container relative z-10 grid gap-12 py-20 lg:grid-cols-2 lg:items-center lg:py-28">
+
+        <div className="container relative z-10 grid gap-14 py-16 lg:py-24 xl:grid-cols-[minmax(0,1.35fr)_minmax(350px,.8fr)] xl:items-center">
           <div className="animate-fade-up">
-            <Badge variant="success" className="mb-5">
-              <Sparkles className="h-3.5 w-3.5" /> {t("Now in Addis Ababa", "አሁን በአዲስ አበባ")}
+            <Badge variant="success" className="mb-5 border-pitch-light/30 bg-pitch-light/10 text-pitch-light">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-pitch-light opacity-70" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-pitch-light" />
+              </span>
+              {t("Now in Addis Ababa", "አሁን በአዲስ አበባ")}
             </Badge>
-            <h1 className="text-balance text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+
+            <h1 className="max-w-3xl text-balance text-4xl font-extrabold leading-[1.06] tracking-tight sm:text-5xl lg:text-6xl">
               <span className="km-line block" style={{ animationDelay: "0.08s" }}>
-                {t("Find a field", "ሜዳ ያግኙ")}
+                {t("Your next game", "ቀጣዩ ጨዋታዎ")}
               </span>
-              <span className="km-line block" style={{ animationDelay: "0.22s" }}>
-                {t("Join a game", "ጨዋታ ይቀላቀሉ")}
-              </span>
-              <span
-                className="km-line block text-pitch-light"
-                style={{ animationDelay: "0.36s" }}
-              >
-                {t("Play more football", "ተጨማሪ እግር ኳስ ይጫወቱ")}
+              <span className="km-line block text-pitch-light" style={{ animationDelay: "0.22s" }}>
+                {t("starts right here.", "ከዚህ ይጀምራል።")}
               </span>
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-white/75">
+            <p className="mt-5 max-w-2xl text-base leading-7 text-white/65 sm:text-lg">
               {t(
-                "Addis Ababa is building new pitches everywhere, but finding an open slot or a team to play with is still a guessing game. Kuas Meda gives players fair time slots, open groups to join, and one clear place to book.",
-                "አዲስ አበባ በየቦታው አዳዲስ ሜዳዎችን እየገነባች ነው፣ ነገር ግን ክፍት የሰዓት ክፍተት ወይም አብሮ የሚጫወት ቡድን ማግኘት አሁንም የመገመት ጨዋታ ነው። Kuas Meda ለተጫዋቾች ፍትሃዊ የሰዓት ክፍተቶችን፣ የሚቀላቀሏቸው ክፍት ቡድኖችን እና አንድ ግልጽ የማስያዣ ቦታ ይሰጣል",
+                "From finding an open pitch to meeting your team, Kuas Meda keeps every step simple, fair, and ready when you are.",
+                "ክፍት ሜዳ ከማግኘት እስከ ቡድንዎን ማግኘት ድረስ፣ Kuas Meda እያንዳንዱን ደረጃ ቀላል፣ ፍትሃዊ እና ዝግጁ ያደርገዋል።",
               )}
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg">
+
+            <div className="home-steps mt-9">
+              {heroSteps.map((step, index) => (
+                <div key={step.title} className="home-step group" style={{ animationDelay: `${280 + index * 130}ms` }}>
+                  <span className="home-step__icon">
+                    <step.icon className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <h2 className="text-base font-bold tracking-tight sm:text-lg">{step.title}</h2>
+                    <p className="mt-1.5 max-w-[14rem] text-xs leading-5 text-white/50 sm:text-sm">
+                      {step.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Button asChild size="lg" className="km-action shadow-lg shadow-pitch/20">
                 <Link href="/fields">
                   {t("Browse fields", "ሜዳዎችን ይመልከቱ")} <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -67,43 +114,74 @@ export default async function HomePage() {
                 asChild
                 size="lg"
                 variant="outline"
-                className="border-white/20 bg-white/5 text-white hover:bg-white/10"
+                className="km-action border-white/15 bg-white/[0.04] text-white hover:border-white/30 hover:bg-white/[0.09]"
               >
                 <Link href="/groups">{t("Find an open group", "ክፍት ቡድን ያግኙ")}</Link>
               </Button>
             </div>
 
-            <dl className="mt-10 grid max-w-md grid-cols-3 gap-4">
+            <dl className="mt-9 grid max-w-lg grid-cols-3 gap-4 border-t border-white/10 pt-7">
               {[
                 { label: t("Fields", "ሜዳዎች"), value: `${stats.fields}+` },
                 { label: t("Open groups", "ክፍት ቡድኖች"), value: stats.openGroups },
                 { label: t("Sub-cities", "ክፍለ ከተሞች"), value: "6" },
-              ].map((s) => (
-                <div key={s.label}>
-                  <dt className="text-2xl font-extrabold">{s.value}</dt>
-                  <dd className="text-xs uppercase tracking-wide text-white/50">
-                    {s.label}
+              ].map((stat) => (
+                <div key={stat.label} className="group">
+                  <dt className="text-2xl font-extrabold transition-colors group-hover:text-pitch-light">{stat.value}</dt>
+                  <dd className="mt-0.5 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-white/40">
+                    {stat.label}
                   </dd>
                 </div>
               ))}
             </dl>
           </div>
 
-          {/* Floating field preview */}
-          <div className="animate-fade-up lg:justify-self-end">
-            <div className="grid gap-4 sm:grid-cols-2">
-              {featuredFields.slice(0, 2).map((field, i) => (
-                <div
-                  key={field.id}
-                  className={`animate-float ${i === 1 ? "sm:mt-10" : ""}`}
-                  style={{ animationDelay: `${i * 1.3}s` }}
-                >
-                  <div className="rounded-2xl bg-white p-1 shadow-2xl shadow-black/40">
-                    <FieldCard field={field} />
-                  </div>
+          <div className="home-field-stack" aria-label={t("Featured fields", "ተመራጭ ሜዳዎች")}>
+            {featuredFields.slice(0, 2).map((field, index) => {
+              const openSlots = getSlotsForField(field.id).filter((slot) => slot.status === "available").length;
+              return (
+                <div key={field.id} className={`home-field-preview home-field-preview--${index + 1}`}>
+                  <TiltCard max={7} rest={index === 0 ? -1.2 : 1.2} lift={10} className="rounded-[1.4rem]" glare>
+                    <Link href={`/fields/${field.id}`} className="group block rounded-[1.4rem] bg-white p-3 text-navy shadow-2xl shadow-black/45">
+                      <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-slate-200">
+                        {field.image_url && (
+                          <Image
+                            src={field.image_url}
+                            alt={field.name}
+                            fill
+                            priority={index === 0}
+                            sizes="(max-width: 640px) 90vw, 380px"
+                            className="object-cover transition duration-700 group-hover:scale-110"
+                          />
+                        )}
+                        <span className="absolute left-3 top-3 rounded-lg bg-navy/80 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">
+                          {field.field_type}
+                        </span>
+                      </div>
+                      <div className="px-1 pb-1 pt-4">
+                        <div className="flex items-start justify-between gap-3">
+                          <h2 className="font-bold leading-tight">{field.name}</h2>
+                          <p className="whitespace-nowrap text-sm font-extrabold text-pitch">
+                            {formatBirr(field.price_per_hour)}
+                            <span className="text-[0.68rem] font-normal text-slate-500">{t("/hr", "/ሰዓት")}</span>
+                          </p>
+                        </div>
+                        <p className="mt-2 flex items-start gap-1.5 text-xs leading-5 text-slate-500">
+                          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                          {field.sub_city} · {field.location_name}
+                        </p>
+                        <div className="mt-3 flex items-center gap-1.5 border-t border-slate-100 pt-3 text-xs font-bold text-emerald-700">
+                          <Clock3 className="h-3.5 w-3.5" />
+                          {openSlots > 0
+                            ? t(`${openSlots} open slot${openSlots === 1 ? "" : "s"}`, `${openSlots} ክፍት ቦታዎች`)
+                            : t("More slots coming soon", "ተጨማሪ ሰዓቶች በቅርቡ")}
+                        </div>
+                      </div>
+                    </Link>
+                  </TiltCard>
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
         </div>
       </section>

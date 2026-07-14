@@ -27,6 +27,7 @@ export async function SiteFooter() {
             <li><Link href="/groups" className="hover:text-pitch-light">{t("Open groups", "ክፍት ቡድኖች")}</Link></li>
             <li><Link href="/groups/create" className="hover:text-pitch-light">{t("Create a group", "ቡድን ይፍጠሩ")}</Link></li>
             <li><Link href="/about" className="hover:text-pitch-light">{t("How it works", "እንዴት እንደሚሰራ")}</Link></li>
+            <li><Link href="/support" className="hover:text-pitch-light">{t("Support", "ድጋፍ")}</Link></li>
           </ul>
         </div>
 

@@ -78,7 +78,7 @@ export function DashboardShell({
 
   return (
     <div className="container grid gap-8 py-8 lg:grid-cols-[220px_1fr]">
-      <aside className="lg:sticky lg:top-24 lg:h-fit">
+      <aside className="animate-fade-up lg:sticky lg:top-24 lg:h-fit">
         <nav className="flex gap-1 overflow-x-auto lg:flex-col">
           {nav.map((item) => {
             const active = pathname === item.href;
@@ -87,7 +87,7 @@ export function DashboardShell({
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  "flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-[color,background-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 lg:hover:translate-x-1 lg:hover:translate-y-0",
                   active
                     ? "bg-pitch text-white"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -101,7 +101,7 @@ export function DashboardShell({
         </nav>
       </aside>
 
-      <main className="min-w-0">
+      <main className="min-w-0 animate-fade-up [animation-delay:80ms]">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
