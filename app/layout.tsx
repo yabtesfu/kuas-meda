@@ -35,8 +35,14 @@ export default async function RootLayout({
 }) {
   const lang = await getLang();
   return (
-    <html lang={lang} className={`${inter.variable} ${ethiopic.variable}`} suppressHydrationWarning>
+    <html
+      lang={lang}
+      translate="no"
+      className={`notranslate ${inter.variable} ${ethiopic.variable}`}
+      suppressHydrationWarning
+    >
       <head>
+        <meta name="google" content="notranslate" />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script
           dangerouslySetInnerHTML={{

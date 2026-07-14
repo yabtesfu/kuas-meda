@@ -33,10 +33,11 @@ export function LangToggle({ className }: { className?: string }) {
     <button
       type="button"
       onClick={toggle}
+      translate="no"
       aria-label={lang === "am" ? "Switch to English" : "ወደ አማርኛ ቀይር"}
       title={lang === "am" ? "English" : "አማርኛ"}
       className={cn(
-        "inline-flex h-9 items-center gap-1 rounded-md border border-border bg-card px-2.5 text-xs font-bold text-foreground transition-[background-color,transform] hover:bg-muted active:scale-[0.96] active:bg-muted",
+        "notranslate inline-flex h-9 items-center gap-1 rounded-md border border-border bg-card px-2.5 text-xs font-bold text-foreground transition-[background-color,transform] hover:bg-muted active:scale-[0.96] active:bg-muted",
         className,
       )}
     >

@@ -64,7 +64,8 @@ export function Logo({
     <Link
       href={href}
       aria-label="Kuas Meda"
-      className={cn("group inline-flex items-center gap-2 font-extrabold", className)}
+      translate="no"
+      className={cn("notranslate group inline-flex items-center gap-2 font-extrabold", className)}
     >
       <LogoMark className={cn("shrink-0", markClassName)} />
       <span className="inline-flex flex-col leading-none">
