@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { ThemeToggle, LangToggle } from "@/components/site-controls";
+import { SupportWidget } from "@/components/support-widget";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
@@ -31,23 +32,31 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border bg-background/85 backdrop-blur">
-      <div className="container flex h-16 items-center justify-between">
+    <header className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur">
+      <div className="container flex h-16 items-center justify-between gap-4">
         <Logo markClassName="h-8 w-8" />
 
-        <nav className="hidden items-center gap-1 md:flex">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
-                pathname.startsWith(item.href) && "text-foreground",
-              )}
-            >
-              {t(item.en, item.am)}
-            </Link>
-          ))}
+        {/* Oval capsule nav + support */}
+        <nav className="hidden items-center rounded-full border border-border bg-muted/50 p-1 shadow-sm backdrop-blur md:flex">
+          {NAV.map((item) => {
+            const active = pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
+                  active
+                    ? "bg-card text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {t(item.en, item.am)}
+              </Link>
+            );
+          })}
+          <span aria-hidden className="mx-1 h-5 w-px self-center bg-border" />
+          <SupportWidget />
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
@@ -56,7 +65,9 @@ export function SiteHeader() {
           {user ? (
             <>
               <Button asChild variant="ghost" size="sm">
-                <Link href={dashboardPathForRole(user.role)}>{t("Dashboard", "ዳሽቦርድ")}</Link>
+                <Link href={dashboardPathForRole(user.role)}>
+                  {t("Dashboard", "ዳሽቦርድ")}
+                </Link>
               </Button>
               <Button variant="outline" size="sm" onClick={handleLogout}>
                 {t("Log out", "ይውጡ")}
@@ -100,11 +111,16 @@ export function SiteHeader() {
                 {t(item.en, item.am)}
               </Link>
             ))}
+            <div className="mt-1 rounded-lg border border-border p-1">
+              <SupportWidget fullWidth onNavigate={() => setOpen(false)} />
+            </div>
             <div className="mt-2 flex flex-col gap-2 border-t border-border pt-3">
               {user ? (
                 <>
                   <Button asChild variant="outline" onClick={() => setOpen(false)}>
-                    <Link href={dashboardPathForRole(user.role)}>{t("Dashboard", "ዳሽቦርድ")}</Link>
+                    <Link href={dashboardPathForRole(user.role)}>
+                      {t("Dashboard", "ዳሽቦርድ")}
+                    </Link>
                   </Button>
                   <Button variant="ghost" onClick={handleLogout}>
                     {t("Log out", "ይውጡ")}

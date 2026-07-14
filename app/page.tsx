@@ -37,10 +37,18 @@ export default async function HomePage() {
             <Badge variant="success" className="mb-5">
               <Sparkles className="h-3.5 w-3.5" /> {t("Now in Addis Ababa", "አሁን በአዲስ አበባ")}
             </Badge>
-            <h1 className="text-balance text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-              {t("Find a field. Join a game.", "ሜዳ ያግኙ። ጨዋታ ይቀላቀሉ")}{" "}
-              <span className="text-pitch-light">
-                {t("Play more football.", "ተጨማሪ እግር ኳስ ይጫወቱ")}
+            <h1 className="text-balance text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+              <span className="km-line block" style={{ animationDelay: "0.08s" }}>
+                {t("Find a field", "ሜዳ ያግኙ")}
+              </span>
+              <span className="km-line block" style={{ animationDelay: "0.22s" }}>
+                {t("Join a game", "ጨዋታ ይቀላቀሉ")}
+              </span>
+              <span
+                className="km-line block text-pitch-light"
+                style={{ animationDelay: "0.36s" }}
+              >
+                {t("Play more football", "ተጨማሪ እግር ኳስ ይጫወቱ")}
               </span>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-white/75">
@@ -315,10 +323,11 @@ export default async function HomePage() {
             )}
           </p>
         </div>
-        <div className="mt-12 grid gap-6 md:grid-cols-4">
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 md:grid-cols-4">
           {[
             {
               n: 1,
+              icon: Search,
               t: t("Find a field", "ሜዳ ያግኙ"),
               d: t(
                 "Search pitches near you by area, type, and price.",
@@ -327,6 +336,7 @@ export default async function HomePage() {
             },
             {
               n: 2,
+              icon: CalendarClock,
               t: t("Pick a slot or group", "ክፍተት ወይም ቡድን ይምረጡ"),
               d: t(
                 "Choose an open time slot or join an existing group.",
@@ -335,6 +345,7 @@ export default async function HomePage() {
             },
             {
               n: 3,
+              icon: UserPlus,
               t: t("Apply & get accepted", "ያመልክቱ እና ይቀበሉ"),
               d: t(
                 "Send a quick application; the organizer confirms you.",
@@ -343,6 +354,7 @@ export default async function HomePage() {
             },
             {
               n: 4,
+              icon: Trophy,
               t: t("Show up & play", "ይምጡ እና ይጫወቱ"),
               d: t(
                 "Get your booking details and enjoy the game.",
@@ -350,12 +362,32 @@ export default async function HomePage() {
               ),
             },
           ].map((s, i) => (
-            <Reveal key={s.n} delay={i * 120} className="group relative">
-              <div className="grid h-11 w-11 place-items-center rounded-full bg-navy text-lg font-extrabold text-white shadow-sm transition-all duration-300 group-hover:-translate-y-1 group-hover:rotate-6 group-hover:bg-pitch group-hover:shadow-lg group-hover:shadow-pitch/30">
-                {s.n}
-              </div>
-              <h3 className="mt-4 font-bold">{s.t}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{s.d}</p>
+            <Reveal key={s.n} delay={i * 110} className="flex">
+              <TiltCard
+                className="flex flex-1 rounded-2xl"
+                rest={[-1.4, 0.9, -0.9, 1.4][i] ?? 0}
+                max={8}
+              >
+                <div className="group relative flex flex-1 flex-col overflow-hidden rounded-2xl border border-white/10 p-6 text-white">
+                  <div
+                    aria-hidden
+                    className="absolute inset-0 bg-gradient-to-br from-[#15442e] via-[#0d3521] to-[#06121c]"
+                  />
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute -right-3 -top-5 select-none text-8xl font-black leading-none text-white/[0.06]"
+                  >
+                    {s.n}
+                  </span>
+                  <div className="relative z-10">
+                    <span className="inline-grid h-12 w-12 place-items-center rounded-xl bg-pitch/20 text-pitch-light ring-1 ring-inset ring-white/10 transition-all duration-300 group-hover:scale-110 group-hover:bg-pitch/30">
+                      <s.icon className="h-6 w-6" />
+                    </span>
+                    <h3 className="mt-4 text-lg font-bold">{s.t}</h3>
+                    <p className="mt-1.5 text-sm text-white/60">{s.d}</p>
+                  </div>
+                </div>
+              </TiltCard>
             </Reveal>
           ))}
         </div>
