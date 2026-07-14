@@ -298,15 +298,16 @@ export default async function AboutPage() {
 
               <div className="about-match-signals">
                 {[
-                  t("Distance", "ርቀት"),
-                  t("Skill match", "የክህሎት ተመሳሳይነት"),
-                  t("Reliability", "ታማኝነት"),
-                  t("Time fit", "የሰዓት ተስማሚነት"),
-                ].map((signal, index) => (
-                  <div className="about-match-signal" key={signal}>
-                    <span>0{index + 1}</span>
-                    <p>{signal}</p>
-                    <Check className="h-4 w-4" />
+                  { icon: MapPin, label: t("Distance", "ርቀት") },
+                  { icon: Target, label: t("Skill match", "የክህሎት ተመሳሳይነት") },
+                  { icon: ShieldCheck, label: t("Reliability", "ታማኝነት") },
+                  { icon: Clock3, label: t("Time fit", "የሰዓት ተስማሚነት") },
+                ].map((signal) => (
+                  <div className="about-match-signal group" key={signal.label}>
+                    <span className="about-match-signal__icon" aria-hidden>
+                      <signal.icon />
+                    </span>
+                    <p>{signal.label}</p>
                   </div>
                 ))}
               </div>
