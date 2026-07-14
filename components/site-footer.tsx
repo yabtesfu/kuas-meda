@@ -13,7 +13,7 @@ export async function SiteFooter() {
           <p className="mt-3 max-w-sm text-sm text-white/70">
             {t(
               "Find nearby football fields, join open groups, and book fair time slots across Addis Ababa. Built for players, organizers, and field operators.",
-              "በአዲስ አበባ አቅራቢያ ያሉ የእግር ኳስ ሜዳዎችን ያግኙ፣ ክፍት ቡድኖችን ይቀላቀሉ፣ ፍትሃዊ የሰዓት ክፍተቶችን ያስይዙ። ለተጫዋቾች፣ ለአዘጋጆች እና ለሜዳ አንቀሳቃሾች የተሰራ።",
+              "በአዲስ አበባ አቅራቢያ ያሉ የእግር ኳስ ሜዳዎችን ያግኙ፣ ክፍት ቡድኖችን ይቀላቀሉ፣ ፍትሃዊ የሰዓት ክፍተቶችን ያስይዙ። ለተጫዋቾች፣ ለአዘጋጆች እና ለሜዳ አንቀሳቃሾች የተሰራ",
             )}
           </p>
         </div>
@@ -43,7 +43,7 @@ export async function SiteFooter() {
       </div>
       <div className="border-t border-white/10">
         <div className="container flex flex-col items-center justify-between gap-2 py-5 text-xs text-white/50 sm:flex-row">
-          <p>{t("© 2026 Kuas Meda. Demo build for Addis Ababa.", "© 2026 ኳስ ሜዳ። ለአዲስ አበባ የተሰራ የናሙና ስሪት።")}</p>
+          <p>{t("© 2026 Kuas Meda. Demo build for Addis Ababa.", "© 2026 ኳስ ሜዳ። ለአዲስ አበባ የተሰራ የናሙና ስሪት")}</p>
           <p>{t("Made for the beautiful game ⚽", "ለውቢቷ ጨዋታ የተሰራ ⚽")}</p>
         </div>
       </div>

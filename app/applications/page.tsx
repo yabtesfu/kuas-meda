@@ -39,7 +39,7 @@ export default function ApplicationsPage() {
       title={t("My applications", "የእኔ ማመልከቻዎች")}
       description={t(
         "Track the groups you've applied to join.",
-        "ለመቀላቀል ያመለከቷቸውን ቡድኖች ይከታተሉ።",
+        "ለመቀላቀል ያመለከቷቸውን ቡድኖች ይከታተሉ",
       )}
       nav={playerNav}
       allow={["player"]}
@@ -99,7 +99,7 @@ export default function ApplicationsPage() {
           <p className="mt-1 text-sm text-muted-foreground">
             {t(
               "When you apply to a group, it will show up here.",
-              "ቡድን ላይ ሲያመለክቱ እዚህ ይታያል።",
+              "ቡድን ላይ ሲያመለክቱ እዚህ ይታያል",
             )}
           </p>
           <Button asChild className="mt-4">

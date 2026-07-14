@@ -63,7 +63,7 @@ export default function GroupsPage() {
             </span>{" "}
             {t(
               "based on distance, skill level, reliability and timing.",
-              "ያሳያል፣ ይህም በርቀት፣ በክህሎት ደረጃ፣ በአስተማማኝነት እና በጊዜ ላይ የተመሠረተ ነው።",
+              "ያሳያል፣ ይህም በርቀት፣ በክህሎት ደረጃ፣ በአስተማማኝነት እና በጊዜ ላይ የተመሠረተ ነው",
             )}
           </p>
         </div>
@@ -134,7 +134,7 @@ export default function GroupsPage() {
         <div className="rounded-2xl border border-dashed border-border py-20 text-center text-muted-foreground">
           {t(
             "No groups match your filters yet.",
-            "እስካሁን ከማጣሪያዎችዎ ጋር የሚዛመድ ቡድን የለም።",
+            "እስካሁን ከማጣሪያዎችዎ ጋር የሚዛመድ ቡድን የለም",
           )}
         </div>
       )}

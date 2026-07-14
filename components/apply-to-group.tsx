@@ -33,7 +33,7 @@ export function ApplyToGroup({
         <p className="text-sm text-muted-foreground">
           {t(
             "Log in as a player to apply to this group.",
-            "በዚህ ቡድን ለማመልከት እንደ ተጫዋች ይግቡ።",
+            "በዚህ ቡድን ለማመልከት እንደ ተጫዋች ይግቡ",
           )}
         </p>
         <Button asChild className="mt-3">
@@ -51,7 +51,7 @@ export function ApplyToGroup({
         {t("You're signed in as", "እንደ")} {user.role.replace("_", " ")}
         {t(
           ". Switch to a player account to apply.",
-          " ገብተዋል። ለማመልከት ወደ ተጫዋች መለያ ይቀይሩ።",
+          " ገብተዋል። ለማመልከት ወደ ተጫዋች መለያ ይቀይሩ",
         )}
       </p>
     );
@@ -72,7 +72,7 @@ export function ApplyToGroup({
           <Link href="/applications" className="underline">
             {t("My applications", "የእኔ ማመልከቻዎች")}
           </Link>
-          {t(".", " ውስጥ ይከታተሉት።")}
+          {t(".", " ውስጥ ይከታተሉት")}
         </p>
       </div>
     );
@@ -83,7 +83,7 @@ export function ApplyToGroup({
       <p className="rounded-xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
         {t(
           "This group is currently full. Check back later or browse other groups.",
-          "ይህ ቡድን አሁን ሞልቷል። ቆየት ብለው ይመለሱ ወይም ሌሎች ቡድኖችን ይመልከቱ።",
+          "ይህ ቡድን አሁን ሞልቷል። ቆየት ብለው ይመለሱ ወይም ሌሎች ቡድኖችን ይመልከቱ",
         )}
       </p>
     );

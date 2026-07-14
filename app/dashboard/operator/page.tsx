@@ -119,7 +119,7 @@ export default function OperatorDashboard() {
       title={t("Operator dashboard", "የአንቀሳቃሽ ዳሽቦርድ")}
       description={t(
         "Manage your fields, publish time slots, and handle bookings.",
-        "ሜዳዎችዎን ያስተዳድሩ፣ የጊዜ ቦታዎችን ያውጡ እና ቦታ ማስያዣዎችን ይያዙ።",
+        "ሜዳዎችዎን ያስተዳድሩ፣ የጊዜ ቦታዎችን ያውጡ እና ቦታ ማስያዣዎችን ይያዙ",
       )}
       nav={operatorNav}
       allow={["field_operator"]}
@@ -221,7 +221,7 @@ export default function OperatorDashboard() {
               ))}
               {bookings.length === 0 && (
                 <p className="p-6 text-sm text-muted-foreground">
-                  {t("No bookings yet.", "እስካሁን ቦታ ማስያዣ የለም።")}
+                  {t("No bookings yet.", "እስካሁን ቦታ ማስያዣ የለም")}
                 </p>
               )}
             </div>
@@ -300,7 +300,7 @@ function FieldManager({
             ))
           ) : (
             <p className="text-sm text-muted-foreground">
-              {t("No slots yet - add one below.", "እስካሁን ቦታ የለም - ከታች አንድ ይጨምሩ።")}
+              {t("No slots yet: add one below.", "እስካሁን ቦታ የለም: ከታች አንድ ይጨምሩ")}
             </p>
           )}
         </div>

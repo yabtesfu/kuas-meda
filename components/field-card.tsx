@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatBirr } from "@/lib/utils";
 import { getSlotsForField } from "@/lib/mock-data";
+import { TiltCard } from "@/components/tilt-card";
 import { useT } from "@/lib/i18n";
 import type { Field } from "@/types/database";
 
@@ -18,7 +19,8 @@ export function FieldCard({ field }: { field: Field }) {
 
   return (
     <Link href={`/fields/${field.id}`} className="group block">
-      <Card className="hover-lift overflow-hidden">
+      <TiltCard className="overflow-hidden rounded-2xl" max={8}>
+      <Card className="overflow-hidden">
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
           {field.image_url && (
             <Image
@@ -61,6 +63,7 @@ export function FieldCard({ field }: { field: Field }) {
           </div>
         </CardContent>
       </Card>
+      </TiltCard>
     </Link>
   );
 }

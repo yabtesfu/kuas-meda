@@ -21,9 +21,9 @@ export function formatDate(iso: string) {
   });
 }
 
-/** Format a HH:mm - HH:mm time range. */
+/** Format a HH:mm–HH:mm time range. */
 export function formatTimeRange(start: string, end: string) {
-  return `${start} - ${end}`;
+  return `${start} – ${end}`;
 }
 
 /** Turn a string into initials for avatar fallbacks. */

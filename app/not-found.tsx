@@ -12,7 +12,7 @@ export default async function NotFound() {
       <p className="mt-2 text-muted-foreground">
         {t(
           "We couldn't find that page. Let's get you back in the game.",
-          "ያንን ገጽ ማግኘት አልቻልንም። ወደ ጨዋታው እንመልስዎ።",
+          "ያንን ገጽ ማግኘት አልቻልንም። ወደ ጨዋታው እንመልስዎ",
         )}
       </p>
       <div className="mt-6 flex gap-3">

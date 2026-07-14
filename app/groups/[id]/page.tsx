@@ -196,8 +196,8 @@ export default async function GroupDetailPage({
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 {t(
-                  "Organizer view - accept or reject from your dashboard.",
-                  "የአዘጋጅ እይታ - ከዳሽቦርድዎ ይቀበሉ ወይም ውድቅ ያድርጉ።",
+                  "Organizer view: accept or reject from your dashboard.",
+                  "የአዘጋጅ እይታ: ከዳሽቦርድዎ ይቀበሉ ወይም ውድቅ ያድርጉ",
                 )}
               </p>
               <div className="mt-4 space-y-3">
@@ -271,7 +271,7 @@ export default async function GroupDetailPage({
               <p className="mt-4 text-[11px] leading-relaxed text-muted-foreground">
                 {t(
                   "Match score is a placeholder built from five signals. It's structured to become real matchmaking once live location and history data are connected.",
-                  "የተዛማጅነት ውጤቱ ከአምስት ምልክቶች የተገነባ ጊዜያዊ ነው። ቀጥታ የአካባቢ እና የታሪክ መረጃ ሲገናኝ ወደ እውነተኛ ማዛመድ እንዲቀየር ተዘጋጅቷል።",
+                  "የተዛማጅነት ውጤቱ ከአምስት ምልክቶች የተገነባ ጊዜያዊ ነው። ቀጥታ የአካባቢ እና የታሪክ መረጃ ሲገናኝ ወደ እውነተኛ ማዛመድ እንዲቀየር ተዘጋጅቷል",
                 )}
               </p>
             </CardContent>

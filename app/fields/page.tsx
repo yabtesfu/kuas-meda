@@ -43,7 +43,7 @@ export default function FieldsPage() {
         <p className="mt-2 text-muted-foreground">
           {t(
             "Browse pitches by area, type, and price. Tap a field to see its available time slots.",
-            "ሜዳዎችን በአካባቢ፣ በዓይነት እና በዋጋ ያስሱ። ክፍት የሰዓት ክፍተቶቹን ለማየት ሜዳ ይንኩ።",
+            "ሜዳዎችን በአካባቢ፣ በዓይነት እና በዋጋ ያስሱ። ክፍት የሰዓት ክፍተቶቹን ለማየት ሜዳ ይንኩ",
           )}
         </p>
       </div>
@@ -92,7 +92,7 @@ export default function FieldsPage() {
         <div className="rounded-2xl border border-dashed border-border py-20 text-center text-muted-foreground">
           {t(
             "No fields match your filters yet.",
-            "እስካሁን ከማጣሪያዎችዎ ጋር የሚዛመድ ሜዳ የለም።",
+            "እስካሁን ከማጣሪያዎችዎ ጋር የሚዛመድ ሜዳ የለም",
           )}
         </div>
       )}

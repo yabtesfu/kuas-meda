@@ -44,7 +44,7 @@ export default function CreateGroupPage() {
           {t("Your session", "የእርስዎ ክፍለ ጊዜ")} “{title || t("New group", "አዲስ ቡድን")}”{" "}
           {t(
             "is live. Players can now find it on the groups page and apply to join.",
-            "አሁን ቀጥታ ነው። ተጫዋቾች በቡድኖች ገጽ ላይ ሊያገኙት እና ለመቀላቀል ማመልከት ይችላሉ።",
+            "አሁን ቀጥታ ነው። ተጫዋቾች በቡድኖች ገጽ ላይ ሊያገኙት እና ለመቀላቀል ማመልከት ይችላሉ",
           )}
         </p>
         <div className="mt-6 flex justify-center gap-3">
@@ -76,20 +76,20 @@ export default function CreateGroupPage() {
       <p className="mt-2 text-muted-foreground">
         {t(
           "Set up a session on any field & slot, then review applicants who want to join.",
-          "በማንኛውም ሜዳ እና ክፍተት ላይ ክፍለ ጊዜ ያዘጋጁ፣ ከዚያ ለመቀላቀል የሚፈልጉ አመልካቾችን ይገምግሙ።",
+          "በማንኛውም ሜዳ እና ክፍተት ላይ ክፍለ ጊዜ ያዘጋጁ፣ ከዚያ ለመቀላቀል የሚፈልጉ አመልካቾችን ይገምግሙ",
         )}
       </p>
 
       {!loading && !user && (
         <div className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
           {t(
-            "You're not logged in - this demo will still let you create a group, but",
-            "አልገቡም - ይህ ማሳያ አሁንም ቡድን እንዲፈጥሩ ይፈቅድልዎታል፣ ነገር ግን",
+            "You're not logged in, this demo will still let you create a group, but",
+            "አልገቡም፣ ይህ ማሳያ አሁንም ቡድን እንዲፈጥሩ ይፈቅድልዎታል፣ ነገር ግን",
           )}{" "}
           <Link href="/login" className="font-semibold underline">
             {t("log in", "ይግቡ")}
           </Link>{" "}
-          {t("to save it to your dashboard.", "ወደ ዳሽቦርድዎ ለማስቀመጥ።")}
+          {t("to save it to your dashboard.", "ወደ ዳሽቦርድዎ ለማስቀመጥ")}
         </div>
       )}
 
@@ -142,7 +142,7 @@ export default function CreateGroupPage() {
                 >
                   {fields.map((f) => (
                     <option key={f.id} value={f.id}>
-                      {f.name} - {f.sub_city}
+                      {f.name} Â· {f.sub_city}
                     </option>
                   ))}
                 </Select>
@@ -167,8 +167,8 @@ export default function CreateGroupPage() {
                 {slots.length === 0 && (
                   <p className="mt-1 text-xs text-muted-foreground">
                     {t(
-                      "No open slots for this field - pick another.",
-                      "ለዚህ ሜዳ ክፍት ክፍተት የለም - ሌላ ይምረጡ።",
+                      "No open slots for this field: pick another.",
+                      "ለዚህ ሜዳ ክፍት ክፍተት የለም: ሌላ ይምረጡ",
                     )}
                   </p>
                 )}
@@ -216,8 +216,8 @@ export default function CreateGroupPage() {
 
             <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
               {t(
-                "No need to pick positions - players just join, and teams are balanced fairly at game time.",
-                "ቦታዎችን መምረጥ አያስፈልግም - ተጫዋቾች በቀላሉ ይቀላቀላሉ፣ ቡድኖችም በጨዋታ ጊዜ በፍትሃዊነት ይመዘናሉ።",
+                "No need to pick positions, players just join, and teams are balanced fairly at game time.",
+                "ቦታዎችን መምረጥ አያስፈልግም፣ ተጫዋቾች በቀላሉ ይቀላቀላሉ፣ ቡድኖችም በጨዋታ ጊዜ በፍትሃዊነት ይመዘናሉ",
               )}
             </p>
 

@@ -53,7 +53,7 @@ export function FieldMap({
         <p className="text-xs text-muted-foreground">
           {t(
             "This field hasn't pinned its exact location yet.",
-            "ይህ ሜዳ ትክክለኛ ቦታውን ገና አልሰካም።",
+            "ይህ ሜዳ ትክክለኛ ቦታውን ገና አልሰካም",
           )}
         </p>
       </div>

@@ -191,3 +191,134 @@
     100% { opacity: 0; visibility: hidden; }
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Interaction & texture layer
+--------------------------------------------------------------------------- */
+
+/* Pointer-reactive tilt (components/tilt-card.tsx) */
+.tilt {
+  position: relative;
+  border-radius: 1.25rem;
+  transform: perspective(var(--persp, 950px)) rotate(var(--rest, 0deg))
+    rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0px))
+    scale(var(--sc, 1));
+  transform-style: preserve-3d;
+  transition:
+    transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.45s ease;
+  will-change: transform;
+}
+.tilt.tilting {
+  transition:
+    transform 0.12s ease-out,
+    box-shadow 0.2s ease;
+  box-shadow: 0 26px 55px -22px rgba(2, 12, 27, 0.5);
+  z-index: 1;
+}
+.dark .tilt.tilting {
+  box-shadow: 0 26px 60px -24px rgba(0, 0, 0, 0.75);
+}
+
+.tilt__glare {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    160px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.3),
+    rgba(255, 255, 255, 0) 46%
+  );
+  mix-blend-mode: soft-light;
+}
+.tilt.tilting .tilt__glare {
+  opacity: 1;
+}
+.dark .tilt__glare {
+  background: radial-gradient(
+    180px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(96, 235, 158, 0.24),
+    rgba(255, 255, 255, 0) 50%
+  );
+  mix-blend-mode: screen;
+}
+
+/* Subtle film grain for textured sections (add .grain to a section) */
+.grain {
+  position: relative;
+  isolation: isolate;
+}
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.4;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+}
+.grain > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Soft ambient glow blobs (decorative, sit behind content) */
+.glow-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(72px);
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Drifting sheen for CTA panels */
+@keyframes km-sheen {
+  0% { transform: translateX(-130%) skewX(-18deg); }
+  55%, 100% { transform: translateX(340%) skewX(-18deg); }
+}
+.sheen {
+  position: relative;
+  overflow: hidden;
+}
+.sheen::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40%;
+  height: 100%;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 255, 255, 0.16),
+    transparent
+  );
+  transform: translateX(-130%) skewX(-18deg);
+  animation: km-sheen 6.5s ease-in-out infinite;
+}
+
+/* Gentle idle bob with per-card rhythm (set --bob-dur / --bob-delay inline) */
+@keyframes km-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+.bob {
+  animation: km-bob var(--bob-dur, 6s) ease-in-out var(--bob-delay, 0s) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt {
+    transition: none;
+    transform: none !important;
+  }
+  .sheen::after,
+  .bob {
+    animation: none !important;
+  }
+}

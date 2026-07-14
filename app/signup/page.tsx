@@ -62,7 +62,7 @@ export default function SignupPage() {
         <p className="mt-2 text-sm text-muted-foreground">
           {t(
             "Choose your role to get a workspace built for you. It's a demo, so you'll be signed in instantly.",
-            "ለእርስዎ የተዘጋጀ የስራ ቦታ ለማግኘት ሚናዎን ይምረጡ። ማሳያ ስለሆነ ወዲያውኑ ይገባሉ።",
+            "ለእርስዎ የተዘጋጀ የስራ ቦታ ለማግኘት ሚናዎን ይምረጡ። ማሳያ ስለሆነ ወዲያውኑ ይገባሉ",
           )}
         </p>
       </div>
@@ -130,8 +130,8 @@ export default function SignupPage() {
               </Select>
               <p className="mt-1.5 text-xs text-muted-foreground">
                 {t(
-                  "No need to choose a position - you just join as a player and teams are balanced at game time.",
-                  "ቦታ መምረጥ አያስፈልግም - በተጫዋችነት ብቻ ይቀላቀላሉ እና ቡድኖች በጨዋታ ሰዓት ይመጣጠናሉ።",
+                  "No need to choose a position, you just join as a player and teams are balanced at game time.",
+                  "ቦታ መምረጥ አያስፈልግም፣ በተጫዋችነት ብቻ ይቀላቀላሉ እና ቡድኖች በጨዋታ ሰዓት ይመጣጠናሉ",
                 )}
               </p>
             </div>

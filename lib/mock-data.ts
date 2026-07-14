@@ -622,7 +622,7 @@ export const groups: Group[] = [
     created_by: "u-player-5",
     title: "22 Mazoria Night League",
     description:
-      "Competitive 7v7 night league at 22 Mazoria. This week's squad is full - follow to catch the next open slot.",
+      "Competitive 7v7 night league at 22 Mazoria. This week's squad is full, follow to catch the next open slot.",
     skill_level: "mixed",
     max_players: 14,
     current_players: 14,

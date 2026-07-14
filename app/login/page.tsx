@@ -39,8 +39,8 @@ export default function LoginPage() {
         <h1 className="text-3xl font-extrabold tracking-tight">{t("Welcome back", "እንኳን ደህና መጡ")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {t(
-            "This is a demo - pick a role and log straight in. No password needed.",
-            "ይህ ማሳያ ነው - ሚና ይምረጡ እና በቀጥታ ይግቡ። የይለፍ ቃል አያስፈልግም።",
+            "This is a demo: pick a role and log straight in. No password needed.",
+            "ይህ ማሳያ ነው: ሚና ይምረጡ እና በቀጥታ ይግቡ። የይለፍ ቃል አያስፈልግም",
           )}
         </p>
       </div>

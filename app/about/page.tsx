@@ -39,7 +39,7 @@ export default async function AboutPage() {
           <p className="mt-5 text-lg text-white/75">
             {t(
               "Addis Ababa is building pitches faster than anyone can keep track of. Kuas Meda turns manual, first-come-first-shout field management into a simple digital system for slots, teams, and bookings.",
-              "አዲስ አበባ ማንም ሊከታተለው ከሚችለው በላይ በፍጥነት ሜዳዎችን እየገነባች ነው። Kuas Meda በእጅ የሚሰራውን፣ 'ቀድሞ የመጣ ቀድሞ ይጫወት' የሜዳ አስተዳደር ወደ ቀላል ዲጂታል ስርዓት ለሰዓት ክፍተቶች፣ ለቡድኖች እና ለማስያዣዎች ይለውጣል።",
+              "አዲስ አበባ ማንም ሊከታተለው ከሚችለው በላይ በፍጥነት ሜዳዎችን እየገነባች ነው። Kuas Meda በእጅ የሚሰራውን፣ 'ቀድሞ የመጣ ቀድሞ ይጫወት' የሜዳ አስተዳደር ወደ ቀላል ዲጂታል ስርዓት ለሰዓት ክፍተቶች፣ ለቡድኖች እና ለማስያዣዎች ይለውጣል",
             )}
           </p>
         </div>
@@ -53,7 +53,7 @@ export default async function AboutPage() {
               t: t("The mission", "ተልዕኮው"),
               d: t(
                 "Make every pitch in the city easy to find, fair to book, and full of players.",
-                "በከተማው ውስጥ ያለ እያንዳንዱ ሜዳ ለማግኘት ቀላል፣ ለማስያዝ ፍትሃዊ እና በተጫዋቾች የተሞላ ማድረግ።",
+                "በከተማው ውስጥ ያለ እያንዳንዱ ሜዳ ለማግኘት ቀላል፣ ለማስያዝ ፍትሃዊ እና በተጫዋቾች የተሞላ ማድረግ",
               ),
             },
             {
@@ -61,7 +61,7 @@ export default async function AboutPage() {
               t: t("For the community", "ለማህበረሰቡ"),
               d: t(
                 "Help newcomers find a team and organizers keep their weekly game alive.",
-                "አዲስ መጤዎች ቡድን እንዲያገኙ እና አዘጋጆች ሳምንታዊ ጨዋታቸውን እንዲቀጥሉ መርዳት።",
+                "አዲስ መጤዎች ቡድን እንዲያገኙ እና አዘጋጆች ሳምንታዊ ጨዋታቸውን እንዲቀጥሉ መርዳት",
               ),
             },
             {
@@ -69,7 +69,7 @@ export default async function AboutPage() {
               t: t("Built on trust", "በመተማመን ላይ የተገነባ"),
               d: t(
                 "Ratings and reliability scores keep games friendly, punctual, and paid.",
-                "ደረጃዎች እና የታማኝነት ነጥቦች ጨዋታዎችን ወዳጃዊ፣ በሰዓቱ እና የተከፈለ ያደርጋሉ።",
+                "ደረጃዎች እና የታማኝነት ነጥቦች ጨዋታዎችን ወዳጃዊ፣ በሰዓቱ እና የተከፈለ ያደርጋሉ",
               ),
             },
           ].map((c) => (
@@ -93,7 +93,7 @@ export default async function AboutPage() {
               t: t("1. Find a field", "1. ሜዳ ያግኙ"),
               d: t(
                 "Browse pitches near you filtered by sub-city, field type (5v5, 7v7, 11v11), and price per hour.",
-                "በአቅራቢያዎ ያሉ ሜዳዎችን በክፍለ ከተማ፣ በሜዳ አይነት (5v5, 7v7, 11v11) እና በሰዓት ዋጋ ተጣርተው ይመልከቱ።",
+                "በአቅራቢያዎ ያሉ ሜዳዎችን በክፍለ ከተማ፣ በሜዳ አይነት (5v5, 7v7, 11v11) እና በሰዓት ዋጋ ተጣርተው ይመልከቱ",
               ),
             },
             {
@@ -101,15 +101,15 @@ export default async function AboutPage() {
               t: t("2. See real availability", "2. ትክክለኛ ክፍትነትን ይመልከቱ"),
               d: t(
                 "Each field publishes time slots. No more showing up to a field that's already booked.",
-                "እያንዳንዱ ሜዳ የሰዓት ክፍተቶችን ያሳያል። ቀድሞ ወደተያዘ ሜዳ መሄድ ቀረ።",
+                "እያንዳንዱ ሜዳ የሰዓት ክፍተቶችን ያሳያል። ቀድሞ ወደተያዘ ሜዳ መሄድ ቀረ",
               ),
             },
             {
               icon: UserPlus,
               t: t("3. Join or create a group", "3. ቡድን ይቀላቀሉ ወይም ይፍጠሩ"),
               d: t(
-                "Solo? Just join an open group as a player - teams are balanced at game time. Have a squad? Create a session and invite applicants.",
-                "ብቻዎን ነዎት? እንደ ተጫዋች ክፍት ቡድን ይቀላቀሉ - ቡድኖች በጨዋታ ሰዓት ይመጣጠናሉ። ቡድን አለዎት? ክፍለ ጊዜ ይፍጠሩ እና አመልካቾችን ይጋብዙ።",
+                "Solo? Just join an open group as a player, teams are balanced at game time. Have a squad? Create a session and invite applicants.",
+                "ብቻዎን ነዎት? እንደ ተጫዋች ክፍት ቡድን ይቀላቀሉ፣ ቡድኖች በጨዋታ ሰዓት ይመጣጠናሉ። ቡድን አለዎት? ክፍለ ጊዜ ይፍጠሩ እና አመልካቾችን ይጋብዙ",
               ),
             },
             {
@@ -117,7 +117,7 @@ export default async function AboutPage() {
               t: t("4. Book & play", "4. ያስይዙ እና ይጫወቱ"),
               d: t(
                 "Organizers book the slot, operators approve it, and everyone gets clear match details.",
-                "አዘጋጆች ክፍተቱን ያስይዛሉ፣ አንቀሳቃሾች ያጸድቁታል፣ እና ሁሉም ግልጽ የጨዋታ ዝርዝሮችን ያገኛል።",
+                "አዘጋጆች ክፍተቱን ያስይዛሉ፣ አንቀሳቃሾች ያጸድቁታል፣ እና ሁሉም ግልጽ የጨዋታ ዝርዝሮችን ያገኛል",
               ),
             },
           ].map((s) => (
@@ -143,8 +143,8 @@ export default async function AboutPage() {
             {t("Every open group shows a ", "እያንዳንዱ ክፍት ቡድን ")}
             <strong>{t("match score", "የማዛመድ ነጥብ")}</strong>
             {t(
-              " - how well it fits you. In this demo it's a transparent placeholder built from four simple signals, and it's structured so it can become real matchmaking later.",
-              " ያሳያል - ለእርስዎ ምን ያህል እንደሚስማማ። በዚህ ማሳያ ውስጥ ከአራት ቀላል ምልክቶች የተገነባ ግልጽ ቦታ ያዥ ነው፣ እና በኋላ እውነተኛ ማዛመድ ሊሆን እንዲችል የተዋቀረ ነው።",
+              ": how well it fits you. In this demo it's a transparent placeholder built from four simple signals, and it's structured so it can become real matchmaking later.",
+              " ያሳያል: ለእርስዎ ምን ያህል እንደሚስማማ። በዚህ ማሳያ ውስጥ ከአራት ቀላል ምልክቶች የተገነባ ግልጽ ቦታ ያዥ ነው፣ እና በኋላ እውነተኛ ማዛመድ ሊሆን እንዲችል የተዋቀረ ነው",
             )}
           </p>
           <div className="mt-6 grid gap-3 sm:grid-cols-4">

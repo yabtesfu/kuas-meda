@@ -5,6 +5,7 @@ import { MapPin, Users, Calendar, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { MatchScoreBadge } from "@/components/match-score";
+import { TiltCard } from "@/components/tilt-card";
 import { formatBirr, formatDate, formatTimeRange } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
 import type { GroupWithRelations } from "@/types/database";
@@ -27,7 +28,8 @@ export function GroupCard({
   const spotsLeft = group.max_players - group.current_players;
 
   return (
-    <Card className="hover-lift flex h-full flex-col overflow-hidden">
+    <TiltCard className="h-full rounded-2xl" max={8}>
+    <Card className="flex h-full flex-col overflow-hidden">
       <CardContent className="flex-1 p-5">
         <div className="mb-2 flex items-center justify-between gap-2">
           <Badge variant="outline">{t(...SKILL_LABEL[group.skill_level])}</Badge>
@@ -90,5 +92,6 @@ export function GroupCard({
         </Link>
       </CardFooter>
     </Card>
+    </TiltCard>
   );
 }

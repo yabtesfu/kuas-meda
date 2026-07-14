@@ -45,7 +45,7 @@ export default function ProfilePage() {
       title={t("My profile", "የእኔ መገለጫ")}
       description={t(
         "Your public football profile and reliability record.",
-        "የእርስዎ ይፋዊ የእግር ኳስ መገለጫ እና የታማኝነት መዝገብ።",
+        "የእርስዎ ይፋዊ የእግር ኳስ መገለጫ እና የታማኝነት መዝገብ",
       )}
       nav={nav}
     >

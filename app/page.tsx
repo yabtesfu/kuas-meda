@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { FieldCard } from "@/components/field-card";
+import { TiltCard } from "@/components/tilt-card";
 import { Reveal } from "@/components/reveal";
 import { getFields, getAdminStats } from "@/lib/mock-data";
 import { getServerT } from "@/lib/i18n-server";
@@ -27,22 +28,25 @@ export default async function HomePage() {
   return (
     <>
       {/* Hero ---------------------------------------------------------- */}
-      <section className="bg-pitch-gradient text-white">
-        <div className="container grid gap-12 py-20 lg:grid-cols-2 lg:items-center lg:py-28">
+      <section className="relative overflow-hidden bg-pitch-gradient text-white">
+        <div aria-hidden className="glow-blob -left-16 -top-24 h-72 w-72 bg-pitch-light" />
+        <div aria-hidden className="glow-blob -bottom-28 right-0 h-80 w-80 bg-pitch" />
+        <div aria-hidden className="grain pointer-events-none absolute inset-0 z-0" />
+        <div className="container relative z-10 grid gap-12 py-20 lg:grid-cols-2 lg:items-center lg:py-28">
           <div className="animate-fade-up">
             <Badge variant="success" className="mb-5">
               <Sparkles className="h-3.5 w-3.5" /> {t("Now in Addis Ababa", "አሁን በአዲስ አበባ")}
             </Badge>
             <h1 className="text-balance text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-              {t("Find a field. Join a game.", "ሜዳ ያግኙ። ጨዋታ ይቀላቀሉ።")}{" "}
+              {t("Find a field. Join a game.", "ሜዳ ያግኙ። ጨዋታ ይቀላቀሉ")}{" "}
               <span className="text-pitch-light">
-                {t("Play more football.", "ተጨማሪ እግር ኳስ ይጫወቱ።")}
+                {t("Play more football.", "ተጨማሪ እግር ኳስ ይጫወቱ")}
               </span>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-white/75">
               {t(
-                "Addis Ababa is building new pitches everywhere - but finding an open slot or a team to play with is still a guessing game. Kuas Meda gives players fair time slots, open groups to join, and one clear place to book.",
-                "አዲስ አበባ በየቦታው አዳዲስ ሜዳዎችን እየገነባች ነው - ነገር ግን ክፍት የሰዓት ክፍተት ወይም አብሮ የሚጫወት ቡድን ማግኘት አሁንም የመገመት ጨዋታ ነው። Kuas Meda ለተጫዋቾች ፍትሃዊ የሰዓት ክፍተቶችን፣ የሚቀላቀሏቸው ክፍት ቡድኖችን እና አንድ ግልጽ የማስያዣ ቦታ ይሰጣል።",
+                "Addis Ababa is building new pitches everywhere, but finding an open slot or a team to play with is still a guessing game. Kuas Meda gives players fair time slots, open groups to join, and one clear place to book.",
+                "አዲስ አበባ በየቦታው አዳዲስ ሜዳዎችን እየገነባች ነው፣ ነገር ግን ክፍት የሰዓት ክፍተት ወይም አብሮ የሚጫወት ቡድን ማግኘት አሁንም የመገመት ጨዋታ ነው። Kuas Meda ለተጫዋቾች ፍትሃዊ የሰዓት ክፍተቶችን፣ የሚቀላቀሏቸው ክፍት ቡድኖችን እና አንድ ግልጽ የማስያዣ ቦታ ይሰጣል",
               )}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -113,19 +117,19 @@ export default async function HomePage() {
               {[
                 t(
                   "You show up to the nearest field and it's already taken by other groups.",
-                  "ወደ ቅርብ ሜዳ ትሄዳለህ፣ ግን ቀድሞውኑ በሌሎች ቡድኖች ተይዟል።",
+                  "ወደ ቅርብ ሜዳ ትሄዳለህ፣ ግን ቀድሞውኑ በሌሎች ቡድኖች ተይዟል",
                 ),
                 t(
                   "There's no digital schedule, so time is handed out first-come, first-shout.",
-                  "ዲጂታል መርሃ ግብር የለም፣ ስለዚህ ሰዓት 'ቀድሞ የመጣ፣ ቀድሞ የጮኸ' በሚል ይሰጣል።",
+                  "ዲጂታል መርሃ ግብር የለም፣ ስለዚህ ሰዓት 'ቀድሞ የመጣ፣ ቀድሞ የጮኸ' በሚል ይሰጣል",
                 ),
                 t(
                   "No fair queue means the loudest group plays, not the one who waited.",
-                  "ፍትሃዊ ወረፋ አለመኖሩ የጠበቀው ሳይሆን ጮክ ብሎ የተናገረው ቡድን እንዲጫወት ያደርጋል።",
+                  "ፍትሃዊ ወረፋ አለመኖሩ የጠበቀው ሳይሆን ጮክ ብሎ የተናገረው ቡድን እንዲጫወት ያደርጋል",
                 ),
                 t(
                   "If you don't have a full team, there's no easy way to find one.",
-                  "ሙሉ ቡድን ከሌለዎት፣ አንድ ለማግኘት ቀላል መንገድ የለም።",
+                  "ሙሉ ቡድን ከሌለዎት፣ አንድ ለማግኘት ቀላል መንገድ የለም",
                 ),
               ].map((item) => (
                 <li key={item} className="flex gap-3 text-muted-foreground">
@@ -150,7 +154,7 @@ export default async function HomePage() {
                   t: t("Nearby fields", "በአቅራቢያ ያሉ ሜዳዎች"),
                   d: t(
                     "See pitches around you with type, price, and open slots.",
-                    "በዙሪያዎ ያሉ ሜዳዎችን ከአይነት፣ ከዋጋ እና ከክፍት ክፍተቶች ጋር ይመልከቱ።",
+                    "በዙሪያዎ ያሉ ሜዳዎችን ከአይነት፣ ከዋጋ እና ከክፍት ክፍተቶች ጋር ይመልከቱ",
                   ),
                 },
                 {
@@ -158,7 +162,7 @@ export default async function HomePage() {
                   t: t("Clear time slots", "ግልጽ የሰዓት ክፍተቶች"),
                   d: t(
                     "Book a real time slot instead of racing to the gate.",
-                    "ወደ በሩ ከመሮጥ ይልቅ ትክክለኛ የሰዓት ክፍተት ያስይዙ።",
+                    "ወደ በሩ ከመሮጥ ይልቅ ትክክለኛ የሰዓት ክፍተት ያስይዙ",
                   ),
                 },
                 {
@@ -166,7 +170,7 @@ export default async function HomePage() {
                   t: t("Open groups", "ክፍት ቡድኖች"),
                   d: t(
                     "Join a group that matches your skill level and schedule.",
-                    "ከክህሎት ደረጃዎ እና ከመርሃ ግብርዎ ጋር የሚስማማ ቡድን ይቀላቀሉ።",
+                    "ከክህሎት ደረጃዎ እና ከመርሃ ግብርዎ ጋር የሚስማማ ቡድን ይቀላቀሉ",
                   ),
                 },
                 {
@@ -174,15 +178,22 @@ export default async function HomePage() {
                   t: t("Fair & reliable", "ፍትሃዊ እና አስተማማኝ"),
                   d: t(
                     "Ratings and reliability keep games friendly and on-time.",
-                    "ደረጃዎች እና ታማኝነት ጨዋታዎችን ወዳጃዊ እና በሰዓቱ ያደርጋሉ።",
+                    "ደረጃዎች እና ታማኝነት ጨዋታዎችን ወዳጃዊ እና በሰዓቱ ያደርጋሉ",
                   ),
                 },
-              ].map((f) => (
-                <Card key={f.t} className="p-4">
-                  <f.icon className="h-6 w-6 text-pitch" />
-                  <h3 className="mt-3 font-bold">{f.t}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{f.d}</p>
-                </Card>
+              ].map((f, i) => (
+                <TiltCard
+                  key={f.t}
+                  className="rounded-2xl"
+                  rest={i % 2 === 0 ? -1.3 : 1.3}
+                  max={7}
+                >
+                  <Card className="h-full p-4">
+                    <f.icon className="h-6 w-6 text-pitch" />
+                    <h3 className="mt-3 font-bold">{f.t}</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">{f.d}</p>
+                  </Card>
+                </TiltCard>
               ))}
             </div>
           </div>
@@ -198,8 +209,8 @@ export default async function HomePage() {
             </h2>
             <p className="mt-3 text-muted-foreground">
               {t(
-                "Whether you play, organize, or run a field - Kuas Meda has a home for you.",
-                "ይጫወቱ፣ ያደራጁ፣ ወይም ሜዳ ያንቀሳቅሱ - Kuas Meda ለእርስዎ ቦታ አለው።",
+                "Whether you play, organize, or run a field, Kuas Meda has a home for you.",
+                "ይጫወቱ፣ ያደራጁ፣ ወይም ሜዳ ያንቀሳቅሱ፤ Kuas Meda ለእርስዎ ቦታ አለው",
               )}
             </p>
           </div>
@@ -259,7 +270,12 @@ export default async function HomePage() {
               },
             ].map((c, i) => (
               <Reveal key={c.tag} delay={i * 120} className="flex">
-              <Card className="flex flex-1 flex-col p-6 transition-shadow hover:shadow-md">
+              <TiltCard
+                className="flex flex-1 rounded-2xl"
+                rest={[-1.6, 0, 1.6][i] ?? 0}
+                max={8}
+              >
+              <Card className="flex flex-1 flex-col p-6">
                 <span className="grid h-12 w-12 place-items-center rounded-xl bg-pitch-100 text-pitch-dark">
                   <c.icon className="h-6 w-6" />
                 </span>
@@ -279,6 +295,7 @@ export default async function HomePage() {
                   <Link href={c.cta.href}>{c.cta.label}</Link>
                 </Button>
               </Card>
+              </TiltCard>
               </Reveal>
             ))}
           </div>
@@ -294,7 +311,7 @@ export default async function HomePage() {
           <p className="mt-3 text-muted-foreground">
             {t(
               "From “I want to play” to on the pitch in four steps.",
-              "ከ 'መጫወት እፈልጋለሁ' ወደ ሜዳ በአራት ደረጃዎች።",
+              "ከ 'መጫወት እፈልጋለሁ' ወደ ሜዳ በአራት ደረጃዎች",
             )}
           </p>
         </div>
@@ -305,7 +322,7 @@ export default async function HomePage() {
               t: t("Find a field", "ሜዳ ያግኙ"),
               d: t(
                 "Search pitches near you by area, type, and price.",
-                "በአካባቢዎ ያሉ ሜዳዎችን በአካባቢ፣ በአይነት እና በዋጋ ይፈልጉ።",
+                "በአካባቢዎ ያሉ ሜዳዎችን በአካባቢ፣ በአይነት እና በዋጋ ይፈልጉ",
               ),
             },
             {
@@ -313,7 +330,7 @@ export default async function HomePage() {
               t: t("Pick a slot or group", "ክፍተት ወይም ቡድን ይምረጡ"),
               d: t(
                 "Choose an open time slot or join an existing group.",
-                "ክፍት የሰዓት ክፍተት ይምረጡ ወይም ነባር ቡድን ይቀላቀሉ።",
+                "ክፍት የሰዓት ክፍተት ይምረጡ ወይም ነባር ቡድን ይቀላቀሉ",
               ),
             },
             {
@@ -321,7 +338,7 @@ export default async function HomePage() {
               t: t("Apply & get accepted", "ያመልክቱ እና ይቀበሉ"),
               d: t(
                 "Send a quick application; the organizer confirms you.",
-                "ፈጣን ማመልከቻ ይላኩ፤ አዘጋጁ ያረጋግጥዎታል።",
+                "ፈጣን ማመልከቻ ይላኩ፤ አዘጋጁ ያረጋግጥዎታል",
               ),
             },
             {
@@ -329,12 +346,12 @@ export default async function HomePage() {
               t: t("Show up & play", "ይምጡ እና ይጫወቱ"),
               d: t(
                 "Get your booking details and enjoy the game.",
-                "የማስያዣ ዝርዝሮችዎን ያግኙ እና ጨዋታውን ይደሰቱ።",
+                "የማስያዣ ዝርዝሮችዎን ያግኙ እና ጨዋታውን ይደሰቱ",
               ),
             },
           ].map((s, i) => (
-            <Reveal key={s.n} delay={i * 120} className="relative">
-              <div className="grid h-11 w-11 place-items-center rounded-full bg-navy text-lg font-extrabold text-white">
+            <Reveal key={s.n} delay={i * 120} className="group relative">
+              <div className="grid h-11 w-11 place-items-center rounded-full bg-navy text-lg font-extrabold text-white shadow-sm transition-all duration-300 group-hover:-translate-y-1 group-hover:rotate-6 group-hover:bg-pitch group-hover:shadow-lg group-hover:shadow-pitch/30">
                 {s.n}
               </div>
               <h3 className="mt-4 font-bold">{s.t}</h3>
@@ -354,7 +371,7 @@ export default async function HomePage() {
             <p className="mt-1 text-sm text-muted-foreground">
               {t(
                 "A few of the pitches players are booking right now.",
-                "ተጫዋቾች አሁን እያስያዙ ያሉ ጥቂት ሜዳዎች።",
+                "ተጫዋቾች አሁን እያስያዙ ያሉ ጥቂት ሜዳዎች",
               )}
             </p>
           </div>
@@ -375,7 +392,7 @@ export default async function HomePage() {
 
       {/* Final CTA ----------------------------------------------------- */}
       <section className="container pb-24">
-        <Reveal className="overflow-hidden rounded-3xl bg-pitch-gradient px-8 py-14 text-center text-white">
+        <Reveal className="sheen overflow-hidden rounded-3xl bg-pitch-gradient px-8 py-14 text-center text-white">
           <Trophy className="mx-auto h-10 w-10 text-pitch-light" />
           <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
             {t("Ready to play more football?", "ተጨማሪ እግር ኳስ ለመጫወት ዝግጁ ነዎት?")}
@@ -383,7 +400,7 @@ export default async function HomePage() {
           <p className="mx-auto mt-3 max-w-lg text-white/75">
             {t(
               "Join the Kuas Meda demo, browse fields around Addis Ababa, and find your next game today.",
-              "የ Kuas Meda ማሳያን ይቀላቀሉ፣ በአዲስ አበባ ዙሪያ ሜዳዎችን ይመልከቱ፣ እና ዛሬ የሚቀጥለውን ጨዋታዎን ያግኙ።",
+              "የ Kuas Meda ማሳያን ይቀላቀሉ፣ በአዲስ አበባ ዙሪያ ሜዳዎችን ይመልከቱ፣ እና ዛሬ የሚቀጥለውን ጨዋታዎን ያግኙ",
             )}
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">

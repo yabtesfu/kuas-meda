@@ -64,7 +64,7 @@ export function DashboardShell({
           <strong>{user.role.replace("_", " ")}</strong>
           {t(
             ". This area is for a different role.",
-            " ገብተዋል። ይህ ክፍል ለተለየ ሚና ነው።",
+            " ገብተዋል። ይህ ክፍል ለተለየ ሚና ነው",
           )}
         </p>
         <Button asChild className="mt-6">

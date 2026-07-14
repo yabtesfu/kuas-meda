@@ -37,8 +37,8 @@ export default function PlayerDashboard() {
     <DashboardShell
       title={t("Player dashboard", "የተጫዋች ዳሽቦርድ")}
       description={t(
-        `Welcome back, ${firstName} - here's your football at a glance.`,
-        `${firstName}, እንኳን ደህና መጡ - የእግር ኳስዎ አጠቃላይ እይታ ይኸውና።`,
+        `Welcome back, ${firstName}. Here's your football at a glance.`,
+        `${firstName}, እንኳን ደህና መጡ። የእግር ኳስዎ አጠቃላይ እይታ ይኸውና`,
       )}
       nav={playerNav}
       allow={["player"]}
@@ -83,7 +83,7 @@ export default function PlayerDashboard() {
             title={t("No matches yet", "እስካሁን ግጥሚያ የለም")}
             body={t(
               "Join an open group and your upcoming games will show up here.",
-              "ክፍት ቡድን ይቀላቀሉ እና መጪ ጨዋታዎችዎ እዚህ ይታያሉ።",
+              "ክፍት ቡድን ይቀላቀሉ እና መጪ ጨዋታዎችዎ እዚህ ይታያሉ",
             )}
             href="/groups"
             cta={t("Browse groups", "ቡድኖችን ይመልከቱ")}
@@ -137,7 +137,7 @@ export default function PlayerDashboard() {
             title={t("No applications", "ማመልከቻ የለም")}
             body={t(
               "Apply to a group to see it tracked here.",
-              "ቡድን ላይ ያመልክቱ እዚህ ሲከታተል ለማየት።",
+              "ቡድን ላይ ያመልክቱ እዚህ ሲከታተል ለማየት",
             )}
             href="/groups"
             cta={t("Find groups", "ቡድኖችን ያግኙ")}

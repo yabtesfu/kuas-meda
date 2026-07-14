@@ -72,7 +72,7 @@ export default function AdminDashboard() {
       title={t("Admin dashboard", "የአስተዳዳሪ ዳሽቦርድ")}
       description={t(
         "Platform-wide overview of users, fields, groups, and bookings.",
-        "የተጠቃሚዎች፣ ሜዳዎች፣ ቡድኖች እና ቦታ ማስያዣዎች አጠቃላይ እይታ።",
+        "የተጠቃሚዎች፣ ሜዳዎች፣ ቡድኖች እና ቦታ ማስያዣዎች አጠቃላይ እይታ",
       )}
       nav={adminNav}
       allow={["admin"]}
@@ -89,7 +89,7 @@ export default function AdminDashboard() {
           <ShieldAlert className="h-5 w-5" />
           {t(
             `${stats.pendingReports} player report${stats.pendingReports > 1 ? "s" : ""} pending review.`,
-            `${stats.pendingReports} የተጫዋች ሪፖርት ግምገማ በመጠባበቅ ላይ።`,
+            `${stats.pendingReports} የተጫዋች ሪፖርት ግምገማ በመጠባበቅ ላይ`,
           )}
         </div>
       )}

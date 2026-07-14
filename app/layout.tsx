@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Inter, Noto_Sans_Ethiopic } from "next/font/google";
+import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -9,15 +10,17 @@ import { LanguageProvider } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-const ethiopic = Noto_Sans_Ethiopic({
-  subsets: ["ethiopic"],
-  weight: ["400", "500", "600", "700"],
+// Balderas (SIL OFL) - the Amharic display face used for all Ethiopic text.
+const ethiopic = localFont({
+  src: "./fonts/Balderas-Regular.ttf",
   variable: "--font-ethiopic",
+  display: "swap",
+  weight: "400 700",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Kuas Meda - Book fields & find your football game in Addis Ababa",
+    default: "Kuas Meda · Book fields & find your football game in Addis Ababa",
     template: "%s · Kuas Meda",
   },
   description:

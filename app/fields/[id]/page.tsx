@@ -103,7 +103,7 @@ export default async function FieldDetailPage({
             <p className="mt-1 text-sm text-muted-foreground">
               {t(
                 "See the pitch on the map and get directions.",
-                "ሜዳውን በካርታ ላይ ይመልከቱ እና አቅጣጫ ያግኙ።",
+                "ሜዳውን በካርታ ላይ ይመልከቱ እና አቅጣጫ ያግኙ",
               )}
             </p>
             <FieldMap
@@ -142,7 +142,7 @@ export default async function FieldDetailPage({
               <p className="mb-4 mt-1 text-sm text-muted-foreground">
                 {t(
                   "Book a slot to reserve the pitch for your group.",
-                  "ለቡድንዎ ሜዳውን ለማስያዝ ክፍተት ይያዙ።",
+                  "ለቡድንዎ ሜዳውን ለማስያዝ ክፍተት ይያዙ",
                 )}
               </p>
               <div className="space-y-2">
@@ -150,7 +150,7 @@ export default async function FieldDetailPage({
                   slots.map((slot) => <SlotRow key={slot.id} slot={slot} />)
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    {t("No slots published yet.", "እስካሁን ምንም ክፍተት አልታተመም።")}
+                    {t("No slots published yet.", "እስካሁን ምንም ክፍተት አልታተመም")}
                   </p>
                 )}
               </div>
