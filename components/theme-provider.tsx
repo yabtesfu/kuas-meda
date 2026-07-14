@@ -19,11 +19,20 @@ type Ctx = {
 };
 
 const ThemeContext = React.createContext<Ctx | null>(null);
+let transitionTimer: number | undefined;
 
 function apply(theme: Theme) {
   const root = document.documentElement;
+  root.classList.add("theme-switching");
+  // Ensure the transition rule is active before the color tokens change.
+  void root.offsetWidth;
   root.classList.toggle("dark", theme === "dark");
   root.style.colorScheme = theme;
+  window.clearTimeout(transitionTimer);
+  transitionTimer = window.setTimeout(
+    () => root.classList.remove("theme-switching"),
+    260,
+  );
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {

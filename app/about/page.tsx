@@ -27,7 +27,7 @@ export default async function AboutPage() {
 
   return (
     <div className="pb-20">
-      <section className="relative overflow-hidden bg-pitch-gradient text-white">
+      <section className="relative overflow-hidden bg-pitch-gradient text-foreground">
         <div aria-hidden className="glow-blob -left-20 top-0 h-72 w-72 bg-pitch-light" />
         <div aria-hidden className="glow-blob -bottom-40 right-0 h-96 w-96 bg-pitch" />
         <div aria-hidden className="grain pointer-events-none absolute inset-0" />
@@ -41,7 +41,7 @@ export default async function AboutPage() {
               "ለፈጣን እድገት ላለ ከተማ ፍትሃዊ እግር ኳስ",
             )}
           </h1>
-          <p className="mt-5 text-lg text-white/75">
+          <p className="mt-5 text-lg text-muted-foreground dark:text-white/75">
             {t(
               "Addis Ababa is building pitches faster than anyone can keep track of. Kuas Meda turns manual, first-come-first-shout field management into a simple digital system for slots, teams, and bookings.",
               "አዲስ አበባ ማንም ሊከታተለው ከሚችለው በላይ በፍጥነት ሜዳዎችን እየገነባች ነው። Kuas Meda በእጅ የሚሰራውን፣ 'ቀድሞ የመጣ ቀድሞ ይጫወት' የሜዳ አስተዳደር ወደ ቀላል ዲጂታል ስርዓት ለሰዓት ክፍተቶች፣ ለቡድኖች እና ለማስያዣዎች ይለውጣል",
@@ -174,13 +174,13 @@ export default async function AboutPage() {
       <section className="container max-w-4xl py-16">
         <Reveal>
         <TiltCard className="rounded-2xl" max={4} lift={5} rest={-0.4}>
-        <Card className="relative overflow-hidden bg-navy p-8 text-white sm:p-12">
+        <Card className="relative overflow-hidden bg-gradient-to-br from-pitch-50 via-card to-emerald-50 p-8 text-foreground dark:from-navy dark:via-navy dark:to-navy-800 dark:text-white sm:p-12">
           <div aria-hidden className="glow-blob -right-20 -top-24 h-72 w-72 bg-pitch" />
           <div className="relative">
           <h2 className="text-2xl font-extrabold tracking-tight">
             {t("The smart matching idea", "ብልጥ የማዛመድ ሀሳብ")}
           </h2>
-          <p className="mt-3 max-w-2xl text-white/70">
+          <p className="mt-3 max-w-2xl text-muted-foreground dark:text-white/70">
             {t("Every open group shows a ", "እያንዳንዱ ክፍት ቡድን ")}
             <strong>{t("match score", "የማዛመድ ነጥብ")}</strong>
             {t(
@@ -197,7 +197,7 @@ export default async function AboutPage() {
             ].map((s) => (
               <div
                 key={s}
-                className="rounded-lg border border-white/10 bg-white/5 px-3 py-3 text-center text-sm font-medium transition-all duration-300 hover:-translate-y-1 hover:border-pitch-light/40 hover:bg-pitch/15 hover:text-pitch-light"
+                className="rounded-lg border border-border bg-card/70 px-3 py-3 text-center text-sm font-medium transition-all duration-300 hover:-translate-y-1 hover:border-pitch/40 hover:bg-pitch/10 hover:text-pitch-dark dark:border-white/10 dark:bg-white/5 dark:hover:border-pitch-light/40 dark:hover:bg-pitch/15 dark:hover:text-pitch-light"
               >
                 {s}
               </div>

@@ -56,7 +56,7 @@ export default async function HomePage() {
   return (
     <>
       {/* Hero ---------------------------------------------------------- */}
-      <section className="home-hero relative overflow-hidden bg-pitch-gradient text-white">
+      <section className="home-hero relative overflow-hidden bg-pitch-gradient text-foreground">
         <div aria-hidden className="glow-blob -left-20 -top-24 h-80 w-80 bg-pitch-light" />
         <div aria-hidden className="glow-blob -bottom-40 right-0 h-[28rem] w-[28rem] bg-pitch" />
         <div aria-hidden className="home-hero__beam home-hero__beam--one" />
@@ -65,7 +65,7 @@ export default async function HomePage() {
 
         <div className="container relative z-10 grid gap-14 py-16 lg:py-24 xl:grid-cols-[minmax(0,1.35fr)_minmax(350px,.8fr)] xl:items-center">
           <div className="animate-fade-up">
-            <Badge variant="success" className="mb-5 border-pitch-light/30 bg-pitch-light/10 text-pitch-light">
+            <Badge variant="success" className="mb-5 border-pitch/30 bg-pitch/10 text-pitch-dark dark:border-pitch-light/30 dark:text-pitch-light">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-pitch-light opacity-70" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-pitch-light" />
@@ -77,11 +77,11 @@ export default async function HomePage() {
               <span className="km-line block" style={{ animationDelay: "0.08s" }}>
                 {t("Your next game", "ቀጣዩ ጨዋታዎ")}
               </span>
-              <span className="km-line block text-pitch-light" style={{ animationDelay: "0.22s" }}>
+              <span className="km-line block text-pitch-dark dark:text-pitch-light" style={{ animationDelay: "0.22s" }}>
                 {t("starts right here.", "ከዚህ ይጀምራል።")}
               </span>
             </h1>
-            <p className="mt-5 max-w-2xl text-base leading-7 text-white/65 sm:text-lg">
+            <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
               {t(
                 "From finding an open pitch to meeting your team, Kuas Meda keeps every step simple, fair, and ready when you are.",
                 "ክፍት ሜዳ ከማግኘት እስከ ቡድንዎን ማግኘት ድረስ፣ Kuas Meda እያንዳንዱን ደረጃ ቀላል፣ ፍትሃዊ እና ዝግጁ ያደርገዋል።",
@@ -96,7 +96,7 @@ export default async function HomePage() {
                   </span>
                   <div>
                     <h2 className="text-base font-bold tracking-tight sm:text-lg">{step.title}</h2>
-                    <p className="mt-1.5 max-w-[14rem] text-xs leading-5 text-white/50 sm:text-sm">
+                    <p className="mt-1.5 max-w-[14rem] text-xs leading-5 text-muted-foreground sm:text-sm">
                       {step.description}
                     </p>
                   </div>
@@ -114,21 +114,21 @@ export default async function HomePage() {
                 asChild
                 size="lg"
                 variant="outline"
-                className="km-action border-white/15 bg-white/[0.04] text-white hover:border-white/30 hover:bg-white/[0.09]"
+                className="km-action border-border bg-card/70 text-foreground hover:border-pitch/30 hover:bg-card dark:border-white/15 dark:bg-white/[0.04] dark:text-white dark:hover:border-white/30 dark:hover:bg-white/[0.09]"
               >
                 <Link href="/groups">{t("Find an open group", "ክፍት ቡድን ያግኙ")}</Link>
               </Button>
             </div>
 
-            <dl className="mt-9 grid max-w-lg grid-cols-3 gap-4 border-t border-white/10 pt-7">
+            <dl className="mt-9 grid max-w-lg grid-cols-3 gap-4 border-t border-border pt-7 dark:border-white/10">
               {[
                 { label: t("Fields", "ሜዳዎች"), value: `${stats.fields}+` },
                 { label: t("Open groups", "ክፍት ቡድኖች"), value: stats.openGroups },
                 { label: t("Sub-cities", "ክፍለ ከተሞች"), value: "6" },
               ].map((stat) => (
                 <div key={stat.label} className="group">
-                  <dt className="text-2xl font-extrabold transition-colors group-hover:text-pitch-light">{stat.value}</dt>
-                  <dd className="mt-0.5 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-white/40">
+                  <dt className="text-2xl font-extrabold transition-colors group-hover:text-pitch-dark dark:group-hover:text-pitch-light">{stat.value}</dt>
+                  <dd className="mt-0.5 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                     {stat.label}
                   </dd>
                 </div>
@@ -142,8 +142,8 @@ export default async function HomePage() {
               return (
                 <div key={field.id} className={`home-field-preview home-field-preview--${index + 1}`}>
                   <TiltCard max={7} rest={index === 0 ? -1.2 : 1.2} lift={10} className="rounded-[1.4rem]" glare>
-                    <Link href={`/fields/${field.id}`} className="group block rounded-[1.4rem] bg-white p-3 text-navy shadow-2xl shadow-black/45">
-                      <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-slate-200">
+                    <Link href={`/fields/${field.id}`} className="group block rounded-[1.4rem] border border-border bg-card p-3 text-card-foreground shadow-2xl shadow-navy/15 dark:shadow-black/45">
+                      <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-muted">
                         {field.image_url && (
                           <Image
                             src={field.image_url}
@@ -163,14 +163,14 @@ export default async function HomePage() {
                           <h2 className="font-bold leading-tight">{field.name}</h2>
                           <p className="whitespace-nowrap text-sm font-extrabold text-pitch">
                             {formatBirr(field.price_per_hour)}
-                            <span className="text-[0.68rem] font-normal text-slate-500">{t("/hr", "/ሰዓት")}</span>
+                            <span className="text-[0.68rem] font-normal text-muted-foreground">{t("/hr", "/ሰዓት")}</span>
                           </p>
                         </div>
-                        <p className="mt-2 flex items-start gap-1.5 text-xs leading-5 text-slate-500">
+                        <p className="mt-2 flex items-start gap-1.5 text-xs leading-5 text-muted-foreground">
                           <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                           {field.sub_city} · {field.location_name}
                         </p>
-                        <div className="mt-3 flex items-center gap-1.5 border-t border-slate-100 pt-3 text-xs font-bold text-emerald-700">
+                        <div className="mt-3 flex items-center gap-1.5 border-t border-border pt-3 text-xs font-bold text-pitch-dark dark:text-pitch-light">
                           <Clock3 className="h-3.5 w-3.5" />
                           {openSlots > 0
                             ? t(`${openSlots} open slot${openSlots === 1 ? "" : "s"}`, `${openSlots} ክፍት ቦታዎች`)
@@ -188,101 +188,149 @@ export default async function HomePage() {
 
       {/* Problem / Solution ------------------------------------------- */}
       <section className="container py-20">
-        <Reveal className="grid gap-10 lg:grid-cols-2">
-          <div>
-            <Badge variant="danger" className="mb-3">
-              {t("The problem", "ችግሩ")}
-            </Badge>
-            <h2 className="text-3xl font-extrabold tracking-tight">
-              {t(
-                "Great new pitches, chaotic old system",
-                "ጥሩ አዳዲስ ሜዳዎች፣ የተመሰቃቀለ የቆየ ስርዓት",
-              )}
-            </h2>
-            <ul className="mt-6 space-y-4">
-              {[
-                t(
-                  "You show up to the nearest field and it's already taken by other groups.",
-                  "ወደ ቅርብ ሜዳ ትሄዳለህ፣ ግን ቀድሞውኑ በሌሎች ቡድኖች ተይዟል",
-                ),
-                t(
-                  "There's no digital schedule, so time is handed out first-come, first-shout.",
-                  "ዲጂታል መርሃ ግብር የለም፣ ስለዚህ ሰዓት 'ቀድሞ የመጣ፣ ቀድሞ የጮኸ' በሚል ይሰጣል",
-                ),
-                t(
-                  "No fair queue means the loudest group plays, not the one who waited.",
-                  "ፍትሃዊ ወረፋ አለመኖሩ የጠበቀው ሳይሆን ጮክ ብሎ የተናገረው ቡድን እንዲጫወት ያደርጋል",
-                ),
-                t(
-                  "If you don't have a full team, there's no easy way to find one.",
-                  "ሙሉ ቡድን ከሌለዎት፣ አንድ ለማግኘት ቀላል መንገድ የለም",
-                ),
-              ].map((item) => (
-                <li key={item} className="flex gap-3 text-muted-foreground">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-red-500" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <Badge className="mb-3">{t("The Kuas Meda way", "የ Kuas Meda መንገድ")}</Badge>
-            <h2 className="text-3xl font-extrabold tracking-tight">
-              {t(
-                "One app for slots, teams, and bookings",
-                "ለክፍተቶች፣ ለቡድኖች እና ለማስያዣዎች አንድ መተግበሪያ",
-              )}
-            </h2>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              {[
-                {
-                  icon: MapPin,
-                  t: t("Nearby fields", "በአቅራቢያ ያሉ ሜዳዎች"),
-                  d: t(
-                    "See pitches around you with type, price, and open slots.",
-                    "በዙሪያዎ ያሉ ሜዳዎችን ከአይነት፣ ከዋጋ እና ከክፍት ክፍተቶች ጋር ይመልከቱ",
-                  ),
-                },
-                {
-                  icon: CalendarClock,
-                  t: t("Clear time slots", "ግልጽ የሰዓት ክፍተቶች"),
-                  d: t(
-                    "Book a real time slot instead of racing to the gate.",
-                    "ወደ በሩ ከመሮጥ ይልቅ ትክክለኛ የሰዓት ክፍተት ያስይዙ",
-                  ),
-                },
-                {
-                  icon: Users,
-                  t: t("Open groups", "ክፍት ቡድኖች"),
-                  d: t(
-                    "Join a group that matches your skill level and schedule.",
-                    "ከክህሎት ደረጃዎ እና ከመርሃ ግብርዎ ጋር የሚስማማ ቡድን ይቀላቀሉ",
-                  ),
-                },
-                {
-                  icon: ShieldCheck,
-                  t: t("Fair & reliable", "ፍትሃዊ እና አስተማማኝ"),
-                  d: t(
-                    "Ratings and reliability keep games friendly and on-time.",
-                    "ደረጃዎች እና ታማኝነት ጨዋታዎችን ወዳጃዊ እና በሰዓቱ ያደርጋሉ",
-                  ),
-                },
-              ].map((f, i) => (
-                <TiltCard
-                  key={f.t}
-                  className="rounded-2xl"
-                  rest={i % 2 === 0 ? -1.3 : 1.3}
-                  max={7}
-                >
-                  <Card className="h-full p-4">
-                    <f.icon className="h-6 w-6 text-pitch" />
-                    <h3 className="mt-3 font-bold">{f.t}</h3>
-                    <p className="mt-1 text-sm text-muted-foreground">{f.d}</p>
-                  </Card>
-                </TiltCard>
-              ))}
-            </div>
-          </div>
+        <Reveal className="grid min-w-0 items-stretch gap-8 lg:grid-cols-2">
+          <TiltCard
+            className="h-full min-w-0 rounded-[2rem]"
+            rest={-0.7}
+            max={5}
+            lift={8}
+            scale={1.012}
+          >
+            <Card className="group relative h-full min-w-0 overflow-hidden rounded-[2rem] border-red-200/70 bg-gradient-to-br from-card via-card to-red-50/70 p-6 shadow-xl shadow-red-950/5 dark:border-red-500/20 dark:from-card dark:via-card dark:to-red-950/10 dark:shadow-black/20 sm:p-8">
+              <div
+                aria-hidden
+                className="absolute -right-16 -top-20 h-52 w-52 rounded-full bg-red-400/10 blur-3xl transition-transform duration-700 group-hover:scale-125 dark:bg-red-500/10"
+              />
+              <div
+                aria-hidden
+                className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-red-400/70 to-transparent"
+              />
+
+              <div className="relative z-10">
+                <Badge variant="danger" className="mb-3">
+                  {t("The problem", "ችግሩ")}
+                </Badge>
+                <h2 className="text-balance text-3xl font-extrabold tracking-tight">
+                  {t(
+                    "Great new pitches, chaotic old system",
+                    "ጥሩ አዳዲስ ሜዳዎች፣ የተመሰቃቀለ የቆየ ስርዓት",
+                  )}
+                </h2>
+                <ul className="mt-6 space-y-3">
+                  {[
+                    t(
+                      "You show up to the nearest field and it's already taken by other groups.",
+                      "ወደ ቅርብ ሜዳ ትሄዳለህ፣ ግን ቀድሞውኑ በሌሎች ቡድኖች ተይዟል",
+                    ),
+                    t(
+                      "There's no digital schedule, so time is handed out first-come, first-shout.",
+                      "ዲጂታል መርሃ ግብር የለም፣ ስለዚህ ሰዓት 'ቀድሞ የመጣ፣ ቀድሞ የጮኸ' በሚል ይሰጣል",
+                    ),
+                    t(
+                      "No fair queue means the loudest group plays, not the one who waited.",
+                      "ፍትሃዊ ወረፋ አለመኖሩ የጠበቀው ሳይሆን ጮክ ብሎ የተናገረው ቡድን እንዲጫወት ያደርጋል",
+                    ),
+                    t(
+                      "If you don't have a full team, there's no easy way to find one.",
+                      "ሙሉ ቡድን ከሌለዎት፣ አንድ ለማግኘት ቀላል መንገድ የለም",
+                    ),
+                  ].map((item) => (
+                    <li
+                      key={item}
+                      className="group/item flex gap-3 rounded-2xl border border-red-100/80 bg-background/65 p-3.5 text-sm leading-6 text-muted-foreground shadow-sm backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-red-300/80 hover:shadow-md dark:border-red-500/10 dark:bg-background/35 dark:hover:border-red-500/30"
+                    >
+                      <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-red-500 ring-4 ring-red-500/10 transition-transform duration-300 group-hover/item:scale-125" />
+                      <span className="min-w-0">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Card>
+          </TiltCard>
+
+          <TiltCard
+            className="h-full min-w-0 rounded-[2rem]"
+            rest={0.7}
+            max={5}
+            lift={8}
+            scale={1.012}
+          >
+            <Card className="group relative h-full min-w-0 overflow-hidden rounded-[2rem] border-pitch/20 bg-gradient-to-br from-card via-card to-pitch-50/80 p-6 shadow-xl shadow-pitch/10 dark:border-pitch/25 dark:from-card dark:via-card dark:to-emerald-950/15 dark:shadow-black/20 sm:p-8">
+              <div
+                aria-hidden
+                className="absolute -right-16 -top-20 h-52 w-52 rounded-full bg-pitch/15 blur-3xl transition-transform duration-700 group-hover:scale-125 dark:bg-pitch/10"
+              />
+              <div
+                aria-hidden
+                className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-pitch to-transparent"
+              />
+
+              <div className="relative z-10">
+                <Badge className="mb-3">
+                  {t("The Kuas Meda way", "የ Kuas Meda መንገድ")}
+                </Badge>
+                <h2 className="text-balance text-3xl font-extrabold tracking-tight">
+                  {t(
+                    "One app for slots, teams, and bookings",
+                    "ለክፍተቶች፣ ለቡድኖች እና ለማስያዣዎች አንድ መተግበሪያ",
+                  )}
+                </h2>
+                <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                  {[
+                    {
+                      icon: MapPin,
+                      t: t("Nearby fields", "በአቅራቢያ ያሉ ሜዳዎች"),
+                      d: t(
+                        "See pitches around you with type, price, and open slots.",
+                        "በዙሪያዎ ያሉ ሜዳዎችን ከአይነት፣ ከዋጋ እና ከክፍት ክፍተቶች ጋር ይመልከቱ",
+                      ),
+                    },
+                    {
+                      icon: CalendarClock,
+                      t: t("Clear time slots", "ግልጽ የሰዓት ክፍተቶች"),
+                      d: t(
+                        "Book a real time slot instead of racing to the gate.",
+                        "ወደ በሩ ከመሮጥ ይልቅ ትክክለኛ የሰዓት ክፍተት ያስይዙ",
+                      ),
+                    },
+                    {
+                      icon: Users,
+                      t: t("Open groups", "ክፍት ቡድኖች"),
+                      d: t(
+                        "Join a group that matches your skill level and schedule.",
+                        "ከክህሎት ደረጃዎ እና ከሰዓትዎ ጋር የሚስማማ ቡድን ይቀላቀሉ",
+                      ),
+                    },
+                    {
+                      icon: ShieldCheck,
+                      t: t("Fair & reliable", "ፍትሃዊ እና አስተማማኝ"),
+                      d: t(
+                        "Ratings and reliability keep games friendly and on-time.",
+                        "ደረጃዎች እና ታማኝነት ጨዋታዎችን ወዳጃዊ እና በሰዓቱ ያደርጋሉ",
+                      ),
+                    },
+                  ].map((feature, index) => (
+                    <div
+                      key={feature.t}
+                      className={`group/feature min-w-0 rounded-2xl border border-pitch/15 bg-background/70 p-4 shadow-sm backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-pitch/40 hover:shadow-lg hover:shadow-pitch/10 dark:bg-background/35 ${
+                        index % 2 === 0
+                          ? "hover:-rotate-[0.6deg]"
+                          : "hover:rotate-[0.6deg]"
+                      }`}
+                    >
+                      <span className="grid h-10 w-10 place-items-center rounded-xl bg-pitch-100 text-pitch-dark transition-all duration-300 group-hover/feature:-rotate-6 group-hover/feature:scale-110 dark:bg-pitch/15 dark:text-pitch-light">
+                        <feature.icon className="h-5 w-5" />
+                      </span>
+                      <h3 className="mt-3 font-bold">{feature.t}</h3>
+                      <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                        {feature.d}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </Card>
+          </TiltCard>
         </Reveal>
       </section>
 
@@ -362,10 +410,10 @@ export default async function HomePage() {
                 max={8}
               >
               <Card className="flex flex-1 flex-col p-6">
-                <span className="grid h-12 w-12 place-items-center rounded-xl bg-pitch-100 text-pitch-dark">
+                <span className="grid h-12 w-12 place-items-center rounded-xl bg-pitch-100 text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light">
                   <c.icon className="h-6 w-6" />
                 </span>
-                <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-pitch-dark">
+                <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-pitch-dark dark:text-pitch-light">
                   {c.tag}
                 </p>
                 <h3 className="mt-1 text-xl font-bold">{c.title}</h3>
@@ -446,23 +494,23 @@ export default async function HomePage() {
                 rest={[-1.4, 0.9, -0.9, 1.4][i] ?? 0}
                 max={8}
               >
-                <div className="group relative flex flex-1 flex-col overflow-hidden rounded-2xl border border-white/10 p-6 text-white">
+                <div className="group relative flex flex-1 flex-col overflow-hidden rounded-2xl border border-border p-6 text-foreground dark:border-white/10 dark:text-white">
                   <div
                     aria-hidden
-                    className="absolute inset-0 bg-gradient-to-br from-[#15442e] via-[#0d3521] to-[#06121c]"
+                    className="absolute inset-0 bg-gradient-to-br from-pitch-50 via-white to-emerald-50 dark:from-[#15442e] dark:via-[#0d3521] dark:to-[#06121c]"
                   />
                   <span
                     aria-hidden
-                    className="pointer-events-none absolute -right-3 -top-5 select-none text-8xl font-black leading-none text-white/[0.06]"
+                    className="pointer-events-none absolute -right-3 -top-5 select-none text-8xl font-black leading-none text-pitch/[0.08] dark:text-white/[0.06]"
                   >
                     {s.n}
                   </span>
                   <div className="relative z-10">
-                    <span className="inline-grid h-12 w-12 place-items-center rounded-xl bg-pitch/20 text-pitch-light ring-1 ring-inset ring-white/10 transition-all duration-300 group-hover:scale-110 group-hover:bg-pitch/30">
+                    <span className="inline-grid h-12 w-12 place-items-center rounded-xl bg-pitch/15 text-pitch-dark ring-1 ring-inset ring-pitch/15 transition-all duration-300 group-hover:scale-110 group-hover:bg-pitch/25 dark:bg-pitch/20 dark:text-pitch-light dark:ring-white/10 dark:group-hover:bg-pitch/30">
                       <s.icon className="h-6 w-6" />
                     </span>
                     <h3 className="mt-4 text-lg font-bold">{s.t}</h3>
-                    <p className="mt-1.5 text-sm text-white/60">{s.d}</p>
+                    <p className="mt-1.5 text-sm text-muted-foreground dark:text-white/60">{s.d}</p>
                   </div>
                 </div>
               </TiltCard>
@@ -502,12 +550,12 @@ export default async function HomePage() {
 
       {/* Final CTA ----------------------------------------------------- */}
       <section className="container pb-24">
-        <Reveal className="sheen overflow-hidden rounded-3xl bg-pitch-gradient px-8 py-14 text-center text-white">
-          <Trophy className="mx-auto h-10 w-10 text-pitch-light" />
+        <Reveal className="sheen overflow-hidden rounded-3xl border border-border bg-pitch-gradient px-8 py-14 text-center text-foreground dark:border-white/10 dark:text-white">
+          <Trophy className="mx-auto h-10 w-10 text-pitch-dark dark:text-pitch-light" />
           <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
             {t("Ready to play more football?", "ተጨማሪ እግር ኳስ ለመጫወት ዝግጁ ነዎት?")}
           </h2>
-          <p className="mx-auto mt-3 max-w-lg text-white/75">
+          <p className="mx-auto mt-3 max-w-lg text-muted-foreground dark:text-white/75">
             {t(
               "Join the Kuas Meda demo, browse fields around Addis Ababa, and find your next game today.",
               "የ Kuas Meda ማሳያን ይቀላቀሉ፣ በአዲስ አበባ ዙሪያ ሜዳዎችን ይመልከቱ፣ እና ዛሬ የሚቀጥለውን ጨዋታዎን ያግኙ",
@@ -523,7 +571,7 @@ export default async function HomePage() {
               asChild
               size="lg"
               variant="outline"
-              className="border-white/20 bg-white/5 text-white hover:bg-white/10"
+              className="border-border bg-card/70 text-foreground hover:bg-card dark:border-white/20 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
             >
               <Link href="/about">{t("See how it works", "እንዴት እንደሚሰራ ይመልከቱ")}</Link>
             </Button>

@@ -36,7 +36,7 @@ type SubmittedRequest = {
 };
 
 const fieldClass =
-  "h-12 rounded-xl border-white/15 bg-white/[0.06] px-4 text-white placeholder:text-white/35 focus-visible:ring-pitch-light focus-visible:ring-offset-0";
+  "h-12 rounded-xl border-input bg-card px-4 text-foreground placeholder:text-muted-foreground focus-visible:ring-pitch focus-visible:ring-offset-0";
 
 export function SupportPageContent() {
   const t = useT();
@@ -146,7 +146,7 @@ export function SupportPageContent() {
 
   return (
     <div>
-      <section className="support-stage relative overflow-hidden bg-[#050b09] text-white">
+      <section className="support-stage relative overflow-hidden text-foreground">
         <div aria-hidden className="glow-blob -left-24 top-12 h-80 w-80 bg-pitch" />
         <div aria-hidden className="glow-blob -right-24 bottom-0 h-96 w-96 bg-emerald-900" />
         <div aria-hidden className="support-grid absolute inset-0" />
@@ -154,15 +154,15 @@ export function SupportPageContent() {
 
         <div className="container relative z-10 grid gap-12 py-16 lg:grid-cols-[minmax(0,.82fr)_minmax(520px,1.18fr)] lg:items-center lg:py-24">
           <Reveal className="lg:pr-8">
-            <span className="inline-flex items-center gap-2 rounded-full border border-pitch-light/25 bg-pitch-light/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-pitch-light">
+            <span className="inline-flex items-center gap-2 rounded-full border border-pitch/25 bg-pitch/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-pitch-dark dark:border-pitch-light/25 dark:text-pitch-light">
               <LifeBuoy className="h-3.5 w-3.5" />
               {t("Kuas Meda support", "የKuas Meda ድጋፍ")}
             </span>
             <h1 className="mt-6 text-balance text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
               {t("Let’s get you back", "ወደ ጨዋታው")}{" "}
-              <span className="text-pitch-light">{t("in the game.", "እንመልስዎ።")}</span>
+              <span className="text-pitch-dark dark:text-pitch-light">{t("in the game.", "እንመልስዎ።")}</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-white/60 sm:text-lg">
+            <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
               {t(
                 "Tell us what happened and include the useful details. We’ll organize the request so the right kind of help is easy to find.",
                 "ምን እንደተከሰተ እና ጠቃሚ ዝርዝሮችን ይንገሩን። ትክክለኛውን እገዛ በቀላሉ ለማግኘት ጥያቄዎን እናደራጃለን።",
@@ -171,8 +171,8 @@ export function SupportPageContent() {
 
             <ul className="mt-8 space-y-3">
               {benefits.map((benefit, index) => (
-                <li key={benefit} className="flex items-center gap-3 text-sm font-semibold text-white/85" style={{ animationDelay: `${index * 100}ms` }}>
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-pitch-light/40 bg-pitch-light/10 text-pitch-light">
+                <li key={benefit} className="flex items-center gap-3 text-sm font-semibold text-foreground/85" style={{ animationDelay: `${index * 100}ms` }}>
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-pitch/40 bg-pitch/10 text-pitch-dark dark:border-pitch-light/40 dark:text-pitch-light">
                     <Check className="h-3.5 w-3.5" />
                   </span>
                   {benefit}
@@ -181,46 +181,46 @@ export function SupportPageContent() {
             </ul>
 
             <div className="mt-10 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-sm">
-                <Clock3 className="h-5 w-5 text-pitch-light" />
+              <div className="rounded-2xl border border-border bg-card/70 p-4 shadow-sm backdrop-blur-sm">
+                <Clock3 className="h-5 w-5 text-pitch-dark dark:text-pitch-light" />
                 <p className="mt-3 text-sm font-bold">{t("Support hours", "የድጋፍ ሰዓቶች")}</p>
-                <p className="mt-1 text-sm text-white/45">{t("Mon–Sat · 8:00–20:00 EAT", "ሰኞ–ቅዳሜ · 8:00–20:00")}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{t("Mon–Sat · 8:00–20:00 EAT", "ሰኞ–ቅዳሜ · 8:00–20:00")}</p>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-sm">
-                <MessageSquare className="h-5 w-5 text-pitch-light" />
+              <div className="rounded-2xl border border-border bg-card/70 p-4 shadow-sm backdrop-blur-sm">
+                <MessageSquare className="h-5 w-5 text-pitch-dark dark:text-pitch-light" />
                 <p className="mt-3 text-sm font-bold">{t("Typical response", "መደበኛ ምላሽ")}</p>
-                <p className="mt-1 text-sm text-white/45">{t("Within one business day", "በአንድ የስራ ቀን ውስጥ")}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{t("Within one business day", "በአንድ የስራ ቀን ውስጥ")}</p>
               </div>
             </div>
           </Reveal>
 
           <Reveal delay={120}>
-            <div id="support-form" className="rounded-[1.75rem] border border-white/10 bg-white/[0.055] p-5 shadow-2xl shadow-black/35 backdrop-blur-xl sm:p-8">
+            <div id="support-form" className="rounded-[1.75rem] border border-border bg-card/85 p-5 shadow-2xl shadow-navy/10 backdrop-blur-xl dark:shadow-black/35 sm:p-8">
               {submitted ? (
                 <div className="flex min-h-[620px] flex-col items-center justify-center py-10 text-center" aria-live="polite">
-                  <span className="support-success-icon grid h-20 w-20 place-items-center rounded-full bg-pitch-light/15 text-pitch-light ring-1 ring-inset ring-pitch-light/30">
+                  <span className="support-success-icon grid h-20 w-20 place-items-center rounded-full bg-pitch/15 text-pitch-dark ring-1 ring-inset ring-pitch/30 dark:text-pitch-light">
                     <CheckCircle2 className="h-10 w-10" />
                   </span>
-                  <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-pitch-light">
+                  <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-pitch-dark dark:text-pitch-light">
                     {t("Request created", "ጥያቄ ተፈጥሯል")}
                   </p>
                   <h2 className="mt-3 text-3xl font-extrabold">
                     {t(`Thanks, ${submitted.firstName}.`, `እናመሰግናለን፣ ${submitted.firstName}።`)}
                   </h2>
-                  <p className="mt-3 max-w-md leading-7 text-white/55">
+                  <p className="mt-3 max-w-md leading-7 text-muted-foreground">
                     {t(
                       "Your request is saved in this demo browser. Keep the reference below so you can identify it later.",
                       "ጥያቄዎ በዚህ የማሳያ አሳሽ ውስጥ ተቀምጧል። በኋላ ለመለየት ከታች ያለውን ማጣቀሻ ይያዙ።",
                     )}
                   </p>
-                  <code className="mt-6 rounded-xl border border-white/10 bg-black/25 px-5 py-3 text-lg font-bold tracking-wider text-pitch-light">
+                  <code className="mt-6 rounded-xl border border-border bg-muted px-5 py-3 text-lg font-bold tracking-wider text-pitch-dark dark:text-pitch-light">
                     {submitted.reference}
                   </code>
                   <div className="mt-8 flex flex-wrap justify-center gap-3">
                     <Button onClick={resetForm} className="km-action" size="lg">
                       <RotateCcw className="h-4 w-4" /> {t("New request", "አዲስ ጥያቄ")}
                     </Button>
-                    <Button asChild variant="outline" size="lg" className="km-action border-white/15 bg-white/5 text-white hover:bg-white/10">
+                    <Button asChild variant="outline" size="lg" className="km-action">
                       <Link href="/fields">{t("Browse fields", "ሜዳዎችን ይመልከቱ")}</Link>
                     </Button>
                   </div>
@@ -228,11 +228,11 @@ export function SupportPageContent() {
               ) : (
                 <form ref={formRef} onSubmit={submit}>
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-pitch-light">
+                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-pitch-dark dark:text-pitch-light">
                       {t("Contact support", "ድጋፍ ያግኙ")}
                     </p>
                     <h2 className="mt-2 text-2xl font-extrabold">{t("How can we help?", "እንዴት ልንረዳዎ?")}</h2>
-                    <p className="mt-2 text-sm text-white/45">
+                    <p className="mt-2 text-sm text-muted-foreground">
                       {t("Choose the closest topic, then share the details.", "ቅርብ የሆነውን ርዕስ ይምረጡ፣ ከዚያ ዝርዝሩን ያጋሩ።")}
                     </p>
                   </div>
@@ -252,8 +252,8 @@ export function SupportPageContent() {
                             className={cn(
                               "group flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border px-2 py-3 text-center text-[0.7rem] font-bold transition-all duration-200 hover:-translate-y-1",
                               active
-                                ? "border-pitch-light/60 bg-pitch/20 text-pitch-light shadow-lg shadow-pitch/10"
-                                : "border-white/10 bg-white/[0.035] text-white/50 hover:border-white/25 hover:bg-white/[0.07] hover:text-white",
+                                ? "border-pitch/60 bg-pitch/15 text-pitch-dark shadow-lg shadow-pitch/10 dark:border-pitch-light/60 dark:bg-pitch/20 dark:text-pitch-light"
+                                : "border-border bg-background/60 text-muted-foreground hover:border-pitch/30 hover:bg-muted hover:text-foreground",
                             )}
                           >
                             <item.icon className="h-5 w-5 transition-transform duration-200 group-hover:scale-110" />
@@ -266,24 +266,24 @@ export function SupportPageContent() {
 
                   <div className="mt-6 grid gap-4 sm:grid-cols-2">
                     <div>
-                      <Label htmlFor="support-first-name" className="text-white">{t("First name", "ስም")}</Label>
+                      <Label htmlFor="support-first-name">{t("First name", "ስም")}</Label>
                       <Input id="support-first-name" name="firstName" required autoComplete="given-name" placeholder={t("Abel", "አቤል")} className={fieldClass} />
                     </div>
                     <div>
-                      <Label htmlFor="support-last-name" className="text-white">{t("Last name", "የአባት ስም")}</Label>
+                      <Label htmlFor="support-last-name">{t("Last name", "የአባት ስም")}</Label>
                       <Input id="support-last-name" name="lastName" required autoComplete="family-name" placeholder={t("Tesfaye", "ተስፋዬ")} className={fieldClass} />
                     </div>
                     <div className="sm:col-span-2">
-                      <Label htmlFor="support-email" className="text-white">{t("Email address", "ኢሜይል አድራሻ")}</Label>
+                      <Label htmlFor="support-email">{t("Email address", "ኢሜይል አድራሻ")}</Label>
                       <Input id="support-email" name="email" type="email" required autoComplete="email" placeholder="abel@example.com" className={fieldClass} />
                     </div>
                     <div>
-                      <Label htmlFor="support-phone" className="text-white">{t("Phone (optional)", "ስልክ (አማራጭ)")}</Label>
+                      <Label htmlFor="support-phone">{t("Phone (optional)", "ስልክ (አማራጭ)")}</Label>
                       <Input id="support-phone" name="phone" type="tel" autoComplete="tel" placeholder="+251 9…" className={fieldClass} />
                     </div>
                     <div>
-                      <Label htmlFor="support-role" className="text-white">{t("I use Kuas Meda as…", "Kuas Medaን የምጠቀመው…")}</Label>
-                      <Select id="support-role" name="role" required defaultValue="" className={cn(fieldClass, "bg-[#13201b]")}>
+                      <Label htmlFor="support-role">{t("I use Kuas Meda as…", "Kuas Medaን የምጠቀመው…")}</Label>
+                      <Select id="support-role" name="role" required defaultValue="" className={fieldClass}>
                         <option value="" disabled>{t("Select one", "አንዱን ይምረጡ")}</option>
                         <option value="player">{t("Player", "ተጫዋች")}</option>
                         <option value="organizer">{t("Group organizer", "የቡድን አዘጋጅ")}</option>
@@ -292,7 +292,7 @@ export function SupportPageContent() {
                       </Select>
                     </div>
                     <div className="sm:col-span-2">
-                      <Label htmlFor="support-message" className="text-white">{t("Tell us what happened", "ምን እንደተከሰተ ይንገሩን")}</Label>
+                      <Label htmlFor="support-message">{t("Tell us what happened", "ምን እንደተከሰተ ይንገሩን")}</Label>
                       <Textarea
                         id="support-message"
                         name="message"
@@ -305,8 +305,8 @@ export function SupportPageContent() {
                     </div>
                   </div>
 
-                  <label className="mt-5 flex cursor-pointer items-start gap-3 text-sm leading-6 text-white/50">
-                    <input name="consent" type="checkbox" required className="mt-1 h-4 w-4 shrink-0 rounded border-white/20 accent-pitch" />
+                  <label className="mt-5 flex cursor-pointer items-start gap-3 text-sm leading-6 text-muted-foreground">
+                    <input name="consent" type="checkbox" required className="mt-1 h-4 w-4 shrink-0 rounded border-input accent-pitch" />
                     <span>
                       {t(
                         "I agree that Kuas Meda may use these details to review and respond to this request.",

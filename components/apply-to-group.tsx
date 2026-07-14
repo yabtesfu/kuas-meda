@@ -59,12 +59,12 @@ export function ApplyToGroup({
 
   if (submitted) {
     return (
-      <div className="rounded-xl border border-pitch bg-pitch-100 p-5 text-center">
+      <div className="rounded-xl border border-pitch bg-pitch-100 p-5 text-center dark:border-pitch/40 dark:bg-pitch/15">
         <CheckCircle2 className="mx-auto h-8 w-8 text-pitch" />
-        <p className="mt-2 font-semibold text-pitch-dark">
+        <p className="mt-2 font-semibold text-pitch-dark dark:text-pitch-light">
           {t("Application sent!", "ማመልከቻ ተልኳል!")}
         </p>
-        <p className="mt-1 text-sm text-pitch-dark/80">
+        <p className="mt-1 text-sm text-pitch-dark/80 dark:text-pitch-light/80">
           {t(
             "The organizer will review it. Track it under",
             "አዘጋጁ ይገመግመዋል። ከዚህ በታች",

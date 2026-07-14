@@ -74,7 +74,7 @@ export default function GroupsPage() {
         </Button>
       </div>
 
-      <div className="mb-4 flex items-center gap-2 rounded-lg bg-pitch-100 px-3 py-2 text-sm text-pitch-dark">
+      <div className="mb-4 flex items-center gap-2 rounded-lg bg-pitch-100 px-3 py-2 text-sm text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light">
         <Sparkles className="h-4 w-4" />
         {t("Sorted by best match for", "በተሻለ ተዛማጅነት የተደረደረ ለ")}{" "}
         <strong>{player.full_name}</strong>{" "}

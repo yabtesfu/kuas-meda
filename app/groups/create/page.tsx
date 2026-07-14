@@ -81,7 +81,7 @@ export default function CreateGroupPage() {
       </p>
 
       {!loading && !user && (
-        <div className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+        <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
           {t(
             "You're not logged in, this demo will still let you create a group, but",
             "አልገቡም፣ ይህ ማሳያ አሁንም ቡድን እንዲፈጥሩ ይፈቅድልዎታል፣ ነገር ግን",

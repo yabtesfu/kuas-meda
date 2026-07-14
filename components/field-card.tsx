@@ -51,7 +51,7 @@ export function FieldCard({ field }: { field: Field }) {
           <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
             <Clock className="h-3.5 w-3.5" />
             {openSlots > 0 ? (
-              <span className="font-medium text-pitch-dark">
+              <span className="font-medium text-pitch-dark dark:text-pitch-light">
                 {t(
                   `${openSlots} slot${openSlots > 1 ? "s" : ""} available`,
                   `${openSlots} ክፍት ቦታዎች`,

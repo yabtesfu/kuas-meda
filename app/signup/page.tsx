@@ -85,7 +85,7 @@ export default function SignupPage() {
                   )}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="grid h-9 w-9 place-items-center rounded-lg bg-pitch-100 text-pitch-dark">
+                    <span className="grid h-9 w-9 place-items-center rounded-lg bg-pitch-100 text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light">
                       <r.icon className="h-5 w-5" />
                     </span>
                     {role === r.value && (

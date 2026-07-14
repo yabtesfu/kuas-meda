@@ -58,7 +58,7 @@ export default function LoginPage() {
                   className={cn(
                     "flex flex-col items-center gap-1 rounded-lg border p-3 text-center transition-colors",
                     role === r.value
-                      ? "border-pitch bg-pitch-100 text-pitch-dark"
+                      ? "border-pitch bg-pitch-100 text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light"
                       : "border-border hover:bg-muted",
                   )}
                 >

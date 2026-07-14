@@ -85,7 +85,7 @@ export default function AdminDashboard() {
       </div>
 
       {stats.pendingReports > 0 && (
-        <div className="mt-6 flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+        <div className="mt-6 flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
           <ShieldAlert className="h-5 w-5" />
           {t(
             `${stats.pendingReports} player report${stats.pendingReports > 1 ? "s" : ""} pending review.`,

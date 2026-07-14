@@ -163,7 +163,7 @@ export default async function GroupDetailPage({
               {group.members?.map((m) => (
                 <Card key={m.id} className="p-4">
                   <div className="flex items-center gap-3">
-                    <span className="grid h-10 w-10 place-items-center rounded-full bg-pitch-100 font-bold text-pitch-dark">
+                    <span className="grid h-10 w-10 place-items-center rounded-full bg-pitch-100 font-bold text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light">
                       {m.player ? initials(m.player.full_name) : "?"}
                     </span>
                     <div className="min-w-0">
