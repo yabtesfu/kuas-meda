@@ -11,14 +11,22 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { useSession } from "@/lib/auth";
+import { useT } from "@/lib/i18n";
 import { playerNav, operatorNav, adminNav } from "@/lib/nav";
 import { getProfile, DEMO_USERS } from "@/lib/mock-data";
 
 export default function ProfilePage() {
   const { user } = useSession();
+  const t = useT();
 
   const role = user?.role ?? "player";
   const nav = role === "field_operator" ? operatorNav : role === "admin" ? adminNav : playerNav;
+  const roleLabel =
+    role === "field_operator"
+      ? t("Field operator", "የሜዳ አንቀሳቃሽ")
+      : role === "admin"
+        ? t("Admin", "አስተዳዳሪ")
+        : t("Player", "ተጫዋች");
 
   const baseProfile =
     role === "field_operator"
@@ -34,8 +42,11 @@ export default function ProfilePage() {
 
   return (
     <DashboardShell
-      title="My profile"
-      description="Your public football profile and reliability record."
+      title={t("My profile", "የእኔ መገለጫ")}
+      description={t(
+        "Your public football profile and reliability record.",
+        "የእርስዎ ይፋዊ የእግር ኳስ መገለጫ እና የታማኝነት መዝገብ።",
+      )}
       nav={nav}
     >
       <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
@@ -52,18 +63,18 @@ export default function ProfilePage() {
               </div>
               <h2 className="mt-3 text-lg font-bold">{fullName}</h2>
               <Badge variant="muted" className="mt-1 capitalize">
-                {role.replace("_", " ")}
+                {roleLabel}
               </Badge>
             </CardContent>
           </Card>
 
           <div className="grid grid-cols-1 gap-4">
-            <StatCard label="Rating" value={baseProfile.rating.toFixed(1)} icon={Star} hint="Out of 5.0" />
+            <StatCard label={t("Rating", "ደረጃ")} value={baseProfile.rating.toFixed(1)} icon={Star} hint={t("Out of 5.0", "ከ5.0")} />
             <StatCard
-              label="Reliability score"
+              label={t("Reliability score", "የታማኝነት ውጤት")}
               value={`${baseProfile.reliability_score}%`}
               icon={ShieldCheck}
-              hint="On-time attendance & payments"
+              hint={t("On-time attendance & payments", "በሰዓቱ መገኘት እና ክፍያዎች")}
             />
           </div>
         </div>
@@ -72,7 +83,7 @@ export default function ProfilePage() {
         <Card>
           <CardContent className="p-6">
             <h2 className="flex items-center gap-2 text-lg font-bold">
-              <Trophy className="h-5 w-5 text-pitch" /> Profile details
+              <Trophy className="h-5 w-5 text-pitch" /> {t("Profile details", "የመገለጫ ዝርዝሮች")}
             </h2>
             <form
               onSubmit={(e) => {
@@ -84,38 +95,38 @@ export default function ProfilePage() {
             >
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <Label htmlFor="name">Full name</Label>
+                  <Label htmlFor="name">{t("Full name", "ሙሉ ስም")}</Label>
                   <Input id="name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
                 </div>
                 <div>
-                  <Label htmlFor="phone">Phone number</Label>
+                  <Label htmlFor="phone">{t("Phone number", "ስልክ ቁጥር")}</Label>
                   <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
                 </div>
               </div>
 
               {role === "player" && (
                 <div>
-                  <Label htmlFor="skill">Skill level</Label>
+                  <Label htmlFor="skill">{t("Skill level", "የክህሎት ደረጃ")}</Label>
                   <Select
                     id="skill"
                     value={skill}
                     onChange={(e) => setSkill(e.target.value as typeof skill)}
                   >
-                    <option value="beginner">Beginner</option>
-                    <option value="intermediate">Intermediate</option>
-                    <option value="advanced">Advanced</option>
-                    <option value="mixed">Mixed</option>
+                    <option value="beginner">{t("Beginner", "ጀማሪ")}</option>
+                    <option value="intermediate">{t("Intermediate", "መካከለኛ")}</option>
+                    <option value="advanced">{t("Advanced", "ከፍተኛ")}</option>
+                    <option value="mixed">{t("Mixed", "ድብልቅ")}</option>
                   </Select>
                 </div>
               )}
 
               <div className="flex items-center gap-3">
                 <Button type="submit">
-                  <Save className="h-4 w-4" /> Save changes
+                  <Save className="h-4 w-4" /> {t("Save changes", "ለውጦችን አስቀምጥ")}
                 </Button>
                 {saved && (
                   <span className="text-sm font-medium text-pitch">
-                    Saved!
+                    {t("Saved!", "ተቀምጧል!")}
                   </span>
                 )}
               </div>

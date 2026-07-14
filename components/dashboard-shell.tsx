@@ -6,12 +6,14 @@ import { useEffect } from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/lib/auth";
+import { useT } from "@/lib/i18n";
 import type { UserRole } from "@/types/database";
 import { Button } from "@/components/ui/button";
 
 export interface DashboardNavItem {
   href: string;
   label: string;
+  labelAm: string;
   icon: LucideIcon;
 }
 
@@ -37,6 +39,7 @@ export function DashboardShell({
   const { user, loading } = useSession();
   const pathname = usePathname();
   const router = useRouter();
+  const t = useT();
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
@@ -45,7 +48,7 @@ export function DashboardShell({
   if (loading || !user) {
     return (
       <div className="container grid min-h-[50vh] place-items-center py-20 text-sm text-muted-foreground">
-        Loading your dashboard…
+        {t("Loading your dashboard…", "ዳሽቦርድዎ በመጫን ላይ…")}
       </div>
     );
   }
@@ -53,13 +56,21 @@ export function DashboardShell({
   if (allow && !allow.includes(user.role)) {
     return (
       <div className="container max-w-md py-20 text-center">
-        <h1 className="text-2xl font-bold">Wrong workspace</h1>
+        <h1 className="text-2xl font-bold">
+          {t("Wrong workspace", "የተሳሳተ የስራ ቦታ")}
+        </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          You are signed in as <strong>{user.role.replace("_", " ")}</strong>.
-          This area is for a different role.
+          {t("You are signed in as", "እንደ")}{" "}
+          <strong>{user.role.replace("_", " ")}</strong>
+          {t(
+            ". This area is for a different role.",
+            " ገብተዋል። ይህ ክፍል ለተለየ ሚና ነው።",
+          )}
         </p>
         <Button asChild className="mt-6">
-          <Link href="/dashboard">Go to my dashboard</Link>
+          <Link href="/dashboard">
+            {t("Go to my dashboard", "ወደ ዳሽቦርዴ ይሂዱ")}
+          </Link>
         </Button>
       </div>
     );
@@ -83,7 +94,7 @@ export function DashboardShell({
                 )}
               >
                 <item.icon className="h-4 w-4" />
-                {item.label}
+                {t(item.label, item.labelAm)}
               </Link>
             );
           })}

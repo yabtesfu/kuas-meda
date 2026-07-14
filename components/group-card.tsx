@@ -1,16 +1,19 @@
+"use client";
+
 import Link from "next/link";
 import { MapPin, Users, Calendar, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { MatchScoreBadge } from "@/components/match-score";
 import { formatBirr, formatDate, formatTimeRange } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 import type { GroupWithRelations } from "@/types/database";
 
-const SKILL_LABEL: Record<string, string> = {
-  beginner: "Beginner",
-  intermediate: "Intermediate",
-  advanced: "Advanced",
-  mixed: "Mixed level",
+const SKILL_LABEL: Record<string, [string, string]> = {
+  beginner: ["Beginner", "ጀማሪ"],
+  intermediate: ["Intermediate", "መካከለኛ"],
+  advanced: ["Advanced", "ከፍተኛ"],
+  mixed: ["Mixed level", "ድብልቅ ደረጃ"],
 };
 
 export function GroupCard({
@@ -20,13 +23,14 @@ export function GroupCard({
   group: GroupWithRelations;
   matchScore?: number;
 }) {
+  const t = useT();
   const spotsLeft = group.max_players - group.current_players;
 
   return (
     <Card className="hover-lift flex h-full flex-col overflow-hidden">
       <CardContent className="flex-1 p-5">
         <div className="mb-2 flex items-center justify-between gap-2">
-          <Badge variant="outline">{SKILL_LABEL[group.skill_level]}</Badge>
+          <Badge variant="outline">{t(...SKILL_LABEL[group.skill_level])}</Badge>
           {typeof matchScore === "number" && <MatchScoreBadge score={matchScore} />}
         </div>
 
@@ -58,15 +62,21 @@ export function GroupCard({
           <div className="flex items-center gap-2 text-muted-foreground">
             <Users className="h-4 w-4 shrink-0 text-pitch" />
             <span>
-              {group.current_players}/{group.max_players} players ·{" "}
+              {group.current_players}/{group.max_players}{" "}
+              {t("players", "ተጫዋቾች")} ·{" "}
               <span className="font-medium text-foreground">
-                {spotsLeft > 0 ? `${spotsLeft} spots left` : "Full"}
+                {spotsLeft > 0
+                  ? t(`${spotsLeft} spots left`, `${spotsLeft} ቀሪ ቦታዎች`)
+                  : t("Full", "ሞልቷል")}
               </span>
             </span>
           </div>
           <div className="flex items-center gap-2 text-muted-foreground">
             <Wallet className="h-4 w-4 shrink-0 text-pitch" />
-            <span>{formatBirr(group.price_per_player)} per player</span>
+            <span>
+              {formatBirr(group.price_per_player)}{" "}
+              {t("per player", "በአንድ ተጫዋች")}
+            </span>
           </div>
         </dl>
       </CardContent>
@@ -76,7 +86,7 @@ export function GroupCard({
           href={`/groups/${group.id}`}
           className="w-full rounded-lg bg-pitch py-2 text-center text-sm font-semibold text-white transition-colors hover:bg-pitch-dark"
         >
-          View & apply
+          {t("View & apply", "ይመልከቱ እና ያመልክቱ")}
         </Link>
       </CardFooter>
     </Card>

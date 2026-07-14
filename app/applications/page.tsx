@@ -10,9 +10,11 @@ import { Button } from "@/components/ui/button";
 import { playerNav } from "@/lib/nav";
 import { getApplicationsForPlayer, DEMO_USERS } from "@/lib/mock-data";
 import { formatDate, formatTimeRange } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 import type { ApplicationStatus } from "@/types/database";
 
 export default function ApplicationsPage() {
+  const t = useT();
   const playerId = DEMO_USERS.player.id;
   const [apps, setApps] = useState(() => getApplicationsForPlayer(playerId));
 
@@ -26,10 +28,19 @@ export default function ApplicationsPage() {
     pending: "warning",
   };
 
+  const statusLabel: Record<ApplicationStatus, string> = {
+    accepted: t("accepted", "ተቀባይነት አግኝቷል"),
+    rejected: t("rejected", "ተቀባይነት አላገኘም"),
+    pending: t("pending", "በመጠባበቅ ላይ"),
+  };
+
   return (
     <DashboardShell
-      title="My applications"
-      description="Track the groups you've applied to join."
+      title={t("My applications", "የእኔ ማመልከቻዎች")}
+      description={t(
+        "Track the groups you've applied to join.",
+        "ለመቀላቀል ያመለከቷቸውን ቡድኖች ይከታተሉ።",
+      )}
       nav={playerNav}
       allow={["player"]}
     >
@@ -46,7 +57,7 @@ export default function ApplicationsPage() {
                     >
                       {a.group?.title}
                     </Link>
-                    <Badge variant={statusVariant[a.status]}>{a.status}</Badge>
+                    <Badge variant={statusVariant[a.status]}>{statusLabel[a.status]}</Badge>
                   </div>
                   <div className="mt-2 flex flex-wrap gap-4 text-sm text-muted-foreground">
                     <span className="flex items-center gap-1">
@@ -74,7 +85,7 @@ export default function ApplicationsPage() {
                     size="sm"
                     onClick={() => withdraw(a.id)}
                   >
-                    Withdraw
+                    {t("Withdraw", "አንሳ")}
                   </Button>
                 )}
               </CardContent>
@@ -84,12 +95,15 @@ export default function ApplicationsPage() {
       ) : (
         <div className="rounded-2xl border border-dashed border-border p-12 text-center">
           <ClipboardList className="mx-auto h-10 w-10 text-muted-foreground" />
-          <p className="mt-3 font-semibold">No applications</p>
+          <p className="mt-3 font-semibold">{t("No applications", "ማመልከቻ የለም")}</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            When you apply to a group, it will show up here.
+            {t(
+              "When you apply to a group, it will show up here.",
+              "ቡድን ላይ ሲያመለክቱ እዚህ ይታያል።",
+            )}
           </p>
           <Button asChild className="mt-4">
-            <Link href="/groups">Find a group</Link>
+            <Link href="/groups">{t("Find a group", "ቡድን ያግኙ")}</Link>
           </Button>
         </div>
       )}

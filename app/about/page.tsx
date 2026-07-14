@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { getServerT } from "@/lib/i18n-server";
 
 export const metadata: Metadata = {
   title: "How it works",
@@ -19,19 +20,27 @@ export const metadata: Metadata = {
     "How Kuas Meda helps players, organizers, and field operators in Addis Ababa manage football fields fairly.",
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { t } = await getServerT();
+
   return (
     <div className="pb-20">
       <section className="bg-pitch-gradient text-white">
         <div className="container max-w-3xl py-20 text-center">
-          <Badge variant="success" className="mb-4">About Kuas Meda</Badge>
+          <Badge variant="success" className="mb-4">
+            {t("About Kuas Meda", "ስለ Kuas Meda")}
+          </Badge>
           <h1 className="text-balance text-4xl font-extrabold tracking-tight sm:text-5xl">
-            Fair football for a fast-growing city
+            {t(
+              "Fair football for a fast-growing city",
+              "ለፈጣን እድገት ላለ ከተማ ፍትሃዊ እግር ኳስ",
+            )}
           </h1>
           <p className="mt-5 text-lg text-white/75">
-            Addis Ababa is building pitches faster than anyone can keep track of.
-            Kuas Meda turns manual, first-come-first-shout field management into a
-            simple digital system for slots, teams, and bookings.
+            {t(
+              "Addis Ababa is building pitches faster than anyone can keep track of. Kuas Meda turns manual, first-come-first-shout field management into a simple digital system for slots, teams, and bookings.",
+              "አዲስ አበባ ማንም ሊከታተለው ከሚችለው በላይ በፍጥነት ሜዳዎችን እየገነባች ነው። Kuas Meda በእጅ የሚሰራውን፣ 'ቀድሞ የመጣ ቀድሞ ይጫወት' የሜዳ አስተዳደር ወደ ቀላል ዲጂታል ስርዓት ለሰዓት ክፍተቶች፣ ለቡድኖች እና ለማስያዣዎች ይለውጣል።",
+            )}
           </p>
         </div>
       </section>
@@ -39,9 +48,30 @@ export default function AboutPage() {
       <section className="container max-w-4xl py-16">
         <div className="grid gap-6 sm:grid-cols-3">
           {[
-            { icon: Target, t: "The mission", d: "Make every pitch in the city easy to find, fair to book, and full of players." },
-            { icon: Users, t: "For the community", d: "Help newcomers find a team and organizers keep their weekly game alive." },
-            { icon: ShieldCheck, t: "Built on trust", d: "Ratings and reliability scores keep games friendly, punctual, and paid." },
+            {
+              icon: Target,
+              t: t("The mission", "ተልዕኮው"),
+              d: t(
+                "Make every pitch in the city easy to find, fair to book, and full of players.",
+                "በከተማው ውስጥ ያለ እያንዳንዱ ሜዳ ለማግኘት ቀላል፣ ለማስያዝ ፍትሃዊ እና በተጫዋቾች የተሞላ ማድረግ።",
+              ),
+            },
+            {
+              icon: Users,
+              t: t("For the community", "ለማህበረሰቡ"),
+              d: t(
+                "Help newcomers find a team and organizers keep their weekly game alive.",
+                "አዲስ መጤዎች ቡድን እንዲያገኙ እና አዘጋጆች ሳምንታዊ ጨዋታቸውን እንዲቀጥሉ መርዳት።",
+              ),
+            },
+            {
+              icon: ShieldCheck,
+              t: t("Built on trust", "በመተማመን ላይ የተገነባ"),
+              d: t(
+                "Ratings and reliability scores keep games friendly, punctual, and paid.",
+                "ደረጃዎች እና የታማኝነት ነጥቦች ጨዋታዎችን ወዳጃዊ፣ በሰዓቱ እና የተከፈለ ያደርጋሉ።",
+              ),
+            },
           ].map((c) => (
             <Card key={c.t} className="p-5">
               <c.icon className="h-6 w-6 text-pitch" />
@@ -54,14 +84,42 @@ export default function AboutPage() {
 
       <section className="container max-w-4xl">
         <h2 className="text-2xl font-extrabold tracking-tight">
-          The four steps
+          {t("The four steps", "አራቱ ደረጃዎች")}
         </h2>
         <div className="mt-8 space-y-6">
           {[
-            { icon: Search, t: "1. Find a field", d: "Browse pitches near you filtered by sub-city, field type (5v5, 7v7, 11v11), and price per hour." },
-            { icon: CalendarClock, t: "2. See real availability", d: "Each field publishes time slots. No more showing up to a field that's already booked." },
-            { icon: UserPlus, t: "3. Join or create a group", d: "Solo? Just join an open group as a player - teams are balanced at game time. Have a squad? Create a session and invite applicants." },
-            { icon: Building2, t: "4. Book & play", d: "Organizers book the slot, operators approve it, and everyone gets clear match details." },
+            {
+              icon: Search,
+              t: t("1. Find a field", "1. ሜዳ ያግኙ"),
+              d: t(
+                "Browse pitches near you filtered by sub-city, field type (5v5, 7v7, 11v11), and price per hour.",
+                "በአቅራቢያዎ ያሉ ሜዳዎችን በክፍለ ከተማ፣ በሜዳ አይነት (5v5, 7v7, 11v11) እና በሰዓት ዋጋ ተጣርተው ይመልከቱ።",
+              ),
+            },
+            {
+              icon: CalendarClock,
+              t: t("2. See real availability", "2. ትክክለኛ ክፍትነትን ይመልከቱ"),
+              d: t(
+                "Each field publishes time slots. No more showing up to a field that's already booked.",
+                "እያንዳንዱ ሜዳ የሰዓት ክፍተቶችን ያሳያል። ቀድሞ ወደተያዘ ሜዳ መሄድ ቀረ።",
+              ),
+            },
+            {
+              icon: UserPlus,
+              t: t("3. Join or create a group", "3. ቡድን ይቀላቀሉ ወይም ይፍጠሩ"),
+              d: t(
+                "Solo? Just join an open group as a player - teams are balanced at game time. Have a squad? Create a session and invite applicants.",
+                "ብቻዎን ነዎት? እንደ ተጫዋች ክፍት ቡድን ይቀላቀሉ - ቡድኖች በጨዋታ ሰዓት ይመጣጠናሉ። ቡድን አለዎት? ክፍለ ጊዜ ይፍጠሩ እና አመልካቾችን ይጋብዙ።",
+              ),
+            },
+            {
+              icon: Building2,
+              t: t("4. Book & play", "4. ያስይዙ እና ይጫወቱ"),
+              d: t(
+                "Organizers book the slot, operators approve it, and everyone gets clear match details.",
+                "አዘጋጆች ክፍተቱን ያስይዛሉ፣ አንቀሳቃሾች ያጸድቁታል፣ እና ሁሉም ግልጽ የጨዋታ ዝርዝሮችን ያገኛል።",
+              ),
+            },
           ].map((s) => (
             <div key={s.t} className="flex gap-4">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-pitch-100 text-pitch-dark">
@@ -79,20 +137,22 @@ export default function AboutPage() {
       <section className="container max-w-4xl py-16">
         <Card className="bg-navy p-8 text-white sm:p-12">
           <h2 className="text-2xl font-extrabold tracking-tight">
-            The smart matching idea
+            {t("The smart matching idea", "ብልጥ የማዛመድ ሀሳብ")}
           </h2>
           <p className="mt-3 max-w-2xl text-white/70">
-            Every open group shows a <strong>match score</strong> - how well it
-            fits you. In this demo it's a transparent placeholder built from four
-            simple signals, and it's structured so it can become real matchmaking
-            later.
+            {t("Every open group shows a ", "እያንዳንዱ ክፍት ቡድን ")}
+            <strong>{t("match score", "የማዛመድ ነጥብ")}</strong>
+            {t(
+              " - how well it fits you. In this demo it's a transparent placeholder built from four simple signals, and it's structured so it can become real matchmaking later.",
+              " ያሳያል - ለእርስዎ ምን ያህል እንደሚስማማ። በዚህ ማሳያ ውስጥ ከአራት ቀላል ምልክቶች የተገነባ ግልጽ ቦታ ያዥ ነው፣ እና በኋላ እውነተኛ ማዛመድ ሊሆን እንዲችል የተዋቀረ ነው።",
+            )}
           </p>
           <div className="mt-6 grid gap-3 sm:grid-cols-4">
             {[
-              "Distance",
-              "Skill match",
-              "Reliability",
-              "Time fit",
+              t("Distance", "ርቀት"),
+              t("Skill match", "የክህሎት ተመሳሳይነት"),
+              t("Reliability", "ታማኝነት"),
+              t("Time fit", "የሰዓት ተስማሚነት"),
             ].map((s) => (
               <div
                 key={s}
@@ -107,14 +167,14 @@ export default function AboutPage() {
 
       <section className="container max-w-4xl text-center">
         <h2 className="text-2xl font-extrabold tracking-tight">
-          Ready to get on the pitch?
+          {t("Ready to get on the pitch?", "ወደ ሜዳ ለመውጣት ዝግጁ ነዎት?")}
         </h2>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Button asChild size="lg">
-            <Link href="/signup">Create an account</Link>
+            <Link href="/signup">{t("Create an account", "መለያ ይፍጠሩ")}</Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link href="/fields">Browse fields</Link>
+            <Link href="/fields">{t("Browse fields", "ሜዳዎችን ይመልከቱ")}</Link>
           </Button>
         </div>
       </section>

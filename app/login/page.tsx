@@ -10,18 +10,22 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { loginAs, dashboardPathForRole } from "@/lib/auth";
+import { useT } from "@/lib/i18n";
 import type { UserRole } from "@/types/database";
 
-const ROLES: { value: UserRole; label: string; icon: typeof User; hint: string }[] = [
-  { value: "player", label: "Player", icon: User, hint: "Browse & join games" },
-  { value: "field_operator", label: "Field operator", icon: Building2, hint: "Manage your fields" },
-  { value: "admin", label: "Admin", icon: Shield, hint: "Platform overview" },
+const ROLES: { value: UserRole; label: string; am: string; icon: typeof User; hint: string }[] = [
+  { value: "player", label: "Player", am: "ተጫዋች", icon: User, hint: "Browse & join games" },
+  { value: "field_operator", label: "Field operator", am: "የሜዳ አንቀሳቃሽ", icon: Building2, hint: "Manage your fields" },
+  { value: "admin", label: "Admin", am: "አስተዳዳሪ", icon: Shield, hint: "Platform overview" },
 ];
 
 export default function LoginPage() {
   const router = useRouter();
+  const t = useT();
   const [role, setRole] = useState<UserRole>("player");
   const [email, setEmail] = useState("demo@kuasmeda.et");
+  const selectedRole = ROLES.find((r) => r.value === role);
+  const selectedLabel = selectedRole ? t(selectedRole.label, selectedRole.am) : "";
 
   function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -32,16 +36,19 @@ export default function LoginPage() {
   return (
     <div className="container flex max-w-md flex-col justify-center py-16">
       <div className="mb-8 text-center">
-        <h1 className="text-3xl font-extrabold tracking-tight">Welcome back</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">{t("Welcome back", "እንኳን ደህና መጡ")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          This is a demo - pick a role and log straight in. No password needed.
+          {t(
+            "This is a demo - pick a role and log straight in. No password needed.",
+            "ይህ ማሳያ ነው - ሚና ይምረጡ እና በቀጥታ ይግቡ። የይለፍ ቃል አያስፈልግም።",
+          )}
         </p>
       </div>
 
       <Card className="p-6">
         <form onSubmit={handleLogin} className="space-y-5">
           <div>
-            <Label>Log in as</Label>
+            <Label>{t("Log in as", "በዚህ ይግቡ")}</Label>
             <div className="grid grid-cols-3 gap-2">
               {ROLES.map((r) => (
                 <button
@@ -56,14 +63,14 @@ export default function LoginPage() {
                   )}
                 >
                   <r.icon className="h-5 w-5" />
-                  <span className="text-xs font-semibold">{r.label}</span>
+                  <span className="text-xs font-semibold">{t(r.label, r.am)}</span>
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t("Email", "ኢሜይል")}</Label>
             <Input
               id="email"
               type="email"
@@ -74,20 +81,20 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{t("Password", "የይለፍ ቃል")}</Label>
             <Input id="password" type="password" placeholder="••••••••" defaultValue="demo1234" />
           </div>
 
           <Button type="submit" size="lg" className="w-full">
-            Log in as {ROLES.find((r) => r.value === role)?.label}
+            {t(`Log in as ${selectedLabel}`, `እንደ ${selectedLabel} ይግቡ`)}
           </Button>
         </form>
       </Card>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        Don&apos;t have an account?{" "}
+        {t("Don't have an account?", "መለያ የለዎትም?")}{" "}
         <Link href="/signup" className="font-semibold text-pitch hover:underline">
-          Sign up
+          {t("Sign up", "ይመዝገቡ")}
         </Link>
       </p>
     </div>

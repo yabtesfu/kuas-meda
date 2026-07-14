@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import { MapPin, Clock } from "lucide-react";
@@ -5,9 +7,11 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatBirr } from "@/lib/utils";
 import { getSlotsForField } from "@/lib/mock-data";
+import { useT } from "@/lib/i18n";
 import type { Field } from "@/types/database";
 
 export function FieldCard({ field }: { field: Field }) {
+  const t = useT();
   const openSlots = getSlotsForField(field.id).filter(
     (s) => s.status === "available",
   ).length;
@@ -34,7 +38,9 @@ export function FieldCard({ field }: { field: Field }) {
             <h3 className="font-bold leading-tight">{field.name}</h3>
             <span className="whitespace-nowrap text-sm font-bold text-pitch">
               {formatBirr(field.price_per_hour)}
-              <span className="text-xs font-normal text-muted-foreground">/hr</span>
+              <span className="text-xs font-normal text-muted-foreground">
+                {t("/hr", "/ሰዓት")}
+              </span>
             </span>
           </div>
           <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
@@ -44,10 +50,13 @@ export function FieldCard({ field }: { field: Field }) {
             <Clock className="h-3.5 w-3.5" />
             {openSlots > 0 ? (
               <span className="font-medium text-pitch-dark">
-                {openSlots} slot{openSlots > 1 ? "s" : ""} available
+                {t(
+                  `${openSlots} slot${openSlots > 1 ? "s" : ""} available`,
+                  `${openSlots} ክፍት ቦታዎች`,
+                )}
               </span>
             ) : (
-              <span>No open slots right now</span>
+              <span>{t("No open slots right now", "አሁን ክፍት ቦታ የለም")}</span>
             )}
           </div>
         </CardContent>

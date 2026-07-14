@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { playerNav } from "@/lib/nav";
+import { useT } from "@/lib/i18n";
 import {
   getUpcomingMatchesForPlayer,
   getApplicationsForPlayer,
@@ -17,38 +18,50 @@ import {
 } from "@/lib/mock-data";
 
 export default function PlayerDashboard() {
+  const t = useT();
   const playerId = DEMO_USERS.player.id;
   const profile = getProfile(playerId)!;
   const upcoming = getUpcomingMatchesForPlayer(playerId);
   const applications = getApplicationsForPlayer(playerId);
   const pending = applications.filter((a) => a.status === "pending").length;
+  const firstName = profile.full_name.split(" ")[0];
+
+  const statusLabel = (s: string) =>
+    s === "accepted"
+      ? t("accepted", "ተቀባይነት አግኝቷል")
+      : s === "rejected"
+        ? t("rejected", "ተቀባይነት አላገኘም")
+        : t("pending", "በመጠባበቅ ላይ");
 
   return (
     <DashboardShell
-      title="Player dashboard"
-      description={`Welcome back, ${profile.full_name.split(" ")[0]} - here's your football at a glance.`}
+      title={t("Player dashboard", "የተጫዋች ዳሽቦርድ")}
+      description={t(
+        `Welcome back, ${firstName} - here's your football at a glance.`,
+        `${firstName}, እንኳን ደህና መጡ - የእግር ኳስዎ አጠቃላይ እይታ ይኸውና።`,
+      )}
       nav={playerNav}
       allow={["player"]}
       actions={
         <Button asChild>
-          <Link href="/groups">Find a game</Link>
+          <Link href="/groups">{t("Find a game", "ጨዋታ ያግኙ")}</Link>
         </Button>
       }
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Upcoming matches" value={upcoming.length} icon={CalendarDays} />
-        <StatCard label="Pending applications" value={pending} icon={ClipboardList} />
+        <StatCard label={t("Upcoming matches", "መጪ ግጥሚያዎች")} value={upcoming.length} icon={CalendarDays} />
+        <StatCard label={t("Pending applications", "በመጠባበቅ ላይ ያሉ ማመልከቻዎች")} value={pending} icon={ClipboardList} />
         <StatCard
-          label="Player rating"
+          label={t("Player rating", "የተጫዋች ደረጃ")}
           value={profile.rating.toFixed(1)}
           icon={Star}
-          hint="Out of 5.0"
+          hint={t("Out of 5.0", "ከ5.0")}
         />
         <StatCard
-          label="Reliability"
+          label={t("Reliability", "ታማኝነት")}
           value={`${profile.reliability_score}%`}
           icon={ShieldCheck}
-          hint="On-time & payment record"
+          hint={t("On-time & payment record", "በሰዓቱ መገኘት እና የክፍያ መዝገብ")}
         />
       </div>
 
@@ -56,7 +69,7 @@ export default function PlayerDashboard() {
       <section className="mt-10">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-xl font-bold">
-            <Trophy className="h-5 w-5 text-pitch" /> Upcoming matches
+            <Trophy className="h-5 w-5 text-pitch" /> {t("Upcoming matches", "መጪ ግጥሚያዎች")}
           </h2>
         </div>
         {upcoming.length > 0 ? (
@@ -67,10 +80,13 @@ export default function PlayerDashboard() {
           </div>
         ) : (
           <EmptyState
-            title="No matches yet"
-            body="Join an open group and your upcoming games will show up here."
+            title={t("No matches yet", "እስካሁን ግጥሚያ የለም")}
+            body={t(
+              "Join an open group and your upcoming games will show up here.",
+              "ክፍት ቡድን ይቀላቀሉ እና መጪ ጨዋታዎችዎ እዚህ ይታያሉ።",
+            )}
             href="/groups"
-            cta="Browse groups"
+            cta={t("Browse groups", "ቡድኖችን ይመልከቱ")}
           />
         )}
       </section>
@@ -79,10 +95,10 @@ export default function PlayerDashboard() {
       <section className="mt-10">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-xl font-bold">
-            <ClipboardList className="h-5 w-5 text-pitch" /> Recent applications
+            <ClipboardList className="h-5 w-5 text-pitch" /> {t("Recent applications", "የቅርብ ጊዜ ማመልከቻዎች")}
           </h2>
           <Button asChild variant="ghost" size="sm">
-            <Link href="/applications">View all</Link>
+            <Link href="/applications">{t("View all", "ሁሉንም ይመልከቱ")}</Link>
           </Button>
         </div>
         {applications.length > 0 ? (
@@ -110,7 +126,7 @@ export default function PlayerDashboard() {
                           : "warning"
                     }
                   >
-                    {a.status}
+                    {statusLabel(a.status)}
                   </Badge>
                 </CardContent>
               </Card>
@@ -118,10 +134,13 @@ export default function PlayerDashboard() {
           </div>
         ) : (
           <EmptyState
-            title="No applications"
-            body="Apply to a group to see it tracked here."
+            title={t("No applications", "ማመልከቻ የለም")}
+            body={t(
+              "Apply to a group to see it tracked here.",
+              "ቡድን ላይ ያመልክቱ እዚህ ሲከታተል ለማየት።",
+            )}
             href="/groups"
-            cta="Find groups"
+            cta={t("Find groups", "ቡድኖችን ያግኙ")}
           />
         )}
       </section>

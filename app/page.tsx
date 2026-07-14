@@ -17,8 +17,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { FieldCard } from "@/components/field-card";
 import { Reveal } from "@/components/reveal";
 import { getFields, getAdminStats } from "@/lib/mock-data";
+import { getServerT } from "@/lib/i18n-server";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { t } = await getServerT();
   const featuredFields = getFields().slice(0, 3);
   const stats = getAdminStats();
 
@@ -29,22 +31,24 @@ export default function HomePage() {
         <div className="container grid gap-12 py-20 lg:grid-cols-2 lg:items-center lg:py-28">
           <div className="animate-fade-up">
             <Badge variant="success" className="mb-5">
-              <Sparkles className="h-3.5 w-3.5" /> Now in Addis Ababa
+              <Sparkles className="h-3.5 w-3.5" /> {t("Now in Addis Ababa", "አሁን በአዲስ አበባ")}
             </Badge>
             <h1 className="text-balance text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-              Find a field. Join a game.{" "}
-              <span className="text-pitch-light">Play more football.</span>
+              {t("Find a field. Join a game.", "ሜዳ ያግኙ። ጨዋታ ይቀላቀሉ።")}{" "}
+              <span className="text-pitch-light">
+                {t("Play more football.", "ተጨማሪ እግር ኳስ ይጫወቱ።")}
+              </span>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-white/75">
-              Addis Ababa is building new pitches everywhere - but finding an
-              open slot or a team to play with is still a guessing game. Kuas
-              Meda gives players fair time slots, open groups to join, and one
-              clear place to book.
+              {t(
+                "Addis Ababa is building new pitches everywhere - but finding an open slot or a team to play with is still a guessing game. Kuas Meda gives players fair time slots, open groups to join, and one clear place to book.",
+                "አዲስ አበባ በየቦታው አዳዲስ ሜዳዎችን እየገነባች ነው - ነገር ግን ክፍት የሰዓት ክፍተት ወይም አብሮ የሚጫወት ቡድን ማግኘት አሁንም የመገመት ጨዋታ ነው። Kuas Meda ለተጫዋቾች ፍትሃዊ የሰዓት ክፍተቶችን፣ የሚቀላቀሏቸው ክፍት ቡድኖችን እና አንድ ግልጽ የማስያዣ ቦታ ይሰጣል።",
+              )}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg">
                 <Link href="/fields">
-                  Browse fields <ArrowRight className="h-4 w-4" />
+                  {t("Browse fields", "ሜዳዎችን ይመልከቱ")} <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
               <Button
@@ -53,15 +57,15 @@ export default function HomePage() {
                 variant="outline"
                 className="border-white/20 bg-white/5 text-white hover:bg-white/10"
               >
-                <Link href="/groups">Find an open group</Link>
+                <Link href="/groups">{t("Find an open group", "ክፍት ቡድን ያግኙ")}</Link>
               </Button>
             </div>
 
             <dl className="mt-10 grid max-w-md grid-cols-3 gap-4">
               {[
-                { label: "Fields", value: `${stats.fields}+` },
-                { label: "Open groups", value: stats.openGroups },
-                { label: "Sub-cities", value: "6" },
+                { label: t("Fields", "ሜዳዎች"), value: `${stats.fields}+` },
+                { label: t("Open groups", "ክፍት ቡድኖች"), value: stats.openGroups },
+                { label: t("Sub-cities", "ክፍለ ከተሞች"), value: "6" },
               ].map((s) => (
                 <div key={s.label}>
                   <dt className="text-2xl font-extrabold">{s.value}</dt>
@@ -96,35 +100,83 @@ export default function HomePage() {
       <section className="container py-20">
         <Reveal className="grid gap-10 lg:grid-cols-2">
           <div>
-            <Badge variant="danger" className="mb-3">The problem</Badge>
+            <Badge variant="danger" className="mb-3">
+              {t("The problem", "ችግሩ")}
+            </Badge>
             <h2 className="text-3xl font-extrabold tracking-tight">
-              Great new pitches, chaotic old system
+              {t(
+                "Great new pitches, chaotic old system",
+                "ጥሩ አዳዲስ ሜዳዎች፣ የተመሰቃቀለ የቆየ ስርዓት",
+              )}
             </h2>
             <ul className="mt-6 space-y-4">
               {[
-                "You show up to the nearest field and it's already taken by other groups.",
-                "There's no digital schedule, so time is handed out first-come, first-shout.",
-                "No fair queue means the loudest group plays, not the one who waited.",
-                "If you don't have a full team, there's no easy way to find one.",
-              ].map((t) => (
-                <li key={t} className="flex gap-3 text-muted-foreground">
+                t(
+                  "You show up to the nearest field and it's already taken by other groups.",
+                  "ወደ ቅርብ ሜዳ ትሄዳለህ፣ ግን ቀድሞውኑ በሌሎች ቡድኖች ተይዟል።",
+                ),
+                t(
+                  "There's no digital schedule, so time is handed out first-come, first-shout.",
+                  "ዲጂታል መርሃ ግብር የለም፣ ስለዚህ ሰዓት 'ቀድሞ የመጣ፣ ቀድሞ የጮኸ' በሚል ይሰጣል።",
+                ),
+                t(
+                  "No fair queue means the loudest group plays, not the one who waited.",
+                  "ፍትሃዊ ወረፋ አለመኖሩ የጠበቀው ሳይሆን ጮክ ብሎ የተናገረው ቡድን እንዲጫወት ያደርጋል።",
+                ),
+                t(
+                  "If you don't have a full team, there's no easy way to find one.",
+                  "ሙሉ ቡድን ከሌለዎት፣ አንድ ለማግኘት ቀላል መንገድ የለም።",
+                ),
+              ].map((item) => (
+                <li key={item} className="flex gap-3 text-muted-foreground">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-red-500" />
-                  {t}
+                  {item}
                 </li>
               ))}
             </ul>
           </div>
           <div>
-            <Badge className="mb-3">The Kuas Meda way</Badge>
+            <Badge className="mb-3">{t("The Kuas Meda way", "የ Kuas Meda መንገድ")}</Badge>
             <h2 className="text-3xl font-extrabold tracking-tight">
-              One app for slots, teams, and bookings
+              {t(
+                "One app for slots, teams, and bookings",
+                "ለክፍተቶች፣ ለቡድኖች እና ለማስያዣዎች አንድ መተግበሪያ",
+              )}
             </h2>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               {[
-                { icon: MapPin, t: "Nearby fields", d: "See pitches around you with type, price, and open slots." },
-                { icon: CalendarClock, t: "Clear time slots", d: "Book a real time slot instead of racing to the gate." },
-                { icon: Users, t: "Open groups", d: "Join a group that matches your skill level and schedule." },
-                { icon: ShieldCheck, t: "Fair & reliable", d: "Ratings and reliability keep games friendly and on-time." },
+                {
+                  icon: MapPin,
+                  t: t("Nearby fields", "በአቅራቢያ ያሉ ሜዳዎች"),
+                  d: t(
+                    "See pitches around you with type, price, and open slots.",
+                    "በዙሪያዎ ያሉ ሜዳዎችን ከአይነት፣ ከዋጋ እና ከክፍት ክፍተቶች ጋር ይመልከቱ።",
+                  ),
+                },
+                {
+                  icon: CalendarClock,
+                  t: t("Clear time slots", "ግልጽ የሰዓት ክፍተቶች"),
+                  d: t(
+                    "Book a real time slot instead of racing to the gate.",
+                    "ወደ በሩ ከመሮጥ ይልቅ ትክክለኛ የሰዓት ክፍተት ያስይዙ።",
+                  ),
+                },
+                {
+                  icon: Users,
+                  t: t("Open groups", "ክፍት ቡድኖች"),
+                  d: t(
+                    "Join a group that matches your skill level and schedule.",
+                    "ከክህሎት ደረጃዎ እና ከመርሃ ግብርዎ ጋር የሚስማማ ቡድን ይቀላቀሉ።",
+                  ),
+                },
+                {
+                  icon: ShieldCheck,
+                  t: t("Fair & reliable", "ፍትሃዊ እና አስተማማኝ"),
+                  d: t(
+                    "Ratings and reliability keep games friendly and on-time.",
+                    "ደረጃዎች እና ታማኝነት ጨዋታዎችን ወዳጃዊ እና በሰዓቱ ያደርጋሉ።",
+                  ),
+                },
               ].map((f) => (
                 <Card key={f.t} className="p-4">
                   <f.icon className="h-6 w-6 text-pitch" />
@@ -142,11 +194,13 @@ export default function HomePage() {
         <div className="container">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-3xl font-extrabold tracking-tight">
-              Built for everyone on the pitch
+              {t("Built for everyone on the pitch", "በሜዳ ላይ ላለ ሁሉም ሰው የተሰራ")}
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Whether you play, organize, or run a field - Kuas Meda has a home
-              for you.
+              {t(
+                "Whether you play, organize, or run a field - Kuas Meda has a home for you.",
+                "ይጫወቱ፣ ያደራጁ፣ ወይም ሜዳ ያንቀሳቅሱ - Kuas Meda ለእርስዎ ቦታ አለው።",
+              )}
             </p>
           </div>
 
@@ -154,39 +208,54 @@ export default function HomePage() {
             {[
               {
                 icon: Search,
-                tag: "For players",
-                title: "Just want to play?",
+                tag: t("For players", "ለተጫዋቾች"),
+                title: t("Just want to play?", "መጫወት ብቻ ይፈልጋሉ?"),
                 points: [
-                  "Browse nearby fields and open groups",
-                  "Filter by skill level and area",
-                  "Apply to join with one tap",
-                  "Track your upcoming matches",
+                  t(
+                    "Browse nearby fields and open groups",
+                    "በአቅራቢያ ያሉ ሜዳዎችን እና ክፍት ቡድኖችን ይመልከቱ",
+                  ),
+                  t("Filter by skill level and area", "በክህሎት ደረጃ እና በአካባቢ ያጣሩ"),
+                  t("Apply to join with one tap", "በአንድ ጠቅታ ለመቀላቀል ያመልክቱ"),
+                  t("Track your upcoming matches", "የሚመጡ ጨዋታዎችዎን ይከታተሉ"),
                 ],
-                cta: { href: "/groups", label: "Find a game" },
+                cta: { href: "/groups", label: t("Find a game", "ጨዋታ ያግኙ") },
               },
               {
                 icon: UserPlus,
-                tag: "For group organizers",
-                title: "Running a weekly game?",
+                tag: t("For group organizers", "ለቡድን አዘጋጆች"),
+                title: t("Running a weekly game?", "ሳምንታዊ ጨዋታ ያካሂዳሉ?"),
                 points: [
-                  "Create a session on any field & slot",
-                  "Set max players, skill level & price",
-                  "Review and accept applicants",
-                  "Manage your squad in one place",
+                  t(
+                    "Create a session on any field & slot",
+                    "በማንኛውም ሜዳ እና ክፍተት ላይ ክፍለ ጊዜ ይፍጠሩ",
+                  ),
+                  t(
+                    "Set max players, skill level & price",
+                    "ከፍተኛ ተጫዋቾችን፣ የክህሎት ደረጃን እና ዋጋን ያዘጋጁ",
+                  ),
+                  t("Review and accept applicants", "አመልካቾችን ይገምግሙ እና ይቀበሉ"),
+                  t("Manage your squad in one place", "ቡድንዎን በአንድ ቦታ ያስተዳድሩ"),
                 ],
-                cta: { href: "/groups/create", label: "Create a group" },
+                cta: { href: "/groups/create", label: t("Create a group", "ቡድን ይፍጠሩ") },
               },
               {
                 icon: Building2,
-                tag: "For field operators",
-                title: "Own or manage a field?",
+                tag: t("For field operators", "ለሜዳ አንቀሳቃሾች"),
+                title: t("Own or manage a field?", "ሜዳ ባለቤት ነዎት ወይም ያስተዳድራሉ?"),
                 points: [
-                  "List your field with photos & pricing",
-                  "Publish available time slots",
-                  "Approve or cancel bookings",
-                  "See a simple daily schedule",
+                  t(
+                    "List your field with photos & pricing",
+                    "ሜዳዎን ከፎቶዎች እና ከዋጋ ጋር ያስመዝግቡ",
+                  ),
+                  t("Publish available time slots", "ክፍት የሰዓት ክፍተቶችን ያሳዩ"),
+                  t("Approve or cancel bookings", "ማስያዣዎችን ያጽድቁ ወይም ይሰርዙ"),
+                  t("See a simple daily schedule", "ቀላል ዕለታዊ መርሃ ግብር ይመልከቱ"),
                 ],
-                cta: { href: "/dashboard/operator", label: "Operator dashboard" },
+                cta: {
+                  href: "/dashboard/operator",
+                  label: t("Operator dashboard", "የአንቀሳቃሽ ዳሽቦርድ"),
+                },
               },
             ].map((c, i) => (
               <Reveal key={c.tag} delay={i * 120} className="flex">
@@ -219,17 +288,50 @@ export default function HomePage() {
       {/* How it works -------------------------------------------------- */}
       <section className="container py-20">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-extrabold tracking-tight">How it works</h2>
+          <h2 className="text-3xl font-extrabold tracking-tight">
+            {t("How it works", "እንዴት እንደሚሰራ")}
+          </h2>
           <p className="mt-3 text-muted-foreground">
-            From “I want to play” to on the pitch in four steps.
+            {t(
+              "From “I want to play” to on the pitch in four steps.",
+              "ከ 'መጫወት እፈልጋለሁ' ወደ ሜዳ በአራት ደረጃዎች።",
+            )}
           </p>
         </div>
         <div className="mt-12 grid gap-6 md:grid-cols-4">
           {[
-            { n: 1, t: "Find a field", d: "Search pitches near you by area, type, and price." },
-            { n: 2, t: "Pick a slot or group", d: "Choose an open time slot or join an existing group." },
-            { n: 3, t: "Apply & get accepted", d: "Send a quick application; the organizer confirms you." },
-            { n: 4, t: "Show up & play", d: "Get your booking details and enjoy the game." },
+            {
+              n: 1,
+              t: t("Find a field", "ሜዳ ያግኙ"),
+              d: t(
+                "Search pitches near you by area, type, and price.",
+                "በአካባቢዎ ያሉ ሜዳዎችን በአካባቢ፣ በአይነት እና በዋጋ ይፈልጉ።",
+              ),
+            },
+            {
+              n: 2,
+              t: t("Pick a slot or group", "ክፍተት ወይም ቡድን ይምረጡ"),
+              d: t(
+                "Choose an open time slot or join an existing group.",
+                "ክፍት የሰዓት ክፍተት ይምረጡ ወይም ነባር ቡድን ይቀላቀሉ።",
+              ),
+            },
+            {
+              n: 3,
+              t: t("Apply & get accepted", "ያመልክቱ እና ይቀበሉ"),
+              d: t(
+                "Send a quick application; the organizer confirms you.",
+                "ፈጣን ማመልከቻ ይላኩ፤ አዘጋጁ ያረጋግጥዎታል።",
+              ),
+            },
+            {
+              n: 4,
+              t: t("Show up & play", "ይምጡ እና ይጫወቱ"),
+              d: t(
+                "Get your booking details and enjoy the game.",
+                "የማስያዣ ዝርዝሮችዎን ያግኙ እና ጨዋታውን ይደሰቱ።",
+              ),
+            },
           ].map((s, i) => (
             <Reveal key={s.n} delay={i * 120} className="relative">
               <div className="grid h-11 w-11 place-items-center rounded-full bg-navy text-lg font-extrabold text-white">
@@ -247,15 +349,18 @@ export default function HomePage() {
         <div className="mb-8 flex items-end justify-between">
           <div>
             <h2 className="text-2xl font-extrabold tracking-tight">
-              Popular fields this week
+              {t("Popular fields this week", "በዚህ ሳምንት ተወዳጅ ሜዳዎች")}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              A few of the pitches players are booking right now.
+              {t(
+                "A few of the pitches players are booking right now.",
+                "ተጫዋቾች አሁን እያስያዙ ያሉ ጥቂት ሜዳዎች።",
+              )}
             </p>
           </div>
           <Button asChild variant="ghost" size="sm">
             <Link href="/fields">
-              See all <ArrowRight className="h-4 w-4" />
+              {t("See all", "ሁሉንም ይመልከቱ")} <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
         </div>
@@ -273,16 +378,18 @@ export default function HomePage() {
         <Reveal className="overflow-hidden rounded-3xl bg-pitch-gradient px-8 py-14 text-center text-white">
           <Trophy className="mx-auto h-10 w-10 text-pitch-light" />
           <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Ready to play more football?
+            {t("Ready to play more football?", "ተጨማሪ እግር ኳስ ለመጫወት ዝግጁ ነዎት?")}
           </h2>
           <p className="mx-auto mt-3 max-w-lg text-white/75">
-            Join the Kuas Meda demo, browse fields around Addis Ababa, and find
-            your next game today.
+            {t(
+              "Join the Kuas Meda demo, browse fields around Addis Ababa, and find your next game today.",
+              "የ Kuas Meda ማሳያን ይቀላቀሉ፣ በአዲስ አበባ ዙሪያ ሜዳዎችን ይመልከቱ፣ እና ዛሬ የሚቀጥለውን ጨዋታዎን ያግኙ።",
+            )}
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button asChild size="lg">
               <Link href="/signup">
-                Get started free <ArrowRight className="h-4 w-4" />
+                {t("Get started free", "በነጻ ይጀምሩ")} <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
             <Button
@@ -291,7 +398,7 @@ export default function HomePage() {
               variant="outline"
               className="border-white/20 bg-white/5 text-white hover:bg-white/10"
             >
-              <Link href="/about">See how it works</Link>
+              <Link href="/about">{t("See how it works", "እንዴት እንደሚሰራ ይመልከቱ")}</Link>
             </Button>
           </div>
         </Reveal>

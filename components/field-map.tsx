@@ -4,6 +4,7 @@ import { useState } from "react";
 import { MapPin, Navigation, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 
 /**
  * Google Maps for a field location.
@@ -33,6 +34,7 @@ export function FieldMap({
   className?: string;
 }) {
   const [loaded, setLoaded] = useState(false);
+  const t = useT();
 
   // Prefer a geocodable place string; fall back to coordinates.
   const place = (query || address || "").trim();
@@ -47,9 +49,12 @@ export function FieldMap({
         )}
       >
         <MapPin className="h-7 w-7 text-muted-foreground" />
-        <p className="text-sm font-medium">Map coming soon</p>
+        <p className="text-sm font-medium">{t("Map coming soon", "ካርታ በቅርቡ ይመጣል")}</p>
         <p className="text-xs text-muted-foreground">
-          This field hasn&apos;t pinned its exact location yet.
+          {t(
+            "This field hasn't pinned its exact location yet.",
+            "ይህ ሜዳ ትክክለኛ ቦታውን ገና አልሰካም።",
+          )}
         </p>
       </div>
     );
@@ -90,7 +95,7 @@ export function FieldMap({
         />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-white p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card p-4">
         <div className="flex min-w-0 items-start gap-2">
           <span className="relative mt-0.5 flex h-4 w-4 shrink-0">
             <span className="absolute inline-flex h-full w-full animate-pulse-ring rounded-full bg-pitch/60" />
@@ -108,12 +113,12 @@ export function FieldMap({
         <div className="flex gap-2">
           <Button asChild size="sm" variant="outline">
             <a href={linkUrl} target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="h-4 w-4" /> View
+              <ExternalLink className="h-4 w-4" /> {t("View", "ይመልከቱ")}
             </a>
           </Button>
           <Button asChild size="sm">
             <a href={directionsUrl} target="_blank" rel="noopener noreferrer">
-              <Navigation className="h-4 w-4" /> Directions
+              <Navigation className="h-4 w-4" /> {t("Directions", "አቅጣጫ")}
             </a>
           </Button>
         </div>

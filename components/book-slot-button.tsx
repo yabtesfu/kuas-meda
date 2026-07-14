@@ -6,19 +6,21 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { formatBirr, formatDate, formatTimeRange } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 import type { FieldSlot } from "@/types/database";
 
 const STATUS: Record<
   FieldSlot["status"],
-  { label: string; variant: "success" | "muted" | "warning" }
+  { label: string; labelAm: string; variant: "success" | "muted" | "warning" }
 > = {
-  available: { label: "Available", variant: "success" },
-  booked: { label: "Booked", variant: "muted" },
-  blocked: { label: "Blocked", variant: "warning" },
+  available: { label: "Available", labelAm: "ክፍት", variant: "success" },
+  booked: { label: "Booked", labelAm: "ተይዟል", variant: "muted" },
+  blocked: { label: "Blocked", labelAm: "ታግዷል", variant: "warning" },
 };
 
 /** A single time-slot row with a demo booking action. */
 export function SlotRow({ slot }: { slot: FieldSlot }) {
+  const t = useT();
   const [booked, setBooked] = useState(false);
   const isBookable = slot.status === "available" && !booked;
   const status = booked ? STATUS.booked : STATUS[slot.status];
@@ -40,14 +42,14 @@ export function SlotRow({ slot }: { slot: FieldSlot }) {
         </p>
       </div>
       <div className="flex items-center gap-2">
-        <Badge variant={status.variant}>{status.label}</Badge>
+        <Badge variant={status.variant}>{t(status.label, status.labelAm)}</Badge>
         {isBookable ? (
           <Button size="sm" onClick={() => setBooked(true)}>
-            Book slot
+            {t("Book slot", "ቦታ ማስያዝ")}
           </Button>
         ) : booked ? (
           <span className="flex items-center gap-1 text-sm font-medium text-pitch">
-            <Check className="h-4 w-4" /> Requested
+            <Check className="h-4 w-4" /> {t("Requested", "ተጠይቋል")}
           </span>
         ) : null}
       </div>

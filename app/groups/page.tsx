@@ -11,9 +11,11 @@ import { Badge } from "@/components/ui/badge";
 import { getGroups } from "@/lib/mock-data";
 import { DEMO_USERS } from "@/lib/mock-data";
 import { computeMatchScore } from "@/lib/match-score";
+import { useT } from "@/lib/i18n";
 import type { SkillLevel } from "@/types/database";
 
 export default function GroupsPage() {
+  const t = useT();
   // For the demo, match scores are computed against the seeded demo player.
   const player = DEMO_USERS.player;
 
@@ -49,33 +51,45 @@ export default function GroupsPage() {
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight">
-            Open football groups
+            {t("Open football groups", "ክፍት የእግር ኳስ ቡድኖች")}
           </h1>
           <p className="mt-2 max-w-2xl text-muted-foreground">
-            Join a game that fits you. Each group shows a{" "}
-            <span className="font-medium text-foreground">match score</span> based
-            on distance, skill level, reliability and timing.
+            {t(
+              "Join a game that fits you. Each group shows a",
+              "የሚስማማዎትን ጨዋታ ይቀላቀሉ። እያንዳንዱ ቡድን",
+            )}{" "}
+            <span className="font-medium text-foreground">
+              {t("match score", "የተዛማጅነት ውጤት")}
+            </span>{" "}
+            {t(
+              "based on distance, skill level, reliability and timing.",
+              "ያሳያል፣ ይህም በርቀት፣ በክህሎት ደረጃ፣ በአስተማማኝነት እና በጊዜ ላይ የተመሠረተ ነው።",
+            )}
           </p>
         </div>
         <Button asChild>
           <Link href="/groups/create">
-            <Plus className="h-4 w-4" /> Create a group
+            <Plus className="h-4 w-4" /> {t("Create a group", "ቡድን ይፍጠሩ")}
           </Link>
         </Button>
       </div>
 
       <div className="mb-4 flex items-center gap-2 rounded-lg bg-pitch-100 px-3 py-2 text-sm text-pitch-dark">
         <Sparkles className="h-4 w-4" />
-        Sorted by best match for{" "}
-        <strong>{player.full_name}</strong> ({player.skill_level} level)
+        {t("Sorted by best match for", "በተሻለ ተዛማጅነት የተደረደረ ለ")}{" "}
+        <strong>{player.full_name}</strong>{" "}
+        {t(`(${player.skill_level} level)`, `(${player.skill_level} ደረጃ)`)}
       </div>
 
       {/* Filters */}
-      <div className="mb-8 grid gap-3 rounded-2xl border border-border bg-white p-4 sm:grid-cols-[1fr_180px_180px]">
+      <div className="mb-8 grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-[1fr_180px_180px]">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search groups, fields or areas…"
+            placeholder={t(
+              "Search groups, fields or areas…",
+              "ቡድን፣ ሜዳ ወይም አካባቢ ይፈልጉ…",
+            )}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="pl-9"
@@ -85,23 +99,25 @@ export default function GroupsPage() {
           value={skill}
           onChange={(e) => setSkill(e.target.value as SkillLevel | "all")}
         >
-          <option value="all">Any skill level</option>
-          <option value="beginner">Beginner</option>
-          <option value="intermediate">Intermediate</option>
-          <option value="advanced">Advanced</option>
-          <option value="mixed">Mixed level</option>
+          <option value="all">{t("Any skill level", "ማንኛውም የክህሎት ደረጃ")}</option>
+          <option value="beginner">{t("Beginner", "ጀማሪ")}</option>
+          <option value="intermediate">{t("Intermediate", "መካከለኛ")}</option>
+          <option value="advanced">{t("Advanced", "የተራቀቀ")}</option>
+          <option value="mixed">{t("Mixed level", "የተቀላቀለ ደረጃ")}</option>
         </Select>
         <Select
           value={availability}
           onChange={(e) => setAvailability(e.target.value)}
         >
-          <option value="all">All groups</option>
-          <option value="open">Has open spots</option>
+          <option value="all">{t("All groups", "ሁሉም ቡድኖች")}</option>
+          <option value="open">{t("Has open spots", "ክፍት ቦታ ያለው")}</option>
         </Select>
       </div>
 
       <div className="mb-4">
-        <Badge variant="muted">{filtered.length} groups</Badge>
+        <Badge variant="muted">
+          {t(`${filtered.length} groups`, `${filtered.length} ቡድኖች`)}
+        </Badge>
       </div>
 
       {filtered.length > 0 ? (
@@ -116,7 +132,10 @@ export default function GroupsPage() {
         </div>
       ) : (
         <div className="rounded-2xl border border-dashed border-border py-20 text-center text-muted-foreground">
-          No groups match your filters yet.
+          {t(
+            "No groups match your filters yet.",
+            "እስካሁን ከማጣሪያዎችዎ ጋር የሚዛመድ ቡድን የለም።",
+          )}
         </div>
       )}
     </div>

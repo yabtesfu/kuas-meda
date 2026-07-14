@@ -23,12 +23,20 @@ import {
 } from "@/lib/utils";
 import { getGroup, DEMO_USERS } from "@/lib/mock-data";
 import { computeMatchScore, computeMatchBreakdown } from "@/lib/match-score";
+import { getServerT } from "@/lib/i18n-server";
 
 const SKILL_LABEL: Record<string, string> = {
   beginner: "Beginner",
   intermediate: "Intermediate",
   advanced: "Advanced",
   mixed: "Mixed level",
+};
+
+const SKILL_LABEL_AM: Record<string, string> = {
+  beginner: "ጀማሪ",
+  intermediate: "መካከለኛ",
+  advanced: "የተራቀቀ",
+  mixed: "የተቀላቀለ ደረጃ",
 };
 
 export async function generateMetadata({
@@ -47,6 +55,7 @@ export default async function GroupDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const { t } = await getServerT();
   const group = getGroup(id);
   if (!group) notFound();
 
@@ -57,10 +66,10 @@ export default async function GroupDetailPage({
   const isFull = spotsLeft <= 0 || group.status !== "open";
 
   const breakdownRows = [
-    { label: "Distance", value: breakdown.distance },
-    { label: "Skill match", value: breakdown.skill },
-    { label: "Reliability", value: breakdown.reliability },
-    { label: "Time fit", value: breakdown.availability },
+    { label: t("Distance", "ርቀት"), value: breakdown.distance },
+    { label: t("Skill match", "የክህሎት ተዛማጅነት"), value: breakdown.skill },
+    { label: t("Reliability", "አስተማማኝነት"), value: breakdown.reliability },
+    { label: t("Time fit", "የጊዜ ተስማሚነት"), value: breakdown.availability },
   ];
 
   return (
@@ -69,13 +78,18 @@ export default async function GroupDetailPage({
         href="/groups"
         className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" /> All groups
+        <ArrowLeft className="h-4 w-4" /> {t("All groups", "ሁሉም ቡድኖች")}
       </Link>
 
       <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="outline">{SKILL_LABEL[group.skill_level]}</Badge>
+            <Badge variant="outline">
+              {t(
+                SKILL_LABEL[group.skill_level],
+                SKILL_LABEL_AM[group.skill_level],
+              )}
+            </Badge>
             <Badge variant={group.status === "open" ? "success" : "muted"}>
               {group.status}
             </Badge>
@@ -91,14 +105,14 @@ export default async function GroupDetailPage({
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <Fact
               icon={MapPin}
-              label="Field"
+              label={t("Field", "ሜዳ")}
               value={`${group.field?.name} · ${group.field?.sub_city}`}
               href={`/fields/${group.field_id}`}
             />
             {group.slot && (
               <Fact
                 icon={CalendarClock}
-                label="Date & time"
+                label={t("Date & time", "ቀን እና ሰዓት")}
                 value={`${formatDate(group.slot.date)} · ${formatTimeRange(
                   group.slot.start_time,
                   group.slot.end_time,
@@ -107,14 +121,16 @@ export default async function GroupDetailPage({
             )}
             <Fact
               icon={Users}
-              label="Players"
+              label={t("Players", "ተጫዋቾች")}
               value={`${group.current_players}/${group.max_players} · ${
-                spotsLeft > 0 ? `${spotsLeft} spots left` : "Full"
+                spotsLeft > 0
+                  ? t(`${spotsLeft} spots left`, `${spotsLeft} ክፍት ቦታዎች`)
+                  : t("Full", "ሙሉ")
               }`}
             />
             <Fact
               icon={Wallet}
-              label="Price per player"
+              label={t("Price per player", "በአንድ ተጫዋች ዋጋ")}
               value={formatBirr(group.price_per_player)}
             />
           </div>
@@ -123,7 +139,8 @@ export default async function GroupDetailPage({
           {group.field && (
             <div className="mt-8">
               <h2 className="flex items-center gap-2 text-xl font-bold">
-                <MapPin className="h-5 w-5 text-pitch" /> Where you&apos;ll play
+                <MapPin className="h-5 w-5 text-pitch" />{" "}
+                {t("Where you'll play", "የሚጫወቱበት ቦታ")}
               </h2>
               <FieldMap
                 className="mt-4"
@@ -139,8 +156,8 @@ export default async function GroupDetailPage({
           {/* Members */}
           <div className="mt-8">
             <h2 className="flex items-center gap-2 text-xl font-bold">
-              <Users className="h-5 w-5 text-pitch" /> Current squad (
-              {group.members?.length ?? 0})
+              <Users className="h-5 w-5 text-pitch" />{" "}
+              {t("Current squad", "የአሁኑ ቡድን")} ({group.members?.length ?? 0})
             </h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {group.members?.map((m) => (
@@ -174,11 +191,14 @@ export default async function GroupDetailPage({
           {group.applications && group.applications.length > 0 && (
             <div className="mt-8">
               <h2 className="text-xl font-bold">
-                Pending applicants ({" "}
+                {t("Pending applicants", "በመጠባበቅ ላይ ያሉ አመልካቾች")} ({" "}
                 {group.applications.filter((a) => a.status === "pending").length})
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Organizer view - accept or reject from your dashboard.
+                {t(
+                  "Organizer view - accept or reject from your dashboard.",
+                  "የአዘጋጅ እይታ - ከዳሽቦርድዎ ይቀበሉ ወይም ውድቅ ያድርጉ።",
+                )}
               </p>
               <div className="mt-4 space-y-3">
                 {group.applications.map((a) => (
@@ -217,17 +237,17 @@ export default async function GroupDetailPage({
                 <MatchScoreRing score={score} />
                 <div>
                   <p className="text-sm text-muted-foreground">
-                    Your match score
+                    {t("Your match score", "የእርስዎ የተዛማጅነት ውጤት")}
                   </p>
                   <p className="text-lg font-bold">
                     {score >= 80
-                      ? "Great fit for you"
+                      ? t("Great fit for you", "ለእርስዎ በጣም ተስማሚ")
                       : score >= 60
-                        ? "Good fit"
-                        : "Possible fit"}
+                        ? t("Good fit", "ጥሩ ተስማሚ")
+                        : t("Possible fit", "ሊሆን የሚችል ተስማሚ")}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    for {player.full_name}
+                    {t("for", "ለ")} {player.full_name}
                   </p>
                 </div>
               </div>
@@ -249,18 +269,19 @@ export default async function GroupDetailPage({
                 ))}
               </div>
               <p className="mt-4 text-[11px] leading-relaxed text-muted-foreground">
-                Match score is a placeholder built from five signals. It&apos;s
-                structured to become real matchmaking once live location and
-                history data are connected.
+                {t(
+                  "Match score is a placeholder built from five signals. It's structured to become real matchmaking once live location and history data are connected.",
+                  "የተዛማጅነት ውጤቱ ከአምስት ምልክቶች የተገነባ ጊዜያዊ ነው። ቀጥታ የአካባቢ እና የታሪክ መረጃ ሲገናኝ ወደ እውነተኛ ማዛመድ እንዲቀየር ተዘጋጅቷል።",
+                )}
               </p>
             </CardContent>
           </Card>
 
           <Card>
             <CardContent className="p-5">
-              <h2 className="font-bold">Join this group</h2>
+              <h2 className="font-bold">{t("Join this group", "ይህን ቡድን ይቀላቀሉ")}</h2>
               <p className="mb-4 mt-1 text-sm text-muted-foreground">
-                Organized by {group.organizer?.full_name}.
+                {t("Organized by", "የተዘጋጀው በ")} {group.organizer?.full_name}.
               </p>
               <ApplyToGroup groupId={group.id} full={isFull} />
             </CardContent>

@@ -7,9 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { getFields } from "@/lib/mock-data";
+import { useT } from "@/lib/i18n";
 import type { FieldType } from "@/types/database";
 
 export default function FieldsPage() {
+  const t = useT();
   const allFields = useMemo(() => getFields(), []);
   const [query, setQuery] = useState("");
   const [subCity, setSubCity] = useState("all");
@@ -36,27 +38,29 @@ export default function FieldsPage() {
     <div className="container py-10">
       <div className="mb-8">
         <h1 className="text-3xl font-extrabold tracking-tight">
-          Football fields in Addis Ababa
+          {t("Football fields in Addis Ababa", "በአዲስ አበባ የእግር ኳስ ሜዳዎች")}
         </h1>
         <p className="mt-2 text-muted-foreground">
-          Browse pitches by area, type, and price. Tap a field to see its
-          available time slots.
+          {t(
+            "Browse pitches by area, type, and price. Tap a field to see its available time slots.",
+            "ሜዳዎችን በአካባቢ፣ በዓይነት እና በዋጋ ያስሱ። ክፍት የሰዓት ክፍተቶቹን ለማየት ሜዳ ይንኩ።",
+          )}
         </p>
       </div>
 
       {/* Filters */}
-      <div className="mb-8 grid gap-3 rounded-2xl border border-border bg-white p-4 sm:grid-cols-[1fr_180px_160px]">
+      <div className="mb-8 grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-[1fr_180px_160px]">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search fields or areas…"
+            placeholder={t("Search fields or areas…", "ሜዳ ወይም አካባቢ ይፈልጉ…")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="pl-9"
           />
         </div>
         <Select value={subCity} onChange={(e) => setSubCity(e.target.value)}>
-          <option value="all">All sub-cities</option>
+          <option value="all">{t("All sub-cities", "ሁሉም ክፍለ ከተማዎች")}</option>
           {subCities.map((c) => (
             <option key={c} value={c}>{c}</option>
           ))}
@@ -65,7 +69,7 @@ export default function FieldsPage() {
           value={type}
           onChange={(e) => setType(e.target.value as FieldType | "all")}
         >
-          <option value="all">All types</option>
+          <option value="all">{t("All types", "ሁሉም ዓይነቶች")}</option>
           <option value="5v5">5v5</option>
           <option value="7v7">7v7</option>
           <option value="11v11">11v11</option>
@@ -73,7 +77,9 @@ export default function FieldsPage() {
       </div>
 
       <div className="mb-4 flex items-center gap-2">
-        <Badge variant="muted">{filtered.length} fields</Badge>
+        <Badge variant="muted">
+          {t(`${filtered.length} fields`, `${filtered.length} ሜዳዎች`)}
+        </Badge>
       </div>
 
       {filtered.length > 0 ? (
@@ -84,7 +90,10 @@ export default function FieldsPage() {
         </div>
       ) : (
         <div className="rounded-2xl border border-dashed border-border py-20 text-center text-muted-foreground">
-          No fields match your filters yet.
+          {t(
+            "No fields match your filters yet.",
+            "እስካሁን ከማጣሪያዎችዎ ጋር የሚዛመድ ሜዳ የለም።",
+          )}
         </div>
       )}
     </div>

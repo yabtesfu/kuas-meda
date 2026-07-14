@@ -12,8 +12,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useSession } from "@/lib/auth";
 import { getFields, getSlotsForField } from "@/lib/mock-data";
 import { formatBirr, formatDate, formatTimeRange } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 
 export default function CreateGroupPage() {
+  const t = useT();
   const { user, loading } = useSession();
   const fields = useMemo(() => getFields(), []);
 
@@ -35,17 +37,24 @@ export default function CreateGroupPage() {
     return (
       <div className="container max-w-lg py-20 text-center">
         <CheckCircle2 className="mx-auto h-12 w-12 text-pitch" />
-        <h1 className="mt-4 text-2xl font-extrabold">Group created!</h1>
+        <h1 className="mt-4 text-2xl font-extrabold">
+          {t("Group created!", "ቡድን ተፈጥሯል!")}
+        </h1>
         <p className="mt-2 text-muted-foreground">
-          Your session “{title || "New group"}” is live. Players can now find it
-          on the groups page and apply to join.
+          {t("Your session", "የእርስዎ ክፍለ ጊዜ")} “{title || t("New group", "አዲስ ቡድን")}”{" "}
+          {t(
+            "is live. Players can now find it on the groups page and apply to join.",
+            "አሁን ቀጥታ ነው። ተጫዋቾች በቡድኖች ገጽ ላይ ሊያገኙት እና ለመቀላቀል ማመልከት ይችላሉ።",
+          )}
         </p>
         <div className="mt-6 flex justify-center gap-3">
           <Button asChild>
-            <Link href="/groups">View all groups</Link>
+            <Link href="/groups">{t("View all groups", "ሁሉንም ቡድኖች ይመልከቱ")}</Link>
           </Button>
           <Button asChild variant="outline">
-            <Link href="/dashboard/player">Go to dashboard</Link>
+            <Link href="/dashboard/player">
+              {t("Go to dashboard", "ወደ ዳሽቦርድ ይሂዱ")}
+            </Link>
           </Button>
         </div>
       </div>
@@ -58,25 +67,29 @@ export default function CreateGroupPage() {
         href="/groups"
         className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" /> Back to groups
+        <ArrowLeft className="h-4 w-4" /> {t("Back to groups", "ወደ ቡድኖች ተመለስ")}
       </Link>
 
       <h1 className="text-3xl font-extrabold tracking-tight">
-        Create a football group
+        {t("Create a football group", "የእግር ኳስ ቡድን ይፍጠሩ")}
       </h1>
       <p className="mt-2 text-muted-foreground">
-        Set up a session on any field & slot, then review applicants who want to
-        join.
+        {t(
+          "Set up a session on any field & slot, then review applicants who want to join.",
+          "በማንኛውም ሜዳ እና ክፍተት ላይ ክፍለ ጊዜ ያዘጋጁ፣ ከዚያ ለመቀላቀል የሚፈልጉ አመልካቾችን ይገምግሙ።",
+        )}
       </p>
 
       {!loading && !user && (
         <div className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
-          You&apos;re not logged in - this demo will still let you create a group,
-          but{" "}
+          {t(
+            "You're not logged in - this demo will still let you create a group, but",
+            "አልገቡም - ይህ ማሳያ አሁንም ቡድን እንዲፈጥሩ ይፈቅድልዎታል፣ ነገር ግን",
+          )}{" "}
           <Link href="/login" className="font-semibold underline">
-            log in
+            {t("log in", "ይግቡ")}
           </Link>{" "}
-          to save it to your dashboard.
+          {t("to save it to your dashboard.", "ወደ ዳሽቦርድዎ ለማስቀመጥ።")}
         </div>
       )}
 
@@ -90,29 +103,35 @@ export default function CreateGroupPage() {
             className="space-y-5"
           >
             <div>
-              <Label htmlFor="title">Group title</Label>
+              <Label htmlFor="title">{t("Group title", "የቡድን ርዕስ")}</Label>
               <Input
                 id="title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Tuesday Night 5s at Bole"
+                placeholder={t(
+                  "e.g. Tuesday Night 5s at Bole",
+                  "ለምሳሌ የማክሰኞ ማታ 5ዎች በቦሌ",
+                )}
                 required
               />
             </div>
 
             <div>
-              <Label htmlFor="desc">Description</Label>
+              <Label htmlFor="desc">{t("Description", "መግለጫ")}</Label>
               <Textarea
                 id="desc"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Tell players about the vibe, pace, and what you're looking for…"
+                placeholder={t(
+                  "Tell players about the vibe, pace, and what you're looking for…",
+                  "ስለ ድባቡ፣ ፍጥነቱ እና ስለሚፈልጉት ነገር ለተጫዋቾች ይንገሩ…",
+                )}
               />
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <Label htmlFor="field">Field</Label>
+                <Label htmlFor="field">{t("Field", "ሜዳ")}</Label>
                 <Select
                   id="field"
                   value={fieldId}
@@ -129,14 +148,14 @@ export default function CreateGroupPage() {
                 </Select>
               </div>
               <div>
-                <Label htmlFor="slot">Time slot</Label>
+                <Label htmlFor="slot">{t("Time slot", "የሰዓት ክፍተት")}</Label>
                 <Select
                   id="slot"
                   value={slotId}
                   onChange={(e) => setSlotId(e.target.value)}
                   required
                 >
-                  <option value="">Select a slot…</option>
+                  <option value="">{t("Select a slot…", "ክፍተት ይምረጡ…")}</option>
                   {slots.map((s) => (
                     <option key={s.id} value={s.id}>
                       {formatDate(s.date)} ·{" "}
@@ -147,7 +166,10 @@ export default function CreateGroupPage() {
                 </Select>
                 {slots.length === 0 && (
                   <p className="mt-1 text-xs text-muted-foreground">
-                    No open slots for this field - pick another.
+                    {t(
+                      "No open slots for this field - pick another.",
+                      "ለዚህ ሜዳ ክፍት ክፍተት የለም - ሌላ ይምረጡ።",
+                    )}
                   </p>
                 )}
               </div>
@@ -155,20 +177,22 @@ export default function CreateGroupPage() {
 
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
-                <Label htmlFor="skill">Skill level</Label>
+                <Label htmlFor="skill">{t("Skill level", "የክህሎት ደረጃ")}</Label>
                 <Select
                   id="skill"
                   value={skill}
                   onChange={(e) => setSkill(e.target.value)}
                 >
-                  <option value="beginner">Beginner</option>
-                  <option value="intermediate">Intermediate</option>
-                  <option value="advanced">Advanced</option>
-                  <option value="mixed">Mixed</option>
+                  <option value="beginner">{t("Beginner", "ጀማሪ")}</option>
+                  <option value="intermediate">{t("Intermediate", "መካከለኛ")}</option>
+                  <option value="advanced">{t("Advanced", "የተራቀቀ")}</option>
+                  <option value="mixed">{t("Mixed", "የተቀላቀለ")}</option>
                 </Select>
               </div>
               <div>
-                <Label htmlFor="max">Max players</Label>
+                <Label htmlFor="max">
+                  {t("Max players", "ከፍተኛ የተጫዋቾች ብዛት")}
+                </Label>
                 <Input
                   id="max"
                   type="number"
@@ -179,7 +203,7 @@ export default function CreateGroupPage() {
                 />
               </div>
               <div>
-                <Label htmlFor="price">Price / player</Label>
+                <Label htmlFor="price">{t("Price / player", "ዋጋ/ተጫዋች")}</Label>
                 <Input
                   id="price"
                   type="number"
@@ -191,12 +215,14 @@ export default function CreateGroupPage() {
             </div>
 
             <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
-              No need to pick positions - players just join, and teams are
-              balanced fairly at game time.
+              {t(
+                "No need to pick positions - players just join, and teams are balanced fairly at game time.",
+                "ቦታዎችን መምረጥ አያስፈልግም - ተጫዋቾች በቀላሉ ይቀላቀላሉ፣ ቡድኖችም በጨዋታ ጊዜ በፍትሃዊነት ይመዘናሉ።",
+              )}
             </p>
 
             <Button type="submit" size="lg" className="w-full">
-              Create group
+              {t("Create group", "ቡድን ፍጠር")}
             </Button>
           </form>
         </CardContent>
