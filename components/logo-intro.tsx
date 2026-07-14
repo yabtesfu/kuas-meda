@@ -11,7 +11,7 @@ import * as React from "react";
 
 const DESKTOP_FALLBACK_MS = 4100;
 const TOUCH_FALLBACK_MS = 4400;
-const REDUCED_FALLBACK_MS = 1800;
+const REDUCED_FALLBACK_MS = 3200;
 
 export function LogoIntro() {
   const [done, setDone] = React.useState(false);
