@@ -1,46 +1,50 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { getServerT } from "@/lib/i18n-server";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const { t } = await getServerT();
+
   return (
     <footer className="border-t border-border bg-navy text-white">
       <div className="container grid gap-8 py-12 md:grid-cols-4">
         <div className="md:col-span-2">
-          <Logo className="text-white" />
+          <Logo className="text-white" showAmharic />
           <p className="mt-3 max-w-sm text-sm text-white/70">
-            Find nearby football fields, join open groups, and book fair time
-            slots across Addis Ababa. Built for players, organizers, and field
-            operators.
+            {t(
+              "Find nearby football fields, join open groups, and book fair time slots across Addis Ababa. Built for players, organizers, and field operators.",
+              "በአዲስ አበባ አቅራቢያ ያሉ የእግር ኳስ ሜዳዎችን ያግኙ፣ ክፍት ቡድኖችን ይቀላቀሉ፣ ፍትሃዊ የሰዓት ክፍተቶችን ያስይዙ። ለተጫዋቾች፣ ለአዘጋጆች እና ለሜዳ አንቀሳቃሾች የተሰራ።",
+            )}
           </p>
         </div>
 
         <div>
           <h4 className="mb-3 text-sm font-semibold uppercase tracking-wide text-white/60">
-            Product
+            {t("Product", "ምርት")}
           </h4>
           <ul className="space-y-2 text-sm text-white/80">
-            <li><Link href="/fields" className="hover:text-pitch-light">Browse fields</Link></li>
-            <li><Link href="/groups" className="hover:text-pitch-light">Open groups</Link></li>
-            <li><Link href="/groups/create" className="hover:text-pitch-light">Create a group</Link></li>
-            <li><Link href="/about" className="hover:text-pitch-light">How it works</Link></li>
+            <li><Link href="/fields" className="hover:text-pitch-light">{t("Browse fields", "ሜዳዎችን ይመልከቱ")}</Link></li>
+            <li><Link href="/groups" className="hover:text-pitch-light">{t("Open groups", "ክፍት ቡድኖች")}</Link></li>
+            <li><Link href="/groups/create" className="hover:text-pitch-light">{t("Create a group", "ቡድን ይፍጠሩ")}</Link></li>
+            <li><Link href="/about" className="hover:text-pitch-light">{t("How it works", "እንዴት እንደሚሰራ")}</Link></li>
           </ul>
         </div>
 
         <div>
           <h4 className="mb-3 text-sm font-semibold uppercase tracking-wide text-white/60">
-            Get started
+            {t("Get started", "ይጀምሩ")}
           </h4>
           <ul className="space-y-2 text-sm text-white/80">
-            <li><Link href="/signup" className="hover:text-pitch-light">Sign up</Link></li>
-            <li><Link href="/login" className="hover:text-pitch-light">Log in</Link></li>
-            <li><Link href="/dashboard/operator" className="hover:text-pitch-light">For field operators</Link></li>
+            <li><Link href="/signup" className="hover:text-pitch-light">{t("Sign up", "ይመዝገቡ")}</Link></li>
+            <li><Link href="/login" className="hover:text-pitch-light">{t("Log in", "ይግቡ")}</Link></li>
+            <li><Link href="/dashboard/operator" className="hover:text-pitch-light">{t("For field operators", "ለሜዳ አንቀሳቃሾች")}</Link></li>
           </ul>
         </div>
       </div>
       <div className="border-t border-white/10">
         <div className="container flex flex-col items-center justify-between gap-2 py-5 text-xs text-white/50 sm:flex-row">
-          <p>© {2026} Kuas Meda. Demo build for Addis Ababa.</p>
-          <p>Made for the beautiful game ⚽</p>
+          <p>{t("© 2026 Kuas Meda. Demo build for Addis Ababa.", "© 2026 ኳስ ሜዳ። ለአዲስ አበባ የተሰራ የናሙና ስሪት።")}</p>
+          <p>{t("Made for the beautiful game ⚽", "ለውቢቷ ጨዋታ የተሰራ ⚽")}</p>
         </div>
       </div>
     </footer>

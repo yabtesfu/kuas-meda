@@ -5,19 +5,22 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { ThemeToggle, LangToggle } from "@/components/site-controls";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 import { useSession, logout, dashboardPathForRole } from "@/lib/auth";
 
 const NAV = [
-  { href: "/fields", label: "Fields" },
-  { href: "/groups", label: "Groups" },
-  { href: "/about", label: "How it works" },
+  { href: "/fields", en: "Fields", am: "ሜዳዎች" },
+  { href: "/groups", en: "Groups", am: "ቡድኖች" },
+  { href: "/about", en: "How it works", am: "እንዴት እንደሚሰራ" },
 ];
 
 export function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
+  const t = useT();
   const { user } = useSession();
   const [open, setOpen] = useState(false);
 
@@ -28,9 +31,9 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-40 w-full border-b border-border bg-background/85 backdrop-blur">
       <div className="container flex h-16 items-center justify-between">
-        <Logo />
+        <Logo markClassName="h-8 w-8" />
 
         <nav className="hidden items-center gap-1 md:flex">
           {NAV.map((item) => (
@@ -42,44 +45,50 @@ export function SiteHeader() {
                 pathname.startsWith(item.href) && "text-foreground",
               )}
             >
-              {item.label}
+              {t(item.en, item.am)}
             </Link>
           ))}
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
+          <LangToggle />
+          <ThemeToggle />
           {user ? (
             <>
               <Button asChild variant="ghost" size="sm">
-                <Link href={dashboardPathForRole(user.role)}>Dashboard</Link>
+                <Link href={dashboardPathForRole(user.role)}>{t("Dashboard", "ዳሽቦርድ")}</Link>
               </Button>
               <Button variant="outline" size="sm" onClick={handleLogout}>
-                Log out
+                {t("Log out", "ይውጡ")}
               </Button>
             </>
           ) : (
             <>
               <Button asChild variant="ghost" size="sm">
-                <Link href="/login">Log in</Link>
+                <Link href="/login">{t("Log in", "ይግቡ")}</Link>
               </Button>
               <Button asChild size="sm">
-                <Link href="/signup">Get started</Link>
+                <Link href="/signup">{t("Get started", "ይጀምሩ")}</Link>
               </Button>
             </>
           )}
         </div>
 
-        <button
-          className="grid h-10 w-10 place-items-center rounded-md md:hidden"
-          onClick={() => setOpen((v) => !v)}
-          aria-label="Toggle menu"
-        >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        <div className="flex items-center gap-1 md:hidden">
+          <LangToggle />
+          <ThemeToggle />
+          <button
+            className="grid h-10 w-10 place-items-center rounded-md text-foreground"
+            onClick={() => setOpen((v) => !v)}
+            aria-label="Toggle menu"
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       {open && (
-        <div className="border-t border-border bg-white md:hidden">
+        <div className="border-t border-border bg-background md:hidden">
           <div className="container flex flex-col gap-1 py-3">
             {NAV.map((item) => (
               <Link
@@ -88,26 +97,26 @@ export function SiteHeader() {
                 onClick={() => setOpen(false)}
                 className="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted"
               >
-                {item.label}
+                {t(item.en, item.am)}
               </Link>
             ))}
             <div className="mt-2 flex flex-col gap-2 border-t border-border pt-3">
               {user ? (
                 <>
                   <Button asChild variant="outline" onClick={() => setOpen(false)}>
-                    <Link href={dashboardPathForRole(user.role)}>Dashboard</Link>
+                    <Link href={dashboardPathForRole(user.role)}>{t("Dashboard", "ዳሽቦርድ")}</Link>
                   </Button>
                   <Button variant="ghost" onClick={handleLogout}>
-                    Log out
+                    {t("Log out", "ይውጡ")}
                   </Button>
                 </>
               ) : (
                 <>
                   <Button asChild variant="outline" onClick={() => setOpen(false)}>
-                    <Link href="/login">Log in</Link>
+                    <Link href="/login">{t("Log in", "ይግቡ")}</Link>
                   </Button>
                   <Button asChild onClick={() => setOpen(false)}>
-                    <Link href="/signup">Get started</Link>
+                    <Link href="/signup">{t("Get started", "ይጀምሩ")}</Link>
                   </Button>
                 </>
               )}

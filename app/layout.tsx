@@ -1,10 +1,19 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Noto_Sans_Ethiopic } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { LogoIntro } from "@/components/logo-intro";
+import { ThemeProvider, THEME_SCRIPT } from "@/components/theme-provider";
+import { LanguageProvider } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n-server";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
+const ethiopic = Noto_Sans_Ethiopic({
+  subsets: ["ethiopic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-ethiopic",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -13,28 +22,29 @@ export const metadata: Metadata = {
   },
   description:
     "Kuas Meda helps players in Addis Ababa find nearby football fields, see available time slots, join open groups, and lets field operators manage bookings fairly.",
-  keywords: [
-    "football",
-    "Addis Ababa",
-    "field booking",
-    "soccer",
-    "Ethiopia",
-    "5v5",
-    "matchmaking",
-  ],
+  keywords: ["football", "Addis Ababa", "field booking", "soccer", "Ethiopia", "5v5", "matchmaking"],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const lang = await getLang();
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang={lang} className={`${inter.variable} ${ethiopic.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-screen flex-col">
-        <SiteHeader />
-        <div className="flex-1">{children}</div>
-        <SiteFooter />
+        <ThemeProvider>
+          <LanguageProvider initial={lang}>
+            <LogoIntro />
+            <SiteHeader />
+            <div className="flex-1">{children}</div>
+            <SiteFooter />
+          </LanguageProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -3,6 +3,30 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222 47% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 9%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --muted: 220 16% 96%;
+    --muted-foreground: 215 16% 47%;
+    color-scheme: light;
+  }
+
+  .dark {
+    --background: 222 47% 7%;
+    --foreground: 210 40% 96%;
+    --card: 221 39% 11%;
+    --card-foreground: 210 40% 96%;
+    --border: 217 33% 20%;
+    --input: 217 33% 22%;
+    --muted: 217 33% 15%;
+    --muted-foreground: 216 20% 68%;
+    color-scheme: dark;
+  }
+
   * {
     @apply border-border;
   }
@@ -28,7 +52,6 @@
     text-wrap: balance;
   }
 
-  /* Scroll-reveal: hidden until the Reveal component adds .is-visible */
   .reveal {
     opacity: 0;
     transform: translateY(22px);
@@ -42,7 +65,6 @@
     transform: none;
   }
 
-  /* Card hover lift used across field & group cards */
   .hover-lift {
     transition:
       transform 0.25s ease,
@@ -50,8 +72,7 @@
   }
   .hover-lift:hover {
     transform: translateY(-4px);
-    box-shadow:
-      0 12px 30px -12px rgba(11, 18, 32, 0.25);
+    box-shadow: 0 12px 30px -12px rgba(11, 18, 32, 0.25);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -68,5 +89,105 @@
     .animate-marquee {
       animation: none !important;
     }
+  }
+}
+
+/* ---- Logo reveal intro (components/logo-intro.tsx) ---- */
+.km-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: hsl(var(--background));
+  animation: km-intro-backdrop 2.7s ease forwards;
+}
+.km-intro__lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  will-change: transform, opacity;
+  animation: km-intro-fly 2.7s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+.km-intro__word {
+  font-size: clamp(34px, 8vw, 46px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: hsl(var(--foreground));
+  animation: km-word-in 0.6s ease 1s both;
+}
+.km-intro__am {
+  font-size: clamp(18px, 4.5vw, 22px);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: hsl(var(--muted-foreground));
+  animation: km-am-in 0.6s ease 1.2s both;
+}
+.km-intro__pin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: km-pin-in 0.7s cubic-bezier(0.34, 1.4, 0.5, 1) both;
+}
+.km-intro__draw {
+  animation: km-draw-in 0.65s ease 0.35s both;
+}
+.km-intro__ball {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: km-ball-in 0.5s cubic-bezier(0.34, 1.4, 0.5, 1) 0.85s both;
+}
+
+@keyframes km-pin-in {
+  0% { transform: scale(0); }
+  70% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+@keyframes km-draw-in {
+  0% { stroke-dashoffset: 100; }
+  100% { stroke-dashoffset: 0; }
+}
+@keyframes km-ball-in {
+  0% { transform: scale(0); }
+  60% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+@keyframes km-word-in {
+  0% { opacity: 0; transform: translateY(16px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes km-am-in {
+  0% { opacity: 0; transform: translateY(12px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes km-intro-backdrop {
+  0%, 72% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+@keyframes km-intro-fly {
+  0%, 68% { transform: none; opacity: 1; }
+  100% {
+    transform: translate(calc(-46vw + 82px), calc(-46vh + 40px)) scale(0.24);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .km-intro {
+    animation: km-intro-backdrop-fast 0.45s ease forwards;
+  }
+  .km-intro__lockup,
+  .km-intro__pin,
+  .km-intro__ball,
+  .km-intro__draw,
+  .km-intro__word,
+  .km-intro__am {
+    animation: none !important;
+  }
+  @keyframes km-intro-backdrop-fast {
+    0%, 40% { opacity: 1; }
+    100% { opacity: 0; visibility: hidden; }
   }
 }

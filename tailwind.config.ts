@@ -15,27 +15,30 @@ const config: Config = {
     },
     extend: {
       colors: {
-        // Kuas Meda brand palette
         pitch: {
-          DEFAULT: "#16a34a", // primary green
+          DEFAULT: "#16a34a",
           dark: "#15803d",
           light: "#22c55e",
           50: "#f0fdf4",
           100: "#dcfce7",
         },
         navy: {
-          DEFAULT: "#0b1220", // near-black navy
+          DEFAULT: "#0b1220",
           800: "#111a2e",
           700: "#1a2540",
         },
-        border: "hsl(214 32% 91%)",
-        input: "hsl(214 32% 91%)",
+        border: "hsl(var(--border))",
+        input: "hsl(var(--input))",
         ring: "#16a34a",
-        background: "#ffffff",
-        foreground: "#0b1220",
+        background: "hsl(var(--background))",
+        foreground: "hsl(var(--foreground))",
+        card: {
+          DEFAULT: "hsl(var(--card))",
+          foreground: "hsl(var(--card-foreground))",
+        },
         muted: {
-          DEFAULT: "#f4f5f7",
-          foreground: "#64748b",
+          DEFAULT: "hsl(var(--muted))",
+          foreground: "hsl(var(--muted-foreground))",
         },
       },
       borderRadius: {
@@ -43,7 +46,8 @@ const config: Config = {
         "2xl": "1.25rem",
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "var(--font-ethiopic)", "system-ui", "sans-serif"],
+        ethiopic: ["var(--font-ethiopic)", "var(--font-sans)", "sans-serif"],
       },
       keyframes: {
         "fade-up": {
