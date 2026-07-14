@@ -437,22 +437,21 @@ export default async function HomePage() {
       </section>
 
       {/* How it works -------------------------------------------------- */}
-      <section className="container py-20">
+      <section className="home-process-section container py-20">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-extrabold tracking-tight">
             {t("How it works", "እንዴት እንደሚሰራ")}
           </h2>
           <p className="mt-3 text-muted-foreground">
             {t(
-              "From “I want to play” to on the pitch in four steps.",
-              "ከ 'መጫወት እፈልጋለሁ' ወደ ሜዳ በአራት ደረጃዎች",
+              "From “I want to play” to kick-off, every move flows into the next.",
+              "ከ 'መጫወት እፈልጋለሁ' እስከ ጨዋታው መጀመሪያ፣ እያንዳንዱ እርምጃ ወደ ቀጣዩ ይፈሳል።",
             )}
           </p>
         </div>
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 md:grid-cols-4">
+        <ul className="home-process-cascade mt-12">
           {[
             {
-              n: 1,
               icon: Search,
               t: t("Find a field", "ሜዳ ያግኙ"),
               d: t(
@@ -461,7 +460,6 @@ export default async function HomePage() {
               ),
             },
             {
-              n: 2,
               icon: CalendarClock,
               t: t("Pick a slot or group", "ክፍተት ወይም ቡድን ይምረጡ"),
               d: t(
@@ -470,7 +468,6 @@ export default async function HomePage() {
               ),
             },
             {
-              n: 3,
               icon: UserPlus,
               t: t("Apply & get accepted", "ያመልክቱ እና ይቀበሉ"),
               d: t(
@@ -479,7 +476,6 @@ export default async function HomePage() {
               ),
             },
             {
-              n: 4,
               icon: Trophy,
               t: t("Show up & play", "ይምጡ እና ይጫወቱ"),
               d: t(
@@ -488,35 +484,30 @@ export default async function HomePage() {
               ),
             },
           ].map((s, i) => (
-            <Reveal key={s.n} delay={i * 110} className="flex">
+            <Reveal key={s.t} delay={i * 120} className="home-process-step flex" as="li">
               <TiltCard
-                className="flex flex-1 rounded-2xl"
-                rest={[-1.4, 0.9, -0.9, 1.4][i] ?? 0}
+                className="flex flex-1 rounded-[1.65rem]"
+                rest={[-1.2, 0.7, -0.65, 1][i] ?? 0}
                 max={8}
+                lift={10}
               >
-                <div className="group relative flex flex-1 flex-col overflow-hidden rounded-2xl border border-border p-6 text-foreground dark:border-white/10 dark:text-white">
-                  <div
-                    aria-hidden
-                    className="absolute inset-0 bg-gradient-to-br from-pitch-50 via-white to-emerald-50 dark:from-[#15442e] dark:via-[#0d3521] dark:to-[#06121c]"
-                  />
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute -right-3 -top-5 select-none text-8xl font-black leading-none text-pitch/[0.08] dark:text-white/[0.06]"
-                  >
-                    {s.n}
-                  </span>
-                  <div className="relative z-10">
-                    <span className="inline-grid h-12 w-12 place-items-center rounded-xl bg-pitch/15 text-pitch-dark ring-1 ring-inset ring-pitch/15 transition-all duration-300 group-hover:scale-110 group-hover:bg-pitch/25 group-active:scale-110 group-active:bg-pitch/25 dark:bg-pitch/20 dark:text-pitch-light dark:ring-white/10 dark:group-hover:bg-pitch/30 dark:group-active:bg-pitch/30">
+                <article className="home-process-card group">
+                  <div aria-hidden className="home-process-card__texture" />
+                  <div className="relative z-10 flex h-full flex-col">
+                    <span className="home-process-card__icon">
                       <s.icon className="h-6 w-6" />
                     </span>
-                    <h3 className="mt-4 text-lg font-bold">{s.t}</h3>
-                    <p className="mt-1.5 text-sm text-muted-foreground dark:text-white/60">{s.d}</p>
+                    <div className="mt-auto pt-10">
+                      <h3 className="text-lg font-bold tracking-tight">{s.t}</h3>
+                      <p className="mt-2 text-sm leading-6 text-muted-foreground dark:text-white/60">{s.d}</p>
+                    </div>
                   </div>
-                </div>
+                  <span aria-hidden className="home-process-card__flow"><ArrowRight className="h-4 w-4" /></span>
+                </article>
               </TiltCard>
             </Reveal>
           ))}
-        </div>
+        </ul>
       </section>
 
       {/* Featured fields ---------------------------------------------- */}
