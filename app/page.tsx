@@ -127,7 +127,7 @@ export default async function HomePage() {
                 { label: t("Sub-cities", "ክፍለ ከተሞች"), value: "6" },
               ].map((stat) => (
                 <div key={stat.label} className="group">
-                  <dt className="text-2xl font-extrabold transition-colors group-hover:text-pitch-dark dark:group-hover:text-pitch-light">{stat.value}</dt>
+                  <dt className="text-2xl font-extrabold transition-colors group-hover:text-pitch-dark group-active:text-pitch-dark dark:group-hover:text-pitch-light dark:group-active:text-pitch-light">{stat.value}</dt>
                   <dd className="mt-0.5 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                     {stat.label}
                   </dd>
@@ -151,7 +151,7 @@ export default async function HomePage() {
                             fill
                             priority={index === 0}
                             sizes="(max-width: 640px) 90vw, 380px"
-                            className="object-cover transition duration-700 group-hover:scale-110"
+                            className="object-cover transition duration-700 group-hover:scale-110 group-active:scale-110"
                           />
                         )}
                         <span className="absolute left-3 top-3 rounded-lg bg-navy/80 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">
@@ -199,7 +199,7 @@ export default async function HomePage() {
             <Card className="group relative h-full min-w-0 overflow-hidden rounded-[2rem] border-red-200/70 bg-gradient-to-br from-card via-card to-red-50/70 p-6 shadow-xl shadow-red-950/5 dark:border-red-500/20 dark:from-card dark:via-card dark:to-red-950/10 dark:shadow-black/20 sm:p-8">
               <div
                 aria-hidden
-                className="absolute -right-16 -top-20 h-52 w-52 rounded-full bg-red-400/10 blur-3xl transition-transform duration-700 group-hover:scale-125 dark:bg-red-500/10"
+                className="absolute -right-16 -top-20 h-52 w-52 rounded-full bg-red-400/10 blur-3xl transition-transform duration-700 group-hover:scale-125 group-active:scale-125 dark:bg-red-500/10"
               />
               <div
                 aria-hidden
@@ -237,9 +237,9 @@ export default async function HomePage() {
                   ].map((item) => (
                     <li
                       key={item}
-                      className="group/item flex gap-3 rounded-2xl border border-red-100/80 bg-background/65 p-3.5 text-sm leading-6 text-muted-foreground shadow-sm backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-red-300/80 hover:shadow-md dark:border-red-500/10 dark:bg-background/35 dark:hover:border-red-500/30"
+                      className="group/item flex gap-3 rounded-2xl border border-red-100/80 bg-background/65 p-3.5 text-sm leading-6 text-muted-foreground shadow-sm backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-red-300/80 hover:shadow-md active:-translate-y-0.5 active:border-red-300/80 active:shadow-md dark:border-red-500/10 dark:bg-background/35 dark:hover:border-red-500/30 dark:active:border-red-500/30"
                     >
-                      <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-red-500 ring-4 ring-red-500/10 transition-transform duration-300 group-hover/item:scale-125" />
+                      <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-red-500 ring-4 ring-red-500/10 transition-transform duration-300 group-hover/item:scale-125 group-active/item:scale-125" />
                       <span className="min-w-0">{item}</span>
                     </li>
                   ))}
@@ -258,7 +258,7 @@ export default async function HomePage() {
             <Card className="group relative h-full min-w-0 overflow-hidden rounded-[2rem] border-pitch/20 bg-gradient-to-br from-card via-card to-pitch-50/80 p-6 shadow-xl shadow-pitch/10 dark:border-pitch/25 dark:from-card dark:via-card dark:to-emerald-950/15 dark:shadow-black/20 sm:p-8">
               <div
                 aria-hidden
-                className="absolute -right-16 -top-20 h-52 w-52 rounded-full bg-pitch/15 blur-3xl transition-transform duration-700 group-hover:scale-125 dark:bg-pitch/10"
+                className="absolute -right-16 -top-20 h-52 w-52 rounded-full bg-pitch/15 blur-3xl transition-transform duration-700 group-hover:scale-125 group-active:scale-125 dark:bg-pitch/10"
               />
               <div
                 aria-hidden
@@ -312,13 +312,13 @@ export default async function HomePage() {
                   ].map((feature, index) => (
                     <div
                       key={feature.t}
-                      className={`group/feature min-w-0 rounded-2xl border border-pitch/15 bg-background/70 p-4 shadow-sm backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-pitch/40 hover:shadow-lg hover:shadow-pitch/10 dark:bg-background/35 ${
+                      className={`group/feature min-w-0 rounded-2xl border border-pitch/15 bg-background/70 p-4 shadow-sm backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-pitch/40 hover:shadow-lg hover:shadow-pitch/10 active:-translate-y-1 active:border-pitch/40 active:shadow-lg active:shadow-pitch/10 dark:bg-background/35 ${
                         index % 2 === 0
-                          ? "hover:-rotate-[0.6deg]"
-                          : "hover:rotate-[0.6deg]"
+                          ? "hover:-rotate-[0.6deg] active:-rotate-[0.6deg]"
+                          : "hover:rotate-[0.6deg] active:rotate-[0.6deg]"
                       }`}
                     >
-                      <span className="grid h-10 w-10 place-items-center rounded-xl bg-pitch-100 text-pitch-dark transition-all duration-300 group-hover/feature:-rotate-6 group-hover/feature:scale-110 dark:bg-pitch/15 dark:text-pitch-light">
+                      <span className="grid h-10 w-10 place-items-center rounded-xl bg-pitch-100 text-pitch-dark transition-all duration-300 group-hover/feature:-rotate-6 group-hover/feature:scale-110 group-active/feature:-rotate-6 group-active/feature:scale-110 dark:bg-pitch/15 dark:text-pitch-light">
                         <feature.icon className="h-5 w-5" />
                       </span>
                       <h3 className="mt-3 font-bold">{feature.t}</h3>
@@ -506,7 +506,7 @@ export default async function HomePage() {
                     {s.n}
                   </span>
                   <div className="relative z-10">
-                    <span className="inline-grid h-12 w-12 place-items-center rounded-xl bg-pitch/15 text-pitch-dark ring-1 ring-inset ring-pitch/15 transition-all duration-300 group-hover:scale-110 group-hover:bg-pitch/25 dark:bg-pitch/20 dark:text-pitch-light dark:ring-white/10 dark:group-hover:bg-pitch/30">
+                    <span className="inline-grid h-12 w-12 place-items-center rounded-xl bg-pitch/15 text-pitch-dark ring-1 ring-inset ring-pitch/15 transition-all duration-300 group-hover:scale-110 group-hover:bg-pitch/25 group-active:scale-110 group-active:bg-pitch/25 dark:bg-pitch/20 dark:text-pitch-light dark:ring-white/10 dark:group-hover:bg-pitch/30 dark:group-active:bg-pitch/30">
                       <s.icon className="h-6 w-6" />
                     </span>
                     <h3 className="mt-4 text-lg font-bold">{s.t}</h3>

@@ -38,6 +38,12 @@ export default async function RootLayout({
     <html lang={lang} className={`${inter.variable} ${ethiopic.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "document.documentElement.classList.add('km-intro-pending');",
+          }}
+        />
       </head>
       <body className="flex min-h-screen flex-col">
         <ThemeProvider>

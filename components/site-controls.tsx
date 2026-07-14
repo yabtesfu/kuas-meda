@@ -16,7 +16,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
       title={isDark ? "Light mode" : "Dark mode"}
       className={cn(
-        "grid h-9 w-9 place-items-center rounded-md border border-border bg-card text-foreground transition-colors hover:bg-muted",
+        "grid h-9 w-9 place-items-center rounded-md border border-border bg-card text-foreground transition-[background-color,transform] hover:bg-muted active:scale-[0.94] active:bg-muted",
         className,
       )}
     >
@@ -36,7 +36,7 @@ export function LangToggle({ className }: { className?: string }) {
       aria-label={lang === "am" ? "Switch to English" : "ወደ አማርኛ ቀይር"}
       title={lang === "am" ? "English" : "አማርኛ"}
       className={cn(
-        "inline-flex h-9 items-center gap-1 rounded-md border border-border bg-card px-2.5 text-xs font-bold text-foreground transition-colors hover:bg-muted",
+        "inline-flex h-9 items-center gap-1 rounded-md border border-border bg-card px-2.5 text-xs font-bold text-foreground transition-[background-color,transform] hover:bg-muted active:scale-[0.96] active:bg-muted",
         className,
       )}
     >

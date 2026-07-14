@@ -87,10 +87,10 @@ export function DashboardShell({
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-[color,background-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 lg:hover:translate-x-1 lg:hover:translate-y-0",
+                  "flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-[color,background-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 active:scale-[0.98] lg:hover:translate-x-1 lg:hover:translate-y-0",
                   active
                     ? "bg-pitch text-white"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground active:bg-muted active:text-foreground",
                 )}
               >
                 <item.icon className="h-4 w-4" />

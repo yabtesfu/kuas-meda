@@ -250,13 +250,13 @@ export function SupportPageContent() {
                             onClick={() => selectTopic(item.key)}
                             aria-pressed={active}
                             className={cn(
-                              "group flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border px-2 py-3 text-center text-[0.7rem] font-bold transition-all duration-200 hover:-translate-y-1",
+                              "group flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border px-2 py-3 text-center text-[0.7rem] font-bold transition-all duration-200 hover:-translate-y-1 active:-translate-y-1 active:scale-[0.98]",
                               active
                                 ? "border-pitch/60 bg-pitch/15 text-pitch-dark shadow-lg shadow-pitch/10 dark:border-pitch-light/60 dark:bg-pitch/20 dark:text-pitch-light"
-                                : "border-border bg-background/60 text-muted-foreground hover:border-pitch/30 hover:bg-muted hover:text-foreground",
+                                : "border-border bg-background/60 text-muted-foreground hover:border-pitch/30 hover:bg-muted hover:text-foreground active:border-pitch/30 active:bg-muted active:text-foreground",
                             )}
                           >
-                            <item.icon className="h-5 w-5 transition-transform duration-200 group-hover:scale-110" />
+                            <item.icon className="h-5 w-5 transition-transform duration-200 group-hover:scale-110 group-active:scale-110" />
                             {item.title}
                           </button>
                         );
@@ -339,14 +339,14 @@ export function SupportPageContent() {
           {topics.slice(0, 4).map((item, index) => (
             <Reveal key={item.key} delay={index * 90} className="flex">
               <TiltCard className="flex flex-1 rounded-2xl" max={8} rest={[-1.2, 0.8, -0.8, 1.2][index]} lift={8}>
-                <button type="button" onClick={() => selectTopic(item.key, true)} className="group flex flex-1 flex-col rounded-2xl border border-border bg-card p-5 text-left shadow-sm">
-                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-pitch-100 text-pitch-dark transition-transform duration-300 group-hover:rotate-[-5deg] group-hover:scale-110 dark:bg-pitch/15 dark:text-pitch-light">
+                <button type="button" onClick={() => selectTopic(item.key, true)} className="group flex flex-1 flex-col rounded-2xl border border-border bg-card p-5 text-left shadow-sm transition-colors active:border-pitch/40">
+                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-pitch-100 text-pitch-dark transition-transform duration-300 group-hover:rotate-[-5deg] group-hover:scale-110 group-active:rotate-[-5deg] group-active:scale-110 dark:bg-pitch/15 dark:text-pitch-light">
                     <item.icon className="h-5 w-5" />
                   </span>
                   <h3 className="mt-4 font-bold">{item.title}</h3>
                   <p className="mt-1 flex-1 text-sm leading-6 text-muted-foreground">{item.description}</p>
                   <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-pitch-dark dark:text-pitch-light">
-                    {t("Choose this", "ይህን ይምረጡ")} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    {t("Choose this", "ይህን ይምረጡ")} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 group-active:translate-x-1" />
                   </span>
                 </button>
               </TiltCard>

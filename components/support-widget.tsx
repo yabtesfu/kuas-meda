@@ -29,10 +29,10 @@ export function SupportWidget({
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "inline-flex items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition-[color,background-color,transform] duration-200 hover:-translate-y-0.5",
+        "inline-flex items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition-[color,background-color,transform] duration-200 hover:-translate-y-0.5 active:scale-[0.97]",
         active
           ? "bg-card text-foreground shadow-sm"
-          : "text-pitch-dark hover:bg-pitch-100 dark:text-pitch-light dark:hover:bg-pitch/15",
+          : "text-pitch-dark hover:bg-pitch-100 active:bg-pitch-100 dark:text-pitch-light dark:hover:bg-pitch/15 dark:active:bg-pitch/15",
         fullWidth ? "w-full px-4 py-2.5" : "px-3.5 py-1.5",
         className,
       )}

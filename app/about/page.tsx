@@ -86,7 +86,7 @@ export default async function AboutPage() {
                 lift={9}
               >
                 <Card className="group flex flex-1 flex-col overflow-hidden p-5">
-                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-pitch-100 text-pitch-dark transition-all duration-300 group-hover:rotate-[-5deg] group-hover:scale-110 dark:bg-pitch/15 dark:text-pitch-light">
+                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-pitch-100 text-pitch-dark transition-all duration-300 group-hover:rotate-[-5deg] group-hover:scale-110 group-active:rotate-[-5deg] group-active:scale-110 dark:bg-pitch/15 dark:text-pitch-light">
                     <c.icon className="h-6 w-6" />
                   </span>
                   <h3 className="mt-4 font-bold">{c.t}</h3>
@@ -157,7 +157,7 @@ export default async function AboutPage() {
                   <span aria-hidden className="absolute -right-2 -top-5 text-7xl font-black text-pitch/[0.06]">
                     {index + 1}
                   </span>
-                  <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-pitch-100 text-pitch-dark transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 dark:bg-pitch/15 dark:text-pitch-light">
+                  <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-pitch-100 text-pitch-dark transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 group-active:scale-110 group-active:rotate-3 dark:bg-pitch/15 dark:text-pitch-light">
                     <s.icon className="h-6 w-6" />
                   </span>
                   <div className="relative">
@@ -197,7 +197,7 @@ export default async function AboutPage() {
             ].map((s) => (
               <div
                 key={s}
-                className="rounded-lg border border-border bg-card/70 px-3 py-3 text-center text-sm font-medium transition-all duration-300 hover:-translate-y-1 hover:border-pitch/40 hover:bg-pitch/10 hover:text-pitch-dark dark:border-white/10 dark:bg-white/5 dark:hover:border-pitch-light/40 dark:hover:bg-pitch/15 dark:hover:text-pitch-light"
+                className="rounded-lg border border-border bg-card/70 px-3 py-3 text-center text-sm font-medium transition-all duration-300 hover:-translate-y-1 hover:border-pitch/40 hover:bg-pitch/10 hover:text-pitch-dark active:-translate-y-1 active:border-pitch/40 active:bg-pitch/10 active:text-pitch-dark dark:border-white/10 dark:bg-white/5 dark:hover:border-pitch-light/40 dark:hover:bg-pitch/15 dark:hover:text-pitch-light dark:active:border-pitch-light/40 dark:active:bg-pitch/15 dark:active:text-pitch-light"
               >
                 {s}
               </div>

@@ -4,18 +4,18 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 disabled:hover:translate-y-0 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:transition-transform [&_svg]:duration-200 hover:[&_svg]:scale-105 motion-reduce:[&_svg]:transform-none motion-reduce:[&_svg]:transition-none",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 disabled:hover:translate-y-0 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:transition-transform [&_svg]:duration-200 [&:hover_svg]:scale-105 [&:active_svg]:scale-105 motion-reduce:[&_svg]:transform-none motion-reduce:[&_svg]:transition-none",
   {
     variants: {
       variant: {
-        default: "bg-pitch text-white hover:bg-pitch-dark",
+        default: "bg-pitch text-white hover:bg-pitch-dark active:bg-pitch-dark",
         secondary:
-          "bg-navy text-white hover:bg-navy-800",
+          "bg-navy text-white hover:bg-navy-800 active:bg-navy-800",
         outline:
-          "border border-border bg-card text-foreground hover:bg-muted",
-        ghost: "text-foreground hover:bg-muted",
-        destructive: "bg-red-600 text-white hover:bg-red-700",
-        link: "text-pitch underline-offset-4 hover:underline",
+          "border border-border bg-card text-foreground hover:bg-muted active:bg-muted",
+        ghost: "text-foreground hover:bg-muted active:bg-muted",
+        destructive: "bg-red-600 text-white hover:bg-red-700 active:bg-red-700",
+        link: "text-pitch underline-offset-4 hover:underline active:underline",
       },
       size: {
         default: "h-10 px-4 py-2",

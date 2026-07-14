@@ -81,7 +81,7 @@ export default function SignupPage() {
                     "rounded-xl border p-4 text-left transition-colors",
                     role === r.value
                       ? "border-pitch ring-2 ring-pitch/30"
-                      : "border-border hover:bg-muted",
+                      : "border-border hover:bg-muted active:bg-muted",
                   )}
                 >
                   <div className="flex items-center justify-between">
@@ -150,7 +150,7 @@ export default function SignupPage() {
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
         {t("Already have an account?", "መለያ አለዎት?")}{" "}
-        <Link href="/login" className="font-semibold text-pitch hover:underline">
+        <Link href="/login" className="font-semibold text-pitch hover:underline active:underline">
           {t("Log in", "ይግቡ")}
         </Link>
       </p>

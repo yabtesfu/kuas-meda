@@ -59,7 +59,7 @@ export default function LoginPage() {
                     "flex flex-col items-center gap-1 rounded-lg border p-3 text-center transition-colors",
                     role === r.value
                       ? "border-pitch bg-pitch-100 text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light"
-                      : "border-border hover:bg-muted",
+                      : "border-border hover:bg-muted active:bg-muted",
                   )}
                 >
                   <r.icon className="h-5 w-5" />
@@ -93,7 +93,7 @@ export default function LoginPage() {
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
         {t("Don't have an account?", "መለያ የለዎትም?")}{" "}
-        <Link href="/signup" className="font-semibold text-pitch hover:underline">
+        <Link href="/signup" className="font-semibold text-pitch hover:underline active:underline">
           {t("Sign up", "ይመዝገቡ")}
         </Link>
       </p>

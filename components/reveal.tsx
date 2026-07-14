@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type TransitionEvent, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -42,6 +42,14 @@ export function Reveal({
       ref={ref}
       style={delay ? { transitionDelay: `${delay}ms` } : undefined}
       className={cn("reveal", visible && "is-visible", className)}
+      onTransitionEnd={(event: TransitionEvent<HTMLElement>) => {
+        if (
+          event.currentTarget === event.target &&
+          event.propertyName === "transform"
+        ) {
+          event.currentTarget.classList.add("reveal-complete");
+        }
+      }}
     >
       {children}
     </Tag>

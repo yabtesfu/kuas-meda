@@ -37,7 +37,7 @@ export function GroupCard({
         </div>
 
         <Link href={`/groups/${group.id}`}>
-          <h3 className="text-base font-bold leading-tight hover:text-pitch">
+          <h3 className="text-base font-bold leading-tight hover:text-pitch active:text-pitch">
             {group.title}
           </h3>
         </Link>
@@ -86,7 +86,7 @@ export function GroupCard({
       <CardFooter className="border-t border-border p-4">
         <Link
           href={`/groups/${group.id}`}
-          className="w-full rounded-lg bg-pitch py-2 text-center text-sm font-semibold text-white transition-colors hover:bg-pitch-dark"
+          className="w-full rounded-lg bg-pitch py-2 text-center text-sm font-semibold text-white transition-[background-color,transform] hover:bg-pitch-dark active:scale-[0.98] active:bg-pitch-dark"
         >
           {t("View & apply", "ይመልከቱ እና ያመልክቱ")}
         </Link>

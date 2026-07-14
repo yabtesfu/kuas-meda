@@ -48,7 +48,7 @@ export function SiteHeader() {
                   "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
                   active
                     ? "bg-card text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground",
+                    : "text-muted-foreground hover:text-foreground active:text-foreground",
                 )}
               >
                 {t(item.en, item.am)}
@@ -89,7 +89,7 @@ export function SiteHeader() {
           <LangToggle />
           <ThemeToggle />
           <button
-            className="grid h-10 w-10 place-items-center rounded-md text-foreground"
+            className="grid h-10 w-10 place-items-center rounded-md text-foreground transition-transform active:scale-90"
             onClick={() => setOpen((v) => !v)}
             aria-label="Toggle menu"
           >
@@ -106,7 +106,7 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted"
+                className="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted active:bg-muted"
               >
                 {t(item.en, item.am)}
               </Link>

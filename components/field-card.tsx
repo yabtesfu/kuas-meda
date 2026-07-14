@@ -28,7 +28,7 @@ export function FieldCard({ field }: { field: Field }) {
               alt={field.name}
               fill
               sizes="(max-width: 768px) 100vw, 33vw"
-              className="object-cover transition-transform duration-300 group-hover:scale-105"
+              className="object-cover transition-transform duration-300 group-hover:scale-105 group-active:scale-105"
             />
           )}
           <Badge variant="navy" className="absolute left-3 top-3">
