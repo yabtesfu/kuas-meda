@@ -18,14 +18,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { FieldCard } from "@/components/field-card";
 import { TiltCard } from "@/components/tilt-card";
 import { Reveal } from "@/components/reveal";
-import { getFields, getAdminStats, getSlotsForField } from "@/lib/mock-data";
+import { LANDING_FIELDS, LANDING_STATS } from "@/lib/landing-content";
 import { getServerT } from "@/lib/i18n-server";
 import { formatBirr } from "@/lib/utils";
 
 export default async function HomePage() {
   const { t } = await getServerT();
-  const featuredFields = getFields().slice(0, 3);
-  const stats = getAdminStats();
+  const featuredFields = LANDING_FIELDS;
+  const stats = LANDING_STATS;
   const heroSteps = [
     {
       icon: MapPin,
@@ -138,7 +138,7 @@ export default async function HomePage() {
 
           <div className="home-field-stack" aria-label={t("Featured fields", "ተመራጭ ሜዳዎች")}>
             {featuredFields.slice(0, 2).map((field, index) => {
-              const openSlots = getSlotsForField(field.id).filter((slot) => slot.status === "available").length;
+              const openSlots = field.open_slots;
               return (
                 <div key={field.id} className={`home-field-preview home-field-preview--${index + 1}`}>
                   <TiltCard max={7} rest={index === 0 ? -1.2 : 1.2} lift={10} className="rounded-[1.4rem]" glare>
@@ -533,7 +533,7 @@ export default async function HomePage() {
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {featuredFields.map((field, i) => (
             <Reveal key={field.id} delay={i * 120}>
-              <FieldCard field={field} />
+              <FieldCard field={field} openSlots={field.open_slots} />
             </Reveal>
           ))}
         </div>

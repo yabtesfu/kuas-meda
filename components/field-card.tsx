@@ -6,23 +6,20 @@ import { MapPin, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatBirr } from "@/lib/utils";
-import { getSlotsForField } from "@/lib/mock-data";
 import { TiltCard } from "@/components/tilt-card";
 import { useT } from "@/lib/i18n";
 import type { Field } from "@/types/database";
 
 export function FieldCard({
   field,
-  openSlots,
+  openSlots = 0,
 }: {
   field: Field;
-  /** Real available-slot count. Falls back to mock data when omitted (home). */
+  /** Available-slot count for this field. */
   openSlots?: number;
 }) {
   const t = useT();
-  const openCount =
-    openSlots ??
-    getSlotsForField(field.id).filter((s) => s.status === "available").length;
+  const openCount = openSlots;
 
   return (
     <Link href={`/fields/${field.id}`} className="group block">

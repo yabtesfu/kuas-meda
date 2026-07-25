@@ -7,21 +7,18 @@ import { StatCard } from "@/components/stat-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { adminNav } from "@/lib/nav";
-import {
-  getAdminStats,
-  profiles,
-  fields,
-  getGroups,
-  getBookings,
-} from "@/lib/mock-data";
 import { formatBirr, formatDate } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
+import type { AdminData } from "@/lib/data/admin";
 
-export default function AdminDashboard() {
+export default function AdminDashboard({
+  profiles,
+  fields,
+  groups,
+  bookings,
+  stats,
+}: AdminData) {
   const t = useT();
-  const stats = getAdminStats();
-  const groups = getGroups();
-  const bookings = getBookings();
 
   const roleLabel = (r: string) =>
     r === "admin"
