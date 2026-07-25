@@ -11,11 +11,18 @@ import { TiltCard } from "@/components/tilt-card";
 import { useT } from "@/lib/i18n";
 import type { Field } from "@/types/database";
 
-export function FieldCard({ field }: { field: Field }) {
+export function FieldCard({
+  field,
+  openSlots,
+}: {
+  field: Field;
+  /** Real available-slot count. Falls back to mock data when omitted (home). */
+  openSlots?: number;
+}) {
   const t = useT();
-  const openSlots = getSlotsForField(field.id).filter(
-    (s) => s.status === "available",
-  ).length;
+  const openCount =
+    openSlots ??
+    getSlotsForField(field.id).filter((s) => s.status === "available").length;
 
   return (
     <Link href={`/fields/${field.id}`} className="group block">
@@ -50,11 +57,11 @@ export function FieldCard({ field }: { field: Field }) {
           </p>
           <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
             <Clock className="h-3.5 w-3.5" />
-            {openSlots > 0 ? (
+            {openCount > 0 ? (
               <span className="font-medium text-pitch-dark dark:text-pitch-light">
                 {t(
-                  `${openSlots} slot${openSlots > 1 ? "s" : ""} available`,
-                  `${openSlots} ክፍት ቦታዎች`,
+                  `${openCount} slot${openCount > 1 ? "s" : ""} available`,
+                  `${openCount} ክፍት ቦታዎች`,
                 )}
               </span>
             ) : (

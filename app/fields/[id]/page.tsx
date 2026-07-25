@@ -10,12 +10,8 @@ import { SlotRow } from "@/components/book-slot-button";
 import { FieldMap } from "@/components/field-map";
 import { formatBirr } from "@/lib/utils";
 import { getServerT } from "@/lib/i18n-server";
-import {
-  getField,
-  getSlotsForField,
-  getProfile,
-  getGroups,
-} from "@/lib/mock-data";
+import { getFieldById, getFieldDetail } from "@/lib/data/fields";
+import { getOpenGroupsForField } from "@/lib/data/groups";
 
 export async function generateMetadata({
   params,
@@ -23,7 +19,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const field = getField(id);
+  const field = await getFieldById(id);
   return { title: field ? field.name : "Field" };
 }
 
@@ -34,12 +30,11 @@ export default async function FieldDetailPage({
 }) {
   const { id } = await params;
   const { t } = await getServerT();
-  const field = getField(id);
-  if (!field) notFound();
+  const detail = await getFieldDetail(id);
+  if (!detail) notFound();
 
-  const operator = getProfile(field.operator_id);
-  const slots = getSlotsForField(field.id);
-  const groupsHere = getGroups().filter((g) => g.field_id === field.id);
+  const { field, operator, slots } = detail;
+  const groupsHere = await getOpenGroupsForField(field.id);
   const availableCount = slots.filter((s) => s.status === "available").length;
 
   return (

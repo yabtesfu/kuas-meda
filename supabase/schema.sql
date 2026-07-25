@@ -267,12 +267,13 @@ create policy "profiles: admin select all" on profiles
   for select using (public.is_admin());
 create policy "profiles: admin update all" on profiles
   for update using (public.is_admin()) with check (public.is_admin());
--- NOTE: by spec, profiles are visible ONLY to their owner and admins. If the
--- UI needs to show other users' names/avatars (organizers, operators, players
--- in a group), enable a limited public read. RLS is row-level, so this exposes
--- whole rows; use a view if you need to restrict columns. Uncomment to allow:
---   create policy "profiles: authenticated read" on profiles
---     for select using (auth.uid() is not null);
+-- The app shows other users' names/avatars/ratings across the product
+-- (field operators, group organizers, players in a group), so authenticated
+-- users get read access to profile rows. RLS is row-level, so this exposes
+-- whole rows (including phone_number) to any signed-in user; if you need to
+-- hide some columns, expose a view with just the public fields instead.
+create policy "profiles: authenticated read" on profiles
+  for select using (auth.uid() is not null);
 
 -- ===========================================================================
 -- fields

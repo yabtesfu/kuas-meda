@@ -1,38 +1,47 @@
-"use client";
+import Link from "next/link";
+import { LogIn } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { getServerT } from "@/lib/i18n-server";
+import { getUser } from "@/lib/auth/get-user";
+import { getActiveFields } from "@/lib/data/fields";
+import { FieldsBrowser } from "./fields-browser";
 
-import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
-import { FieldCard } from "@/components/field-card";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
-import { getFields } from "@/lib/mock-data";
-import { useT } from "@/lib/i18n";
-import type { FieldType } from "@/types/database";
+/**
+ * Public field directory. Fields are readable to authenticated users only
+ * (RLS), so signed-out visitors get a login prompt instead of an empty page.
+ */
+export default async function FieldsPage() {
+  const { t } = await getServerT();
+  const user = await getUser();
 
-export default function FieldsPage() {
-  const t = useT();
-  const allFields = useMemo(() => getFields(), []);
-  const [query, setQuery] = useState("");
-  const [subCity, setSubCity] = useState("all");
-  const [type, setType] = useState<FieldType | "all">("all");
+  if (!user) {
+    return (
+      <div className="container flex max-w-md flex-col items-center justify-center py-24 text-center">
+        <span className="grid h-14 w-14 place-items-center rounded-full bg-pitch-100 text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light">
+          <LogIn className="h-7 w-7" />
+        </span>
+        <h1 className="mt-5 text-2xl font-extrabold tracking-tight">
+          {t("Log in to browse fields", "ሜዳዎችን ለማየት ይግቡ")}
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {t(
+            "Sign in to see every pitch in Addis Ababa, their time slots, and prices.",
+            "በአዲስ አበባ ያሉ ሁሉንም ሜዳዎች፣ የሰዓት ክፍተቶቻቸውን እና ዋጋዎቻቸውን ለማየት ይግቡ።",
+          )}
+        </p>
+        <div className="mt-6 flex gap-3">
+          <Button asChild>
+            <Link href="/login">{t("Log in", "ይግቡ")}</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/signup">{t("Sign up", "ይመዝገቡ")}</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
-  const subCities = useMemo(
-    () => Array.from(new Set(allFields.map((f) => f.sub_city))).sort(),
-    [allFields],
-  );
-
-  const filtered = allFields.filter((f) => {
-    const q = query.toLowerCase();
-    const matchesQuery =
-      !q ||
-      f.name.toLowerCase().includes(q) ||
-      f.location_name.toLowerCase().includes(q) ||
-      f.sub_city.toLowerCase().includes(q);
-    const matchesCity = subCity === "all" || f.sub_city === subCity;
-    const matchesType = type === "all" || f.field_type === type;
-    return matchesQuery && matchesCity && matchesType;
-  });
+  const fields = await getActiveFields();
 
   return (
     <div className="container py-10">
@@ -48,54 +57,7 @@ export default function FieldsPage() {
         </p>
       </div>
 
-      {/* Filters */}
-      <div className="mb-8 grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-[1fr_180px_160px]">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder={t("Search fields or areas…", "ሜዳ ወይም አካባቢ ይፈልጉ…")}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="pl-9"
-          />
-        </div>
-        <Select value={subCity} onChange={(e) => setSubCity(e.target.value)}>
-          <option value="all">{t("All sub-cities", "ሁሉም ክፍለ ከተማዎች")}</option>
-          {subCities.map((c) => (
-            <option key={c} value={c}>{c}</option>
-          ))}
-        </Select>
-        <Select
-          value={type}
-          onChange={(e) => setType(e.target.value as FieldType | "all")}
-        >
-          <option value="all">{t("All types", "ሁሉም ዓይነቶች")}</option>
-          <option value="5v5">5v5</option>
-          <option value="7v7">7v7</option>
-          <option value="11v11">11v11</option>
-        </Select>
-      </div>
-
-      <div className="mb-4 flex items-center gap-2">
-        <Badge variant="muted">
-          {t(`${filtered.length} fields`, `${filtered.length} ሜዳዎች`)}
-        </Badge>
-      </div>
-
-      {filtered.length > 0 ? (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((field) => (
-            <FieldCard key={field.id} field={field} />
-          ))}
-        </div>
-      ) : (
-        <div className="rounded-2xl border border-dashed border-border py-20 text-center text-muted-foreground">
-          {t(
-            "No fields match your filters yet.",
-            "እስካሁን ከማጣሪያዎችዎ ጋር የሚዛመድ ሜዳ የለም",
-          )}
-        </div>
-      )}
+      <FieldsBrowser fields={fields} />
     </div>
   );
 }
