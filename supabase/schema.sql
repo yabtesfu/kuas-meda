@@ -179,33 +179,53 @@ create table if not exists reports (
 );
 
 -- ===========================================================================
--- Auto-create a profile row when a new auth user signs up.
--- The signup UI passes full_name & role in the user metadata.
+-- Profile creation
+-- ---------------------------------------------------------------------------
+-- We intentionally DO NOT auto-create the profile with a trigger. The app
+-- creates it explicitly (upsert) from the /auth/callback route AFTER the user
+-- confirms their email and a session exists — that lets us capture full_name,
+-- phone_number, and role together and keeps profile creation in one place.
+--
+-- These drops make this file safe to re-run over an older schema that had the
+-- trigger installed.
 -- ===========================================================================
-create or replace function public.handle_new_user()
-returns trigger
-language plpgsql
-security definer set search_path = public
+drop trigger if exists on_auth_user_created on auth.users;
+drop function if exists public.handle_new_user();
+
+-- ===========================================================================
+-- Row Level Security
+-- ---------------------------------------------------------------------------
+-- Every public table has RLS enabled. Policies below implement the Kuas Meda
+-- authorization spec: players self-serve, field operators manage only their own
+-- fields/slots/bookings, and admins can do everything.
+-- ===========================================================================
+
+-- --- Helper functions ------------------------------------------------------
+-- SECURITY DEFINER so they read profiles WITHOUT triggering RLS (which would
+-- otherwise recurse when used inside a profiles policy).
+create or replace function public.current_user_role()
+returns user_role
+language sql
+stable
+security definer
+set search_path = public
 as $$
-begin
-  insert into public.profiles (id, full_name, role)
-  values (
-    new.id,
-    coalesce(new.raw_user_meta_data->>'full_name', 'New Player'),
-    coalesce((new.raw_user_meta_data->>'role')::user_role, 'player')
-  );
-  return new;
-end;
+  select role from public.profiles where id = auth.uid();
 $$;
 
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created
-  after insert on auth.users
-  for each row execute function public.handle_new_user();
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles where id = auth.uid() and role = 'admin'
+  );
+$$;
 
--- ===========================================================================
--- Row Level Security (starter policies - tighten before production)
--- ===========================================================================
+-- --- Enable RLS ------------------------------------------------------------
 alter table profiles enable row level security;
 alter table fields enable row level security;
 alter table field_slots enable row level security;
@@ -216,60 +236,198 @@ alter table bookings enable row level security;
 alter table ratings enable row level security;
 alter table reports enable row level security;
 
--- profiles: readable by everyone, writable by owner
-create policy "profiles are viewable by everyone"
-  on profiles for select using (true);
-create policy "users manage their own profile"
-  on profiles for update using (auth.uid() = id);
+-- --- Clean slate -----------------------------------------------------------
+-- Drop every existing policy on these tables so this file is safe to re-run
+-- (including over the older "starter" policy names).
+do $$
+declare pol record;
+begin
+  for pol in
+    select policyname, tablename from pg_policies
+    where schemaname = 'public'
+      and tablename in (
+        'profiles','fields','field_slots','groups','group_members',
+        'group_applications','bookings','ratings','reports'
+      )
+  loop
+    execute format('drop policy if exists %I on public.%I', pol.policyname, pol.tablename);
+  end loop;
+end $$;
 
--- fields & slots: public read, operators manage their own
-create policy "fields are public" on fields for select using (true);
-create policy "operators manage own fields"
-  on fields for all using (auth.uid() = operator_id) with check (auth.uid() = operator_id);
+-- ===========================================================================
+-- profiles
+-- ===========================================================================
+create policy "profiles: insert own" on profiles
+  for insert with check (auth.uid() = id);
+create policy "profiles: select own" on profiles
+  for select using (auth.uid() = id);
+create policy "profiles: update own" on profiles
+  for update using (auth.uid() = id) with check (auth.uid() = id);
+create policy "profiles: admin select all" on profiles
+  for select using (public.is_admin());
+create policy "profiles: admin update all" on profiles
+  for update using (public.is_admin()) with check (public.is_admin());
+-- NOTE: by spec, profiles are visible ONLY to their owner and admins. If the
+-- UI needs to show other users' names/avatars (organizers, operators, players
+-- in a group), enable a limited public read. RLS is row-level, so this exposes
+-- whole rows; use a view if you need to restrict columns. Uncomment to allow:
+--   create policy "profiles: authenticated read" on profiles
+--     for select using (auth.uid() is not null);
 
-create policy "slots are public" on field_slots for select using (true);
-create policy "operators manage own slots"
-  on field_slots for all using (
-    exists (select 1 from fields f where f.id = field_slots.field_id and f.operator_id = auth.uid())
+-- ===========================================================================
+-- fields
+-- ===========================================================================
+create policy "fields: read active or own or admin" on fields
+  for select using (
+    (status = 'active' and auth.uid() is not null)
+    or auth.uid() = operator_id
+    or public.is_admin()
   );
+create policy "fields: operator insert own" on fields
+  for insert with check (
+    auth.uid() = operator_id and public.current_user_role() = 'field_operator'
+  );
+create policy "fields: operator update own" on fields
+  for update using (auth.uid() = operator_id) with check (auth.uid() = operator_id);
+create policy "fields: admin all" on fields
+  for all using (public.is_admin()) with check (public.is_admin());
 
--- groups: public read, creator manages
-create policy "groups are public" on groups for select using (true);
-create policy "creators manage own groups"
-  on groups for all using (auth.uid() = created_by) with check (auth.uid() = created_by);
+-- ===========================================================================
+-- field_slots
+-- ===========================================================================
+create policy "slots: read available or own or admin" on field_slots
+  for select using (
+    (status = 'available' and auth.uid() is not null)
+    or exists (
+      select 1 from fields f
+      where f.id = field_slots.field_id and f.operator_id = auth.uid()
+    )
+    or public.is_admin()
+  );
+create policy "slots: operator insert own field" on field_slots
+  for insert with check (
+    exists (
+      select 1 from fields f
+      where f.id = field_slots.field_id and f.operator_id = auth.uid()
+    )
+  );
+create policy "slots: operator update own field" on field_slots
+  for update using (
+    exists (
+      select 1 from fields f
+      where f.id = field_slots.field_id and f.operator_id = auth.uid()
+    )
+  );
+create policy "slots: admin all" on field_slots
+  for all using (public.is_admin()) with check (public.is_admin());
 
--- members / applications: players manage their own rows
-create policy "members are public" on group_members for select using (true);
-create policy "players join groups" on group_members
+-- ===========================================================================
+-- groups
+-- ===========================================================================
+create policy "groups: read open or own or admin" on groups
+  for select using (
+    (status = 'open' and auth.uid() is not null)
+    or auth.uid() = created_by
+    or public.is_admin()
+  );
+create policy "groups: player insert own" on groups
+  for insert with check (
+    auth.uid() = created_by and public.current_user_role() = 'player'
+  );
+create policy "groups: creator update own" on groups
+  for update using (auth.uid() = created_by) with check (auth.uid() = created_by);
+create policy "groups: admin all" on groups
+  for all using (public.is_admin()) with check (public.is_admin());
+
+-- ===========================================================================
+-- group_members
+-- (not enumerated in the spec's policy list; sensible ownership rules)
+-- ===========================================================================
+create policy "members: read self, group creator, or admin" on group_members
+  for select using (
+    auth.uid() = player_id
+    or exists (select 1 from groups g where g.id = group_members.group_id and g.created_by = auth.uid())
+    or public.is_admin()
+  );
+create policy "members: player joins self" on group_members
   for insert with check (auth.uid() = player_id);
+create policy "members: creator adds to own group" on group_members
+  for insert with check (
+    exists (select 1 from groups g where g.id = group_members.group_id and g.created_by = auth.uid())
+  );
+create policy "members: self or creator removes" on group_members
+  for delete using (
+    auth.uid() = player_id
+    or exists (select 1 from groups g where g.id = group_members.group_id and g.created_by = auth.uid())
+  );
+create policy "members: admin all" on group_members
+  for all using (public.is_admin()) with check (public.is_admin());
 
-create policy "applicants read own applications" on group_applications
+-- ===========================================================================
+-- group_applications
+-- ===========================================================================
+create policy "apps: read own or group creator or admin" on group_applications
   for select using (
     auth.uid() = player_id
     or exists (select 1 from groups g where g.id = group_applications.group_id and g.created_by = auth.uid())
+    or public.is_admin()
   );
-create policy "players create applications" on group_applications
-  for insert with check (auth.uid() = player_id);
-create policy "organizers update applications" on group_applications
+create policy "apps: player insert own" on group_applications
+  for insert with check (
+    auth.uid() = player_id and public.current_user_role() = 'player'
+  );
+create policy "apps: creator updates for own group" on group_applications
   for update using (
     exists (select 1 from groups g where g.id = group_applications.group_id and g.created_by = auth.uid())
   );
+create policy "apps: admin all" on group_applications
+  for all using (public.is_admin()) with check (public.is_admin());
 
--- bookings: involved parties can read; booker/operator can write
-create policy "bookings readable by involved users" on bookings
+-- ===========================================================================
+-- bookings
+-- ===========================================================================
+create policy "bookings: read own group, own field, or admin" on bookings
   for select using (
     auth.uid() = booked_by
+    or exists (select 1 from groups g where g.id = bookings.group_id and g.created_by = auth.uid())
     or exists (select 1 from fields f where f.id = bookings.field_id and f.operator_id = auth.uid())
+    or public.is_admin()
   );
-create policy "users create bookings" on bookings
+create policy "bookings: booker creates own" on bookings
   for insert with check (auth.uid() = booked_by);
+create policy "bookings: operator updates own field" on bookings
+  for update using (
+    exists (select 1 from fields f where f.id = bookings.field_id and f.operator_id = auth.uid())
+  );
+create policy "bookings: admin all" on bookings
+  for all using (public.is_admin()) with check (public.is_admin());
 
--- ratings & reports: authenticated users can create; read own/related
-create policy "ratings readable" on ratings for select using (true);
-create policy "users create ratings" on ratings
-  for insert with check (auth.uid() = rated_by);
+-- ===========================================================================
+-- ratings
+-- ===========================================================================
+create policy "ratings: read about self, by self, or admin" on ratings
+  for select using (
+    auth.uid() = rated_player_id
+    or auth.uid() = rated_by
+    or public.is_admin()
+  );
+create policy "ratings: participant creates" on ratings
+  for insert with check (
+    auth.uid() = rated_by
+    and exists (
+      select 1 from group_members m
+      where m.group_id = ratings.group_id and m.player_id = auth.uid()
+    )
+  );
+create policy "ratings: admin all" on ratings
+  for all using (public.is_admin()) with check (public.is_admin());
 
-create policy "reports readable by reporter" on reports
-  for select using (auth.uid() = reported_by);
-create policy "users create reports" on reports
+-- ===========================================================================
+-- reports
+-- ===========================================================================
+create policy "reports: read own or admin" on reports
+  for select using (auth.uid() = reported_by or public.is_admin());
+create policy "reports: create own" on reports
   for insert with check (auth.uid() = reported_by);
+create policy "reports: admin all" on reports
+  for all using (public.is_admin()) with check (public.is_admin());
