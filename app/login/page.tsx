@@ -113,7 +113,15 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <Label htmlFor="password">{t("Password", "የይለፍ ቃል")}</Label>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="password">{t("Password", "የይለፍ ቃል")}</Label>
+              <Link
+                href="/forgot-password"
+                className="text-sm font-medium text-pitch hover:underline active:underline"
+              >
+                {t("Forgot password?", "የይለፍ ቃል ረሱ?")}
+              </Link>
+            </div>
             <Input
               id="password"
               type="password"
