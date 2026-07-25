@@ -88,6 +88,25 @@ export async function getFieldDetail(id: string): Promise<{
   };
 }
 
+/** Active fields with only their available slots — for the create-group form. */
+export async function getActiveFieldsWithAvailableSlots(): Promise<
+  (Field & { slots: FieldSlot[] })[]
+> {
+  const supabase = await createClient();
+  if (!supabase) return [];
+
+  const { data } = await supabase
+    .from("fields")
+    .select("*, slots:field_slots(*)")
+    .eq("status", "active")
+    .order("name", { ascending: true });
+
+  return ((data as (Field & { slots: FieldSlot[] })[] | null) ?? []).map((f) => ({
+    ...f,
+    slots: (f.slots ?? []).filter((s) => s.status === "available"),
+  }));
+}
+
 /** All of an operator's fields with their slots embedded (operator dashboard). */
 export async function getOperatorFieldsWithSlots(
   operatorId: string,

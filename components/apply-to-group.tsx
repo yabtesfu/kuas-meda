@@ -1,17 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState } from "react";
 import Link from "next/link";
-import { CheckCircle2, LogIn } from "lucide-react";
+import { CheckCircle2, LogIn, AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useSession } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
+import { applyToGroup, type ApplyState } from "@/app/groups/actions";
+
+const INITIAL: ApplyState = { ok: false };
 
 /**
- * Player-facing "apply to join" flow. In the demo it optimistically confirms
- * the application locally; swap the submit handler for a Supabase insert later.
+ * Player-facing "apply to join" flow. Inserts a real group_applications row via
+ * the applyToGroup server action (RLS enforces player_id = auth.uid()).
  */
 export function ApplyToGroup({
   groupId,
@@ -22,8 +25,7 @@ export function ApplyToGroup({
 }) {
   const { user, loading } = useSession();
   const t = useT();
-  const [message, setMessage] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [state, formAction, pending] = useActionState(applyToGroup, INITIAL);
 
   if (loading) return null;
 
@@ -57,7 +59,7 @@ export function ApplyToGroup({
     );
   }
 
-  if (submitted) {
+  if (state.ok) {
     return (
       <div className="rounded-xl border border-pitch bg-pitch-100 p-5 text-center dark:border-pitch/40 dark:bg-pitch/15">
         <CheckCircle2 className="mx-auto h-8 w-8 text-pitch" />
@@ -90,28 +92,32 @@ export function ApplyToGroup({
   }
 
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        setSubmitted(true);
-      }}
-      className="space-y-3"
-    >
+    <form action={formAction} className="space-y-3">
+      <input type="hidden" name="group_id" value={groupId} />
+      {state.error && (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{state.error}</span>
+        </div>
+      )}
       <div>
         <Label htmlFor="msg">
           {t("Message to the organizer (optional)", "ለአዘጋጁ መልእክት (አማራጭ)")}
         </Label>
         <Textarea
           id="msg"
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
+          name="message"
           placeholder={t(
             "Tell them your availability and experience…",
             "የሚገኙበትን ጊዜ እና ልምድዎን ይንገሯቸው…",
           )}
         />
       </div>
-      <Button type="submit" size="lg" className="w-full">
+      <Button type="submit" size="lg" className="w-full" disabled={pending}>
+        {pending && <Loader2 className="h-4 w-4 animate-spin" />}
         {t("Apply to join", "ለመቀላቀል ያመልክቱ")}
       </Button>
       <p className="text-center text-xs text-muted-foreground">

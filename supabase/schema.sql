@@ -344,12 +344,10 @@ create policy "groups: admin all" on groups
 -- group_members
 -- (not enumerated in the spec's policy list; sensible ownership rules)
 -- ===========================================================================
-create policy "members: read self, group creator, or admin" on group_members
-  for select using (
-    auth.uid() = player_id
-    or exists (select 1 from groups g where g.id = group_members.group_id and g.created_by = auth.uid())
-    or public.is_admin()
-  );
+-- Squads are shown to any signed-in user on the group page, so members are
+-- readable to all authenticated users (not in the strict spec list).
+create policy "members: authenticated read" on group_members
+  for select using (auth.uid() is not null);
 create policy "members: player joins self" on group_members
   for insert with check (auth.uid() = player_id);
 create policy "members: creator adds to own group" on group_members

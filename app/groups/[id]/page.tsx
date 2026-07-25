@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import {
   ArrowLeft,
@@ -21,7 +21,8 @@ import {
   formatTimeRange,
   initials,
 } from "@/lib/utils";
-import { getGroup, DEMO_USERS } from "@/lib/mock-data";
+import { getGroupDetail } from "@/lib/data/groups";
+import { getUserWithProfile } from "@/lib/auth/get-user";
 import { computeMatchScore, computeMatchBreakdown } from "@/lib/match-score";
 import { getServerT } from "@/lib/i18n-server";
 
@@ -45,7 +46,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const group = getGroup(id);
+  const group = await getGroupDetail(id);
   return { title: group ? group.title : "Group" };
 }
 
@@ -56,10 +57,15 @@ export default async function GroupDetailPage({
 }) {
   const { id } = await params;
   const { t } = await getServerT();
-  const group = getGroup(id);
+
+  const { user, profile } = await getUserWithProfile();
+  if (!user || !profile) redirect("/login");
+
+  const group = await getGroupDetail(id);
   if (!group) notFound();
 
-  const player = DEMO_USERS.player;
+  const player = profile;
+  const isOrganizer = group.created_by === profile.id;
   const score = computeMatchScore(player, group);
   const breakdown = computeMatchBreakdown(player, group);
   const spotsLeft = group.max_players - group.current_players;
@@ -187,8 +193,8 @@ export default async function GroupDetailPage({
             </div>
           </div>
 
-          {/* Applicants (organizer preview) */}
-          {group.applications && group.applications.length > 0 && (
+          {/* Applicants (organizer only) */}
+          {isOrganizer && group.applications && group.applications.length > 0 && (
             <div className="mt-8">
               <h2 className="text-xl font-bold">
                 {t("Pending applicants", "በመጠባበቅ ላይ ያሉ አመልካቾች")} ({" "}
