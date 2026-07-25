@@ -1,17 +1,21 @@
 "use client";
 
 // ---------------------------------------------------------------------------
-// Kuas Meda - demo auth
+// Kuas Meda - client auth
 //
-// A lightweight client-side "session" backed by localStorage so the demo has
-// working login / signup / role-based redirects without a real backend.
-// When Supabase is wired up, replace the body of these functions with real
-// auth calls - the component API stays the same.
+// A real Supabase-backed session for Client Components. Exposes the same
+// `useSession()` shape the app already consumed from the demo layer
+// ({ user: { id, full_name, role }, loading }), so consumers didn't change —
+// only what's underneath did. Server Components should use lib/auth/get-user
+// and lib/auth/require-role instead of this.
 // ---------------------------------------------------------------------------
 
 import * as React from "react";
 import type { UserRole } from "@/types/database";
-import { DEMO_USERS } from "@/lib/mock-data";
+import { createClient } from "@/lib/supabase/client";
+
+// Re-exported for the few client components that import it from here.
+export { dashboardPathForRole } from "@/lib/auth/roles";
 
 export interface SessionUser {
   id: string;
@@ -19,73 +23,89 @@ export interface SessionUser {
   role: UserRole;
 }
 
-const STORAGE_KEY = "kuas-meda-session";
-
-function readSession(): SessionUser | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as SessionUser) : null;
-  } catch {
-    return null;
-  }
+interface SessionState {
+  user: SessionUser | null;
+  loading: boolean;
 }
 
-function writeSession(user: SessionUser | null) {
-  if (typeof window === "undefined") return;
-  if (user) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-  else window.localStorage.removeItem(STORAGE_KEY);
-  window.dispatchEvent(new Event("kuas-session-change"));
-}
+const AuthContext = React.createContext<SessionState>({
+  user: null,
+  loading: true,
+});
 
-/** "Log in" as one of the seeded demo users for the chosen role. */
-export function loginAs(role: UserRole, fullName?: string): SessionUser {
-  const base =
-    role === "field_operator"
-      ? DEMO_USERS.field_operator
-      : role === "admin"
-        ? DEMO_USERS.admin
-        : DEMO_USERS.player;
-  const user: SessionUser = {
-    id: base.id,
-    full_name: fullName?.trim() || base.full_name,
-    role,
-  };
-  writeSession(user);
-  return user;
-}
-
-export function logout() {
-  writeSession(null);
-}
-
-export function dashboardPathForRole(role: UserRole): string {
-  switch (role) {
-    case "field_operator":
-      return "/dashboard/operator";
-    case "admin":
-      return "/dashboard/admin";
-    default:
-      return "/dashboard/player";
-  }
-}
-
-/** React hook exposing the current demo session (reactive across tabs/events). */
-export function useSession() {
-  const [user, setUser] = React.useState<SessionUser | null>(null);
-  const [loading, setLoading] = React.useState(true);
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [state, setState] = React.useState<SessionState>({
+    user: null,
+    loading: true,
+  });
 
   React.useEffect(() => {
-    setUser(readSession());
-    setLoading(false);
-    const sync = () => setUser(readSession());
-    window.addEventListener("kuas-session-change", sync);
-    window.addEventListener("storage", sync);
+    const supabase = createClient();
+    // No Supabase configured (mock mode): resolve to "signed out" and stop.
+    if (!supabase) {
+      setState({ user: null, loading: false });
+      return;
+    }
+
+    let active = true;
+
+    // onAuthStateChange fires INITIAL_SESSION on subscribe, so this covers the
+    // first load as well as later sign in / sign out / token refresh.
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+
+      const authUser = session?.user;
+      if (!authUser) {
+        setState({ user: null, loading: false });
+        return;
+      }
+
+      // Defer the DB read out of the callback — awaiting supabase calls inline
+      // inside onAuthStateChange can deadlock the client.
+      setTimeout(async () => {
+        const { data } = await supabase
+          .from("profiles")
+          .select("id, full_name, role")
+          .eq("id", authUser.id)
+          .maybeSingle();
+
+        if (!active) return;
+
+        setState({
+          user: data
+            ? {
+                id: data.id as string,
+                full_name: data.full_name as string,
+                role: data.role as UserRole,
+              }
+            : {
+                id: authUser.id,
+                full_name: (authUser.email as string) ?? "",
+                role: "player",
+              },
+          loading: false,
+        });
+      }, 0);
+    });
+
     return () => {
-      window.removeEventListener("kuas-session-change", sync);
-      window.removeEventListener("storage", sync);
+      active = false;
+      subscription.unsubscribe();
     };
   }, []);
 
-  return { user, loading };
+  return <AuthContext.Provider value={state}>{children}</AuthContext.Provider>;
+}
+
+/** Current client session (reactive). */
+export function useSession(): SessionState {
+  return React.useContext(AuthContext);
+}
+
+/** Sign the current user out (clears the Supabase session cookies). */
+export async function logout() {
+  const supabase = createClient();
+  if (supabase) await supabase.auth.signOut();
 }

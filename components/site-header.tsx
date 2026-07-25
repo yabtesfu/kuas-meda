@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { ThemeToggle, LangToggle } from "@/components/site-controls";
 import { Button } from "@/components/ui/button";
+import { LogoutButton } from "@/components/logout-button";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
-import { useSession, logout, dashboardPathForRole } from "@/lib/auth";
+import { useSession } from "@/lib/auth";
+import { dashboardPathForRole } from "@/lib/auth/roles";
 
 const NAV = [
   { href: "/fields", en: "Fields", am: "ሜዳዎች" },
@@ -70,16 +72,9 @@ function MagneticNavLink({
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const router = useRouter();
   const t = useT();
   const { user } = useSession();
   const [open, setOpen] = useState(false);
-
-  function handleLogout() {
-    logout();
-    setOpen(false);
-    router.push("/");
-  }
 
   return (
     <header className="site-header sticky top-0 z-40 w-full">
@@ -119,9 +114,7 @@ export function SiteHeader() {
                     {t("Dashboard", "ዳሽቦርድ")}
                   </Link>
                 </Button>
-                <Button size="sm" onClick={handleLogout} className="site-nav-cta">
-                  {t("Log out", "ይውጡ")}
-                </Button>
+                <LogoutButton size="sm" className="site-nav-cta" />
               </>
             ) : (
               <>
@@ -184,9 +177,11 @@ export function SiteHeader() {
                     {t("Dashboard", "ዳሽቦርድ")}
                   </Link>
                 </Button>
-                <Button tabIndex={open ? 0 : -1} onClick={handleLogout} className="rounded-full">
-                  {t("Log out", "ይውጡ")}
-                </Button>
+                <LogoutButton
+                  tabIndex={open ? 0 : -1}
+                  className="rounded-full"
+                  onLoggedOut={() => setOpen(false)}
+                />
               </>
             ) : (
               <>

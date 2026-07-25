@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { LogoIntro } from "@/components/logo-intro";
 import { ThemeProvider, THEME_SCRIPT } from "@/components/theme-provider";
 import { LanguageProvider } from "@/lib/i18n";
+import { AuthProvider } from "@/lib/auth";
 import { getLang } from "@/lib/i18n-server";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -54,10 +55,12 @@ export default async function RootLayout({
       <body className="flex min-h-screen flex-col">
         <ThemeProvider>
           <LanguageProvider initial={lang}>
-            <LogoIntro />
-            <SiteHeader />
-            <div className="flex-1">{children}</div>
-            <SiteFooter />
+            <AuthProvider>
+              <LogoIntro />
+              <SiteHeader />
+              <div className="flex-1">{children}</div>
+              <SiteFooter />
+            </AuthProvider>
           </LanguageProvider>
         </ThemeProvider>
       </body>
