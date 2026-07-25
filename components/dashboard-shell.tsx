@@ -1,14 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useSession } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import type { UserRole } from "@/types/database";
-import { Button } from "@/components/ui/button";
 
 export interface DashboardNavItem {
   href: string;
@@ -18,14 +15,17 @@ export interface DashboardNavItem {
 }
 
 /**
- * Wraps every authenticated page: guards the route to a demo session, shows a
- * role-scoped sidebar, and renders the page content.
+ * Layout for authenticated pages: a role-scoped sidebar plus the page content.
+ *
+ * Auth and role enforcement happen server-side (middleware + requireRole in
+ * each page.tsx), so this component no longer gates anything — it's pure
+ * presentation. The `allow` prop is kept for callers but is a no-op here.
  */
 export function DashboardShell({
   title,
   description,
   nav,
-  allow,
+  allow: _allow,
   actions,
   children,
 }: {
@@ -36,45 +36,8 @@ export function DashboardShell({
   actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const { user, loading } = useSession();
   const pathname = usePathname();
-  const router = useRouter();
   const t = useT();
-
-  useEffect(() => {
-    if (!loading && !user) router.replace("/login");
-  }, [loading, user, router]);
-
-  if (loading || !user) {
-    return (
-      <div className="container grid min-h-[50vh] place-items-center py-20 text-sm text-muted-foreground">
-        {t("Loading your dashboard…", "ዳሽቦርድዎ በመጫን ላይ…")}
-      </div>
-    );
-  }
-
-  if (allow && !allow.includes(user.role)) {
-    return (
-      <div className="container max-w-md py-20 text-center">
-        <h1 className="text-2xl font-bold">
-          {t("Wrong workspace", "የተሳሳተ የስራ ቦታ")}
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t("You are signed in as", "እንደ")}{" "}
-          <strong>{user.role.replace("_", " ")}</strong>
-          {t(
-            ". This area is for a different role.",
-            " ገብተዋል። ይህ ክፍል ለተለየ ሚና ነው",
-          )}
-        </p>
-        <Button asChild className="mt-6">
-          <Link href="/dashboard">
-            {t("Go to my dashboard", "ወደ ዳሽቦርዴ ይሂዱ")}
-          </Link>
-        </Button>
-      </div>
-    );
-  }
 
   return (
     <div className="container grid gap-8 py-8 lg:grid-cols-[220px_1fr]">

@@ -1,25 +1,12 @@
-"use client";
+import { redirect } from "next/navigation";
+import { getUserWithProfile } from "@/lib/auth/get-user";
+import { dashboardPathForRole } from "@/lib/auth/roles";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useSession, dashboardPathForRole } from "@/lib/auth";
-import { useT } from "@/lib/i18n";
+/** Entry point — routes each user to their role-specific dashboard. */
+export default async function DashboardIndexPage() {
+  const { user, profile } = await getUserWithProfile();
 
-/** Entry point - routes each user to their role-specific dashboard. */
-export default function DashboardRedirect() {
-  const { user, loading } = useSession();
-  const router = useRouter();
-  const t = useT();
+  if (!user || !profile) redirect("/login");
 
-  useEffect(() => {
-    if (loading) return;
-    if (!user) router.replace("/login");
-    else router.replace(dashboardPathForRole(user.role));
-  }, [user, loading, router]);
-
-  return (
-    <div className="container grid min-h-[40vh] place-items-center text-sm text-muted-foreground">
-      {t("Taking you to your dashboard…", "ወደ ዳሽቦርድዎ በመውሰድ ላይ…")}
-    </div>
-  );
+  redirect(dashboardPathForRole(profile.role));
 }
