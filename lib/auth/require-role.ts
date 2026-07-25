@@ -3,19 +3,9 @@ import "server-only";
 import { redirect } from "next/navigation";
 import type { UserRole } from "@/types/database";
 import { getUserWithProfile } from "./get-user";
+import { dashboardPathForRole } from "./roles";
 
-/** Where each role's home dashboard lives. Single source of truth. */
-export function dashboardPathForRole(role: UserRole): string {
-  switch (role) {
-    case "field_operator":
-      return "/dashboard/operator";
-    case "admin":
-      return "/dashboard/admin";
-    case "player":
-    default:
-      return "/dashboard/player";
-  }
-}
+export { dashboardPathForRole };
 
 /**
  * Gate a page on being signed in. Redirects to /login when there's no user.
