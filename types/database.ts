@@ -142,3 +142,9 @@ export interface GroupWithRelations extends Group {
 export interface ApplicationWithRelations extends GroupApplication {
   group?: GroupWithRelations;
 }
+
+export interface BookingWithRelations extends Booking {
+  field?: Field | null;
+  slot?: FieldSlot | null;
+  group?: Group | null;
+}

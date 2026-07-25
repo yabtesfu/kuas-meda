@@ -108,3 +108,39 @@ export async function addSlot(
   revalidatePath(`/fields/${field_id}`);
   return { ok: true };
 }
+
+/**
+ * Operator approves or cancels a booking on one of their fields, and keeps the
+ * slot in sync (booked on approve, freed on cancel). RLS restricts both writes
+ * to the field's operator.
+ */
+export async function setBookingStatus(
+  bookingId: string,
+  status: "approved" | "cancelled",
+): Promise<void> {
+  const supabase = await createClient();
+  if (!supabase) return;
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return;
+
+  const { data: booking } = await supabase
+    .from("bookings")
+    .select("field_id, slot_id")
+    .eq("id", bookingId)
+    .maybeSingle();
+  if (!booking) return;
+
+  await supabase.from("bookings").update({ status }).eq("id", bookingId);
+
+  if (booking.slot_id) {
+    await supabase
+      .from("field_slots")
+      .update({ status: status === "approved" ? "booked" : "available" })
+      .eq("id", booking.slot_id as string);
+  }
+
+  revalidatePath("/dashboard/operator");
+}

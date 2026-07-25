@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
 import {
   Building2,
   CalendarClock,
@@ -9,6 +9,8 @@ import {
   MapPin,
   Loader2,
   AlertCircle,
+  Check,
+  X,
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { StatCard } from "@/components/stat-card";
@@ -22,8 +24,8 @@ import { Badge } from "@/components/ui/badge";
 import { operatorNav } from "@/lib/nav";
 import { formatBirr, formatDate, formatTimeRange } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
-import type { Field, FieldSlot } from "@/types/database";
-import { createField, addSlot, type ActionState } from "./actions";
+import type { Field, FieldSlot, BookingWithRelations } from "@/types/database";
+import { createField, addSlot, setBookingStatus, type ActionState } from "./actions";
 
 type OperatorField = Field & { slots: FieldSlot[] };
 
@@ -31,8 +33,10 @@ const INITIAL: ActionState = { ok: false };
 
 export default function OperatorDashboard({
   fields,
+  bookings,
 }: {
   fields: OperatorField[];
+  bookings: BookingWithRelations[];
 }) {
   const t = useT();
   const [showFieldForm, setShowFieldForm] = useState(false);
@@ -42,6 +46,7 @@ export default function OperatorDashboard({
     (n, f) => n + f.slots.filter((s) => s.status === "available").length,
     0,
   );
+  const pendingBookings = bookings.filter((b) => b.status === "pending").length;
 
   return (
     <DashboardShell
@@ -64,7 +69,7 @@ export default function OperatorDashboard({
         <StatCard label={t("Open slots", "ክፍት ቦታዎች")} value={openSlots} icon={Clock} />
         <StatCard
           label={t("Pending bookings", "በመጠባበቅ ላይ ያሉ ቦታ ማስያዣዎች")}
-          value={0}
+          value={pendingBookings}
           icon={CalendarClock}
         />
       </div>
@@ -94,18 +99,116 @@ export default function OperatorDashboard({
         )}
       </section>
 
-      {/* Bookings — wired up in the bookings phase */}
+      {/* Bookings */}
       <section className="mt-10">
         <h2 className="mb-4 text-xl font-bold">{t("Bookings", "ቦታ ማስያዣዎች")}</h2>
         <Card>
-          <CardContent className="p-6">
-            <p className="text-sm text-muted-foreground">
-              {t("No bookings yet.", "እስካሁን ቦታ ማስያዣ የለም")}
-            </p>
+          <CardContent className="p-0">
+            {bookings.length > 0 ? (
+              <div className="divide-y divide-border">
+                {bookings.map((b) => (
+                  <BookingRow key={b.id} booking={b} />
+                ))}
+              </div>
+            ) : (
+              <p className="p-6 text-sm text-muted-foreground">
+                {t("No bookings yet.", "እስካሁን ቦታ ማስያዣ የለም")}
+              </p>
+            )}
           </CardContent>
         </Card>
       </section>
     </DashboardShell>
+  );
+}
+
+// --- Booking row (approve / cancel) ----------------------------------------
+
+function BookingRow({ booking: b }: { booking: BookingWithRelations }) {
+  const t = useT();
+  const [pending, startTransition] = useTransition();
+
+  const paymentLabel = (s: string) =>
+    s === "paid"
+      ? t("paid", "ተከፍሏል")
+      : s === "partially_paid"
+        ? t("partially paid", "በከፊል ተከፍሏል")
+        : t("unpaid", "አልተከፈለም");
+
+  const bookingStatusLabel = (s: string) =>
+    s === "approved"
+      ? t("approved", "ጸድቋል")
+      : s === "cancelled"
+        ? t("cancelled", "ተሰርዟል")
+        : s === "completed"
+          ? t("completed", "ተጠናቋል")
+          : t("pending", "በመጠባበቅ ላይ");
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+      <div>
+        <p className="font-semibold">
+          {b.group?.title ?? b.field?.name ?? t("Booking", "ቦታ ማስያዣ")}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {b.field?.name}
+          {b.slot &&
+            ` · ${formatDate(b.slot.date)} · ${formatTimeRange(
+              b.slot.start_time,
+              b.slot.end_time,
+            )}`}
+        </p>
+      </div>
+      <div className="flex items-center gap-2">
+        <Badge
+          variant={
+            b.payment_status === "paid"
+              ? "success"
+              : b.payment_status === "partially_paid"
+                ? "warning"
+                : "muted"
+          }
+        >
+          {paymentLabel(b.payment_status)}
+        </Badge>
+        <Badge
+          variant={
+            b.status === "approved"
+              ? "success"
+              : b.status === "cancelled"
+                ? "danger"
+                : b.status === "completed"
+                  ? "navy"
+                  : "warning"
+          }
+        >
+          {bookingStatusLabel(b.status)}
+        </Badge>
+        {b.status === "pending" && (
+          <>
+            <Button
+              size="sm"
+              disabled={pending}
+              onClick={() =>
+                startTransition(() => setBookingStatus(b.id, "approved"))
+              }
+            >
+              <Check className="h-4 w-4" /> {t("Approve", "አጽድቅ")}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={pending}
+              onClick={() =>
+                startTransition(() => setBookingStatus(b.id, "cancelled"))
+              }
+            >
+              <X className="h-4 w-4" /> {t("Cancel", "ይቅር")}
+            </Button>
+          </>
+        )}
+      </div>
+    </div>
   );
 }
 
