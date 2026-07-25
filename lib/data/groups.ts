@@ -1,7 +1,10 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
-import type { GroupWithRelations } from "@/types/database";
+import type {
+  ApplicationWithRelations,
+  GroupWithRelations,
+} from "@/types/database";
 
 /**
  * Open groups playing on a given field, with field + slot embedded (enough for
@@ -62,4 +65,42 @@ export async function getGroupDetail(
     .maybeSingle();
 
   return (data as GroupWithRelations | null) ?? null;
+}
+
+/** A player's own applications, with the group (+field/slot) embedded. */
+export async function getApplicationsForPlayer(
+  playerId: string,
+): Promise<ApplicationWithRelations[]> {
+  const supabase = await createClient();
+  if (!supabase) return [];
+
+  const { data } = await supabase
+    .from("group_applications")
+    .select("*, group:groups(*, field:fields(*), slot:field_slots(*))")
+    .eq("player_id", playerId)
+    .order("created_at", { ascending: false });
+
+  return (data as ApplicationWithRelations[] | null) ?? [];
+}
+
+/** Open/full groups the player is a member of — their upcoming matches. */
+export async function getUpcomingGroupsForPlayer(
+  playerId: string,
+): Promise<GroupWithRelations[]> {
+  const supabase = await createClient();
+  if (!supabase) return [];
+
+  const { data } = await supabase
+    .from("group_members")
+    .select("group:groups(*, field:fields(*), slot:field_slots(*))")
+    .eq("player_id", playerId);
+
+  const groups = ((data as { group: GroupWithRelations | null }[] | null) ?? [])
+    .map((row) => row.group)
+    .filter(
+      (g): g is GroupWithRelations =>
+        !!g && (g.status === "open" || g.status === "full"),
+    );
+
+  return groups;
 }

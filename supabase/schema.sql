@@ -325,10 +325,14 @@ create policy "slots: admin all" on field_slots
 -- ===========================================================================
 -- groups
 -- ===========================================================================
-create policy "groups: read open or own or admin" on groups
+create policy "groups: read open, member, own, or admin" on groups
   for select using (
     (status = 'open' and auth.uid() is not null)
     or auth.uid() = created_by
+    or exists (
+      select 1 from group_members m
+      where m.group_id = groups.id and m.player_id = auth.uid()
+    )
     or public.is_admin()
   );
 create policy "groups: player insert own" on groups
@@ -379,6 +383,8 @@ create policy "apps: creator updates for own group" on group_applications
   for update using (
     exists (select 1 from groups g where g.id = group_applications.group_id and g.created_by = auth.uid())
   );
+create policy "apps: player withdraws own" on group_applications
+  for delete using (auth.uid() = player_id);
 create policy "apps: admin all" on group_applications
   for all using (public.is_admin()) with check (public.is_admin());
 

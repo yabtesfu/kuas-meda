@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { MatchScoreRing } from "@/components/match-score";
 import { ApplyToGroup } from "@/components/apply-to-group";
+import { ApplicantActions } from "./applicant-actions";
 import { FieldMap } from "@/components/field-map";
 import {
   formatBirr,
@@ -216,17 +217,22 @@ export default async function GroupDetailPage({
                           “{a.message}”
                         </p>
                       </div>
-                      <Badge
-                        variant={
-                          a.status === "accepted"
-                            ? "success"
-                            : a.status === "rejected"
-                              ? "danger"
-                              : "warning"
-                        }
-                      >
-                        {a.status}
-                      </Badge>
+                      <div className="flex flex-col items-end gap-2">
+                        <Badge
+                          variant={
+                            a.status === "accepted"
+                              ? "success"
+                              : a.status === "rejected"
+                                ? "danger"
+                                : "warning"
+                          }
+                        >
+                          {a.status}
+                        </Badge>
+                        {a.status === "pending" && (
+                          <ApplicantActions applicationId={a.id} />
+                        )}
+                      </div>
                     </div>
                   </Card>
                 ))}

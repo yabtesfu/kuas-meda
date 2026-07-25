@@ -10,19 +10,22 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { playerNav } from "@/lib/nav";
 import { useT } from "@/lib/i18n";
-import {
-  getUpcomingMatchesForPlayer,
-  getApplicationsForPlayer,
-  getProfile,
-  DEMO_USERS,
-} from "@/lib/mock-data";
+import type {
+  ApplicationWithRelations,
+  GroupWithRelations,
+  Profile,
+} from "@/types/database";
 
-export default function PlayerDashboard() {
+export default function PlayerDashboard({
+  profile,
+  upcoming,
+  applications,
+}: {
+  profile: Profile;
+  upcoming: GroupWithRelations[];
+  applications: ApplicationWithRelations[];
+}) {
   const t = useT();
-  const playerId = DEMO_USERS.player.id;
-  const profile = getProfile(playerId)!;
-  const upcoming = getUpcomingMatchesForPlayer(playerId);
-  const applications = getApplicationsForPlayer(playerId);
   const pending = applications.filter((a) => a.status === "pending").length;
   const firstName = profile.full_name.split(" ")[0];
 

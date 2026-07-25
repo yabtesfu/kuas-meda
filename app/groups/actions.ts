@@ -120,3 +120,68 @@ export async function applyToGroup(
   revalidatePath("/applications");
   return { ok: true };
 }
+
+/**
+ * Organizer accepts or rejects an application. On accept, the player is seated
+ * as a member and the group's player count is refreshed. RLS restricts every
+ * write here to the group's creator.
+ */
+export async function respondToApplication(
+  applicationId: string,
+  decision: "accepted" | "rejected",
+): Promise<void> {
+  const supabase = await createClient();
+  if (!supabase) return;
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return;
+
+  const { data: application } = await supabase
+    .from("group_applications")
+    .select("group_id, player_id")
+    .eq("id", applicationId)
+    .maybeSingle();
+  if (!application) return;
+
+  const groupId = application.group_id as string;
+
+  await supabase
+    .from("group_applications")
+    .update({ status: decision })
+    .eq("id", applicationId);
+
+  if (decision === "accepted") {
+    // Seat the player (RLS: "members: creator adds to own group").
+    await supabase.from("group_members").insert({
+      group_id: groupId,
+      player_id: application.player_id as string,
+      role_in_group: "player",
+    });
+
+    // Refresh the group's current player count from the member rows.
+    const { count } = await supabase
+      .from("group_members")
+      .select("id", { count: "exact", head: true })
+      .eq("group_id", groupId);
+
+    if (typeof count === "number") {
+      await supabase
+        .from("groups")
+        .update({ current_players: count })
+        .eq("id", groupId);
+    }
+  }
+
+  revalidatePath(`/groups/${groupId}`);
+}
+
+/** A player withdraws (deletes) their own application. */
+export async function withdrawApplication(applicationId: string): Promise<void> {
+  const supabase = await createClient();
+  if (!supabase) return;
+
+  await supabase.from("group_applications").delete().eq("id", applicationId);
+  revalidatePath("/applications");
+}
