@@ -1,14 +1,55 @@
 -- ===========================================================================
 -- Kuas Meda - Supabase schema
--- Run this in the Supabase SQL editor (or via `supabase db push`) to create the
--- full database. Enums, tables, indexes, a profile trigger, and starter RLS
--- policies are included. Mirrors types/database.ts.
+--
+-- Run this WHOLE file in the Supabase SQL editor. It is idempotent: safe on a
+-- brand-new project AND safe to re-run over the previous version of this
+-- schema (it migrates the old `field_status` values and adds the new columns,
+-- tables, triggers and policies in place).
+--
+-- Authorization model
+-- -------------------
+--   player          self-serve. Browses fields & groups, joins groups, books
+--                   slots, rates teammates / fields / operators.
+--   field_operator  created and approved BY AN ADMIN. Never signs up, never
+--                   creates a field, never browses other people's fields.
+--                   Controls the status of the fields assigned to them, tracks
+--                   each player's monthly dues, removes non-payers, and
+--                   escalates conflicts to an admin.
+--   admin           seeded. Creates & approves operators, registers fields and
+--                   assigns them to operators, bans users, resolves disputes.
+--
+-- Role can never be self-assigned: a trigger forces every self-created profile
+-- to 'player'. Only an admin can promote someone.
 -- ===========================================================================
 
 -- --- Extensions ------------------------------------------------------------
 create extension if not exists "pgcrypto";
 
--- --- Enums -----------------------------------------------------------------
+-- ===========================================================================
+-- 0. Clean slate for policies
+-- ---------------------------------------------------------------------------
+-- Dropped FIRST because policies can depend on enum types we are about to
+-- rebuild. Recreated at the bottom of this file.
+-- ===========================================================================
+do $$
+declare pol record;
+begin
+  for pol in
+    select policyname, tablename from pg_policies
+    where schemaname = 'public'
+      and tablename in (
+        'profiles','fields','field_images','field_slots','groups','group_members',
+        'group_applications','bookings','group_dues','ratings','field_ratings',
+        'operator_ratings','reports'
+      )
+  loop
+    execute format('drop policy if exists %I on public.%I', pol.policyname, pol.tablename);
+  end loop;
+end $$;
+
+-- ===========================================================================
+-- 1. Enums
+-- ===========================================================================
 do $$ begin
   create type user_role as enum ('player', 'field_operator', 'admin');
 exception when duplicate_object then null; end $$;
@@ -19,10 +60,6 @@ exception when duplicate_object then null; end $$;
 
 do $$ begin
   create type field_type as enum ('5v5', '7v7', '11v11');
-exception when duplicate_object then null; end $$;
-
-do $$ begin
-  create type field_status as enum ('active', 'inactive');
 exception when duplicate_object then null; end $$;
 
 do $$ begin
@@ -49,9 +86,111 @@ do $$ begin
   create type payment_status as enum ('unpaid', 'partially_paid', 'paid');
 exception when duplicate_object then null; end $$;
 
+-- Older installs had three values; 'resolved' is new. Rebuilt rather than
+-- ALTER TYPE ... ADD VALUE so the whole file stays runnable inside the single
+-- implicit transaction the Supabase SQL editor uses.
+do $$
+begin
+  if not exists (select 1 from pg_type where typname = 'report_status') then
+    create type report_status as enum ('pending', 'reviewed', 'dismissed', 'resolved');
+    return;
+  end if;
+
+  if exists (
+    select 1 from pg_enum e join pg_type t on t.oid = e.enumtypid
+    where t.typname = 'report_status' and e.enumlabel = 'resolved'
+  ) then
+    return;                       -- already migrated
+  end if;
+
+  create type report_status__new as enum ('pending', 'reviewed', 'dismissed', 'resolved');
+
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'reports' and column_name = 'status'
+  ) then
+    alter table public.reports alter column status drop default;
+    alter table public.reports
+      alter column status type report_status__new using status::text::report_status__new;
+  end if;
+
+  drop type report_status;
+  alter type report_status__new rename to report_status;
+end $$;
+
+-- NEW enums ----------------------------------------------------------------
 do $$ begin
-  create type report_status as enum ('pending', 'reviewed', 'dismissed');
+  create type account_status as enum ('active', 'banned');
 exception when duplicate_object then null; end $$;
+
+-- 'none' = this profile is not an operator at all.
+do $$ begin
+  create type operator_status as enum ('none', 'pending', 'approved', 'rejected', 'suspended');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type member_status as enum ('active', 'removed');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type dues_status as enum ('unpaid', 'paid', 'waived');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type report_target as enum ('player', 'operator');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type admin_action as enum ('none', 'warning', 'suspended_operator', 'banned_user', 'dismissed');
+exception when duplicate_object then null; end $$;
+
+-- --- field_status: rebuilt with the operator's full control vocabulary -----
+-- old: active | inactive
+-- new: available | unavailable | out_of_service | under_construction | booked
+-- Rebuilding (rather than ALTER TYPE ADD VALUE) keeps this runnable inside the
+-- single implicit transaction the Supabase SQL editor uses.
+do $$
+begin
+  if not exists (select 1 from pg_type where typname = 'field_status') then
+    create type field_status as enum
+      ('available', 'unavailable', 'out_of_service', 'under_construction', 'booked');
+    return;
+  end if;
+
+  -- Already migrated?
+  if exists (
+    select 1 from pg_enum e join pg_type t on t.oid = e.enumtypid
+    where t.typname = 'field_status' and e.enumlabel = 'under_construction'
+  ) then
+    return;
+  end if;
+
+  create type field_status__new as enum
+    ('available', 'unavailable', 'out_of_service', 'under_construction', 'booked');
+
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'fields' and column_name = 'status'
+  ) then
+    alter table public.fields alter column status drop default;
+    alter table public.fields
+      alter column status type field_status__new
+      using (
+        case status::text
+          when 'active'   then 'available'
+          when 'inactive' then 'unavailable'
+          else status::text
+        end
+      )::field_status__new;
+  end if;
+
+  drop type field_status;
+  alter type field_status__new rename to field_status;
+end $$;
+
+-- ===========================================================================
+-- 2. Tables
+-- ===========================================================================
 
 -- --- profiles --------------------------------------------------------------
 -- Players don't pick positions in Kuas Meda - teams are balanced at game time.
@@ -62,15 +201,37 @@ create table if not exists profiles (
   role user_role not null default 'player',
   skill_level skill_level not null default 'intermediate',
   rating numeric(2,1) not null default 0,
+  rating_count int not null default 0,
   reliability_score int not null default 100,
   avatar_url text,
+  account_status account_status not null default 'active',
+  ban_reason text,
+  banned_at timestamptz,
+  banned_by uuid references profiles(id) on delete set null,
+  operator_status operator_status not null default 'none',
+  operator_sub_city text,
   created_at timestamptz not null default now()
 );
 
+alter table profiles add column if not exists rating_count int not null default 0;
+alter table profiles add column if not exists account_status account_status not null default 'active';
+alter table profiles add column if not exists ban_reason text;
+alter table profiles add column if not exists banned_at timestamptz;
+alter table profiles add column if not exists banned_by uuid references profiles(id) on delete set null;
+alter table profiles add column if not exists operator_status operator_status not null default 'none';
+alter table profiles add column if not exists operator_sub_city text;
+
+-- Any operator that predates the approval flow is grandfathered in as approved.
+update profiles set operator_status = 'approved'
+  where role = 'field_operator' and operator_status = 'none';
+
 -- --- fields ----------------------------------------------------------------
+-- operator_id is NULLABLE on purpose: an admin registers the field first and
+-- assigns an operator to it afterwards. Operators never create their own field.
 create table if not exists fields (
   id uuid primary key default gen_random_uuid(),
-  operator_id uuid not null references profiles(id) on delete cascade,
+  operator_id uuid references profiles(id) on delete set null,
+  created_by uuid references profiles(id) on delete set null,
   name text not null,
   description text default '',
   location_name text not null,
@@ -79,13 +240,57 @@ create table if not exists fields (
   latitude double precision,
   longitude double precision,
   price_per_hour numeric not null default 0,
+  monthly_fee_per_player numeric not null default 0,
   field_type field_type not null default '5v5',
-  status field_status not null default 'active',
+  status field_status not null default 'available',
   image_url text,
+  rating numeric(2,1) not null default 0,
+  rating_count int not null default 0,
   created_at timestamptz not null default now()
 );
+
+alter table fields add column if not exists created_by uuid references profiles(id) on delete set null;
+alter table fields add column if not exists monthly_fee_per_player numeric not null default 0;
+alter table fields add column if not exists rating numeric(2,1) not null default 0;
+alter table fields add column if not exists rating_count int not null default 0;
+alter table fields alter column operator_id drop not null;
+alter table fields alter column status set default 'available';
+
+-- An unassigned field must survive its operator being deleted, so the FK is
+-- rebuilt as ON DELETE SET NULL (it used to be ON DELETE CASCADE).
+do $$
+declare con text;
+begin
+  select c.conname into con
+  from pg_constraint c
+  where c.conrelid = 'public.fields'::regclass
+    and c.contype = 'f'
+    and c.conkey = array[
+      (select attnum from pg_attribute
+        where attrelid = 'public.fields'::regclass and attname = 'operator_id')
+    ];
+  if con is not null then
+    execute format('alter table public.fields drop constraint %I', con);
+  end if;
+end $$;
+alter table fields add constraint fields_operator_id_fkey
+  foreign key (operator_id) references profiles(id) on delete set null;
+
 create index if not exists fields_operator_idx on fields(operator_id);
 create index if not exists fields_sub_city_idx on fields(sub_city);
+create index if not exists fields_status_idx on fields(status);
+
+-- --- field_images ----------------------------------------------------------
+-- Photo gallery for a field. `image_url` on fields stays as the card image.
+create table if not exists field_images (
+  id uuid primary key default gen_random_uuid(),
+  field_id uuid not null references fields(id) on delete cascade,
+  url text not null,
+  sort_order int not null default 0,
+  created_at timestamptz not null default now(),
+  unique (field_id, url)
+);
+create index if not exists field_images_field_idx on field_images(field_id);
 
 -- --- field_slots -----------------------------------------------------------
 create table if not exists field_slots (
@@ -120,14 +325,25 @@ create index if not exists groups_field_idx on groups(field_id);
 create index if not exists groups_creator_idx on groups(created_by);
 
 -- --- group_members ---------------------------------------------------------
+-- Removals are kept (status='removed') rather than deleted, so the operator and
+-- the admin can see who was removed from a squad, by whom, and why.
 create table if not exists group_members (
   id uuid primary key default gen_random_uuid(),
   group_id uuid not null references groups(id) on delete cascade,
   player_id uuid not null references profiles(id) on delete cascade,
   role_in_group group_role not null default 'player',
+  status member_status not null default 'active',
+  removed_at timestamptz,
+  removed_by uuid references profiles(id) on delete set null,
+  removal_reason text,
   joined_at timestamptz not null default now(),
   unique (group_id, player_id)
 );
+
+alter table group_members add column if not exists status member_status not null default 'active';
+alter table group_members add column if not exists removed_at timestamptz;
+alter table group_members add column if not exists removed_by uuid references profiles(id) on delete set null;
+alter table group_members add column if not exists removal_reason text;
 
 -- --- group_applications ----------------------------------------------------
 create table if not exists group_applications (
@@ -152,7 +368,29 @@ create table if not exists bookings (
   created_at timestamptz not null default now()
 );
 
--- --- ratings ---------------------------------------------------------------
+-- --- group_dues ------------------------------------------------------------
+-- The operator's per-player, per-month ledger. A group can be "paid" as a whole
+-- while one member has not paid this month - that member is the one the
+-- operator may remove from the pitch.
+create table if not exists group_dues (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references groups(id) on delete cascade,
+  field_id uuid not null references fields(id) on delete cascade,
+  player_id uuid not null references profiles(id) on delete cascade,
+  period_month date not null,          -- always the 1st of the month
+  amount numeric not null default 0,
+  status dues_status not null default 'unpaid',
+  note text default '',
+  marked_by uuid references profiles(id) on delete set null,
+  marked_at timestamptz,
+  created_at timestamptz not null default now(),
+  unique (group_id, player_id, period_month)
+);
+create index if not exists dues_group_idx on group_dues(group_id);
+create index if not exists dues_field_idx on group_dues(field_id);
+create index if not exists dues_player_idx on group_dues(player_id);
+
+-- --- ratings (player rates player) -----------------------------------------
 create table if not exists ratings (
   id uuid primary key default gen_random_uuid(),
   group_id uuid references groups(id) on delete set null,
@@ -165,108 +403,370 @@ create table if not exists ratings (
   comment text default '',
   created_at timestamptz not null default now()
 );
+-- One rating per rater, per player, per group.
+create unique index if not exists ratings_unique_idx
+  on ratings(group_id, rated_player_id, rated_by);
 
--- --- reports ---------------------------------------------------------------
+-- --- field_ratings (player rates field) ------------------------------------
+-- Comments here ARE shown publicly on the field page.
+create table if not exists field_ratings (
+  id uuid primary key default gen_random_uuid(),
+  field_id uuid not null references fields(id) on delete cascade,
+  player_id uuid not null references profiles(id) on delete cascade,
+  score int not null check (score between 1 and 5),
+  comment text default '',
+  created_at timestamptz not null default now(),
+  unique (field_id, player_id)
+);
+create index if not exists field_ratings_field_idx on field_ratings(field_id);
+
+-- --- operator_ratings (player rates field operator) ------------------------
+-- The SCORE is public (it rolls up into the operator's profile rating), but the
+-- COMMENT is deliberately private: only the author and admins can read it, so
+-- the admin can investigate an operator who keeps getting bad reviews.
+create table if not exists operator_ratings (
+  id uuid primary key default gen_random_uuid(),
+  operator_id uuid not null references profiles(id) on delete cascade,
+  field_id uuid references fields(id) on delete set null,
+  player_id uuid not null references profiles(id) on delete cascade,
+  score int not null check (score between 1 and 5),
+  comment text default '',
+  created_at timestamptz not null default now(),
+  unique (operator_id, player_id)
+);
+create index if not exists operator_ratings_operator_idx on operator_ratings(operator_id);
+
+-- --- reports / disputes ----------------------------------------------------
+-- Used by players reporting players, players reporting operators, and
+-- operators escalating a conflict to an admin.
 create table if not exists reports (
   id uuid primary key default gen_random_uuid(),
-  reported_player_id uuid not null references profiles(id) on delete cascade,
+  target_type report_target not null default 'player',
+  reported_player_id uuid references profiles(id) on delete cascade,
+  reported_operator_id uuid references profiles(id) on delete cascade,
   reported_by uuid not null references profiles(id) on delete cascade,
   group_id uuid references groups(id) on delete set null,
+  field_id uuid references fields(id) on delete set null,
   reason text not null,
   description text default '',
   status report_status not null default 'pending',
+  action_taken admin_action not null default 'none',
+  resolution_note text,
+  resolved_by uuid references profiles(id) on delete set null,
+  resolved_at timestamptz,
   created_at timestamptz not null default now()
 );
 
--- ===========================================================================
--- Profile creation
--- ---------------------------------------------------------------------------
--- We intentionally DO NOT auto-create the profile with a trigger. The app
--- creates it explicitly (upsert) from the /auth/callback route AFTER the user
--- confirms their email and a session exists — that lets us capture full_name,
--- phone_number, and role together and keeps profile creation in one place.
---
--- These drops make this file safe to re-run over an older schema that had the
--- trigger installed.
--- ===========================================================================
-drop trigger if exists on_auth_user_created on auth.users;
-drop function if exists public.handle_new_user();
+alter table reports add column if not exists target_type report_target not null default 'player';
+alter table reports add column if not exists reported_operator_id uuid references profiles(id) on delete cascade;
+alter table reports add column if not exists field_id uuid references fields(id) on delete set null;
+alter table reports add column if not exists action_taken admin_action not null default 'none';
+alter table reports add column if not exists resolution_note text;
+alter table reports add column if not exists resolved_by uuid references profiles(id) on delete set null;
+alter table reports add column if not exists resolved_at timestamptz;
+alter table reports alter column reported_player_id drop not null;
+-- The report_status rebuild above drops this default; put it back.
+alter table reports alter column status set default 'pending';
 
 -- ===========================================================================
--- Row Level Security
+-- 3. Helper functions
 -- ---------------------------------------------------------------------------
--- Every public table has RLS enabled. Policies below implement the Kuas Meda
--- authorization spec: players self-serve, field operators manage only their own
--- fields/slots/bookings, and admins can do everything.
--- ===========================================================================
-
--- --- Helper functions ------------------------------------------------------
 -- SECURITY DEFINER so they read profiles WITHOUT triggering RLS (which would
 -- otherwise recurse when used inside a profiles policy).
+-- ===========================================================================
 create or replace function public.current_user_role()
 returns user_role
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  select role from public.profiles where id = auth.uid();
-$$;
+language sql stable security definer set search_path = public
+as $$ select role from public.profiles where id = auth.uid(); $$;
 
 create or replace function public.is_admin()
 returns boolean
-language sql
-stable
-security definer
-set search_path = public
+language sql stable security definer set search_path = public
 as $$
   select exists (
     select 1 from public.profiles where id = auth.uid() and role = 'admin'
   );
 $$;
 
--- --- Enable RLS ------------------------------------------------------------
+-- Banned users keep their session (so we can show them a "you're banned" page)
+-- but every write policy below refuses them.
+create or replace function public.is_banned()
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and account_status = 'banned'
+  );
+$$;
+
+/**
+ * True for a trusted, non-end-user connection:
+ *   - the service_role key (the admin's "create operator login" action;
+ *     PostgREST switches the database role to service_role for those)
+ *   - a direct superuser session, i.e. the Supabase SQL editor / psql, which
+ *     is how schema.sql and the seed files are run.
+ *
+ * These connections already bypass RLS, so letting them through the column
+ * guards below changes no security boundary - it only stops the guards from
+ * silently reverting legitimate server-side writes.
+ *
+ * !! This function MUST NOT be SECURITY DEFINER, and neither may its callers.
+ * Inside a SECURITY DEFINER function `current_user` is the function's OWNER
+ * (postgres), so this would return true for every caller — including an
+ * ordinary signup — and the role guard below would wave it straight through.
+ * The two guard triggers are deliberately SECURITY INVOKER for this reason.
+ */
+create or replace function public.is_service_role()
+returns boolean
+language sql stable set search_path = public
+as $$
+  select current_user in ('service_role', 'postgres', 'supabase_admin')
+      or coalesce(
+           (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role'),
+           ''
+         ) = 'service_role';
+$$;
+
+create or replace function public.is_approved_operator()
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid()
+      and role = 'field_operator'
+      and operator_status = 'approved'
+      and account_status = 'active'
+  );
+$$;
+
+/** True when the signed-in user is the approved operator of `fid`. */
+create or replace function public.operates_field(fid uuid)
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+  select exists (
+    select 1 from public.fields f
+    where f.id = fid and f.operator_id = auth.uid()
+  ) and public.is_approved_operator();
+$$;
+
+/** True when the signed-in user operates the field the given group plays on. */
+create or replace function public.operates_group_field(gid uuid)
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.groups g
+    join public.fields f on f.id = g.field_id
+    where g.id = gid and f.operator_id = auth.uid()
+  ) and public.is_approved_operator();
+$$;
+
+-- ===========================================================================
+-- 4. Triggers
+-- ===========================================================================
+
+-- --- Nobody can hand themselves a role ------------------------------------
+-- The app creates the profile row from /auth/callback using signup metadata.
+-- That metadata is client-controlled, so the DB is the thing that decides:
+-- a self-created profile is ALWAYS a player. Only an admin (or a SECURITY
+-- DEFINER/service-role call) may set another role.
+-- SECURITY INVOKER (the default) on purpose — see the note on is_service_role().
+-- It needs no elevated privileges of its own: it only rewrites NEW, and the
+-- is_admin() it calls is SECURITY DEFINER in its own right.
+create or replace function public.enforce_profile_role()
+returns trigger
+language plpgsql set search_path = public
+as $$
+begin
+  -- Admins and the service_role key may set any role. pg_trigger_depth() > 1
+  -- means we were reached FROM another trigger (the rating roll-ups below),
+  -- which is trusted server-side code - without this the roll-up's write to
+  -- profiles.rating would be silently reverted by the freeze at the bottom.
+  if public.is_admin() or public.is_service_role() or pg_trigger_depth() > 1 then
+    return new;
+  end if;
+
+  if tg_op = 'INSERT' then
+    new.role := 'player';
+    new.operator_status := 'none';
+    new.account_status := 'active';
+    new.rating := 0;
+    new.rating_count := 0;
+    new.reliability_score := 100;
+    new.banned_at := null;
+    new.banned_by := null;
+    new.ban_reason := null;
+    return new;
+  end if;
+
+  -- UPDATE by a non-admin: privileged columns are frozen.
+  new.role := old.role;
+  new.operator_status := old.operator_status;
+  new.operator_sub_city := old.operator_sub_city;
+  new.account_status := old.account_status;
+  new.ban_reason := old.ban_reason;
+  new.banned_at := old.banned_at;
+  new.banned_by := old.banned_by;
+  new.rating := old.rating;
+  new.rating_count := old.rating_count;
+  new.reliability_score := old.reliability_score;
+  return new;
+end $$;
+
+drop trigger if exists profiles_enforce_role on profiles;
+create trigger profiles_enforce_role
+  before insert or update on profiles
+  for each row execute function public.enforce_profile_role();
+
+-- --- An operator may only change their field's STATUS ----------------------
+-- RLS is row-level, not column-level, so column ownership is enforced here.
+-- SECURITY INVOKER, for the same reason as enforce_profile_role() above.
+create or replace function public.enforce_field_operator_update()
+returns trigger
+language plpgsql set search_path = public
+as $$
+begin
+  -- Admin, service_role, or a nested call from the field-rating roll-up.
+  if public.is_admin() or public.is_service_role() or pg_trigger_depth() > 1 then
+    return new;
+  end if;
+
+  -- Non-admin (i.e. the assigned operator): freeze everything but `status`.
+  new.operator_id            := old.operator_id;
+  new.created_by             := old.created_by;
+  new.name                   := old.name;
+  new.description            := old.description;
+  new.location_name          := old.location_name;
+  new.city                   := old.city;
+  new.sub_city               := old.sub_city;
+  new.latitude               := old.latitude;
+  new.longitude              := old.longitude;
+  new.price_per_hour         := old.price_per_hour;
+  new.monthly_fee_per_player := old.monthly_fee_per_player;
+  new.field_type             := old.field_type;
+  new.image_url              := old.image_url;
+  new.rating                 := old.rating;
+  new.rating_count           := old.rating_count;
+  return new;
+end $$;
+
+drop trigger if exists fields_operator_update_guard on fields;
+create trigger fields_operator_update_guard
+  before update on fields
+  for each row execute function public.enforce_field_operator_update();
+
+-- --- Rating roll-ups -------------------------------------------------------
+create or replace function public.refresh_field_rating()
+returns trigger
+language plpgsql security definer set search_path = public
+as $$
+declare fid uuid;
+begin
+  -- On DELETE, NEW is unassigned — reading it would raise, so branch on TG_OP.
+  if tg_op = 'DELETE' then fid := old.field_id; else fid := new.field_id; end if;
+  update public.fields f
+  set rating = coalesce((select round(avg(score)::numeric, 1) from public.field_ratings where field_id = fid), 0),
+      rating_count = (select count(*) from public.field_ratings where field_id = fid)
+  where f.id = fid;
+  return null;
+end $$;
+
+drop trigger if exists field_ratings_rollup on field_ratings;
+create trigger field_ratings_rollup
+  after insert or update or delete on field_ratings
+  for each row execute function public.refresh_field_rating();
+
+create or replace function public.refresh_operator_rating()
+returns trigger
+language plpgsql security definer set search_path = public
+as $$
+declare oid uuid;
+begin
+  if tg_op = 'DELETE' then oid := old.operator_id; else oid := new.operator_id; end if;
+  update public.profiles p
+  set rating = coalesce((select round(avg(score)::numeric, 1) from public.operator_ratings where operator_id = oid), 0),
+      rating_count = (select count(*) from public.operator_ratings where operator_id = oid)
+  where p.id = oid;
+  return null;
+end $$;
+
+drop trigger if exists operator_ratings_rollup on operator_ratings;
+create trigger operator_ratings_rollup
+  after insert or update or delete on operator_ratings
+  for each row execute function public.refresh_operator_rating();
+
+-- A player's rating is the mean of the four teammate scores across all reviews.
+create or replace function public.refresh_player_rating()
+returns trigger
+language plpgsql security definer set search_path = public
+as $$
+declare pid uuid;
+begin
+  if tg_op = 'DELETE' then
+    pid := old.rated_player_id;
+  else
+    pid := new.rated_player_id;
+  end if;
+  update public.profiles p
+  set rating = coalesce((
+        select round(avg((
+          coalesce(attendance_score, 0) + coalesce(behavior_score, 0) +
+          coalesce(teamwork_score, 0) + coalesce(payment_score, 0)
+        )::numeric / nullif(
+          (case when attendance_score is null then 0 else 1 end) +
+          (case when behavior_score   is null then 0 else 1 end) +
+          (case when teamwork_score   is null then 0 else 1 end) +
+          (case when payment_score    is null then 0 else 1 end), 0)
+        ), 1)
+        from public.ratings where rated_player_id = pid), 0),
+      rating_count = (select count(*) from public.ratings where rated_player_id = pid)
+  where p.id = pid;
+  return null;
+end $$;
+
+drop trigger if exists ratings_rollup on ratings;
+create trigger ratings_rollup
+  after insert or update or delete on ratings
+  for each row execute function public.refresh_player_rating();
+
+-- We create the profile explicitly from /auth/callback, not from a trigger.
+-- These drops keep this file safe to run over an older schema.
+drop trigger if exists on_auth_user_created on auth.users;
+drop function if exists public.handle_new_user();
+
+-- ===========================================================================
+-- 5. Row Level Security
+-- ===========================================================================
 alter table profiles enable row level security;
 alter table fields enable row level security;
+alter table field_images enable row level security;
 alter table field_slots enable row level security;
 alter table groups enable row level security;
 alter table group_members enable row level security;
 alter table group_applications enable row level security;
 alter table bookings enable row level security;
+alter table group_dues enable row level security;
 alter table ratings enable row level security;
+alter table field_ratings enable row level security;
+alter table operator_ratings enable row level security;
 alter table reports enable row level security;
 
--- --- Clean slate -----------------------------------------------------------
--- Drop every existing policy on these tables so this file is safe to re-run
--- (including over the older "starter" policy names).
-do $$
-declare pol record;
-begin
-  for pol in
-    select policyname, tablename from pg_policies
-    where schemaname = 'public'
-      and tablename in (
-        'profiles','fields','field_slots','groups','group_members',
-        'group_applications','bookings','ratings','reports'
-      )
-  loop
-    execute format('drop policy if exists %I on public.%I', pol.policyname, pol.tablename);
-  end loop;
-end $$;
-
--- ===========================================================================
--- profiles
--- ===========================================================================
+-- --- profiles --------------------------------------------------------------
 create policy "profiles: insert own" on profiles
   for insert with check (auth.uid() = id);
-create policy "profiles: select own" on profiles
-  for select using (auth.uid() = id);
+-- An admin creating an operator login inserts that operator's profile row.
+create policy "profiles: admin insert" on profiles
+  for insert with check (public.is_admin());
 create policy "profiles: update own" on profiles
   for update using (auth.uid() = id) with check (auth.uid() = id);
-create policy "profiles: admin select all" on profiles
-  for select using (public.is_admin());
 create policy "profiles: admin update all" on profiles
   for update using (public.is_admin()) with check (public.is_admin());
+create policy "profiles: admin delete" on profiles
+  for delete using (public.is_admin());
 -- The app shows other users' names/avatars/ratings across the product
 -- (field operators, group organizers, players in a group), so authenticated
 -- users get read access to profile rows. RLS is row-level, so this exposes
@@ -275,27 +775,43 @@ create policy "profiles: admin update all" on profiles
 create policy "profiles: authenticated read" on profiles
   for select using (auth.uid() is not null);
 
--- ===========================================================================
--- fields
--- ===========================================================================
-create policy "fields: read active or own or admin" on fields
+-- --- fields ----------------------------------------------------------------
+-- Players see every field that hasn't been hidden. Operators see ONLY the
+-- fields assigned to them - they have no way to browse anyone else's.
+create policy "fields: select scoped by role" on fields
   for select using (
-    (status = 'active' and auth.uid() is not null)
+    public.is_admin()
     or auth.uid() = operator_id
-    or public.is_admin()
+    or (public.current_user_role() = 'player' and status <> 'unavailable')
   );
-create policy "fields: operator insert own" on fields
-  for insert with check (
-    auth.uid() = operator_id and public.current_user_role() = 'field_operator'
+-- Only an admin registers a field. Operators never create one.
+create policy "fields: admin insert" on fields
+  for insert with check (public.is_admin());
+create policy "fields: admin update" on fields
+  for update using (public.is_admin()) with check (public.is_admin());
+create policy "fields: admin delete" on fields
+  for delete using (public.is_admin());
+-- The assigned operator may update their own field; the
+-- fields_operator_update_guard trigger narrows that to the `status` column.
+create policy "fields: operator updates own status" on fields
+  for update using (auth.uid() = operator_id and public.is_approved_operator())
+  with check (auth.uid() = operator_id);
+
+-- --- field_images ----------------------------------------------------------
+create policy "field images: read with field" on field_images
+  for select using (
+    public.is_admin()
+    or exists (
+      select 1 from fields f
+      where f.id = field_images.field_id
+        and (f.operator_id = auth.uid()
+             or (public.current_user_role() = 'player' and f.status <> 'unavailable'))
+    )
   );
-create policy "fields: operator update own" on fields
-  for update using (auth.uid() = operator_id) with check (auth.uid() = operator_id);
-create policy "fields: admin all" on fields
+create policy "field images: admin all" on field_images
   for all using (public.is_admin()) with check (public.is_admin());
 
--- ===========================================================================
--- field_slots
--- ===========================================================================
+-- --- field_slots -----------------------------------------------------------
 create policy "slots: read available or own or admin" on field_slots
   for select using (
     (status = 'available' and auth.uid() is not null)
@@ -307,68 +823,71 @@ create policy "slots: read available or own or admin" on field_slots
   );
 create policy "slots: operator insert own field" on field_slots
   for insert with check (
-    exists (
-      select 1 from fields f
-      where f.id = field_slots.field_id and f.operator_id = auth.uid()
-    )
+    public.operates_field(field_slots.field_id) and not public.is_banned()
   );
 create policy "slots: operator update own field" on field_slots
-  for update using (
-    exists (
-      select 1 from fields f
-      where f.id = field_slots.field_id and f.operator_id = auth.uid()
-    )
-  );
+  for update using (public.operates_field(field_slots.field_id));
+create policy "slots: operator delete own field" on field_slots
+  for delete using (public.operates_field(field_slots.field_id));
 create policy "slots: admin all" on field_slots
   for all using (public.is_admin()) with check (public.is_admin());
 
--- ===========================================================================
--- groups
--- ===========================================================================
-create policy "groups: read open, member, own, or admin" on groups
+-- --- groups ----------------------------------------------------------------
+-- Operators can read the groups playing on THEIR fields (they need the roster
+-- and the dues ledger), but nothing beyond that.
+create policy "groups: read open, member, own, operator, or admin" on groups
   for select using (
-    (status = 'open' and auth.uid() is not null)
+    (status = 'open' and public.current_user_role() = 'player')
     or auth.uid() = created_by
     or exists (
       select 1 from group_members m
       where m.group_id = groups.id and m.player_id = auth.uid()
     )
+    or exists (
+      select 1 from fields f
+      where f.id = groups.field_id and f.operator_id = auth.uid()
+    )
     or public.is_admin()
   );
 create policy "groups: player insert own" on groups
   for insert with check (
-    auth.uid() = created_by and public.current_user_role() = 'player'
+    auth.uid() = created_by
+    and public.current_user_role() = 'player'
+    and not public.is_banned()
   );
 create policy "groups: creator update own" on groups
-  for update using (auth.uid() = created_by) with check (auth.uid() = created_by);
+  for update using (auth.uid() = created_by and not public.is_banned())
+  with check (auth.uid() = created_by);
 create policy "groups: admin all" on groups
   for all using (public.is_admin()) with check (public.is_admin());
 
--- ===========================================================================
--- group_members
--- (not enumerated in the spec's policy list; sensible ownership rules)
--- ===========================================================================
--- Squads are shown to any signed-in user on the group page, so members are
--- readable to all authenticated users (not in the strict spec list).
+-- --- group_members ---------------------------------------------------------
 create policy "members: authenticated read" on group_members
   for select using (auth.uid() is not null);
 create policy "members: player joins self" on group_members
-  for insert with check (auth.uid() = player_id);
+  for insert with check (auth.uid() = player_id and not public.is_banned());
 create policy "members: creator adds to own group" on group_members
   for insert with check (
     exists (select 1 from groups g where g.id = group_members.group_id and g.created_by = auth.uid())
+    and not public.is_banned()
   );
-create policy "members: self or creator removes" on group_members
+-- Removing a member: the player themself, the group captain, the operator of
+-- the field they play on (non-payment / misconduct), or an admin.
+create policy "members: removal by self, captain, operator or admin" on group_members
+  for update using (
+    auth.uid() = player_id
+    or exists (select 1 from groups g where g.id = group_members.group_id and g.created_by = auth.uid())
+    or public.operates_group_field(group_members.group_id)
+    or public.is_admin()
+  );
+create policy "members: self or creator deletes" on group_members
   for delete using (
     auth.uid() = player_id
     or exists (select 1 from groups g where g.id = group_members.group_id and g.created_by = auth.uid())
+    or public.is_admin()
   );
-create policy "members: admin all" on group_members
-  for all using (public.is_admin()) with check (public.is_admin());
 
--- ===========================================================================
--- group_applications
--- ===========================================================================
+-- --- group_applications ----------------------------------------------------
 create policy "apps: read own or group creator or admin" on group_applications
   for select using (
     auth.uid() = player_id
@@ -377,7 +896,9 @@ create policy "apps: read own or group creator or admin" on group_applications
   );
 create policy "apps: player insert own" on group_applications
   for insert with check (
-    auth.uid() = player_id and public.current_user_role() = 'player'
+    auth.uid() = player_id
+    and public.current_user_role() = 'player'
+    and not public.is_banned()
   );
 create policy "apps: creator updates for own group" on group_applications
   for update using (
@@ -388,9 +909,7 @@ create policy "apps: player withdraws own" on group_applications
 create policy "apps: admin all" on group_applications
   for all using (public.is_admin()) with check (public.is_admin());
 
--- ===========================================================================
--- bookings
--- ===========================================================================
+-- --- bookings --------------------------------------------------------------
 create policy "bookings: read own group, own field, or admin" on bookings
   for select using (
     auth.uid() = booked_by
@@ -399,40 +918,91 @@ create policy "bookings: read own group, own field, or admin" on bookings
     or public.is_admin()
   );
 create policy "bookings: booker creates own" on bookings
-  for insert with check (auth.uid() = booked_by);
+  for insert with check (auth.uid() = booked_by and not public.is_banned());
 create policy "bookings: operator updates own field" on bookings
-  for update using (
-    exists (select 1 from fields f where f.id = bookings.field_id and f.operator_id = auth.uid())
-  );
+  for update using (public.operates_field(bookings.field_id));
 create policy "bookings: admin all" on bookings
   for all using (public.is_admin()) with check (public.is_admin());
 
--- ===========================================================================
--- ratings
--- ===========================================================================
-create policy "ratings: read about self, by self, or admin" on ratings
+-- --- group_dues ------------------------------------------------------------
+-- The ledger is visible to the player it concerns, their captain, the field's
+-- operator, and admins. Only the operator (or an admin) can write it.
+create policy "dues: read own, captain, operator or admin" on group_dues
+  for select using (
+    auth.uid() = player_id
+    or exists (select 1 from groups g where g.id = group_dues.group_id and g.created_by = auth.uid())
+    or exists (select 1 from fields f where f.id = group_dues.field_id and f.operator_id = auth.uid())
+    or public.is_admin()
+  );
+create policy "dues: operator writes own field" on group_dues
+  for insert with check (public.operates_field(group_dues.field_id));
+create policy "dues: operator updates own field" on group_dues
+  for update using (public.operates_field(group_dues.field_id));
+create policy "dues: admin all" on group_dues
+  for all using (public.is_admin()) with check (public.is_admin());
+
+-- --- ratings (player -> player) --------------------------------------------
+-- Squad-mates can see each other's reviews for a group they were both in, which
+-- is what makes a bad reputation follow a player into their next application.
+create policy "ratings: read about self, by self, squad or admin" on ratings
   for select using (
     auth.uid() = rated_player_id
     or auth.uid() = rated_by
+    or exists (
+      select 1 from group_members m
+      where m.group_id = ratings.group_id and m.player_id = auth.uid()
+    )
     or public.is_admin()
   );
 create policy "ratings: participant creates" on ratings
   for insert with check (
     auth.uid() = rated_by
+    and not public.is_banned()
     and exists (
       select 1 from group_members m
       where m.group_id = ratings.group_id and m.player_id = auth.uid()
     )
   );
+create policy "ratings: author updates own" on ratings
+  for update using (auth.uid() = rated_by) with check (auth.uid() = rated_by);
 create policy "ratings: admin all" on ratings
   for all using (public.is_admin()) with check (public.is_admin());
 
--- ===========================================================================
--- reports
--- ===========================================================================
+-- --- field_ratings ---------------------------------------------------------
+-- Public: comments about a FIELD are shown to everyone on the field page.
+create policy "field ratings: authenticated read" on field_ratings
+  for select using (auth.uid() is not null);
+create policy "field ratings: player creates own" on field_ratings
+  for insert with check (
+    auth.uid() = player_id
+    and public.current_user_role() = 'player'
+    and not public.is_banned()
+  );
+create policy "field ratings: author updates own" on field_ratings
+  for update using (auth.uid() = player_id) with check (auth.uid() = player_id);
+create policy "field ratings: admin all" on field_ratings
+  for all using (public.is_admin()) with check (public.is_admin());
+
+-- --- operator_ratings ------------------------------------------------------
+-- Private comments: only the author and admins may read the row. The public
+-- number lives on profiles.rating, refreshed by the roll-up trigger above.
+create policy "operator ratings: author or admin reads" on operator_ratings
+  for select using (auth.uid() = player_id or public.is_admin());
+create policy "operator ratings: player creates own" on operator_ratings
+  for insert with check (
+    auth.uid() = player_id
+    and public.current_user_role() = 'player'
+    and not public.is_banned()
+  );
+create policy "operator ratings: author updates own" on operator_ratings
+  for update using (auth.uid() = player_id) with check (auth.uid() = player_id);
+create policy "operator ratings: admin all" on operator_ratings
+  for all using (public.is_admin()) with check (public.is_admin());
+
+-- --- reports / disputes ----------------------------------------------------
 create policy "reports: read own or admin" on reports
   for select using (auth.uid() = reported_by or public.is_admin());
 create policy "reports: create own" on reports
-  for insert with check (auth.uid() = reported_by);
+  for insert with check (auth.uid() = reported_by and not public.is_banned());
 create policy "reports: admin all" on reports
   for all using (public.is_admin()) with check (public.is_admin());

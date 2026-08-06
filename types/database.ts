@@ -1,20 +1,58 @@
 // ---------------------------------------------------------------------------
 // Kuas Meda - shared domain & database types
-// These mirror the Supabase SQL schema (see supabase/schema.sql) so the mock
-// layer and a future real Supabase layer share the exact same shapes.
+// These mirror the Supabase SQL schema (see supabase/schema.sql) exactly.
 // ---------------------------------------------------------------------------
 
 export type UserRole = "player" | "field_operator" | "admin";
 export type SkillLevel = "beginner" | "intermediate" | "advanced" | "mixed";
 export type FieldType = "5v5" | "7v7" | "11v11";
-export type FieldStatus = "active" | "inactive";
+
+/** What a field operator can set their pitch to. */
+export type FieldStatus =
+  | "available"
+  | "unavailable"
+  | "out_of_service"
+  | "under_construction"
+  | "booked";
+
 export type SlotStatus = "available" | "booked" | "blocked";
 export type GroupStatus = "open" | "full" | "completed" | "cancelled";
 export type GroupRole = "captain" | "player";
+export type MemberStatus = "active" | "removed";
 export type ApplicationStatus = "pending" | "accepted" | "rejected";
 export type BookingStatus = "pending" | "approved" | "cancelled" | "completed";
 export type PaymentStatus = "unpaid" | "partially_paid" | "paid";
-export type ReportStatus = "pending" | "reviewed" | "dismissed";
+export type DuesStatus = "unpaid" | "paid" | "waived";
+export type AccountStatus = "active" | "banned";
+export type OperatorStatus =
+  | "none"
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "suspended";
+export type ReportStatus = "pending" | "reviewed" | "dismissed" | "resolved";
+export type ReportTarget = "player" | "operator";
+export type AdminAction =
+  | "none"
+  | "warning"
+  | "suspended_operator"
+  | "banned_user"
+  | "dismissed";
+
+/** Sub-cities of Addis Ababa the platform covers. */
+export const SUB_CITIES = [
+  "Addis Ketema",
+  "Akaky Kaliti",
+  "Arada",
+  "Bole",
+  "Gulele",
+  "Kirkos",
+  "Kolfe Keranio",
+  "Lideta",
+  "Nifas Silk-Lafto",
+  "Yeka",
+] as const;
+export type SubCity = (typeof SUB_CITIES)[number];
 
 export interface Profile {
   id: string;
@@ -23,14 +61,26 @@ export interface Profile {
   role: UserRole;
   skill_level: SkillLevel;
   rating: number; // 0 - 5
+  rating_count: number;
   reliability_score: number; // 0 - 100
   avatar_url?: string | null;
+  account_status: AccountStatus;
+  ban_reason: string | null;
+  banned_at: string | null;
+  banned_by: string | null;
+  /** 'none' unless this profile is a field operator. */
+  operator_status: OperatorStatus;
+  /** The sub-city an operator is responsible for. */
+  operator_sub_city: string | null;
   created_at: string;
 }
 
 export interface Field {
   id: string;
-  operator_id: string;
+  /** Null until an admin assigns the field to an operator. */
+  operator_id: string | null;
+  /** The admin who registered the field. */
+  created_by: string | null;
   name: string;
   description: string;
   location_name: string;
@@ -39,9 +89,21 @@ export interface Field {
   latitude: number | null;
   longitude: number | null;
   price_per_hour: number;
+  /** What each player in a group owes this field per month. */
+  monthly_fee_per_player: number;
   field_type: FieldType;
   status: FieldStatus;
   image_url: string | null;
+  rating: number;
+  rating_count: number;
+  created_at: string;
+}
+
+export interface FieldImage {
+  id: string;
+  field_id: string;
+  url: string;
+  sort_order: number;
   created_at: string;
 }
 
@@ -76,6 +138,10 @@ export interface GroupMember {
   group_id: string;
   player_id: string;
   role_in_group: GroupRole;
+  status: MemberStatus;
+  removed_at: string | null;
+  removed_by: string | null;
+  removal_reason: string | null;
   joined_at: string;
 }
 
@@ -99,6 +165,23 @@ export interface Booking {
   created_at: string;
 }
 
+/** One player's dues for one group, for one month. */
+export interface GroupDue {
+  id: string;
+  group_id: string;
+  field_id: string;
+  player_id: string;
+  /** Always the 1st of the month (yyyy-mm-01). */
+  period_month: string;
+  amount: number;
+  status: DuesStatus;
+  note: string;
+  marked_by: string | null;
+  marked_at: string | null;
+  created_at: string;
+}
+
+/** A player reviewing a team-mate. */
 export interface Rating {
   id: string;
   group_id: string;
@@ -112,22 +195,55 @@ export interface Rating {
   created_at: string;
 }
 
+/** A player reviewing a field. Comments here are shown publicly. */
+export interface FieldRating {
+  id: string;
+  field_id: string;
+  player_id: string;
+  score: number;
+  comment: string;
+  created_at: string;
+}
+
+/**
+ * A player reviewing a field operator. The score is public (it rolls up into
+ * the operator's profile rating); the comment is visible only to its author
+ * and to admins.
+ */
+export interface OperatorRating {
+  id: string;
+  operator_id: string;
+  field_id: string | null;
+  player_id: string;
+  score: number;
+  comment: string;
+  created_at: string;
+}
+
 export interface Report {
   id: string;
-  reported_player_id: string;
+  target_type: ReportTarget;
+  reported_player_id: string | null;
+  reported_operator_id: string | null;
   reported_by: string;
   group_id: string | null;
+  field_id: string | null;
   reason: string;
   description: string;
   status: ReportStatus;
+  action_taken: AdminAction;
+  resolution_note: string | null;
+  resolved_by: string | null;
+  resolved_at: string | null;
   created_at: string;
 }
 
 // Convenience "joined" shapes used by the UI ------------------------------
 
 export interface FieldWithOperator extends Field {
-  operator?: Profile;
+  operator?: Profile | null;
   slots?: FieldSlot[];
+  images?: FieldImage[];
 }
 
 export interface GroupWithRelations extends Group {
@@ -141,10 +257,33 @@ export interface GroupWithRelations extends Group {
 
 export interface ApplicationWithRelations extends GroupApplication {
   group?: GroupWithRelations;
+  player?: Profile;
 }
 
 export interface BookingWithRelations extends Booking {
   field?: Field | null;
   slot?: FieldSlot | null;
   group?: Group | null;
+}
+
+export interface GroupDueWithPlayer extends GroupDue {
+  player?: Profile | null;
+}
+
+export interface FieldRatingWithPlayer extends FieldRating {
+  player?: Profile | null;
+}
+
+export interface OperatorRatingWithRelations extends OperatorRating {
+  player?: Profile | null;
+  operator?: Profile | null;
+  field?: Field | null;
+}
+
+export interface ReportWithRelations extends Report {
+  reported_player?: Profile | null;
+  reported_operator?: Profile | null;
+  reporter?: Profile | null;
+  group?: Group | null;
+  field?: Field | null;
 }

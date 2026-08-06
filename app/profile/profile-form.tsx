@@ -11,7 +11,9 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { useT } from "@/lib/i18n";
-import { playerNav, operatorNav, adminNav } from "@/lib/nav";
+import { navForRole } from "@/lib/nav";
+import { OperatorStatusBadge } from "@/components/status-badges";
+import { initials as toInitials } from "@/lib/utils";
 import type { Profile } from "@/types/database";
 import { updateProfile, type UpdateProfileState } from "./actions";
 
@@ -20,8 +22,7 @@ const INITIAL: UpdateProfileState = { ok: false };
 export function ProfileForm({ profile }: { profile: Profile }) {
   const t = useT();
   const role = profile.role;
-  const nav =
-    role === "field_operator" ? operatorNav : role === "admin" ? adminNav : playerNav;
+  const nav = navForRole(role);
   const roleLabel =
     role === "field_operator"
       ? t("Field operator", "የሜዳ አንቀሳቃሽ")
@@ -46,11 +47,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
     }
   }, [state]);
 
-  const initials = fullName
-    .split(" ")
-    .map((n) => n[0])
-    .slice(0, 2)
-    .join("");
+  const initials = toInitials(fullName);
 
   return (
     <DashboardShell
@@ -70,9 +67,17 @@ export function ProfileForm({ profile }: { profile: Profile }) {
                 {initials}
               </div>
               <h2 className="mt-3 text-lg font-bold">{fullName}</h2>
-              <Badge variant="muted" className="mt-1 capitalize">
-                {roleLabel}
-              </Badge>
+              <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+                <Badge variant="muted">{roleLabel}</Badge>
+                {role === "field_operator" && (
+                  <OperatorStatusBadge status={profile.operator_status} />
+                )}
+              </div>
+              {role === "field_operator" && profile.operator_sub_city && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {t("Covers", "የሚሸፍኑት")} {profile.operator_sub_city}
+                </p>
+              )}
             </CardContent>
           </Card>
 
@@ -81,7 +86,14 @@ export function ProfileForm({ profile }: { profile: Profile }) {
               label={t("Rating", "ደረጃ")}
               value={profile.rating.toFixed(1)}
               icon={Star}
-              hint={t("Out of 5.0", "ከ5.0")}
+              hint={
+                profile.rating_count > 0
+                  ? t(
+                      `From ${profile.rating_count} review${profile.rating_count > 1 ? "s" : ""}`,
+                      `ከ${profile.rating_count} ግምገማ`,
+                    )
+                  : t("No reviews yet", "እስካሁን ግምገማ የለም")
+              }
             />
             <StatCard
               label={t("Reliability score", "የታማኝነት ውጤት")}

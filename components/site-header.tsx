@@ -12,13 +12,55 @@ import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
 import { useSession } from "@/lib/auth";
 import { dashboardPathForRole } from "@/lib/auth/roles";
+import type { UserRole } from "@/types/database";
 
-const NAV = [
+type NavItem = { href: string; en: string; am: string };
+
+/**
+ * The top nav is role-scoped. A guest gets the marketing links; a player gets
+ * the browsing links; an admin and a field operator get NEITHER — their whole
+ * product lives inside their dashboard, so putting "Fields / Groups" up here
+ * would just be a player's menu bolted onto someone else's account.
+ */
+const GUEST_NAV: NavItem[] = [
   { href: "/fields", en: "Fields", am: "ሜዳዎች" },
   { href: "/groups", en: "Groups", am: "ቡድኖች" },
   { href: "/about", en: "About", am: "ስለ እኛ" },
   { href: "/support", en: "Support", am: "ድጋፍ" },
 ];
+
+const PLAYER_NAV: NavItem[] = [
+  { href: "/fields", en: "Fields", am: "ሜዳዎች" },
+  { href: "/groups", en: "Groups", am: "ቡድኖች" },
+  { href: "/applications", en: "My applications", am: "ማመልከቻዎቼ" },
+  { href: "/support", en: "Support", am: "ድጋፍ" },
+];
+
+const OPERATOR_NAV: NavItem[] = [
+  { href: "/dashboard/operator", en: "My fields", am: "የእኔ ሜዳዎች" },
+  { href: "/dashboard/operator/groups", en: "Groups & dues", am: "ቡድኖች እና ክፍያ" },
+  { href: "/support", en: "Support", am: "ድጋፍ" },
+];
+
+const ADMIN_NAV: NavItem[] = [
+  { href: "/dashboard/admin/operators", en: "Operators", am: "አንቀሳቃሾች" },
+  { href: "/dashboard/admin/fields", en: "Fields", am: "ሜዳዎች" },
+  { href: "/dashboard/admin/users", en: "Users", am: "ተጠቃሚዎች" },
+  { href: "/dashboard/admin/reports", en: "Disputes", am: "አለመግባባቶች" },
+];
+
+function navFor(role: UserRole | undefined): NavItem[] {
+  switch (role) {
+    case "admin":
+      return ADMIN_NAV;
+    case "field_operator":
+      return OPERATOR_NAV;
+    case "player":
+      return PLAYER_NAV;
+    default:
+      return GUEST_NAV;
+  }
+}
 
 function MagneticNavLink({
   href,
@@ -75,6 +117,7 @@ export function SiteHeader() {
   const t = useT();
   const { user } = useSession();
   const [open, setOpen] = useState(false);
+  const nav = navFor(user?.role);
 
   return (
     <header className="site-header sticky top-0 z-40 w-full">
@@ -92,7 +135,7 @@ export function SiteHeader() {
             aria-label={t("Primary navigation", "ዋና አሰሳ")}
             className="site-nav-links hidden lg:flex"
           >
-            {NAV.map((item) => (
+            {nav.map((item) => (
               <MagneticNavLink
                 key={item.href}
                 href={item.href}
@@ -150,7 +193,7 @@ export function SiteHeader() {
           aria-hidden={!open}
         >
           <nav aria-label={t("Mobile navigation", "የሞባይል አሰሳ")} className="grid gap-1.5">
-            {NAV.map((item) => {
+            {nav.map((item) => {
               const active = pathname.startsWith(item.href);
               return (
                 <Link

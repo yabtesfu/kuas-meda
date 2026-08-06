@@ -15,14 +15,16 @@ import { Card, CardContent } from "@/components/ui/card";
 import { MatchScoreRing } from "@/components/match-score";
 import { ApplyToGroup } from "@/components/apply-to-group";
 import { ApplicantActions } from "./applicant-actions";
+import { Squad } from "./squad";
 import { FieldMap } from "@/components/field-map";
+import { StarRating } from "@/components/rating-stars";
+import { ApplicationStatusBadge } from "@/components/status-badges";
+import { formatBirr, formatDate, formatTimeRange } from "@/lib/utils";
 import {
-  formatBirr,
-  formatDate,
-  formatTimeRange,
-  initials,
-} from "@/lib/utils";
-import { getGroupDetail } from "@/lib/data/groups";
+  getGroupDetail,
+  getRatingsForGroup,
+  getRatingsAboutPlayers,
+} from "@/lib/data/groups";
 import { getUserWithProfile } from "@/lib/auth/get-user";
 import { computeMatchScore, computeMatchBreakdown } from "@/lib/match-score";
 import { getServerT } from "@/lib/i18n-server";
@@ -67,10 +69,27 @@ export default async function GroupDetailPage({
 
   const player = profile;
   const isOrganizer = group.created_by === profile.id;
+  const members = group.members ?? [];
+  const isMember = members.some(
+    (m) => m.player_id === profile.id && m.status === "active",
+  );
   const score = computeMatchScore(player, group);
   const breakdown = computeMatchBreakdown(player, group);
   const spotsLeft = group.max_players - group.current_players;
   const isFull = spotsLeft <= 0 || group.status !== "open";
+
+  // Reviews this viewer has already written in this group (so the rating form
+  // opens pre-filled), and the reputation of anyone waiting to join.
+  const pendingApplicants = (group.applications ?? []).filter(
+    (a) => a.status === "pending",
+  );
+  const [groupRatings, applicantRatings] = await Promise.all([
+    getRatingsForGroup(group.id),
+    isOrganizer
+      ? getRatingsAboutPlayers(pendingApplicants.map((a) => a.player_id))
+      : Promise.resolve([]),
+  ]);
+  const myRatings = groupRatings.filter((r) => r.rated_by === profile.id);
 
   const breakdownRows = [
     { label: t("Distance", "ርቀት"), value: breakdown.distance },
@@ -160,82 +179,105 @@ export default async function GroupDetailPage({
             </div>
           )}
 
-          {/* Members */}
-          <div className="mt-8">
-            <h2 className="flex items-center gap-2 text-xl font-bold">
-              <Users className="h-5 w-5 text-pitch" />{" "}
-              {t("Current squad", "የአሁኑ ቡድን")} ({group.members?.length ?? 0})
-            </h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              {group.members?.map((m) => (
-                <Card key={m.id} className="p-4">
-                  <div className="flex items-center gap-3">
-                    <span className="grid h-10 w-10 place-items-center rounded-full bg-pitch-100 font-bold text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light">
-                      {m.player ? initials(m.player.full_name) : "?"}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="flex items-center gap-1 truncate font-semibold">
-                        {m.player?.full_name}
-                        {m.role_in_group === "captain" && (
-                          <Crown className="h-3.5 w-3.5 text-amber-500" />
-                        )}
-                      </p>
-                      <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                        {m.player?.rating.toFixed(1)} ·{" "}
-                        <span className="capitalize">
-                          {m.player?.skill_level}
-                        </span>
-                      </p>
-                    </div>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </div>
+          {/* Squad: rate a team-mate, remove one, or escalate to an admin */}
+          <Squad
+            groupId={group.id}
+            members={members}
+            viewerId={profile.id}
+            isCaptain={isOrganizer}
+            isMember={isMember}
+            myRatings={myRatings}
+          />
 
           {/* Applicants (organizer only) */}
           {isOrganizer && group.applications && group.applications.length > 0 && (
             <div className="mt-8">
-              <h2 className="text-xl font-bold">
-                {t("Pending applicants", "በመጠባበቅ ላይ ያሉ አመልካቾች")} ({" "}
-                {group.applications.filter((a) => a.status === "pending").length})
+              <h2 className="flex items-center gap-2 text-xl font-bold">
+                <Users className="h-5 w-5 text-pitch" />
+                {t("Applicants", "አመልካቾች")} ({pendingApplicants.length}{" "}
+                {t("pending", "በመጠባበቅ ላይ")})
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 {t(
-                  "Organizer view: accept or reject from your dashboard.",
-                  "የአዘጋጅ እይታ: ከዳሽቦርድዎ ይቀበሉ ወይም ውድቅ ያድርጉ",
+                  "Their rating comes from the squads they've played in before — check it before you accept.",
+                  "ደረጃቸው ቀደም ብለው ከተጫወቱባቸው ቡድኖች ይመጣል — ከመቀበልዎ በፊት ይመልከቱት።",
                 )}
               </p>
               <div className="mt-4 space-y-3">
-                {group.applications.map((a) => (
-                  <Card key={a.id} className="p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="font-semibold">{a.player?.full_name}</p>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                          “{a.message}”
-                        </p>
+                {group.applications.map((a) => {
+                  const reviews = applicantRatings.filter(
+                    (r) => r.rated_player_id === a.player_id,
+                  );
+                  return (
+                    <Card key={a.id} className="p-4">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="font-semibold">{a.player?.full_name}</p>
+                          {a.player && (
+                            <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                              <StarRating
+                                score={a.player.rating}
+                                count={a.player.rating_count}
+                              />
+                              <span>·</span>
+                              <span className="capitalize">
+                                {a.player.skill_level}
+                              </span>
+                              <span>·</span>
+                              <span>
+                                {t("Reliability", "ታማኝነት")}{" "}
+                                {a.player.reliability_score}%
+                              </span>
+                            </p>
+                          )}
+                          {a.message && (
+                            <p className="mt-2 text-sm text-muted-foreground">
+                              “{a.message}”
+                            </p>
+                          )}
+
+                          {/* What previous squads said about them. */}
+                          {reviews.length > 0 && (
+                            <details className="mt-2">
+                              <summary className="cursor-pointer text-xs font-semibold text-pitch">
+                                {t(
+                                  `${reviews.length} review${reviews.length > 1 ? "s" : ""} from past squads`,
+                                  `${reviews.length} ግምገማ ካለፉ ቡድኖች`,
+                                )}
+                              </summary>
+                              <ul className="mt-2 space-y-1.5">
+                                {reviews.slice(0, 5).map((r) => (
+                                  <li
+                                    key={r.id}
+                                    className="rounded-lg bg-muted/60 p-2 text-xs"
+                                  >
+                                    <span className="font-medium">
+                                      {t("Attendance", "መገኘት")}{" "}
+                                      {r.attendance_score}/5 ·{" "}
+                                      {t("Behaviour", "ባህሪ")} {r.behavior_score}/5
+                                      · {t("Payment", "ክፍያ")} {r.payment_score}/5
+                                    </span>
+                                    {r.comment && (
+                                      <p className="mt-0.5 text-muted-foreground">
+                                        “{r.comment}”
+                                      </p>
+                                    )}
+                                  </li>
+                                ))}
+                              </ul>
+                            </details>
+                          )}
+                        </div>
+                        <div className="flex flex-col items-end gap-2">
+                          <ApplicationStatusBadge status={a.status} />
+                          {a.status === "pending" && (
+                            <ApplicantActions applicationId={a.id} />
+                          )}
+                        </div>
                       </div>
-                      <div className="flex flex-col items-end gap-2">
-                        <Badge
-                          variant={
-                            a.status === "accepted"
-                              ? "success"
-                              : a.status === "rejected"
-                                ? "danger"
-                                : "warning"
-                          }
-                        >
-                          {a.status}
-                        </Badge>
-                        {a.status === "pending" && (
-                          <ApplicantActions applicationId={a.id} />
-                        )}
-                      </div>
-                    </div>
-                  </Card>
-                ))}
+                    </Card>
+                  );
+                })}
               </div>
             </div>
           )}

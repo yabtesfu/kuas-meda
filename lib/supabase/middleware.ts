@@ -1,20 +1,43 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import type { UserRole, AccountStatus } from "@/types/database";
+import { canRoleAccess, dashboardPathForRole } from "@/lib/auth/roles";
 
 /**
- * Refreshes the Supabase auth session on every matched request.
+ * Runs on every matched request and does three things:
  *
- * This runs in Next.js middleware. Its job in Phase 1 is only to keep the
- * session cookie fresh (Server Components can't write cookies, so the token
- * refresh has to happen here). Route protection is added in a later phase.
+ *   1. Keeps the Supabase auth cookie fresh (Server Components can't write
+ *      cookies, so the token refresh has to happen here).
+ *   2. Keeps signed-out visitors off private routes.
+ *   3. Keeps each ROLE on its own surface — a signed-in admin or field operator
+ *      never lands on the player's browsing pages, and nobody lands on the
+ *      marketing home page once they have an account.
  *
- * Returns early with an untouched response when Supabase isn't configured, so
- * the app keeps working on the mock-data layer during the migration.
+ * This is a fast edge-side redirect for UX. It is NOT the security boundary:
+ * every page still calls requireRole() server-side, and RLS backs that up.
  */
 const isSupabaseEnabled =
   process.env.NEXT_PUBLIC_USE_SUPABASE === "true" &&
   !!process.env.NEXT_PUBLIC_SUPABASE_URL &&
   !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+/** Routes that require a signed-in user. */
+const PROTECTED_PREFIXES = [
+  "/dashboard",
+  "/applications",
+  "/profile",
+  "/groups/create",
+];
+
+/**
+ * Routes a signed-in user should never see again: the marketing landing page
+ * and the auth screens. They get sent to their own dashboard instead.
+ */
+const GUEST_ONLY_PATHS = ["/", "/login", "/signup", "/forgot-password"];
+
+function startsWithAny(path: string, prefixes: string[]) {
+  return prefixes.some((p) => path === p || path.startsWith(`${p}/`));
+}
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
@@ -53,32 +76,58 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // --- Route protection (authentication only) ------------------------------
-  // Role checks live in the pages themselves (server-side requireRole), so this
-  // stays fast on the edge and just keeps signed-out users off private routes.
   const path = request.nextUrl.pathname;
-  const isProtected = PROTECTED_PREFIXES.some(
-    (p) => path === p || path.startsWith(`${p}/`),
-  );
 
-  if (!user && isProtected) {
+  /** Redirect helper that carries the refreshed auth cookies across. */
+  const redirectTo = (pathname: string) => {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    const redirectResponse = NextResponse.redirect(url);
-    // Carry the refreshed auth cookies onto the redirect so we don't drop them.
+    url.pathname = pathname;
+    url.search = "";
+    const response = NextResponse.redirect(url);
     supabaseResponse.cookies
       .getAll()
-      .forEach((cookie) => redirectResponse.cookies.set(cookie));
-    return redirectResponse;
+      .forEach((cookie) => response.cookies.set(cookie));
+    return response;
+  };
+
+  // --- Signed out ----------------------------------------------------------
+  if (!user) {
+    if (startsWithAny(path, PROTECTED_PREFIXES)) return redirectTo("/login");
+    return supabaseResponse;
   }
+
+  // --- Signed in: resolve the role once ------------------------------------
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role, account_status")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  // No profile row yet (mid-signup): let the request through so /auth/callback
+  // and /login can finish the job.
+  if (!profile) return supabaseResponse;
+
+  const role = profile.role as UserRole;
+  const accountStatus = profile.account_status as AccountStatus;
+
+  // Banned accounts keep their session but only get the explainer page.
+  if (accountStatus === "banned") {
+    if (path === "/banned" || path === "/logout" || path === "/support") {
+      return supabaseResponse;
+    }
+    return redirectTo("/banned");
+  }
+
+  const home = dashboardPathForRole(role);
+
+  // The welcome page and the auth screens are for guests only.
+  if (GUEST_ONLY_PATHS.includes(path)) return redirectTo(home);
+
+  // A signed-in user who isn't banned has no business on /banned.
+  if (path === "/banned") return redirectTo(home);
+
+  // Keep each role on its own surface.
+  if (!canRoleAccess(role, path)) return redirectTo(home);
 
   return supabaseResponse;
 }
-
-/** Routes that require a signed-in user. */
-const PROTECTED_PREFIXES = [
-  "/dashboard",
-  "/applications",
-  "/profile",
-  "/groups/create",
-];

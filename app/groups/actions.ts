@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { requireRole } from "@/lib/auth/require-role";
 import type { SkillLevel } from "@/types/database";
 
 export type CreateGroupState = { ok: boolean; error?: string; groupId?: string };
@@ -160,11 +161,13 @@ export async function respondToApplication(
       role_in_group: "player",
     });
 
-    // Refresh the group's current player count from the member rows.
+    // Refresh the group's current player count from the ACTIVE member rows —
+    // players who were removed don't count towards the squad size.
     const { count } = await supabase
       .from("group_members")
       .select("id", { count: "exact", head: true })
-      .eq("group_id", groupId);
+      .eq("group_id", groupId)
+      .eq("status", "active");
 
     if (typeof count === "number") {
       await supabase
@@ -184,4 +187,164 @@ export async function withdrawApplication(applicationId: string): Promise<void> 
 
   await supabase.from("group_applications").delete().eq("id", applicationId);
   revalidatePath("/applications");
+}
+
+// ===========================================================================
+// Squad management (the captain's side)
+// ===========================================================================
+
+export type SquadState = { ok: boolean; error?: string; message?: string };
+
+/**
+ * The captain removes a player from their own squad.
+ *
+ * This is the group's own remedy — separate from the operator removing someone
+ * for unpaid dues. It's used when a player punched someone, insulted the squad,
+ * or simply doesn't fit. The row is kept with status='removed' and a reason so
+ * the player (and, if it escalates, an admin) can see what was said.
+ */
+export async function removeMemberAsCaptain(
+  _prev: SquadState,
+  formData: FormData,
+): Promise<SquadState> {
+  const { user } = await requireRole("player");
+  const supabase = await createClient();
+  if (!supabase) return { ok: false, error: "Authentication isn't configured." };
+
+  const groupId = String(formData.get("group_id") ?? "");
+  const playerId = String(formData.get("player_id") ?? "");
+  const reason = String(formData.get("reason") ?? "").trim();
+
+  if (!groupId || !playerId) return { ok: false, error: "Missing group or player." };
+  if (!reason) {
+    return { ok: false, error: "Give a reason — the player sees it." };
+  }
+
+  const { data: group } = await supabase
+    .from("groups")
+    .select("created_by")
+    .eq("id", groupId)
+    .maybeSingle();
+
+  if (!group) return { ok: false, error: "That group no longer exists." };
+  if (group.created_by !== user.id) {
+    return { ok: false, error: "Only the group's captain can remove a player." };
+  }
+  if (playerId === user.id) {
+    return { ok: false, error: "You can't remove yourself — cancel the group instead." };
+  }
+
+  const { error } = await supabase
+    .from("group_members")
+    .update({
+      status: "removed",
+      removed_at: new Date().toISOString(),
+      removed_by: user.id,
+      removal_reason: reason,
+    })
+    .eq("group_id", groupId)
+    .eq("player_id", playerId);
+
+  if (error) return { ok: false, error: error.message };
+
+  const { count } = await supabase
+    .from("group_members")
+    .select("id", { count: "exact", head: true })
+    .eq("group_id", groupId)
+    .eq("status", "active");
+
+  if (typeof count === "number") {
+    await supabase.from("groups").update({ current_players: count }).eq("id", groupId);
+  }
+
+  revalidatePath(`/groups/${groupId}`);
+  return { ok: true, message: "Player removed from the squad." };
+}
+
+/**
+ * A player reviews a team-mate they actually played with.
+ *
+ * The four scores roll up into that player's profile rating (see the
+ * ratings_rollup trigger), so a reputation follows someone into their next
+ * application — which is exactly what an organizer wants to see before
+ * accepting a stranger.
+ */
+export async function ratePlayer(
+  _prev: SquadState,
+  formData: FormData,
+): Promise<SquadState> {
+  const { user } = await requireRole("player");
+  const supabase = await createClient();
+  if (!supabase) return { ok: false, error: "Authentication isn't configured." };
+
+  const groupId = String(formData.get("group_id") ?? "");
+  const ratedPlayerId = String(formData.get("rated_player_id") ?? "");
+  const comment = String(formData.get("comment") ?? "").trim();
+
+  if (!groupId || !ratedPlayerId) {
+    return { ok: false, error: "Missing group or player." };
+  }
+  if (ratedPlayerId === user.id) {
+    return { ok: false, error: "You can't rate yourself." };
+  }
+
+  const scores = {
+    attendance_score: Number(formData.get("attendance_score") ?? 0),
+    behavior_score: Number(formData.get("behavior_score") ?? 0),
+    teamwork_score: Number(formData.get("teamwork_score") ?? 0),
+    payment_score: Number(formData.get("payment_score") ?? 0),
+  };
+
+  for (const [key, value] of Object.entries(scores)) {
+    if (!Number.isInteger(value) || value < 1 || value > 5) {
+      return {
+        ok: false,
+        error: `Give a score from 1 to 5 for ${key.replace("_score", "")}.`,
+      };
+    }
+  }
+
+  const { error } = await supabase.from("ratings").upsert(
+    { group_id: groupId, rated_player_id: ratedPlayerId, rated_by: user.id, ...scores, comment },
+    { onConflict: "group_id,rated_player_id,rated_by" },
+  );
+
+  if (error) return { ok: false, error: error.message };
+
+  revalidatePath(`/groups/${groupId}`);
+  return { ok: true, message: "Review saved." };
+}
+
+/** A player reports another player to an admin. */
+export async function reportPlayer(
+  _prev: SquadState,
+  formData: FormData,
+): Promise<SquadState> {
+  const { user } = await requireRole("player");
+  const supabase = await createClient();
+  if (!supabase) return { ok: false, error: "Authentication isn't configured." };
+
+  const groupId = String(formData.get("group_id") ?? "");
+  const playerId = String(formData.get("reported_player_id") ?? "");
+  const reason = String(formData.get("reason") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim();
+
+  if (!playerId) return { ok: false, error: "Missing player." };
+  if (!reason) return { ok: false, error: "Tell the admin what happened." };
+  if (playerId === user.id) return { ok: false, error: "You can't report yourself." };
+
+  const { error } = await supabase.from("reports").insert({
+    target_type: "player",
+    reported_player_id: playerId,
+    reported_by: user.id,
+    group_id: groupId || null,
+    reason,
+    description,
+    status: "pending",
+  });
+
+  if (error) return { ok: false, error: error.message };
+
+  revalidatePath(`/groups/${groupId}`);
+  return { ok: true, message: "Sent to the admins. They'll review it and decide." };
 }

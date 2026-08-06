@@ -2,144 +2,207 @@
 
 A football field booking and player-matching platform for **Addis Ababa, Ethiopia**.
 
-Kuas Meda helps players find nearby fields, see available time slots, join open
-groups, and lets field operators manage bookings - replacing the manual,
-first-come-first-shout system that dominates the city's fast-growing pitches.
+Kuas Meda helps players find nearby pitches, see available time slots and join
+open groups; gives field operators one place to say whether their pitch is open
+and who has paid; and gives admins the tools to appoint operators, register
+fields, and settle disputes — replacing the manual, first-come-first-shout
+system that dominates the city's fast-growing pitches.
 
-This repo is the **demo MVP**: a responsive Next.js website that runs entirely on
-realistic mock data, structured so a real Supabase backend can be dropped in
-with minimal changes.
+Runs on **real Supabase auth + Postgres**, with Row Level Security as the
+security boundary.
 
 ---
 
 ## Tech stack
 
-- **Next.js 15** (App Router) + **TypeScript**
+- **Next.js 15** (App Router, Server Actions) + **TypeScript**
 - **Tailwind CSS** with a custom football-inspired theme
 - Lightweight **shadcn-style** UI components (no heavy dependencies)
-- **Supabase** (Auth + Postgres + Storage) - schema included, wiring optional
+- **Supabase** — Auth + Postgres + RLS
+- Bilingual throughout (English / አማርኛ)
 - **Vercel**-ready
 
 ---
 
-## 1. Project setup
+## 1. The three roles
+
+The whole product is split by role. Each role gets its **own** pages, its own
+navigation, and its own dashboard — they never share a surface.
+
+| | **Player** | **Field operator** | **Admin** |
+|---|---|---|---|
+| How they get an account | Signs up at `/signup` | **Created by an admin** | Seeded |
+| Browses fields & groups | ✅ | ❌ | ❌ (sees them in the admin section) |
+| Registers a field | ❌ | ❌ | ✅ |
+| Sets a pitch available / booked / out of service / under construction | ❌ | ✅ (own fields only) | ✅ (override) |
+| Publishes time slots | ❌ | ✅ | — |
+| Tracks who paid this month | ❌ (sees their own) | ✅ | ✅ |
+| Removes a player from a squad | ✅ (captain, own group) | ✅ (non-payment) | ✅ |
+| Rates players / fields / operators | ✅ | — | reads everything |
+| Approves & suspends operators | ❌ | ❌ | ✅ |
+| Bans users | ❌ | ❌ | ✅ |
+| Decides disputes | ❌ | escalates only | ✅ |
+
+**There is no public operator signup.** An admin creates the operator's login
+from *Admin → Field operators → Create operator*, approves them, and assigns
+their field. The database enforces it too: a trigger forces every self-created
+profile to `player`, so setting `role: "admin"` in the signup payload does
+nothing.
+
+**The welcome page is for guests only.** Once you have an account, `/` redirects
+to your role's dashboard — you only see the marketing page again after logging
+out.
+
+---
+
+## 2. Project setup
 
 ```bash
-# install dependencies
 npm install
+npm run dev        # → http://localhost:3000
 
-# run the dev server
-npm run dev
-# → http://localhost:3000
-
-# type-check / build
 npm run typecheck
 npm run build
 ```
 
-No environment variables are required - the app ships with a full mock-data
-layer so every page works immediately.
+You need a Supabase project — see §3 and §4.
 
 ---
 
-## 2. Folder structure
+## 3. Database
 
-```
-app/
-  layout.tsx            # root layout (header + footer)
-  page.tsx              # landing page
-  about/                # how it works
-  fields/               # field list + /fields/[id] detail
-  groups/               # group list, /groups/[id], /groups/create
-  login/  signup/       # demo auth with role selection
-  dashboard/            # /player  /operator  /admin  (+ redirect)
-  applications/         # player's applications
-  profile/              # editable profile
-components/
-  ui/                   # button, card, badge, input, select, ... primitives
-  site-header, site-footer, field-card, group-card, dashboard-shell, ...
-lib/
-  mock-data.ts          # realistic Addis Ababa seed data + data-access helpers
-  match-score.ts        # placeholder match-score logic (5 signals)
-  auth.tsx              # demo localStorage session + role redirects
-  supabase/client.ts    # browser Supabase client (returns null in mock mode)
-  supabase/server.ts    # server Supabase client
-  utils.ts  nav.ts
-types/
-  database.ts           # shared domain types (mirror the SQL schema)
-supabase/
-  schema.sql            # full Postgres schema + RLS + signup trigger
+Run these in the Supabase SQL editor, in order:
+
+1. **[`supabase/schema.sql`](supabase/schema.sql)** — the whole database. Enums,
+   tables, indexes, triggers, and every RLS policy. It is idempotent: safe on a
+   fresh project *and* safe to re-run over a previous version (it migrates the
+   old `field_status` values and adds new columns in place).
+2. **[`supabase/seed-fields.sql`](supabase/seed-fields.sql)** — the three real
+   Addis Ababa pitches with their coordinates and photos. Also re-runnable.
+
+Then create your first admin, by hand, once:
+
+```sql
+-- after signing up normally at /signup:
+update profiles set role = 'admin' where id = '<your-user-id>';
 ```
 
----
+### What's in the schema
 
-## 3. Supabase schema
+`profiles`, `fields`, `field_images`, `field_slots`, `groups`, `group_members`,
+`group_applications`, `bookings`, `group_dues`, `ratings`, `field_ratings`,
+`operator_ratings`, `reports`.
 
-The complete schema lives in [`supabase/schema.sql`](supabase/schema.sql):
-`profiles`, `fields`, `field_slots`, `groups`, `group_members`,
-`group_applications`, `bookings`, `ratings`, `reports` - with enums, indexes,
-a `handle_new_user` trigger that auto-creates a profile on signup, and starter
-Row Level Security policies.
+Three things worth knowing:
 
-Run it in the Supabase SQL editor, or with the CLI:
-
-```bash
-supabase db push   # or paste schema.sql into the SQL editor
-```
+- **`group_dues`** is a per-player, per-month ledger. A group's booking can be
+  settled while one member still owes — that member is the one the operator may
+  remove. Players see their own ledger on their dashboard.
+- **Field reviews are public** (score *and* comment). **Operator reviews are
+  half-public**: the score rolls up into the operator's visible rating, but the
+  written comment is readable only by its author and by admins, so an admin can
+  investigate an operator whose reviews keep coming in bad.
+- **Column-level ownership is enforced by triggers**, because RLS is row-level
+  only. `fields_operator_update_guard` lets an assigned operator change their
+  field's `status` and nothing else; `profiles_enforce_role` stops anyone
+  handing themselves a role.
 
 ---
 
 ## 4. Environment variables
 
-Copy `.env.local.example` to `.env.local` and fill in your project values when
-you're ready to connect Supabase:
+Copy `.env.local.example` to `.env.local`:
 
 ```bash
 NEXT_PUBLIC_SUPABASE_URL=https://<project>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
-NEXT_PUBLIC_USE_SUPABASE=true   # flip to true to leave mock mode
+NEXT_PUBLIC_USE_SUPABASE=true
+
+# Server-only. Required for Admin → Create operator login.
+SUPABASE_SERVICE_ROLE_KEY=<service-role-key>
 ```
 
-While `NEXT_PUBLIC_USE_SUPABASE` is `false` (the default), the Supabase clients
-return `null` and the app uses `lib/mock-data.ts`.
+`SUPABASE_SERVICE_ROLE_KEY` bypasses RLS entirely. It is never prefixed with
+`NEXT_PUBLIC_`, is guarded by `server-only`, and is used for exactly one thing:
+`auth.admin.createUser` when an admin opens an operator's account. Without it
+everything else still works — the admin just uses *Promote a user* instead.
 
 ---
 
-## 5. Demo walkthrough
+## 5. Folder structure
 
-- **Landing / About** - the pitch: problem, solution, audiences, how it works.
-- **Fields** - browse & filter Addis Ababa pitches; open a field to see slots.
-- **Groups** - open games sorted by a **match score** for the demo player; apply
-  to join; **create a group** from any field + slot.
-- **Login / Signup** - pick a role (player, field operator, admin). No password
-  needed; you're redirected to the matching dashboard.
-- **Player dashboard** - upcoming matches, applications, rating & reliability.
-- **Operator dashboard** - add fields, publish time slots, approve/cancel
-  bookings.
-- **Admin dashboard** - platform stats and tables for users, fields, groups,
-  bookings.
+```
+app/
+  page.tsx                    # welcome page — guests only, redirects if signed in
+  banned/                     # what a banned account sees
+  fields/                     # PLAYER: browse + /fields/[id] detail, reviews, booking
+  groups/                     # PLAYER: browse, /groups/[id] squad, /groups/create
+  applications/               # PLAYER: their applications
+  dashboard/
+    player/                   # matches, dues owed, removals, applications
+    operator/                 # fields + status control, slots, bookings
+      groups/                 # squads + per-player monthly dues + removals
+      reports/                # escalate an incident to an admin
+    admin/                    # platform overview
+      operators/              # create / approve / suspend operators
+      fields/                 # register fields, assign operators, force status
+      users/                  # every account, ban / unban
+      reports/                # decide disputes (and carry out the action)
+  login/ signup/ forgot-password/ profile/ support/ about/
+components/
+  ui/                         # button, card, badge, input, select, … primitives
+  status-badges, rating-stars, field-gallery, field-reviews,
+  site-header, site-footer, field-card, group-card, dashboard-shell, …
+lib/
+  auth/roles.ts               # role→route map, field-status vocabulary
+  auth/require-role.ts        # requireUser / requireRole / requireApprovedOperator
+  data/                       # server-only reads: admin, operator, fields, groups
+  supabase/                   # browser, server, middleware, and admin clients
+  nav.ts  utils.ts  match-score.ts  i18n
+types/database.ts             # shared domain types (mirror the SQL schema)
+public/field-photos/          # optimized photos for the three real pitches
+                              # (deliberately NOT under /fields — that prefix is
+                              #  a role-gated route)
+supabase/schema.sql           # full Postgres schema + triggers + RLS
+supabase/seed-fields.sql      # the three real fields + their galleries
+```
 
 ---
 
-## Connecting the real backend later
+## 6. How authorization is layered
 
-1. Create a Supabase project and run `supabase/schema.sql`.
-2. Set the env vars above and `NEXT_PUBLIC_USE_SUPABASE=true`.
-3. Replace the bodies of the data-access helpers at the bottom of
-   `lib/mock-data.ts` with Supabase queries (the UI already imports only those
-   helpers, never the raw arrays).
-4. Swap `lib/auth.tsx` for Supabase Auth (`supabase.auth.signInWithPassword`,
-   `signUp` with `full_name` + `role` metadata).
+1. **Middleware** (`lib/supabase/middleware.ts`) — refreshes the session, keeps
+   signed-out users off private routes, sends each role to its own surface, and
+   diverts banned accounts to `/banned`. Fast, edge-side, **UX only**.
+2. **`requireRole()` in every `page.tsx`** — the server-side gate.
+3. **Server Actions re-prove the caller** — they're public HTTP endpoints, so
+   hidden UI is not authorization. Each one re-checks the role *and* that the
+   target row belongs to the caller.
+4. **RLS + triggers in Postgres** — the last line, and the only one that matters
+   if the others are bypassed.
 
-The types in `types/database.ts` already match the SQL schema, so the UI won't
-need to change.
+---
+
+## 7. The three seeded fields
+
+| Field | Sub-city | Coordinates |
+|---|---|---|
+| CMC Football Pitch | Yeka | 9.0192696, 38.8514509 |
+| Friends Football Arena | Bole | 9.0006872, 38.8127876 |
+| Japan \| Bole \| Football Court | Bole | 8.988759, 38.7813043 |
+
+Photos live in `public/field-photos/<slug>/` (`card.webp` is the card background, the
+numbered files are the gallery). Prices and monthly fees in the seed are
+**placeholders** — set the real ones from *Admin → Fields → Edit*.
 
 ---
 
 ## Deploy to Vercel
 
 Push to GitHub and import the repo in Vercel. Add the same env vars in the
-Vercel project settings (optional while in mock mode). No other config needed.
+Vercel project settings, including `SUPABASE_SERVICE_ROLE_KEY` (mark it as a
+server-side secret). No other config needed.
 
-> Not yet included by design: Chapa/payment integration (only status fields
-> exist), maps, and AI matching. The structure leaves clean seams for all three.
+> Not yet included by design: Chapa/payment integration (the dues ledger records
+> status, it doesn't move money), push notifications, and AI matching. The match
+> score is a documented placeholder built from five signals.

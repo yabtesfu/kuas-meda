@@ -1,10 +1,31 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
-import type { Field, FieldSlot, Profile } from "@/types/database";
+import type {
+  Field,
+  FieldImage,
+  FieldRatingWithPlayer,
+  FieldSlot,
+  Profile,
+} from "@/types/database";
 
-/** Active fields for the public browse list, each with its open-slot count. */
-export async function getActiveFields(): Promise<
+/**
+ * Field reads for the PLAYER side of the product.
+ *
+ * Operators don't browse — their own fields come from lib/data/operator.ts, and
+ * the "fields: select scoped by role" policy means these queries return nothing
+ * for them anyway.
+ */
+
+/**
+ * Fields for the browse list, each with its open-slot count.
+ *
+ * `unavailable` is the operator's "hide this" switch, so it's excluded. Pitches
+ * that are out of service, under construction, or currently booked ARE listed —
+ * players should be able to see that a field exists and why they can't book it,
+ * rather than have it silently vanish.
+ */
+export async function getBrowsableFields(): Promise<
   (Field & { open_slots: number })[]
 > {
   const supabase = await createClient();
@@ -13,7 +34,7 @@ export async function getActiveFields(): Promise<
   const { data: fields } = await supabase
     .from("fields")
     .select("*")
-    .eq("status", "active")
+    .neq("status", "unavailable")
     .order("created_at", { ascending: false });
 
   if (!fields || fields.length === 0) return [];
@@ -50,11 +71,20 @@ export async function getFieldById(id: string): Promise<Field | null> {
   return (data as Field | null) ?? null;
 }
 
-/** Field detail bundle: the field, its operator profile, and its slots. */
+/**
+ * Field detail bundle: the field, its operator, slots, photo gallery, and the
+ * player reviews.
+ *
+ * Field reviews (score AND comment) are public. Operator reviews are NOT read
+ * here — only the operator's rolled-up score on their profile is shown; the
+ * comments stay private to their author and to admins.
+ */
 export async function getFieldDetail(id: string): Promise<{
   field: Field;
   operator: Profile | null;
   slots: FieldSlot[];
+  images: FieldImage[];
+  reviews: FieldRatingWithPlayer[];
 } | null> {
   const supabase = await createClient();
   if (!supabase) return null;
@@ -67,29 +97,45 @@ export async function getFieldDetail(id: string): Promise<{
 
   if (!field) return null;
 
-  const [{ data: operator }, { data: slots }] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", (field as Field).operator_id)
-      .maybeSingle(),
+  const operatorId = (field as Field).operator_id;
+
+  const [operatorRes, slotsRes, imagesRes, reviewsRes] = await Promise.all([
+    operatorId
+      ? supabase.from("profiles").select("*").eq("id", operatorId).maybeSingle()
+      : Promise.resolve({ data: null }),
     supabase
       .from("field_slots")
       .select("*")
       .eq("field_id", id)
       .order("date", { ascending: true })
       .order("start_time", { ascending: true }),
+    supabase
+      .from("field_images")
+      .select("*")
+      .eq("field_id", id)
+      .order("sort_order", { ascending: true }),
+    supabase
+      .from("field_ratings")
+      .select("*, player:profiles(*)")
+      .eq("field_id", id)
+      .order("created_at", { ascending: false }),
   ]);
 
   return {
     field: field as Field,
-    operator: (operator as Profile | null) ?? null,
-    slots: (slots as FieldSlot[] | null) ?? [],
+    operator: (operatorRes.data as Profile | null) ?? null,
+    slots: (slotsRes.data as FieldSlot[] | null) ?? [],
+    images: (imagesRes.data as FieldImage[] | null) ?? [],
+    reviews: (reviewsRes.data as FieldRatingWithPlayer[] | null) ?? [],
   };
 }
 
-/** Active fields with only their available slots — for the create-group form. */
-export async function getActiveFieldsWithAvailableSlots(): Promise<
+/**
+ * Fields a player can actually book on right now, with only their free slots —
+ * for the create-group form. A pitch that's out of service or under
+ * construction can't host a new group, so it isn't offered.
+ */
+export async function getBookableFieldsWithAvailableSlots(): Promise<
   (Field & { slots: FieldSlot[] })[]
 > {
   const supabase = await createClient();
@@ -98,7 +144,7 @@ export async function getActiveFieldsWithAvailableSlots(): Promise<
   const { data } = await supabase
     .from("fields")
     .select("*, slots:field_slots(*)")
-    .eq("status", "active")
+    .eq("status", "available")
     .order("name", { ascending: true });
 
   return ((data as (Field & { slots: FieldSlot[] })[] | null) ?? []).map((f) => ({
@@ -107,21 +153,38 @@ export async function getActiveFieldsWithAvailableSlots(): Promise<
   }));
 }
 
-/** All of an operator's fields with their slots embedded (operator dashboard). */
-export async function getOperatorFieldsWithSlots(
-  operatorId: string,
-): Promise<(Field & { slots: FieldSlot[] })[]> {
+/** The player's own review of a field, if they've left one. */
+export async function getMyFieldReview(
+  fieldId: string,
+  playerId: string,
+): Promise<{ score: number; comment: string } | null> {
   const supabase = await createClient();
-  if (!supabase) return [];
+  if (!supabase) return null;
 
   const { data } = await supabase
-    .from("fields")
-    .select("*, slots:field_slots(*)")
-    .eq("operator_id", operatorId)
-    .order("created_at", { ascending: false });
+    .from("field_ratings")
+    .select("score, comment")
+    .eq("field_id", fieldId)
+    .eq("player_id", playerId)
+    .maybeSingle();
 
-  return ((data as (Field & { slots: FieldSlot[] })[] | null) ?? []).map((f) => ({
-    ...f,
-    slots: (f.slots ?? []) as FieldSlot[],
-  }));
+  return (data as { score: number; comment: string } | null) ?? null;
+}
+
+/** The player's own review of an operator, if they've left one. */
+export async function getMyOperatorReview(
+  operatorId: string,
+  playerId: string,
+): Promise<{ score: number; comment: string } | null> {
+  const supabase = await createClient();
+  if (!supabase) return null;
+
+  const { data } = await supabase
+    .from("operator_ratings")
+    .select("score, comment")
+    .eq("operator_id", operatorId)
+    .eq("player_id", playerId)
+    .maybeSingle();
+
+  return (data as { score: number; comment: string } | null) ?? null;
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { redirect } from "next/navigation";
 import {
   ArrowRight,
   MapPin,
@@ -20,9 +21,20 @@ import { TiltCard } from "@/components/tilt-card";
 import { Reveal } from "@/components/reveal";
 import { LANDING_FIELDS, LANDING_STATS } from "@/lib/landing-content";
 import { getServerT } from "@/lib/i18n-server";
+import { getUserWithProfile } from "@/lib/auth/get-user";
+import { dashboardPathForRole } from "@/lib/auth/roles";
 import { formatBirr } from "@/lib/utils";
 
+/**
+ * The welcome page is for guests only. Once you have an account this is never
+ * your landing spot again — you go straight to the dashboard for your role, and
+ * you only see this page again after logging out. Middleware does the same
+ * redirect at the edge; this is the server-side belt to that braces.
+ */
 export default async function HomePage() {
+  const { user, profile } = await getUserWithProfile();
+  if (user && profile) redirect(dashboardPathForRole(profile.role));
+
   const { t } = await getServerT();
   const featuredFields = LANDING_FIELDS;
   const stats = LANDING_STATS;
@@ -390,16 +402,22 @@ export default async function HomePage() {
                 title: t("Own or manage a field?", "ሜዳ ባለቤት ነዎት ወይም ያስተዳድራሉ?"),
                 points: [
                   t(
-                    "List your field with photos & pricing",
-                    "ሜዳዎን ከፎቶዎች እና ከዋጋ ጋር ያስመዝግቡ",
+                    "Operator accounts are opened by the Kuas Meda team",
+                    "የአንቀሳቃሽ መለያዎች በ Kuas Meda ቡድን ይከፈታሉ",
                   ),
-                  t("Publish available time slots", "ክፍት የሰዓት ክፍተቶችን ያሳዩ"),
-                  t("Approve or cancel bookings", "ማስያዣዎችን ያጽድቁ ወይም ይሰርዙ"),
-                  t("See a simple daily schedule", "ቀላል ዕለታዊ መርሃ ግብር ይመልከቱ"),
+                  t(
+                    "We register your pitch and hand you the controls",
+                    "ሜዳዎን እኛ እናስመዘግባለን፣ መቆጣጠሪያውንም እንሰጥዎታለን",
+                  ),
+                  t(
+                    "Set it available, booked, or closed for works",
+                    "ክፍት፣ ተይዟል ወይም ለጥገና ዝግ ብለው ያስቀምጡት",
+                  ),
+                  t("Track who has paid, month by month", "ማን እንደከፈለ ወር በወር ይከታተሉ"),
                 ],
                 cta: {
-                  href: "/dashboard/operator",
-                  label: t("Operator dashboard", "የአንቀሳቃሽ ዳሽቦርድ"),
+                  href: "/support",
+                  label: t("Talk to us", "ያነጋግሩን"),
                 },
               },
             ].map((c, i) => (

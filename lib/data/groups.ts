@@ -1,9 +1,14 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
+import { recentMonthKeys } from "@/lib/utils";
 import type {
   ApplicationWithRelations,
+  Field,
+  Group,
+  GroupDue,
   GroupWithRelations,
+  Rating,
 } from "@/types/database";
 
 /**
@@ -44,6 +49,9 @@ export async function getOpenGroups(): Promise<GroupWithRelations[]> {
  * Full group detail: field, slot, organizer, members (+player), and
  * applications (+player). Applications only come back for the organizer/admin
  * per RLS; other viewers just see their own application, if any.
+ *
+ * Removed members are returned too (status='removed') so the squad can see who
+ * was taken out and why — that transparency is the point of keeping the row.
  */
 export async function getGroupDetail(
   id: string,
@@ -58,7 +66,7 @@ export async function getGroupDetail(
        field:fields(*),
        slot:field_slots(*),
        organizer:profiles!groups_created_by_fkey(*),
-       members:group_members(*, player:profiles(*)),
+       members:group_members(*, player:profiles!group_members_player_id_fkey(*)),
        applications:group_applications(*, player:profiles(*))`,
     )
     .eq("id", id)
@@ -83,7 +91,10 @@ export async function getApplicationsForPlayer(
   return (data as ApplicationWithRelations[] | null) ?? [];
 }
 
-/** Open/full groups the player is a member of — their upcoming matches. */
+/**
+ * Open/full groups the player is an ACTIVE member of — their upcoming matches.
+ * A player removed from a squad (unpaid dues, misconduct) stops seeing it here.
+ */
 export async function getUpcomingGroupsForPlayer(
   playerId: string,
 ): Promise<GroupWithRelations[]> {
@@ -93,14 +104,103 @@ export async function getUpcomingGroupsForPlayer(
   const { data } = await supabase
     .from("group_members")
     .select("group:groups(*, field:fields(*), slot:field_slots(*))")
-    .eq("player_id", playerId);
+    .eq("player_id", playerId)
+    .eq("status", "active");
 
-  const groups = ((data as { group: GroupWithRelations | null }[] | null) ?? [])
+  return ((data as { group: GroupWithRelations | null }[] | null) ?? [])
     .map((row) => row.group)
     .filter(
       (g): g is GroupWithRelations =>
         !!g && (g.status === "open" || g.status === "full"),
     );
+}
 
-  return groups;
+/** Groups this player was removed from, with the reason. For their dashboard. */
+export async function getRemovalsForPlayer(playerId: string): Promise<
+  {
+    group: GroupWithRelations | null;
+    removal_reason: string | null;
+    removed_at: string | null;
+  }[]
+> {
+  const supabase = await createClient();
+  if (!supabase) return [];
+
+  const { data } = await supabase
+    .from("group_members")
+    .select(
+      "removal_reason, removed_at, group:groups(*, field:fields(*), slot:field_slots(*))",
+    )
+    .eq("player_id", playerId)
+    .eq("status", "removed")
+    .order("removed_at", { ascending: false });
+
+  return (
+    (data as
+      | {
+          group: GroupWithRelations | null;
+          removal_reason: string | null;
+          removed_at: string | null;
+        }[]
+      | null) ?? []
+  );
+}
+
+export interface PlayerDue extends GroupDue {
+  group?: Group | null;
+  field?: Field | null;
+}
+
+/**
+ * A player's own monthly dues across every group they're in, for the last few
+ * months. This is what stops "I thought the group had paid" — each player can
+ * see exactly which months the operator has marked them down for.
+ */
+export async function getDuesForPlayer(playerId: string): Promise<PlayerDue[]> {
+  const supabase = await createClient();
+  if (!supabase) return [];
+
+  const { data } = await supabase
+    .from("group_dues")
+    .select("*, group:groups(*), field:fields(*)")
+    .eq("player_id", playerId)
+    .in("period_month", recentMonthKeys(6))
+    .order("period_month", { ascending: false });
+
+  return (data as PlayerDue[] | null) ?? [];
+}
+
+/** Every teammate review written in a group (used to show who rated whom). */
+export async function getRatingsForGroup(groupId: string): Promise<Rating[]> {
+  const supabase = await createClient();
+  if (!supabase) return [];
+
+  const { data } = await supabase
+    .from("ratings")
+    .select("*")
+    .eq("group_id", groupId);
+
+  return (data as Rating[] | null) ?? [];
+}
+
+/**
+ * Reviews written ABOUT a set of players, so an organizer can see an
+ * applicant's reputation before accepting them. RLS limits what comes back to
+ * rows the viewer is entitled to (their own, about them, or their squad's).
+ */
+export async function getRatingsAboutPlayers(
+  playerIds: string[],
+): Promise<Rating[]> {
+  if (playerIds.length === 0) return [];
+
+  const supabase = await createClient();
+  if (!supabase) return [];
+
+  const { data } = await supabase
+    .from("ratings")
+    .select("*")
+    .in("rated_player_id", playerIds)
+    .order("created_at", { ascending: false });
+
+  return (data as Rating[] | null) ?? [];
 }

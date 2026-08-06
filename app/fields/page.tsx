@@ -2,17 +2,20 @@ import Link from "next/link";
 import { LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getServerT } from "@/lib/i18n-server";
-import { getUser } from "@/lib/auth/get-user";
-import { getActiveFields } from "@/lib/data/fields";
+import { getUserWithProfile } from "@/lib/auth/get-user";
+import { getBrowsableFields } from "@/lib/data/fields";
 import { FieldsBrowser } from "./fields-browser";
 
 /**
- * Public field directory. Fields are readable to authenticated users only
- * (RLS), so signed-out visitors get a login prompt instead of an empty page.
+ * The field directory — a PLAYER surface.
+ *
+ * Guests get a login prompt (fields are auth-gated by RLS). Admins and field
+ * operators never get here: middleware sends them to their own dashboard, since
+ * browsing pitches is a player's job, not theirs.
  */
 export default async function FieldsPage() {
   const { t } = await getServerT();
-  const user = await getUser();
+  const { user } = await getUserWithProfile();
 
   if (!user) {
     return (
@@ -41,7 +44,7 @@ export default async function FieldsPage() {
     );
   }
 
-  const fields = await getActiveFields();
+  const fields = await getBrowsableFields();
 
   return (
     <div className="container py-10">

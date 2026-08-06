@@ -1,13 +1,30 @@
 import { requireRole } from "@/lib/auth/require-role";
-import { getAdminData } from "@/lib/data/admin";
-import AdminDashboard from "./admin-client";
+import {
+  getAdminOverview,
+  getGroupsAndBookingsForAdmin,
+} from "@/lib/data/admin";
+import AdminOverviewClient from "./admin-client";
+
+export const metadata = { title: "Admin" };
 
 /**
- * Admin dashboard. Server-side gate: only admins get in. Loads platform-wide
- * users, fields, groups, and bookings from Supabase.
+ * Admin home. Platform-wide health at a glance: who needs approving, which
+ * pitches are down, which disputes are still open — plus the group and booking
+ * activity that has no dedicated screen of its own.
  */
 export default async function AdminDashboardPage() {
   await requireRole("admin");
-  const data = await getAdminData();
-  return <AdminDashboard {...data} />;
+
+  const [overview, activity] = await Promise.all([
+    getAdminOverview(),
+    getGroupsAndBookingsForAdmin(),
+  ]);
+
+  return (
+    <AdminOverviewClient
+      {...overview}
+      groups={activity.groups}
+      bookings={activity.bookings}
+    />
+  );
 }

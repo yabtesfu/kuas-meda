@@ -2,80 +2,109 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import type { FieldType } from "@/types/database";
+import { requireApprovedOperator } from "@/lib/auth/require-role";
+import type { DuesStatus, FieldStatus } from "@/types/database";
 
-export type ActionState = { ok: boolean; error?: string };
+export type ActionState = { ok: boolean; error?: string; message?: string };
 
-const FIELD_TYPES: FieldType[] = ["5v5", "7v7", "11v11"];
+const FIELD_STATUSES: FieldStatus[] = [
+  "available",
+  "unavailable",
+  "out_of_service",
+  "under_construction",
+  "booked",
+];
+
+const DUES_STATUSES: DuesStatus[] = ["unpaid", "paid", "waived"];
 
 /**
- * Create a field owned by the signed-in operator. RLS ("fields: operator
- * insert own") additionally requires operator_id = auth.uid() and the
- * field_operator role, so a non-operator can never insert here.
+ * Every action here re-proves the caller is an APPROVED field operator, then
+ * re-proves the target field is one of theirs. Server Actions are public HTTP
+ * endpoints — the dashboard gate isn't authorization on its own.
+ *
+ * Note there is deliberately NO createField action: operators do not register
+ * their own pitches. An admin registers a field and assigns it to them.
  */
-export async function createField(
-  _prev: ActionState,
-  formData: FormData,
-): Promise<ActionState> {
+async function operatorContext() {
+  const { user } = await requireApprovedOperator();
   const supabase = await createClient();
-  if (!supabase) return { ok: false, error: "Authentication isn't configured." };
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { ok: false, error: "You are not signed in." };
-
-  const name = String(formData.get("name") ?? "").trim();
-  const location_name = String(formData.get("location_name") ?? "").trim();
-  const sub_city = String(formData.get("sub_city") ?? "").trim() || "Bole";
-  const description = String(formData.get("description") ?? "").trim();
-  const typeRaw = String(formData.get("field_type") ?? "5v5");
-  const field_type: FieldType = FIELD_TYPES.includes(typeRaw as FieldType)
-    ? (typeRaw as FieldType)
-    : "5v5";
-  const price_per_hour = Number(formData.get("price_per_hour") ?? 0);
-
-  if (!name || !location_name) {
-    return { ok: false, error: "Field name and location are required." };
-  }
-  if (!Number.isFinite(price_per_hour) || price_per_hour < 0) {
-    return { ok: false, error: "Enter a valid price per hour." };
-  }
-
-  const { error } = await supabase.from("fields").insert({
-    operator_id: user.id,
-    name,
-    description,
-    location_name,
-    city: "Addis Ababa",
-    sub_city,
-    price_per_hour,
-    field_type,
-    status: "active",
-  });
-
-  if (error) return { ok: false, error: error.message };
-
-  revalidatePath("/dashboard/operator");
-  revalidatePath("/fields");
-  return { ok: true };
+  if (!supabase) throw new Error("Supabase isn't configured.");
+  return { supabase, operatorId: user.id };
 }
 
+type Supa = Awaited<ReturnType<typeof createClient>>;
+
+/** True when `fieldId` is assigned to `operatorId`. */
+async function ownsField(supabase: Supa, operatorId: string, fieldId: string) {
+  if (!supabase) return false;
+  const { data } = await supabase
+    .from("fields")
+    .select("id")
+    .eq("id", fieldId)
+    .eq("operator_id", operatorId)
+    .maybeSingle();
+  return !!data;
+}
+
+/** The field a group plays on, if that field belongs to this operator. */
+async function fieldForOwnedGroup(
+  supabase: Supa,
+  operatorId: string,
+  groupId: string,
+) {
+  if (!supabase) return null;
+  const { data } = await supabase
+    .from("groups")
+    .select("id, field_id, field:fields(id, operator_id, monthly_fee_per_player)")
+    .eq("id", groupId)
+    .maybeSingle();
+
+  const field = (data as { field?: { id: string; operator_id: string | null; monthly_fee_per_player: number } } | null)
+    ?.field;
+
+  if (!field || field.operator_id !== operatorId) return null;
+  return field;
+}
+
+function revalidateOperator() {
+  revalidatePath("/dashboard/operator");
+  revalidatePath("/dashboard/operator/groups");
+  revalidatePath("/dashboard/operator/reports");
+}
+
+// ===========================================================================
+// Field status
+// ===========================================================================
+
 /**
- * Publish a time slot for one of the operator's fields. RLS ("slots: operator
- * insert own field") checks the field belongs to the caller.
+ * The operator's core job: say whether the pitch can be played on right now.
+ * The database also stops them touching anything else about the field (see the
+ * fields_operator_update_guard trigger).
  */
+export async function setFieldStatus(
+  fieldId: string,
+  status: FieldStatus,
+): Promise<void> {
+  const { supabase, operatorId } = await operatorContext();
+  if (!FIELD_STATUSES.includes(status)) return;
+  if (!(await ownsField(supabase, operatorId, fieldId))) return;
+
+  await supabase.from("fields").update({ status }).eq("id", fieldId);
+
+  revalidateOperator();
+  revalidatePath("/fields");
+  revalidatePath(`/fields/${fieldId}`);
+}
+
+// ===========================================================================
+// Time slots
+// ===========================================================================
+
 export async function addSlot(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await createClient();
-  if (!supabase) return { ok: false, error: "Authentication isn't configured." };
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { ok: false, error: "You are not signed in." };
+  const { supabase, operatorId } = await operatorContext();
 
   const field_id = String(formData.get("field_id") ?? "");
   const date = String(formData.get("date") ?? "");
@@ -92,6 +121,9 @@ export async function addSlot(
   if (!Number.isFinite(price) || price < 0) {
     return { ok: false, error: "Enter a valid slot price." };
   }
+  if (!(await ownsField(supabase, operatorId, field_id))) {
+    return { ok: false, error: "That field isn't assigned to you." };
+  }
 
   const { error } = await supabase.from("field_slots").insert({
     field_id,
@@ -104,34 +136,57 @@ export async function addSlot(
 
   if (error) return { ok: false, error: error.message };
 
-  revalidatePath("/dashboard/operator");
+  revalidateOperator();
   revalidatePath(`/fields/${field_id}`);
   return { ok: true };
 }
 
+/** Take a slot off the schedule. */
+export async function deleteSlot(slotId: string): Promise<void> {
+  const { supabase, operatorId } = await operatorContext();
+
+  const { data: slot } = await supabase
+    .from("field_slots")
+    .select("field_id")
+    .eq("id", slotId)
+    .maybeSingle();
+
+  if (!slot) return;
+  const fieldId = slot.field_id as string;
+  if (!(await ownsField(supabase, operatorId, fieldId))) return;
+
+  await supabase.from("field_slots").delete().eq("id", slotId);
+
+  revalidateOperator();
+  revalidatePath(`/fields/${fieldId}`);
+}
+
+// ===========================================================================
+// Bookings
+// ===========================================================================
+
 /**
- * Operator approves or cancels a booking on one of their fields, and keeps the
- * slot in sync (booked on approve, freed on cancel). RLS restricts both writes
- * to the field's operator.
+ * Approve or cancel a booking and keep the slot in sync.
+ *
+ * "A booking only holds the pitch once it's paid" is the operator's rule: an
+ * unpaid, unapproved request can be cancelled so the slot goes back on sale for
+ * a group that has paid.
  */
 export async function setBookingStatus(
   bookingId: string,
   status: "approved" | "cancelled",
 ): Promise<void> {
-  const supabase = await createClient();
-  if (!supabase) return;
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return;
+  const { supabase, operatorId } = await operatorContext();
 
   const { data: booking } = await supabase
     .from("bookings")
     .select("field_id, slot_id")
     .eq("id", bookingId)
     .maybeSingle();
+
   if (!booking) return;
+  const fieldId = booking.field_id as string;
+  if (!(await ownsField(supabase, operatorId, fieldId))) return;
 
   await supabase.from("bookings").update({ status }).eq("id", bookingId);
 
@@ -142,5 +197,241 @@ export async function setBookingStatus(
       .eq("id", booking.slot_id as string);
   }
 
-  revalidatePath("/dashboard/operator");
+  revalidateOperator();
+  revalidatePath(`/fields/${fieldId}`);
+}
+
+/** Mark a booking paid / partially paid / unpaid. */
+export async function setBookingPayment(
+  bookingId: string,
+  payment: "unpaid" | "partially_paid" | "paid",
+): Promise<void> {
+  const { supabase, operatorId } = await operatorContext();
+
+  const { data: booking } = await supabase
+    .from("bookings")
+    .select("field_id")
+    .eq("id", bookingId)
+    .maybeSingle();
+
+  if (!booking) return;
+  if (!(await ownsField(supabase, operatorId, booking.field_id as string))) return;
+
+  await supabase
+    .from("bookings")
+    .update({ payment_status: payment })
+    .eq("id", bookingId);
+
+  revalidateOperator();
+}
+
+// ===========================================================================
+// Monthly dues, per player
+// ===========================================================================
+
+/**
+ * Record whether ONE player has paid their monthly fee for ONE group.
+ *
+ * This is what makes "the group paid, but he didn't" visible: the group's
+ * collective booking can be settled while an individual member is still marked
+ * unpaid — and that member is the one the operator may remove.
+ */
+export async function setPlayerDues(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const { supabase, operatorId } = await operatorContext();
+
+  const groupId = String(formData.get("group_id") ?? "");
+  const playerId = String(formData.get("player_id") ?? "");
+  const period = String(formData.get("period_month") ?? "");
+  const statusRaw = String(formData.get("status") ?? "unpaid");
+  const note = String(formData.get("note") ?? "").trim();
+  const amountRaw = String(formData.get("amount") ?? "").trim();
+
+  if (!groupId || !playerId || !period) {
+    return { ok: false, error: "Missing group, player, or month." };
+  }
+  if (!/^\d{4}-\d{2}-01$/.test(period)) {
+    return { ok: false, error: "Invalid billing month." };
+  }
+
+  const status: DuesStatus = DUES_STATUSES.includes(statusRaw as DuesStatus)
+    ? (statusRaw as DuesStatus)
+    : "unpaid";
+
+  const field = await fieldForOwnedGroup(supabase, operatorId, groupId);
+  if (!field) {
+    return { ok: false, error: "That group doesn't play on one of your fields." };
+  }
+
+  const amount =
+    amountRaw === "" ? field.monthly_fee_per_player : Number(amountRaw);
+  if (!Number.isFinite(amount) || amount < 0) {
+    return { ok: false, error: "Enter a valid amount." };
+  }
+
+  const { error } = await supabase.from("group_dues").upsert(
+    {
+      group_id: groupId,
+      field_id: field.id,
+      player_id: playerId,
+      period_month: period,
+      amount,
+      status,
+      note,
+      marked_by: operatorId,
+      marked_at: new Date().toISOString(),
+    },
+    { onConflict: "group_id,player_id,period_month" },
+  );
+
+  if (error) return { ok: false, error: error.message };
+
+  revalidateOperator();
+  return { ok: true, message: "Payment recorded." };
+}
+
+// ===========================================================================
+// Removing a player
+// ===========================================================================
+
+/**
+ * Remove a player from a group playing on this operator's field — the sanction
+ * for not paying their share for the month.
+ *
+ * The membership row is kept with status='removed' (rather than deleted) so the
+ * captain and the admin can see who was removed, by whom, and why.
+ */
+export async function removePlayerFromGroup(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const { supabase, operatorId } = await operatorContext();
+
+  const groupId = String(formData.get("group_id") ?? "");
+  const playerId = String(formData.get("player_id") ?? "");
+  const reason = String(formData.get("reason") ?? "").trim();
+
+  if (!groupId || !playerId) return { ok: false, error: "Missing group or player." };
+  if (!reason) {
+    return { ok: false, error: "Give a reason — the player and the admin both see it." };
+  }
+
+  const field = await fieldForOwnedGroup(supabase, operatorId, groupId);
+  if (!field) {
+    return { ok: false, error: "That group doesn't play on one of your fields." };
+  }
+
+  const { error } = await supabase
+    .from("group_members")
+    .update({
+      status: "removed",
+      removed_at: new Date().toISOString(),
+      removed_by: operatorId,
+      removal_reason: reason,
+    })
+    .eq("group_id", groupId)
+    .eq("player_id", playerId);
+
+  if (error) return { ok: false, error: error.message };
+
+  // Keep the group's headcount honest.
+  const { count } = await supabase
+    .from("group_members")
+    .select("id", { count: "exact", head: true })
+    .eq("group_id", groupId)
+    .eq("status", "active");
+
+  if (typeof count === "number") {
+    await supabase.from("groups").update({ current_players: count }).eq("id", groupId);
+  }
+
+  revalidateOperator();
+  revalidatePath(`/groups/${groupId}`);
+  return { ok: true, message: "Player removed from the squad." };
+}
+
+/** Put a removed player back (paid up, or it was a misunderstanding). */
+export async function reinstatePlayer(
+  groupId: string,
+  playerId: string,
+): Promise<void> {
+  const { supabase, operatorId } = await operatorContext();
+
+  const field = await fieldForOwnedGroup(supabase, operatorId, groupId);
+  if (!field) return;
+
+  await supabase
+    .from("group_members")
+    .update({
+      status: "active",
+      removed_at: null,
+      removed_by: null,
+      removal_reason: null,
+    })
+    .eq("group_id", groupId)
+    .eq("player_id", playerId);
+
+  const { count } = await supabase
+    .from("group_members")
+    .select("id", { count: "exact", head: true })
+    .eq("group_id", groupId)
+    .eq("status", "active");
+
+  if (typeof count === "number") {
+    await supabase.from("groups").update({ current_players: count }).eq("id", groupId);
+  }
+
+  revalidateOperator();
+  revalidatePath(`/groups/${groupId}`);
+}
+
+// ===========================================================================
+// Escalating to an admin
+// ===========================================================================
+
+/**
+ * "If there is a conflict between players, the operator is obliged to consent
+ * the admin and let them know about the behaviour, then the admin decides."
+ * That's this: the operator files it, the admin rules on it.
+ */
+export async function escalateToAdmin(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const { supabase, operatorId } = await operatorContext();
+
+  const playerId = String(formData.get("player_id") ?? "");
+  const groupId = String(formData.get("group_id") ?? "");
+  const reason = String(formData.get("reason") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim();
+
+  if (!playerId) return { ok: false, error: "Choose the player involved." };
+  if (!reason) return { ok: false, error: "A short reason is required." };
+
+  if (groupId) {
+    const field = await fieldForOwnedGroup(supabase, operatorId, groupId);
+    if (!field) {
+      return { ok: false, error: "That group doesn't play on one of your fields." };
+    }
+  }
+
+  const { error } = await supabase.from("reports").insert({
+    target_type: "player",
+    reported_player_id: playerId,
+    reported_by: operatorId,
+    group_id: groupId || null,
+    reason,
+    description,
+    status: "pending",
+  });
+
+  if (error) return { ok: false, error: error.message };
+
+  revalidateOperator();
+  return {
+    ok: true,
+    message: "Sent to the admins. They'll review it and decide what happens next.",
+  };
 }

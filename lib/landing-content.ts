@@ -2,8 +2,13 @@
 // Kuas Meda - landing page showcase content
 //
 // The home page is public (anonymous visitors) and marketing-oriented, so it
-// deliberately shows a small set of curated, illustrative fields and headline
-// numbers rather than live Supabase data (which is gated behind auth by RLS).
+// renders this static copy of the real fields rather than querying Supabase
+// (fields are gated behind auth by RLS, so a guest would see an empty page).
+//
+// These mirror supabase/seed-fields.sql — same ids, coordinates and photos, so
+// the "See all" links land on the real field pages once you sign in.
+// Prices are the same placeholders as the seed; update both when the real
+// numbers are set.
 // ---------------------------------------------------------------------------
 
 import type { Field } from "@/types/database";
@@ -12,66 +17,75 @@ export type ShowcaseField = Field & { open_slots: number };
 
 export const LANDING_FIELDS: ShowcaseField[] = [
   {
-    id: "f-1",
-    operator_id: "showcase",
-    name: "Bole Arena Turf",
+    id: "aa000000-0000-4000-8000-000000000001",
+    operator_id: null,
+    created_by: null,
+    name: "CMC Football Pitch",
     description:
-      "Premium 5-a-side artificial turf near Bole Medhanialem. Floodlights, changing rooms and parking. Popular for evening games.",
-    location_name: "Bole Medhanialem, behind Getu Commercial",
-    city: "Addis Ababa",
-    sub_city: "Bole",
-    latitude: 8.9959,
-    longitude: 38.7896,
-    price_per_hour: 1200,
-    field_type: "5v5",
-    status: "active",
-    image_url:
-      "https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=1200&q=80",
-    created_at: "2026-07-12",
-    open_slots: 3,
-  },
-  {
-    id: "f-2",
-    operator_id: "showcase",
-    name: "Summit Green Pitch",
-    description:
-      "Well-maintained 7v7 grass pitch in Summit. Great for weekend tournaments and corporate games.",
-    location_name: "Summit, near Figa roundabout",
+      "Full-size artificial turf at CMC, north-east Addis. Floodlit for evening games with parking on site and space for spectators along the touchline.",
+    location_name: "CMC, near CMC St. Michael Church",
     city: "Addis Ababa",
     sub_city: "Yeka",
-    latitude: 9.0169,
-    longitude: 38.8421,
-    price_per_hour: 1600,
+    latitude: 9.0192696,
+    longitude: 38.8514509,
+    price_per_hour: 1400,
+    monthly_fee_per_player: 600,
     field_type: "7v7",
-    status: "active",
-    image_url:
-      "https://images.unsplash.com/photo-1459865264687-595d652de67e?w=1200&q=80",
-    created_at: "2026-07-12",
-    open_slots: 2,
+    status: "available",
+    image_url: "/field-photos/cmc-football-pitch/card.webp",
+    rating: 0,
+    rating_count: 0,
+    created_at: "2026-08-06",
+    open_slots: 0,
   },
   {
-    id: "f-3",
-    operator_id: "showcase",
-    name: "Meskel Square Mini Stadium",
+    id: "aa000000-0000-4000-8000-000000000002",
+    operator_id: null,
+    created_by: null,
+    name: "Friends Football Arena",
     description:
-      "Central 5v5 caged court steps from Meskel Square. Easy to reach by taxi and light rail.",
-    location_name: "Kirkos, near Meskel Square",
+      "Enclosed 5-a-side arena with high perimeter netting and floodlights. A regular home for weeknight league games and weekend friendlies.",
+    location_name: "Off Goro road, eastern Bole",
     city: "Addis Ababa",
-    sub_city: "Kirkos",
-    latitude: 9.0107,
-    longitude: 38.7613,
-    price_per_hour: 1000,
+    sub_city: "Bole",
+    latitude: 9.0006872,
+    longitude: 38.8127876,
+    price_per_hour: 1200,
+    monthly_fee_per_player: 500,
     field_type: "5v5",
-    status: "active",
-    image_url:
-      "https://images.unsplash.com/photo-1551958219-acbc608c6377?w=1200&q=80",
-    created_at: "2026-07-12",
-    open_slots: 4,
+    status: "available",
+    image_url: "/field-photos/friends-football-arena/card.webp",
+    rating: 0,
+    rating_count: 0,
+    created_at: "2026-08-06",
+    open_slots: 0,
+  },
+  {
+    id: "aa000000-0000-4000-8000-000000000003",
+    operator_id: null,
+    created_by: null,
+    name: "Japan | Bole | Football Court",
+    description:
+      "Caged all-weather court in the Japan neighbourhood of Bole. Compact, quick to reach, and busy from late afternoon onwards.",
+    location_name: "Japan area, Bole",
+    city: "Addis Ababa",
+    sub_city: "Bole",
+    latitude: 8.988759,
+    longitude: 38.7813043,
+    price_per_hour: 1000,
+    monthly_fee_per_player: 450,
+    field_type: "5v5",
+    status: "available",
+    image_url: "/field-photos/japan-bole-football-court/card.webp",
+    rating: 0,
+    rating_count: 0,
+    created_at: "2026-08-06",
+    open_slots: 0,
   },
 ];
 
-/** Headline figures for the hero. Illustrative, not live counts. */
+/** Headline figures for the hero. */
 export const LANDING_STATS = {
-  fields: 12,
-  openGroups: 9,
+  fields: LANDING_FIELDS.length,
+  openGroups: 0,
 };

@@ -1,9 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useState, useTransition } from "react";
+import { useActionState, useState, useTransition } from "react";
 import {
   Building2,
-  CalendarClock,
   Clock,
   Plus,
   MapPin,
@@ -11,6 +10,9 @@ import {
   AlertCircle,
   Check,
   X,
+  Trash2,
+  Wallet,
+  Star,
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { StatCard } from "@/components/stat-card";
@@ -18,30 +20,41 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { FieldStatusBadge } from "@/components/status-badges";
 import { operatorNav } from "@/lib/nav";
 import { formatBirr, formatDate, formatTimeRange } from "@/lib/utils";
+import { FIELD_STATUS_OPTIONS } from "@/lib/auth/roles";
 import { useT } from "@/lib/i18n";
-import type { Field, FieldSlot, BookingWithRelations } from "@/types/database";
-import { createField, addSlot, setBookingStatus, type ActionState } from "./actions";
-
-type OperatorField = Field & { slots: FieldSlot[] };
+import type { BookingWithRelations, FieldStatus } from "@/types/database";
+import type { OperatorField } from "@/lib/data/operator";
+import {
+  addSlot,
+  deleteSlot,
+  setFieldStatus,
+  setBookingStatus,
+  setBookingPayment,
+  type ActionState,
+} from "./actions";
 
 const INITIAL: ActionState = { ok: false };
 
 export default function OperatorDashboard({
   fields,
   bookings,
+  subCity,
+  rating,
+  ratingCount,
 }: {
   fields: OperatorField[];
   bookings: BookingWithRelations[];
+  subCity: string | null;
+  /** The operator's own score, as players see it. */
+  rating: number;
+  ratingCount: number;
 }) {
   const t = useT();
-  const [showFieldForm, setShowFieldForm] = useState(false);
 
-  const totalSlots = fields.reduce((n, f) => n + f.slots.length, 0);
   const openSlots = fields.reduce(
     (n, f) => n + f.slots.filter((s) => s.status === "available").length,
     0,
@@ -50,58 +63,84 @@ export default function OperatorDashboard({
 
   return (
     <DashboardShell
-      title={t("Operator dashboard", "የአንቀሳቃሽ ዳሽቦርድ")}
-      description={t(
-        "Manage your fields, publish time slots, and handle bookings.",
-        "ሜዳዎችዎን ያስተዳድሩ፣ የጊዜ ቦታዎችን ያውጡ እና ቦታ ማስያዣዎችን ይያዙ",
-      )}
+      title={t("My fields", "የእኔ ሜዳዎች")}
+      description={
+        subCity
+          ? t(
+              `You run the Kuas Meda pitches in ${subCity}. Set each one's status and publish its time slots.`,
+              `በ${subCity} ያሉትን የ Kuas Meda ሜዳዎች ያንቀሳቅሳሉ። የእያንዳንዱን ሁኔታ ያስቀምጡ እና የጊዜ ክፍተቶቹን ያውጡ።`,
+            )
+          : t(
+              "Set each pitch's status and publish its time slots.",
+              "የእያንዳንዱን ሜዳ ሁኔታ ያስቀምጡ እና የጊዜ ክፍተቶቹን ያውጡ።",
+            )
+      }
       nav={operatorNav}
       allow={["field_operator"]}
-      actions={
-        <Button onClick={() => setShowFieldForm((v) => !v)}>
-          <Plus className="h-4 w-4" /> {t("Add field", "ሜዳ ጨምር")}
-        </Button>
-      }
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label={t("My fields", "የእኔ ሜዳዎች")} value={fields.length} icon={Building2} />
-        <StatCard label={t("Total slots", "ጠቅላላ ቦታዎች")} value={totalSlots} icon={CalendarClock} />
         <StatCard label={t("Open slots", "ክፍት ቦታዎች")} value={openSlots} icon={Clock} />
         <StatCard
-          label={t("Pending bookings", "በመጠባበቅ ላይ ያሉ ቦታ ማስያዣዎች")}
+          label={t("Pending bookings", "በመጠባበቅ ላይ ያሉ ማስያዣዎች")}
           value={pendingBookings}
-          icon={CalendarClock}
+          icon={Wallet}
+        />
+        {/* Players rate operators too — you see the same score they do. */}
+        <StatCard
+          label={t("Your rating", "የእርስዎ ደረጃ")}
+          value={rating.toFixed(1)}
+          icon={Star}
+          hint={
+            ratingCount > 0
+              ? t(
+                  `From ${ratingCount} player review${ratingCount > 1 ? "s" : ""}`,
+                  `ከ${ratingCount} የተጫዋች ግምገማ`,
+                )
+              : t("No reviews yet", "እስካሁን ግምገማ የለም")
+          }
         />
       </div>
 
-      {showFieldForm && <AddFieldForm onDone={() => setShowFieldForm(false)} />}
+      {ratingCount >= 3 && rating > 0 && rating < 3 && (
+        <div className="mt-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
+          <span>
+            {t(
+              "Players are rating you below 3 on average. An admin reviews operators whose scores stay low, so it's worth sorting out whatever is behind it.",
+              "ተጫዋቾች በአማካይ ከ3 በታች እየገመገሙዎት ነው። አስተዳዳሪ ውጤታቸው ዝቅተኛ የሆኑ አንቀሳቃሾችን ይገመግማል፣ ስለዚህ ከጀርባው ያለውን ማስተካከል ተገቢ ነው።",
+            )}
+          </span>
+        </div>
+      )}
 
-      {/* Fields + slots */}
       <section className="mt-10 space-y-6">
-        <h2 className="text-xl font-bold">{t("My fields", "የእኔ ሜዳዎች")}</h2>
+        <h2 className="text-xl font-bold">{t("Fields you manage", "የሚያስተዳድሯቸው ሜዳዎች")}</h2>
         {fields.length > 0 ? (
           fields.map((field) => <FieldManager key={field.id} field={field} />)
         ) : (
           <div className="rounded-2xl border border-dashed border-border p-10 text-center">
             <p className="font-semibold">
-              {t("No fields yet", "እስካሁን ሜዳ የለም")}
+              {t("No field assigned yet", "እስካሁን የተመደበ ሜዳ የለም")}
             </p>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
               {t(
-                "Add your first field to start publishing time slots.",
-                "የጊዜ ቦታዎችን ማውጣት ለመጀመር የመጀመሪያ ሜዳዎን ያክሉ።",
+                "Fields are registered by a Kuas Meda admin and assigned to you — you don't add your own. Once a field is assigned it appears here with its controls.",
+                "ሜዳዎች በ Kuas Meda አስተዳዳሪ ተመዝግበው ለእርስዎ ይመደባሉ — የራስዎን አይጨምሩም። ሜዳ ከተመደበ በኋላ ከመቆጣጠሪያዎቹ ጋር እዚህ ይታያል።",
               )}
             </p>
-            <Button className="mt-4" onClick={() => setShowFieldForm(true)}>
-              <Plus className="h-4 w-4" /> {t("Add field", "ሜዳ ጨምር")}
-            </Button>
           </div>
         )}
       </section>
 
-      {/* Bookings */}
       <section className="mt-10">
-        <h2 className="mb-4 text-xl font-bold">{t("Bookings", "ቦታ ማስያዣዎች")}</h2>
+        <h2 className="mb-2 text-xl font-bold">{t("Bookings", "ቦታ ማስያዣዎች")}</h2>
+        <p className="mb-4 text-sm text-muted-foreground">
+          {t(
+            "A slot is only held once it's paid. Cancel an unpaid request to put the slot back on sale for a group that has paid.",
+            "ክፍተት የሚያዘው ከተከፈለ በኋላ ብቻ ነው። ያልተከፈለ ጥያቄን ይሰርዙ፣ ክፍተቱ ለከፈለ ቡድን እንደገና ይቀርባል።",
+          )}
+        </p>
         <Card>
           <CardContent className="p-0">
             {bookings.length > 0 ? (
@@ -122,7 +161,7 @@ export default function OperatorDashboard({
   );
 }
 
-// --- Booking row (approve / cancel) ----------------------------------------
+// --- Booking row -----------------------------------------------------------
 
 function BookingRow({ booking: b }: { booking: BookingWithRelations }) {
   const t = useT();
@@ -130,23 +169,23 @@ function BookingRow({ booking: b }: { booking: BookingWithRelations }) {
 
   const paymentLabel = (s: string) =>
     s === "paid"
-      ? t("paid", "ተከፍሏል")
+      ? t("Paid", "ተከፍሏል")
       : s === "partially_paid"
-        ? t("partially paid", "በከፊል ተከፍሏል")
-        : t("unpaid", "አልተከፈለም");
+        ? t("Part paid", "በከፊል ተከፍሏል")
+        : t("Unpaid", "አልተከፈለም");
 
   const bookingStatusLabel = (s: string) =>
     s === "approved"
-      ? t("approved", "ጸድቋል")
+      ? t("Approved", "ጸድቋል")
       : s === "cancelled"
-        ? t("cancelled", "ተሰርዟል")
+        ? t("Cancelled", "ተሰርዟል")
         : s === "completed"
-          ? t("completed", "ተጠናቋል")
-          : t("pending", "በመጠባበቅ ላይ");
+          ? t("Completed", "ተጠናቋል")
+          : t("Pending", "በመጠባበቅ ላይ");
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 p-4">
-      <div>
+      <div className="min-w-0">
         <p className="font-semibold">
           {b.group?.title ?? b.field?.name ?? t("Booking", "ቦታ ማስያዣ")}
         </p>
@@ -159,14 +198,15 @@ function BookingRow({ booking: b }: { booking: BookingWithRelations }) {
             )}`}
         </p>
       </div>
-      <div className="flex items-center gap-2">
+
+      <div className="flex flex-wrap items-center gap-2">
         <Badge
           variant={
             b.payment_status === "paid"
               ? "success"
               : b.payment_status === "partially_paid"
                 ? "warning"
-                : "muted"
+                : "danger"
           }
         >
           {paymentLabel(b.payment_status)}
@@ -184,14 +224,24 @@ function BookingRow({ booking: b }: { booking: BookingWithRelations }) {
         >
           {bookingStatusLabel(b.status)}
         </Badge>
+
+        {b.payment_status !== "paid" && b.status !== "cancelled" && (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={pending}
+            onClick={() => startTransition(() => setBookingPayment(b.id, "paid"))}
+          >
+            <Wallet className="h-4 w-4" /> {t("Mark paid", "ተከፍሏል ይበሉ")}
+          </Button>
+        )}
+
         {b.status === "pending" && (
           <>
             <Button
               size="sm"
               disabled={pending}
-              onClick={() =>
-                startTransition(() => setBookingStatus(b.id, "approved"))
-              }
+              onClick={() => startTransition(() => setBookingStatus(b.id, "approved"))}
             >
               <Check className="h-4 w-4" /> {t("Approve", "አጽድቅ")}
             </Button>
@@ -199,9 +249,7 @@ function BookingRow({ booking: b }: { booking: BookingWithRelations }) {
               size="sm"
               variant="outline"
               disabled={pending}
-              onClick={() =>
-                startTransition(() => setBookingStatus(b.id, "cancelled"))
-              }
+              onClick={() => startTransition(() => setBookingStatus(b.id, "cancelled"))}
             >
               <X className="h-4 w-4" /> {t("Cancel", "ይቅር")}
             </Button>
@@ -212,11 +260,12 @@ function BookingRow({ booking: b }: { booking: BookingWithRelations }) {
   );
 }
 
-// --- Field manager (per field slots + add slot) ----------------------------
+// --- One field: status control + slots -------------------------------------
 
 function FieldManager({ field }: { field: OperatorField }) {
   const t = useT();
   const [state, formAction, pending] = useActionState(addSlot, INITIAL);
+  const [busy, startTransition] = useTransition();
 
   const slotStatusLabel = (s: string) =>
     s === "available"
@@ -230,16 +279,74 @@ function FieldManager({ field }: { field: OperatorField }) {
       <CardContent className="p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 className="flex items-center gap-2 font-bold">
+            <h3 className="flex flex-wrap items-center gap-2 font-bold">
               {field.name}
               <Badge variant="outline">{field.field_type}</Badge>
+              <FieldStatusBadge status={field.status} />
             </h3>
-            <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
-              <MapPin className="h-3.5 w-3.5" /> {field.sub_city} ·{" "}
-              {formatBirr(field.price_per_hour)}
-              {t("/hr", "/ሰዓት")}
+            <p className="mt-1 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+              <span className="flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5" /> {field.sub_city} ·{" "}
+                {formatBirr(field.price_per_hour)}
+                {t("/hr", "/ሰዓት")}
+              </span>
+              <span className="flex items-center gap-1">
+                <Wallet className="h-3.5 w-3.5" />
+                {t("Monthly per player", "ወርሃዊ በተጫዋች")}:{" "}
+                {formatBirr(field.monthly_fee_per_player)}
+              </span>
+              {field.rating_count > 0 && (
+                <span className="flex items-center gap-1">
+                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                  {field.rating.toFixed(1)} ({field.rating_count})
+                </span>
+              )}
             </p>
           </div>
+        </div>
+
+        {/* Status control — the operator's main lever */}
+        <div className="mt-5 rounded-xl border border-border bg-muted/40 p-4">
+          <p className="text-sm font-semibold">
+            {t("Pitch status", "የሜዳ ሁኔታ")}
+          </p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {t(
+              "This is what players see. Everything else about the field is set by an admin.",
+              "ተጫዋቾች የሚያዩት ይህ ነው። ስለ ሜዳው ሌላው ሁሉ በአስተዳዳሪ ይዘጋጃል።",
+            )}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {FIELD_STATUS_OPTIONS.map((option) => {
+              const active = field.status === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  disabled={busy}
+                  title={t(option.description, option.descriptionAm)}
+                  onClick={() =>
+                    startTransition(() =>
+                      setFieldStatus(field.id, option.value as FieldStatus),
+                    )
+                  }
+                  className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-60 ${
+                    active
+                      ? "border-pitch bg-pitch text-white"
+                      : "border-border hover:bg-background active:bg-background"
+                  }`}
+                >
+                  {t(option.label, option.labelAm)}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">
+            {t(
+              FIELD_STATUS_OPTIONS.find((o) => o.value === field.status)?.description ?? "",
+              FIELD_STATUS_OPTIONS.find((o) => o.value === field.status)?.descriptionAm ?? "",
+            )}
+          </p>
         </div>
 
         {/* Slots */}
@@ -248,23 +355,35 @@ function FieldManager({ field }: { field: OperatorField }) {
             field.slots.map((s) => (
               <div
                 key={s.id}
-                className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-sm"
+                className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-sm"
               >
                 <span>
-                  {formatDate(s.date)} ·{" "}
-                  {formatTimeRange(s.start_time, s.end_time)}
+                  {formatDate(s.date)} · {formatTimeRange(s.start_time, s.end_time)}
                 </span>
-                <Badge
-                  variant={
-                    s.status === "available"
-                      ? "success"
-                      : s.status === "booked"
-                        ? "muted"
-                        : "warning"
-                  }
-                >
-                  {slotStatusLabel(s.status)}
-                </Badge>
+                <span className="flex items-center gap-1.5">
+                  <Badge
+                    variant={
+                      s.status === "available"
+                        ? "success"
+                        : s.status === "booked"
+                          ? "muted"
+                          : "warning"
+                    }
+                  >
+                    {slotStatusLabel(s.status)}
+                  </Badge>
+                  {s.status !== "booked" && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      aria-label={t("Delete slot", "ክፍተቱን ሰርዝ")}
+                      onClick={() => startTransition(() => deleteSlot(s.id))}
+                      className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-red-600"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </span>
               </div>
             ))
           ) : (
@@ -284,13 +403,7 @@ function FieldManager({ field }: { field: OperatorField }) {
             <Label htmlFor={`date-${field.id}`} className="text-xs">
               {t("Date", "ቀን")}
             </Label>
-            <Input
-              id={`date-${field.id}`}
-              name="date"
-              type="date"
-              required
-              className="h-9 w-40"
-            />
+            <Input id={`date-${field.id}`} name="date" type="date" required className="h-9 w-40" />
           </div>
           <div>
             <Label htmlFor={`start-${field.id}`} className="text-xs">
@@ -345,83 +458,6 @@ function FieldManager({ field }: { field: OperatorField }) {
             <AlertCircle className="h-4 w-4" /> {state.error}
           </p>
         )}
-      </CardContent>
-    </Card>
-  );
-}
-
-// --- Add field form --------------------------------------------------------
-
-function AddFieldForm({ onDone }: { onDone: () => void }) {
-  const t = useT();
-  const [state, formAction, pending] = useActionState(createField, INITIAL);
-
-  useEffect(() => {
-    if (state.ok) onDone();
-  }, [state, onDone]);
-
-  return (
-    <Card className="mt-6 border-pitch">
-      <CardContent className="p-5">
-        <h2 className="text-lg font-bold">{t("Add a new field", "አዲስ ሜዳ ጨምር")}</h2>
-        <form action={formAction} className="mt-4 grid gap-4 sm:grid-cols-2">
-          {state.error && (
-            <div
-              role="alert"
-              className="sm:col-span-2 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
-            >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{state.error}</span>
-            </div>
-          )}
-          <div>
-            <Label htmlFor="fname">{t("Field name", "የሜዳ ስም")}</Label>
-            <Input id="fname" name="name" required />
-          </div>
-          <div>
-            <Label htmlFor="floc">{t("Location / landmark", "አካባቢ / ምልክት")}</Label>
-            <Input id="floc" name="location_name" required />
-          </div>
-          <div>
-            <Label htmlFor="fsub">{t("Sub-city", "ክፍለ ከተማ")}</Label>
-            <Select id="fsub" name="sub_city" defaultValue="Bole">
-              {["Bole", "Yeka", "Kirkos", "Lideta", "Arada", "Gulele", "Nifas Silk-Lafto"].map(
-                (c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ),
-              )}
-            </Select>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label htmlFor="ftype">{t("Type", "ዓይነት")}</Label>
-              <Select id="ftype" name="field_type" defaultValue="5v5">
-                <option value="5v5">5v5</option>
-                <option value="7v7">7v7</option>
-                <option value="11v11">11v11</option>
-              </Select>
-            </div>
-            <div>
-              <Label htmlFor="fprice">{t("Price/hr", "ዋጋ/ሰዓት")}</Label>
-              <Input id="fprice" name="price_per_hour" type="number" min={0} defaultValue={1200} />
-            </div>
-          </div>
-          <div className="sm:col-span-2">
-            <Label htmlFor="fdesc">{t("Description", "መግለጫ")}</Label>
-            <Textarea id="fdesc" name="description" />
-          </div>
-          <div className="flex gap-2 sm:col-span-2">
-            <Button type="submit" disabled={pending}>
-              {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-              {t("Save field", "ሜዳ አስቀምጥ")}
-            </Button>
-            <Button type="button" variant="ghost" onClick={onDone}>
-              {t("Cancel", "ይቅር")}
-            </Button>
-          </div>
-        </form>
       </CardContent>
     </Card>
   );
