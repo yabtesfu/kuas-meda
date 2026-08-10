@@ -1,10 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { useT } from "@/lib/i18n";
 import type { UserRole } from "@/types/database";
 
 export interface DashboardNavItem {
@@ -15,67 +11,40 @@ export interface DashboardNavItem {
 }
 
 /**
- * Layout for authenticated pages: a role-scoped sidebar plus the page content.
+ * Layout for authenticated pages: a title header plus the page content.
  *
- * Auth and role enforcement happen server-side (middleware + requireRole in
- * each page.tsx), so this component no longer gates anything — it's pure
- * presentation. The `allow` prop is kept for callers but is a no-op here.
+ * Navigation lives entirely in the top nav (a single, role-scoped source in
+ * lib/nav), so there is no left sidebar here and the same links never appear
+ * twice. The `nav` and `allow` props are accepted for compatibility with
+ * existing callers but are not rendered.
  */
 export function DashboardShell({
   title,
   description,
-  nav,
+  nav: _nav,
   allow: _allow,
   actions,
   children,
 }: {
   title: string;
   description?: string;
-  nav: DashboardNavItem[];
+  nav?: DashboardNavItem[];
   allow?: UserRole[];
   actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
-  const t = useT();
-
   return (
-    <div className="container grid gap-8 py-8 lg:grid-cols-[220px_1fr]">
-      <aside className="animate-fade-up lg:sticky lg:top-24 lg:h-fit">
-        <nav className="flex gap-1 overflow-x-auto lg:flex-col">
-          {nav.map((item) => {
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-[color,background-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 active:scale-[0.98] lg:hover:translate-x-1 lg:hover:translate-y-0",
-                  active
-                    ? "bg-pitch text-white"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground active:bg-muted active:text-foreground",
-                )}
-              >
-                <item.icon className="h-4 w-4" />
-                {t(item.label, item.labelAm)}
-              </Link>
-            );
-          })}
-        </nav>
-      </aside>
-
-      <main className="min-w-0 animate-fade-up [animation-delay:80ms]">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
-            {description && (
-              <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-            )}
-          </div>
-          {actions}
+    <div className="container py-8">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
+          {description && (
+            <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+          )}
         </div>
-        {children}
-      </main>
+        {actions}
+      </div>
+      {children}
     </div>
   );
 }

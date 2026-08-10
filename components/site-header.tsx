@@ -11,16 +11,16 @@ import { LogoutButton } from "@/components/logout-button";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
 import { useSession } from "@/lib/auth";
-import { dashboardPathForRole } from "@/lib/auth/roles";
+import { navForRole } from "@/lib/nav";
 import type { UserRole } from "@/types/database";
 
 type NavItem = { href: string; en: string; am: string };
 
 /**
- * The top nav is role-scoped. A guest gets the marketing links; a player gets
- * the browsing links; an admin and a field operator get NEITHER — their whole
- * product lives inside their dashboard, so putting "Fields / Groups" up here
- * would just be a player's menu bolted onto someone else's account.
+ * The top nav is the single, role-scoped navigation for the whole app — there
+ * is no separate dashboard sidebar, so the same links never appear twice. A
+ * guest gets the marketing links; a signed-in user gets their full role nav
+ * from the single source of truth in lib/nav.
  */
 const GUEST_NAV: NavItem[] = [
   { href: "/fields", en: "Fields", am: "ሜዳዎች" },
@@ -29,37 +29,13 @@ const GUEST_NAV: NavItem[] = [
   { href: "/support", en: "Support", am: "ድጋፍ" },
 ];
 
-const PLAYER_NAV: NavItem[] = [
-  { href: "/fields", en: "Fields", am: "ሜዳዎች" },
-  { href: "/groups", en: "Groups", am: "ቡድኖች" },
-  { href: "/applications", en: "My applications", am: "ማመልከቻዎቼ" },
-  { href: "/support", en: "Support", am: "ድጋፍ" },
-];
-
-const OPERATOR_NAV: NavItem[] = [
-  { href: "/dashboard/operator", en: "My fields", am: "የእኔ ሜዳዎች" },
-  { href: "/dashboard/operator/groups", en: "Groups & dues", am: "ቡድኖች እና ክፍያ" },
-  { href: "/support", en: "Support", am: "ድጋፍ" },
-];
-
-const ADMIN_NAV: NavItem[] = [
-  { href: "/dashboard/admin/operators", en: "Operators", am: "አንቀሳቃሾች" },
-  { href: "/dashboard/admin/fields", en: "Fields", am: "ሜዳዎች" },
-  { href: "/dashboard/admin/users", en: "Users", am: "ተጠቃሚዎች" },
-  { href: "/dashboard/admin/reports", en: "Disputes", am: "አለመግባባቶች" },
-];
-
 function navFor(role: UserRole | undefined): NavItem[] {
-  switch (role) {
-    case "admin":
-      return ADMIN_NAV;
-    case "field_operator":
-      return OPERATOR_NAV;
-    case "player":
-      return PLAYER_NAV;
-    default:
-      return GUEST_NAV;
-  }
+  if (!role) return GUEST_NAV;
+  return navForRole(role).map((item) => ({
+    href: item.href,
+    en: item.label,
+    am: item.labelAm,
+  }));
 }
 
 function MagneticNavLink({
@@ -151,14 +127,7 @@ export function SiteHeader() {
             <ThemeToggle className="site-nav-control site-nav-control--square" />
             <span aria-hidden className="site-nav-divider" />
             {user ? (
-              <>
-                <Button asChild variant="ghost" size="sm" className="site-nav-auth-link">
-                  <Link href={dashboardPathForRole(user.role)}>
-                    {t("Dashboard", "ዳሽቦርድ")}
-                  </Link>
-                </Button>
-                <LogoutButton size="sm" className="site-nav-cta" />
-              </>
+              <LogoutButton size="sm" className="site-nav-cta" />
             ) : (
               <>
                 <Button asChild variant="ghost" size="sm" className="site-nav-auth-link">
@@ -214,18 +183,11 @@ export function SiteHeader() {
 
           <div className="mt-3 grid gap-2 border-t border-current/10 pt-3 sm:grid-cols-2">
             {user ? (
-              <>
-                <Button asChild variant="outline" tabIndex={open ? 0 : -1} className="rounded-full">
-                  <Link href={dashboardPathForRole(user.role)} onClick={() => setOpen(false)}>
-                    {t("Dashboard", "ዳሽቦርድ")}
-                  </Link>
-                </Button>
-                <LogoutButton
-                  tabIndex={open ? 0 : -1}
-                  className="rounded-full"
-                  onLoggedOut={() => setOpen(false)}
-                />
-              </>
+              <LogoutButton
+                tabIndex={open ? 0 : -1}
+                className="rounded-full"
+                onLoggedOut={() => setOpen(false)}
+              />
             ) : (
               <>
                 <Button asChild variant="outline" tabIndex={open ? 0 : -1} className="rounded-full">
