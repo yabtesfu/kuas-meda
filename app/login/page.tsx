@@ -66,7 +66,39 @@ export default function LoginPage() {
         .select("role")
         .eq("id", user.id)
         .maybeSingle();
-      if (profile?.role) role = profile.role as UserRole;
+
+      if (profile?.role) {
+        role = profile.role as UserRole;
+      } else {
+        // No profile row yet. This happens when the email-confirmation callback
+        // couldn't run in this browser (e.g. the link opened elsewhere). The
+        // email is already confirmed, so create the profile now from the signup
+        // metadata — otherwise every dashboard bounces back here forever.
+        const meta = user.user_metadata ?? {};
+        const { error: createError } = await supabase.from("profiles").upsert(
+          {
+            id: user.id,
+            full_name: (meta.full_name as string)?.trim() || "New Player",
+            phone_number: (meta.phone_number as string | null) ?? null,
+            role: (meta.role as UserRole) ?? "player",
+            skill_level: (meta.skill_level as string) ?? "intermediate",
+          },
+          { onConflict: "id", ignoreDuplicates: true },
+        );
+
+        if (createError) {
+          setLoading(false);
+          setError(
+            t(
+              "We couldn't finish setting up your account. Please contact the Kuas Meda team.",
+              "መለያዎን ማጠናቀቅ አልቻልንም። እባክዎ የ Kuas Meda ቡድንን ያነጋግሩ።",
+            ),
+          );
+          return;
+        }
+        // A self-created profile is always a player (enforced by the DB trigger).
+        role = "player";
+      }
     }
 
     router.replace(dashboardPathForRole(role));
