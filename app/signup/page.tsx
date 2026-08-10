@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AlertCircle, Loader2, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,7 +22,6 @@ import { useT } from "@/lib/i18n";
  */
 export default function SignupPage() {
   const t = useT();
-  const router = useRouter();
   const role = PUBLIC_SIGNUP_ROLE;
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -118,26 +116,23 @@ export default function SignupPage() {
       return;
     }
 
-    // "Confirm email" is OFF in Supabase: signUp returns a session and sends no
-    // email. Create the profile now (the callback that normally does this never
-    // runs) and go straight to the dashboard.
+    // A session here means Supabase's "Confirm email" setting is OFF — signUp
+    // logged the user in WITHOUT verifying they own this address. Refuse it:
+    // sign back out immediately so nobody gets into an account on an email that
+    // may not be theirs. Fix: enable Authentication → Providers → Email →
+    // "Confirm email" in the Supabase dashboard.
     if (data.session) {
-      await supabase.from("profiles").upsert(
-        {
-          id: data.session.user.id,
-          full_name: fullName.trim() || "New Player",
-          phone_number: phone.trim() || null,
-          role,
-          skill_level: skillLevel,
-        },
-        { onConflict: "id", ignoreDuplicates: true },
+      await supabase.auth.signOut();
+      setError(
+        t(
+          "Email confirmation is turned off on the server, so we can't verify this address. Please contact the Kuas Meda team before continuing.",
+          "በአገልጋዩ ላይ የኢሜይል ማረጋገጫ ጠፍቷል፣ ስለዚህ ይህን አድራሻ ማረጋገጥ አልቻልንም። ከመቀጠልዎ በፊት እባክዎ የ Kuas Meda ቡድንን ያነጋግሩ።",
+        ),
       );
-      router.replace(dashboardPathForRole(role));
-      router.refresh();
       return;
     }
 
-    // Confirmation is on — the confirmation email is on its way.
+    // Confirmation is on — the confirmation email/link is on its way.
     setSubmittedEmail(trimmedEmail);
   }
 
