@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AlertCircle, Loader2, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ import { useT } from "@/lib/i18n";
  */
 export default function SignupPage() {
   const t = useT();
+  const router = useRouter();
   const role = PUBLIC_SIGNUP_ROLE;
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -31,6 +33,21 @@ export default function SignupPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
+  const [resent, setResent] = useState(false);
+
+  async function handleResend() {
+    const supabase = createClient();
+    if (!supabase || !submittedEmail) return;
+    const next = dashboardPathForRole(role);
+    await supabase.auth.resend({
+      type: "signup",
+      email: submittedEmail,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+      },
+    });
+    setResent(true);
+  }
 
   async function handleSignup(e: React.FormEvent) {
     e.preventDefault();
@@ -63,7 +80,7 @@ export default function SignupPage() {
     const next = dashboardPathForRole(role);
     const emailRedirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
 
-    const { error: signUpError } = await supabase.auth.signUp({
+    const { data, error: signUpError } = await supabase.auth.signUp({
       email: trimmedEmail,
       password,
       options: {
@@ -89,8 +106,38 @@ export default function SignupPage() {
       return;
     }
 
-    // Email confirmation is on — nothing to redirect to yet. Tell them to
-    // check their inbox; the /auth/callback link finishes the job.
+    // Already-registered email: Supabase returns an obfuscated user with no
+    // identities and sends NO email. Say so instead of a false "check inbox".
+    if (data.user && data.user.identities && data.user.identities.length === 0) {
+      setError(
+        t(
+          "This email already has an account. Try logging in, or reset your password.",
+          "ይህ ኢሜይል አስቀድሞ መለያ አለው። ይግቡ ወይም የይለፍ ቃልዎን ዳግም ያስጀምሩ።",
+        ),
+      );
+      return;
+    }
+
+    // "Confirm email" is OFF in Supabase: signUp returns a session and sends no
+    // email. Create the profile now (the callback that normally does this never
+    // runs) and go straight to the dashboard.
+    if (data.session) {
+      await supabase.from("profiles").upsert(
+        {
+          id: data.session.user.id,
+          full_name: fullName.trim() || "New Player",
+          phone_number: phone.trim() || null,
+          role,
+          skill_level: skillLevel,
+        },
+        { onConflict: "id", ignoreDuplicates: true },
+      );
+      router.replace(dashboardPathForRole(role));
+      router.refresh();
+      return;
+    }
+
+    // Confirmation is on — the confirmation email is on its way.
     setSubmittedEmail(trimmedEmail);
   }
 
@@ -111,6 +158,19 @@ export default function SignupPage() {
             )}
           </p>
           <p className="mt-6 text-sm text-muted-foreground">
+            {t("Didn't get it? Check spam, or", "አልደረሰዎትም? ስፓም ይመልከቱ ወይም")}{" "}
+            <button
+              type="button"
+              onClick={handleResend}
+              disabled={resent}
+              className="font-semibold text-pitch hover:underline active:underline disabled:opacity-60 disabled:no-underline"
+            >
+              {resent
+                ? t("email resent ✓", "ኢሜይል እንደገና ተልኳል ✓")
+                : t("resend the email", "ኢሜይሉን እንደገና ላክ")}
+            </button>
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">
             {t("Already confirmed?", "አረጋግጠዋል?")}{" "}
             <Link
               href="/login"
