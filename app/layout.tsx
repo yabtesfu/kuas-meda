@@ -21,8 +21,8 @@ const ethiopic = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: "Kuas Meda · Book fields & find your football game in Addis Ababa",
-    template: "%s · Kuas Meda",
+    default: "Kuas Meda • Book fields & find your football game in Addis Ababa",
+    template: "Kuas Meda • %s",
   },
   description:
     "Kuas Meda helps players in Addis Ababa find nearby football fields, see available time slots, join open groups, and lets field operators manage bookings fairly.",

@@ -17,28 +17,41 @@ export function LogoMark({
   const grad = `${idPrefix}-pin-grad`;
   const clip = `${idPrefix}-pin-clip`;
   return (
-    <svg viewBox="0 0 64 64" className={className} role="img" aria-hidden="true" fill="none">
+    <svg
+      viewBox="284 79 432 432"
+      className={className}
+      role="img"
+      aria-hidden="true"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
       <defs>
-        <linearGradient id={grad} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#3cc177" />
-          <stop offset="1" stopColor="#178a49" />
+        <linearGradient id={grad} x1="0.28" y1="0" x2="0.72" y2="1">
+          <stop offset="0" stopColor="#3BBE74" />
+          <stop offset="1" stopColor="#149049" />
         </linearGradient>
         <clipPath id={clip}>
-          <circle cx="32" cy="26" r="19" />
-          <polygon points="17.5,37 46.5,37 32,58" />
+          <path d="M 357 234 A 143 143 0 1 1 643 234 C 643 330 545 390 500 491 C 455 390 357 330 357 234 Z" />
         </clipPath>
       </defs>
-      <circle cx="32" cy="26" r="19" fill={`url(#${grad})`} />
-      <polygon points="17.5,37 46.5,37 32,58" fill="#178a49" />
-      <g clipPath={`url(#${clip})`} fill="#ffffff" opacity="0.08">
-        <rect x="13" y="0" width="6" height="64" />
-        <rect x="25" y="0" width="6" height="64" />
-        <rect x="37" y="0" width="6" height="64" />
+      <path
+        d="M 357 234 A 143 143 0 1 1 643 234 C 643 330 545 390 500 491 C 455 390 357 330 357 234 Z"
+        fill={`url(#${grad})`}
+      />
+      <g clipPath={`url(#${clip})`} fill="#000" opacity="0.05">
+        <rect x="409" y="60" width="52" height="460" />
+        <rect x="513" y="60" width="52" height="460" />
+        <rect x="617" y="60" width="40" height="460" />
       </g>
-      <rect x="19" y="16.5" width="26" height="19" rx="4.5" fill="none" stroke="#ffffff" strokeWidth="3.4" />
-      <line x1="32" y1="16.5" x2="32" y2="35.5" stroke="#ffffff" strokeWidth="3.4" />
-      <circle cx="32" cy="26" r="4.6" fill="#ffffff" />
-      <circle cx="32" cy="26" r="1.8" fill="#06121c" />
+      <path
+        d="M 415 161 H 585 A 37 37 0 0 1 622 198 V 200 A 12 12 0 0 1 610 212 H 608 A 12 12 0 0 0 596 224 V 256 A 12 12 0 0 0 608 268 H 610 A 12 12 0 0 1 622 280 V 282 A 37 37 0 0 1 585 319 H 415 A 37 37 0 0 1 378 282 V 280 A 12 12 0 0 1 390 268 H 392 A 12 12 0 0 0 404 256 V 224 A 12 12 0 0 0 392 212 H 390 A 12 12 0 0 1 378 200 V 198 A 37 37 0 0 1 415 161 Z"
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth="26"
+      />
+      <path d="M500 162 V198 M500 282 V318" stroke="#ffffff" strokeWidth="20" />
+      <circle cx="500" cy="240" r="36" fill="none" stroke="#ffffff" strokeWidth="20" />
+      <circle cx="500" cy="240" r="17" fill="#0D1625" />
     </svg>
   );
 }
