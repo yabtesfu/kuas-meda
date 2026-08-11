@@ -1,0 +1,251 @@
+/* ---------------------------------------------------------------------------
+ * "The Kuas Meda way" + "The problem" — one frame, two staggered cards.
+ *
+ * The way card sits left; the problem card sits right and lower, so the pair
+ * reads as a diagonal. The gap at the top right is the phone's landing slot:
+ * the phone starts life in the hero and flies here as you scroll.
+ *
+ * A CSS Module, so nothing here can collide with globals.css. The card
+ * internals keep their existing global classes (.kmw-*, .problem-*) and are
+ * only re-tuned locally through :global() overrides scoped to .frame.
+ * ------------------------------------------------------------------------ */
+
+.band {
+  position: relative;
+  background:
+    radial-gradient(70rem 34rem at 62% 4%, rgba(34, 197, 94, 0.09), transparent 70%),
+    #070c10;
+  color: #e9f0f2;
+  padding-block: clamp(4rem, 9vw, 8rem);
+  overflow: clip;
+}
+
+.frame {
+  display: grid;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: 28px;
+  gap: clamp(1.75rem, 3vw, 3rem);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+/* --- the two cards -------------------------------------------------------- */
+.card {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: clamp(1.25rem, 2vw, 2rem);
+  padding: clamp(1.75rem, 3vw, 3.25rem);
+  background: linear-gradient(165deg, rgba(17, 27, 46, 0.9), rgba(10, 18, 32, 0.9));
+  box-shadow:
+    0 40px 80px -46px rgba(0, 0, 0, 0.9),
+    0 20px 60px -40px rgba(34, 197, 94, 0.35);
+}
+
+.way {
+  grid-column: 1 / span 7;
+  grid-row: 1;
+  align-self: start;
+}
+.problem {
+  grid-column: 3 / span 10;
+  grid-row: 2;
+  margin-top: clamp(-4rem, -4vw, -1rem);
+}
+.slot {
+  position: relative;
+  grid-column: 8 / span 5;
+  grid-row: 1;
+  justify-self: center;
+  align-self: center;
+  width: min(100%, 24rem);
+  aspect-ratio: 411 / 718;
+}
+
+/* --- headings ------------------------------------------------------------- */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(61, 220, 126, 0.35);
+  border-radius: 999px;
+  padding: 7px 14px;
+  background: rgba(34, 197, 94, 0.1);
+  color: #3ddc7e;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.eyebrowDot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 999px;
+  background: #2fd66f;
+  box-shadow: 0 0 10px #2fd66f;
+}
+.alert {
+  border-color: rgba(248, 113, 113, 0.3);
+  background: rgba(248, 113, 113, 0.12);
+  color: #fca5a5;
+}
+.alert .eyebrowDot {
+  background: #f87171;
+  box-shadow: 0 0 10px #f87171;
+}
+/* The Anton editorial tier (dotted İ) at a size that carries a whole card. */
+.title {
+  margin: clamp(1rem, 1.8vw, 1.65rem) 0 clamp(1rem, 1.6vw, 1.5rem);
+  color: #f4f8fc;
+  font-size: clamp(2.1rem, 3.9vw, 3.9rem);
+  /* Looser than the 0.92 default: at this size the İ dots of the Turkish
+   * uppercase need headroom, or the line above shaves them off. */
+  line-height: 1.02;
+  max-width: 15ch;
+}
+
+/* --- the problem card's own two columns ---------------------------------- */
+.problemBody {
+  display: grid;
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+  grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+}
+.clip {
+  position: relative;
+  overflow: hidden;
+  /* The clip's own 756x396 frame. Anything else crops the play out of shot. */
+  aspect-ratio: 756 / 396;
+  border: 1px solid rgba(94, 234, 138, 0.14);
+  border-radius: clamp(1rem, 1.6vw, 1.4rem);
+  background: #0a1220;
+  box-shadow: 0 30px 60px -32px rgba(0, 0, 0, 0.85);
+}
+
+/* --- the phone ------------------------------------------------------------ */
+.phone {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+/* Docked: hands the phone back to normal flow inside its slot and drops every
+ * scroll-driven transform, so nothing keeps recalculating once it has landed. */
+.phoneDocked {
+  position: absolute;
+  inset: 0;
+  animation: float 7s ease-in-out infinite;
+}
+.phoneInner {
+  height: 100%;
+  width: 100%;
+}
+.phoneImg {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 40px 45px rgba(0, 0, 0, 0.55));
+}
+.phoneGlow {
+  position: absolute;
+  top: 8%;
+  left: 8%;
+  width: 84%;
+  height: 84%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(34, 197, 94, 0.22), transparent);
+  pointer-events: none;
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* --- local re-tuning of the shared card internals ------------------------- */
+.frame :global(.kmw-list) {
+  margin-top: clamp(1rem, 1.8vw, 1.6rem);
+}
+.frame :global(.kmw-item) {
+  border-top-color: rgba(255, 255, 255, 0.1);
+  padding-block: clamp(0.9rem, 1.5vw, 1.25rem);
+}
+.frame :global(.kmw-item__icon) {
+  border-color: rgba(61, 220, 126, 0.28);
+  background: rgba(34, 197, 94, 0.12);
+  color: #3ddc7e;
+}
+.frame :global(.kmw-item__title) {
+  color: #f4f8fc;
+  font-size: clamp(1.02rem, 1.35vw, 1.2rem);
+}
+.frame :global(.kmw-item__body) {
+  color: rgba(226, 235, 245, 0.68);
+  font-size: clamp(0.92rem, 1.1vw, 1.03rem);
+}
+.frame :global(.kmw-item:hover),
+.frame :global(.kmw-item:focus-visible) {
+  background: rgba(255, 255, 255, 0.05);
+}
+.frame :global(.problem-list) {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  list-style: none;
+  padding: 0;
+}
+.frame :global(.problem-item) {
+  border-bottom-color: rgba(255, 255, 255, 0.09);
+}
+.frame :global(.problem-item__text) {
+  color: rgba(226, 235, 245, 0.72);
+}
+.frame :global(.problem-visual__media) {
+  display: block;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+/* --- responsive ----------------------------------------------------------- */
+@media (max-width: 1023.98px) {
+  .frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .way,
+  .problem,
+  .slot {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 0;
+  }
+  .slot {
+    order: -1;
+    width: min(100%, 19rem);
+    justify-self: center;
+  }
+  .problemBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .clip {
+    max-width: 22rem;
+    margin-inline: auto;
+    width: 100%;
+  }
+}
+@media (max-width: 640px) {
+  .frame {
+    padding-inline: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phoneDocked {
+    animation: none;
+  }
+}

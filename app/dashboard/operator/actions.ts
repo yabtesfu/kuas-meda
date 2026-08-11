@@ -315,7 +315,7 @@ export async function removePlayerFromGroup(
 
   if (!groupId || !playerId) return { ok: false, error: "Missing group or player." };
   if (!reason) {
-    return { ok: false, error: "Give a reason — the player and the admin both see it." };
+    return { ok: false, error: "Give a reason: the player and the admin both see it." };
   }
 
   const field = await fieldForOwnedGroup(supabase, operatorId, groupId);

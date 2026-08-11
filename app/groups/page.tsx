@@ -18,26 +18,29 @@ export default async function GroupsPage() {
 
   if (!user || !profile) {
     return (
-      <div className="container flex max-w-md flex-col items-center justify-center py-24 text-center">
-        <span className="grid h-14 w-14 place-items-center rounded-full bg-pitch-100 text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light">
-          <LogIn className="h-7 w-7" />
-        </span>
-        <h1 className="mt-5 text-2xl font-extrabold tracking-tight">
-          {t("Log in to find games", "ጨዋታ ለማግኘት ይግቡ")}
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t(
-            "Sign in to browse open groups and see your match score for each one.",
-            "ክፍት ቡድኖችን ለማየት እና ለእያንዳንዳቸው የተዛማጅነት ውጤትዎን ለማየት ይግቡ።",
-          )}
-        </p>
-        <div className="mt-6 flex gap-3">
-          <Button asChild>
-            <Link href="/login">{t("Log in", "ይግቡ")}</Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href="/signup">{t("Sign up", "ይመዝገቡ")}</Link>
-          </Button>
+      <div className="kx-canvas-light">
+        <div className="container flex min-h-[72vh] max-w-xl flex-col items-center justify-center py-16 text-center sm:py-24">
+          <span className="kx-eyebrow">
+            <LogIn className="h-3.5 w-3.5" />
+            {t("Members only", "ለአባላት ብቻ")}
+          </span>
+          <h1 className="kx-display mt-6">
+            {t("Log in to find games", "ጨዋታ ለማግኘት ይግቡ")}
+          </h1>
+          <p className="kx-lead mx-auto mt-5 max-w-md">
+            {t(
+              "Sign in to browse open groups and see your match score for each one.",
+              "ክፍት ቡድኖችን ለማየት እና ለእያንዳንዳቸው የተዛማጅነት ውጤትዎን ለማየት ይግቡ።",
+            )}
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Button asChild size="lg">
+              <Link href="/login">{t("Log in", "ይግቡ")}</Link>
+            </Button>
+            <Button asChild variant="outline" size="lg">
+              <Link href="/signup">{t("Sign up", "ይመዝገቡ")}</Link>
+            </Button>
+          </div>
         </div>
       </div>
     );

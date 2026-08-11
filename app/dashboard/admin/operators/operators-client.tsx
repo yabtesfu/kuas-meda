@@ -56,8 +56,8 @@ export default function OperatorsClient({
     <DashboardShell
       title={t("Field operators", "የሜዳ አንቀሳቃሾች")}
       description={t(
-        "Operators never sign up — you create their login here, approve them, then assign their fields.",
-        "አንቀሳቃሾች ራሳቸው አይመዘገቡም — መለያቸውን እዚህ ይፈጥራሉ፣ ያጸድቃሉ፣ ከዚያም ሜዳዎቻቸውን ይመድባሉ።",
+        "Operators never sign up: you create their login here, approve them, then assign their fields.",
+        "አንቀሳቃሾች ራሳቸው አይመዘገቡም፣ መለያቸውን እዚህ ይፈጥራሉ፣ ያጸድቃሉ፣ ከዚያም ሜዳዎቻቸውን ይመድባሉ።",
       )}
       nav={adminNav}
       allow={["admin"]}
@@ -254,8 +254,8 @@ function OperatorCard({ row }: { row: OperatorRow }) {
           ) : (
             <p className="mt-2 text-sm text-muted-foreground">
               {t(
-                "No fields assigned yet — assign one from the Fields screen.",
-                "እስካሁን የተመደበ ሜዳ የለም — ከሜዳዎች ገጽ ይመድቡ።",
+                "No fields assigned yet: assign one from the Fields screen.",
+                "እስካሁን የተመደበ ሜዳ የለም፣ ከሜዳዎች ገጽ ይመድቡ።",
               )}
             </p>
           )}

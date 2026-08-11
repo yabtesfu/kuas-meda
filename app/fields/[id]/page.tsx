@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { MapPin, Phone, ArrowLeft, Users, Wallet, Info } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { GroupCard } from "@/components/group-card";
 import { SlotRow } from "@/components/book-slot-button";
 import { FieldMap } from "@/components/field-map";
@@ -40,8 +41,8 @@ export default async function FieldDetailPage({
   const { id } = await params;
   const { t } = await getServerT();
 
+  // Public: guests may view the field; booking (below) requires an account.
   const { user, profile } = await getUserWithProfile();
-  if (!user || !profile) redirect("/login");
 
   const detail = await getFieldDetail(id);
   if (!detail) notFound();
@@ -51,11 +52,11 @@ export default async function FieldDetailPage({
   const availableCount = slots.filter((s) => s.status === "available").length;
   const bookable = isFieldBookable(field.status);
   const statusMeta = fieldStatusMeta(field.status);
-  const isPlayer = profile.role === "player";
+  const isPlayer = profile?.role === "player";
 
   const [myFieldReview, myOperatorReview] = await Promise.all([
-    isPlayer ? getMyFieldReview(field.id, user.id) : Promise.resolve(null),
-    isPlayer && operator
+    isPlayer && user ? getMyFieldReview(field.id, user.id) : Promise.resolve(null),
+    isPlayer && user && operator
       ? getMyOperatorReview(operator.id, user.id)
       : Promise.resolve(null),
   ]);
@@ -182,8 +183,8 @@ export default async function FieldDetailPage({
               <p className="mb-4 mt-1 text-sm text-muted-foreground">
                 {bookable
                   ? t(
-                      "Book a slot to reserve the pitch for your group. Pay on time — an unpaid slot can be given to another group.",
-                      "ለቡድንዎ ሜዳውን ለማስያዝ ክፍተት ይያዙ። በሰዓቱ ይክፈሉ — ያልተከፈለ ክፍተት ለሌላ ቡድን ሊሰጥ ይችላል።",
+                      "Book a slot to reserve the pitch for your group. Pay on time: an unpaid slot can be given to another group.",
+                      "ለቡድንዎ ሜዳውን ለማስያዝ ክፍተት ይያዙ። በሰዓቱ ይክፈሉ፣ ያልተከፈለ ክፍተት ለሌላ ቡድን ሊሰጥ ይችላል።",
                     )
                   : t(
                       "Bookings are paused on this pitch right now.",
@@ -195,6 +196,25 @@ export default async function FieldDetailPage({
                   <p className="text-sm text-muted-foreground">
                     {t(statusMeta.description, statusMeta.descriptionAm)}
                   </p>
+                ) : !user ? (
+                  <div className="rounded-xl border border-border bg-muted/40 p-4 text-center">
+                    <p className="text-sm text-muted-foreground">
+                      {availableCount > 0
+                        ? t(
+                            `${availableCount} open ${availableCount === 1 ? "slot" : "slots"}: log in to book.`,
+                            "ክፍት ቦታዎች አሉ፣ ለማስያዝ ይግቡ።",
+                          )
+                        : t("Log in to book a slot.", "ክፍተት ለማስያዝ ይግቡ።")}
+                    </p>
+                    <div className="mt-3 flex justify-center gap-2">
+                      <Button asChild size="sm">
+                        <Link href="/login">{t("Log in", "ይግቡ")}</Link>
+                      </Button>
+                      <Button asChild size="sm" variant="outline">
+                        <Link href="/signup">{t("Sign up", "ይመዝገቡ")}</Link>
+                      </Button>
+                    </div>
+                  </div>
                 ) : slots.length > 0 ? (
                   slots.map((slot) => <SlotRow key={slot.id} slot={slot} />)
                 ) : (
@@ -266,8 +286,8 @@ export default async function FieldDetailPage({
               </h2>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 {t(
-                  `Each player in a group owes ${formatBirr(field.monthly_fee_per_player)} a month to this field. The operator tracks it per player — if your group has paid but you haven't, the operator can leave you out until you do.`,
-                  `በቡድን ውስጥ ያለ እያንዳንዱ ተጫዋች ለዚህ ሜዳ በወር ${formatBirr(field.monthly_fee_per_player)} ይከፍላል። አንቀሳቃሹ በተጫዋች ይከታተላል — ቡድንዎ ከፍሎ እርስዎ ካልከፈሉ፣ እስኪከፍሉ ድረስ አንቀሳቃሹ ሊያስቀርዎ ይችላል።`,
+                  `Each player in a group owes ${formatBirr(field.monthly_fee_per_player)} a month to this field. The operator tracks it per player: if your group has paid but you haven't, the operator can leave you out until you do.`,
+                  `በቡድን ውስጥ ያለ እያንዳንዱ ተጫዋች ለዚህ ሜዳ በወር ${formatBirr(field.monthly_fee_per_player)} ይከፍላል። አንቀሳቃሹ በተጫዋች ይከታተላል፣ ቡድንዎ ከፍሎ እርስዎ ካልከፈሉ፣ እስኪከፍሉ ድረስ አንቀሳቃሹ ሊያስቀርዎ ይችላል።`,
                 )}
               </p>
             </CardContent>

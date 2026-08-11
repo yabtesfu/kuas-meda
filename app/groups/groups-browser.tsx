@@ -41,97 +41,115 @@ export function GroupsBrowser({
   });
 
   return (
-    <div className="container py-10">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">
-            {t("Open football groups", "ክፍት የእግር ኳስ ቡድኖች")}
-          </h1>
-          <p className="mt-2 max-w-2xl text-muted-foreground">
-            {t(
-              "Join a game that fits you. Each group shows a",
-              "የሚስማማዎትን ጨዋታ ይቀላቀሉ። እያንዳንዱ ቡድን",
-            )}{" "}
-            <span className="font-medium text-foreground">
-              {t("match score", "የተዛማጅነት ውጤት")}
-            </span>{" "}
-            {t(
-              "based on distance, skill level, reliability and timing.",
-              "ያሳያል፣ ይህም በርቀት፣ በክህሎት ደረጃ፣ በአስተማማኝነት እና በጊዜ ላይ የተመሠረተ ነው",
-            )}
-          </p>
+    <div>
+      {/* Cinematic hero band */}
+      <section className="kx-canvas-dark">
+        <div className="container py-14 sm:py-20">
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <span className="kx-eyebrow kx-eyebrow--on-dark">
+                {t("Open directory", "ክፍት ማውጫ")}
+              </span>
+              <h1 className="kx-display mt-5 text-white">
+                {t("Open football groups", "ክፍት የእግር ኳስ ቡድኖች")}
+              </h1>
+              <p className="kx-lead mt-5 text-white/70">
+                {t(
+                  "Join a game that fits you. Each group shows a",
+                  "የሚስማማዎትን ጨዋታ ይቀላቀሉ። እያንዳንዱ ቡድን",
+                )}{" "}
+                <span className="font-medium text-white">
+                  {t("match score", "የተዛማጅነት ውጤት")}
+                </span>{" "}
+                {t(
+                  "based on distance, skill level, reliability and timing.",
+                  "ያሳያል፣ ይህም በርቀት፣ በክህሎት ደረጃ፣ በአስተማማኝነት እና በጊዜ ላይ የተመሠረተ ነው",
+                )}
+              </p>
+            </div>
+            <Button asChild size="lg" variant="outline" className="shrink-0">
+              <Link href="/groups/create">
+                <Plus className="h-4 w-4" /> {t("Create a group", "ቡድን ይፍጠሩ")}
+              </Link>
+            </Button>
+          </div>
         </div>
-        <Button asChild>
-          <Link href="/groups/create">
-            <Plus className="h-4 w-4" /> {t("Create a group", "ቡድን ይፍጠሩ")}
-          </Link>
-        </Button>
-      </div>
+      </section>
 
-      <div className="mb-4 flex items-center gap-2 rounded-lg bg-pitch-100 px-3 py-2 text-sm text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light">
-        <Sparkles className="h-4 w-4" />
-        {t("Sorted by best match for", "በተሻለ ተዛማጅነት የተደረደረ ለ")}{" "}
-        <strong>{playerName}</strong>{" "}
-        {t(`(${playerSkill} level)`, `(${playerSkill} ደረጃ)`)}
-      </div>
+      {/* Filters + results */}
+      <section className="kx-canvas-light">
+        <div className="container py-12 sm:py-16">
+          {/* Sorted-by-match banner */}
+          <div className="inline-flex items-center gap-2 rounded-full bg-pitch-100 px-4 py-2 text-sm text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light">
+            <Sparkles className="h-4 w-4 shrink-0" />
+            <span>
+              {t("Sorted by best match for", "በተሻለ ተዛማጅነት የተደረደረ ለ")}{" "}
+              <strong>{playerName}</strong>{" "}
+              {t(`(${playerSkill} level)`, `(${playerSkill} ደረጃ)`)}
+            </span>
+          </div>
 
-      {/* Filters */}
-      <div className="mb-8 grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-[1fr_180px_180px]">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder={t(
-              "Search groups, fields or areas…",
-              "ቡድን፣ ሜዳ ወይም አካባቢ ይፈልጉ…",
-            )}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="pl-9"
-          />
-        </div>
-        <Select
-          value={skill}
-          onChange={(e) => setSkill(e.target.value as SkillLevel | "all")}
-        >
-          <option value="all">{t("Any skill level", "ማንኛውም የክህሎት ደረጃ")}</option>
-          <option value="beginner">{t("Beginner", "ጀማሪ")}</option>
-          <option value="intermediate">{t("Intermediate", "መካከለኛ")}</option>
-          <option value="advanced">{t("Advanced", "የተራቀቀ")}</option>
-          <option value="mixed">{t("Mixed level", "የተቀላቀለ ደረጃ")}</option>
-        </Select>
-        <Select
-          value={availability}
-          onChange={(e) => setAvailability(e.target.value)}
-        >
-          <option value="all">{t("All groups", "ሁሉም ቡድኖች")}</option>
-          <option value="open">{t("Has open spots", "ክፍት ቦታ ያለው")}</option>
-        </Select>
-      </div>
+          {/* Filters */}
+          <div className="mt-6 grid gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:grid-cols-[1fr_180px_180px]">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder={t(
+                  "Search groups, fields or areas…",
+                  "ቡድን፣ ሜዳ ወይም አካባቢ ይፈልጉ…",
+                )}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="pl-9"
+              />
+            </div>
+            <Select
+              value={skill}
+              onChange={(e) => setSkill(e.target.value as SkillLevel | "all")}
+            >
+              <option value="all">
+                {t("Any skill level", "ማንኛውም የክህሎት ደረጃ")}
+              </option>
+              <option value="beginner">{t("Beginner", "ጀማሪ")}</option>
+              <option value="intermediate">{t("Intermediate", "መካከለኛ")}</option>
+              <option value="advanced">{t("Advanced", "የተራቀቀ")}</option>
+              <option value="mixed">{t("Mixed level", "የተቀላቀለ ደረጃ")}</option>
+            </Select>
+            <Select
+              value={availability}
+              onChange={(e) => setAvailability(e.target.value)}
+            >
+              <option value="all">{t("All groups", "ሁሉም ቡድኖች")}</option>
+              <option value="open">{t("Has open spots", "ክፍት ቦታ ያለው")}</option>
+            </Select>
+          </div>
 
-      <div className="mb-4">
-        <Badge variant="muted">
-          {t(`${filtered.length} groups`, `${filtered.length} ቡድኖች`)}
-        </Badge>
-      </div>
+          <div className="mb-8 mt-6">
+            <Badge variant="muted">
+              {t(`${filtered.length} groups`, `${filtered.length} ቡድኖች`)}
+            </Badge>
+          </div>
 
-      {filtered.length > 0 ? (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((group) => (
-            <GroupCard
-              key={group.id}
-              group={group}
-              matchScore={group.match_score}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="rounded-2xl border border-dashed border-border py-20 text-center text-muted-foreground">
-          {t(
-            "No groups match your filters yet.",
-            "እስካሁን ከማጣሪያዎችዎ ጋር የሚዛመድ ቡድን የለም",
+          {filtered.length > 0 ? (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {filtered.map((group) => (
+                <GroupCard
+                  key={group.id}
+                  group={group}
+                  matchScore={group.match_score}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-border bg-card/60 py-20 text-center text-muted-foreground">
+              {t(
+                "No groups match your filters yet.",
+                "እስካሁን ከማጣሪያዎችዎ ጋር የሚዛመድ ቡድን የለም",
+              )}
+            </div>
           )}
         </div>
-      )}
+      </section>
     </div>
   );
 }

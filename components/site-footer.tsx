@@ -1,10 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { Facebook, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { useSession } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import type { UserRole } from "@/types/database";
+
+const SOCIALS = [
+  { label: "Facebook", href: "https://facebook.com", Icon: Facebook },
+  { label: "Instagram", href: "https://instagram.com", Icon: Instagram },
+  { label: "LinkedIn", href: "https://linkedin.com", Icon: Linkedin },
+  { label: "X", href: "https://x.com", Icon: Twitter },
+  { label: "YouTube", href: "https://youtube.com", Icon: Youtube },
+];
 
 type Column = { title: string; titleAm: string; links: { href: string; label: string; labelAm: string }[] };
 
@@ -145,10 +154,10 @@ export function SiteFooter() {
   return (
     <footer className="site-footer-surface">
       <div aria-hidden className="site-footer-texture" />
-      <div className="container relative max-w-[1240px] py-12 sm:py-14">
+      <div className="relative mx-auto w-full max-w-[1760px] px-4 py-12 sm:px-8 sm:py-14 lg:px-12">
         <div className="site-footer-grid">
           <div className="max-w-sm">
-            <Logo className="site-footer-logo" markClassName="h-10 w-10" wordClassName="text-xl" />
+            <Logo className="site-footer-logo" markClassName="h-7 w-7" wordClassName="text-base" />
             <p className="mt-4 text-sm leading-6 opacity-60">
               {t(
                 "Find nearby football fields, join open groups, and book fair time slots across Addis Ababa. Built for players, organizers, and field operators.",
@@ -175,13 +184,26 @@ export function SiteFooter() {
 
         <div className="site-footer-bottom">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span>{t("Privacy Policy", "የግላዊነት ፖሊሲ")}</span>
+            <span>© 2026 Kuas Meda.</span>
             <span aria-hidden>·</span>
-            <span>{t("Returns and refunds", "ተመላሽ እና ማካካሻ")}</span>
+            <span>{t("All rights reserved.", "መብቱ በህግ የተጠበቀ ነው።")}</span>
             <span aria-hidden>·</span>
-            <span>{t("Terms and conditions", "ውሎች እና ሁኔታዎች")}</span>
+            <span>{t("Built for Addis Ababa.", "ለአዲስ አበባ የተሰራ።")}</span>
           </p>
-          <p>© 2026 Kuas Meda. {t("Build for Addis Ababa.", "ለአዲስ አበባ የተሰራ።")}</p>
+          <div className="flex items-center gap-2">
+            {SOCIALS.map((s) => (
+              <a
+                key={s.label}
+                href={s.href}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={s.label}
+                className="grid h-9 w-9 place-items-center rounded-full border border-white/10 text-white/70 transition-[color,border-color,transform] hover:-translate-y-0.5 hover:border-pitch/50 hover:text-pitch-light"
+              >
+                <s.Icon className="h-[16px] w-[16px]" />
+              </a>
+            ))}
+          </div>
         </div>
       </div>
     </footer>

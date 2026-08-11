@@ -217,7 +217,7 @@ export async function removeMemberAsCaptain(
 
   if (!groupId || !playerId) return { ok: false, error: "Missing group or player." };
   if (!reason) {
-    return { ok: false, error: "Give a reason — the player sees it." };
+    return { ok: false, error: "Give a reason: the player sees it." };
   }
 
   const { data: group } = await supabase
@@ -231,7 +231,7 @@ export async function removeMemberAsCaptain(
     return { ok: false, error: "Only the group's captain can remove a player." };
   }
   if (playerId === user.id) {
-    return { ok: false, error: "You can't remove yourself — cancel the group instead." };
+    return { ok: false, error: "You can't remove yourself: cancel the group instead." };
   }
 
   const { error } = await supabase

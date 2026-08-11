@@ -76,8 +76,8 @@ export default function PlayerDashboard({
           </p>
           <p className="mt-1 text-sm text-red-700 dark:text-red-300/90">
             {t(
-              "Even when your group has paid as a whole, the field operator tracks each player separately — and can leave you out until your share is settled.",
-              "ቡድንዎ በአጠቃላይ ቢከፍልም፣ የሜዳ አንቀሳቃሹ እያንዳንዱን ተጫዋች ለብቻው ይከታተላል — ድርሻዎ እስኪከፈል ድረስም ሊያስቀርዎ ይችላል።",
+              "Even when your group has paid as a whole, the field operator tracks each player separately: and can leave you out until your share is settled.",
+              "ቡድንዎ በአጠቃላይ ቢከፍልም፣ የሜዳ አንቀሳቃሹ እያንዳንዱን ተጫዋች ለብቻው ይከታተላል፣ ድርሻዎ እስኪከፈል ድረስም ሊያስቀርዎ ይችላል።",
             )}
           </p>
           <ul className="mt-3 space-y-1.5">

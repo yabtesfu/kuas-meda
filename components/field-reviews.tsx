@@ -221,8 +221,8 @@ export function OperatorFeedback({
             <p className="mt-1.5 flex items-start gap-1.5 text-xs text-muted-foreground">
               <Lock className="mt-0.5 h-3 w-3 shrink-0" />
               {t(
-                "Your score counts towards their public rating. This note is private — only you and the Kuas Meda admins can read it.",
-                "ውጤትዎ ወደ ይፋዊ ደረጃቸው ይታሰባል። ይህ ማስታወሻ ግላዊ ነው — እርስዎ እና የ Kuas Meda አስተዳዳሪዎች ብቻ ማንበብ ይችላሉ።",
+                "Your score counts towards their public rating. This note is private: only you and the Kuas Meda admins can read it.",
+                "ውጤትዎ ወደ ይፋዊ ደረጃቸው ይታሰባል። ይህ ማስታወሻ ግላዊ ነው፣ እርስዎ እና የ Kuas Meda አስተዳዳሪዎች ብቻ ማንበብ ይችላሉ።",
               )}
             </p>
           </div>

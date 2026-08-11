@@ -199,8 +199,8 @@ export default async function GroupDetailPage({
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 {t(
-                  "Their rating comes from the squads they've played in before — check it before you accept.",
-                  "ደረጃቸው ቀደም ብለው ከተጫወቱባቸው ቡድኖች ይመጣል — ከመቀበልዎ በፊት ይመልከቱት።",
+                  "Their rating comes from the squads they've played in before: check it before you accept.",
+                  "ደረጃቸው ቀደም ብለው ከተጫወቱባቸው ቡድኖች ይመጣል፣ ከመቀበልዎ በፊት ይመልከቱት።",
                 )}
               </p>
               <div className="mt-4 space-y-3">

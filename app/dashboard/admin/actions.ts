@@ -198,7 +198,7 @@ export async function banUser(
   const reason = String(formData.get("reason") ?? "").trim();
 
   if (!userId) return { ok: false, error: "Missing user." };
-  if (!reason) return { ok: false, error: "Give a reason — the user sees it." };
+  if (!reason) return { ok: false, error: "Give a reason: the user sees it." };
   if (userId === adminId) {
     return { ok: false, error: "You can't ban your own account." };
   }

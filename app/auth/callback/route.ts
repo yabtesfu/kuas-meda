@@ -1,6 +1,7 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, after, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { dashboardPathForRole } from "@/lib/auth/roles";
+import { sendWelcomeEmail } from "@/lib/email/welcome";
 import type { UserRole } from "@/types/database";
 
 /**
@@ -43,21 +44,35 @@ export async function GET(request: NextRequest) {
   const meta = user.user_metadata ?? {};
   const role = (meta.role as UserRole) ?? "player";
 
-  const { error: upsertError } = await supabase.from("profiles").upsert(
-    {
-      id: user.id,
-      full_name: (meta.full_name as string)?.trim() || "New Player",
-      phone_number: (meta.phone_number as string | null) ?? null,
-      role,
-      skill_level: (meta.skill_level as string) ?? "intermediate",
-    },
-    { onConflict: "id", ignoreDuplicates: true },
-  );
+  const { data: created, error: upsertError } = await supabase
+    .from("profiles")
+    .upsert(
+      {
+        id: user.id,
+        full_name: (meta.full_name as string)?.trim() || "New Player",
+        phone_number: (meta.phone_number as string | null) ?? null,
+        role,
+        skill_level: (meta.skill_level as string) ?? "intermediate",
+      },
+      { onConflict: "id", ignoreDuplicates: true },
+    )
+    .select("id");
 
   if (upsertError) {
     // Profile creation failed (e.g. RLS/constraint). Surface it rather than
     // dropping the user on a dashboard with no profile.
     return loginWithError("profile_failed");
+  }
+
+  // With ignoreDuplicates a row is returned only on the FIRST insert, so this
+  // fires exactly once per account: send the welcome email. Best-effort — it
+  // swallows its own errors and is capped by its own SMTP timeout, so it never
+  // breaks or noticeably stalls the confirmation redirect.
+  if (created && created.length > 0 && user.email) {
+    // Send after the response is flushed so the confirmation redirect never
+    // waits on the SMTP round-trip; the serverless invocation stays alive for it.
+    const email = user.email;
+    after(() => sendWelcomeEmail({ to: email }));
   }
 
   // Prefer the role's real dashboard; fall back to a provided safe path.

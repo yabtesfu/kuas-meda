@@ -24,7 +24,6 @@ export default function SignupPage() {
   const t = useT();
   const role = PUBLIC_SIGNUP_ROLE;
   const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
   const [skillLevel, setSkillLevel] = useState("intermediate");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -87,7 +86,6 @@ export default function SignupPage() {
         // insert — see supabase/schema.sql; the DB trigger was removed).
         data: {
           full_name: fullName.trim(),
-          phone_number: phone.trim() || null,
           role,
           skill_level: skillLevel,
         },
@@ -138,34 +136,43 @@ export default function SignupPage() {
 
   if (submittedEmail) {
     return (
-      <div className="container flex max-w-md flex-col justify-center py-16">
-        <Card className="p-8 text-center">
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-pitch-100 text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light">
-            <MailCheck className="h-7 w-7" />
-          </span>
-          <h1 className="mt-5 text-2xl font-extrabold tracking-tight">
-            {t("Check your email", "ኢሜይልዎን ያረጋግጡ")}
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {t(
-              `We sent a confirmation link to ${submittedEmail}. Click it to activate your account and finish signing in.`,
-              `የማረጋገጫ አገናኝ ወደ ${submittedEmail} ልከናል። መለያዎን ለማንቃት እና መግባትዎን ለማጠናቀቅ ይጫኑት።`,
-            )}
-          </p>
-          <p className="mt-6 text-sm text-muted-foreground">
-            {t("Didn't get it? Check spam, or", "አልደረሰዎትም? ስፓም ይመልከቱ ወይም")}{" "}
-            <button
-              type="button"
-              onClick={handleResend}
-              disabled={resent}
-              className="font-semibold text-pitch hover:underline active:underline disabled:opacity-60 disabled:no-underline"
-            >
-              {resent
-                ? t("email resent ✓", "ኢሜይል እንደገና ተልኳል ✓")
-                : t("resend the email", "ኢሜይሉን እንደገና ላክ")}
-            </button>
-          </p>
-          <p className="mt-2 text-sm text-muted-foreground">
+      <div className="kx-canvas-light">
+        <div className="container flex min-h-[72vh] max-w-md flex-col justify-center py-16 sm:py-24">
+          <div className="mb-8 text-center">
+            <span className="kx-eyebrow">
+              {t("Almost there", "ተቃርበዋል")}
+            </span>
+            <h1 className="kx-display mt-5">
+              {t("Check your email", "ኢሜይልዎን ያረጋግጡ")}
+            </h1>
+          </div>
+
+          <Card className="p-6 text-center sm:p-8">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-pitch-100 text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light">
+              <MailCheck className="h-7 w-7" />
+            </span>
+            <p className="mt-5 text-sm text-muted-foreground">
+              {t(
+                `We sent a confirmation link to ${submittedEmail}. Click it to activate your account and finish signing in.`,
+                `የማረጋገጫ አገናኝ ወደ ${submittedEmail} ልከናል። መለያዎን ለማንቃት እና መግባትዎን ለማጠናቀቅ ይጫኑት።`,
+              )}
+            </p>
+            <p className="mt-6 text-sm text-muted-foreground">
+              {t("Didn't get it? Check spam, or", "አልደረሰዎትም? ስፓም ይመልከቱ ወይም")}{" "}
+              <button
+                type="button"
+                onClick={handleResend}
+                disabled={resent}
+                className="font-semibold text-pitch hover:underline active:underline disabled:opacity-60 disabled:no-underline"
+              >
+                {resent
+                  ? t("email resent ✓", "ኢሜይል እንደገና ተልኳል ✓")
+                  : t("resend the email", "ኢሜይሉን እንደገና ላክ")}
+              </button>
+            </p>
+          </Card>
+
+          <p className="mt-6 text-center text-sm text-muted-foreground">
             {t("Already confirmed?", "አረጋግጠዋል?")}{" "}
             <Link
               href="/login"
@@ -174,26 +181,28 @@ export default function SignupPage() {
               {t("Log in", "ይግቡ")}
             </Link>
           </p>
-        </Card>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="container flex max-w-lg flex-col justify-center py-16">
-      <div className="mb-8 text-center">
-        <h1 className="text-3xl font-extrabold tracking-tight">
-          {t("Create your player account", "የተጫዋች መለያዎን ይፍጠሩ")}
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t(
-            "Find pitches near you, join open groups, and keep your games running.",
-            "በአቅራቢያዎ ያሉ ሜዳዎችን ያግኙ፣ ክፍት ቡድኖችን ይቀላቀሉ፣ ጨዋታዎችዎንም ይቀጥሉ።",
-          )}
-        </p>
-      </div>
+    <div className="kx-canvas-light">
+      <div className="container flex min-h-[72vh] max-w-lg flex-col justify-center py-16 sm:py-24">
+        <div className="mb-8 text-center">
+          <span className="kx-eyebrow">{t("Players", "ተጫዋቾች")}</span>
+          <h1 className="kx-display mt-5">
+            {t("Create your player account", "የተጫዋች መለያዎን ይፍጠሩ")}
+          </h1>
+          <p className="kx-lead mx-auto mt-4 max-w-md">
+            {t(
+              "Find pitches near you, join open groups, and keep your games running.",
+              "በአቅራቢያዎ ያሉ ሜዳዎችን ያግኙ፣ ክፍት ቡድኖችን ይቀላቀሉ፣ ጨዋታዎችዎንም ይቀጥሉ።",
+            )}
+          </p>
+        </div>
 
-      <Card className="p-6">
+        <Card className="p-6 sm:p-8">
         <form onSubmit={handleSignup} className="space-y-5" noValidate>
           {error && (
             <div
@@ -205,32 +214,15 @@ export default function SignupPage() {
             </div>
           )}
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <Label htmlFor="name">{t("Full name", "ሙሉ ስም")}</Label>
-              <Input
-                id="name"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder={t("e.g. Abel Tesfaye", "ለምሳሌ አቤል ተስፋዬ")}
-                required
-              />
-            </div>
-            <div>
-              <Label htmlFor="phone">
-                {t("Phone number", "ስልክ ቁጥር")}{" "}
-                <span className="font-normal text-muted-foreground">
-                  {t("(optional)", "(አማራጭ)")}
-                </span>
-              </Label>
-              <Input
-                id="phone"
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+251 9.. .. .. .."
-              />
-            </div>
+          <div>
+            <Label htmlFor="name">{t("Full name", "ሙሉ ስም")}</Label>
+            <Input
+              id="name"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder={t("e.g. Abel Tesfaye", "ለምሳሌ አቤል ተስፋዬ")}
+              required
+            />
           </div>
 
           <div>
@@ -285,30 +277,31 @@ export default function SignupPage() {
               : t("Create account", "መለያ ይፍጠሩ")}
           </Button>
         </form>
-      </Card>
+        </Card>
 
-      <p className="mt-6 text-center text-sm text-muted-foreground">
-        {t("Already have an account?", "መለያ አለዎት?")}{" "}
-        <Link
-          href="/login"
-          className="font-semibold text-pitch hover:underline active:underline"
-        >
-          {t("Log in", "ይግቡ")}
-        </Link>
-      </p>
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          {t("Already have an account?", "መለያ አለዎት?")}{" "}
+          <Link
+            href="/login"
+            className="font-semibold text-pitch hover:underline active:underline"
+          >
+            {t("Log in", "ይግቡ")}
+          </Link>
+        </p>
 
-      <p className="mt-3 text-center text-xs leading-5 text-muted-foreground">
-        {t(
-          "Run a football field? Operator accounts are opened by the Kuas Meda team, not from this page.",
-          "የእግር ኳስ ሜዳ ያንቀሳቅሳሉ? የአንቀሳቃሽ መለያዎች በ Kuas Meda ቡድን ይከፈታሉ እንጂ ከዚህ ገጽ አይደለም።",
-        )}{" "}
-        <Link
-          href="/support"
-          className="font-semibold text-pitch hover:underline active:underline"
-        >
-          {t("Talk to us", "ያነጋግሩን")}
-        </Link>
-      </p>
+        <p className="mt-3 text-center text-xs leading-5 text-muted-foreground">
+          {t(
+            "Run a football field? Operator accounts are opened by the Kuas Meda team, not from this page.",
+            "የእግር ኳስ ሜዳ ያንቀሳቅሳሉ? የአንቀሳቃሽ መለያዎች በ Kuas Meda ቡድን ይከፈታሉ እንጂ ከዚህ ገጽ አይደለም።",
+          )}{" "}
+          <Link
+            href="/support"
+            className="font-semibold text-pitch hover:underline active:underline"
+          >
+            {t("Talk to us", "ያነጋግሩን")}
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

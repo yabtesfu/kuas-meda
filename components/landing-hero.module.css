@@ -1,0 +1,294 @@
+/* ---------------------------------------------------------------------------
+ * Landing hero — a sticky "stage" that the scroll scrubs away.
+ *
+ * The section is 185vh tall; the stage inside sticks for the first screen, so
+ * scrolling fades the copy up and out, darkens the photo, and eases the whole
+ * stage back before the next band takes over. Scoped as a CSS module so this
+ * file never collides with globals.css.
+ * ------------------------------------------------------------------------ */
+
+.hero {
+  position: relative;
+  height: 185vh;
+  background: #070c10;
+  /* Tuck under the sticky site header so the photo runs to the very top. */
+  margin-top: -5.3rem;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: 100vh;
+  height: 100svh;
+  flex-direction: column;
+  overflow: hidden;
+  transform-origin: 50% 40%;
+  will-change: transform;
+}
+
+/* --- background slideshow ------------------------------------------------ */
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+.slide img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  filter: saturate(0.72) brightness(0.8) contrast(1.08);
+}
+/* Ken Burns: the class is added only while a slide is showing, so React
+ * re-adding it on the next turn restarts the drift from the top. */
+.kenburns img {
+  animation: kb 9s ease-out both;
+  will-change: transform;
+}
+@keyframes kb {
+  from {
+    transform: scale(1.14) translateX(1.5%);
+  }
+  to {
+    transform: scale(1.02) translateX(0);
+  }
+}
+
+.tint {
+  position: absolute;
+  inset: 0;
+  background: #1c7a44;
+  mix-blend-mode: soft-light;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(7, 12, 16, 0.72) 0%,
+    rgba(7, 12, 16, 0.18) 42%,
+    rgba(7, 12, 16, 0.9) 100%
+  );
+  pointer-events: none;
+}
+/* Fades in as you scroll — the stage "goes dark" before it is released. */
+.dark {
+  position: absolute;
+  inset: 0;
+  background: #070c10;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Invisible anchor: the resting place of the app phone on first load. It hangs
+ * past the bottom of the stage on purpose, so the phone straddles the hero and
+ * the band that follows. */
+.phoneOrigin {
+  position: absolute;
+  right: clamp(1rem, 6vw, 6.5rem);
+  bottom: -14%;
+  z-index: 3;
+  width: min(26rem, 30vw);
+  aspect-ratio: 411 / 718;
+  pointer-events: none;
+}
+@media (max-width: 1023.98px) {
+  .phoneOrigin {
+    display: none;
+  }
+}
+
+/* --- hero copy ----------------------------------------------------------- */
+.content {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  width: 100%;
+  max-width: 1320px;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 48px;
+  margin: 0 auto;
+  padding: 5.3rem 28px 0;
+}
+.copy {
+  display: flex;
+  max-width: 800px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 26px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(61, 220, 126, 0.4);
+  border-radius: 999px;
+  padding: 7px 14px;
+  background: rgba(7, 18, 12, 0.55);
+  backdrop-filter: blur(8px);
+  color: #3ddc7e;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+.badgeDot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 999px;
+  background: #2fd66f;
+  box-shadow: 0 0 10px #2fd66f;
+}
+.title {
+  margin: 0;
+  color: #e9f0f2;
+  font-family: var(--font-anton), var(--font-ethiopic), system-ui, sans-serif;
+  font-size: clamp(60px, 8vw, 124px);
+  font-weight: 400;
+  letter-spacing: 0.008em;
+  line-height: 0.92;
+  text-shadow: 0 4px 40px rgba(0, 0, 0, 0.45);
+  text-transform: uppercase;
+}
+.titleAccent {
+  color: #2fd66f;
+}
+.lead {
+  margin: 0;
+  max-width: 460px;
+  color: #dbe6ea;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 15px 30px;
+  font-size: 15px;
+  text-decoration: none;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease,
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.btnPrimary {
+  background: #2fd66f;
+  color: #06130b;
+  font-weight: 800;
+}
+.btnPrimary:hover {
+  background: #3ddc7e;
+  color: #06130b;
+  transform: translateY(-2px);
+}
+.btnGhost {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(7, 12, 16, 0.45);
+  backdrop-filter: blur(8px);
+  color: #e9f0f2;
+  font-weight: 700;
+}
+.btnGhost:hover {
+  border-color: #2fd66f;
+  color: #3ddc7e;
+  transform: translateY(-2px);
+}
+
+/* --- bottom row: stats · dots · scroll cue -------------------------------- */
+.bottom {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  width: 100%;
+  max-width: 1320px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 auto;
+  padding: 0 28px 30px;
+}
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+}
+.statValue {
+  color: #3ddc7e;
+  font-family: var(--font-anton), var(--font-ethiopic), system-ui, sans-serif;
+  font-size: 30px;
+  line-height: 1.1;
+}
+.statLabel {
+  color: #c7d3d8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dot {
+  width: 22px;
+  height: 4px;
+  border: none;
+  border-radius: 999px;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  transition: background-color 0.4s ease, width 0.4s ease;
+}
+.dotActive {
+  width: 34px;
+  background: #2fd66f;
+}
+.cue {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #c7d3d8;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.cueArrow {
+  display: inline-block;
+}
+
+@media (max-width: 640px) {
+  .content {
+    padding-inline: 20px;
+  }
+  .bottom {
+    padding-inline: 20px;
+  }
+  .stats {
+    gap: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    transition: none;
+  }
+  .kenburns img {
+    animation: none;
+  }
+  .btn:hover {
+    transform: none;
+  }
+}

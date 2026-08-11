@@ -107,16 +107,16 @@ export const FIELD_STATUS_OPTIONS: {
     label: "Out of service",
     labelAm: "ከአገልግሎት ውጭ",
     tone: "danger",
-    description: "Visible but not bookable — pitch damage, flooding, power cut.",
-    descriptionAm: "ይታያል ግን አይያዝም — የሜዳ ጉዳት፣ ጎርፍ፣ የመብራት መቋረጥ።",
+    description: "Visible but not bookable: pitch damage, flooding, power cut.",
+    descriptionAm: "ይታያል ግን አይያዝም፣ የሜዳ ጉዳት፣ ጎርፍ፣ የመብራት መቋረጥ።",
   },
   {
     value: "under_construction",
     label: "Under construction",
     labelAm: "በግንባታ ላይ",
     tone: "warning",
-    description: "Visible but not bookable — works in progress.",
-    descriptionAm: "ይታያል ግን አይያዝም — ስራ በሂደት ላይ ነው።",
+    description: "Visible but not bookable: works in progress.",
+    descriptionAm: "ይታያል ግን አይያዝም፣ ስራ በሂደት ላይ ነው።",
   },
 ];
 

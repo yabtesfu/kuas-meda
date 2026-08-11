@@ -18,10 +18,12 @@ const buttonVariants = cva(
         link: "text-pitch underline-offset-4 hover:underline active:underline",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 px-3",
-        lg: "h-12 px-8 text-base",
-        icon: "h-10 w-10",
+        default: "h-9 px-3.5 py-1.5",
+        sm: "h-8 px-3 text-xs",
+        // 40px tall with 24px side padding — DESIGN-nike.md's pill, trimmed to
+        // our scale and still above the 40px comfortable-tap floor.
+        lg: "h-10 px-6 text-sm",
+        icon: "h-9 w-9",
       },
     },
     defaultVariants: {

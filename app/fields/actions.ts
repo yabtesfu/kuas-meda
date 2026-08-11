@@ -99,7 +99,7 @@ export async function rateField(
 
   revalidatePath(`/fields/${fieldId}`);
   revalidatePath("/fields");
-  return { ok: true, message: "Thanks — your review is live on this field." };
+  return { ok: true, message: "Thanks! Your review is live on this field." };
 }
 
 /**

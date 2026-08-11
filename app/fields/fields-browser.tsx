@@ -37,7 +37,7 @@ export function FieldsBrowser({ fields }: { fields: BrowseField[] }) {
   return (
     <>
       {/* Filters */}
-      <div className="mb-8 grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-[1fr_180px_160px]">
+      <div className="grid gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:grid-cols-[1fr_180px_160px] sm:p-5">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -66,10 +66,11 @@ export function FieldsBrowser({ fields }: { fields: BrowseField[] }) {
         </Select>
       </div>
 
-      <div className="mb-4 flex items-center gap-2">
+      <div className="mb-6 mt-6 flex items-center gap-3">
         <Badge variant="muted">
           {t(`${filtered.length} fields`, `${filtered.length} ሜዳዎች`)}
         </Badge>
+        <span className="h-px flex-1 bg-border" />
       </div>
 
       {filtered.length > 0 ? (
@@ -79,11 +80,13 @@ export function FieldsBrowser({ fields }: { fields: BrowseField[] }) {
           ))}
         </div>
       ) : (
-        <div className="rounded-2xl border border-dashed border-border py-20 text-center text-muted-foreground">
-          {t(
-            "No fields match your filters yet.",
-            "እስካሁን ከማጣሪያዎችዎ ጋር የሚዛመድ ሜዳ የለም",
-          )}
+        <div className="rounded-2xl border border-dashed border-border bg-card/50 py-20 text-center">
+          <p className="kx-lead mx-auto max-w-sm">
+            {t(
+              "No fields match your filters yet.",
+              "እስካሁን ከማጣሪያዎችዎ ጋር የሚዛመድ ሜዳ የለም",
+            )}
+          </p>
         </div>
       )}
     </>

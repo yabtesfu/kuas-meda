@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/logo";
-import { ThemeToggle, LangToggle } from "@/components/site-controls";
+import { LangToggle, ThemeToggle } from "@/components/site-controls";
 import { Button } from "@/components/ui/button";
 import { LogoutButton } from "@/components/logout-button";
 import { cn } from "@/lib/utils";
@@ -17,14 +17,12 @@ import type { UserRole } from "@/types/database";
 type NavItem = { href: string; en: string; am: string };
 
 /**
- * The top nav is the single, role-scoped navigation for the whole app — there
- * is no separate dashboard sidebar, so the same links never appear twice. A
- * guest gets the marketing links; a signed-in user gets their full role nav
- * from the single source of truth in lib/nav.
+ * Full-width top bar: logo pinned to the left edge, a centered links-only pill,
+ * and the language + auth controls pinned to the right edge. The links pill is
+ * the single, role-scoped navigation (from lib/nav).
  */
 const GUEST_NAV: NavItem[] = [
   { href: "/fields", en: "Fields", am: "ሜዳዎች" },
-  { href: "/groups", en: "Groups", am: "ቡድኖች" },
   { href: "/about", en: "About", am: "ስለ እኛ" },
   { href: "/support", en: "Support", am: "ድጋፍ" },
 ];
@@ -97,108 +95,106 @@ export function SiteHeader() {
 
   return (
     <header className="site-header sticky top-0 z-40 w-full">
-      <div className="container max-w-[1240px]">
-        <div className="site-nav-shell">
-          <div className="site-nav-brand">
-            <Logo
-              className="site-nav-brand__lockup"
-              markClassName="h-9 w-9"
-              wordClassName="text-[1.05rem]"
-            />
-          </div>
-
-          <nav
-            aria-label={t("Primary navigation", "ዋና አሰሳ")}
-            className="site-nav-links hidden lg:flex"
-          >
-            {nav.map((item) => (
-              <MagneticNavLink
-                key={item.href}
-                href={item.href}
-                active={pathname.startsWith(item.href)}
-              >
-                {t(item.en, item.am)}
-              </MagneticNavLink>
-            ))}
-          </nav>
-
-          <div className="site-nav-end hidden lg:flex">
-            <LangToggle className="site-nav-control" />
-            <ThemeToggle className="site-nav-control site-nav-control--square" />
-            <span aria-hidden className="site-nav-divider" />
-            {user ? (
-              <LogoutButton size="sm" className="site-nav-cta" />
-            ) : (
-              <>
-                <Button asChild variant="ghost" size="sm" className="site-nav-auth-link">
-                  <Link href="/login">{t("Log in", "ይግቡ")}</Link>
-                </Button>
-                <Button asChild size="sm" className="site-nav-cta">
-                  <Link href="/signup">{t("Get started", "ይጀምሩ")}</Link>
-                </Button>
-              </>
-            )}
-          </div>
-
-          <div className="site-nav-mobile-controls flex lg:hidden">
-            <LangToggle className="site-nav-control" />
-            <ThemeToggle className="site-nav-control site-nav-control--square" />
-            <button
-              type="button"
-              className="site-nav-menu-button"
-              onClick={() => setOpen((value) => !value)}
-              aria-label={open ? t("Close menu", "ምናሌውን ዝጋ") : t("Open menu", "ምናሌውን ክፈት")}
-              aria-expanded={open}
-              aria-controls="mobile-navigation"
-            >
-              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-          </div>
+      {/* One cohesive floating pill: brand · links · actions */}
+      <div className="site-nav-shell">
+        <div className="site-nav-logo">
+          <Logo markClassName="h-7 w-7" wordClassName="text-[0.95rem]" />
         </div>
 
-        <div
-          id="mobile-navigation"
-          className={cn("site-nav-mobile lg:hidden", open && "site-nav-mobile--open")}
-          aria-hidden={!open}
+        {/* Center: primary links (desktop) */}
+        <nav
+          aria-label={t("Primary navigation", "ዋና አሰሳ")}
+          className="site-nav-links hidden lg:flex"
         >
-          <nav aria-label={t("Mobile navigation", "የሞባይል አሰሳ")} className="grid gap-1.5">
-            {nav.map((item) => {
-              const active = pathname.startsWith(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  data-active={active ? "true" : undefined}
-                  tabIndex={open ? 0 : -1}
-                  onClick={() => setOpen(false)}
-                  className="site-nav-mobile-link"
-                >
-                  <span>{t(item.en, item.am)}</span>
-                  <span aria-hidden className="site-nav-mobile-link__dot" />
-                </Link>
-              );
-            })}
-          </nav>
+          {nav.map((item) => (
+            <MagneticNavLink
+              key={item.href}
+              href={item.href}
+              active={pathname.startsWith(item.href)}
+            >
+              {t(item.en, item.am)}
+            </MagneticNavLink>
+          ))}
+        </nav>
 
-          <div className="mt-3 grid gap-2 border-t border-current/10 pt-3 sm:grid-cols-2">
-            {user ? (
-              <LogoutButton
+        {/* Right: language + auth (desktop) */}
+        <div className="site-nav-end hidden lg:flex">
+          <LangToggle className="site-nav-control" />
+          <ThemeToggle className="site-nav-control" />
+          <span aria-hidden className="site-nav-divider" />
+          {user ? (
+            <LogoutButton size="sm" className="site-nav-cta" />
+          ) : (
+            <>
+              <Button asChild variant="ghost" size="sm" className="site-nav-auth-link">
+                <Link href="/login">{t("Log in", "ይግቡ")}</Link>
+              </Button>
+              <Button asChild size="sm" className="site-nav-cta">
+                <Link href="/signup">{t("Get started", "ይጀምሩ")}</Link>
+              </Button>
+            </>
+          )}
+        </div>
+
+        {/* Right: language + menu (mobile) */}
+        <div className="site-nav-end flex lg:hidden">
+          <LangToggle className="site-nav-control" />
+          <ThemeToggle className="site-nav-control" />
+          <button
+            type="button"
+            className="site-nav-menu-button"
+            onClick={() => setOpen((value) => !value)}
+            aria-label={open ? t("Close menu", "ምናሌውን ዝጋ") : t("Open menu", "ምናሌውን ክፈት")}
+            aria-expanded={open}
+            aria-controls="mobile-navigation"
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="mobile-navigation"
+        className={cn("site-nav-mobile lg:hidden", open && "site-nav-mobile--open")}
+        aria-hidden={!open}
+      >
+        <nav aria-label={t("Mobile navigation", "የሞባይል አሰሳ")} className="grid gap-1.5">
+          {nav.map((item) => {
+            const active = pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                data-active={active ? "true" : undefined}
                 tabIndex={open ? 0 : -1}
-                className="rounded-full"
-                onLoggedOut={() => setOpen(false)}
-              />
-            ) : (
-              <>
-                <Button asChild variant="outline" tabIndex={open ? 0 : -1} className="rounded-full">
-                  <Link href="/login" onClick={() => setOpen(false)}>{t("Log in", "ይግቡ")}</Link>
-                </Button>
-                <Button asChild tabIndex={open ? 0 : -1} className="rounded-full">
-                  <Link href="/signup" onClick={() => setOpen(false)}>{t("Get started", "ይጀምሩ")}</Link>
-                </Button>
-              </>
-            )}
-          </div>
+                onClick={() => setOpen(false)}
+                className="site-nav-mobile-link"
+              >
+                <span>{t(item.en, item.am)}</span>
+                <span aria-hidden className="site-nav-mobile-link__dot" />
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="mt-3 grid gap-2 border-t border-current/10 pt-3 sm:grid-cols-2">
+          {user ? (
+            <LogoutButton
+              tabIndex={open ? 0 : -1}
+              className="rounded-full"
+              onLoggedOut={() => setOpen(false)}
+            />
+          ) : (
+            <>
+              <Button asChild variant="outline" tabIndex={open ? 0 : -1} className="rounded-full">
+                <Link href="/login" onClick={() => setOpen(false)}>{t("Log in", "ይግቡ")}</Link>
+              </Button>
+              <Button asChild tabIndex={open ? 0 : -1} className="rounded-full">
+                <Link href="/signup" onClick={() => setOpen(false)}>{t("Get started", "ይጀምሩ")}</Link>
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </header>

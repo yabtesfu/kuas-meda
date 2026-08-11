@@ -98,8 +98,8 @@ export default function OperatorGroupsClient({
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
           <span>
             {t(
-              `${totalUnpaid} player${totalUnpaid > 1 ? "s have" : " has"} not paid for ${formatMonth(period)}. A group can be settled as a whole while one member still owes — that member is the one you can remove.`,
-              `${totalUnpaid} ተጫዋች ለ${formatMonth(period)} አልከፈለም። ቡድኑ በአጠቃላይ ተከፍሎ አንድ አባል ሊቀረው ይችላል — ማስወገድ የሚችሉት እሱን ነው።`,
+              `${totalUnpaid} player${totalUnpaid > 1 ? "s have" : " has"} not paid for ${formatMonth(period)}. A group can be settled as a whole while one member still owes: that member is the one you can remove.`,
+              `${totalUnpaid} ተጫዋች ለ${formatMonth(period)} አልከፈለም። ቡድኑ በአጠቃላይ ተከፍሎ አንድ አባል ሊቀረው ይችላል፣ ማስወገድ የሚችሉት እሱን ነው።`,
             )}
           </span>
         </div>

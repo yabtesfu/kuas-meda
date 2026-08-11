@@ -832,6 +832,22 @@ create policy "slots: operator delete own field" on field_slots
 create policy "slots: admin all" on field_slots
   for all using (public.is_admin()) with check (public.is_admin());
 
+-- Public browse: signed-out visitors (the `anon` role) may READ fields, their
+-- photos, and open slots so the directory works logged-out. Booking and every
+-- write still require an account; these policies are read-only and additive and
+-- do not affect the role-scoped policies above for signed-in users.
+create policy "fields: anon read available" on fields
+  for select to anon using (status <> 'unavailable');
+create policy "field images: anon read" on field_images
+  for select to anon using (
+    exists (
+      select 1 from fields f
+      where f.id = field_images.field_id and f.status <> 'unavailable'
+    )
+  );
+create policy "slots: anon read available" on field_slots
+  for select to anon using (status = 'available');
+
 -- --- groups ----------------------------------------------------------------
 -- Operators can read the groups playing on THEIR fields (they need the roster
 -- and the dues ledger), but nothing beyond that.

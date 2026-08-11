@@ -10,7 +10,10 @@ export type Theme = "light" | "dark";
 
 export const THEME_STORAGE_KEY = "kuas-theme";
 
-export const THEME_SCRIPT = `(function(){try{var k='${'kuas-theme'}';var s=localStorage.getItem(k);var m=window.matchMedia('(prefers-color-scheme: dark)').matches;var d=s?s==='dark':m;document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){}})();`;
+// Light / dark theme. This inline script runs before hydration: it applies the
+// stored choice (or the OS preference when none is stored) as a `.dark` class,
+// so there is no flash of the wrong theme.
+export const THEME_SCRIPT = `(function(){try{var k='kuas-theme';var s=localStorage.getItem(k);var m=window.matchMedia('(prefers-color-scheme: dark)').matches;var d=s?s==='dark':m;var r=document.documentElement;r.classList.toggle('dark',d);r.style.colorScheme=d?'dark':'light';}catch(e){}})();`;
 
 type Ctx = {
   theme: Theme;

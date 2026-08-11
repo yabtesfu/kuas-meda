@@ -130,8 +130,8 @@ export default function AdminFieldsClient({
           <p className="font-semibold">{t("No fields yet", "እስካሁን ሜዳ የለም")}</p>
           <p className="mt-1 text-sm text-muted-foreground">
             {t(
-              "Register the first pitch — operators can't create their own.",
-              "የመጀመሪያውን ሜዳ ያስመዝግቡ — አንቀሳቃሾች የራሳቸውን መፍጠር አይችሉም።",
+              "Register the first pitch: operators can't create their own.",
+              "የመጀመሪያውን ሜዳ ያስመዝግቡ፣ አንቀሳቃሾች የራሳቸውን መፍጠር አይችሉም።",
             )}
           </p>
           <Button className="mt-4" onClick={() => setShowCreate(true)}>
@@ -233,7 +233,7 @@ function FieldRow({
                 startTransition(() => assignFieldOperator(field.id, value));
               }}
             >
-              <option value="">{t("— No operator —", "— አንቀሳቃሽ የለም —")}</option>
+              <option value="">{t("No operator", "አንቀሳቃሽ የለም")}</option>
               {operators.map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.full_name}
@@ -317,7 +317,7 @@ function CreateFieldForm({
           <div>
             <Label htmlFor="f-op">{t("Operator", "አንቀሳቃሽ")}</Label>
             <Select id="f-op" name="operator_id" defaultValue="">
-              <option value="">{t("— Assign later —", "— በኋላ ይመድቡ —")}</option>
+              <option value="">{t("Assign later", "፣ በኋላ ይመድቡ")}</option>
               {operators.map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.full_name}

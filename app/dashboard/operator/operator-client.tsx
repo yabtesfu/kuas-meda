@@ -125,8 +125,8 @@ export default function OperatorDashboard({
             </p>
             <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
               {t(
-                "Fields are registered by a Kuas Meda admin and assigned to you — you don't add your own. Once a field is assigned it appears here with its controls.",
-                "ሜዳዎች በ Kuas Meda አስተዳዳሪ ተመዝግበው ለእርስዎ ይመደባሉ — የራስዎን አይጨምሩም። ሜዳ ከተመደበ በኋላ ከመቆጣጠሪያዎቹ ጋር እዚህ ይታያል።",
+                "Fields are registered by a Kuas Meda admin and assigned to you: you don't add your own. Once a field is assigned it appears here with its controls.",
+                "ሜዳዎች በ Kuas Meda አስተዳዳሪ ተመዝግበው ለእርስዎ ይመደባሉ፣ የራስዎን አይጨምሩም። ሜዳ ከተመደበ በኋላ ከመቆጣጠሪያዎቹ ጋር እዚህ ይታያል።",
               )}
             </p>
           </div>

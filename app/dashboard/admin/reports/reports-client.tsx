@@ -43,8 +43,8 @@ export default function AdminReportsClient({
     <DashboardShell
       title={t("Disputes", "አለመግባባቶች")}
       description={t(
-        "Conflicts escalated to you — between players, or between a group and a field operator.",
-        "ወደ እርስዎ የቀረቡ አለመግባባቶች — በተጫዋቾች መካከል፣ ወይም በቡድን እና በሜዳ አንቀሳቃሽ መካከል።",
+        "Conflicts escalated to you: between players, or between a group and a field operator.",
+        "ወደ እርስዎ የቀረቡ አለመግባባቶች፣ በተጫዋቾች መካከል፣ ወይም በቡድን እና በሜዳ አንቀሳቃሽ መካከል።",
       )}
       nav={adminNav}
       allow={["admin"]}
@@ -148,7 +148,7 @@ function ReportCard({ report: r }: { report: ReportWithRelations }) {
             <p className="mt-1 text-sm text-muted-foreground">
               {t("About", "ስለ")} <span className="font-medium">{targetName}</span> ·{" "}
               {t("filed by", "ያቀረበው")}{" "}
-              <span className="font-medium">{r.reporter?.full_name ?? "—"}</span> ·{" "}
+              <span className="font-medium">{r.reporter?.full_name ?? t("Unknown", "አይታወቅም")}</span> ·{" "}
               {formatDateTime(r.created_at)}
             </p>
             {r.description && (
@@ -229,7 +229,7 @@ function ReportCard({ report: r }: { report: ReportWithRelations }) {
                     {t("Ban the reported account", "የተዘገበውን መለያ ያግዱ")}
                   </option>
                   <option value="dismissed">
-                    {t("Dismiss — no case to answer", "ውድቅ ያድርጉ — ጉዳይ የለም")}
+                    {t("Dismiss፣ no case to answer", "ውድቅ ያድርጉ፣ ጉዳይ የለም")}
                   </option>
                 </Select>
                 <p className="mt-1.5 text-xs text-muted-foreground">

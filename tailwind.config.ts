@@ -10,8 +10,8 @@ const config: Config = {
   theme: {
     container: {
       center: true,
-      padding: "1rem",
-      screens: { "2xl": "1200px" },
+      padding: "clamp(1rem, 3vw, 2.25rem)",
+      screens: { "2xl": "1440px" },
     },
     extend: {
       colors: {

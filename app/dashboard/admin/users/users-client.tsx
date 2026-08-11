@@ -58,8 +58,8 @@ export default function AdminUsersClient({
     <DashboardShell
       title={t("Users", "ተጠቃሚዎች")}
       description={t(
-        "Everyone registered on Kuas Meda — players, operators, and admins.",
-        "በ Kuas Meda የተመዘገቡ ሁሉም — ተጫዋቾች፣ አንቀሳቃሾች እና አስተዳዳሪዎች።",
+        "Everyone registered on Kuas Meda: players, operators, and admins.",
+        "በ Kuas Meda የተመዘገቡ ሁሉም፣ ተጫዋቾች፣ አንቀሳቃሾች እና አስተዳዳሪዎች።",
       )}
       nav={adminNav}
       allow={["admin"]}

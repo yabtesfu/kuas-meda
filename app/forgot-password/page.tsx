@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/client";
+import { accountExistsForEmail } from "@/lib/auth/account-actions";
 import { useT } from "@/lib/i18n";
 
 type Step = "request" | "verify";
@@ -21,6 +22,8 @@ export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [notRegistered, setNotRegistered] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -33,15 +36,32 @@ export default function ForgotPasswordPage() {
     );
   }
 
-  // Step 1 — email the 6-digit recovery code.
+  // Step 1: email the 6-digit recovery code.
   async function handleRequest(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setNotRegistered(false);
 
     const supabase = createClient();
     if (!supabase) return notConfigured();
 
     setLoading(true);
+
+    // Never promise a code to an address that has no account: the visitor
+    // would sit waiting for an email that is never coming.
+    const lookup = await accountExistsForEmail(email);
+    if (lookup.known && !lookup.exists) {
+      setLoading(false);
+      setNotRegistered(true);
+      setError(
+        t(
+          "There is no Kuas Meda account for this email, so there is nothing to reset. Create an account first.",
+          "ለዚህ ኢሜይል የ Kuas Meda መለያ የለም፣ ስለዚህ የሚስተካከል ነገር የለም። መጀመሪያ መለያ ይፍጠሩ።",
+        ),
+      );
+      return;
+    }
+
     const { error: reqError } = await supabase.auth.resetPasswordForEmail(
       email.trim(),
     );
@@ -54,7 +74,7 @@ export default function ForgotPasswordPage() {
     setStep("verify");
   }
 
-  // Step 2 — verify the code, then set the new password.
+  // Step 2: verify the code, then set the new password.
   async function handleVerify(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -64,6 +84,16 @@ export default function ForgotPasswordPage() {
         t(
           "Password must be at least 6 characters.",
           "የይለፍ ቃል ቢያንስ 6 ቁምፊዎች መሆን አለበት።",
+        ),
+      );
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setError(
+        t(
+          "The two passwords don't match. Type the same one in both boxes.",
+          "ሁለቱ የይለፍ ቃላት አይመሳሰሉም። በሁለቱም ሳጥኖች ውስጥ አንድ አይነት ይጻፉ።",
         ),
       );
       return;
@@ -91,7 +121,7 @@ export default function ForgotPasswordPage() {
       return;
     }
 
-    // The OTP created a recovery session — now set the new password.
+    // The OTP created a recovery session, so now set the new password.
     const { error: updateError } = await supabase.auth.updateUser({
       password,
     });
@@ -103,7 +133,7 @@ export default function ForgotPasswordPage() {
       return;
     }
 
-    // Signed in with the new password — route to the right dashboard.
+    // Signed in with the new password, so route to the right dashboard.
     router.replace("/dashboard");
     router.refresh();
   }
@@ -143,7 +173,14 @@ export default function ForgotPasswordPage() {
             className="mb-5 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{error}</span>
+            <div>
+              <span>{error}</span>
+              {notRegistered && (
+                <Link href="/signup" className="mt-1 block font-semibold underline">
+                  {t("Create an account", "መለያ ይፍጠሩ")}
+                </Link>
+              )}
+            </div>
           </div>
         )}
 
@@ -195,6 +232,20 @@ export default function ForgotPasswordPage() {
                 placeholder={t("At least 6 characters", "ቢያንስ 6 ቁምፊዎች")}
               />
             </div>
+            <div>
+              <Label htmlFor="confirm-password">
+                {t("Confirm new password", "አዲሱን የይለፍ ቃል ያረጋግጡ")}
+              </Label>
+              <Input
+                id="confirm-password"
+                type="password"
+                autoComplete="new-password"
+                required
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder={t("Type it again", "እንደገና ይጻፉት")}
+              />
+            </div>
             <Button type="submit" size="lg" className="w-full" disabled={loading}>
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               {loading
@@ -206,6 +257,8 @@ export default function ForgotPasswordPage() {
               onClick={() => {
                 setStep("request");
                 setCode("");
+                setPassword("");
+                setConfirmPassword("");
                 setError(null);
               }}
               className="flex w-full items-center justify-center gap-1 text-sm text-muted-foreground hover:text-foreground"

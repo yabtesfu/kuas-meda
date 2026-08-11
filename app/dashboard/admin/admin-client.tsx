@@ -325,7 +325,7 @@ export default function AdminOverviewClient({
                 <CardContent className="p-4">
                   <p className="font-semibold">{r.reason}</p>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    {t("Filed by", "ያቀረበው")} {r.reporter?.full_name ?? "—"} ·{" "}
+                    {t("Filed by", "ያቀረበው")} {r.reporter?.full_name ?? t("Unknown", "አይታወቅም")} ·{" "}
                     {t("about", "ስለ")}{" "}
                     {r.target_type === "operator"
                       ? (r.reported_operator?.full_name ?? t("an operator", "አንድ አንቀሳቃሽ"))

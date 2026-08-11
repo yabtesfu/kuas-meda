@@ -52,7 +52,7 @@ export function FieldGallery({
         <Image
           key={current}
           src={current}
-          alt={t(`${name} — photo ${active + 1}`, `${name} — ፎቶ ${active + 1}`)}
+          alt={t(`${name} photo ${active + 1}`, `${name} ፎቶ ${active + 1}`)}
           fill
           sizes="(max-width: 1024px) 100vw, 60vw"
           className="object-cover"

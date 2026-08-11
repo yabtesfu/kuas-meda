@@ -16,3 +16,37 @@ tsconfig.tsbuildinfo
 # optimized WebP copies in public/field-photos/, which ARE committed. Keep the
 # originals locally / in cloud storage rather than in git history.
 pictures/
+
+# ---------------------------------------------------------------------------
+# Same rule, applied to the newer art (~28 MB). Everything below stays on disk
+# — it is just kept out of git history, because a committed binary is forever.
+# The optimized derivative that the app actually serves IS committed in each
+# case; the line comment says which one.
+# ---------------------------------------------------------------------------
+
+# Design source material — layered art and reference GIFs, never served.
+design-assets/
+
+# Exported but unused: the "Built for everyone" cards draw inline SVG instead.
+public/card-photos/
+
+# Sources whose optimized derivative is committed.
+# (git only treats '#' as a comment at the START of a line, so these sit above
+# their pattern rather than trailing it.)
+# Globe_ball.png -> globe_ball.webp
+public/ready-photos/Globe_ball.png
+# dagnaw.gif -> dagnaw-clip.webm + .mp4
+public/landing-page-assets/dagnaw.gif
+# kuas-meda-phone-scroll.gif -> kuas-meda-phone-scroll.webp
+public/landing-page-assets/kuas-meda-phone-scroll.gif
+
+# Unused stills in public/Images/. The six the landing hero DOES reference
+# (team1, team2, white, tegbared, friendship, couch) are deliberately not
+# listed here — they must ship.
+# good 2.png -> cta-huddle-*.webp
+public/Images/good 2.png
+public/Images/good.png
+public/Images/run.png
+public/Images/blue.png
+public/Images/avg.png
+public/Images/nice prospect.png

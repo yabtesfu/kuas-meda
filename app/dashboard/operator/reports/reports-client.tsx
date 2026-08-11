@@ -49,7 +49,7 @@ export default function OperatorReportsClient({
     <DashboardShell
       title={t("Escalations", "ወደ አስተዳዳሪ የቀረቡ")}
       description={t(
-        "Report a conflict on your pitch to an admin. You don't decide the outcome — they do.",
+        "Report a conflict on your pitch to an admin. You don't decide the outcome: they do.",
         "በሜዳዎ ላይ የተፈጠረን አለመግባባት ለአስተዳዳሪ ያሳውቁ። ውጤቱን የሚወስኑት እርስዎ ሳይሆኑ እነሱ ናቸው።",
       )}
       nav={operatorNav}
