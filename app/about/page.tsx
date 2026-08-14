@@ -12,6 +12,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { LogoMark } from "@/components/logo";
 import { TiltCard } from "@/components/tilt-card";
+import { ScaleField } from "@/components/scale-field";
+import { PointerGlow } from "@/components/pointer-glow";
 import { Reveal } from "@/components/reveal";
 import { DisplayTitle } from "@/components/display-title";
 import { WhyKuasMeda } from "@/components/why-kuas-meda";
@@ -78,6 +80,7 @@ export default async function AboutPage() {
       <section className="about-matchboard kx-canvas-light">
         <div className="about-matchboard__inner">
         <div className="about-matchboard__panel">
+        <ScaleField />
         <Reveal className="about-matchboard__intro">
           <span className="kx-eyebrow about-eyebrow-glow">
             {t("The city matchboard", "የከተማው የጨዋታ ሰሌዳ")}
@@ -125,7 +128,7 @@ export default async function AboutPage() {
               <span className="about-console__count">04</span>
             </div>
 
-            <div className="about-console__rows">
+            <PointerGlow className="about-console__rows">
               {[
                 {
                   icon: Search,
@@ -148,7 +151,7 @@ export default async function AboutPage() {
                   meta: t("Booking confirmed", "ማስያዣ ተረጋግጧል"),
                 },
               ].map((row, index) => (
-                <div className="about-console__row" key={row.title}>
+                <div className="about-console__row" data-glow key={row.title}>
                   <span className="about-console__row-icon">
                     <row.icon className="h-4 w-4" />
                   </span>
@@ -164,7 +167,7 @@ export default async function AboutPage() {
                   </span>
                 </div>
               ))}
-            </div>
+            </PointerGlow>
           </div>
           </TiltCard>
         </div>

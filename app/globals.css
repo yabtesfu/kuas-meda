@@ -2872,6 +2872,11 @@
 .about-matchboard__panel {
   --fs: 44px;
   --fs-c: rgba(22, 163, 74, 0.13);
+  /* Palette handed to <ScaleField>; see components/scale-field.tsx. */
+  --km-scale-tint: 22 163 74;
+  --km-scale-hi: 255 255 255;
+  --km-scale-stroke: 0.15;
+  --km-scale-fill: 0.05;
   position: relative;
   overflow: hidden;
   border-radius: clamp(1.5rem, 2.6vw, 2.25rem);
@@ -2887,12 +2892,37 @@
 }
 .dark .about-matchboard__panel {
   --fs-c: rgba(74, 222, 128, 0.1);
+  --km-scale-tint: 74 222 128;
+  --km-scale-hi: 225 255 236;
+  --km-scale-stroke: 0.12;
+  --km-scale-fill: 0.038;
   border-color: rgba(255, 255, 255, 0.08);
   background-color: #0b1220;
 }
-.about-matchboard__panel > * {
+/* Everything except the texture layer stacks above it. The canvas is excluded
+   so it keeps `position: absolute` - which also keeps it out of the grid flow
+   this panel switches to at >=1024px. */
+.about-matchboard__panel > *:not(.km-scale-field) {
   position: relative;
   z-index: 1;
+}
+/* Live scale texture. Once the canvas is painting the pattern it owns it, so
+   the flat CSS version underneath steps aside. Before hydration - and under
+   reduced motion, where the canvas never mounts - the CSS pattern is the
+   whole effect, unchanged. */
+.km-scale-field {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.about-matchboard__panel[data-km-scales="on"] {
+  background-image: none;
+}
+.about-matchboard__panel[data-km-scales="on"]:hover {
+  animation: none;
 }
 .about-matchboard__panel::after {
   content: "";
@@ -2980,6 +3010,8 @@
 }
 .about-console-tilt { border-radius: 2rem; }
 .about-console {
+  /* Accent used by the pointer-tracked row spotlight below. */
+  --km-row-glow: 22 163 74;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -2995,6 +3027,7 @@
   backdrop-filter: blur(22px);
 }
 .dark .about-console {
+  --km-row-glow: 74 222 128;
   border-color: rgba(255, 255, 255, 0.14);
   color: #f8fafc;
   background: rgba(14, 20, 23, 0.88);
@@ -3143,6 +3176,52 @@
   font-weight: 900;
   letter-spacing: -0.08em;
   opacity: 0.04;
+  transition: color 0.25s ease, opacity 0.25s ease;
+}
+
+/* Pointer-tracked spotlight. <PointerGlow> writes --mx / --my onto whichever
+   row the cursor is over; the row itself paints the light. */
+.about-console__row::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  background: radial-gradient(
+    200px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(var(--km-row-glow), 0.2),
+    rgba(var(--km-row-glow), 0.055) 55%,
+    rgba(var(--km-row-glow), 0.03) 100%
+  );
+}
+.about-console__row:hover::before,
+.about-console__row:active::before {
+  opacity: 1;
+}
+/* Keep the content above the spotlight (the number stays absolutely placed). */
+.about-console__row > * {
+  position: relative;
+  z-index: 1;
+}
+.about-console__row > .about-console__row-number {
+  position: absolute;
+}
+.about-console__row:hover .about-console__row-number,
+.about-console__row:active .about-console__row-number {
+  color: rgb(var(--km-row-glow));
+  opacity: 0.2;
+}
+.about-console__check {
+  transition: color 0.25s ease, background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.about-console__row:hover .about-console__check,
+.about-console__row:active .about-console__check {
+  color: #06130c;
+  background: rgb(var(--km-row-glow));
+  box-shadow: 0 0 16px -2px rgba(var(--km-row-glow), 0.6);
 }
 
 .about-principle {
@@ -3551,6 +3630,9 @@ html[lang="am"] .about-step-card__number { letter-spacing: 0.04em; }
   .about-showcase__beam,
   .about-live-pill > span { animation: none !important; }
   .about-console__row,
+  .about-console__row::before,
+  .about-console__row-number,
+  .about-console__check,
   .about-principle__icon,
   .about-principle__line,
   .about-step-card__ghost,
