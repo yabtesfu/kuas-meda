@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/client";
-import { accountExistsForEmail } from "@/lib/auth/account-actions";
 import { useT } from "@/lib/i18n";
 
 type Step = "request" | "verify";
@@ -23,7 +22,6 @@ export default function ForgotPasswordPage() {
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [notRegistered, setNotRegistered] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -50,28 +48,19 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     setError(null);
     setInfo(null);
-    setNotRegistered(false);
 
     const supabase = createClient();
     if (!supabase) return notConfigured();
 
     setLoading(true);
 
-    // Never promise a code to an address that has no account: the visitor
-    // would sit waiting for an email that is never coming.
-    const lookup = await accountExistsForEmail(email);
-    if (lookup.known && !lookup.exists) {
-      setLoading(false);
-      setNotRegistered(true);
-      setError(
-        t(
-          "There is no Kuas Meda account for this email, so there is nothing to reset. Create an account first.",
-          "ለዚህ ኢሜይል የ Kuas Meda መለያ የለም፣ ስለዚህ የሚስተካከል ነገር የለም። መጀመሪያ መለያ ይፍጠሩ።",
-        ),
-      );
-      return;
-    }
-
+    // Send straight through Supabase's /recover endpoint. We used to pre-check
+    // whether the account existed via admin.generateLink({ type: 'recovery' }),
+    // but that mints a recovery token a second before this call and trips the
+    // 60s "you can only request after N seconds" limit, so the real reset email
+    // was always rate-limited and never sent. Sending directly (and staying
+    // vague about whether the address is registered) is also the standard
+    // anti-enumeration behavior.
     const res = await sendCode();
     setLoading(false);
 
@@ -80,8 +69,8 @@ export default function ForgotPasswordPage() {
       setStep("verify");
       setInfo(
         t(
-          "Code sent. Check your inbox — and your spam / Promotions folder.",
-          "ኮድ ተልኳል። የገቢ መልእክት ሳጥንዎን — እና አይፈለጌ / ማስተዋወቂያ አቃፊዎን ይመልከቱ።",
+          "If an account exists for that email, a 6-digit code is on its way. Check your inbox (and your spam / Promotions folder).",
+          "ለዚያ ኢሜይል መለያ ካለ፣ የ6 አሃዝ ኮድ በመንገድ ላይ ነው። የገቢ መልእክት ሳጥንዎን (እና አይፈለጌ / ማስተዋወቂያ አቃፊዎን) ይመልከቱ።",
         ),
       );
       return;
@@ -276,11 +265,6 @@ export default function ForgotPasswordPage() {
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <div>
               <span>{error}</span>
-              {notRegistered && (
-                <Link href="/signup" className="mt-1 block font-semibold underline">
-                  {t("Create an account", "መለያ ይፍጠሩ")}
-                </Link>
-              )}
             </div>
           </div>
         )}
