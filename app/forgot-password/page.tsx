@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertCircle, Loader2, MailCheck, KeyRound, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,7 +25,16 @@ export default function ForgotPasswordPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [notRegistered, setNotRegistered] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+
+  // Live countdown for the resend cooldown (self-rescheduling; stops at 0).
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const id = setTimeout(() => setCooldown((s) => Math.max(0, s - 1)), 1000);
+    return () => clearTimeout(id);
+  }, [cooldown]);
 
   function notConfigured() {
     setError(
@@ -40,6 +49,7 @@ export default function ForgotPasswordPage() {
   async function handleRequest(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setInfo(null);
     setNotRegistered(false);
 
     const supabase = createClient();
@@ -62,16 +72,107 @@ export default function ForgotPasswordPage() {
       return;
     }
 
+    const res = await sendCode();
+    setLoading(false);
+
+    if (res.ok) {
+      setCooldown(60);
+      setStep("verify");
+      setInfo(
+        t(
+          "Code sent. Check your inbox — and your spam / Promotions folder.",
+          "ኮድ ተልኳል። የገቢ መልእክት ሳጥንዎን — እና አይፈለጌ / ማስተዋወቂያ አቃፊዎን ይመልከቱ።",
+        ),
+      );
+      return;
+    }
+    if (res.rateLimited) {
+      // A code was almost certainly just sent; move to the verify step so the
+      // user can enter it instead of being stuck retrying a rate-limited send.
+      setCooldown(res.seconds && res.seconds > 0 ? res.seconds : 60);
+      setStep("verify");
+      setInfo(
+        t(
+          "You requested a code recently. Check your inbox and spam, then enter it below — you can resend once the timer ends.",
+          "በቅርቡ ኮድ ጠይቀዋል። የገቢ መልእክት ሳጥንዎን እና አይፈለጌዎን ይመልከቱ፣ ከዚያ ከታች ያስገቡ — ሰዓቱ ሲያልቅ እንደገና መላክ ይችላሉ።",
+        ),
+      );
+      return;
+    }
+    setError(
+      res.message ||
+        t(
+          "We couldn't send the code. Please try again.",
+          "ኮዱን መላክ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        ),
+    );
+  }
+
+  // Shared sender for the initial request and the "Resend code" action.
+  async function sendCode(): Promise<{
+    ok: boolean;
+    rateLimited?: boolean;
+    seconds?: number;
+    message?: string;
+  }> {
+    const supabase = createClient();
+    if (!supabase) {
+      notConfigured();
+      return { ok: false };
+    }
     const { error: reqError } = await supabase.auth.resetPasswordForEmail(
       email.trim(),
     );
+    if (!reqError) return { ok: true };
+
+    const status = (reqError as { status?: number }).status;
+    const message = reqError.message || "";
+    const secMatch = message.match(/(\d+)\s*second/i);
+    const rateLimited =
+      status === 429 || /you can only request|rate limit/i.test(message);
+    return {
+      ok: false,
+      rateLimited,
+      seconds: secMatch ? Number(secMatch[1]) : undefined,
+      message,
+    };
+  }
+
+  async function handleResend() {
+    if (cooldown > 0 || loading) return;
+    setError(null);
+    setInfo(null);
+    setLoading(true);
+    const res = await sendCode();
     setLoading(false);
 
-    if (reqError) {
-      setError(reqError.message);
+    if (res.ok) {
+      setCooldown(60);
+      setInfo(
+        t(
+          "New code sent. Check your inbox and spam.",
+          "አዲስ ኮድ ተልኳል። የገቢ መልእክት ሳጥንዎን እና አይፈለጌዎን ይመልከቱ።",
+        ),
+      );
       return;
     }
-    setStep("verify");
+    if (res.rateLimited) {
+      setCooldown(res.seconds && res.seconds > 0 ? res.seconds : 60);
+      setInfo(
+        t(
+          "Please wait for the timer before requesting another code.",
+          "ሌላ ኮድ ከመጠየቅዎ በፊት ሰዓቱን ይጠብቁ።",
+        ),
+      );
+      return;
+    }
+    setError(
+      res.message ||
+        t(
+          "We couldn't resend the code. Please try again.",
+          "ኮዱን እንደገና መላክ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+        ),
+    );
   }
 
   // Step 2: verify the code, then set the new password.
@@ -184,6 +285,13 @@ export default function ForgotPasswordPage() {
           </div>
         )}
 
+        {info && !error && (
+          <div className="mb-5 flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50 p-3 text-sm text-sky-800 dark:border-sky-900/50 dark:bg-sky-950/40 dark:text-sky-200">
+            <MailCheck className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{info}</span>
+          </div>
+        )}
+
         {step === "request" ? (
           <form onSubmit={handleRequest} className="space-y-5" noValidate>
             <div>
@@ -198,11 +306,18 @@ export default function ForgotPasswordPage() {
                 placeholder="you@example.com"
               />
             </div>
-            <Button type="submit" size="lg" className="w-full" disabled={loading}>
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full"
+              disabled={loading || cooldown > 0}
+            >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               {loading
                 ? t("Sending…", "በመላክ ላይ…")
-                : t("Send reset code", "የማስጀመሪያ ኮድ ላክ")}
+                : cooldown > 0
+                  ? t(`Wait ${cooldown}s to resend`, `ለመላክ ${cooldown} ሰከንድ ይጠብቁ`)
+                  : t("Send reset code", "የማስጀመሪያ ኮድ ላክ")}
             </Button>
           </form>
         ) : (
@@ -252,20 +367,33 @@ export default function ForgotPasswordPage() {
                 ? t("Updating…", "በማዘመን ላይ…")
                 : t("Set new password", "አዲስ የይለፍ ቃል አዘጋጅ")}
             </Button>
-            <button
-              type="button"
-              onClick={() => {
-                setStep("request");
-                setCode("");
-                setPassword("");
-                setConfirmPassword("");
-                setError(null);
-              }}
-              className="flex w-full items-center justify-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              {t("Use a different email", "የተለየ ኢሜይል ይጠቀሙ")}
-            </button>
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <button
+                type="button"
+                onClick={handleResend}
+                disabled={loading || cooldown > 0}
+                className="text-sm font-semibold text-pitch hover:underline disabled:cursor-not-allowed disabled:text-muted-foreground disabled:no-underline"
+              >
+                {cooldown > 0
+                  ? t(`Resend in ${cooldown}s`, `በ${cooldown} ሰከንድ እንደገና ላክ`)
+                  : t("Resend code", "ኮዱን እንደገና ላክ")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setStep("request");
+                  setCode("");
+                  setPassword("");
+                  setConfirmPassword("");
+                  setError(null);
+                  setInfo(null);
+                }}
+                className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                {t("Use a different email", "የተለየ ኢሜይል ይጠቀሙ")}
+              </button>
+            </div>
           </form>
         )}
       </Card>
