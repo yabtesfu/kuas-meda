@@ -1,44 +1,27 @@
 import type { Metadata } from "next";
-import { Inter, Hanken_Grotesk, Instrument_Serif, Poppins, Anton, Nunito } from "next/font/google";
+import { Space_Grotesk, Anton } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+import { GlobalFooter } from "@/components/global-footer";
 import { LogoIntro } from "@/components/logo-intro";
 import { ThemeProvider, THEME_SCRIPT } from "@/components/theme-provider";
 import { LanguageProvider } from "@/lib/i18n";
 import { AuthProvider } from "@/lib/auth";
 import { getLang } from "@/lib/i18n-server";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-// DESIGN-shopify display face: Neue Haas Grotesk Display is commercial, so we
-// stand in Hanken Grotesk (a neo-grotesque with true thin weights).
-const display = Hanken_Grotesk({
+// The whole site runs on exactly two Latin faces now: Space Grotesk for every
+// piece of running text (nav, body, cards, footer) and Anton for the seven
+// editorial headings. No `weight` array on purpose — that makes next/font
+// serve the variable file, so the full 300–700 range costs one download.
+// Anything asking for 800/900 clamps to 700 rather than faux-bolding.
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
-  variable: "--font-display",
+  variable: "--font-sans",
+  display: "swap",
 });
-// Elegant italic serif used for the "Kuas Meda" wordmark.
-const serif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-serif",
-});
-// Friendly geometric sans for the "How it works" timeline.
-const hiwFont = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-hiw",
-});
-// Bold condensed display for the "Built for everyone" heading.
+// Bold condensed display, reserved for the .kx-editorial tier.
 const anton = Anton({ subsets: ["latin"], weight: "400", variable: "--font-anton" });
-// Rounded sans used for the "Built for everyone" card copy.
-const nunito = Nunito({
-  subsets: ["latin"],
-  weight: ["400", "600", "700", "800", "900"],
-  variable: "--font-nunito",
-});
 // Balderas (SIL OFL) - the Amharic display face used for all Ethiopic text.
 const ethiopic = localFont({
   src: "./fonts/Balderas-Regular.ttf",
@@ -68,7 +51,7 @@ export default async function RootLayout({
     <html
       lang={lang}
       translate="no"
-      className={`notranslate ${inter.variable} ${display.variable} ${serif.variable} ${hiwFont.variable} ${anton.variable} ${nunito.variable} ${ethiopic.variable}`}
+      className={`notranslate ${spaceGrotesk.variable} ${anton.variable} ${ethiopic.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -88,7 +71,7 @@ export default async function RootLayout({
               <LogoIntro />
               <SiteHeader />
               <div className="flex-1">{children}</div>
-              <SiteFooter />
+              <GlobalFooter />
             </AuthProvider>
           </LanguageProvider>
         </ThemeProvider>

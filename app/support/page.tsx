@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SupportPageContent } from "@/components/support-page-content";
+import { SupportTemplate } from "@/components/support-template";
 
 export const metadata: Metadata = {
   title: "Support",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function SupportPage() {
-  return <SupportPageContent />;
+  return <SupportTemplate />;
 }
