@@ -66,3 +66,48 @@ Move to a custom domain once you want a **recognizable From** (no `brevosend.com
 3. Optionally set a **Supabase project custom domain** so verification links match your brand.
 
 Until then, the Brevo single-sender setup above delivers to all your users for free.
+
+## Step-by-step: authenticate your own domain in Brevo (the real fix)
+
+This is the change that stops Gmail hiding your email images and filing mail under Spam/Promotions. Once **your** domain passes SPF + DKIM + DMARC, Gmail trusts the sender, auto-loads images, and files the transactional mail in Primary.
+
+### 0. Prerequisite — a domain you control
+
+You need a domain whose DNS you can edit. **A `*.vercel.app` subdomain will NOT work** — you can't edit vercel.app's DNS. If you don't own one, buy a cheap domain (~$10/yr at Cloudflare, Namecheap, or Porkbun). Everything below uses `kuasmeda.com` as the example — substitute your real domain everywhere.
+
+### 1. Add the domain in Brevo
+
+Brevo → **Settings → Senders, Domains & Dedicated IPs → Domains tab → Add a domain**. Enter `kuasmeda.com` and continue. Brevo then shows the exact DNS records to add. **Copy Brevo's exact values** — the DKIM key and the ownership code are unique to your account and can't be guessed or copied from here.
+
+### 2. Add these DNS records at your registrar
+
+Open your domain's DNS (Cloudflare, Namecheap, etc.) and add:
+
+| Purpose | Type | Host / Name | Value |
+|---|---|---|---|
+| Brevo ownership | TXT | `@` (root) | `brevo-code:XXXXXXXX` ← the exact code Brevo shows you |
+| DKIM | TXT | the `…_domainkey` host Brevo shows (often `mail._domainkey`) | `k=rsa; p=…` ← the exact long key Brevo shows you |
+| SPF | TXT | `@` (root) | `v=spf1 include:spf.brevo.com ~all` |
+| DMARC | TXT | `_dmarc` | `v=DMARC1; p=none; rua=mailto:dmarc@kuasmeda.com; fo=1` |
+
+Notes:
+- **SPF:** a domain may have only **one** SPF TXT record. If one already exists, merge `include:spf.brevo.com` into it (e.g. `v=spf1 include:spf.brevo.com include:_spf.google.com ~all`) — do not add a second SPF record.
+- **DKIM host:** if your DNS UI auto-appends the domain, enter just the label (`mail._domainkey`), not the full `mail._domainkey.kuasmeda.com`.
+- **Cloudflare:** set every one of these to **DNS only** (grey cloud), never proxied.
+- **DMARC:** start with `p=none` (monitor only). After a week of clean reports, tighten to `p=quarantine`, then later `p=reject`.
+
+### 3. Verify in Brevo
+
+Back on Brevo's Domains screen, click **Authenticate / Verify**. DNS propagation takes anywhere from a few minutes to a couple of hours. When all rows go green, the domain is authenticated and Brevo stops rewriting your From to `…@brevosend.com`.
+
+### 4. Point the sender at the domain
+
+1. Brevo → **Senders** → add and verify a sender on the domain, e.g. `no-reply@kuasmeda.com` (or `auth@kuasmeda.com`).
+2. Supabase → **Authentication → Emails → SMTP settings** → set **Sender email** to that same `no-reply@kuasmeda.com` and save.
+3. Update `EMAIL_FROM` (the welcome-email env) to the same address — in `.env.local` and on Vercel.
+
+### 5. Re-test
+
+Sign up a fresh test account and trigger a password reset. The From now reads `no-reply@kuasmeda.com`, images load automatically, and confirm / reset / OTP land in **Primary**.
+
+> Caveat: the **welcome** email is image-heavy with marketing-style copy, so Gmail may still file *that one* under Promotions on content alone, even with a perfect domain. Transactional mail (confirm / reset / OTP) is what benefits most. For the welcome in Primary too, switch it to a lighter, text-forward layout.
