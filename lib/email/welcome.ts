@@ -1,5 +1,6 @@
 import "server-only";
 
+import { randomUUID } from "node:crypto";
 import nodemailer from "nodemailer";
 
 /**
@@ -100,9 +101,16 @@ export async function sendWelcomeEmail({ to }: { to: string }): Promise<void> {
     await transporter.sendMail({
       from: `"${cfg.fromName}" <${cfg.from}>`,
       to,
-      subject: "Welcome to Kuas Meda ⚽",
+      replyTo: process.env.EMAIL_REPLY_TO || cfg.from,
+      subject: "Welcome to Kuas Meda",
       html,
       text: PLAIN_TEXT,
+      headers: {
+        // Nudge Gmail to treat this as a 1:1 transactional message (Primary tab)
+        // rather than bucket it with bulk/Promotions mail. Not a guarantee —
+        // sender-domain auth (DKIM/DMARC) and lighter content matter far more.
+        "X-Entity-Ref-ID": randomUUID(),
+      },
     });
   } catch (error) {
     console.error("[welcome-email] send failed:", error);
