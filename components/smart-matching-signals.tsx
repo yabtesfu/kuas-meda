@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MapPin, Target, ShieldCheck, Clock3, type LucideIcon } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { useT } from "@/lib/i18n";
@@ -77,17 +77,36 @@ export function SmartMatchingSignals() {
 function SignalCard({ signal, index }: { signal: Signal; index: number }) {
   const [error, setError] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
 
-  // Default to the frozen first frame; only the animated WebP plays, and only
-  // while hovered. Leaving swaps back to the poster, which resets it to 00:00.
+  // Default to the frozen first frame; the animated WebP plays while hovered.
+  // Leaving swaps back to the poster, which resets it to 00:00.
   const src = `/matching/${signal.file}${playing ? "" : "-static"}.webp`;
+
+  useEffect(() => {
+    // Fetch the animated variant immediately so the hover swap (or the
+    // scroll-into-view play below) is instant instead of a mid-stare download.
+    const warm = new Image();
+    warm.src = `/matching/${signal.file}.webp`;
+
+    // No hover on touch screens: play whenever the card is actually on screen.
+    const card = cardRef.current;
+    if (!card || !window.matchMedia("(hover: none)").matches) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setPlaying(entry.isIntersecting),
+      { threshold: 0.35 },
+    );
+    io.observe(card);
+    return () => io.disconnect();
+  }, [signal.file]);
 
   return (
     <Reveal delay={index * 90}>
       <div
+        ref={cardRef}
         className="sm-card flex min-h-[26rem] flex-col items-center p-8 text-center"
-        onPointerEnter={() => setPlaying(true)}
-        onPointerLeave={() => setPlaying(false)}
+        onPointerEnter={(e) => e.pointerType !== "touch" && setPlaying(true)}
+        onPointerLeave={(e) => e.pointerType !== "touch" && setPlaying(false)}
       >
         <div className="flex flex-1 items-center justify-center">
           {error ? (

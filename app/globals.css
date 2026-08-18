@@ -1435,14 +1435,20 @@
    here — this heading is now part of the Anton editorial tier. */
 .wkm-title-lg {
   margin: 0;
+  color: #0f172a;
+}
+.dark .wkm-title-lg {
   color: #f4f7fb;
 }
 .wkm-subtitle {
   margin: 12px 0 0;
-  color: #93a0b4;
+  color: #526071;
   font-size: var(--kx-t-lead);
   line-height: 1.5;
   max-width: 44ch;
+}
+.dark .wkm-subtitle {
+  color: #93a0b4;
 }
 .wkm-grid {
   display: grid;
@@ -1460,8 +1466,9 @@
 .wkm-icon-inner {
   display: inline-block;
 }
-.wkm-col:hover .wkm-icon-inner {
-  animation: wkm-bounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+.wkm-col:hover .wkm-icon-inner,
+.wkm-col.wkm-inview .wkm-icon-inner {
+  animation: wkm-bounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 @keyframes wkm-bounce {
   0% { transform: scale(1); }
@@ -1505,22 +1512,30 @@
   animation: fs-foot 3s linear infinite;
 }
 .fs-num {
-  color: rgba(255, 255, 255, 0.18);
-  transition: color 0.6s;
+  color: rgba(15, 23, 42, 0.16);
+  transition: color 0.3s;
 }
 .fs-step-icon {
+  color: rgba(15, 23, 42, 0.16);
+  transition: color 0.3s;
+}
+.dark .fs-num,
+.dark .fs-step-icon {
   color: rgba(255, 255, 255, 0.18);
-  transition: color 0.6s;
 }
 .fs-step.fs-active .fs-num,
 .fs-step.fs-active .fs-step-icon {
+  color: #16a34a;
+}
+.dark .fs-step.fs-active .fs-num,
+.dark .fs-step.fs-active .fs-step-icon {
   color: #4ade80;
 }
 .fs-step-icon[data-fs-active="true"] svg path,
 .fs-step-icon[data-fs-active="true"] svg circle,
 .fs-step-icon[data-fs-active="true"] svg rect,
 .fs-step-icon[data-fs-active="true"] svg line {
-  animation: fs-draw 1.2s cubic-bezier(0.55, 0, 0.3, 1) both;
+  animation: fs-draw 0.6s cubic-bezier(0.55, 0, 0.3, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .fs-foot-print { animation: none; opacity: 1; }
@@ -1630,23 +1645,32 @@
   .km-bulb-ray { animation: none; opacity: 1; }
 }
 .wkm-title {
-  color: #f4f7fb;
-  font-size: 27px;
+  color: #0f172a;
+  font-size: 20px;
   font-weight: 650;
-  margin: 24px 0 14px;
+  margin: 24px 0 12px;
+}
+.dark .wkm-title {
+  color: #f4f7fb;
 }
 .wkm-desc {
   margin: 0;
+  color: #526071;
+  font-size: 16px;
+  line-height: 1.65;
+  max-width: 34ch;
+}
+.dark .wkm-desc {
   color: #93a0b4;
-  font-size: 22px;
-  line-height: 1.6;
-  max-width: 30ch;
 }
 .wkm-track {
   position: relative;
   margin-top: 96px;
   margin-bottom: 96px;
   height: 2px;
+  background: rgba(15, 23, 42, 0.1);
+}
+.dark .wkm-track {
   background: rgba(255, 255, 255, 0.08);
 }
 .wkm-line {
@@ -1686,10 +1710,10 @@
     margin-top: 56px;
   }
   .wkm-title {
-    font-size: 22px;
+    font-size: 18px;
   }
   .wkm-desc {
-    font-size: 18px;
+    font-size: 15px;
   }
   /* The sliding underline is a desktop flourish; hide it when stacked. */
   .wkm-track {
@@ -1701,7 +1725,8 @@
   .wkm-line {
     transition: none !important;
   }
-  .wkm-col:hover .wkm-icon-inner {
+  .wkm-col:hover .wkm-icon-inner,
+  .wkm-col.wkm-inview .wkm-icon-inner {
     animation: none !important;
   }
 }
@@ -2843,6 +2868,23 @@
   border-style: dashed;
   border-color: rgba(74, 222, 128, 0.1);
 }
+/* Light theme: every dark canvas on the About page goes light too — the toggle
+   means the whole page, not just the bands that were already themed. */
+html:not(.dark) .about-shopify-type .kx-canvas-dark {
+  background-color: #f5faf6;
+  color: #0f172a;
+}
+html:not(.dark) .about-hero__grid {
+  background-image:
+    linear-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.06) 1px, transparent 1px);
+}
+html:not(.dark) .about-hero__ring {
+  border-color: rgba(22, 163, 74, 0.22);
+}
+html:not(.dark) .about-hero__ring--dashed {
+  border-color: rgba(22, 163, 74, 0.15);
+}
 .about-hero__title {
   font-size: var(--kx-t-display);
   line-height: 1.05;
@@ -3015,6 +3057,29 @@
   .about-matchboard__card .tilt,
   .about-matchboard__card .about-console { height: 100%; }
 }
+/* Stacked layout: centre the copy and let the console fill the width. */
+@media (max-width: 1023.98px) {
+  .about-matchboard { padding-inline: 4vw; }
+  .about-matchboard__panel {
+    padding: clamp(1.5rem, 5vw, 2.25rem) clamp(1rem, 4vw, 1.75rem) clamp(1.75rem, 5vw, 2.5rem);
+    text-align: center;
+  }
+  .about-matchboard__intro {
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+  .about-matchboard__title { font-size: clamp(1.9rem, 7.5vw, 2.7rem); }
+  .about-matchboard__lead {
+    margin-inline: auto;
+    font-size: clamp(1.05rem, 4vw, 1.25rem);
+  }
+  .about-matchboard__card {
+    width: 100%;
+    max-width: 24rem;
+    margin: 2.25rem auto 0;
+    text-align: left;
+  }
+}
 
 .about-console-wrap {
   position: relative;
@@ -3146,14 +3211,14 @@
   border-radius: 0.9rem;
   padding: 0.55rem 0.65rem;
   background: rgba(255, 255, 255, 0.62);
-  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.14s ease, background-color 0.14s ease;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.12s ease, background-color 0.12s ease;
 }
 .about-console__row:hover,
 .about-console__row:active {
   z-index: 2;
   border-color: rgba(22, 163, 74, 0.28);
   background: rgba(240, 253, 244, 0.88);
-  transform: translateX(5px) scale(1.01);
+  transform: translateX(6px) scale(1.015);
 }
 .dark .about-console__row {
   border-color: rgba(255, 255, 255, 0.09);
@@ -3176,8 +3241,13 @@
   height: 2rem;
   color: #15803d;
   background: rgba(22, 163, 74, 0.1);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .dark .about-console__row-icon { color: #4ade80; }
+.about-console__row:hover .about-console__row-icon,
+.about-console__row:active .about-console__row-icon {
+  transform: scale(1.14) rotate(-4deg);
+}
 .about-console__check {
   width: 1.8rem;
   height: 1.8rem;
@@ -3193,7 +3263,12 @@
   font-weight: 900;
   letter-spacing: -0.08em;
   opacity: 0.04;
-  transition: color 0.14s ease, opacity 0.14s ease;
+  transition: color 0.14s ease, opacity 0.14s ease,
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.about-console__row:hover .about-console__row-number,
+.about-console__row:active .about-console__row-number {
+  transform: translateY(-3px);
 }
 
 /* Pointer-tracked spotlight. <PointerGlow> writes --mx / --my onto whichever
@@ -3232,13 +3307,14 @@
 }
 .about-console__check {
   transition: color 0.14s ease, background-color 0.14s ease,
-    box-shadow 0.14s ease;
+    box-shadow 0.14s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .about-console__row:hover .about-console__check,
 .about-console__row:active .about-console__check {
   color: #06130c;
   background: rgb(var(--km-row-glow));
   box-shadow: 0 0 16px -2px rgba(var(--km-row-glow), 0.6);
+  transform: scale(1.12);
 }
 
 .about-principle {
@@ -3648,6 +3724,7 @@ html[lang="am"] .about-step-card__number { letter-spacing: 0.04em; }
   .about-console__row,
   .about-console__row::before,
   .about-console__row-number,
+  .about-console__row-icon,
   .about-console__check,
   .about-principle__icon,
   .about-principle__line,
@@ -4088,20 +4165,23 @@ html[lang="am"] .about-step-card__number { letter-spacing: 0.04em; }
 .dark .about-final {
   background: #0b1220;
 }
+/* Themed like the rest of the page's cards: the pale panel tone in light,
+   the navy card tone in dark. */
 .about-final__card {
   position: relative;
   max-width: 1360px;
   margin: 0 auto;
   overflow: visible;
   isolation: isolate;
+  border: 1px solid rgba(15, 23, 42, 0.1);
   border-radius: clamp(1.5rem, 2.6vw, 2.25rem);
-  background: #14260f;
+  background: #eef2ec;
   padding: clamp(5.5rem, 12vw, 10rem) clamp(1.25rem, 4vw, 3rem) clamp(2.5rem, 4.5vw, 3.5rem);
   text-align: center;
 }
 .dark .about-final__card {
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  background: #101f0c;
+  border-color: rgba(255, 255, 255, 0.1);
+  background: #0e1728;
 }
 /* Artwork sits above the card and spills a third of its height onto the band. */
 .about-final__art {
@@ -4135,16 +4215,22 @@ html[lang="am"] .about-step-card__number { letter-spacing: 0.04em; }
 .about-final__title {
   max-width: 20ch;
   margin: 0 auto;
+  color: #0f172a;
+}
+.dark .about-final__title {
   color: #fff;
 }
 .about-final__sub {
   max-width: 38rem;
   margin: clamp(1.5rem, 2.6vw, 2.25rem) auto 0;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(15, 23, 42, 0.72);
   font-size: clamp(1rem, 1.35vw, 1.15rem);
   font-weight: 700;
   line-height: 1.7;
   text-wrap: balance;
+}
+.dark .about-final__sub {
+  color: rgba(255, 255, 255, 0.9);
 }
 .about-final__btn {
   display: inline-flex;
@@ -4154,23 +4240,33 @@ html[lang="am"] .about-step-card__number { letter-spacing: 0.04em; }
   margin-top: clamp(2rem, 3.5vw, 3rem);
   border-radius: 9999px;
   padding: 0 2.25rem;
-  color: #14260f;
-  background: #fff;
+  color: #fff;
+  background: #16a34a;
   font-size: 1.05rem;
   font-weight: 700;
   transition: transform 0.2s ease-out, box-shadow 0.25s ease-out, background-color 0.2s ease-out;
 }
+.dark .about-final__btn {
+  color: #14260f;
+  background: #fff;
+}
 .about-final__btn:hover {
   transform: translateY(-2px);
-  background: #f0fdf4;
+  background: #15803d;
   box-shadow: 0 18px 40px -18px rgba(74, 222, 128, 0.65);
+}
+.dark .about-final__btn:hover {
+  background: #f0fdf4;
 }
 .about-final__btn:active {
   transform: translateY(0) scale(0.98);
 }
 .about-final__btn:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px #14260f, 0 0 0 6px #4ade80;
+  box-shadow: 0 0 0 3px #eef2ec, 0 0 0 6px #4ade80;
+}
+.dark .about-final__btn:focus-visible {
+  box-shadow: 0 0 0 3px #0e1728, 0 0 0 6px #4ade80;
 }
 @keyframes about-final-float {
   0%, 100% { transform: translate(-50%, -37%); }
@@ -4215,4 +4311,299 @@ html[lang="am"] .about-final__title {
   .km-action:active svg {
     transform: none !important;
   }
+}
+
+/* ---------------------------------------------------------------------------
+   Fields directory — browse, field detail, slot booking.
+
+   The handoff design is drawn dark-only. Rather than force `.dark` on this
+   route (which would make the header's theme toggle a no-op here), every
+   design colour is bound to a token below: the dark column reproduces the
+   handoff values exactly, the light column is the same design translated onto
+   the app's light palette. Component markup then references the token, never a
+   raw hex, so both themes stay in step.
+
+   The green ramp is shared — #16a34a / #22c55e / #4ade80 read correctly on
+   both grounds, and they are the brand colours the rest of the site uses.
+--------------------------------------------------------------------------- */
+.km-fields {
+  --kmf-ground: 150 25% 98%;
+  --kmf-panel: 0 0% 100%;
+  --kmf-card: 0 0% 100%;
+  --kmf-inner: 150 20% 97%;
+  --kmf-raise: 220 16% 96%;
+  --kmf-line: 214 32% 89%;
+  --kmf-line-soft: 214 32% 93%;
+  --kmf-ink: 222 47% 9%;
+  --kmf-muted: 215 16% 45%;
+  --kmf-faint: 215 16% 58%;
+  --kmf-dim: 215 14% 72%;
+  --kmf-shadow: 220 43% 11%;
+  --kmf-shadow-a: 0.14;
+  --kmf-badge: 222 47% 12%;
+
+  /* Shared across themes. */
+  --kmf-green: #16a34a;
+  --kmf-green-bright: #22c55e;
+  --kmf-green-soft: #15803d;
+  --kmf-amber: #b45309;
+  --kmf-amber-bg: 41 96% 92%;
+  --kmf-amber-line: 38 92% 70%;
+  --kmf-star: #f59e0b;
+}
+.dark .km-fields {
+  --kmf-ground: 222 47% 5%;
+  --kmf-panel: 222 47% 7%;
+  --kmf-card: 221 39% 11%;
+  --kmf-inner: 222 47% 8%;
+  --kmf-raise: 220 32% 16%;
+  --kmf-line: 217 33% 20%;
+  --kmf-line-soft: 217 33% 15%;
+  --kmf-ink: 210 40% 96%;
+  --kmf-muted: 216 20% 62%;
+  --kmf-faint: 216 20% 55%;
+  --kmf-dim: 219 20% 34%;
+  --kmf-shadow: 0 0% 0%;
+  --kmf-shadow-a: 0.5;
+  --kmf-badge: 222 47% 4%;
+
+  --kmf-amber: #fcd34d;
+  --kmf-amber-bg: 24 92% 14%;
+  --kmf-amber-line: 45 93% 58%;
+  --kmf-star: #fbbf24;
+}
+
+.km-fields {
+  background: hsl(var(--kmf-ground));
+  color: hsl(var(--kmf-ink));
+}
+.km-fields ::selection {
+  background: rgba(34, 197, 94, 0.3);
+}
+.km-fields :is(a, button, input, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--kmf-green);
+  outline-offset: 2px;
+}
+
+/* ---- motion ---- */
+@keyframes kmFadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes kmFloat {
+  from { transform: translateY(0); }
+  to { transform: translateY(-9px); }
+}
+@keyframes kmMenu {
+  from { opacity: 0; transform: translateY(-7px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes kmCardIn {
+  from { opacity: 0; translate: 0 36px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes kmMapIn {
+  from { opacity: 0; translate: 0 48px; scale: 0.94; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+.km-fade-up { animation: kmFadeUp 0.6s ease-out both; }
+.km-float { animation: kmFloat 6s ease-in-out infinite alternate; }
+.km-menu-pop { animation: kmMenu 0.18s ease both; }
+
+/* Cards rise as they scroll in, where the browser supports scroll-driven
+   animation; everywhere else they simply start visible. */
+@supports (animation-timeline: view()) {
+  .km-card-in {
+    animation: kmCardIn 1ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 34%;
+  }
+  .km-map-in {
+    animation: kmMapIn 1ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 42%;
+  }
+}
+
+/* ---- hero collage ---- */
+/* Each piece is pointer-draggable; see components/fields/hero-collage.tsx.
+   Position comes from CSS vars the drag loop writes, so React never re-renders
+   during a drag. */
+.km-stage .km-orb {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  /* Two stacked translates: --kmx/--kmy is a STATIC offset in % of the piece's
+     own box, used to hang a piece off a corner of the photo, and --kdx/--kdy is
+     the live drift/drag the rAF loop writes. Keeping them separate means the
+     drift never fights the layout. */
+  transform:
+    translate(var(--kmx, 0), var(--kmy, 0))
+    translate(var(--kdx, 0px), var(--kdy, 0px))
+    rotate(var(--kdr, 0deg));
+}
+.km-stage .km-orb[data-drag="1"] {
+  cursor: grabbing;
+  z-index: 45;
+}
+
+/* ---- leaflet skin ---- */
+.km-map .leaflet-container {
+  background: hsl(var(--kmf-inner));
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+.km-map .leaflet-control-attribution {
+  background: hsl(var(--kmf-card) / 0.82);
+  color: hsl(var(--kmf-faint));
+  font-size: 10px;
+}
+.km-map .leaflet-control-attribution a { color: hsl(var(--kmf-muted)); }
+.km-map .leaflet-popup-content-wrapper {
+  background: hsl(var(--kmf-card));
+  color: hsl(var(--kmf-ink));
+  border-radius: 14px;
+  border: 1px solid hsl(var(--kmf-line));
+  box-shadow: 0 12px 32px hsl(var(--kmf-shadow) / var(--kmf-shadow-a));
+}
+.km-map .leaflet-popup-tip { background: hsl(var(--kmf-card)); }
+.km-map .leaflet-popup-content { margin: 11px 13px; }
+.km-map .leaflet-control-zoom a {
+  background: hsl(var(--kmf-card));
+  color: hsl(var(--kmf-ink));
+  border: 1px solid hsl(var(--kmf-line));
+}
+.km-map .leaflet-control-zoom a:hover { background: hsl(var(--kmf-raise)); }
+
+/* ---- map pins ---- */
+.km-pin {
+  display: flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--kmf-green);
+  color: #fff;
+  font: 700 12px var(--font-sans), system-ui, sans-serif;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 14px hsl(var(--kmf-shadow) / 0.45);
+  white-space: nowrap;
+  width: max-content;
+  transform: translate(-50%, -100%);
+  transition: transform 0.15s ease;
+  cursor: pointer;
+}
+.km-pin[data-tone="dim"] {
+  background: hsl(var(--kmf-raise));
+  color: hsl(var(--kmf-muted));
+  border-color: hsl(var(--kmf-line));
+}
+.km-pin[data-tone="paused"] {
+  background: hsl(var(--kmf-amber-bg));
+  color: var(--kmf-amber);
+  border-color: hsl(var(--kmf-amber-line) / 0.45);
+}
+.km-pin[data-sel="1"] {
+  transform: translate(-50%, -100%) scale(1.16);
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.4), 0 6px 18px hsl(var(--kmf-shadow) / 0.55);
+}
+.km-pin-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background: var(--kmf-green-bright);
+  border: 2.5px solid #fff;
+  box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.28), 0 4px 12px hsl(var(--kmf-shadow) / 0.5);
+  transform: translate(-50%, -50%);
+}
+
+/* ---- scrollbars ---- */
+.km-fields { scrollbar-color: hsl(var(--kmf-line)) transparent; scrollbar-width: thin; }
+.km-noscroll { scrollbar-width: none; -ms-overflow-style: none; }
+.km-noscroll::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .km-fade-up,
+  .km-float,
+  .km-menu-pop,
+  .km-card-in,
+  .km-map-in {
+    animation: none !important;
+  }
+  .km-stage .km-orb { transition: none !important; }
+}
+
+/* The fields display face. Anton is already loaded for .kx-editorial; this is
+   the same stack without the editorial sizing, for headings that set their own
+   clamp. Paired with lang="tr" so a lowercase i uppercases to a dotted I. */
+.km-display {
+  font-family: var(--font-anton), var(--font-sans), var(--font-ethiopic), system-ui, sans-serif;
+  font-weight: 400;
+}
+
+/* ---- Light theme: "Built for everyone" ----------------------------------
+ * The section is authored dark above; without .dark on <html> it drops onto
+ * the same near-white canvas as its neighbours, with white cards, ink text,
+ * and the deep green accent that reads on light. */
+html:not(.dark) .bfe {
+  background: radial-gradient(
+    1200px 700px at 50% 42%,
+    #ffffff 0%,
+    #f5faf6 55%,
+    #edf4ee 100%
+  );
+}
+html:not(.dark) .bfe-eyebrow {
+  border-color: rgba(22, 163, 74, 0.3);
+  background: #e7f6ec;
+  color: #15803d;
+}
+html:not(.dark) .bfe-title {
+  color: #0b1220;
+}
+html:not(.dark) .bfe-sub {
+  color: #52606f;
+}
+html:not(.dark) .bfe-inner {
+  background: linear-gradient(165deg, #ffffff 0%, #fafdfb 60%, #f4faf5 100%);
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow:
+    0 34px 70px rgba(15, 23, 42, 0.14),
+    0 24px 60px -30px rgba(34, 197, 94, 0.2);
+}
+html:not(.dark) .bfe-icon {
+  background: #e7f6ec;
+  border-color: rgba(22, 163, 74, 0.35);
+  color: #15803d;
+}
+html:not(.dark) .bfe-icon:hover {
+  box-shadow: 0 0 22px rgba(22, 163, 74, 0.3);
+  background: #d9f0e1;
+}
+html:not(.dark) .bfe-tag {
+  background: #e7f6ec;
+  border-color: rgba(22, 163, 74, 0.3);
+  color: #15803d;
+}
+html:not(.dark) .bfe-card-title {
+  color: #0b1220;
+}
+html:not(.dark) .bfe-point {
+  color: #52606f;
+}
+html:not(.dark) .bfe-art {
+  color: #8aa0b5;
+}
+html:not(.dark) .bfe-art:hover {
+  color: #16a34a;
+}
+html:not(.dark) .bfe-cta {
+  border-color: rgba(15, 23, 42, 0.18);
+  background: rgba(15, 23, 42, 0.03);
+  color: #0b1220;
+}
+html:not(.dark) .bfe-cta:hover {
+  border-color: rgba(22, 163, 74, 0.55);
+  background: #e7f6ec;
+  box-shadow: 0 0 20px rgba(22, 163, 74, 0.18);
+  color: #0b1220;
 }

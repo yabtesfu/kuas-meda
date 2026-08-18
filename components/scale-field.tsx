@@ -30,6 +30,9 @@ type Scale = {
   y: number;
   /** Resting tilt, in radians. */
   rot: number;
+  /** cos/sin of that tilt, precomputed for the per-frame stamp matrices. */
+  cos: number;
+  sin: number;
   /** Size multiplier, so the field never looks stamped. */
   sz: number;
   /** Spring stiffness. */
@@ -74,7 +77,7 @@ type ScaleFieldProps = {
 };
 
 export function ScaleField({
-  radius = 140,
+  radius = 120,
   liftHeight = 13,
   wobble = 0.6,
 }: ScaleFieldProps) {
@@ -152,6 +155,7 @@ export function ScaleField({
       const next: Scale[] = [];
       for (let j = 0; j < rows; j++) {
         for (let i = 0; i < cols; i++) {
+          const rot = -0.3 + (Math.random() * 0.22 - 0.11);
           next.push({
             x:
               i * cell.w +
@@ -159,7 +163,9 @@ export function ScaleField({
               cell.w / 2 +
               (Math.random() * 4 - 2),
             y: j * cell.h - cell.h / 2 + (Math.random() * 3 - 1.5),
-            rot: -0.3 + (Math.random() * 0.22 - 0.11),
+            rot,
+            cos: Math.cos(rot),
+            sin: Math.sin(rot),
             sz: 0.86 + Math.random() * 0.3,
             k: 0.6 + Math.random() * 0.15,
             ph: Math.random() * Math.PI * 2,
@@ -169,6 +175,87 @@ export function ScaleField({
         }
       }
       scales = next;
+    };
+
+    // -- sprites ------------------------------------------------------------
+    // Everything a moving scale needs, pre-rendered once per theme/size: the
+    // hot loop stamps these with drawImage instead of building and rasterising
+    // ellipse paths, which is where nearly all the frame time used to go.
+    // Baked slightly above the largest stamp scale so stamps only downscale.
+
+    const SS_BASE = 1.5;
+    let SS = 2.25; // dpr * SS_BASE, refreshed in bakeSprites
+    const sprPunch = document.createElement("canvas");
+    const sprFlat = document.createElement("canvas");
+    const sprGlow = document.createElement("canvas");
+    const sprShadow = document.createElement("canvas");
+
+    const bakeSprites = () => {
+      SS = dpr * SS_BASE;
+      const rx = cell.rx;
+      const ry = cell.ry;
+      const [tr, tg, tb] = tint;
+      const [hr, hg, hb] = hi;
+
+      const prep = (cnv: HTMLCanvasElement, extX: number, extY: number) => {
+        cnv.width = Math.ceil(extX * 2 * SS) + 4;
+        cnv.height = Math.ceil(extY * 2 * SS) + 4;
+        const c = cnv.getContext("2d");
+        if (!c) return null;
+        c.setTransform(SS, 0, 0, SS, cnv.width / 2, cnv.height / 2);
+        return c;
+      };
+
+      // Punch: erases a scale's resting footprint out of the pattern blit.
+      let c = prep(sprPunch, rx + 2, ry + 2);
+      if (c) {
+        c.beginPath();
+        c.ellipse(0, 0, rx + 1.5, ry + 1.5, 0, 0, Math.PI * 2);
+        c.fillStyle = "#000";
+        c.fill();
+      }
+
+      // Flat body: identical to a cached resting scale.
+      c = prep(sprFlat, rx + 1, ry + 1);
+      if (c) {
+        c.beginPath();
+        c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        c.fillStyle = `rgba(${tr},${tg},${tb},${baseFill})`;
+        c.fill();
+        c.strokeStyle = `rgba(${tr},${tg},${tb},${baseStroke})`;
+        c.lineWidth = 1;
+        c.stroke();
+      }
+
+      // Glow overlay, stamped at the lift amount: halo + body glow + sheen.
+      c = prep(sprGlow, rx * 1.8 + 1, ry * 1.8 + 1);
+      if (c) {
+        c.beginPath();
+        c.ellipse(0, 0, rx * 1.8, ry * 1.8, 0, 0, Math.PI * 2);
+        c.fillStyle = `rgba(${tr},${tg},${tb},0.085)`;
+        c.fill();
+        c.beginPath();
+        c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        c.fillStyle = `rgba(${tr},${tg},${tb},0.4)`;
+        c.fill();
+        c.strokeStyle = `rgba(${tr},${tg},${tb},0.6)`;
+        c.lineWidth = 1;
+        c.stroke();
+        c.beginPath();
+        c.ellipse(0, 0, rx * 0.72, ry * 0.66, 0, Math.PI * 1.08, Math.PI * 1.92);
+        c.strokeStyle = `rgba(${hr},${hg},${hb},0.5)`;
+        c.lineWidth = 1.4;
+        c.stroke();
+      }
+
+      // Shadow it casts back down onto the panel.
+      c = prep(sprShadow, rx + 1, ry);
+      if (c) {
+        c.beginPath();
+        c.ellipse(0, 0, rx, ry * 0.9, 0, 0, Math.PI * 2);
+        c.fillStyle = "rgba(0,0,0,0.28)";
+        c.fill();
+      }
     };
 
     const paintCache = () => {
@@ -185,6 +272,7 @@ export function ScaleField({
         cacheCtx.fill();
         cacheCtx.stroke();
       }
+      bakeSprites();
     };
 
     /** One frame. Returns true while anything is still moving. */
@@ -212,8 +300,6 @@ export function ScaleField({
       const maxLift = liftHeight * (1 + press * 0.8);
       const sigma2 = 2 * (reach / 2.2) ** 2;
       const cutoff = reach * reach * 4;
-      const [tr, tg, tb] = tint;
-      const [hr, hg, hb] = hi;
 
       active.length = 0;
       for (const s of scales) {
@@ -288,75 +374,45 @@ export function ScaleField({
       if (active.length) {
         // A lifted scale leaves its spot: punch its resting footprint out of
         // the blit. Scales never overlap at rest (the cell is wider than the
-        // ellipse), so a punch can't bite a neighbour.
+        // ellipse), so a punch can't bite a neighbour. Everything here is a
+        // sprite stamp - zero path building or rasterisation in the hot loop.
         ctx.globalCompositeOperation = "destination-out";
-        ctx.fillStyle = "#000";
         for (const s of active) {
-          ctx.beginPath();
-          ctx.ellipse(
-            s.x,
-            s.y,
-            cell.rx * s.sz + 1.5,
-            cell.ry * s.sz + 1.5,
-            s.rot,
-            0,
-            Math.PI * 2,
-          );
-          ctx.fill();
+          const k = (dpr * s.sz) / SS;
+          const m11 = s.cos * k;
+          const m12 = s.sin * k;
+          ctx.setTransform(m11, m12, -m12, m11, s.x * dpr, s.y * dpr);
+          ctx.drawImage(sprPunch, -sprPunch.width / 2, -sprPunch.height / 2);
         }
         ctx.globalCompositeOperation = "source-over";
-        ctx.lineWidth = 1;
 
         for (const s of active) {
           const a = Math.min(1, Math.max(0, s.lift / maxLift));
-          const rx = cell.rx * s.sz;
-          const ry = cell.ry * s.sz;
+          const grow = 1 + 0.24 * a;
+          const k = (dpr * s.sz * grow) / SS;
+          const m11 = s.cos * k;
+          const m12 = s.sin * k;
           const bob = Math.sin(now * 0.032 + s.ph) * 1.7 * a * wobble;
           const y = s.y - s.lift - bob;
-          const grow = 1 + 0.24 * a;
 
           // Shadow it casts back down onto the panel.
-          if (a > 0.03) {
-            ctx.beginPath();
-            ctx.ellipse(s.x, s.y + 2.5, rx * grow, ry * 0.9, s.rot, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(0,0,0,${(0.28 * a).toFixed(3)})`;
-            ctx.fill();
+          if (a > 0.02) {
+            ctx.globalAlpha = a;
+            ctx.setTransform(m11, m12, -m12, m11, s.x * dpr, (s.y + 2.5) * dpr);
+            ctx.drawImage(sprShadow, -sprShadow.width / 2, -sprShadow.height / 2);
+            ctx.globalAlpha = 1;
           }
 
-          // Soft halo.
-          if (a > 0.05) {
-            ctx.beginPath();
-            ctx.ellipse(s.x, y, rx * grow * 1.8, ry * grow * 1.8, s.rot, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(${tr},${tg},${tb},${(0.085 * a).toFixed(3)})`;
-            ctx.fill();
-          }
-
-          // Body.
-          ctx.beginPath();
-          ctx.ellipse(s.x, y, rx * grow, ry * grow, s.rot, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${tr},${tg},${tb},${(baseFill + 0.4 * a).toFixed(3)})`;
-          ctx.fill();
-          ctx.strokeStyle = `rgba(${tr},${tg},${tb},${(baseStroke + 0.6 * a).toFixed(3)})`;
-          ctx.stroke();
-
-          // Sheen along the raised edge.
-          if (a > 0.06) {
-            ctx.beginPath();
-            ctx.ellipse(
-              s.x,
-              y,
-              rx * grow * 0.72,
-              ry * grow * 0.66,
-              s.rot,
-              Math.PI * 1.08,
-              Math.PI * 1.92,
-            );
-            ctx.strokeStyle = `rgba(${hr},${hg},${hb},${(0.5 * a).toFixed(3)})`;
-            ctx.lineWidth = 1.4;
-            ctx.stroke();
-            ctx.lineWidth = 1;
+          // Flat body at the lifted position, then the glow faded in by lift.
+          ctx.setTransform(m11, m12, -m12, m11, s.x * dpr, y * dpr);
+          ctx.drawImage(sprFlat, -sprFlat.width / 2, -sprFlat.height / 2);
+          if (a > 0.02) {
+            ctx.globalAlpha = a;
+            ctx.drawImage(sprGlow, -sprGlow.width / 2, -sprGlow.height / 2);
+            ctx.globalAlpha = 1;
           }
         }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
       return active.length > 0 || press > 0.01;

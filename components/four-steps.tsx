@@ -40,13 +40,13 @@ export function FourSteps() {
           strokeLinejoin="round"
         >
           <circle cx={48} cy={48} r={26} pathLength={100} style={{ strokeDasharray: "100 101" }} />
-          <line x1={67} y1={67} x2={88} y2={88} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.25s" }} />
-          <circle cx={48} cy={48} r={9} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.45s" }} />
-          <line x1={48} y1={24} x2={48} y2={39} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.55s" }} />
-          <line x1={48} y1={57} x2={48} y2={72} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.6s" }} />
-          <line x1={95} y1={18} x2={95} y2={32} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.75s" }} />
-          <line x1={88} y1={25} x2={102} y2={25} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.8s" }} />
-          <line x1={16} y1={88} x2={24} y2={80} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.9s" }} />
+          <line x1={67} y1={67} x2={88} y2={88} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.125s" }} />
+          <circle cx={48} cy={48} r={9} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.225s" }} />
+          <line x1={48} y1={24} x2={48} y2={39} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.275s" }} />
+          <line x1={48} y1={57} x2={48} y2={72} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.3s" }} />
+          <line x1={95} y1={18} x2={95} y2={32} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.375s" }} />
+          <line x1={88} y1={25} x2={102} y2={25} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.4s" }} />
+          <line x1={16} y1={88} x2={24} y2={80} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.45s" }} />
         </svg>
       ),
     },
@@ -69,12 +69,12 @@ export function FourSteps() {
           strokeLinejoin="round"
         >
           <rect x={20} y={26} width={54} height={54} rx={10} pathLength={100} style={{ strokeDasharray: "100 101" }} />
-          <line x1={36} y1={18} x2={36} y2={34} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.2s" }} />
-          <line x1={58} y1={18} x2={58} y2={34} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.25s" }} />
-          <line x1={20} y1={44} x2={74} y2={44} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.35s" }} />
-          <circle cx={80} cy={78} r={20} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.5s" }} />
-          <path d="M80 68 v10 l8 5" pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.7s" }} />
-          <line x1={96} y1={28} x2={104} y2={20} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.85s" }} />
+          <line x1={36} y1={18} x2={36} y2={34} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.1s" }} />
+          <line x1={58} y1={18} x2={58} y2={34} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.125s" }} />
+          <line x1={20} y1={44} x2={74} y2={44} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.175s" }} />
+          <circle cx={80} cy={78} r={20} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.25s" }} />
+          <path d="M80 68 v10 l8 5" pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.35s" }} />
+          <line x1={96} y1={28} x2={104} y2={20} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.425s" }} />
         </svg>
       ),
     },
@@ -97,11 +97,11 @@ export function FourSteps() {
           strokeLinejoin="round"
         >
           <circle cx={46} cy={38} r={15} pathLength={100} style={{ strokeDasharray: "100 101" }} />
-          <path d="M20 88 c0 -15 12 -24 26 -24 s26 9 26 24" pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.2s" }} />
-          <line x1={90} y1={50} x2={90} y2={76} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.45s" }} />
-          <line x1={77} y1={63} x2={103} y2={63} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.5s" }} />
-          <line x1={70} y1={20} x2={78} y2={12} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.7s" }} />
-          <line x1={14} y1={52} x2={24} y2={52} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.8s" }} />
+          <path d="M20 88 c0 -15 12 -24 26 -24 s26 9 26 24" pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.1s" }} />
+          <line x1={90} y1={50} x2={90} y2={76} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.225s" }} />
+          <line x1={77} y1={63} x2={103} y2={63} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.25s" }} />
+          <line x1={70} y1={20} x2={78} y2={12} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.35s" }} />
+          <line x1={14} y1={52} x2={24} y2={52} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.4s" }} />
         </svg>
       ),
     },
@@ -124,21 +124,21 @@ export function FourSteps() {
           strokeLinejoin="round"
         >
           <rect x={34} y={16} width={44} height={66} rx={9} pathLength={100} style={{ strokeDasharray: "100 101" }} />
-          <line x1={46} y1={32} x2={66} y2={32} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.2s" }} />
-          <line x1={46} y1={44} x2={66} y2={44} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.25s" }} />
-          <line x1={46} y1={56} x2={58} y2={56} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.3s" }} />
-          <circle cx={84} cy={86} r={17} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.45s" }} />
-          <path d="M84 78 l7 5 -2.6 8 h-8.8 l-2.6 -8 z" pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.65s" }} />
-          <line x1={16} y1={66} x2={26} y2={66} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.8s" }} />
-          <line x1={12} y1={78} x2={26} y2={78} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.85s" }} />
-          <line x1={18} y1={90} x2={26} y2={90} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.9s" }} />
+          <line x1={46} y1={32} x2={66} y2={32} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.1s" }} />
+          <line x1={46} y1={44} x2={66} y2={44} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.125s" }} />
+          <line x1={46} y1={56} x2={58} y2={56} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.15s" }} />
+          <circle cx={84} cy={86} r={17} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.225s" }} />
+          <path d="M84 78 l7 5 -2.6 8 h-8.8 l-2.6 -8 z" pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.325s" }} />
+          <line x1={16} y1={66} x2={26} y2={66} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.4s" }} />
+          <line x1={12} y1={78} x2={26} y2={78} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.425s" }} />
+          <line x1={18} y1={90} x2={26} y2={90} pathLength={100} style={{ strokeDasharray: "100 101", animationDelay: "0.45s" }} />
         </svg>
       ),
     },
   ];
 
   useEffect(() => {
-    const CYCLE_MS = 3200;
+    const CYCLE_MS = 2400;
     const grid = gridRef.current;
     if (!grid) return;
 
@@ -188,7 +188,7 @@ export function FourSteps() {
   ];
 
   return (
-    <section className="kx-section kx-canvas-dark border-t border-white/5">
+    <section className="kx-section kx-canvas-dark border-t border-slate-200 dark:border-white/5">
       <div className="container">
         <div className="flex flex-col items-center text-center">
           <svg width={180} height={46} viewBox="0 0 180 46" fill="#4ade80" aria-hidden>
@@ -204,11 +204,11 @@ export function FourSteps() {
               </g>
             ))}
           </svg>
-          <div className="mt-5 text-[0.8rem] font-medium uppercase tracking-[0.3em] text-pitch-light">
+          <div className="mt-5 text-[0.8rem] font-medium uppercase tracking-[0.3em] text-pitch dark:text-pitch-light">
             {t("How a match comes together", "አንድ ጨዋታ እንዴት እንደሚሰበሰብ")}
           </div>
           <DisplayTitle
-            className="mt-5 text-white"
+            className="mt-5 text-slate-900 dark:text-white"
             text={t("The", "አራቱ")}
             accent={t("4 Steps", "ደረጃዎች")}
           />
@@ -221,15 +221,15 @@ export function FourSteps() {
           {steps.map((step) => (
             <div
               key={step.n}
-              className="fs-step relative flex min-h-[28rem] flex-col border-t border-white/10 px-6 py-10 sm:border-l"
+              className="fs-step relative flex min-h-[28rem] flex-col border-t border-slate-200 px-6 py-10 dark:border-white/10 sm:border-l"
             >
               <div className="fs-num text-[3.25rem] font-light leading-none">
                 {step.n}
               </div>
-              <div className="mt-5 text-[0.75rem] font-medium uppercase tracking-[0.24em] text-pitch-light">
+              <div className="mt-5 text-[0.75rem] font-medium uppercase tracking-[0.24em] text-pitch dark:text-pitch-light">
                 {t("Step", "ደረጃ")} {step.n}
               </div>
-              <div className="mt-2.5 text-[1.35rem] font-medium uppercase tracking-[0.05em] text-white">
+              <div className="mt-2.5 text-[1.35rem] font-medium uppercase tracking-[0.05em] text-slate-900 dark:text-white">
                 {step.title}
               </div>
               <div
@@ -238,7 +238,7 @@ export function FourSteps() {
               >
                 {step.icon}
               </div>
-              <p className="text-[0.95rem] leading-relaxed text-white/60">
+              <p className="text-[0.95rem] leading-relaxed text-slate-600 dark:text-white/60">
                 {step.desc}
               </p>
             </div>

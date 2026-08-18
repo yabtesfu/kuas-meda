@@ -24,6 +24,10 @@ type Bead = {
   age: number;
   wob: number;
   grip: number;
+  /** seconds spent clinging since it last settled */
+  restT: number;
+  /** splash-born: evaporates shortly after settling, so a burst leaves no mark */
+  temp?: boolean;
 };
 type Ripple = { x: number; y: number; r: number; max: number; speed: number; a: number; tint: boolean };
 type Fall = { x: number; y: number; r: number; vy: number; landY: number };
@@ -120,6 +124,7 @@ export function WaterSurface() {
       age: 0,
       wob: rand(0, Math.PI * 2),
       grip: rand(0.4, 1),
+      restT: 0,
     });
 
     const seed = () => {
@@ -228,6 +233,7 @@ export function WaterSurface() {
         b.vx = Math.cos(a) * sp;
         b.vy = Math.sin(a) * sp - rand(60, 240);
         b.state = "fly";
+        b.temp = true;
         beads.push(b);
       }
     };
@@ -267,9 +273,15 @@ export function WaterSurface() {
             b.vx = Math.cos(a) * sp;
             b.vy = Math.sin(a) * sp;
             b.state = "fly";
+            b.temp = true;
             beads.push(b);
           }
-          beads.push(makeBead(f.x, f.landY, f.r));
+          if (beads.length < MAX_BEADS + 40) {
+            const landed = makeBead(f.x, f.landY, f.r);
+            // Once the surface is fully populated, rain stops accumulating.
+            landed.temp = beads.length > targetBeads();
+            beads.push(landed);
+          }
           falls.splice(i, 1);
         }
       }
@@ -292,6 +304,7 @@ export function WaterSurface() {
             b.state = "rest";
             b.vx = 0;
             b.vy = 0;
+            b.restT = 0;
           }
           continue;
         }
@@ -299,6 +312,19 @@ export function WaterSurface() {
         if (b.state === "rest") {
           if (calm.matches) continue; // hold perfectly still
           b.wob += dt * 1.4;
+          b.restT += dt;
+          // Splash-born water soaks away after a beat (crowded surfaces shed
+          // their extras too), so a burst never leaves a permanent mark.
+          if (
+            (b.temp && b.restT > 1.3) ||
+            (b.restT > 7 && beads.length > targetBeads() * 1.2)
+          ) {
+            b.r *= 1 - dt * 1.6;
+            if (b.r < 0.6) {
+              beads.splice(i, 1);
+              continue;
+            }
+          }
           // Heavy beads eventually lose their grip and start running down.
           if (b.r > 3.4 && Math.random() < dt * 0.09 * (b.r / 6) * (1 - b.grip * 0.6)) {
             b.state = "slide";
@@ -320,6 +346,7 @@ export function WaterSurface() {
         if (Math.random() < dt * 0.7) {
           b.state = "rest"; // snags and stops
           b.vy = 0;
+          b.restT = 0;
         }
       }
 

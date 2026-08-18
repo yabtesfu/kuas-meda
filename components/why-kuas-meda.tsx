@@ -105,11 +105,37 @@ export function WhyKuasMeda() {
       if (!hovering) setLineCol((active + 1) % colEls.length);
     }, CYCLE_MS);
 
+    // Touch screens have no hover: replay the icon bounce (with an alternating
+    // flip) every time a column scrolls into view instead.
+    let io: IntersectionObserver | null = null;
+    if (window.matchMedia("(hover: none)").matches) {
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const el = entry.target as HTMLElement;
+            if (entry.isIntersecting) {
+              el.classList.add("wkm-inview");
+              const i = colEls.indexOf(el);
+              if (i >= 0) {
+                dir = i % 2 ? -1 : 1;
+                setFlip(i);
+              }
+            } else {
+              el.classList.remove("wkm-inview");
+            }
+          }
+        },
+        { threshold: 0.55 },
+      );
+      colEls.forEach((col) => io?.observe(col));
+    }
+
     return () => {
       colEls.forEach((col, i) => col.removeEventListener("mouseenter", enterHandlers[i]));
       grid.removeEventListener("mouseleave", onLeave);
       grid.removeEventListener("mousemove", onMove);
       window.clearInterval(interval);
+      io?.disconnect();
     };
   }, []);
 
@@ -134,7 +160,7 @@ export function WhyKuasMeda() {
           <div className="wkm-col" key={col.title}>
             <span className="wkm-icon">
               <span className="wkm-icon-inner">
-                <col.icon size={34} color="#4ade80" strokeWidth={2} />
+                <col.icon size={60} color="#4ade80" strokeWidth={2} />
               </span>
             </span>
             <div className="wkm-title">{col.title}</div>

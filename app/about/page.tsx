@@ -41,17 +41,17 @@ export default async function AboutPage() {
         <div aria-hidden className="about-hero__ring about-hero__ring--dashed" />
         <WaterSurface />
         <Reveal className="relative mx-auto flex max-w-4xl flex-col items-center text-center">
-          <span className="kx-eyebrow kx-eyebrow--on-dark about-eyebrow-glow">
+          <span className="kx-eyebrow about-eyebrow-glow dark:border-white/15 dark:bg-white/10 dark:text-pitch-light">
             {t("About Kuas Meda", "ስለ Kuas Meda")}
           </span>
           <DisplayTitle
             as="h1"
-            className="about-hero__title mt-9 text-white"
+            className="about-hero__title mt-9 text-slate-900 dark:text-white"
             text={t("Fair football for a", "ለፈጣን እድገት ላለ ከተማ")}
             accent={t("fast-growing city", "ፍትሃዊ እግር ኳስ")}
-            accentClassName="text-pitch-light"
+            accentClassName="text-pitch dark:text-pitch-light"
           />
-          <p className="mt-7 max-w-2xl text-lg leading-relaxed text-white/70">
+          <p className="mt-7 max-w-2xl text-lg leading-relaxed text-slate-600 dark:text-white/70">
             {t(
               "Addis Ababa is building pitches faster than anyone can keep track of. Kuas Meda turns manual, first-come-first-shout field management into one clear digital system for slots, teams, and bookings.",
               "አዲስ አበባ ማንም ሊከታተለው ከሚችለው በላይ በፍጥነት ሜዳዎችን እየገነባች ነው። Kuas Meda በእጅ የሚሰራውን የሜዳ አስተዳደር ለሰዓት ክፍተቶች፣ ለቡድኖች እና ለማስያዣዎች ወደ አንድ ግልጽ ዲጂታል ስርዓት ይለውጣል",
@@ -68,7 +68,7 @@ export default async function AboutPage() {
               asChild
               size="lg"
               variant="outline"
-              className="border-white/25 bg-transparent text-white hover:bg-white/10 hover:text-white active:bg-white/10"
+              className="border-slate-300 bg-transparent text-slate-900 hover:bg-slate-900/5 hover:text-slate-900 active:bg-slate-900/5 dark:border-white/25 dark:text-white dark:hover:bg-white/10 dark:hover:text-white dark:active:bg-white/10"
             >
               <Link href="/fields">{t("Explore fields", "ሜዳዎችን ይመልከቱ")}</Link>
             </Button>
