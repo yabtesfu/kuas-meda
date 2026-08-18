@@ -3,24 +3,19 @@
 // ---------------------------------------------------------------------------
 // ScaleField - the matchboard's fish-scale texture, made physical.
 //
-// The panel already carries a flat CSS scale pattern. This canvas replaces it
-// with the same pattern rendered live, so the scales nearest the pointer lift
-// off the surface on a spring, wobble, cast a shadow, and glow green - then
-// settle back once the cursor moves on. A press pushes the whole ripple wider.
+// Touch devices (no hover) get an autonomous "ambient" mode - a virtual
+// pointer wanders the panel while it is on screen, a finger drag steers the
+// ripple directly, and a tap makes it burst from the tap point. Desktop
+// pointer behavior is unchanged. The loop still idles completely when the
+// panel is off-screen or the tab is hidden.
 //
-// The resting pattern is rasterised once into an offscreen cache and blitted
-// each frame; only scales actually in motion are drawn by hand, so a frame
-// costs one image copy plus the ripple - never the whole field. The spring
-// physics run on a fixed 60fps step with catch-up, so a slow frame makes the
-// ripple cover more ground instead of dropping into slow motion.
-//
-// It never takes pointer events; the listeners live on the parent panel so the
-// copy and the console card inside it keep working normally. Colours come from
-// CSS custom properties on that parent, so light and dark themes stay in sync
-// with the rest of the design system (and re-read on a theme switch).
-//
-// Fully skipped under prefers-reduced-motion: the component renders nothing and
-// the original CSS pattern stays exactly as it was.
+// The resting pattern is rasterised once into an offscreen cache; each frame
+// repaints only the patch the ripple touches, and lifted scales are stamped
+// from pre-baked sprites (punch / flat / glow / shadow) - zero path building
+// in the hot loop. Physics run on fixed 60fps steps with catch-up, so a slow
+// frame covers more ground instead of slow motion and 120Hz screens don't run
+// double speed. Colours come from CSS custom properties on the parent panel
+// and re-bake on a theme switch. Fully skipped under prefers-reduced-motion.
 // ---------------------------------------------------------------------------
 
 import { useEffect, useRef } from "react";
@@ -28,20 +23,13 @@ import { useEffect, useRef } from "react";
 type Scale = {
   x: number;
   y: number;
-  /** Resting tilt, in radians. */
   rot: number;
-  /** cos/sin of that tilt, precomputed for the per-frame stamp matrices. */
   cos: number;
   sin: number;
-  /** Size multiplier, so the field never looks stamped. */
   sz: number;
-  /** Spring stiffness. */
   k: number;
-  /** Wobble phase offset. */
   ph: number;
-  /** Current height off the surface, in px. */
   lift: number;
-  /** Spring velocity. */
   v: number;
 };
 
@@ -53,7 +41,9 @@ const cellFor = (width: number): Cell =>
     ? { w: 50, h: 38, rx: 16.6, ry: 11.2 }
     : { w: 40, h: 30, rx: 13.4, ry: 9 };
 
-/** Reads a "r g b" custom property off an element. */
+/** Phones don't need retina density for soft blobs - cheaper frames. */
+const dprCap = (width: number) => (width < 520 ? 1.25 : 1.5);
+
 const readRgb = (styles: CSSStyleDeclaration, name: string, fallback: string) => {
   const raw = styles.getPropertyValue(name).trim() || fallback;
   const parts = raw.split(/[\s,]+/).map(Number);
@@ -90,7 +80,6 @@ export function ScaleField({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    // The resting pattern, rasterised once; every frame starts as one blit.
     const cache = document.createElement("canvas");
     const cacheCtx = cache.getContext("2d");
     if (!cacheCtx) return;
@@ -98,18 +87,20 @@ export function ScaleField({
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (calm.matches) return;
 
-    // Tell the stylesheet to drop the static CSS pattern - we own it now.
+    // Touch / no-hover devices drive the ripple themselves.
+    const ambient = window.matchMedia("(hover: none)").matches;
+
     host.dataset.kmScales = "on";
+    // Let vertical scroll stay on the compositor while the ripple tracks a drag.
+    host.style.touchAction = "pan-y";
 
     let w = 0;
     let h = 0;
     let dpr = 1;
     let cell = cellFor(0);
     let scales: Scale[] = [];
-    /** Scales currently off the surface or still settling; rebuilt per frame. */
     const active: Scale[] = [];
 
-    // Pointer state.
     let over = false;
     let targetX = 0;
     let targetY = 0;
@@ -123,7 +114,6 @@ export function ScaleField({
     /** The patch the ripple painted last frame, so it can be restored. */
     let prevRect: { x: number; y: number; w: number; h: number } | null = null;
 
-    // Theme-driven paint values, refreshed on mount / resize / theme change.
     let tint = [22, 163, 74];
     let hi = [255, 255, 255];
     let baseStroke = 0.14;
@@ -139,9 +129,7 @@ export function ScaleField({
 
     const build = () => {
       const rect = host.getBoundingClientRect();
-      // 1.5 is plenty for soft blobs this size, and cuts blit pixels ~44%
-      // versus a 2x backing store.
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      dpr = Math.min(window.devicePixelRatio || 1, dprCap(rect.width));
       w = Math.max(1, Math.round(rect.width));
       h = Math.max(1, Math.round(rect.height));
       canvas.width = Math.round(w * dpr);
@@ -177,14 +165,13 @@ export function ScaleField({
       scales = next;
     };
 
-    // -- sprites ------------------------------------------------------------
-    // Everything a moving scale needs, pre-rendered once per theme/size: the
-    // hot loop stamps these with drawImage instead of building and rasterising
-    // ellipse paths, which is where nearly all the frame time used to go.
-    // Baked slightly above the largest stamp scale so stamps only downscale.
+    // -- sprites -------------------------------------------------------------
+    // A lifted scale is four stamps (punch-out, flat body, glow overlay,
+    // shadow), each baked once at supersampled resolution and drawn with a
+    // setTransform per stamp. Rebaked on resize and theme changes.
 
     const SS_BASE = 1.5;
-    let SS = 2.25; // dpr * SS_BASE, refreshed in bakeSprites
+    let SS = 2.25;
     const sprPunch = document.createElement("canvas");
     const sprFlat = document.createElement("canvas");
     const sprGlow = document.createElement("canvas");
@@ -206,7 +193,6 @@ export function ScaleField({
         return c;
       };
 
-      // Punch: erases a scale's resting footprint out of the pattern blit.
       let c = prep(sprPunch, rx + 2, ry + 2);
       if (c) {
         c.beginPath();
@@ -215,7 +201,6 @@ export function ScaleField({
         c.fill();
       }
 
-      // Flat body: identical to a cached resting scale.
       c = prep(sprFlat, rx + 1, ry + 1);
       if (c) {
         c.beginPath();
@@ -227,7 +212,6 @@ export function ScaleField({
         c.stroke();
       }
 
-      // Glow overlay, stamped at the lift amount: halo + body glow + sheen.
       c = prep(sprGlow, rx * 1.8 + 1, ry * 1.8 + 1);
       if (c) {
         c.beginPath();
@@ -248,7 +232,6 @@ export function ScaleField({
         c.stroke();
       }
 
-      // Shadow it casts back down onto the panel.
       c = prep(sprShadow, rx + 1, ry);
       if (c) {
         c.beginPath();
@@ -275,12 +258,28 @@ export function ScaleField({
       bakeSprites();
     };
 
+    /** The ambient wander path - a slow, organic sweep across the panel. */
+    const wander = (now: number) => {
+      targetX =
+        w *
+        (0.5 +
+          0.36 * Math.sin(now * 0.00034) * Math.cos(now * 0.00014) +
+          0.1 * Math.sin(now * 0.00075));
+      targetY =
+        h *
+        (0.5 + 0.34 * Math.sin(now * 0.00021 + 1.7) + 0.08 * Math.cos(now * 0.00062));
+    };
+
     /** One frame. Returns true while anything is still moving. */
     const frame = (dt: number, now: number) => {
-      // Fixed 60fps physics steps, banked against real elapsed time (capped),
-      // so a slow frame advances the motion further rather than dropping into
-      // slow motion - and a 144Hz display doesn't run it double speed. Paint
-      // still happens every display frame; the bob is time-based.
+      // In ambient mode the virtual pointer keeps moving on its own (a real
+      // touch temporarily overrides it via targetX/targetY below).
+      if (ambient) {
+        over = true;
+        if (now - lastTouch > 1200) wander(now);
+      }
+
+      // Fixed 60fps physics steps, banked against real elapsed time (capped).
       const steps = Math.min(3, Math.floor((accum + dt) / 16.7));
       accum = Math.min(16.7, Math.max(0, accum + dt - steps * 16.7));
 
@@ -290,8 +289,8 @@ export function ScaleField({
       }
       for (let n = 0; n < steps; n++) {
         if (over && px !== null && py !== null) {
-          px += (targetX - px) * 0.8;
-          py += (targetY - py) * 0.8;
+          px += (targetX - px) * (ambient ? 0.22 : 0.8);
+          py += (targetY - py) * (ambient ? 0.22 : 0.8);
         }
         press *= 0.9;
       }
@@ -312,19 +311,15 @@ export function ScaleField({
         }
         for (let n = 0; n < steps; n++) {
           s.v += (target - s.lift) * s.k;
-          s.v *= 0.74;
+          s.v *= 0.72;
           s.lift += s.v;
         }
-        // Meaningfully off the surface, or still settling? Drawn by hand.
-        // Everything else is already in the blit.
         if (s.lift / maxLift >= 0.02 || Math.abs(s.v) >= 0.02) active.push(s);
       }
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Bounds of everything the ripple touches this frame, in CSS px. The
-      // margins cover the halo (1.8x of a grown scale), lift + bob above, and
-      // the drop shadow below.
+      // Bounds of everything the ripple touches this frame, in CSS px.
       let curX0 = w;
       let curY0 = h;
       let curX1 = 0;
@@ -339,9 +334,8 @@ export function ScaleField({
         if (s.y + bot > curY1) curY1 = s.y + bot;
       }
 
-      // Repaint only the patch touched this frame or the last (so trailing
-      // pixels get restored); everything outside keeps its pixels. Full blits
-      // are reserved for the first frame, resizes, and theme switches.
+      // Repaint only the patch touched this frame or the last; everything
+      // outside keeps its pixels.
       let x0 = curX0;
       let y0 = curY0;
       let x1 = curX1;
@@ -372,10 +366,8 @@ export function ScaleField({
         : null;
 
       if (active.length) {
-        // A lifted scale leaves its spot: punch its resting footprint out of
-        // the blit. Scales never overlap at rest (the cell is wider than the
-        // ellipse), so a punch can't bite a neighbour. Everything here is a
-        // sprite stamp - zero path building or rasterisation in the hot loop.
+        // Punch each lifted scale's resting footprint out of the blit, then
+        // stamp it at height. Two passes so the composite op flips only once.
         ctx.globalCompositeOperation = "destination-out";
         for (const s of active) {
           const k = (dpr * s.sz) / SS;
@@ -395,7 +387,6 @@ export function ScaleField({
           const bob = Math.sin(now * 0.032 + s.ph) * 1.7 * a * wobble;
           const y = s.y - s.lift - bob;
 
-          // Shadow it casts back down onto the panel.
           if (a > 0.02) {
             ctx.globalAlpha = a;
             ctx.setTransform(m11, m12, -m12, m11, s.x * dpr, (s.y + 2.5) * dpr);
@@ -403,7 +394,6 @@ export function ScaleField({
             ctx.globalAlpha = 1;
           }
 
-          // Flat body at the lifted position, then the glow faded in by lift.
           ctx.setTransform(m11, m12, -m12, m11, s.x * dpr, y * dpr);
           ctx.drawImage(sprFlat, -sprFlat.width / 2, -sprFlat.height / 2);
           if (a > 0.02) {
@@ -415,16 +405,17 @@ export function ScaleField({
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
-      return active.length > 0 || press > 0.01;
+      // Ambient mode keeps the loop alive while the panel is visible.
+      return active.length > 0 || press > 0.01 || ambient;
     };
 
     // -- loop ---------------------------------------------------------------
-    // Idles completely once the field has settled, so a static panel costs
-    // nothing; any pointer movement wakes it back up.
 
     let raf = 0;
     let visible = true;
     let last = 0;
+    /** When the user last touched, so a tap holds the ripple briefly. */
+    let lastTouch = -10000;
 
     const loop = (now: number) => {
       raf = 0;
@@ -458,16 +449,32 @@ export function ScaleField({
       targetX = e.clientX - rect.left;
       targetY = e.clientY - rect.top;
       over = true;
+      if (ambient) lastTouch = performance.now();
       wake();
     };
     const onLeave = () => {
+      // In ambient mode the wander resumes instead of stopping.
+      if (ambient) {
+        lastTouch = performance.now() - 900;
+        return;
+      }
       over = false;
       px = null;
       py = null;
       wake();
     };
-    const onDown = () => {
+    const onDown = (e: PointerEvent) => {
       press = 1;
+      if (ambient) {
+        // Burst from the tap point: snap the virtual pointer there.
+        const rect = host.getBoundingClientRect();
+        targetX = e.clientX - rect.left;
+        targetY = e.clientY - rect.top;
+        px = targetX;
+        py = targetY;
+        over = true;
+        lastTouch = performance.now();
+      }
       wake();
     };
 
@@ -511,6 +518,7 @@ export function ScaleField({
         delete host.dataset.kmScales;
       } else {
         host.dataset.kmScales = "on";
+        host.style.touchAction = "pan-y";
         repaint();
       }
     };

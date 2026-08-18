@@ -1461,14 +1461,24 @@
 }
 .wkm-icon {
   display: inline-block;
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 .wkm-icon-inner {
   display: inline-block;
 }
-.wkm-col:hover .wkm-icon-inner,
-.wkm-col.wkm-inview .wkm-icon-inner {
+.wkm-col:hover .wkm-icon-inner {
   animation: wkm-bounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* Scroll-driven mobile states (added by why-kuas-meda.tsx on no-hover
+   screens): the lit column gets a drawn-in underline + a soft icon glow;
+   .wkm-replay restarts the bounce each time a column takes focus. */
+.wkm-col.wkm-lit .wkm-icon {
+  filter: drop-shadow(0 0 14px rgba(74, 222, 128, 0.45));
+}
+.wkm-icon-inner.wkm-replay {
+  animation: wkm-bounce 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 @keyframes wkm-bounce {
   0% { transform: scale(1); }
@@ -1645,6 +1655,7 @@
   .km-bulb-ray { animation: none; opacity: 1; }
 }
 .wkm-title {
+  position: relative;
   color: #0f172a;
   font-size: 20px;
   font-weight: 650;
@@ -1652,6 +1663,24 @@
 }
 .dark .wkm-title {
   color: #f4f7fb;
+}
+/* Mobile scroll driver: the lit column's underline draws in. */
+.wkm-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -8px;
+  width: 56px;
+  height: 2px;
+  border-radius: 2px;
+  background: #4ade80;
+  box-shadow: 0 0 14px rgba(74, 222, 128, 0.7);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.wkm-col.wkm-lit .wkm-title::after {
+  transform: scaleX(1);
 }
 .wkm-desc {
   margin: 0;
@@ -1726,8 +1755,14 @@
     transition: none !important;
   }
   .wkm-col:hover .wkm-icon-inner,
-  .wkm-col.wkm-inview .wkm-icon-inner {
+  .wkm-icon-inner.wkm-replay {
     animation: none !important;
+  }
+  .wkm-title::after {
+    transition: none;
+  }
+  .wkm-col.wkm-lit .wkm-icon {
+    filter: none;
   }
 }
 
@@ -4606,4 +4641,21 @@ html:not(.dark) .bfe-cta:hover {
   background: #e7f6ec;
   box-shadow: 0 0 20px rgba(22, 163, 74, 0.18);
   color: #0b1220;
+}
+
+/* ---- Mobile animation pass (About page) ------------------------------- */
+/* The 44px scale pattern reads sparse on a narrow panel - tighten it, and
+   give the section a touch more breathing room. */
+@media (max-width: 639.98px) {
+  .about-matchboard__panel { --fs: 30px; }
+  .about-matchboard { padding-inline: 3.5vw; }
+}
+/* Touch devices have no hover: let the flat CSS pattern drift on its own
+   whenever the live canvas isn't painting (pre-hydration). */
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .about-matchboard__panel:not([data-km-scales="on"]) {
+    animation: fishScaleMove 1.9s linear infinite;
+  }
+  /* Snappier icon flip on touch - matches the scroll driver's pace. */
+  .wkm-icon { transition-duration: 0.3s; }
 }

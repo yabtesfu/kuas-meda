@@ -105,29 +105,66 @@ export function WhyKuasMeda() {
       if (!hovering) setLineCol((active + 1) % colEls.length);
     }, CYCLE_MS);
 
-    // Touch screens have no hover: replay the icon bounce (with an alternating
-    // flip) every time a column scrolls into view instead.
-    let io: IntersectionObserver | null = null;
+    // Touch screens have no hover: drive everything from scroll instead. The
+    // column nearest mid-screen is "lit" - its icon bounces and flips in the
+    // scroll direction, and a green underline draws in under its title
+    // (styles: .wkm-lit / .wkm-replay in globals.css). Desktop unchanged.
+    let mraf = 0;
+    let cleanupScroll: (() => void) | null = null;
     if (window.matchMedia("(hover: none)").matches) {
-      io = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            const el = entry.target as HTMLElement;
-            if (entry.isIntersecting) {
-              el.classList.add("wkm-inview");
-              const i = colEls.indexOf(el);
-              if (i >= 0) {
-                dir = i % 2 ? -1 : 1;
-                setFlip(i);
-              }
-            } else {
-              el.classList.remove("wkm-inview");
+      let lastY = window.scrollY;
+      let scrollDir = 1;
+      let lit = -1;
+      // The scroll listener only flags work; the rAF loop is the single place
+      // that reads layout, so reads and writes never interleave mid-scroll.
+      let dirty = true;
+      const flag = () => {
+        dirty = true;
+      };
+      window.addEventListener("scroll", flag, { passive: true });
+      window.addEventListener("resize", flag, { passive: true });
+      cleanupScroll = () => {
+        window.removeEventListener("scroll", flag);
+        window.removeEventListener("resize", flag);
+      };
+      const mtick = () => {
+        if (!dirty) {
+          mraf = requestAnimationFrame(mtick);
+          return;
+        }
+        dirty = false;
+        const y = window.scrollY;
+        if (y !== lastY) scrollDir = y > lastY ? 1 : -1;
+        lastY = y;
+        const mid = window.innerHeight * 0.5;
+        let best = -1;
+        let bestD = Infinity;
+        colEls.forEach((el, i) => {
+          const r = el.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > window.innerHeight) return;
+          const d = Math.abs(r.top + r.height / 2 - mid);
+          if (d < bestD) {
+            bestD = d;
+            best = i;
+          }
+        });
+        if (best !== lit) {
+          lit = best;
+          colEls.forEach((el, i) => el.classList.toggle("wkm-lit", i === best));
+          if (best >= 0) {
+            dir = scrollDir;
+            setFlip(best);
+            const inner = iconEls[best]?.querySelector<HTMLElement>(".wkm-icon-inner");
+            if (inner) {
+              inner.classList.remove("wkm-replay");
+              void inner.offsetWidth; // restart the bounce
+              inner.classList.add("wkm-replay");
             }
           }
-        },
-        { threshold: 0.55 },
-      );
-      colEls.forEach((col) => io?.observe(col));
+        }
+        mraf = requestAnimationFrame(mtick);
+      };
+      mraf = requestAnimationFrame(mtick);
     }
 
     return () => {
@@ -135,7 +172,8 @@ export function WhyKuasMeda() {
       grid.removeEventListener("mouseleave", onLeave);
       grid.removeEventListener("mousemove", onMove);
       window.clearInterval(interval);
-      io?.disconnect();
+      cancelAnimationFrame(mraf);
+      cleanupScroll?.();
     };
   }, []);
 
