@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
+import { WEEK_LENGTH, addDays, todayInAddis } from "@/lib/fields/availability";
 import type {
   Field,
   FieldImage,
@@ -8,6 +9,12 @@ import type {
   FieldSlot,
   Profile,
 } from "@/types/database";
+
+/** A directory row: the field, the slots it has open this week, and the count. */
+export type FieldWithWeek = Field & {
+  week_slots: FieldSlot[];
+  open_slots: number;
+};
 
 /**
  * Field reads for the PLAYER side of the product.
@@ -187,4 +194,60 @@ export async function getMyOperatorReview(
     .maybeSingle();
 
   return (data as { score: number; comment: string } | null) ?? null;
+}
+
+/**
+ * The browse directory: every listed field plus the slots it has published for
+ * the next seven days.
+ *
+ * The whole design keys off availability — card chips, "N with open slots",
+ * the calendar badges — and the player re-filters by day and time-of-day
+ * without a round trip, so the week ships with the page rather than one
+ * request per interaction.
+ *
+ * Row-level security only returns `status = 'available'` slots to a player, so
+ * `week_slots` is effectively "what you could still book". Booked and blocked
+ * slots stay invisible, which is what we want here: the directory advertises
+ * openings, not the operator's full ledger.
+ */
+export async function getFieldsForBrowse(): Promise<FieldWithWeek[]> {
+  const supabase = await createClient();
+  if (!supabase) return [];
+
+  const { data: fields } = await supabase
+    .from("fields")
+    .select("*")
+    .neq("status", "unavailable")
+    .order("created_at", { ascending: false });
+
+  if (!fields || fields.length === 0) return [];
+
+  const from = todayInAddis();
+  const to = addDays(from, WEEK_LENGTH - 1);
+  const ids = (fields as Field[]).map((f) => f.id);
+
+  const { data: slots } = await supabase
+    .from("field_slots")
+    .select("*")
+    .in("field_id", ids)
+    .gte("date", from)
+    .lte("date", to)
+    .order("date", { ascending: true })
+    .order("start_time", { ascending: true });
+
+  const grouped = new Map<string, FieldSlot[]>();
+  for (const slot of (slots ?? []) as FieldSlot[]) {
+    const list = grouped.get(slot.field_id);
+    if (list) list.push(slot);
+    else grouped.set(slot.field_id, [slot]);
+  }
+
+  return (fields as Field[]).map((field) => {
+    const week = grouped.get(field.id) ?? [];
+    return {
+      ...field,
+      week_slots: week,
+      open_slots: week.filter((s) => s.status === "available").length,
+    };
+  });
 }

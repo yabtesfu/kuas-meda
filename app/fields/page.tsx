@@ -1,43 +1,46 @@
+import type { Metadata } from "next";
 import { getServerT } from "@/lib/i18n-server";
-import { getBrowsableFields } from "@/lib/data/fields";
-import { FieldsBrowser } from "./fields-browser";
+import { getFieldsForBrowse } from "@/lib/data/fields";
+import { todayInAddis } from "@/lib/fields/availability";
+import { FieldsBrowser } from "@/components/fields/fields-browser";
 
-/**
- * The field directory. Public — guests can browse pitches, their photos, and
- * open slots. Booking a slot needs an account (the field detail page sends
- * signed-out visitors to log in). Admins and field operators are routed to
- * their own dashboards by middleware.
- */
+export const metadata: Metadata = {
+  title: "Fields",
+  description:
+    "Every bookable football pitch in Addis Ababa in one place, with real photos, honest prices and live availability.",
+};
+
 export default async function FieldsPage() {
   const { t } = await getServerT();
-  const fields = await getBrowsableFields();
+  const fields = await getFieldsForBrowse();
+
+  // Resolved server-side so the rendered markup and the first client render
+  // agree on which day "today" is, even across a midnight request.
+  const todayIso = todayInAddis();
 
   return (
-    <div>
-      {/* Cinematic directory hero */}
-      <section className="kx-canvas-dark">
-        <div className="container py-16 sm:py-20 lg:py-24">
-          <span className="kx-eyebrow kx-eyebrow--on-dark">
-            {t("Field directory", "የሜዳ ማውጫ")}
-          </span>
-          <h1 className="kx-display mt-6 max-w-3xl">
-            {t("Football fields in Addis Ababa", "በአዲስ አበባ የእግር ኳስ ሜዳዎች")}
-          </h1>
-          <p className="kx-lead mt-5 max-w-2xl text-white/70">
-            {t(
-              "Browse pitches by area, type, and price. Tap a field to see its available time slots.",
-              "ሜዳዎችን በአካባቢ፣ በዓይነት እና በዋጋ ያስሱ። ክፍት የሰዓት ክፍተቶቹን ለማየት ሜዳ ይንኩ",
-            )}
-          </p>
-        </div>
-      </section>
-
-      {/* Search, filters, and the pitch grid */}
-      <section className="kx-canvas-light">
-        <div className="container py-12 lg:py-16">
-          <FieldsBrowser fields={fields} />
-        </div>
-      </section>
-    </div>
+    <FieldsBrowser
+      fields={fields}
+      todayIso={todayIso}
+      copy={{
+        crumbHome: t("Home", "መነሻ"),
+        crumbHere: t("Book a field", "ሜዳ ያስይዙ"),
+        title: t("Book your field now", "ሜዳዎን አሁን ያስይዙ"),
+        lead: t(
+          "Every bookable pitch in Addis Ababa in one place, with real photos, honest prices and live availability. Pick a date, see which pitches are open when you like to play, and lock in your game before someone else does.",
+          "በአዲስ አበባ የሚያዙ ሜዳዎች በሙሉ በአንድ ቦታ፣ ከእውነተኛ ፎቶዎች፣ ግልጽ ዋጋዎች እና ቀጥታ ክፍት ሰዓቶች ጋር። ቀን ይምረጡ፣ በሚፈልጉት ሰዓት የትኞቹ ሜዳዎች ክፍት እንደሆኑ ይመልከቱ፣ እና ሌላ ሰው ከመያዙ በፊት ጨዋታዎን ያረጋግጡ",
+        ),
+        ctaBook: t("Login to book your field", "ለማስያዝ ይግቡ"),
+        ctaBrowse: t("Browse fields", "ሜዳዎችን ይመልከቱ"),
+        ctaSeeOpen: t("See open pitches", "ክፍት ሜዳዎችን ይመልከቱ"),
+        allFields: t("All fields", "ሁሉም ሜዳዎች"),
+        searchPlaceholder: t("Search fields", "ሜዳዎችን ይፈልጉ"),
+        noResults: t(
+          "No fields match your filters yet.",
+          "ከማጣሪያዎችዎ ጋር የሚዛመድ ሜዳ የለም",
+        ),
+        clearFilters: t("Clear filters", "ማጣሪያዎችን ያጽዱ"),
+      }}
+    />
   );
 }

@@ -1,19 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { MapPin, Phone, ArrowLeft, Users, Wallet, Info } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { GroupCard } from "@/components/group-card";
-import { SlotRow } from "@/components/book-slot-button";
-import { FieldMap } from "@/components/field-map";
-import { FieldStatusBadge } from "@/components/status-badges";
-import { StarRating } from "@/components/rating-stars";
 import { FieldReviews, OperatorFeedback } from "@/components/field-reviews";
 import { FieldGallery } from "@/components/field-gallery";
+import { BookingPanel } from "@/components/fields/booking-panel";
+import { FieldLocationMap } from "@/components/fields/field-location-map";
 import { formatBirr, initials } from "@/lib/utils";
 import { getServerT } from "@/lib/i18n-server";
 import { isFieldBookable, fieldStatusMeta } from "@/lib/auth/roles";
+import { todayInAddis, WEEK_LENGTH, addDays } from "@/lib/fields/availability";
 import {
   getFieldById,
   getFieldDetail,
@@ -33,6 +29,15 @@ export async function generateMetadata({
   return { title: field ? field.name : "Field" };
 }
 
+const PAUSED_NOTE: Record<string, string> = {
+  out_of_service:
+    "Under maintenance. The operator has paused bookings on this pitch. It will open again once they mark it available.",
+  under_construction:
+    "This pitch is still being built and is not accepting bookings yet.",
+  booked:
+    "This pitch is block-booked and not accepting new bookings right now.",
+};
+
 export default async function FieldDetailPage({
   params,
 }: {
@@ -41,7 +46,7 @@ export default async function FieldDetailPage({
   const { id } = await params;
   const { t } = await getServerT();
 
-  // Public: guests may view the field; booking (below) requires an account.
+  // Public: guests may view the field; booking requires a player account.
   const { user, profile } = await getUserWithProfile();
 
   const detail = await getFieldDetail(id);
@@ -49,10 +54,10 @@ export default async function FieldDetailPage({
 
   const { field, operator, slots, images, reviews } = detail;
   const groupsHere = await getOpenGroupsForField(field.id);
-  const availableCount = slots.filter((s) => s.status === "available").length;
   const bookable = isFieldBookable(field.status);
   const statusMeta = fieldStatusMeta(field.status);
   const isPlayer = profile?.role === "player";
+  const canBook = Boolean(user) && isPlayer;
 
   const [myFieldReview, myOperatorReview] = await Promise.all([
     isPlayer && user ? getMyFieldReview(field.id, user.id) : Promise.resolve(null),
@@ -61,250 +66,297 @@ export default async function FieldDetailPage({
       : Promise.resolve(null),
   ]);
 
+  // Only this week's slots reach the booking panel; the query returns the
+  // field's whole published history.
+  const todayIso = todayInAddis();
+  const lastIso = addDays(todayIso, WEEK_LENGTH - 1);
+  const weekSlots = slots.filter((s) => s.date >= todayIso && s.date <= lastIso);
+  const weekOpen = weekSlots.filter((s) => s.status === "available").length;
+
+  const pausedNote = bookable ? null : PAUSED_NOTE[field.status] ?? statusMeta.label;
+  const hasCoords = field.latitude != null && field.longitude != null;
+
   return (
-    <div className="container py-8">
-      <Link
-        href="/fields"
-        className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" /> {t("All fields", "ሁሉም ሜዳዎች")}
-      </Link>
+    <div className="km-fields">
+      <section className="mx-auto max-w-[1440px] px-[clamp(16px,3vw,36px)] pb-16 pt-[22px]">
+        <Link
+          href="/fields"
+          className="inline-flex items-center gap-1.5 py-1.5 pr-2.5 text-[13px] font-semibold text-[hsl(var(--kmf-muted))] no-underline hover:text-[hsl(var(--kmf-ink))]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          {t("All fields", "ሁሉም ሜዳዎች")}
+        </Link>
 
-      <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
-        {/* Main */}
-        <div>
-          <FieldGallery
-            name={field.name}
-            cover={field.image_url}
-            images={images}
-            badge={field.field_type}
-          />
+        <div className="mt-3.5 flex flex-wrap items-start gap-[26px]">
+          {/* ---- content column ---- */}
+          <div className="min-w-[min(480px,100%)] flex-[1.65]">
+            <FieldGallery
+              name={field.name}
+              cover={field.image_url}
+              images={images}
+              badge={field.field_type}
+            />
 
-          <div className="mt-6">
-            <div className="flex flex-wrap items-center gap-2">
-              <FieldStatusBadge status={field.status} />
-              {field.rating_count > 0 && (
-                <StarRating score={field.rating} count={field.rating_count} />
+            <div className="mt-[18px] flex flex-wrap items-center gap-2.5">
+              {bookable ? (
+                <span className="rounded-full bg-pitch/15 px-[11px] py-1 text-[11.5px] font-bold text-pitch dark:text-[#4ade80]">
+                  {t("Available", "ክፍት")}
+                </span>
+              ) : (
+                <span className="rounded-full bg-[hsl(var(--kmf-amber-bg))] px-[11px] py-1 text-[11.5px] font-bold text-[var(--kmf-amber)]">
+                  {statusMeta.label}
+                </span>
               )}
+              {field.rating_count > 0 ? (
+                <span className="flex items-center gap-1">
+                  <Stars score={field.rating} size={13} />
+                  <span className="text-[13px] font-bold">{field.rating.toFixed(1)}</span>
+                  <span className="text-[12px] text-[hsl(var(--kmf-faint))]">
+                    ({field.rating_count})
+                  </span>
+                </span>
+              ) : null}
             </div>
 
-            <h1 className="mt-3 text-3xl font-extrabold tracking-tight">
+            <h1 className="m-0 mt-2.5 text-[clamp(26px,3vw,34px)] font-bold leading-[1.1] tracking-[-0.02em]">
               {field.name}
             </h1>
-            <p className="mt-2 flex items-center gap-1.5 text-muted-foreground">
-              <MapPin className="h-4 w-4" /> {field.location_name},{" "}
-              {field.sub_city}, {field.city}
-            </p>
-            <p className="mt-4 max-w-2xl text-muted-foreground">
-              {field.description}
+            <p className="m-0 mt-2 flex items-center gap-1.5 text-[14px] text-[hsl(var(--kmf-muted))]">
+              <PinIcon className="h-3.5 w-3.5" />
+              {field.location_name}, {field.sub_city}, {field.city}
             </p>
 
-            {!bookable && (
-              <p className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
-                <Info className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>
-                  <span className="font-semibold">
-                    {t(statusMeta.label, statusMeta.labelAm)}.
-                  </span>{" "}
-                  {t(
-                    "The operator has paused bookings on this pitch. It'll open again when they mark it available.",
-                    "አንቀሳቃሹ በዚህ ሜዳ ላይ ማስያዣዎችን አቁሟል። ክፍት ብለው ሲያስቀምጡት እንደገና ይከፈታል።",
-                  )}
-                </span>
+            {field.description ? (
+              <p className="m-0 mt-3.5 max-w-[640px] text-[14.5px] leading-[1.6] text-[hsl(var(--kmf-muted))]">
+                {field.description}
+              </p>
+            ) : null}
+
+            {pausedNote ? (
+              <p className="m-0 mt-4 flex max-w-[640px] items-start gap-2.5 rounded-[14px] border border-[hsl(var(--kmf-amber-line))]/25 bg-[hsl(var(--kmf-amber-bg))]/50 px-[15px] py-[13px] text-[13px] leading-[1.55] text-[var(--kmf-amber)]">
+                <InfoIcon className="mt-0.5 h-[15px] w-[15px] shrink-0" />
+                <span>{pausedNote}</span>
+              </p>
+            ) : null}
+
+            <div className="mt-5 grid gap-2.5 [grid-template-columns:repeat(auto-fit,minmax(140px,1fr))]">
+              <Stat label={t("Price / hour", "ዋጋ / ሰዓት")} value={formatBirr(field.price_per_hour)} accent />
+              <Stat label={t("Monthly / player", "ወርሃዊ / ተጫዋች")} value={formatBirr(field.monthly_fee_per_player)} />
+              <Stat label={t("Field type", "የሜዳ ዓይነት")} value={field.field_type} />
+              <Stat label={t("Open this week", "በዚህ ሳምንት ክፍት")} value={`${weekOpen} ${t("slots", "ሰዓቶች")}`} />
+            </div>
+
+            {hasCoords ? (
+              <>
+                <h2 lang="tr" className="m-0 mt-[30px] flex items-center gap-2 text-[16px] font-bold uppercase tracking-[0.03em]">
+                  <PinIcon className="h-[17px] w-[17px] text-pitch-light" />
+                  {t("Location", "አካባቢ")}
+                </h2>
+                <div className="km-map-in relative mt-3 h-[280px] overflow-hidden rounded-2xl border border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-inner))]">
+                  <FieldLocationMap
+                    ariaLabel={`${field.name} on the map`}
+                    field={{
+                      id: field.id,
+                      lat: field.latitude as number,
+                      lng: field.longitude as number,
+                      name: field.name,
+                      sub: `${field.sub_city} · ${formatBirr(field.price_per_hour)}`,
+                      label: "",
+                      tone: bookable ? "open" : "paused",
+                    }}
+                  />
+                </div>
+              </>
+            ) : null}
+
+            <h2 lang="tr" className="m-0 mt-[30px] text-[16px] font-bold uppercase tracking-[0.03em]">
+              {t("What players say", "ተጫዋቾች ምን ይላሉ")}
+            </h2>
+            {reviews.length > 0 ? (
+              <div className="mt-3 grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(270px,1fr))]">
+                {reviews.map((review) => (
+                  <div
+                    key={review.id}
+                    className="rounded-2xl border border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-card))] p-[15px]"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="grid h-[34px] w-[34px] place-items-center rounded-full border border-[hsl(var(--kmf-line))] bg-navy text-[12px] font-bold text-white">
+                        {initials(review.player?.full_name ?? "?")}
+                      </span>
+                      <div>
+                        <p className="m-0 text-[13.5px] font-bold">
+                          {review.player?.full_name ?? t("Player", "ተጫዋች")}
+                        </p>
+                        <p className="m-0 mt-px text-[11.5px] text-[hsl(var(--kmf-faint))]">
+                          {new Date(review.created_at).toLocaleDateString("en-GB", {
+                            day: "numeric", month: "short", year: "numeric",
+                          })}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="mt-2.5 flex gap-px">
+                      <Stars score={review.score} size={12} />
+                    </span>
+                    {review.comment ? (
+                      <p className="m-0 mt-2.5 text-[13px] leading-[1.55] text-[hsl(var(--kmf-muted))]">
+                        {review.comment}
+                      </p>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="m-0 mt-3 text-[13.5px] text-[hsl(var(--kmf-faint))]">
+                {t("No reviews yet. Be the first after your game.", "እስካሁን ግምገማ የለም። ከጨዋታዎ በኋላ የመጀመሪያው ይሁኑ")}
               </p>
             )}
 
-            <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <Stat
-                label={t("Price / hour", "ዋጋ/ሰዓት")}
-                value={formatBirr(field.price_per_hour)}
-              />
-              <Stat
-                label={t("Monthly / player", "ወርሃዊ/ተጫዋች")}
-                value={formatBirr(field.monthly_fee_per_player)}
-              />
-              <Stat label={t("Field type", "የሜዳ ዓይነት")} value={field.field_type} />
-              <Stat label={t("Open slots", "ክፍት ቦታዎች")} value={`${availableCount}`} />
-            </div>
-          </div>
-
-          {/* Location map */}
-          <div className="mt-10">
-            <h2 className="flex items-center gap-2 text-xl font-bold">
-              <MapPin className="h-5 w-5 text-pitch" /> {t("Location", "አካባቢ")}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t(
-                "See the pitch on the map and get directions.",
-                "ሜዳውን በካርታ ላይ ይመልከቱ እና አቅጣጫ ያግኙ",
-              )}
-            </p>
-            <FieldMap
-              className="mt-4"
-              query={`${field.location_name}, ${field.city}, Ethiopia`}
-              latitude={field.latitude}
-              longitude={field.longitude}
-              name={field.name}
-              address={`${field.location_name}, ${field.sub_city}, ${field.city}`}
-            />
-          </div>
-
-          {/* Groups on this field */}
-          {groupsHere.length > 0 && (
-            <div className="mt-10">
-              <h2 className="flex items-center gap-2 text-xl font-bold">
-                <Users className="h-5 w-5 text-pitch" />{" "}
-                {t("Groups playing here", "እዚህ የሚጫወቱ ቡድኖች")}
-              </h2>
-              <div className="mt-4 grid gap-6 sm:grid-cols-2">
-                {groupsHere.map((g) => (
-                  <GroupCard key={g.id} group={g} />
-                ))}
+            {/* The review form lives in the existing reviews component. Only
+                players who can actually leave one see it. */}
+            {isPlayer && user ? (
+              <div className="mt-6">
+                <FieldReviews
+                  fieldId={field.id}
+                  reviews={[]}
+                  canReview
+                  myReview={myFieldReview}
+                />
               </div>
-            </div>
-          )}
+            ) : null}
 
-          {/* Public reviews of the field */}
-          <FieldReviews
-            fieldId={field.id}
-            reviews={reviews}
-            canReview={isPlayer}
-            myReview={myFieldReview}
-          />
-        </div>
+            {groupsHere.length > 0 ? (
+              <>
+                <h2 lang="tr" className="m-0 mt-[30px] text-[16px] font-bold uppercase tracking-[0.03em]">
+                  {t("Groups on this field", "በዚህ ሜዳ ያሉ ቡድኖች")}
+                </h2>
+                <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                  {groupsHere.map((g) => (
+                    <GroupCard key={g.id} group={g} />
+                  ))}
+                </div>
+              </>
+            ) : null}
+          </div>
 
-        {/* Sidebar: slots + operator */}
-        <aside className="space-y-6">
-          <Card>
-            <CardContent className="p-5">
-              <h2 className="font-bold">
-                {t("Available time slots", "ክፍት የሰዓት ክፍተቶች")}
+          {/* ---- booking rail ---- */}
+          <aside className="sticky top-[76px] min-w-[min(340px,100%)] flex-1">
+            <BookingPanel
+              slots={weekSlots}
+              todayIso={todayIso}
+              bookable={bookable}
+              canBook={canBook}
+              loginHref="/login"
+            />
+
+            <div className="mt-3.5 rounded-[20px] border border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-card))] p-[17px]">
+              <h2 lang="tr" className="m-0 text-[13px] font-bold uppercase tracking-[0.03em]">
+                {t("Managed by", "የሚተዳደረው በ")}
               </h2>
-              <p className="mb-4 mt-1 text-sm text-muted-foreground">
-                {bookable
-                  ? t(
-                      "Book a slot to reserve the pitch for your group. Pay on time: an unpaid slot can be given to another group.",
-                      "ለቡድንዎ ሜዳውን ለማስያዝ ክፍተት ይያዙ። በሰዓቱ ይክፈሉ፣ ያልተከፈለ ክፍተት ለሌላ ቡድን ሊሰጥ ይችላል።",
-                    )
-                  : t(
-                      "Bookings are paused on this pitch right now.",
-                      "አሁን በዚህ ሜዳ ላይ ማስያዣዎች ቆመዋል።",
-                    )}
-              </p>
-              <div className="space-y-2">
-                {!bookable ? (
-                  <p className="text-sm text-muted-foreground">
-                    {t(statusMeta.description, statusMeta.descriptionAm)}
-                  </p>
-                ) : !user ? (
-                  <div className="rounded-xl border border-border bg-muted/40 p-4 text-center">
-                    <p className="text-sm text-muted-foreground">
-                      {availableCount > 0
-                        ? t(
-                            `${availableCount} open ${availableCount === 1 ? "slot" : "slots"}: log in to book.`,
-                            "ክፍት ቦታዎች አሉ፣ ለማስያዝ ይግቡ።",
-                          )
-                        : t("Log in to book a slot.", "ክፍተት ለማስያዝ ይግቡ።")}
-                    </p>
-                    <div className="mt-3 flex justify-center gap-2">
-                      <Button asChild size="sm">
-                        <Link href="/login">{t("Log in", "ይግቡ")}</Link>
-                      </Button>
-                      <Button asChild size="sm" variant="outline">
-                        <Link href="/signup">{t("Sign up", "ይመዝገቡ")}</Link>
-                      </Button>
+              {operator ? (
+                <>
+                  <div className="mt-[11px] flex items-center gap-[11px]">
+                    <span className="grid h-[42px] w-[42px] place-items-center rounded-full border border-[hsl(var(--kmf-line))] bg-navy text-[14px] font-bold text-white">
+                      {initials(operator.full_name)}
+                    </span>
+                    <div>
+                      <p className="m-0 text-[14px] font-bold">{operator.full_name}</p>
+                      <p className="m-0 mt-px text-[12px] text-[hsl(var(--kmf-faint))]">
+                        {t("Field operator", "የሜዳ አስተዳዳሪ")}
+                      </p>
                     </div>
                   </div>
-                ) : slots.length > 0 ? (
-                  slots.map((slot) => <SlotRow key={slot.id} slot={slot} />)
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    {t("No slots published yet.", "እስካሁን ምንም ክፍተት አልታተመም")}
-                  </p>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          {operator ? (
-            <Card>
-              <CardContent className="p-5">
-                <h2 className="font-bold">{t("Managed by", "የሚተዳደረው በ")}</h2>
-                <div className="mt-3 flex items-center gap-3">
-                  <span className="grid h-11 w-11 place-items-center rounded-full bg-navy font-bold text-white">
-                    {initials(operator.full_name)}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-semibold">{operator.full_name}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {t("Field operator", "የሜዳ አስተዳዳሪ")}
+                  {operator.rating_count > 0 ? (
+                    <div className="mt-2.5 flex items-center gap-1.5">
+                      <Stars score={operator.rating} size={12} />
+                      <span className="text-[12.5px] font-semibold text-[hsl(var(--kmf-muted))]">
+                        {operator.rating.toFixed(1)} ({operator.rating_count})
+                      </span>
+                    </div>
+                  ) : null}
+                  {operator.phone_number ? (
+                    <p className="m-0 mt-[11px] flex items-center gap-[7px] text-[13px] text-[hsl(var(--kmf-muted))]">
+                      <PhoneIcon className="h-[13px] w-[13px]" />
+                      {operator.phone_number}
                     </p>
-                  </div>
-                </div>
-
-                {/* Public: the operator's rolled-up score. */}
-                <div className="mt-3">
-                  <StarRating
-                    score={operator.rating}
-                    count={operator.rating_count}
+                  ) : null}
+                  <OperatorFeedback
+                    operator={operator}
+                    fieldId={field.id}
+                    canReview={Boolean(isPlayer && user)}
+                    myReview={myOperatorReview}
                   />
-                </div>
-
-                {operator.phone_number && (
-                  <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
-                    <Phone className="h-4 w-4" /> {operator.phone_number}
-                  </p>
-                )}
-
-                <OperatorFeedback
-                  operator={operator}
-                  fieldId={field.id}
-                  canReview={isPlayer}
-                  myReview={myOperatorReview}
-                />
-              </CardContent>
-            </Card>
-          ) : (
-            <Card>
-              <CardContent className="p-5">
-                <h2 className="font-bold">{t("Managed by", "የሚተዳደረው በ")}</h2>
-                <p className="mt-2 text-sm text-muted-foreground">
+                </>
+              ) : (
+                <p className="m-0 mt-[11px] text-[13px] text-[hsl(var(--kmf-faint))]">
                   {t(
                     "No operator has been assigned to this pitch yet.",
-                    "ለዚህ ሜዳ እስካሁን አንቀሳቃሽ አልተመደበም።",
+                    "ለዚህ ሜዳ እስካሁን አስተዳዳሪ አልተመደበም",
                   )}
                 </p>
-              </CardContent>
-            </Card>
-          )}
-
-          <Card>
-            <CardContent className="p-5">
-              <h2 className="flex items-center gap-2 font-bold">
-                <Wallet className="h-4 w-4 text-pitch" />
-                {t("How paying works here", "ክፍያ እንዴት እንደሚሰራ")}
-              </h2>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                {t(
-                  `Each player in a group owes ${formatBirr(field.monthly_fee_per_player)} a month to this field. The operator tracks it per player: if your group has paid but you haven't, the operator can leave you out until you do.`,
-                  `በቡድን ውስጥ ያለ እያንዳንዱ ተጫዋች ለዚህ ሜዳ በወር ${formatBirr(field.monthly_fee_per_player)} ይከፍላል። አንቀሳቃሹ በተጫዋች ይከታተላል፣ ቡድንዎ ከፍሎ እርስዎ ካልከፈሉ፣ እስኪከፍሉ ድረስ አንቀሳቃሹ ሊያስቀርዎ ይችላል።`,
-                )}
-              </p>
-            </CardContent>
-          </Card>
-        </aside>
-      </div>
+              )}
+            </div>
+          </aside>
+        </div>
+      </section>
     </div>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+/* -------------------------------------------------------------------------- */
+
+function Stat({
+  label, value, accent,
+}: {
+  label: string;
+  value: string;
+  accent?: boolean;
+}) {
   return (
-    <div className="rounded-xl border border-border p-4">
-      <p className="text-xs uppercase tracking-wide text-muted-foreground">
+    <div className="rounded-[14px] border border-[hsl(var(--kmf-line))] px-3.5 py-[13px]">
+      <p className="m-0 text-[10.5px] uppercase tracking-[0.1em] text-[hsl(var(--kmf-faint))]">
         {label}
       </p>
-      <p className="mt-1 text-lg font-bold">{value}</p>
+      <p className={`m-0 mt-[5px] text-[17px] font-bold ${accent ? "text-pitch-light" : ""}`}>
+        {value}
+      </p>
     </div>
   );
+}
+
+function Stars({ score, size }: { score: number; size: number }) {
+  const filled = Math.round(score);
+  return (
+    <>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <svg
+          key={i}
+          width={size}
+          height={size}
+          viewBox="0 0 24 24"
+          fill={i <= filled ? "var(--kmf-star)" : "none"}
+          stroke={i <= filled ? "var(--kmf-star)" : "hsl(var(--kmf-dim))"}
+          strokeWidth={1.6}
+          aria-hidden
+        >
+          <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" />
+        </svg>
+      ))}
+    </>
+  );
+}
+
+/* ---- icons ---- */
+const s2 = { fill: "none", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+
+function ArrowLeft({ className }: { className?: string }) {
+  return <svg viewBox="0 0 24 24" className={className} stroke="currentColor" {...s2} aria-hidden><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>;
+}
+function PinIcon({ className }: { className?: string }) {
+  return <svg viewBox="0 0 24 24" className={className} stroke="currentColor" {...s2} aria-hidden><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg>;
+}
+function InfoIcon({ className }: { className?: string }) {
+  return <svg viewBox="0 0 24 24" className={className} stroke="currentColor" {...s2} aria-hidden><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg>;
+}
+function PhoneIcon({ className }: { className?: string }) {
+  return <svg viewBox="0 0 24 24" className={className} stroke="currentColor" {...s2} aria-hidden><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" /></svg>;
 }
