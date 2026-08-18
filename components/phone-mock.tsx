@@ -29,8 +29,10 @@ const pos = (t: number) => {
  *
  * Real DOM, not a recording, so it stays sharp at any size; the loop drives a
  * single composited transform and pauses whenever the phone is off screen.
+ * While `playing` is false the screen holds its first frame: used during the
+ * flight in from the hero, so the feed starts the moment the phone lands.
  */
-export function PhoneMock() {
+export function PhoneMock({ playing = true }: { playing?: boolean }) {
   const t = useT();
   const rootRef = useRef<HTMLDivElement>(null);
   const paneRef = useRef<HTMLDivElement>(null);
@@ -39,6 +41,7 @@ export function PhoneMock() {
     const root = rootRef.current;
     const pane = paneRef.current;
     if (!root || !pane) return;
+    if (!playing) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let raf = 0;
@@ -73,7 +76,7 @@ export function PhoneMock() {
       io.disconnect();
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [playing]);
 
   const fields = [
     {

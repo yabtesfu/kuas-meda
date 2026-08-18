@@ -1,15 +1,17 @@
 /* ---------------------------------------------------------------------------
  * Landing hero — a sticky "stage" that the scroll scrubs away.
  *
- * The section is 185vh tall; the stage inside sticks for the first screen, so
- * scrolling fades the copy up and out, darkens the photo, and eases the whole
- * stage back before the next band takes over. Scoped as a CSS module so this
+ * The section is 100vh of stage plus the scrub distance; the stage sticks, so
+ * scrolling fades the copy up and out and blacks the photo while the next band
+ * slides up over it and takes its place. Scoped as a CSS module so this
  * file never collides with globals.css.
  * ------------------------------------------------------------------------ */
 
 .hero {
   position: relative;
-  height: 185vh;
+  /* 100vh of stage + exactly the scrub distance (75vh of sticky overlap was
+   * leaving a dead zone where scrolling did nothing). */
+  height: 175vh;
   background: #070c10;
   /* Tuck under the sticky site header so the photo runs to the very top. */
   margin-top: -5.3rem;
@@ -46,6 +48,11 @@
   animation: kb 9s ease-out both;
   will-change: transform;
 }
+/* Once the stage is scrubbed away, the photo behind the handoff must hold
+ * still: the drift freezes here and the slide advance is skipped in JS. */
+.stagePaused .kenburns img {
+  animation-play-state: paused;
+}
 @keyframes kb {
   from {
     transform: scale(1.14) translateX(1.5%);
@@ -81,6 +88,24 @@
   background: #070c10;
   opacity: 0;
   pointer-events: none;
+}
+
+/* Invisible anchor: where the app phone rests on load. It hangs past the
+ * bottom of the stage on purpose, so the phone straddles the hero photo and
+ * the band that slides up beneath it. */
+.phoneOrigin {
+  position: absolute;
+  right: clamp(1rem, 6vw, 6.5rem);
+  bottom: -12%;
+  z-index: 3;
+  width: min(24rem, 28vw);
+  aspect-ratio: 340 / 700;
+  pointer-events: none;
+}
+@media (max-width: 1023.98px) {
+  .phoneOrigin {
+    display: none;
+  }
 }
 
 /* --- hero copy ----------------------------------------------------------- */

@@ -1,20 +1,127 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { MapPin, CalendarClock, Users, Megaphone, ShieldCheck } from "lucide-react";
 import { DisplayTitle } from "@/components/display-title";
 import { PhoneMock } from "@/components/phone-mock";
 import { ProblemClip } from "@/components/problem-clip";
-import { Reveal } from "@/components/reveal";
 import { useT } from "@/lib/i18n";
 import styles from "./way-and-problem.module.css";
 
+/** Where the phone starts its journey: an empty anchor inside the hero. */
+export const PHONE_ORIGIN_ID = "km-phone-origin";
+
+const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
+/* Slow in, slow out. The phone holds its place in the hero for the first
+ * beat, crosses under its own momentum, then settles rather than arriving;
+ * the spin lands early so the last of the travel is dead flat. */
+const easeInOutCubic = (x: number) =>
+  x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
 /**
  * "The Kuas Meda way" (left) and "The problem" (right, lower) in a single
- * frame, with the app phone sitting beside the way card, playing its own
- * scroll loop. No scroll-linked theatrics: the phone simply lives here.
+ * frame, with the app phone flying in from the hero.
+ *
+ * The phone always lives in its slot: the flight is expressed purely as a
+ * transform away from that home position (translate + scale + one rotateX
+ * backflip), so nothing about it touches layout. Geometry is measured once
+ * (and on resize), which makes each frame arithmetic plus one composited
+ * transform. Once it lands, the loop stops for good and the feed starts.
  */
 export function WayAndProblem() {
   const t = useT();
+  const phoneRef = useRef<HTMLDivElement>(null);
+  const slotRef = useRef<HTMLDivElement>(null);
+  const [landed, setLanded] = useState(false);
+
+  useEffect(() => {
+    const phone = phoneRef.current;
+    const slot = slotRef.current;
+    if (!phone || !slot) return;
+
+    // Small screens and reduced-motion visitors get the phone already home.
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      window.matchMedia("(max-width: 1023.98px)").matches
+    ) {
+      setLanded(true);
+      return;
+    }
+
+    let raf = 0;
+    let stopped = false;
+    // Cached geometry: origin in viewport space (it rides the sticky hero,
+    // so it holds still while stuck), slot in document space.
+    let originX = 0;
+    let originY = 0;
+    let scaleFrom = 1;
+    let slotX = 0;
+    let slotDocY = 0;
+    let endScroll = 1;
+
+    const measure = () => {
+      const origin = document.getElementById(PHONE_ORIGIN_ID);
+      const slotBox = slot.getBoundingClientRect();
+      const y = window.scrollY || document.documentElement.scrollTop;
+      if (!origin || !slotBox.width) return false;
+      const originBox = origin.getBoundingClientRect();
+      originX = originBox.left;
+      originY = originBox.top;
+      scaleFrom = originBox.width / slotBox.width;
+      slotX = slotBox.left;
+      slotDocY = slotBox.top + y;
+      // The journey ends with the slot centred in the viewport.
+      endScroll = Math.max(1, slotDocY - (window.innerHeight - slotBox.height) / 2);
+      return true;
+    };
+
+    const frame = () => {
+      const y = window.scrollY || document.documentElement.scrollTop;
+      const p = Math.min(1, Math.max(0, y / endScroll));
+      const move = easeInOutCubic(clamp01((p - 0.1) / 0.9));
+      const spin = easeInOutCubic(clamp01((p - 0.06) / 0.82));
+
+      // Offset from the phone's real position in the slot back to the hero.
+      const dx = (1 - move) * (originX - slotX);
+      const dy = (1 - move) * (originY - (slotDocY - y));
+      const scale = 1 + (1 - move) * (scaleFrom - 1);
+
+      phone.style.transform =
+        `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) ` +
+        `scale(${scale.toFixed(4)}) rotateX(${(-360 * spin).toFixed(2)}deg)`;
+
+      // Land as soon as the spin is done and the remaining offset is under a
+      // pixel: waiting for the exact end pixel would leave the phone hovering
+      // undocked if the visitor stops scrolling just short of it.
+      if (p >= 1 || (spin >= 1 && Math.abs(dx) < 1 && Math.abs(dy) < 1)) {
+        // Landed: drop the transform and stop the loop for good.
+        phone.style.transform = "";
+        setLanded(true);
+        stopped = true;
+        return;
+      }
+      raf = requestAnimationFrame(frame);
+    };
+
+    const start = () => {
+      if (!measure()) {
+        raf = requestAnimationFrame(start);
+        return;
+      }
+      frame();
+    };
+
+    const onResize = () => {
+      if (!stopped) measure();
+    };
+    window.addEventListener("resize", onResize, { passive: true });
+    raf = requestAnimationFrame(start);
+
+    return () => {
+      window.removeEventListener("resize", onResize);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
 
   const wayRows = [
     {
@@ -86,7 +193,7 @@ export function WayAndProblem() {
     <section className={styles.band}>
       <div className={styles.frame}>
         {/* The Kuas Meda way — the promise, first ------------------------ */}
-        <Reveal className={`${styles.card} ${styles.way}`}>
+        <div className={`${styles.card} ${styles.way}`}>
           <span className={styles.eyebrow}>
             <span aria-hidden className={styles.eyebrowDot} />
             {t("The Kuas Meda way", "የ Kuas Meda መንገድ")}
@@ -108,18 +215,34 @@ export function WayAndProblem() {
               </li>
             ))}
           </ul>
-        </Reveal>
+        </div>
 
-        {/* The phone, floating beside the way card ----------------------- */}
-        <div className={styles.slot}>
+        {/* The phone's landing slot -------------------------------------- */}
+        <div ref={slotRef} className={styles.slot}>
           <div aria-hidden className={styles.phoneGlow} />
-          <div className={styles.phone}>
-            <PhoneMock />
+          <div
+            ref={phoneRef}
+            className={`${styles.phone} ${landed ? styles.phoneDocked : ""}`}
+          >
+            <div className={styles.phoneFace}>
+              <PhoneMock playing={landed} />
+            </div>
+            <div aria-hidden className={styles.phoneBack}>
+              <div className={styles.phoneBackBody}>
+                <div className={styles.cameraModule}>
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </div>
+                <span className={styles.backLogo} />
+              </div>
+            </div>
           </div>
         </div>
 
         {/* The problem — second, and offset to the lower right ---------- */}
-        <Reveal className={`${styles.card} ${styles.problem}`}>
+        <div className={`${styles.card} ${styles.problem}`}>
           <div className={styles.problemBody}>
             <div className={styles.clip}>
               <ProblemClip
@@ -153,7 +276,7 @@ export function WayAndProblem() {
               </ul>
             </div>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

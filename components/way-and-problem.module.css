@@ -12,12 +12,29 @@
 
 .band {
   position: relative;
+  /* Slides up OVER the sticky hero: the cards take the vanished copy's place
+   * while the photo fades into this background beneath them. The top edge is
+   * soft on purpose; a hard line would read as a wipe. */
+  z-index: 10;
+  margin-top: -60vh;
   background:
-    radial-gradient(70rem 34rem at 62% 4%, rgba(34, 197, 94, 0.09), transparent 70%),
-    #070c10;
+    linear-gradient(
+      180deg,
+      rgba(7, 12, 16, 0) 0,
+      rgba(7, 12, 16, 0.85) 10vh,
+      #070c10 22vh
+    ),
+    radial-gradient(70rem 34rem at 62% 4%, rgba(34, 197, 94, 0.09), transparent 70%);
   color: #e9f0f2;
   padding-block: clamp(4rem, 9vw, 8rem);
-  overflow: clip;
+  /* No overflow clip: the phone is transformed up out of this box while it
+   * flies in from the hero, and a clip here would decapitate the flight. */
+}
+/* Short viewports: less room above the fold, so less overlap. */
+@media (max-height: 700px) {
+  .band {
+    margin-top: -40vh;
+  }
 }
 
 .frame {
@@ -53,6 +70,10 @@
 }
 .slot {
   position: relative;
+  /* Depth for the backflip; the flight transform itself carries no
+   * perspective() so the flat, docked state renders untouched. */
+  perspective: 1600px;
+  perspective-origin: 50% 45%;
   grid-column: 8 / span 5;
   grid-row: 1;
   justify-self: center;
@@ -123,10 +144,91 @@
 }
 
 /* --- the phone ------------------------------------------------------------ */
+/* The phone always lives in its slot; the flight from the hero is expressed
+ * purely as a transform on top of that, so no frame of it touches layout.
+ * It is a two-faced card: mid-backflip the viewer sees a real hardware back
+ * instead of a mirrored screen (or, with backface culling, nothing at all). */
 .phone {
   position: absolute;
   inset: 0;
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.phoneFace {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.phoneBack {
+  position: absolute;
+  inset: 0;
+  transform: rotateX(180deg);
+  backface-visibility: hidden;
+  container-type: inline-size;
+}
+/* The template phone's hardware palette, seen from behind. */
+.phoneBackBody {
+  position: absolute;
+  inset: 0;
+  border-radius: 16.5cqw;
+  background: linear-gradient(
+    145deg,
+    #34373c 0%,
+    #1b1c1f 18%,
+    #0c0d0e 50%,
+    #17181a 82%,
+    #3a3d42 100%
+  );
+  box-shadow:
+    inset 0 0 0 0.44cqw rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1cqw #050506;
+}
+.cameraModule {
+  position: absolute;
+  top: 4.4cqw;
+  left: 4.4cqw;
+  display: grid;
+  width: 27cqw;
+  height: 27cqw;
+  grid-template-columns: 1fr 1fr;
+  place-items: center;
+  border-radius: 8.2cqw;
+  background: linear-gradient(150deg, #26282c, #121316);
+  box-shadow:
+    inset 0 0 0 0.4cqw rgba(255, 255, 255, 0.08),
+    0 1cqw 3cqw rgba(0, 0, 0, 0.6);
+}
+.cameraModule span {
+  width: 8.8cqw;
+  height: 8.8cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #2c3a55 0%, #131a2b 38%, #05070c 72%);
+  box-shadow:
+    0 0 0 1.6cqw #1d1f23,
+    inset 0 0 1cqw rgba(120, 160, 255, 0.35);
+}
+.cameraModule span:nth-child(4) {
+  width: 5cqw;
+  height: 5cqw;
+  background: radial-gradient(circle at 40% 35%, #f4e9c8, #8a7c4d 70%);
+  box-shadow: 0 0 0 1cqw #1d1f23;
+}
+.backLogo {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  width: 9cqw;
+  height: 9cqw;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #2fd66f, #14532d 75%);
+  opacity: 0.85;
+}
+/* Landed: the scroll maths is over for good; only the idle float remains. */
+.phoneDocked {
   animation: float 7s ease-in-out infinite;
+  will-change: auto;
 }
 .phoneGlow {
   position: absolute;
@@ -226,7 +328,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .phone {
+  .phoneDocked {
     animation: none;
   }
 }
