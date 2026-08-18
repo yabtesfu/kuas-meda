@@ -98,7 +98,7 @@
   right: clamp(1rem, 6vw, 6.5rem);
   bottom: -12%;
   z-index: 3;
-  width: min(24rem, 28vw);
+  width: min(18rem, 21vw);
   aspect-ratio: 340 / 700;
   pointer-events: none;
 }
@@ -156,7 +156,7 @@
   margin: 0;
   color: #e9f0f2;
   font-family: var(--font-anton), var(--font-ethiopic), system-ui, sans-serif;
-  font-size: clamp(60px, 8vw, 124px);
+  font-size: clamp(45px, 6vw, 93px);
   font-weight: 400;
   letter-spacing: 0.008em;
   line-height: 0.92;
