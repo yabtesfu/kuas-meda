@@ -57,37 +57,61 @@ export function LandingHero() {
   }, [schedule]);
 
   // Scroll scrub: the copy lifts and fades, the photo darkens, the stage eases
-  // back. One rAF loop drives all of it.
+  // back. One rAF loop drives all of it, in both directions.
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const root = rootRef.current;
     if (!root) return;
     const awayEls = Array.from(root.querySelectorAll<HTMLElement>("[data-hero-away]"));
     let raf = 0;
+    let lastE = -1;
+    let hidden = false;
+
+    // Symmetric slow-in slow-out: the fade takes its time at both ends and
+    // plays identically scrolling down and back up.
+    const easeInOut = (x: number) =>
+      x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
     const tick = () => {
       const y = window.scrollY || document.documentElement.scrollTop;
-      // Short scrub: the copy must be gone before the next section arrives.
-      const p = Math.min(1, Math.max(0, y / (window.innerHeight * 0.6)));
-      const e = 1 - Math.pow(1 - p, 3);
+      // The scrub spans the full sticky overlap (175vh - 100vh), so the
+      // crossfade lasts the whole handoff instead of finishing early.
+      const p = Math.min(1, Math.max(0, y / (window.innerHeight * 0.75)));
+      const e = easeInOut(p);
 
-      for (const el of awayEls) {
-        el.style.opacity = `${1 - e}`;
-        el.style.transform = `translate3d(0, ${-64 * e}px, 0)`;
-      }
-      // The stage exits fully black: the next band's soft top edge crossfades
-      // over this, so the photo fades INTO the next background, not against it.
-      if (darkRef.current) darkRef.current.style.opacity = `${e}`;
-      if (stageRef.current) {
-        stageRef.current.style.transform = `scale(${1 - e * 0.018})`;
-        // Past the handoff, freeze the slideshow (Ken Burns + slide advance).
-        const paused = p > 0.6;
-        if (paused !== pausedRef.current) {
-          pausedRef.current = paused;
-          stageRef.current.classList.toggle(styles.stagePaused, paused);
+      // Skip the style writes while nothing changed (idle, or fully handed
+      // off): the compositor then has zero per-frame work from the hero.
+      if (Math.abs(e - lastE) > 0.0004) {
+        lastE = e;
+
+        for (const el of awayEls) {
+          el.style.opacity = `${1 - e}`;
+          el.style.transform = `translate3d(0, ${-64 * e}px, 0)`;
+        }
+        // The photo lingers a beat behind the copy, then fades out fully:
+        // the band's soft top edge crossfades over this in both themes.
+        const d = easeInOut(Math.min(1, Math.max(0, (p - 0.1) / 0.9)));
+        if (darkRef.current) darkRef.current.style.opacity = `${d}`;
+        if (stageRef.current) {
+          stageRef.current.style.transform = `scale(${1 - e * 0.018})`;
+          // Freeze the slideshow only once the photo is essentially gone, so
+          // crossing back up never resumes it mid-view with a jolt.
+          const paused = p > 0.85;
+          if (paused !== pausedRef.current) {
+            pausedRef.current = paused;
+            stageRef.current.classList.toggle(styles.stagePaused, paused);
+          }
+          // Fully handed off: drop the full-screen photo layers entirely.
+          // Carrying them under the band is what made scrolling back feel
+          // heavy; re-showing them is one class toggle on the way up.
+          const shouldHide = p >= 0.999;
+          if (shouldHide !== hidden) {
+            hidden = shouldHide;
+            stageRef.current.classList.toggle(styles.stageHidden, shouldHide);
+          }
         }
       }
-      if (cueRef.current) {
+      if (cueRef.current && e < 0.98) {
         cueRef.current.style.transform = `translateY(${Math.sin(Date.now() / 400) * 3}px)`;
       }
       raf = requestAnimationFrame(tick);

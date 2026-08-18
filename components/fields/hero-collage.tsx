@@ -18,6 +18,8 @@
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
+import runningPhoto from "@/public/Images/runningss.webp";
+import pushingPhoto from "@/public/Images/pushing.webp";
 import dynamic from "next/dynamic";
 import type { MapField } from "./km-map";
 import { useInView } from "./use-in-view";
@@ -293,12 +295,16 @@ export function HeroCollage({
       {/* Players running - the anchor photo. Static by design. */}
       <div className="absolute inset-0 z-[1] overflow-hidden rounded-[20px] border border-[hsl(var(--kmf-line))] shadow-[0_26px_60px_hsl(var(--kmf-shadow)/0.5)]">
         <Image
-          src="/Images/runningss.png"
+          src={runningPhoto}
           alt=""
           aria-hidden
           fill
-          sizes="(max-width: 1024px) 100vw, 720px"
+          // Below `lg` this collage is display:none but the browser would still
+          // fetch it. The 1px branch makes it pick the smallest candidate there
+          // instead of a full-viewport rendition nobody ever sees.
+          sizes="(min-width: 1024px) 720px, 1px"
           quality={90}
+          placeholder="blur"
           className="object-cover"
           priority
         />
@@ -309,12 +315,13 @@ export function HeroCollage({
       <div className="absolute bottom-0 left-0 z-[4] aspect-[4/3] w-[50%] translate-x-[-41%] translate-y-[41%]">
         <div className="absolute inset-0 overflow-hidden rounded-[16px] border-2 border-[hsl(var(--kmf-panel))] shadow-[0_22px_50px_hsl(var(--kmf-shadow)/0.55)]">
           <Image
-            src="/Images/pushing.png"
+            src={pushingPhoto}
             alt=""
             aria-hidden
             fill
-            sizes="(max-width: 1024px) 50vw, 360px"
+            sizes="(min-width: 1024px) 360px, 1px"
             quality={90}
+            placeholder="blur"
             className="object-cover"
           />
         </div>

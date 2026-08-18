@@ -53,6 +53,14 @@
 .stagePaused .kenburns img {
   animation-play-state: paused;
 }
+/* Fully handed off: the photo layers leave the compositor entirely, so the
+ * band above scrolls with no full-screen textures being dragged beneath it.
+ * The stage face stays painted by the (now fully opaque) exit overlay. */
+.stageHidden .slide,
+.stageHidden .tint,
+.stageHidden .scrim {
+  visibility: hidden;
+}
 @keyframes kb {
   from {
     transform: scale(1.14) translateX(1.5%);
@@ -298,4 +306,15 @@
   .btn:hover {
     transform: none;
   }
+}
+
+/* --- light theme ----------------------------------------------------------
+ * The photo stage keeps its cinematic treatment in both themes; what changes
+ * is what the stage exits INTO. In light mode the blackout overlay becomes a
+ * whiteout, so the scrub crossfades into the light band sliding up over it. */
+:global(html:not(.dark)) .hero {
+  background: #f5faf6;
+}
+:global(html:not(.dark)) .dark {
+  background: #f5faf6;
 }

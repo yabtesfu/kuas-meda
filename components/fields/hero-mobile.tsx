@@ -14,6 +14,8 @@
 
 import { useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import runningPhoto from "@/public/Images/runningss.webp";
+import pushingPhoto from "@/public/Images/pushing.webp";
 import dynamic from "next/dynamic";
 import { useInView } from "./use-in-view";
 import type { MapField } from "./km-map";
@@ -91,12 +93,15 @@ export function HeroMobile({
         {/* 1 - players running, with the two status chips */}
         <article className="relative h-[400px] w-[300px] shrink-0 snap-center overflow-hidden rounded-[20px] shadow-[0_10px_26px_hsl(var(--kmf-shadow)/0.16)]">
           <Image
-            src="/Images/runningss.png"
+            src={runningPhoto}
             alt=""
             aria-hidden
             fill
-            sizes="300px"
+            // Mirror of the collage: above `lg` this carousel is hidden, so
+            // ask for the smallest candidate rather than a 300px rendition.
+            sizes="(max-width: 1023px) 300px, 1px"
             quality={90}
+            placeholder="blur"
             className="object-cover"
             priority
           />
@@ -189,12 +194,13 @@ export function HeroMobile({
         {/* 3 - a training drill, with the satellite inset */}
         <article className="relative h-[400px] w-[300px] shrink-0 snap-center overflow-hidden rounded-[20px] shadow-[0_10px_26px_hsl(var(--kmf-shadow)/0.16)]">
           <Image
-            src="/Images/pushing.png"
+            src={pushingPhoto}
             alt=""
             aria-hidden
             fill
-            sizes="300px"
+            sizes="(max-width: 1023px) 300px, 1px"
             quality={90}
+            placeholder="blur"
             className="object-cover"
           />
           <div className="absolute bottom-3 left-3 h-[72px] w-[112px] overflow-hidden rounded-xl border-2 border-white shadow-[0_6px_16px_rgba(0,0,0,.3)]">
