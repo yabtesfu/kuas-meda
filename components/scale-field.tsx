@@ -8,6 +8,12 @@
 // off the surface on a spring, wobble, cast a shadow, and glow green - then
 // settle back once the cursor moves on. A press pushes the whole ripple wider.
 //
+// The resting pattern is rasterised once into an offscreen cache and blitted
+// each frame; only scales actually in motion are drawn by hand, so a frame
+// costs one image copy plus the ripple - never the whole field. The spring
+// physics run on a fixed 60fps step with catch-up, so a slow frame makes the
+// ripple cover more ground instead of dropping into slow motion.
+//
 // It never takes pointer events; the listeners live on the parent panel so the
 // copy and the console card inside it keep working normally. Colours come from
 // CSS custom properties on that parent, so light and dark themes stay in sync
@@ -81,6 +87,11 @@ export function ScaleField({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    // The resting pattern, rasterised once; every frame starts as one blit.
+    const cache = document.createElement("canvas");
+    const cacheCtx = cache.getContext("2d");
+    if (!cacheCtx) return;
+
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (calm.matches) return;
 
@@ -92,6 +103,8 @@ export function ScaleField({
     let dpr = 1;
     let cell = cellFor(0);
     let scales: Scale[] = [];
+    /** Scales currently off the surface or still settling; rebuilt per frame. */
+    const active: Scale[] = [];
 
     // Pointer state.
     let over = false;
@@ -100,7 +113,8 @@ export function ScaleField({
     let px: number | null = null;
     let py: number | null = null;
     let press = 0;
-    let tick = 0;
+    /** Leftover time (ms) not yet consumed by a full physics step. */
+    let accum = 0;
 
     // Theme-driven paint values, refreshed on mount / resize / theme change.
     let tint = [22, 163, 74];
@@ -141,7 +155,7 @@ export function ScaleField({
             y: j * cell.h - cell.h / 2 + (Math.random() * 3 - 1.5),
             rot: -0.3 + (Math.random() * 0.22 - 0.11),
             sz: 0.86 + Math.random() * 0.3,
-            k: 0.34 + Math.random() * 0.1,
+            k: 0.6 + Math.random() * 0.15,
             ph: Math.random() * Math.PI * 2,
             lift: 0,
             v: 0,
@@ -151,18 +165,42 @@ export function ScaleField({
       scales = next;
     };
 
-    /** One frame. Returns true while anything is still moving. */
-    const frame = () => {
-      tick++;
-      if (over) {
-        if (px === null || py === null) {
-          px = targetX;
-          py = targetY;
-        }
-        px += (targetX - px) * 0.65;
-        py += (targetY - py) * 0.65;
+    const paintCache = () => {
+      cache.width = canvas.width;
+      cache.height = canvas.height;
+      cacheCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cacheCtx.lineWidth = 1;
+      const [tr, tg, tb] = tint;
+      cacheCtx.fillStyle = `rgba(${tr},${tg},${tb},${baseFill})`;
+      cacheCtx.strokeStyle = `rgba(${tr},${tg},${tb},${baseStroke})`;
+      for (const s of scales) {
+        cacheCtx.beginPath();
+        cacheCtx.ellipse(s.x, s.y, cell.rx * s.sz, cell.ry * s.sz, s.rot, 0, Math.PI * 2);
+        cacheCtx.fill();
+        cacheCtx.stroke();
       }
-      press *= 0.93;
+    };
+
+    /** One frame. Returns true while anything is still moving. */
+    const frame = (dt: number, now: number) => {
+      // Fixed 60fps physics steps, banked against real elapsed time (capped),
+      // so a slow frame advances the motion further rather than dropping into
+      // slow motion - and a 144Hz display doesn't run it double speed. Paint
+      // still happens every display frame; the bob is time-based.
+      const steps = Math.min(3, Math.floor((accum + dt) / 16.7));
+      accum = Math.min(16.7, Math.max(0, accum + dt - steps * 16.7));
+
+      if (over && (px === null || py === null)) {
+        px = targetX;
+        py = targetY;
+      }
+      for (let n = 0; n < steps; n++) {
+        if (over && px !== null && py !== null) {
+          px += (targetX - px) * 0.75;
+          py += (targetY - py) * 0.75;
+        }
+        press *= 0.9;
+      }
 
       const reach = radius * (1 + press * 0.3);
       const maxLift = liftHeight * (1 + press * 0.8);
@@ -173,10 +211,9 @@ export function ScaleField({
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      ctx.lineWidth = 1;
+      ctx.drawImage(cache, 0, 0, w, h);
 
-      let restless = false;
-
+      active.length = 0;
       for (const s of scales) {
         let target = 0;
         if (over && px !== null && py !== null) {
@@ -185,81 +222,111 @@ export function ScaleField({
           const d2 = dx * dx + dy * dy;
           if (d2 < cutoff) target = maxLift * Math.exp(-d2 / sigma2);
         }
-        s.v += (target - s.lift) * s.k;
-        s.v *= 0.76;
-        s.lift += s.v;
-
-        const a = Math.min(1, Math.max(0, s.lift / maxLift));
-        const rx = cell.rx * s.sz;
-        const ry = cell.ry * s.sz;
-
-        // Cheap path: a scale lying flat on the surface.
-        if (a < 0.012 && Math.abs(s.v) < 0.012) {
-          ctx.beginPath();
-          ctx.ellipse(s.x, s.y, rx, ry, s.rot, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${tr},${tg},${tb},${baseFill})`;
-          ctx.fill();
-          ctx.strokeStyle = `rgba(${tr},${tg},${tb},${baseStroke})`;
-          ctx.stroke();
-          continue;
+        for (let n = 0; n < steps; n++) {
+          s.v += (target - s.lift) * s.k;
+          s.v *= 0.74;
+          s.lift += s.v;
         }
-
-        restless = true;
-        const bob = Math.sin(tick * 0.45 + s.ph) * 1.7 * a * wobble;
-        const y = s.y - s.lift - bob;
-        const grow = 1 + 0.24 * a;
-
-        // Shadow it casts back down onto the panel.
-        ctx.beginPath();
-        ctx.ellipse(s.x, s.y + 2.5, rx * grow, ry * 0.9, s.rot, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(0,0,0,${(0.28 * a).toFixed(3)})`;
-        ctx.fill();
-
-        // Soft halo.
-        ctx.beginPath();
-        ctx.ellipse(s.x, y, rx * grow * 1.8, ry * grow * 1.8, s.rot, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${tr},${tg},${tb},${(0.085 * a).toFixed(3)})`;
-        ctx.fill();
-
-        // Body.
-        ctx.beginPath();
-        ctx.ellipse(s.x, y, rx * grow, ry * grow, s.rot, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${tr},${tg},${tb},${(baseFill + 0.4 * a).toFixed(3)})`;
-        ctx.fill();
-        ctx.strokeStyle = `rgba(${tr},${tg},${tb},${(baseStroke + 0.6 * a).toFixed(3)})`;
-        ctx.stroke();
-
-        // Sheen along the raised edge.
-        ctx.beginPath();
-        ctx.ellipse(
-          s.x,
-          y,
-          rx * grow * 0.72,
-          ry * grow * 0.66,
-          s.rot,
-          Math.PI * 1.08,
-          Math.PI * 1.92,
-        );
-        ctx.strokeStyle = `rgba(${hr},${hg},${hb},${(0.5 * a).toFixed(3)})`;
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
-        ctx.lineWidth = 1;
+        // Meaningfully off the surface, or still settling? Drawn by hand.
+        // Everything else is already in the blit.
+        if (s.lift / maxLift >= 0.02 || Math.abs(s.v) >= 0.02) active.push(s);
       }
 
-      return restless || over || press > 0.01;
+      if (active.length) {
+        // A lifted scale leaves its spot: punch its resting footprint out of
+        // the blit. Scales never overlap at rest (the cell is wider than the
+        // ellipse), so a punch can't bite a neighbour.
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.fillStyle = "#000";
+        for (const s of active) {
+          ctx.beginPath();
+          ctx.ellipse(
+            s.x,
+            s.y,
+            cell.rx * s.sz + 1.5,
+            cell.ry * s.sz + 1.5,
+            s.rot,
+            0,
+            Math.PI * 2,
+          );
+          ctx.fill();
+        }
+        ctx.globalCompositeOperation = "source-over";
+        ctx.lineWidth = 1;
+
+        for (const s of active) {
+          const a = Math.min(1, Math.max(0, s.lift / maxLift));
+          const rx = cell.rx * s.sz;
+          const ry = cell.ry * s.sz;
+          const bob = Math.sin(now * 0.032 + s.ph) * 1.7 * a * wobble;
+          const y = s.y - s.lift - bob;
+          const grow = 1 + 0.24 * a;
+
+          // Shadow it casts back down onto the panel.
+          if (a > 0.03) {
+            ctx.beginPath();
+            ctx.ellipse(s.x, s.y + 2.5, rx * grow, ry * 0.9, s.rot, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(0,0,0,${(0.28 * a).toFixed(3)})`;
+            ctx.fill();
+          }
+
+          // Soft halo.
+          if (a > 0.05) {
+            ctx.beginPath();
+            ctx.ellipse(s.x, y, rx * grow * 1.8, ry * grow * 1.8, s.rot, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${tr},${tg},${tb},${(0.085 * a).toFixed(3)})`;
+            ctx.fill();
+          }
+
+          // Body.
+          ctx.beginPath();
+          ctx.ellipse(s.x, y, rx * grow, ry * grow, s.rot, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${tr},${tg},${tb},${(baseFill + 0.4 * a).toFixed(3)})`;
+          ctx.fill();
+          ctx.strokeStyle = `rgba(${tr},${tg},${tb},${(baseStroke + 0.6 * a).toFixed(3)})`;
+          ctx.stroke();
+
+          // Sheen along the raised edge.
+          if (a > 0.06) {
+            ctx.beginPath();
+            ctx.ellipse(
+              s.x,
+              y,
+              rx * grow * 0.72,
+              ry * grow * 0.66,
+              s.rot,
+              Math.PI * 1.08,
+              Math.PI * 1.92,
+            );
+            ctx.strokeStyle = `rgba(${hr},${hg},${hb},${(0.5 * a).toFixed(3)})`;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+            ctx.lineWidth = 1;
+          }
+        }
+      }
+
+      return active.length > 0 || press > 0.01;
     };
 
     // -- loop ---------------------------------------------------------------
-    // Idles completely once the field has settled and the pointer has left, so
-    // a static panel costs nothing.
+    // Idles completely once the field has settled, so a static panel costs
+    // nothing; any pointer movement wakes it back up.
 
     let raf = 0;
     let visible = true;
+    let last = 0;
 
-    const loop = () => {
+    const loop = (now: number) => {
       raf = 0;
-      if (!visible || document.hidden) return;
-      if (frame()) raf = requestAnimationFrame(loop);
+      if (!visible || document.hidden) {
+        last = 0;
+        return;
+      }
+      const dt = last ? Math.min(64, now - last) : 16.7;
+      last = now;
+      if (frame(dt, now)) raf = requestAnimationFrame(loop);
+      else last = 0;
     };
 
     const wake = () => {
@@ -269,7 +336,8 @@ export function ScaleField({
     const repaint = () => {
       readTheme();
       build();
-      frame();
+      paintCache();
+      frame(16.7, performance.now());
       wake();
     };
 
@@ -297,6 +365,7 @@ export function ScaleField({
 
     const ro = new ResizeObserver(() => {
       build();
+      paintCache();
       wake();
     });
     ro.observe(host);
@@ -313,6 +382,7 @@ export function ScaleField({
     // Re-read the palette when the theme class flips on <html>.
     const themeWatch = new MutationObserver(() => {
       readTheme();
+      paintCache();
       wake();
     });
     themeWatch.observe(document.documentElement, {

@@ -83,24 +83,6 @@
   pointer-events: none;
 }
 
-/* Invisible anchor: the resting place of the app phone on first load. It hangs
- * past the bottom of the stage on purpose, so the phone straddles the hero and
- * the band that follows. */
-.phoneOrigin {
-  position: absolute;
-  right: clamp(1rem, 6vw, 6.5rem);
-  bottom: -14%;
-  z-index: 3;
-  width: min(26rem, 30vw);
-  aspect-ratio: 411 / 718;
-  pointer-events: none;
-}
-@media (max-width: 1023.98px) {
-  .phoneOrigin {
-    display: none;
-  }
-}
-
 /* --- hero copy ----------------------------------------------------------- */
 .content {
   position: relative;

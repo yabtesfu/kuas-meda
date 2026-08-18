@@ -51,6 +51,57 @@ export function WaterSurface() {
     let h = 0;
     let dpr = 1;
 
+    // Beads are baked once into sprites (dark body, refracted green crescent,
+    // rim, glint) and stamped with one scaled drawImage each - instead of
+    // rebuilding four paths and a radial gradient per bead per frame.
+    const SPRITE_R = 48;
+    const bakeBead = (glint: boolean, rimRatio: number) => {
+      const R = SPRITE_R;
+      const pad = Math.ceil(R * rimRatio * 0.5) + 2;
+      const sprite = document.createElement("canvas");
+      sprite.width = sprite.height = (R + pad) * 2;
+      const c = sprite.getContext("2d");
+      if (!c) return null;
+      c.translate(R + pad, R + pad);
+
+      const g = c.createRadialGradient(-R * 0.3, -R * 0.34, R * 0.06, 0, 0, R);
+      g.addColorStop(0, "rgba(198, 232, 252, 0.30)");
+      g.addColorStop(0.42, "rgba(96, 150, 188, 0.16)");
+      g.addColorStop(0.82, "rgba(38, 74, 104, 0.20)");
+      g.addColorStop(1, "rgba(176, 224, 255, 0.34)");
+      c.beginPath();
+      c.arc(0, 0, R, 0, Math.PI * 2);
+      c.fillStyle = g;
+      c.fill();
+
+      // Light bending through the bottom of the drop, tinted with pitch green.
+      c.beginPath();
+      c.ellipse(R * 0.16, R * 0.3, R * 0.62, R * 0.5, 0, 0, Math.PI * 2);
+      c.fillStyle = "rgba(120, 220, 165, 0.14)";
+      c.fill();
+
+      // Rim.
+      c.beginPath();
+      c.arc(0, 0, R, 0, Math.PI * 2);
+      c.strokeStyle = "rgba(186, 226, 255, 0.28)";
+      c.lineWidth = R * rimRatio;
+      c.stroke();
+
+      // Specular glint.
+      if (glint) {
+        c.beginPath();
+        c.ellipse(-R * 0.33, -R * 0.38, R * 0.26, R * 0.19, -0.5, 0, Math.PI * 2);
+        c.fillStyle = "rgba(255, 255, 255, 0.7)";
+        c.fill();
+      }
+      return sprite;
+    };
+    // Small beads get a proportionally chunkier rim - standing in for the old
+    // absolute minimum line width that kept them visible.
+    const beadSprite = bakeBead(true, 0.1);
+    const beadSpriteSmall = bakeBead(false, 0.35);
+    if (!beadSprite || !beadSpriteSmall) return;
+
     const beads: Bead[] = [];
     const ripples: Ripple[] = [];
     const falls: Fall[] = [];
@@ -103,7 +154,7 @@ export function WaterSurface() {
 
     // -- painting ----------------------------------------------------------
 
-    /** A bead of water: dark body, bright refracted crescent, specular glint. */
+    /** A bead of water: one scaled stamp of the pre-baked sprite. */
     const drawBead = (b: Bead) => {
       const wobble = b.state === "rest" ? Math.sin(b.wob) * 0.05 + 1 : 1;
       const speed = Math.hypot(b.vx, b.vy);
@@ -111,43 +162,19 @@ export function WaterSurface() {
       const stretch = b.state === "fly" ? Math.min(0.85, speed / 900) : 0;
       const rx = b.r * wobble * (1 - stretch * 0.4);
       const ry = b.r * wobble * (1 + stretch);
-      const angle = b.state === "fly" && speed > 12 ? Math.atan2(b.vy, b.vx) - Math.PI / 2 : 0;
+      const spr = b.r > 1.6 ? beadSprite : beadSpriteSmall;
+      const hw = (spr.width / 2) * (rx / SPRITE_R);
+      const hh = (spr.height / 2) * (ry / SPRITE_R);
 
-      ctx.save();
-      ctx.translate(b.x, b.y);
-      ctx.rotate(angle);
-
-      const g = ctx.createRadialGradient(-rx * 0.3, -ry * 0.34, rx * 0.06, 0, 0, Math.max(rx, ry));
-      g.addColorStop(0, "rgba(198, 232, 252, 0.30)");
-      g.addColorStop(0.42, "rgba(96, 150, 188, 0.16)");
-      g.addColorStop(0.82, "rgba(38, 74, 104, 0.20)");
-      g.addColorStop(1, "rgba(176, 224, 255, 0.34)");
-      ctx.beginPath();
-      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-      ctx.fillStyle = g;
-      ctx.fill();
-
-      // Light bending through the bottom of the drop, tinted with the pitch green.
-      ctx.beginPath();
-      ctx.ellipse(rx * 0.16, ry * 0.3, rx * 0.62, ry * 0.5, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(120, 220, 165, 0.14)";
-      ctx.fill();
-
-      // Rim.
-      ctx.beginPath();
-      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(186, 226, 255, 0.28)";
-      ctx.lineWidth = Math.max(0.5, b.r * 0.1);
-      ctx.stroke();
-
-      // Specular glint.
-      if (b.r > 1.6) {
-        ctx.beginPath();
-        ctx.ellipse(-rx * 0.33, -ry * 0.38, rx * 0.26, ry * 0.19, -0.5, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
-        ctx.fill();
+      if (b.state === "fly" && speed > 12) {
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(Math.atan2(b.vy, b.vx) - Math.PI / 2);
+        ctx.drawImage(spr, -hw, -hh, hw * 2, hh * 2);
+        ctx.restore();
+      } else {
+        ctx.drawImage(spr, b.x - hw, b.y - hh, hw * 2, hh * 2);
       }
-      ctx.restore();
     };
 
     const drawRipple = (p: Ripple) => {
@@ -346,12 +373,20 @@ export function WaterSurface() {
     let visible = true;
 
     const loop = (now: number) => {
+      raf = 0;
+      // Sleep entirely while the hero is off screen; the observers wake us.
+      if (!visible || document.hidden) return;
       raf = requestAnimationFrame(loop);
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      if (!visible || document.hidden) return;
       step(dt);
       paint();
+    };
+
+    const wake = () => {
+      if (raf || !visible || document.hidden) return;
+      last = performance.now();
+      raf = requestAnimationFrame(loop);
     };
 
     resize();
@@ -362,18 +397,21 @@ export function WaterSurface() {
     const io = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
-        last = performance.now();
+        wake();
       },
       { threshold: 0 },
     );
     io.observe(host);
+    const onVisibility = () => wake();
+    document.addEventListener("visibilitychange", onVisibility);
     host.addEventListener("pointerdown", onDown);
-    raf = requestAnimationFrame(loop);
+    wake();
 
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       host.removeEventListener("pointerdown", onDown);
     };
   }, []);

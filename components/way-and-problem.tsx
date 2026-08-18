@@ -1,100 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { MapPin, CalendarClock, Users, Megaphone, ShieldCheck } from "lucide-react";
 import { DisplayTitle } from "@/components/display-title";
+import { PhoneMock } from "@/components/phone-mock";
 import { ProblemClip } from "@/components/problem-clip";
 import { Reveal } from "@/components/reveal";
 import { useT } from "@/lib/i18n";
 import styles from "./way-and-problem.module.css";
 
-/** Where the phone starts its journey — an empty anchor inside the hero. */
-export const PHONE_ORIGIN_ID = "km-phone-origin";
-
-const PHONE_STILL = "/landing-page-assets/kuas-meda-phone-still.webp";
-const PHONE_ANIMATED = "/landing-page-assets/kuas-meda-phone-scroll.webp";
-
-const easeInOut = (x: number) =>
-  x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-
 /**
  * "The Kuas Meda way" (left) and "The problem" (right, lower) in a single
- * frame, with the app phone flying in from the hero.
- *
- * The phone renders in the hero on load — half over the photo, half over the
- * band below — as a still frame. Scrolling scrubs it along a path to the slot
- * beside the way card while it turns a full backflip; the moment it lands it
- * docks into the slot (no more scroll maths) and the screen recording starts.
+ * frame, with the app phone sitting beside the way card, playing its own
+ * scroll loop. No scroll-linked theatrics: the phone simply lives here.
  */
 export function WayAndProblem() {
   const t = useT();
-  const phoneRef = useRef<HTMLDivElement>(null);
-  const slotRef = useRef<HTMLDivElement>(null);
-  const [landed, setLanded] = useState(false);
-
-  useEffect(() => {
-    const phone = phoneRef.current;
-    const slot = slotRef.current;
-    if (!phone || !slot) return;
-
-    const still = () =>
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      window.matchMedia("(max-width: 1023.98px)").matches;
-
-    // Small screens and reduced-motion visitors get the phone already home.
-    if (still()) {
-      setLanded(true);
-      return;
-    }
-
-    let raf = 0;
-    let done = false;
-
-    const tick = () => {
-      const origin = document.getElementById(PHONE_ORIGIN_ID);
-      const slotBox = slot.getBoundingClientRect();
-      if (!origin) {
-        raf = requestAnimationFrame(tick);
-        return;
-      }
-      const originBox = origin.getBoundingClientRect();
-      const y = window.scrollY || document.documentElement.scrollTop;
-
-      // Journey ends when the slot is centred in the viewport.
-      const slotDocTop = slotBox.top + y;
-      const end = Math.max(1, slotDocTop - (window.innerHeight - slotBox.height) / 2);
-      const p = Math.min(1, Math.max(0, y / end));
-      const e = easeInOut(p);
-
-      const lerp = (a: number, b: number) => a + (b - a) * e;
-      const width = lerp(originBox.width, slotBox.width);
-      const height = lerp(originBox.height, slotBox.height);
-      phone.style.width = `${width}px`;
-      phone.style.height = `${height}px`;
-      phone.style.left = `${lerp(originBox.left, slotBox.left)}px`;
-      phone.style.top = `${lerp(originBox.top, slotBox.top)}px`;
-      // One full backflip on the way over, easing to dead flat on arrival.
-      phone.style.transform = `perspective(1400px) rotateX(${-360 * e}deg)`;
-
-      if (p >= 1) {
-        // Landed: hand the phone to its slot and stop the scroll maths for good.
-        done = true;
-        phone.style.width = "";
-        phone.style.height = "";
-        phone.style.left = "";
-        phone.style.top = "";
-        phone.style.transform = "";
-        setLanded(true);
-        return;
-      }
-      raf = requestAnimationFrame(tick);
-    };
-
-    raf = requestAnimationFrame(tick);
-    return () => {
-      if (!done) cancelAnimationFrame(raf);
-    };
-  }, []);
 
   const wayRows = [
     {
@@ -190,26 +110,11 @@ export function WayAndProblem() {
           </ul>
         </Reveal>
 
-        {/* The phone's landing slot ------------------------------------- */}
-        <div ref={slotRef} className={styles.slot}>
+        {/* The phone, floating beside the way card ----------------------- */}
+        <div className={styles.slot}>
           <div aria-hidden className={styles.phoneGlow} />
-          <div
-            ref={phoneRef}
-            className={`${styles.phone} ${landed ? styles.phoneDocked : ""}`}
-          >
-            <div className={styles.phoneInner}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={landed ? PHONE_ANIMATED : PHONE_STILL}
-                alt={t(
-                  "The Kuas Meda app showing nearby fields, bookings, and open groups",
-                  "የ Kuas Meda መተግበሪያ በአቅራቢያ ያሉ ሜዳዎችን፣ ማስያዣዎችን እና ክፍት ቡድኖችን ሲያሳይ",
-                )}
-                width={411}
-                height={718}
-                className={styles.phoneImg}
-              />
-            </div>
+          <div className={styles.phone}>
+            <PhoneMock />
           </div>
         </div>
 

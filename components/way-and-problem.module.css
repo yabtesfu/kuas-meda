@@ -58,7 +58,7 @@
   justify-self: center;
   align-self: center;
   width: min(100%, 24rem);
-  aspect-ratio: 411 / 718;
+  aspect-ratio: 340 / 700;
 }
 
 /* --- headings ------------------------------------------------------------- */
@@ -124,28 +124,9 @@
 
 /* --- the phone ------------------------------------------------------------ */
 .phone {
-  position: fixed;
-  z-index: 30;
-  pointer-events: none;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-/* Docked: hands the phone back to normal flow inside its slot and drops every
- * scroll-driven transform, so nothing keeps recalculating once it has landed. */
-.phoneDocked {
   position: absolute;
   inset: 0;
   animation: float 7s ease-in-out infinite;
-}
-.phoneInner {
-  height: 100%;
-  width: 100%;
-}
-.phoneImg {
-  height: 100%;
-  width: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 40px 45px rgba(0, 0, 0, 0.55));
 }
 .phoneGlow {
   position: absolute;
@@ -245,7 +226,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .phoneDocked {
+  .phone {
     animation: none;
   }
 }

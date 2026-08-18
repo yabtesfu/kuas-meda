@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LANDING_STATS } from "@/lib/landing-content";
-import { PHONE_ORIGIN_ID } from "@/components/way-and-problem";
 import { useT } from "@/lib/i18n";
 import styles from "./landing-hero.module.css";
 
@@ -69,10 +68,14 @@ export function LandingHero() {
 
       for (const el of awayEls) {
         el.style.opacity = `${1 - e}`;
-        el.style.transform = `translateY(${-90 * e}px)`;
+        el.style.transform = `translate3d(0, ${-64 * e}px, 0)`;
       }
-      if (darkRef.current) darkRef.current.style.opacity = `${e * 0.82}`;
-      if (stageRef.current) stageRef.current.style.transform = `scale(${1 - e * 0.04})`;
+      // Restrained on purpose: a heavy dim plus a big scale reads as a swoosh
+      // rather than a hand-off, and it fights the phone flying out of frame.
+      if (darkRef.current) darkRef.current.style.opacity = `${e * 0.6}`;
+      if (stageRef.current) {
+        stageRef.current.style.transform = `scale(${1 - e * 0.018})`;
+      }
       if (cueRef.current) {
         cueRef.current.style.transform = `translateY(${Math.sin(Date.now() / 400) * 3}px)`;
       }
@@ -111,10 +114,6 @@ export function LandingHero() {
           <div aria-hidden className={styles.tint} />
           <div aria-hidden className={styles.scrim} />
           <div aria-hidden ref={darkRef} className={styles.dark} />
-          {/* Where the app phone sits on load — half over the photo, half over
-           * the band below. It is only an anchor; the phone itself is rendered
-           * (and flown here) by <WayAndProblem />. */}
-          <div aria-hidden id={PHONE_ORIGIN_ID} className={styles.phoneOrigin} />
 
           <div className={styles.content}>
             <div className={styles.copy} data-hero-away>
