@@ -105,11 +105,11 @@ export default async function AboutPage() {
             <div className="about-console__header">
               <div className="flex items-center gap-3">
                 <span className="about-console__logo">
-                  <LogoMark className="h-7 w-7" idPrefix="about-console" />
+                  <LogoMark className="h-6 w-6" idPrefix="about-console" />
                 </span>
                 <div>
-                  <p className="text-xl font-extrabold tracking-tight">Kuas Meda</p>
-                  <p className="text-sm opacity-60">
+                  <p className="text-lg font-extrabold tracking-tight">Kuas Meda</p>
+                  <p className="text-xs opacity-60">
                     {t("City matchboard", "የከተማ ጨዋታ ሰሌዳ")}
                   </p>
                 </div>
@@ -156,14 +156,14 @@ export default async function AboutPage() {
                     <row.icon className="h-4 w-4" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-lg font-semibold">{row.title}</p>
-                    <p className="truncate text-sm opacity-60">{row.meta}</p>
+                    <p className="truncate text-base font-semibold">{row.title}</p>
+                    <p className="truncate text-xs opacity-60">{row.meta}</p>
                   </div>
                   <span aria-hidden className="about-console__row-number">
                     0{index + 1}
                   </span>
                   <span className="about-console__check">
-                    <Check className="h-5 w-5" />
+                    <Check className="h-4 w-4" />
                   </span>
                 </div>
               ))}

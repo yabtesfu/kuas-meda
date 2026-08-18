@@ -2985,21 +2985,38 @@
   text-shadow: 0 0 14px rgba(74, 222, 128, 0.7);
 }
 .about-matchboard__intro { max-width: 640px; }
+.about-matchboard__intro .kx-eyebrow { font-size: 0.85rem; }
 .about-matchboard__title {
-  font-size: var(--kx-t-h2);
+  font-size: clamp(2.1rem, 4.2vw, 3.3rem);
   line-height: 1.08;
   font-weight: 300;
   letter-spacing: 0.01em;
+  transform-origin: left center;
+  transition:
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    text-shadow 0.28s ease;
+}
+/* Hovering the headline rims every glyph in green and pops it forward. */
+.about-matchboard__title:hover {
+  transform: scale(1.045);
+  text-shadow:
+    0 0 1px rgba(74, 222, 128, 0.9),
+    0 0 14px rgba(74, 222, 128, 0.55),
+    0 0 42px rgba(74, 222, 128, 0.3);
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-matchboard__title { transition: none; }
+  .about-matchboard__title:hover { transform: none; }
 }
 .about-matchboard__lead {
   max-width: 40ch;
-  font-size: var(--kx-t-lead);
+  font-size: clamp(1.15rem, 1.55vw, 1.45rem);
   line-height: 1.7;
   color: hsl(var(--foreground) / 0.66);
 }
 .about-matchboard__card {
   margin-top: 2.5rem;
-  width: min(100%, 36rem);
+  width: min(100%, 26rem);
 }
 @media (min-width: 1024px) {
   /* Pull the matchboard card up so it overlaps the full-screen hero. */
@@ -3010,11 +3027,10 @@
     align-items: center;
     gap: clamp(2rem, 4vw, 4.5rem);
   }
-  .about-matchboard__intro { max-width: 30rem; }
+  .about-matchboard__intro { max-width: 36rem; }
   .about-matchboard__card {
     margin-top: 0;
-    width: 36rem;
-    aspect-ratio: 17.5 / 20;
+    width: 23rem;
     z-index: 5;
   }
   .about-matchboard__card .tilt,
@@ -3028,7 +3044,7 @@
   margin: 6rem auto 0;
   perspective: 1300px;
 }
-.about-console-tilt { border-radius: 2rem; }
+.about-console-tilt { border-radius: 1.6rem; }
 .about-console {
   /* Accent used by the pointer-tracked row spotlight below. */
   --km-row-glow: 22 163 74;
@@ -3037,20 +3053,22 @@
   flex-direction: column;
   overflow: hidden;
   border: 1px solid rgba(15, 23, 42, 0.12);
-  border-radius: 1.75rem;
-  padding: clamp(1.35rem, 1.8vw, 1.9rem);
+  border-radius: 1.4rem;
+  padding: 1.1rem;
   color: #111827;
-  background: rgba(248, 250, 249, 0.86);
+  /* No backdrop-filter here: the card sits on the live scale canvas, and
+     re-blurring the backdrop every canvas frame is what made 100% zoom lag.
+     A near-opaque background reads the same for a fraction of the cost. */
+  background: rgba(248, 250, 249, 0.96);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     0 35px 65px -32px rgba(15, 23, 42, 0.72);
-  backdrop-filter: blur(22px);
 }
 .dark .about-console {
   --km-row-glow: 74 222 128;
   border-color: rgba(255, 255, 255, 0.14);
   color: #f8fafc;
-  background: rgba(14, 20, 23, 0.88);
+  background: rgba(14, 20, 23, 0.96);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.09),
     0 38px 72px -28px rgba(0, 0, 0, 0.98);
@@ -3078,22 +3096,22 @@
 }
 .about-console__logo {
   display: grid;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.1rem;
+  height: 2.1rem;
   place-items: center;
-  border-radius: 1.1rem;
+  border-radius: 0.9rem;
   background: rgba(22, 163, 74, 0.1);
 }
 .about-live-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
   border: 1px solid rgba(22, 163, 74, 0.2);
   border-radius: 9999px;
-  padding: 0.55rem 0.9rem;
+  padding: 0.4rem 0.7rem;
   color: #15803d;
   background: rgba(220, 252, 231, 0.58);
-  font-size: 0.82rem;
+  font-size: 0.72rem;
   font-weight: 750;
 }
 .dark .about-live-pill {
@@ -3116,16 +3134,16 @@
   align-items: end;
   justify-content: space-between;
   gap: 1rem;
-  padding-block: 1.3rem 1rem;
+  padding-block: 0.9rem 0.7rem;
 }
 .about-console__title-row h3 {
-  margin-top: 0.4rem;
-  font-size: clamp(1.15rem, 1.7vw, 1.65rem);
+  margin-top: 0.35rem;
+  font-size: clamp(1rem, 1.2vw, 1.2rem);
   font-weight: 800;
   letter-spacing: -0.035em;
 }
 .about-console__count {
-  font-size: 2.8rem;
+  font-size: 2rem;
   font-weight: 850;
   letter-spacing: -0.06em;
   opacity: 0.11;
@@ -3135,21 +3153,21 @@
   z-index: 1;
   display: grid;
   flex: 1;
-  gap: 1rem;
-  grid-auto-rows: minmax(5.6rem, 1fr);
+  gap: 0.7rem;
+  grid-auto-rows: minmax(4rem, 1fr);
 }
 .about-console__row {
   position: relative;
   display: flex;
-  min-height: 4rem;
+  min-height: 3.3rem;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.7rem;
   overflow: hidden;
   border: 1px solid rgba(15, 23, 42, 0.08);
-  border-radius: 1.1rem;
-  padding: 0.65rem 0.75rem;
+  border-radius: 0.9rem;
+  padding: 0.55rem 0.65rem;
   background: rgba(255, 255, 255, 0.62);
-  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, background-color 0.25s ease;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.14s ease, background-color 0.14s ease;
 }
 .about-console__row:hover,
 .about-console__row:active {
@@ -3175,28 +3193,28 @@
   border-radius: 0.8rem;
 }
 .about-console__row-icon {
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 2rem;
+  height: 2rem;
   color: #15803d;
   background: rgba(22, 163, 74, 0.1);
 }
 .dark .about-console__row-icon { color: #4ade80; }
 .about-console__check {
-  width: 2.15rem;
-  height: 2.15rem;
+  width: 1.8rem;
+  height: 1.8rem;
   color: #15803d;
   background: rgba(22, 163, 74, 0.1);
 }
 .dark .about-console__check { color: #4ade80; }
 .about-console__row-number {
   position: absolute;
-  right: 4.4rem;
-  bottom: -0.6rem;
-  font-size: 3rem;
+  right: 3.4rem;
+  bottom: -0.45rem;
+  font-size: 2.2rem;
   font-weight: 900;
   letter-spacing: -0.08em;
   opacity: 0.04;
-  transition: color 0.25s ease, opacity 0.25s ease;
+  transition: color 0.14s ease, opacity 0.14s ease;
 }
 
 /* Pointer-tracked spotlight. <PointerGlow> writes --mx / --my onto whichever
@@ -3208,9 +3226,9 @@
   inset: 0;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.28s ease;
+  transition: opacity 0.15s ease;
   background: radial-gradient(
-    200px circle at var(--mx, 50%) var(--my, 50%),
+    150px circle at var(--mx, 50%) var(--my, 50%),
     rgba(var(--km-row-glow), 0.2),
     rgba(var(--km-row-glow), 0.055) 55%,
     rgba(var(--km-row-glow), 0.03) 100%
@@ -3234,8 +3252,8 @@
   opacity: 0.2;
 }
 .about-console__check {
-  transition: color 0.25s ease, background-color 0.25s ease,
-    box-shadow 0.25s ease;
+  transition: color 0.14s ease, background-color 0.14s ease,
+    box-shadow 0.14s ease;
 }
 .about-console__row:hover .about-console__check,
 .about-console__row:active .about-console__check {
@@ -3625,11 +3643,10 @@ html[lang="am"] .about-step-card__number { letter-spacing: 0.04em; }
   .about-hero__signals > span { min-height: 2.25rem; font-size: 0.7rem; }
   .about-showcase { min-height: 42rem; padding: 1.5rem; border-radius: 2rem; }
   .about-console-wrap { margin-top: 3rem; }
-  .about-console { border-radius: 1.45rem; }
+  .about-console { border-radius: 1.25rem; }
   .about-console__header { align-items: flex-start; }
   .about-live-pill { padding: 0.38rem 0.55rem; }
   .about-console__row { gap: 0.65rem; }
-  .about-console__row-icon { width: 2.35rem; height: 2.35rem; }
   .about-console__check { display: none; }
   .about-console__row-number { right: 0.75rem; }
   .about-principle { min-height: 15.5rem; }
@@ -3686,8 +3703,8 @@ html[lang="am"] .about-step-card__number { letter-spacing: 0.04em; }
     scale(var(--sc, 1));
   transform-style: preserve-3d;
   transition:
-    transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 0.45s ease;
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.3s ease;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   will-change: auto;
@@ -3713,7 +3730,7 @@ html[lang="am"] .about-step-card__number { letter-spacing: 0.04em; }
   inset: 0;
   border-radius: inherit;
   opacity: 0;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.2s ease;
   background: radial-gradient(
     160px circle at var(--mx, 50%) var(--my, 50%),
     rgba(255, 255, 255, 0.3),

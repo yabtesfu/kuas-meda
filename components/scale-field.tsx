@@ -74,7 +74,7 @@ type ScaleFieldProps = {
 };
 
 export function ScaleField({
-  radius = 170,
+  radius = 140,
   liftHeight = 13,
   wobble = 0.6,
 }: ScaleFieldProps) {
@@ -115,6 +115,10 @@ export function ScaleField({
     let press = 0;
     /** Leftover time (ms) not yet consumed by a full physics step. */
     let accum = 0;
+    /** Forces the next frame to re-blit the whole field (resize, theme). */
+    let needFull = true;
+    /** The patch the ripple painted last frame, so it can be restored. */
+    let prevRect: { x: number; y: number; w: number; h: number } | null = null;
 
     // Theme-driven paint values, refreshed on mount / resize / theme change.
     let tint = [22, 163, 74];
@@ -132,7 +136,9 @@ export function ScaleField({
 
     const build = () => {
       const rect = host.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // 1.5 is plenty for soft blobs this size, and cuts blit pixels ~44%
+      // versus a 2x backing store.
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       w = Math.max(1, Math.round(rect.width));
       h = Math.max(1, Math.round(rect.height));
       canvas.width = Math.round(w * dpr);
@@ -196,8 +202,8 @@ export function ScaleField({
       }
       for (let n = 0; n < steps; n++) {
         if (over && px !== null && py !== null) {
-          px += (targetX - px) * 0.75;
-          py += (targetY - py) * 0.75;
+          px += (targetX - px) * 0.8;
+          py += (targetY - py) * 0.8;
         }
         press *= 0.9;
       }
@@ -208,10 +214,6 @@ export function ScaleField({
       const cutoff = reach * reach * 4;
       const [tr, tg, tb] = tint;
       const [hr, hg, hb] = hi;
-
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      ctx.drawImage(cache, 0, 0, w, h);
 
       active.length = 0;
       for (const s of scales) {
@@ -231,6 +233,57 @@ export function ScaleField({
         // Everything else is already in the blit.
         if (s.lift / maxLift >= 0.02 || Math.abs(s.v) >= 0.02) active.push(s);
       }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Bounds of everything the ripple touches this frame, in CSS px. The
+      // margins cover the halo (1.8x of a grown scale), lift + bob above, and
+      // the drop shadow below.
+      let curX0 = w;
+      let curY0 = h;
+      let curX1 = 0;
+      let curY1 = 0;
+      for (const s of active) {
+        const mx = cell.rx * s.sz * 2.4;
+        const top = cell.ry * s.sz * 2.4 + s.lift + 10;
+        const bot = cell.ry * s.sz * 2.4 + 7;
+        if (s.x - mx < curX0) curX0 = s.x - mx;
+        if (s.x + mx > curX1) curX1 = s.x + mx;
+        if (s.y - top < curY0) curY0 = s.y - top;
+        if (s.y + bot > curY1) curY1 = s.y + bot;
+      }
+
+      // Repaint only the patch touched this frame or the last (so trailing
+      // pixels get restored); everything outside keeps its pixels. Full blits
+      // are reserved for the first frame, resizes, and theme switches.
+      let x0 = curX0;
+      let y0 = curY0;
+      let x1 = curX1;
+      let y1 = curY1;
+      if (prevRect) {
+        x0 = Math.min(x0, prevRect.x);
+        y0 = Math.min(y0, prevRect.y);
+        x1 = Math.max(x1, prevRect.x + prevRect.w);
+        y1 = Math.max(y1, prevRect.y + prevRect.h);
+      }
+      if (needFull) {
+        x0 = 0;
+        y0 = 0;
+        x1 = w;
+        y1 = h;
+        needFull = false;
+      }
+      const dx = Math.max(0, Math.floor(x0));
+      const dy = Math.max(0, Math.floor(y0));
+      const dw = Math.min(w, Math.ceil(x1)) - dx;
+      const dh = Math.min(h, Math.ceil(y1)) - dy;
+      if (dw > 0 && dh > 0) {
+        ctx.clearRect(dx, dy, dw, dh);
+        ctx.drawImage(cache, dx * dpr, dy * dpr, dw * dpr, dh * dpr, dx, dy, dw, dh);
+      }
+      prevRect = active.length
+        ? { x: curX0, y: curY0, w: curX1 - curX0, h: curY1 - curY0 }
+        : null;
 
       if (active.length) {
         // A lifted scale leaves its spot: punch its resting footprint out of
@@ -337,6 +390,7 @@ export function ScaleField({
       readTheme();
       build();
       paintCache();
+      needFull = true;
       frame(16.7, performance.now());
       wake();
     };
@@ -366,6 +420,7 @@ export function ScaleField({
     const ro = new ResizeObserver(() => {
       build();
       paintCache();
+      needFull = true;
       wake();
     });
     ro.observe(host);
@@ -383,6 +438,7 @@ export function ScaleField({
     const themeWatch = new MutationObserver(() => {
       readTheme();
       paintCache();
+      needFull = true;
       wake();
     });
     themeWatch.observe(document.documentElement, {
