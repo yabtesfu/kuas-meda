@@ -73,6 +73,10 @@ export async function getAdminOverview(): Promise<AdminOverview> {
   const supabase = await createClient();
   if (!supabase) return empty;
 
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   const [profilesRes, fieldsRes, groupsRes, bookingsRes, reportsRes] =
     await Promise.all([
       supabase.from("profiles").select("*").order("created_at", { ascending: false }),
@@ -123,7 +127,8 @@ export async function getAdminOverview(): Promise<AdminOverview> {
       bookings: bookings.length,
       pendingReports: reports.filter((r) => r.status === "pending").length,
     },
-    recentUsers: profiles.slice(0, 8),
+    // The admin viewing the page is not "news" to themselves.
+    recentUsers: profiles.filter((p) => p.id !== user?.id).slice(0, 8),
     recentReports: reports.filter((r) => r.status === "pending").slice(0, 5),
     fieldsBySubCity: [...bySubCity.entries()]
       .map(([sub_city, v]) => ({ sub_city, ...v }))
