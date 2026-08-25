@@ -170,19 +170,6 @@ a.infoValue:hover {
   font-size: 13px;
   font-weight: 300;
 }
-.socials {
-  display: flex;
-  gap: 18px;
-  font-size: 14px;
-}
-.socials a {
-  color: rgba(220, 227, 250, 0.8);
-  text-decoration: none;
-}
-.socials a:hover {
-  color: #7df0a9;
-}
-
 .visual {
   position: relative;
   display: grid;
@@ -192,11 +179,18 @@ a.infoValue:hover {
   margin-inline: auto;
   place-items: center;
   animation: rise 0.8s ease 0.25s both;
+  cursor: pointer;
+  /* Hover/touch play: the float keyframes own `transform`, so the pointer
+   * reaction lives in the standalone scale/rotate channels — both compose
+   * with the float instead of fighting it. */
+  -webkit-tap-highlight-color: transparent;
 }
 .glow {
   position: absolute;
   width: 74%;
   height: 74%;
+  scale: 1;
+  transition: scale 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.6s ease;
   border-radius: 50%;
   background:
     radial-gradient(circle at 40% 36%, rgba(46, 224, 111, 0.26), transparent 60%),
@@ -209,6 +203,12 @@ a.infoValue:hover {
   width: 62%;
   height: auto;
   animation: float 7s ease-in-out infinite;
+  scale: 1;
+  rotate: 0deg;
+  transition:
+    scale 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+    rotate 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 0.45s ease;
   /* Neon build-up: a hard white rim, a violet halo just outside it, then the
    * green core glow and the blue floor bounce. */
   filter: saturate(1.08) drop-shadow(0 0 1px rgba(255, 255, 255, 0.9))
@@ -231,6 +231,26 @@ a.infoValue:hover {
   border-radius: 50%;
   animation: dot 5s ease-in-out infinite;
 }
+/* Pointer on (or finger down): the pin springs up with a playful tilt, its
+ * halo swells, and the orbit dots hurry. */
+.visual:hover .pin,
+.visual:active .pin {
+  scale: 1.12;
+  rotate: -7deg;
+  filter: saturate(1.15) drop-shadow(0 0 1px rgba(255, 255, 255, 1))
+    drop-shadow(0 0 10px rgba(167, 139, 250, 0.85))
+    drop-shadow(0 0 44px rgba(46, 224, 111, 0.8))
+    drop-shadow(0 30px 70px rgba(64, 86, 255, 0.5));
+}
+.visual:hover .glow,
+.visual:active .glow {
+  scale: 1.18;
+  filter: blur(54px) brightness(1.35);
+}
+.visual:hover .fdot,
+.visual:active .fdot {
+  animation-duration: 2.2s;
+}
 
 /* --- the contact card ----------------------------------------------------- */
 .card {
@@ -242,6 +262,22 @@ a.infoValue:hover {
   backdrop-filter: blur(16px);
   box-shadow: 0 30px 80px rgba(2, 4, 18, 0.6);
   animation: rise 0.8s ease 0.35s both;
+  /* The rise keyframes own `transform` (fill: both), so the hover pop rides
+   * the standalone translate channel. */
+  translate: 0 0;
+  transition:
+    translate 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.45s ease,
+    box-shadow 0.45s ease;
+}
+.card:hover,
+.card:active {
+  translate: 0 -6px;
+  border-color: rgba(46, 224, 111, 0.55);
+  box-shadow:
+    0 34px 90px rgba(2, 4, 18, 0.65),
+    0 0 0 1px rgba(46, 224, 111, 0.22),
+    0 0 36px rgba(46, 224, 111, 0.22);
 }
 .cardHead {
   display: flex;
@@ -445,10 +481,39 @@ a.infoValue:hover {
   cursor: pointer;
   font-family: inherit;
   text-align: left;
-  transition: border-color 0.25s;
+  translate: 0 0;
+  transition:
+    translate 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    background-color 0.35s ease;
+  -webkit-tap-highlight-color: transparent;
 }
-.faqItem:hover {
-  border-color: rgba(148, 163, 255, 0.35);
+.faqItem:hover,
+.faqItem:active {
+  translate: 0 -3px;
+  border-color: rgba(46, 224, 111, 0.5);
+  background: rgba(15, 21, 52, 0.62);
+  box-shadow:
+    0 14px 34px -18px rgba(0, 0, 0, 0.8),
+    0 0 22px rgba(46, 224, 111, 0.14);
+}
+.faqItem:hover .sq,
+.faqItem:active .sq,
+.faqOpen .sq {
+  box-shadow: 0 0 18px #2ee06f;
+  animation: faq-dot 1.2s ease-in-out infinite alternate;
+}
+.faqOpen {
+  border-color: rgba(46, 224, 111, 0.45);
+}
+@keyframes faq-dot {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.45;
+  }
 }
 .faqQ {
   display: flex;
@@ -465,6 +530,16 @@ a.infoValue:hover {
   font-size: 22px;
   font-weight: 300;
   line-height: 1;
+  transition: rotate 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease;
+  rotate: 0deg;
+}
+.faqItem:hover .faqSign {
+  color: #7df0a9;
+}
+/* The plus turns into a close cross. */
+.faqOpen .faqSign {
+  color: #7df0a9;
+  rotate: 45deg;
 }
 .faqA {
   padding: 12px 22px 4px;
@@ -472,7 +547,17 @@ a.infoValue:hover {
   font-size: 14.5px;
   font-weight: 300;
   line-height: 1.65;
-  animation: rise 0.3s ease both;
+  animation: faq-open 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes faq-open {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 /* --- this page's own footer ---------------------------------------------- */
@@ -679,12 +764,6 @@ a.infoValue:hover {
 :global(html:not(.dark)) .muted {
   color: #64748b;
 }
-:global(html:not(.dark)) .socials a {
-  color: #475569;
-}
-:global(html:not(.dark)) .socials a:hover {
-  color: #15803d;
-}
 :global(html:not(.dark)) .pin {
   filter: saturate(1.05) drop-shadow(0 0 1px rgba(255, 255, 255, 0.9))
     drop-shadow(0 0 7px rgba(167, 139, 250, 0.35))
@@ -773,4 +852,46 @@ a.infoValue:hover {
 }
 :global(html:not(.dark)) .faqA {
   color: #52606f;
+}
+
+/* Hover/touch states, light calibration. */
+:global(html:not(.dark)) .card:hover,
+:global(html:not(.dark)) .card:active {
+  border-color: rgba(22, 163, 74, 0.5);
+  box-shadow:
+    0 34px 90px rgba(15, 23, 42, 0.16),
+    0 0 0 1px rgba(22, 163, 74, 0.2),
+    0 0 30px rgba(22, 163, 74, 0.16);
+}
+:global(html:not(.dark)) .faqItem:hover,
+:global(html:not(.dark)) .faqItem:active {
+  border-color: rgba(22, 163, 74, 0.45);
+  background: #ffffff;
+  box-shadow:
+    0 14px 34px -18px rgba(15, 23, 42, 0.35),
+    0 0 22px rgba(22, 163, 74, 0.12);
+}
+:global(html:not(.dark)) .faqOpen {
+  border-color: rgba(22, 163, 74, 0.4);
+}
+:global(html:not(.dark)) .faqItem:hover .faqSign,
+:global(html:not(.dark)) .faqOpen .faqSign {
+  color: #15803d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visual:hover .pin,
+  .visual:active .pin,
+  .visual:hover .glow,
+  .visual:active .glow {
+    scale: 1;
+    rotate: 0deg;
+  }
+  .card,
+  .faqItem {
+    transition: none;
+  }
+  .faqA {
+    animation: none;
+  }
 }

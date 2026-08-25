@@ -6,15 +6,6 @@ import { useSession } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import type { UserRole } from "@/types/database";
 
-/** Wordmarks, not glyphs — the bottom rail is type all the way across. */
-const SOCIALS = [
-  { label: "Facebook", href: "https://facebook.com" },
-  { label: "Instagram", href: "https://instagram.com" },
-  { label: "LinkedIn", href: "https://linkedin.com" },
-  { label: "X", href: "https://x.com" },
-  { label: "YouTube", href: "https://youtube.com" },
-];
-
 type Column = { title: string; titleAm: string; links: { href: string; label: string; labelAm: string }[] };
 
 /**
@@ -190,11 +181,9 @@ export function SiteFooter() {
             <span>{t("Built for Addis Ababa.", "ለአዲስ አበባ የተሰራ።")}</span>
           </p>
           <div className="site-footer-social">
-            {SOCIALS.map((s) => (
-              <a key={s.label} href={s.href} target="_blank" rel="noreferrer">
-                {s.label}
-              </a>
-            ))}
+            <a href="mailto:ethiookuasmeda@gmail.com">
+              {t("Contact us @", "ያግኙን @")} ethiookuasmeda@gmail.com
+            </a>
           </div>
         </div>
       </div>

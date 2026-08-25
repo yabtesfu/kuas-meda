@@ -60,6 +60,7 @@ npm install
 npm run dev        # → http://localhost:3000
 
 npm run typecheck
+npm run lint
 npm run build
 ```
 
@@ -234,6 +235,8 @@ supabase/seed-slots.sql       # a rolling week of demo slots, insert only
 supabase/migration-username.sql   # adds usernames to databases created earlier
 supabase/email-templates/     # paste these into Supabase Auth email templates
 EMAIL-SETUP.md                # Brevo custom SMTP walkthrough, no domain needed
+scroll-world/                 # vendored agent skill used while building the
+                              # landing scroll scenes; a dev tool, not shipped
 ```
 
 ## 8. How authorization is layered

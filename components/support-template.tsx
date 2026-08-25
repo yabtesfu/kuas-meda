@@ -217,8 +217,8 @@ export function SupportTemplate() {
           <div className={styles.info}>
             <div className={styles.infoBlock}>
               <div className={styles.label}>{t("Email", "ኢሜይል")}</div>
-              <a href="mailto:support@kuasmeda.com" className={styles.infoValue}>
-                support@kuasmeda.com
+              <a href="mailto:ethiookuasmeda@gmail.com" className={styles.infoValue}>
+                ethiookuasmeda@gmail.com
               </a>
             </div>
             <div className={styles.infoBlock}>
@@ -240,18 +240,10 @@ export function SupportTemplate() {
               </div>
             </div>
             <div className={styles.infoBlock}>
-              <div className={styles.label}>{t("Social", "ማህበራዊ")}</div>
-              <div className={styles.socials}>
-                <a href="https://instagram.com" target="_blank" rel="noreferrer">
-                  Instagram
-                </a>
-                <a href="https://x.com" target="_blank" rel="noreferrer">
-                  X
-                </a>
-                <a href="https://youtube.com" target="_blank" rel="noreferrer">
-                  YouTube
-                </a>
-              </div>
+              <div className={styles.label}>{t("Contact", "መገናኛ")}</div>
+              <a href="mailto:ethiookuasmeda@gmail.com" className={styles.infoValue}>
+                {t("Contact us @", "ያግኙን @")} ethiookuasmeda@gmail.com
+              </a>
             </div>
           </div>
 
@@ -436,15 +428,16 @@ export function SupportTemplate() {
                 <button
                   key={item.q}
                   type="button"
-                  className={styles.faqItem}
+                  className={`${styles.faqItem} ${open ? styles.faqOpen : ""}`}
                   aria-expanded={open}
                   onClick={() => setOpenFaq(open ? -1 : index)}
                 >
                   <span className={styles.faqQ}>
                     <span aria-hidden className={styles.sq} />
                     <span className={styles.faqQText}>{item.q}</span>
+                    {/* One glyph, two meanings: the + rotates into an x. */}
                     <span aria-hidden className={styles.faqSign}>
-                      {open ? "–" : "+"}
+                      +
                     </span>
                   </span>
                   {open && <span className={styles.faqA}>{item.a}</span>}
@@ -468,7 +461,7 @@ export function SupportTemplate() {
                   "በአዲስ አበባ ዙሪያ ቅርብ ሜዳዎችን ያግኙ፣ ክፍት ቡድኖችን ይቀላቀሉ እና ፍትሃዊ የሰዓት ክፍተቶችን ያስይዙ። ለተጫዋቾች፣ ለአዘጋጆች እና ለሜዳ አንቀሳቃሾች የተሰራ።",
                 )}
               </p>
-              <a href="mailto:support@kuasmeda.com" className={styles.btnGhost}>
+              <a href="mailto:ethiookuasmeda@gmail.com" className={styles.btnGhost}>
                 {t("Email support", "ለድጋፍ ኢሜይል ይላኩ")}
               </a>
             </div>
@@ -493,17 +486,8 @@ export function SupportTemplate() {
               )}
             </div>
             <div className={styles.links}>
-              <a href="https://facebook.com" target="_blank" rel="noreferrer">
-                Facebook
-              </a>
-              <a href="https://instagram.com" target="_blank" rel="noreferrer">
-                Instagram
-              </a>
-              <a href="https://linkedin.com" target="_blank" rel="noreferrer">
-                LinkedIn
-              </a>
-              <a href="https://youtube.com" target="_blank" rel="noreferrer">
-                YouTube
+              <a href="mailto:ethiookuasmeda@gmail.com">
+                {t("Contact us @", "ያግኙን @")} ethiookuasmeda@gmail.com
               </a>
             </div>
           </div>
