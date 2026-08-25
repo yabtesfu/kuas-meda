@@ -1,16 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { AlertCircle, Loader2, MailCheck } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { AlertCircle, AtSign, Check, Loader2, MailCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
+import { PasswordInput } from "@/components/password-input";
 import { createClient } from "@/lib/supabase/client";
 import { dashboardPathForRole, PUBLIC_SIGNUP_ROLE } from "@/lib/auth/roles";
+import { checkUsernameAvailable } from "@/lib/auth/username";
+import {
+  normalizeUsername,
+  usernameFormatError,
+  USERNAME_MAX,
+} from "@/lib/auth/username-shared";
+import { passwordPolicyOk } from "@/lib/auth/password-policy";
 import { useT } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+
+type UsernameState = "idle" | "checking" | "free" | "taken" | "invalid";
 
 /**
  * Public signup — players only.
@@ -24,13 +34,38 @@ export default function SignupPage() {
   const t = useT();
   const role = PUBLIC_SIGNUP_ROLE;
   const [fullName, setFullName] = useState("");
-  const [skillLevel, setSkillLevel] = useState("intermediate");
+  const [username, setUsername] = useState("");
+  const [usernameState, setUsernameState] = useState<UsernameState>("idle");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
   const [resent, setResent] = useState(false);
+  const checkSeq = useRef(0);
+
+  // Live availability: debounce while typing, then ask the server. A stale
+  // response (user kept typing) is ignored via the sequence counter.
+  useEffect(() => {
+    const raw = username.trim();
+    if (!raw) {
+      setUsernameState("idle");
+      return;
+    }
+    if (usernameFormatError(raw)) {
+      setUsernameState("invalid");
+      return;
+    }
+    setUsernameState("checking");
+    const seq = ++checkSeq.current;
+    const timer = setTimeout(async () => {
+      const result = await checkUsernameAvailable(raw);
+      if (checkSeq.current !== seq) return;
+      setUsernameState(result.ok ? "free" : result.reason === "taken" ? "taken" : "invalid");
+    }, 450);
+    return () => clearTimeout(timer);
+  }, [username]);
 
   async function handleResend() {
     const supabase = createClient();
@@ -50,11 +85,32 @@ export default function SignupPage() {
     e.preventDefault();
     setError(null);
 
-    if (password.length < 6) {
+    const cleanUsername = normalizeUsername(username);
+    if (usernameFormatError(cleanUsername)) {
       setError(
         t(
-          "Password must be at least 6 characters.",
-          "የይለፍ ቃል ቢያንስ 6 ቁምፊዎች መሆን አለበት።",
+          "Pick a username of 3-20 characters: letters, numbers, dots or underscores.",
+          "ከ3-20 ቁምፊዎች ያለው የተጠቃሚ ስም ይምረጡ፦ ፊደላት፣ ቁጥሮች፣ ነጥቦች ወይም ከስር መስመሮች።",
+        ),
+      );
+      return;
+    }
+
+    if (!passwordPolicyOk(password)) {
+      setError(
+        t(
+          "Your password doesn't meet all the requirements below yet.",
+          "የይለፍ ቃልዎ ከታች ያሉትን መስፈርቶች በሙሉ ገና አላሟላም።",
+        ),
+      );
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setError(
+        t(
+          "The two passwords don't match. Type the same one in both boxes.",
+          "ሁለቱ የይለፍ ቃላት አይመሳሰሉም። በሁለቱም ሳጥኖች ውስጥ አንድ አይነት ይጻፉ።",
         ),
       );
       return;
@@ -73,6 +129,19 @@ export default function SignupPage() {
 
     setLoading(true);
 
+    // Final authoritative availability check right before creating the account.
+    const availability = await checkUsernameAvailable(cleanUsername);
+    if (!availability.ok) {
+      setLoading(false);
+      setUsernameState(availability.reason === "taken" ? "taken" : "invalid");
+      setError(
+        availability.reason === "taken"
+          ? t("This username exists. Change it.", "ይህ የተጠቃሚ ስም አለ። ይቀይሩት።")
+          : t("That username can't be used.", "ያ የተጠቃሚ ስም መጠቀም አይቻልም።"),
+      );
+      return;
+    }
+
     const trimmedEmail = email.trim();
     const next = dashboardPathForRole(role);
     const emailRedirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
@@ -86,8 +155,9 @@ export default function SignupPage() {
         // insert — see supabase/schema.sql; the DB trigger was removed).
         data: {
           full_name: fullName.trim(),
+          username: cleanUsername,
           role,
-          skill_level: skillLevel,
+          skill_level: "intermediate",
         },
       },
     });
@@ -218,6 +288,8 @@ export default function SignupPage() {
             <Label htmlFor="name">{t("Full name", "ሙሉ ስም")}</Label>
             <Input
               id="name"
+              name="name"
+              autoComplete="name"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder={t("e.g. Abel Tesfaye", "ለምሳሌ አቤል ተስፋዬ")}
@@ -226,21 +298,60 @@ export default function SignupPage() {
           </div>
 
           <div>
-            <Label htmlFor="skill">{t("Skill level", "የክህሎት ደረጃ")}</Label>
-            <Select
-              id="skill"
-              value={skillLevel}
-              onChange={(e) => setSkillLevel(e.target.value)}
-            >
-              <option value="beginner">{t("Beginner", "ጀማሪ")}</option>
-              <option value="intermediate">{t("Intermediate", "መካከለኛ")}</option>
-              <option value="advanced">{t("Advanced", "ከፍተኛ")}</option>
-            </Select>
-            <p className="mt-1.5 text-xs text-muted-foreground">
-              {t(
-                "No need to choose a position, you just join as a player and teams are balanced at game time.",
-                "ቦታ መምረጥ አያስፈልግም፣ በተጫዋችነት ብቻ ይቀላቀላሉ እና ቡድኖች በጨዋታ ሰዓት ይመጣጠናሉ",
+            <Label htmlFor="username">{t("Username", "የተጠቃሚ ስም")}</Label>
+            <div className="relative">
+              <AtSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                id="username"
+                name="username"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                maxLength={USERNAME_MAX}
+                value={username}
+                onChange={(e) => setUsername(e.target.value.toLowerCase())}
+                placeholder={t("your unique handle", "የእርስዎ ልዩ መለያ ስም")}
+                required
+                className="pl-9 pr-9"
+                aria-describedby="username-status"
+              />
+              <span className="absolute right-3 top-1/2 -translate-y-1/2">
+                {usernameState === "checking" && (
+                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                )}
+                {usernameState === "free" && (
+                  <Check className="h-4 w-4 text-pitch" />
+                )}
+                {(usernameState === "taken" || usernameState === "invalid") && (
+                  <X className="h-4 w-4 text-red-500" />
+                )}
+              </span>
+            </div>
+            <p
+              id="username-status"
+              aria-live="polite"
+              className={cn(
+                "mt-1.5 text-xs",
+                usernameState === "taken" || usernameState === "invalid"
+                  ? "font-semibold text-red-600 dark:text-red-400"
+                  : usernameState === "free"
+                    ? "font-semibold text-pitch-dark dark:text-pitch-light"
+                    : "text-muted-foreground",
               )}
+            >
+              {usernameState === "taken"
+                ? t("This username exists. Change it.", "ይህ የተጠቃሚ ስም አለ። ይቀይሩት።")
+                : usernameState === "invalid"
+                  ? t(
+                      "3-20 characters: letters, numbers, dots or underscores.",
+                      "ከ3-20 ቁምፊዎች፦ ፊደላት፣ ቁጥሮች፣ ነጥቦች ወይም ከስር መስመሮች።",
+                    )
+                  : usernameState === "free"
+                    ? t("This username is available.", "ይህ የተጠቃሚ ስም ክፍት ነው።")
+                    : t(
+                        "Yours alone, like on Instagram or Telegram. You can log in with it.",
+                        "እንደ Instagram ወይም Telegram የእርስዎ ብቻ። በእሱ መግባት ይችላሉ።",
+                      )}
             </p>
           </div>
 
@@ -248,8 +359,9 @@ export default function SignupPage() {
             <Label htmlFor="email">{t("Email", "ኢሜይል")}</Label>
             <Input
               id="email"
+              name="email"
               type="email"
-              autoComplete="email"
+              autoComplete="username email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
@@ -257,18 +369,24 @@ export default function SignupPage() {
             />
           </div>
 
-          <div>
-            <Label htmlFor="password">{t("Password", "የይለፍ ቃል")}</Label>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={t("At least 6 characters", "ቢያንስ 6 ቁምፊዎች")}
-              required
-            />
-          </div>
+          <PasswordInput
+            id="password"
+            label={t("Password", "የይለፍ ቃል")}
+            value={password}
+            onChange={setPassword}
+            autoComplete="new-password"
+            placeholder={t("At least 8 characters", "ቢያንስ 8 ቁምፊዎች")}
+            showPolicy
+          />
+
+          <PasswordInput
+            id="confirm-password"
+            label={t("Confirm password", "የይለፍ ቃል ያረጋግጡ")}
+            value={confirmPassword}
+            onChange={setConfirmPassword}
+            autoComplete="new-password"
+            placeholder={t("Type it again", "እንደገና ይጻፉት")}
+          />
 
           <Button type="submit" size="lg" className="w-full" disabled={loading}>
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}

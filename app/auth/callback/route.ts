@@ -44,19 +44,35 @@ export async function GET(request: NextRequest) {
   const meta = user.user_metadata ?? {};
   const role = (meta.role as UserRole) ?? "player";
 
-  const { data: created, error: upsertError } = await supabase
+  const baseRow = {
+    id: user.id,
+    full_name: (meta.full_name as string)?.trim() || "New Player",
+    phone_number: (meta.phone_number as string | null) ?? null,
+    role,
+    skill_level: (meta.skill_level as string) ?? "intermediate",
+  };
+  const username = (meta.username as string | undefined)?.trim().toLowerCase();
+  type ProfileRow = typeof baseRow & { username?: string };
+  const firstRow: ProfileRow = username ? { ...baseRow, username } : baseRow;
+
+  let { data: created, error: upsertError } = await supabase
     .from("profiles")
-    .upsert(
-      {
-        id: user.id,
-        full_name: (meta.full_name as string)?.trim() || "New Player",
-        phone_number: (meta.phone_number as string | null) ?? null,
-        role,
-        skill_level: (meta.skill_level as string) ?? "intermediate",
-      },
-      { onConflict: "id", ignoreDuplicates: true },
-    )
+    .upsert(firstRow, { onConflict: "id", ignoreDuplicates: true })
     .select("id");
+
+  // Two recoveries keep signup working at the edges: a username race lost
+  // between availability check and confirm (unique violation -> suffix), and
+  // a database that predates the username migration (unknown column -> drop).
+  if (upsertError && username) {
+    const retryRow: ProfileRow =
+      upsertError.code === "23505"
+        ? { ...baseRow, username: `${username.slice(0, 15)}_${String(Date.now()).slice(-4)}` }
+        : baseRow;
+    ({ data: created, error: upsertError } = await supabase
+      .from("profiles")
+      .upsert(retryRow, { onConflict: "id", ignoreDuplicates: true })
+      .select("id"));
+  }
 
   if (upsertError) {
     // Profile creation failed (e.g. RLS/constraint). Surface it rather than

@@ -8,7 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
+import { PasswordInput } from "@/components/password-input";
 import { createClient } from "@/lib/supabase/client";
+import { passwordPolicyOk } from "@/lib/auth/password-policy";
 import { useT } from "@/lib/i18n";
 
 type Step = "request" | "verify";
@@ -169,11 +171,11 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     setError(null);
 
-    if (password.length < 6) {
+    if (!passwordPolicyOk(password)) {
       setError(
         t(
-          "Password must be at least 6 characters.",
-          "የይለፍ ቃል ቢያንስ 6 ቁምፊዎች መሆን አለበት።",
+          "Your new password doesn't meet all the requirements below yet.",
+          "አዲሱ የይለፍ ቃልዎ ከታች ያሉትን መስፈርቶች በሙሉ ገና አላሟላም።",
         ),
       );
       return;
@@ -306,6 +308,16 @@ export default function ForgotPasswordPage() {
           </form>
         ) : (
           <form onSubmit={handleVerify} className="space-y-5" noValidate>
+            {/* Invisible to people, read by password managers: ties the new
+             * password below to this account so the saved entry is updated. */}
+            <input
+              type="text"
+              name="username"
+              autoComplete="username"
+              value={email}
+              readOnly
+              hidden
+            />
             <div>
               <Label htmlFor="code">{t("6-digit code", "የ6 አሃዝ ኮድ")}</Label>
               <Input
@@ -319,32 +331,23 @@ export default function ForgotPasswordPage() {
                 className="tracking-[0.4em]"
               />
             </div>
-            <div>
-              <Label htmlFor="password">{t("New password", "አዲስ የይለፍ ቃል")}</Label>
-              <Input
-                id="password"
-                type="password"
-                autoComplete="new-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={t("At least 6 characters", "ቢያንስ 6 ቁምፊዎች")}
-              />
-            </div>
-            <div>
-              <Label htmlFor="confirm-password">
-                {t("Confirm new password", "አዲሱን የይለፍ ቃል ያረጋግጡ")}
-              </Label>
-              <Input
-                id="confirm-password"
-                type="password"
-                autoComplete="new-password"
-                required
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder={t("Type it again", "እንደገና ይጻፉት")}
-              />
-            </div>
+            <PasswordInput
+              id="password"
+              label={t("New password", "አዲስ የይለፍ ቃል")}
+              value={password}
+              onChange={setPassword}
+              autoComplete="new-password"
+              placeholder={t("At least 8 characters", "ቢያንስ 8 ቁምፊዎች")}
+              showPolicy
+            />
+            <PasswordInput
+              id="confirm-password"
+              label={t("Confirm new password", "አዲሱን የይለፍ ቃል ያረጋግጡ")}
+              value={confirmPassword}
+              onChange={setConfirmPassword}
+              autoComplete="new-password"
+              placeholder={t("Type it again", "እንደገና ይጻፉት")}
+            />
             <Button type="submit" size="lg" className="w-full" disabled={loading}>
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               {loading

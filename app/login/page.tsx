@@ -2,41 +2,91 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AlertCircle, Fingerprint, Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
+import { PasswordInput } from "@/components/password-input";
 import { createClient } from "@/lib/supabase/client";
 import { ensureProfileForCurrentUser } from "@/lib/auth/profile-actions";
 import { dashboardPathForRole } from "@/lib/auth/roles";
+import { emailForIdentifier } from "@/lib/auth/username";
+import {
+  enrollPasskey,
+  passkeyHint,
+  passkeysSupported,
+  signInWithPasskey,
+} from "@/lib/auth/passkey-client";
 import { useT } from "@/lib/i18n";
 import type { UserRole } from "@/types/database";
 
 export default function LoginPage() {
   const router = useRouter();
   const t = useT();
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [passkeyBusy, setPasskeyBusy] = useState(false);
   // Set when the account exists but the address was never confirmed, so the
   // error can offer a new confirmation email instead of a dead end.
   const [unconfirmed, setUnconfirmed] = useState(false);
   const [resent, setResent] = useState(false);
+  const [resolvedEmail, setResolvedEmail] = useState<string | null>(null);
+  // Quick sign-in: whether this device can do passkeys, and (after a password
+  // login on a capable device with none enrolled) the offer screen.
+  const [canPasskey, setCanPasskey] = useState(false);
+  const [offerEnroll, setOfferEnroll] = useState<null | { role: UserRole }>(null);
+  const [enrolling, setEnrolling] = useState(false);
+
+  useEffect(() => {
+    passkeysSupported().then(setCanPasskey);
+    const hint = passkeyHint();
+    if (hint) setIdentifier(hint);
+  }, []);
+
+  function finishLogin(role: UserRole) {
+    router.replace(dashboardPathForRole(role));
+    router.refresh();
+  }
 
   async function handleResend() {
     const supabase = createClient();
-    if (!supabase) return;
+    if (!supabase || !resolvedEmail) return;
     await supabase.auth.resend({
       type: "signup",
-      email: email.trim(),
+      email: resolvedEmail,
       options: {
         emailRedirectTo: `${window.location.origin}/auth/callback`,
       },
     });
     setResent(true);
+  }
+
+  /** Post-session: resolve the role (creating the profile if needed). */
+  async function resolveRole(): Promise<UserRole | null> {
+    const supabase = createClient();
+    if (!supabase) return null;
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return null;
+
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (profile?.role) return profile.role as UserRole;
+
+    // No profile row yet: the confirmation link was opened in another browser,
+    // so create it here from the signup metadata (welcome email included,
+    // exactly once). A self-created profile is always a player.
+    const { ok } = await ensureProfileForCurrentUser();
+    return ok ? "player" : null;
   }
 
   async function handleLogin(e: React.FormEvent) {
@@ -58,8 +108,31 @@ export default function LoginPage() {
 
     setLoading(true);
 
+    // A username instead of an email? Map it to the account's email first.
+    let email = identifier.trim();
+    if (!email.includes("@")) {
+      const lookup = await emailForIdentifier(email);
+      if (!lookup.ok) {
+        setLoading(false);
+        setError(
+          lookup.reason === "needs_migration"
+            ? t(
+                "Username login isn't ready on this server yet. Use your email.",
+                "በዚህ አገልጋይ ላይ በተጠቃሚ ስም መግባት ገና ዝግጁ አይደለም። ኢሜይልዎን ይጠቀሙ።",
+              )
+            : t(
+                "Incorrect username or password. Please try again.",
+                "የተሳሳተ የተጠቃሚ ስም ወይም የይለፍ ቃል። እባክዎ እንደገና ይሞክሩ።",
+              ),
+        );
+        return;
+      }
+      email = lookup.email;
+    }
+    setResolvedEmail(email);
+
     const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
+      email,
       password,
     });
 
@@ -110,42 +183,136 @@ export default function LoginPage() {
       return;
     }
 
-    let role: UserRole = "player";
-    if (user) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", user.id)
-        .maybeSingle();
-
-      if (profile?.role) {
-        role = profile.role as UserRole;
-      } else {
-        // No profile row yet. This happens when the email-confirmation callback
-        // couldn't run in this browser (e.g. the link opened elsewhere). The
-        // email is already confirmed, so create the profile now from the signup
-        // metadata — otherwise every dashboard bounces back here forever.
-        // Create the profile server-side. It mirrors /auth/callback and, on the
-        // first insert, sends the welcome email — so a cross-device confirmation
-        // (link opened in another browser) still gets welcomed exactly once.
-        const { ok } = await ensureProfileForCurrentUser();
-        if (!ok) {
-          setLoading(false);
-          setError(
-            t(
-              "We couldn't finish setting up your account. Please contact the Kuas Meda team.",
-              "መለያዎን ማጠናቀቅ አልቻልንም። እባክዎ የ Kuas Meda ቡድንን ያነጋግሩ።",
-            ),
-          );
-          return;
-        }
-        // A self-created profile is always a player.
-        role = "player";
-      }
+    const role = await resolveRole();
+    if (!role) {
+      setLoading(false);
+      setError(
+        t(
+          "We couldn't finish setting up your account. Please contact the Kuas Meda team.",
+          "መለያዎን ማጠናቀቅ አልቻልንም። እባክዎ የ Kuas Meda ቡድንን ያነጋግሩ።",
+        ),
+      );
+      return;
     }
 
-    router.replace(dashboardPathForRole(role));
-    router.refresh();
+    // Capable device, no passkey remembered here: offer quick sign-in once,
+    // right after the password proved who they are. Skipping goes straight in.
+    if (canPasskey && !passkeyHint()) {
+      setLoading(false);
+      setOfferEnroll({ role });
+      return;
+    }
+    finishLogin(role);
+  }
+
+  async function handleEnroll() {
+    if (!offerEnroll) return;
+    setEnrolling(true);
+    await enrollPasskey(); // best-effort: decline/cancel still logs in
+    setEnrolling(false);
+    finishLogin(offerEnroll.role);
+  }
+
+  async function handlePasskeyLogin() {
+    setError(null);
+    setUnconfirmed(false);
+    const supabase = createClient();
+    if (!supabase) return;
+
+    if (!identifier.trim()) {
+      setError(
+        t(
+          "Enter your email or username first, then use the passkey button.",
+          "መጀመሪያ ኢሜይልዎን ወይም የተጠቃሚ ስምዎን ያስገቡ፣ ከዚያ የመክፈቻ ቁልፉን ይጠቀሙ።",
+        ),
+      );
+      return;
+    }
+
+    setPasskeyBusy(true);
+    const result = await signInWithPasskey(identifier.trim());
+    if (!result.ok) {
+      setPasskeyBusy(false);
+      if (result.error !== "cancelled") {
+        setError(
+          result.error === "no_passkey"
+            ? t(
+                "No passkey is set up for this account yet. Log in with your password once to enable it.",
+                "ለዚህ መለያ ገና ቁልፍ አልተዘጋጀም። ለማንቃት አንዴ በይለፍ ቃልዎ ይግቡ።",
+              )
+            : t(
+                "Quick sign-in didn't work. Use your password instead.",
+                "ፈጣን መግባት አልሰራም። በምትኩ የይለፍ ቃልዎን ይጠቀሙ።",
+              ),
+        );
+      }
+      return;
+    }
+
+    // The verified assertion earned a one-time token; turn it into a session.
+    const { error: otpError } = await supabase.auth.verifyOtp({
+      type: "magiclink",
+      token_hash: result.tokenHash,
+    });
+    if (otpError) {
+      setPasskeyBusy(false);
+      setError(
+        t(
+          "Quick sign-in didn't work. Use your password instead.",
+          "ፈጣን መግባት አልሰራም። በምትኩ የይለፍ ቃልዎን ይጠቀሙ።",
+        ),
+      );
+      return;
+    }
+
+    const role = await resolveRole();
+    setPasskeyBusy(false);
+    if (role) finishLogin(role);
+  }
+
+  // The one-time "enable quick sign-in" offer after a successful password login.
+  if (offerEnroll) {
+    return (
+      <div className="kx-canvas-light">
+        <div className="container flex min-h-[72vh] max-w-md flex-col justify-center py-16 sm:py-24">
+          <div className="mb-8 text-center">
+            <span className="kx-eyebrow">{t("Quick sign-in", "ፈጣን መግባት")}</span>
+            <h1 className="kx-display mt-5">{t("One tap next time", "በሚቀጥለው በአንድ ንክኪ")}</h1>
+          </div>
+          <Card className="p-6 text-center sm:p-8">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-pitch-100 text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light">
+              <Fingerprint className="h-7 w-7" />
+            </span>
+            <p className="mt-5 text-sm leading-6 text-muted-foreground">
+              {t(
+                "Add a passkey so this device signs you in with your fingerprint, face, or screen lock. No password to type, nothing to forget.",
+                "ይህ መሣሪያ በጣት አሻራዎ፣ በፊትዎ ወይም በማያ መቆለፊያዎ እንዲያስገባዎ ቁልፍ ያክሉ። የሚጻፍ የይለፍ ቃል የለም፣ የሚረሳ ነገር የለም።",
+              )}
+            </p>
+            <div className="mt-6 grid gap-2">
+              <Button size="lg" onClick={handleEnroll} disabled={enrolling}>
+                {enrolling ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <ShieldCheck className="h-4 w-4" />
+                )}
+                {enrolling
+                  ? t("Setting up…", "በማዘጋጀት ላይ…")
+                  : t("Enable quick sign-in", "ፈጣን መግባትን አንቃ")}
+              </Button>
+              <Button
+                variant="ghost"
+                size="lg"
+                onClick={() => finishLogin(offerEnroll.role)}
+                disabled={enrolling}
+              >
+                {t("Not now", "አሁን አይደለም")}
+              </Button>
+            </div>
+          </Card>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -191,43 +358,69 @@ export default function LoginPage() {
           )}
 
           <div>
-            <Label htmlFor="email">{t("Email", "ኢሜይል")}</Label>
+            <Label htmlFor="identifier">
+              {t("Email or username", "ኢሜይል ወይም የተጠቃሚ ስም")}
+            </Label>
             <Input
-              id="email"
-              type="email"
-              autoComplete="email"
+              id="identifier"
+              name="username"
+              autoComplete="username"
+              autoCapitalize="none"
               required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              placeholder={t("you@example.com or your handle", "you@example.com ወይም መለያ ስምዎ")}
             />
           </div>
 
-          <div>
-            <div className="flex items-center justify-between">
-              <Label htmlFor="password">{t("Password", "የይለፍ ቃል")}</Label>
+          <PasswordInput
+            id="password"
+            label={t("Password", "የይለፍ ቃል")}
+            value={password}
+            onChange={setPassword}
+            autoComplete="current-password"
+            placeholder="••••••••"
+            labelEnd={
               <Link
                 href="/forgot-password"
                 className="text-sm font-medium text-pitch hover:underline active:underline"
               >
                 {t("Forgot password?", "የይለፍ ቃል ረሱ?")}
               </Link>
-            </div>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-            />
-          </div>
+            }
+          />
 
-          <Button type="submit" size="lg" className="w-full" disabled={loading}>
+          <Button type="submit" size="lg" className="w-full" disabled={loading || passkeyBusy}>
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             {loading ? t("Logging in…", "በመግባት ላይ…") : t("Log in", "ይግቡ")}
           </Button>
+
+          {canPasskey && (
+            <>
+              <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                <span className="h-px flex-1 bg-border" />
+                {t("or", "ወይም")}
+                <span className="h-px flex-1 bg-border" />
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                className="w-full"
+                onClick={handlePasskeyLogin}
+                disabled={loading || passkeyBusy}
+              >
+                {passkeyBusy ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Fingerprint className="h-4 w-4" />
+                )}
+                {passkeyBusy
+                  ? t("Waiting for your device…", "መሣሪያዎን በመጠበቅ ላይ…")
+                  : t("Sign in with a passkey", "በቁልፍ ይግቡ")}
+              </Button>
+            </>
+          )}
         </form>
         </Card>
 

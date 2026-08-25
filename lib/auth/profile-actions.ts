@@ -29,19 +29,34 @@ export async function ensureProfileForCurrentUser(): Promise<{ ok: boolean }> {
   if (!user) return { ok: false };
 
   const meta = user.user_metadata ?? {};
-  const { data: created, error } = await supabase
+  const baseRow = {
+    id: user.id,
+    full_name: (meta.full_name as string)?.trim() || "New Player",
+    phone_number: (meta.phone_number as string | null) ?? null,
+    role: (meta.role as UserRole) ?? "player",
+    skill_level: (meta.skill_level as string) ?? "intermediate",
+  };
+  const username = (meta.username as string | undefined)?.trim().toLowerCase();
+  type ProfileRow = typeof baseRow & { username?: string };
+  const firstRow: ProfileRow = username ? { ...baseRow, username } : baseRow;
+
+  let { data: created, error } = await supabase
     .from("profiles")
-    .upsert(
-      {
-        id: user.id,
-        full_name: (meta.full_name as string)?.trim() || "New Player",
-        phone_number: (meta.phone_number as string | null) ?? null,
-        role: (meta.role as UserRole) ?? "player",
-        skill_level: (meta.skill_level as string) ?? "intermediate",
-      },
-      { onConflict: "id", ignoreDuplicates: true },
-    )
+    .upsert(firstRow, { onConflict: "id", ignoreDuplicates: true })
     .select("id");
+
+  // Mirrors /auth/callback: lose the username race -> suffix; pre-migration
+  // database (no username column) -> create the profile without it.
+  if (error && username) {
+    const retryRow: ProfileRow =
+      error.code === "23505"
+        ? { ...baseRow, username: `${username.slice(0, 15)}_${String(Date.now()).slice(-4)}` }
+        : baseRow;
+    ({ data: created, error } = await supabase
+      .from("profiles")
+      .upsert(retryRow, { onConflict: "id", ignoreDuplicates: true })
+      .select("id"));
+  }
 
   if (error) return { ok: false };
 

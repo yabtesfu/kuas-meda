@@ -120,8 +120,13 @@ export async function updateSession(request: NextRequest) {
 
   const home = dashboardPathForRole(role);
 
-  // The welcome page and the auth screens are for guests only.
-  if (GUEST_ONLY_PATHS.includes(path)) return redirectTo(home);
+  // The welcome page and the auth screens are for guests only. GET only:
+  // POSTs here are server actions (e.g. /login enrolling a passkey right
+  // after signing in), and redirecting an action call swallows it — the
+  // client would hang awaiting an action response that never comes.
+  if (GUEST_ONLY_PATHS.includes(path) && request.method === "GET") {
+    return redirectTo(home);
+  }
 
   // A signed-in user who isn't banned has no business on /banned.
   if (path === "/banned") return redirectTo(home);

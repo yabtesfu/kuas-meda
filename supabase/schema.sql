@@ -220,6 +220,11 @@ alter table profiles add column if not exists banned_at timestamptz;
 alter table profiles add column if not exists banned_by uuid references profiles(id) on delete set null;
 alter table profiles add column if not exists operator_status operator_status not null default 'none';
 alter table profiles add column if not exists operator_sub_city text;
+-- The unique public handle (Instagram/Telegram-style). Case-insensitive
+-- uniqueness via the functional index; format is validated app-side.
+alter table profiles add column if not exists username text;
+create unique index if not exists profiles_username_unique
+  on profiles (lower(username));
 
 -- Any operator that predates the approval flow is grandfathered in as approved.
 update profiles set operator_status = 'approved'
