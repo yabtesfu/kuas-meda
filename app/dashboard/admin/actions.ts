@@ -12,6 +12,7 @@ import type {
   ReportStatus,
 } from "@/types/database";
 import { SUB_CITIES } from "@/types/database";
+import { parseMapCoords } from "@/lib/map-link";
 
 export type ActionState = { ok: boolean; error?: string; message?: string };
 
@@ -251,6 +252,103 @@ export async function unbanUser(userId: string): Promise<void> {
 // ===========================================================================
 
 /** Register a field. Only an admin can — operators never create their own. */
+/**
+ * Expand a pasted map link server-side and return its pinned coordinates.
+ * Shortened links (maps.app.goo.gl, goo.gl/maps) don't allow CORS, so the
+ * browser can't follow them — this action does, then parses the final URL
+ * (and, as a fallback, the page itself, where Google embeds the pin).
+ */
+export async function resolveMapLink(
+  link: string,
+): Promise<{ ok: boolean; lat?: number; lng?: number }> {
+  await requireRole("admin");
+
+  let url: URL;
+  try {
+    url = new URL(link.trim());
+  } catch {
+    return { ok: false };
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return { ok: false };
+  // Only hop out to known map hosts — this action fetches whatever it's given.
+  if (!/google|goo\.gl|g\.co|apple|openstreetmap|osm\.org|waze|bing|here\.com/i.test(url.hostname)) {
+    return { ok: false };
+  }
+
+  try {
+    const res = await fetch(url.toString(), {
+      redirect: "follow",
+      signal: AbortSignal.timeout(8000),
+      headers: { "user-agent": "Mozilla/5.0 (compatible; KuasMeda/1.0)" },
+    });
+    const fromUrl = parseMapCoords(res.url);
+    if (fromUrl) return { ok: true, ...fromUrl };
+    // The pin often only lives in the page markup (escaped &s included).
+    const body = (await res.text()).slice(0, 400_000).replace(/\\u0026/g, "&");
+    const fromBody = parseMapCoords(body);
+    if (fromBody) return { ok: true, ...fromBody };
+  } catch {
+    /* timeout or network failure: treated as not found */
+  }
+  return { ok: false };
+}
+
+const PHOTO_BUCKET = "field-photos";
+const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
+const MAX_PHOTOS = 8;
+
+/**
+ * Upload the admin's chosen photos to Supabase Storage and return their public
+ * URLs (first one = the card). Uses the service-role client: storage writes are
+ * privileged, and every caller has already passed requireRole("admin").
+ */
+async function uploadFieldPhotos(
+  fieldName: string,
+  photos: File[],
+): Promise<{ urls: string[]; paths: string[] } | { error: string }> {
+  const admin = createAdminClient();
+  if (!admin) {
+    return {
+      error:
+        "SUPABASE_SERVICE_ROLE_KEY is not set, so photos can't be uploaded. Add it to .env.local and restart the dev server.",
+    };
+  }
+
+  // Idempotent: creating an existing bucket just tells us it's there.
+  const { error: bucketError } = await admin.storage.createBucket(PHOTO_BUCKET, {
+    public: true,
+    fileSizeLimit: MAX_PHOTO_BYTES,
+  });
+  if (bucketError && !/already exists/i.test(bucketError.message)) {
+    return { error: `Photo storage: ${bucketError.message}` };
+  }
+
+  const slug =
+    fieldName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "field";
+  const folder = `${slug}-${crypto.randomUUID().slice(0, 8)}`;
+  const urls: string[] = [];
+  const paths: string[] = [];
+
+  for (let i = 0; i < photos.length; i++) {
+    const photo = photos[i];
+    const ext =
+      (photo.name.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const path = `${folder}/${i + 1}.${ext}`;
+    const { error } = await admin.storage.from(PHOTO_BUCKET).upload(path, photo, {
+      contentType: photo.type || "image/jpeg",
+      upsert: false,
+    });
+    if (error) {
+      // Don't leave a half-uploaded set behind.
+      if (paths.length) await admin.storage.from(PHOTO_BUCKET).remove(paths);
+      return { error: `Photo upload failed: ${error.message}` };
+    }
+    paths.push(path);
+    urls.push(admin.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl);
+  }
+  return { urls, paths };
+}
+
 export async function createFieldAsAdmin(
   _prev: ActionState,
   formData: FormData,
@@ -267,7 +365,19 @@ export async function createFieldAsAdmin(
   const monthly_fee_per_player = Number(formData.get("monthly_fee_per_player") ?? 0);
   const latRaw = String(formData.get("latitude") ?? "").trim();
   const lngRaw = String(formData.get("longitude") ?? "").trim();
-  const image_url = String(formData.get("image_url") ?? "").trim();
+  const photos = formData
+    .getAll("photos")
+    .filter((p): p is File => p instanceof File && p.size > 0)
+    .slice(0, MAX_PHOTOS);
+
+  for (const photo of photos) {
+    if (!photo.type.startsWith("image/")) {
+      return { ok: false, error: `${photo.name} is not an image.` };
+    }
+    if (photo.size > MAX_PHOTO_BYTES) {
+      return { ok: false, error: `${photo.name} is over 8MB — resize it and try again.` };
+    }
+  }
 
   if (!name || !location_name) {
     return { ok: false, error: "Field name and location are required." };
@@ -291,26 +401,53 @@ export async function createFieldAsAdmin(
     return { ok: false, error: "Longitude must be a number (or left blank)." };
   }
 
-  const { error } = await supabase.from("fields").insert({
-    operator_id: operatorRaw || null,
-    created_by: adminId,
-    name,
-    description,
-    location_name,
-    city: "Addis Ababa",
-    sub_city,
-    latitude,
-    longitude,
-    price_per_hour,
-    monthly_fee_per_player,
-    field_type: FIELD_TYPES.includes(typeRaw as FieldType)
-      ? (typeRaw as FieldType)
-      : "5v5",
-    status: "available",
-    image_url: image_url || null,
-  });
+  // Upload first so the field row is only created once its photos are safe.
+  let photoUrls: string[] = [];
+  let photoPaths: string[] = [];
+  if (photos.length) {
+    const uploaded = await uploadFieldPhotos(name, photos);
+    if ("error" in uploaded) return { ok: false, error: uploaded.error };
+    photoUrls = uploaded.urls;
+    photoPaths = uploaded.paths;
+  }
 
-  if (error) return { ok: false, error: error.message };
+  const { data: created, error } = await supabase
+    .from("fields")
+    .insert({
+      operator_id: operatorRaw || null,
+      created_by: adminId,
+      name,
+      description,
+      location_name,
+      city: "Addis Ababa",
+      sub_city,
+      latitude,
+      longitude,
+      price_per_hour,
+      monthly_fee_per_player,
+      field_type: FIELD_TYPES.includes(typeRaw as FieldType)
+        ? (typeRaw as FieldType)
+        : "5v5",
+      status: "available",
+      image_url: photoUrls[0] ?? null,
+    })
+    .select("id")
+    .single();
+
+  if (error || !created) {
+    // Don't strand the uploads if the row never landed.
+    if (photoPaths.length) {
+      await createAdminClient()?.storage.from(PHOTO_BUCKET).remove(photoPaths);
+    }
+    return { ok: false, error: error?.message ?? "Could not register the field." };
+  }
+
+  // Every photo goes in the gallery; the field page dedupes the cover itself.
+  if (photoUrls.length) {
+    await supabase.from("field_images").insert(
+      photoUrls.map((url, i) => ({ field_id: created.id, url, sort_order: i })),
+    );
+  }
 
   revalidateAdmin();
   revalidatePath("/fields");

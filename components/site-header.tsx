@@ -93,6 +93,15 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const nav = navFor(user?.role);
 
+  // Exactly one link lights up: the LONGEST href that owns the current path.
+  // A plain startsWith() left "/dashboard/admin" (Overview) lit on every
+  // admin subpage, since it prefixes all of them.
+  const activeHref = nav.reduce<string | null>((best, item) => {
+    const owns = pathname === item.href || pathname.startsWith(`${item.href}/`);
+    if (!owns) return best;
+    return best && best.length >= item.href.length ? best : item.href;
+  }, null);
+
   return (
     <header className="site-header sticky top-0 z-40 w-full">
       {/* One cohesive floating pill: brand · links · actions */}
@@ -110,7 +119,7 @@ export function SiteHeader() {
             <MagneticNavLink
               key={item.href}
               href={item.href}
-              active={pathname.startsWith(item.href)}
+              active={item.href === activeHref}
             >
               {t(item.en, item.am)}
             </MagneticNavLink>
@@ -160,7 +169,7 @@ export function SiteHeader() {
       >
         <nav aria-label={t("Mobile navigation", "የሞባይል አሰሳ")} className="grid gap-1.5">
           {nav.map((item) => {
-            const active = pathname.startsWith(item.href);
+            const active = item.href === activeHref;
             return (
               <Link
                 key={item.href}

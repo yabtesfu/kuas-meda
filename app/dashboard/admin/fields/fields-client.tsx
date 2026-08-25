@@ -13,6 +13,8 @@ import {
   Clock,
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard-shell";
+import { MapLinkInput } from "@/components/map-link-input";
+import { FieldPhotosInput } from "@/components/field-photos-input";
 import { StatCard } from "@/components/stat-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -281,6 +283,7 @@ function CreateFieldForm({
 }) {
   const t = useT();
   const [state, formAction, pending] = useActionState(createFieldAsAdmin, INITIAL);
+  const [photos, setPhotos] = useState<File[]>([]);
 
   return (
     <Card className="mt-6 border-pitch">
@@ -293,7 +296,15 @@ function CreateFieldForm({
           )}
         </p>
 
-        <form action={formAction} className="mt-4 grid gap-4 sm:grid-cols-2">
+        <form
+          action={(formData: FormData) => {
+            // The curated photo list (removals, chosen card) lives in React
+            // state, not in a file input — attach it at submit time.
+            for (const photo of photos) formData.append("photos", photo);
+            formAction(formData);
+          }}
+          className="mt-4 grid gap-4 sm:grid-cols-2"
+        >
           <FormFeedback state={state} />
 
           <div>
@@ -349,37 +360,8 @@ function CreateFieldForm({
               />
             </div>
           </div>
-          <div>
-            <Label htmlFor="f-lat">
-              {t("Latitude", "ኬክሮስ")}{" "}
-              <span className="font-normal text-muted-foreground">
-                {t("(optional)", "(አማራጭ)")}
-              </span>
-            </Label>
-            <Input id="f-lat" name="latitude" inputMode="decimal" placeholder="9.0192696" />
-          </div>
-          <div>
-            <Label htmlFor="f-lng">
-              {t("Longitude", "ኬንትሮስ")}{" "}
-              <span className="font-normal text-muted-foreground">
-                {t("(optional)", "(አማራጭ)")}
-              </span>
-            </Label>
-            <Input id="f-lng" name="longitude" inputMode="decimal" placeholder="38.8514509" />
-          </div>
-          <div className="sm:col-span-2">
-            <Label htmlFor="f-img">
-              {t("Card image path", "የካርድ ምስል መንገድ")}{" "}
-              <span className="font-normal text-muted-foreground">
-                {t("(optional)", "(አማራጭ)")}
-              </span>
-            </Label>
-            <Input
-              id="f-img"
-              name="image_url"
-              placeholder="/field-photos/your-field/card.webp"
-            />
-          </div>
+          <MapLinkInput />
+          <FieldPhotosInput photos={photos} onChange={setPhotos} />
           <div className="sm:col-span-2">
             <Label htmlFor="f-desc">{t("Description", "መግለጫ")}</Label>
             <Textarea id="f-desc" name="description" />
