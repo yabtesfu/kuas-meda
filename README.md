@@ -1,4 +1,4 @@
-# Kuas Meda ⚽
+# <img src="app/icon.svg" alt="Kuas Meda logo" height="34" align="top" /> Kuas Meda
 
 A football field booking and player matching platform for **Addis Ababa, Ethiopia**.
 
