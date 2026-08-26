@@ -1,14 +1,15 @@
 "use client";
 
 // ---------------------------------------------------------------------------
-// ProfileStories - Instagram/Telegram-style 24-hour stories on the owner's
-// profile dashboard.
+// ProfileStories - Instagram/Telegram-style stories on the owner's profile
+// dashboard, plus permanent highlights.
 //
-// A ringed row: "+ Add story" opens a composer (photo + optional caption,
-// previewed before posting); each posted story is a ringed tile that opens a
-// fullscreen viewer with per-story progress bars, 5s auto-advance, tap
-// left/right to move, and a delete button. Stories expire after 24 hours
-// (the server purges them); the time left is shown in the viewer.
+// Two ringed rows: green-ringed stories that live for 24 hours, and
+// amber-ringed HIGHLIGHTS that stay on the profile forever. "+ Add story"
+// opens a composer (photo + optional caption, previewed before posting, with
+// a "keep as highlight" switch). Tiles open a fullscreen viewer with
+// per-story progress bars, 5s auto-advance, tap/arrow navigation, a star
+// button to promote/demote a highlight, and delete.
 // ---------------------------------------------------------------------------
 
 import { useActionState, useEffect, useRef, useState } from "react";
@@ -22,6 +23,7 @@ import {
   Loader2,
   Plus,
   Send,
+  Star,
   Trash2,
   X,
 } from "lucide-react";
@@ -31,7 +33,12 @@ import { Input } from "@/components/ui/input";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { Story } from "@/types/database";
-import { postStory, deleteStory, type StoryActionState } from "@/app/profile/actions";
+import {
+  postStory,
+  deleteStory,
+  toggleStoryHighlight,
+  type StoryActionState,
+} from "@/app/profile/actions";
 
 const INITIAL: StoryActionState = { ok: false };
 const STORY_MS = 5000;
@@ -39,7 +46,37 @@ const STORY_MS = 5000;
 export function ProfileStories({ stories }: { stories: Story[] }) {
   const t = useT();
   const [composing, setComposing] = useState(false);
-  const [viewing, setViewing] = useState<number | null>(null);
+  const [viewing, setViewing] = useState<{ list: Story[]; index: number } | null>(null);
+
+  const highlights = stories.filter((s) => s.is_highlight);
+  const live = stories.filter((s) => !s.is_highlight);
+
+  const tile = (story: Story, list: Story[], index: number, ring: string) => (
+    <button
+      key={story.id}
+      type="button"
+      onClick={() => setViewing({ list, index })}
+      className="flex w-20 shrink-0 flex-col items-center gap-1.5"
+    >
+      <span className={cn("rounded-full p-[3px]", ring)}>
+        <span className="block overflow-hidden rounded-full border-2 border-background">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={story.image_url}
+            alt={story.caption || t("Story", "ታሪክ")}
+            className="h-16 w-16 object-cover"
+          />
+        </span>
+      </span>
+      <span className="text-xs text-muted-foreground">
+        {story.is_highlight ? (
+          <Star className="mx-auto h-3 w-3 fill-amber-400 text-amber-400" />
+        ) : (
+          timeAgo(story.created_at, t)
+        )}
+      </span>
+    </button>
+  );
 
   return (
     <Card>
@@ -47,7 +84,7 @@ export function ProfileStories({ stories }: { stories: Story[] }) {
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-lg font-bold">{t("Your story", "የእርስዎ ታሪክ")}</h2>
           <span className="text-xs text-muted-foreground">
-            {t("Visible on your profile for 24 hours", "በመገለጫዎ ላይ ለ24 ሰዓታት ይታያል")}
+            {t("Stories last 24 hours — highlights stay", "ታሪኮች ለ24 ሰዓታት ይቆያሉ — ማድመቂያዎች ይቀራሉ")}
           </span>
         </div>
 
@@ -66,34 +103,31 @@ export function ProfileStories({ stories }: { stories: Story[] }) {
             </span>
           </button>
 
-          {stories.map((story, i) => (
-            <button
-              key={story.id}
-              type="button"
-              onClick={() => setViewing(i)}
-              className="flex w-20 shrink-0 flex-col items-center gap-1.5"
-            >
-              <span className="rounded-full bg-gradient-to-tr from-pitch via-emerald-400 to-lime-300 p-[3px]">
-                <span className="block overflow-hidden rounded-full border-2 border-background">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={story.image_url}
-                    alt={story.caption || t("Story", "ታሪክ")}
-                    className="h-16 w-16 object-cover"
-                  />
-                </span>
-              </span>
-              <span className="text-xs text-muted-foreground">{timeAgo(story.created_at, t)}</span>
-            </button>
-          ))}
+          {live.map((story, i) =>
+            tile(story, live, i, "bg-gradient-to-tr from-pitch via-emerald-400 to-lime-300"),
+          )}
         </div>
 
+        {highlights.length > 0 && (
+          <>
+            <h3 className="mt-5 flex items-center gap-1.5 text-sm font-bold uppercase tracking-wide text-muted-foreground">
+              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+              {t("Highlights", "ማድመቂያዎች")}
+            </h3>
+            <div className="mt-3 flex gap-4 overflow-x-auto pb-1">
+              {highlights.map((story, i) =>
+                tile(story, highlights, i, "bg-gradient-to-tr from-amber-500 via-amber-300 to-yellow-200"),
+              )}
+            </div>
+          </>
+        )}
+
         {composing && <StoryComposer onClose={() => setComposing(false)} />}
-        {viewing !== null && stories[viewing] && (
+        {viewing && viewing.list[viewing.index] && (
           <StoryViewer
-            stories={stories}
-            index={viewing}
-            onIndex={setViewing}
+            stories={viewing.list}
+            index={viewing.index}
+            onIndex={(index) => setViewing({ list: viewing.list, index })}
             onClose={() => setViewing(null)}
           />
         )}
@@ -184,6 +218,17 @@ function StoryComposer({ onClose }: { onClose: () => void }) {
             autoComplete="off"
           />
 
+          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border p-2.5 text-sm">
+            <input type="checkbox" name="is_highlight" className="h-4 w-4 accent-amber-500" />
+            <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+            <span>
+              {t("Keep as a highlight", "እንደ ማድመቂያ አቆይ")}{" "}
+              <span className="text-muted-foreground">
+                {t("(stays on your profile forever)", "(በመገለጫዎ ላይ ለዘላለም ይቆያል)")}
+              </span>
+            </span>
+          </label>
+
           {state.error && (
             <p
               role="alert"
@@ -221,6 +266,7 @@ function StoryViewer({
   const router = useRouter();
   const [progress, setProgress] = useState(0);
   const [deleting, setDeleting] = useState(false);
+  const [starring, setStarring] = useState(false);
   const story = stories[index];
 
   // 5s auto-advance driven by rAF so the bar moves smoothly and pauses die
@@ -281,6 +327,33 @@ function StoryViewer({
         <div className="absolute right-2 top-5 z-10 flex gap-1.5">
           <button
             type="button"
+            disabled={starring}
+            onClick={async () => {
+              setStarring(true);
+              const res = await toggleStoryHighlight(story.id, !story.is_highlight);
+              setStarring(false);
+              if (res.ok) {
+                router.refresh();
+                onClose();
+              }
+            }}
+            title={
+              story.is_highlight
+                ? t("Remove from highlights", "ከማድመቂያዎች አስወግድ")
+                : t("Keep as highlight", "እንደ ማድመቂያ አቆይ")
+            }
+            className="rounded-full bg-black/50 p-2 text-white hover:bg-amber-500"
+          >
+            {starring ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Star
+                className={cn("h-4 w-4", story.is_highlight && "fill-amber-400 text-amber-400")}
+              />
+            )}
+          </button>
+          <button
+            type="button"
             disabled={deleting}
             onClick={async () => {
               setDeleting(true);
@@ -339,12 +412,21 @@ function StoryViewer({
           </button>
         )}
 
-        {/* Caption + time left */}
+        {/* Caption + lifetime */}
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-4 pt-10">
           {story.caption && <p className="text-sm text-white">{story.caption}</p>}
           <p className="mt-1 flex items-center gap-1 text-xs text-white/60">
-            <Clock3 className="h-3 w-3" />
-            {t(`${hoursLeft}h left`, `${hoursLeft} ሰዓት ቀርቷል`)}
+            {story.is_highlight ? (
+              <>
+                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                {t("Highlight — stays on your profile", "ማድመቂያ — በመገለጫዎ ላይ ይቆያል")}
+              </>
+            ) : (
+              <>
+                <Clock3 className="h-3 w-3" />
+                {t(`${hoursLeft}h left`, `${hoursLeft} ሰዓት ቀርቷል`)}
+              </>
+            )}
           </p>
         </div>
       </div>

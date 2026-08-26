@@ -15,6 +15,8 @@ import {
 import { DashboardShell } from "@/components/dashboard-shell";
 import { StatCard } from "@/components/stat-card";
 import { ProfileStories } from "@/components/profile-stories";
+import { AvatarCropModal } from "@/components/avatar-crop";
+import { PhoneInput } from "@/components/phone-input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -54,17 +56,17 @@ export function ProfileForm({
   // Controlled only for the avatar initials + so the fields keep the user's
   // edits across a re-render; seeded from the real profile row.
   const [fullName, setFullName] = useState(profile.full_name);
-  const [phone, setPhone] = useState(profile.phone_number ?? "");
   const [username, setUsername] = useState(profile.username ?? "");
 
-  // --- Avatar: picking a picture uploads it immediately -------------------
+  // --- Avatar: pick -> crop the part you want -> apply uploads it ----------
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url ?? null);
   const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [cropFile, setCropFile] = useState<File | null>(null);
   const [avatarBusy, startAvatar] = useTransition();
 
-  const onAvatarPicked = (file: File | undefined) => {
-    if (!file) return;
+  const uploadCropped = (file: File) => {
+    setCropFile(null);
     setAvatarError(null);
     startAvatar(async () => {
       const fd = new FormData();
@@ -133,7 +135,8 @@ export function ProfileForm({
                   accept="image/*"
                   className="hidden"
                   onChange={(e) => {
-                    onAvatarPicked(e.target.files?.[0]);
+                    const file = e.target.files?.[0];
+                    if (file) setCropFile(file);
                     e.target.value = "";
                   }}
                 />
@@ -230,13 +233,7 @@ export function ProfileForm({
                 </div>
                 <div>
                   <Label htmlFor="phone">{t("Phone number", "ስልክ ቁጥር")}</Label>
-                  <Input
-                    id="phone"
-                    name="phone_number"
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                  />
+                  <PhoneInput id="phone" defaultValue={profile.phone_number} />
                 </div>
               </div>
 
@@ -293,6 +290,14 @@ export function ProfileForm({
       <div className="mt-8">
         <ProfileStories stories={stories} />
       </div>
+
+      {cropFile && (
+        <AvatarCropModal
+          file={cropFile}
+          onCancel={() => setCropFile(null)}
+          onApply={uploadCropped}
+        />
+      )}
     </DashboardShell>
   );
 }

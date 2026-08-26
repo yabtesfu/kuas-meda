@@ -1038,6 +1038,7 @@ create policy "reports: admin all" on reports
 -- policy), so re-running the schema stays safe.
 -- ===========================================================================
 
+alter table profiles add column if not exists avatar_url text;
 alter table profiles add column if not exists username_changed_at timestamptz;
 
 create table if not exists stories (
@@ -1045,9 +1046,11 @@ create table if not exists stories (
   user_id uuid not null references profiles(id) on delete cascade,
   image_url text not null,
   caption text not null default '',
+  is_highlight boolean not null default false,
   created_at timestamptz not null default now(),
   expires_at timestamptz not null default now() + interval '24 hours'
 );
+alter table stories add column if not exists is_highlight boolean not null default false;
 create index if not exists stories_user_idx on stories(user_id, created_at desc);
 
 alter table stories enable row level security;

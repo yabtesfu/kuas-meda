@@ -100,6 +100,15 @@ export async function updateProfile(
 
   if (!fullName) return { ok: false, error: "Full name is required." };
 
+  // The PhoneInput submits a normalized +<code><local> (no trunk zero); this
+  // guard is the server-side backstop for hand-crafted requests.
+  if (phoneRaw && !/^\+[1-9]\d{5,14}$/.test(phoneRaw)) {
+    return {
+      ok: false,
+      error: "Phone number must be the country code plus the number, like +251966331110.",
+    };
+  }
+
   const update: Record<string, unknown> = {
     full_name: fullName,
     phone_number: phoneRaw || null,
@@ -218,6 +227,7 @@ export async function postStory(
 
   const file = formData.get("story_image");
   const caption = String(formData.get("caption") ?? "").trim().slice(0, 200);
+  const isHighlight = formData.get("is_highlight") === "on";
 
   if (!(file instanceof File) || file.size === 0) {
     return { ok: false, error: "Pick a photo for your story." };
@@ -242,6 +252,7 @@ export async function postStory(
     user_id: userId,
     image_url: uploaded.url,
     caption,
+    is_highlight: isHighlight,
   });
   if (error) {
     await removeByPublicUrl(STORY_BUCKET, uploaded.url);
@@ -252,6 +263,29 @@ export async function postStory(
         : error.message,
     };
   }
+
+  revalidatePath("/profile");
+  return { ok: true };
+}
+
+/**
+ * Star / unstar a story. A highlight is permanent on the profile: it survives
+ * the 24-hour expiry sweep until the owner unstars or deletes it.
+ */
+export async function toggleStoryHighlight(
+  storyId: string,
+  on: boolean,
+): Promise<StoryActionState> {
+  const ctx = await ownContext();
+  if ("error" in ctx) return { ok: false, error: ctx.error };
+  const { supabase, userId } = ctx;
+
+  const { error } = await supabase
+    .from("stories")
+    .update({ is_highlight: on })
+    .eq("id", storyId)
+    .eq("user_id", userId);
+  if (error) return { ok: false, error: error.message };
 
   revalidatePath("/profile");
   return { ok: true };

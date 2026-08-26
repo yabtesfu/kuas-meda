@@ -18,11 +18,13 @@ export default async function ProfilePage() {
   if (supabase) {
     const now = new Date().toISOString();
 
-    // Sweep out anything past its 24 hours (best-effort; missing table = no stories yet).
+    // Sweep out anything past its 24 hours — highlights are permanent and
+    // never swept (best-effort; missing table = no stories yet).
     const { data: expired } = await supabase
       .from("stories")
       .select("id, image_url")
       .eq("user_id", user.id)
+      .eq("is_highlight", false)
       .lte("expires_at", now);
     if (expired?.length) {
       const admin = createAdminClient();
@@ -47,7 +49,7 @@ export default async function ProfilePage() {
       .from("stories")
       .select("*")
       .eq("user_id", user.id)
-      .gt("expires_at", now)
+      .or(`is_highlight.eq.true,expires_at.gt.${now}`)
       .order("created_at", { ascending: true });
     stories = (data as Story[] | null) ?? [];
   }

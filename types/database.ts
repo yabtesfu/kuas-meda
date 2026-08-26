@@ -85,6 +85,8 @@ export interface Story {
   user_id: string;
   image_url: string;
   caption: string;
+  /** Starred by the owner: permanent on the profile, never expires. */
+  is_highlight: boolean;
   created_at: string;
   expires_at: string;
 }
