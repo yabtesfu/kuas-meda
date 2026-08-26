@@ -39,23 +39,8 @@ const ThemeContext = React.createContext<Ctx | null>(null);
  */
 function apply(theme: Theme) {
   const root = document.documentElement;
-
-  // Components carry their own `transition-colors`, so without this a flip
-  // would leave buttons and rows fading while the rest of the page had
-  // already snapped. Suppressing transitions for the one frame of the swap
-  // keeps it uniform - and `transition: none` animates nothing, so this costs
-  // a style recalculation rather than 240ms of them.
-  const freeze = document.createElement("style");
-  freeze.textContent = "*,*::before,*::after{transition:none !important}";
-  document.head.appendChild(freeze);
-
   root.classList.toggle("dark", theme === "dark");
   root.style.colorScheme = theme;
-
-  // Two frames: one to paint the new theme, one to be sure it landed.
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => freeze.remove());
-  });
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
