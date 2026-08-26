@@ -30,13 +30,20 @@ export interface AdminStats {
   openGroups: number;
   bookings: number;
   pendingReports: number;
+  /** Disputes already ruled on (anything no longer pending). */
+  closedReports: number;
 }
 
 export interface AdminOverview {
   stats: AdminStats;
   recentUsers: Profile[];
   recentReports: ReportWithRelations[];
-  fieldsBySubCity: { sub_city: string; total: number; available: number }[];
+  fieldsBySubCity: {
+    sub_city: string;
+    total: number;
+    available: number;
+    unassigned: number;
+  }[];
 }
 
 const EMPTY_STATS: AdminStats = {
@@ -53,6 +60,7 @@ const EMPTY_STATS: AdminStats = {
   openGroups: 0,
   bookings: 0,
   pendingReports: 0,
+  closedReports: 0,
 };
 
 /** Statuses that mean "players cannot play here right now". */
@@ -72,10 +80,6 @@ export async function getAdminOverview(): Promise<AdminOverview> {
 
   const supabase = await createClient();
   if (!supabase) return empty;
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
 
   const [profilesRes, fieldsRes, groupsRes, bookingsRes, reportsRes] =
     await Promise.all([
@@ -101,11 +105,16 @@ export async function getAdminOverview(): Promise<AdminOverview> {
   const bookings = (bookingsRes.data as { id: string }[] | null) ?? [];
   const reports = (reportsRes.data as ReportWithRelations[] | null) ?? [];
 
-  const bySubCity = new Map<string, { total: number; available: number }>();
+  const bySubCity = new Map<
+    string,
+    { total: number; available: number; unassigned: number }
+  >();
   for (const f of fields) {
-    const entry = bySubCity.get(f.sub_city) ?? { total: 0, available: 0 };
+    const entry =
+      bySubCity.get(f.sub_city) ?? { total: 0, available: 0, unassigned: 0 };
     entry.total += 1;
     if (f.status === "available") entry.available += 1;
+    if (!f.operator_id) entry.unassigned += 1;
     bySubCity.set(f.sub_city, entry);
   }
 
@@ -126,9 +135,10 @@ export async function getAdminOverview(): Promise<AdminOverview> {
       openGroups: groups.filter((g) => g.status === "open").length,
       bookings: bookings.length,
       pendingReports: reports.filter((r) => r.status === "pending").length,
+      closedReports: reports.filter((r) => r.status !== "pending").length,
     },
-    // The admin viewing the page is not "news" to themselves.
-    recentUsers: profiles.filter((p) => p.id !== user?.id).slice(0, 8),
+    // The admin appears in their own list too, flagged "This is you" client-side.
+    recentUsers: profiles.slice(0, 8),
     recentReports: reports.filter((r) => r.status === "pending").slice(0, 5),
     fieldsBySubCity: [...bySubCity.entries()]
       .map(([sub_city, v]) => ({ sub_city, ...v }))

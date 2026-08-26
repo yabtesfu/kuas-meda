@@ -102,8 +102,17 @@ export function SiteHeader() {
     return best && best.length >= item.href.length ? best : item.href;
   }, null);
 
+  // The admin console ships its own sidebar on desktop; this header only
+  // survives there below lg, where it still provides the mobile menu.
+  const isAdminConsole = pathname.startsWith("/dashboard/admin");
+
   return (
-    <header className="site-header sticky top-0 z-40 w-full">
+    <header
+      className={cn(
+        "site-header sticky top-0 z-40 w-full",
+        isAdminConsole && "lg:hidden",
+      )}
+    >
       {/* One cohesive floating pill: brand · links · actions */}
       <div className="site-nav-shell">
         <div className="site-nav-logo">
