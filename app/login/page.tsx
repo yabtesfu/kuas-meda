@@ -40,11 +40,18 @@ export default function LoginPage() {
   const [canPasskey, setCanPasskey] = useState(false);
   const [offerEnroll, setOfferEnroll] = useState<null | { role: UserRole }>(null);
   const [enrolling, setEnrolling] = useState(false);
+  // Why they landed back here, when the admin session guard sent them.
+  const [sessionNotice, setSessionNotice] = useState<"idle" | "expired" | null>(null);
 
   useEffect(() => {
     passkeysSupported().then(setCanPasskey);
     const hint = passkeyHint();
     if (hint) setIdentifier(hint);
+    // Read from location directly (not useSearchParams) so this page never
+    // needs a Suspense boundary.
+    const reason = new URLSearchParams(window.location.search).get("reason");
+    if (reason === "admin_idle") setSessionNotice("idle");
+    if (reason === "admin_expired") setSessionNotice("expired");
   }, []);
 
   function finishLogin(role: UserRole) {
@@ -333,6 +340,25 @@ export default function LoginPage() {
 
         <Card className="p-6 sm:p-8">
           <form onSubmit={handleLogin} className="space-y-5" noValidate>
+          {sessionNotice && !error && (
+            <div
+              role="status"
+              className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>
+                {sessionNotice === "idle"
+                  ? t(
+                      "You were signed out after 15 minutes of inactivity. Log in again to continue.",
+                      "ከ15 ደቂቃ እንቅስቃሴ አልባነት በኋላ ወጥተዋል። ለመቀጠል እንደገና ይግቡ።",
+                    )
+                  : t(
+                      "Your admin session reached its time limit. Log in again to continue.",
+                      "የአስተዳዳሪ ክፍለ ጊዜዎ የጊዜ ገደቡ ደርሷል። ለመቀጠል እንደገና ይግቡ።",
+                    )}
+              </span>
+            </div>
+          )}
           {error && (
             <div
               role="alert"

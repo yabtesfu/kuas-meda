@@ -14,8 +14,10 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
  *     makes that a build error),
  *   - every caller must independently prove the requester is an admin BEFORE
  *     touching it (see requireRole("admin") in app/dashboard/admin/actions.ts),
- *   - it is never used for reads — those go through the caller's own session so
- *     RLS still applies.
+ *   - reads go through the caller's own session so RLS still applies, with one
+ *     documented exception: the admin user-profile view reads (and moderates)
+ *     stories through this client, because stories RLS is owner-scoped until
+ *     the "stories: admin all" policy in schema.sql has been applied.
  *
  * Returns null when the key isn't configured, so the UI can say so plainly
  * instead of failing with a stack trace.

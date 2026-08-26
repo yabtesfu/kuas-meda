@@ -1,11 +1,14 @@
 import { createClient } from "@/lib/supabase/server";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminSessionGuard } from "@/components/admin/admin-session-guard";
 
 /**
  * Every admin screen renders inside the console shell: sticky sidebar on the
- * left, mist canvas on the right. The unassigned-field count feeds the warning
- * pill next to "Fields" in the sidebar. Role enforcement stays in each page
- * (requireRole), and RLS means this query returns nothing for non-admins.
+ * left (app bar + bottom tabs on mobile), mist canvas on the right. The
+ * unassigned-field count feeds the warning pill next to "Fields". The session
+ * guard enforces the console's stricter session policy (idle lock, max age,
+ * MFA step-up). Role enforcement stays in each page (requireRole), and RLS
+ * means this query returns nothing for non-admins.
  */
 export default async function AdminSectionLayout({
   children,
@@ -20,5 +23,10 @@ export default async function AdminSectionLayout({
     unassigned = rows.filter((f) => !f.operator_id).length;
   }
 
-  return <AdminShell fieldsBadge={unassigned}>{children}</AdminShell>;
+  return (
+    <AdminShell fieldsBadge={unassigned}>
+      <AdminSessionGuard />
+      {children}
+    </AdminShell>
+  );
 }

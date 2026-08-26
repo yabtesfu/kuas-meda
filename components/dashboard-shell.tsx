@@ -8,6 +8,9 @@ export interface DashboardNavItem {
   label: string;
   labelAm: string;
   icon: LucideIcon;
+  /** Shorter label for tight chrome (the admin console's bottom tab bar). */
+  mobileLabel?: string;
+  mobileLabelAm?: string;
 }
 
 /**

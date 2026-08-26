@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useMemo, useState, useTransition } from "react";
 import {
   Users,
@@ -11,6 +12,7 @@ import {
   Undo2,
   Loader2,
   AlertCircle,
+  UserRound,
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { StatCard } from "@/components/stat-card";
@@ -32,14 +34,18 @@ const INITIAL: ActionState = { ok: false };
 export default function AdminUsersClient({
   profiles,
   currentAdminId,
+  initialStatus = "all",
+  initialRole = "all",
 }: {
   profiles: Profile[];
   currentAdminId: string;
+  initialStatus?: "all" | "active" | "banned";
+  initialRole?: UserRole | "all";
 }) {
   const t = useT();
   const [query, setQuery] = useState("");
-  const [roleFilter, setRoleFilter] = useState<UserRole | "all">("all");
-  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "banned">("all");
+  const [roleFilter, setRoleFilter] = useState<UserRole | "all">(initialRole);
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "banned">(initialStatus);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -147,12 +153,35 @@ function UserRow({ profile, isSelf }: { profile: Profile; isSelf: boolean }) {
       <CardContent className="p-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-pitch-100 font-bold text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light">
-              {initials(profile.full_name)}
-            </span>
+            <Link
+              href={`/dashboard/admin/users/${profile.id}`}
+              className="shrink-0"
+              aria-label={t(
+                `Open ${profile.full_name}'s profile`,
+                `የ${profile.full_name} መገለጫ ክፈት`,
+              )}
+            >
+              {profile.avatar_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={profile.avatar_url}
+                  alt=""
+                  className="h-10 w-10 rounded-full object-cover"
+                />
+              ) : (
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-pitch-100 font-bold text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light">
+                  {initials(profile.full_name)}
+                </span>
+              )}
+            </Link>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="font-semibold">{profile.full_name}</p>
+                <Link
+                  href={`/dashboard/admin/users/${profile.id}`}
+                  className="font-semibold text-foreground hover:text-pitch"
+                >
+                  {profile.full_name}
+                </Link>
                 <RoleBadge role={profile.role} />
                 <AccountStatusBadge status={profile.account_status} />
               </div>
@@ -174,6 +203,11 @@ function UserRow({ profile, isSelf }: { profile: Profile; isSelf: boolean }) {
           </div>
 
           <div className="flex items-center gap-2">
+            <Button asChild size="sm" variant="ghost">
+              <Link href={`/dashboard/admin/users/${profile.id}`}>
+                <UserRound className="h-4 w-4" /> {t("Profile", "መገለጫ")}
+              </Link>
+            </Button>
             {banned ? (
               <Button
                 size="sm"
@@ -227,7 +261,7 @@ function UserRow({ profile, isSelf }: { profile: Profile; isSelf: boolean }) {
               name="reason"
               required
               placeholder={t(
-                "e.g. Repeated no-shows and abusive behaviour reported by two groups.",
+                "e.g. Repeated no shows and abusive behaviour reported by two groups.",
                 "ለምሳሌ ተደጋጋሚ አለመገኘት እና በሁለት ቡድኖች የተዘገበ አግባብ ያልሆነ ባህሪ።",
               )}
             />

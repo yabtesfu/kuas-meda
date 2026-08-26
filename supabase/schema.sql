@@ -1058,3 +1058,9 @@ alter table stories enable row level security;
 drop policy if exists "stories: own all" on stories;
 create policy "stories: own all" on stories
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- Admins can read and moderate anyone's stories (the admin user-profile view
+-- shows them; inappropriate ones can be removed from there).
+drop policy if exists "stories: admin all" on stories;
+create policy "stories: admin all" on stories
+  for all using (public.is_admin()) with check (public.is_admin());

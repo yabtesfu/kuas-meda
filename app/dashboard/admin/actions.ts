@@ -247,6 +247,50 @@ export async function unbanUser(userId: string): Promise<void> {
   revalidateAdmin();
 }
 
+const STORY_BUCKET = "stories";
+
+/**
+ * Remove someone's story (moderation, from the admin user-profile view).
+ * Stories RLS is owner-scoped, so this goes through the service-role client —
+ * adminContext() has already re-proven the caller is an admin.
+ */
+export async function deleteStoryAsAdmin(storyId: string): Promise<ActionState> {
+  await adminContext();
+
+  const admin = createAdminClient();
+  if (!admin) {
+    return {
+      ok: false,
+      error:
+        "SUPABASE_SERVICE_ROLE_KEY is not set, so stories can't be moderated from here.",
+    };
+  }
+
+  const { data: story } = await admin
+    .from("stories")
+    .select("id, user_id, image_url")
+    .eq("id", storyId)
+    .maybeSingle();
+  if (!story) return { ok: false, error: "That story is already gone." };
+
+  const { error } = await admin.from("stories").delete().eq("id", storyId);
+  if (error) return { ok: false, error: error.message };
+
+  // Best-effort: drop the image behind it too.
+  const marker = `/object/public/${STORY_BUCKET}/`;
+  const at = (story.image_url as string).indexOf(marker);
+  if (at >= 0) {
+    const path = decodeURIComponent(
+      (story.image_url as string).slice(at + marker.length),
+    );
+    await admin.storage.from(STORY_BUCKET).remove([path]);
+  }
+
+  revalidateAdmin();
+  revalidatePath(`/dashboard/admin/users/${story.user_id}`);
+  return { ok: true, message: "Story removed." };
+}
+
 // ===========================================================================
 // Fields
 // ===========================================================================

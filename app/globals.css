@@ -4567,6 +4567,134 @@ html[lang="am"] .about-final__title {
   .km-stage .km-orb { transition: none !important; }
 }
 
+/* ===========================================================================
+   Admin console (components/admin/*, app/dashboard/admin/*)
+   =========================================================================== */
+
+/* Sidebar brand card. Light theme: soft "vintage" light-green gradient with a
+   paper-grain wash; dark theme keeps the navy panel with its green glow. */
+.admin-brand-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid rgba(22, 163, 74, 0.22);
+  color: #14532d;
+  background:
+    radial-gradient(120% 90% at 85% -10%, rgba(74, 222, 128, 0.55), transparent 60%),
+    radial-gradient(140% 130% at -15% 115%, rgba(22, 163, 74, 0.22), transparent 55%),
+    linear-gradient(135deg, #dcfce7 0%, #f0fdf4 52%, #d9f5e3 100%);
+}
+/* Faint grain so the light card reads vintage rather than flat. */
+.admin-brand-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
+}
+.admin-brand-card__title {
+  color: #14532d;
+}
+.admin-brand-card__sub {
+  color: rgba(20, 83, 45, 0.7);
+}
+.dark .admin-brand-card {
+  border-color: rgba(255, 255, 255, 0.06);
+  color: #e6ebf2;
+  background:
+    radial-gradient(120% 90% at 85% -10%, rgba(74, 222, 128, 0.3), transparent 60%),
+    #0b1220;
+}
+.dark .admin-brand-card::after {
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+}
+.dark .admin-brand-card__title {
+  color: #ffffff;
+}
+.dark .admin-brand-card__sub {
+  color: rgba(230, 235, 242, 0.6);
+}
+
+/* Reveal variant with a springy pop (used on the console's cards). */
+.reveal.reveal-pop {
+  transform: translateY(24px) scale(0.96);
+}
+.reveal.reveal-pop.is-visible {
+  transform: none;
+  transition-timing-function: cubic-bezier(0.3, 1.4, 0.45, 1);
+}
+
+/* Staggered entrance for list rows (delay set inline per row). */
+@keyframes admin-row-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.admin-row-in {
+  animation: admin-row-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Coverage bars grow from the left once the rail lands. */
+@keyframes admin-bar-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.admin-bar-fill {
+  transform-origin: left center;
+  animation: admin-bar-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+}
+
+/* Fullscreen overlays (avatar lightbox, story viewer, idle lock). */
+@keyframes admin-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes admin-overlay-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.admin-overlay {
+  animation: admin-overlay-in 0.25s ease both;
+}
+.admin-overlay__panel {
+  animation: admin-overlay-pop 0.35s cubic-bezier(0.3, 1.4, 0.45, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal.reveal-pop,
+  .reveal.reveal-pop.is-visible {
+    transform: none !important;
+  }
+  .admin-row-in,
+  .admin-bar-fill,
+  .admin-overlay,
+  .admin-overlay__panel {
+    animation: none !important;
+  }
+}
+
 /* The fields display face. Anton is already loaded for .kx-editorial; this is
    the same stack without the editorial sizing, for headings that set their own
    clamp. Paired with lang="tr" so a lowercase i uppercases to a dotted I. */

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Users,
   Building2,
@@ -12,6 +12,7 @@ import {
   ArrowRight,
   AlertCircle,
   Check,
+  ChevronRight,
   Plus,
   Search,
   Sun,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { StatCard } from "@/components/stat-card";
+import { CountUp } from "@/components/count-up";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -27,7 +29,6 @@ import { Input } from "@/components/ui/input";
 import { RoleBadge, AccountStatusBadge } from "@/components/status-badges";
 import { useT, useLanguage } from "@/lib/i18n";
 import { useTheme } from "@/components/theme-provider";
-import { useSession } from "@/lib/auth";
 import { cn, formatDateTime } from "@/lib/utils";
 import type { AdminOverview } from "@/lib/data/admin";
 
@@ -43,9 +44,10 @@ function initialsOf(name: string) {
 }
 
 /**
- * Admin overview, per the console redesign: search + controls up top, the
- * "Selam, Admin" editorial hero, stat tiles, a "Waiting on you" task card and
- * the newest users on the left — operators, sub-city coverage, and disputes
+ * Admin overview, per the console redesign: controls up top, the "Selam,
+ * Admin" editorial hero, four clickable stat tiles that count up, a "Waiting
+ * on you" task card and the newest users (with their own search — users are
+ * all it filters) on the left; operators, sub-city coverage, and disputes
  * stacked in a sticky rail on the right.
  */
 export default function AdminOverviewClient({
@@ -56,8 +58,21 @@ export default function AdminOverviewClient({
   const t = useT();
   const { lang, toggle: toggleLang } = useLanguage();
   const { toggle: toggleTheme } = useTheme();
-  const { user: sessionUser } = useSession();
   const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // "/" jumps to the user search from anywhere on the page.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+      e.preventDefault();
+      searchRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const q = query.trim().toLowerCase();
   const users = q
@@ -66,19 +81,10 @@ export default function AdminOverviewClient({
 
   return (
     <>
-      {/* Console header: search · language · theme · primary CTA ---------- */}
-      <header className="mb-8 flex flex-wrap items-center gap-2.5">
-        <div className="relative min-w-[220px] max-w-[360px] flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-[15px] w-[15px] -translate-y-1/2 text-muted-foreground" />
-          <Input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("Search users by name...", "ተጠቃሚ በስም ይፈልጉ...")}
-            className="pl-9"
-          />
-        </div>
-        <div className="ml-auto flex items-center gap-2">
+      {/* Console header: language · theme · primary CTA. (The mobile app bar
+          already carries language/theme below lg, so they're desktop-only.) */}
+      <header className="mb-8 flex flex-wrap items-center justify-end gap-2.5">
+        <div className="hidden items-center gap-2 lg:flex">
           <Button
             type="button"
             variant="outline"
@@ -117,16 +123,16 @@ export default function AdminOverviewClient({
             <Moon className="dark:hidden" />
           </Button>
           <span aria-hidden className="h-6 w-px bg-border" />
-          <Button
-            asChild
-            className="shadow-[0_10px_22px_-12px_rgba(22,163,74,0.7)]"
-          >
-            <Link href="/dashboard/admin/fields">
-              <Plus />
-              {t("Register field", "ሜዳ ያስመዝግቡ")}
-            </Link>
-          </Button>
         </div>
+        <Button
+          asChild
+          className="shadow-[0_10px_22px_-12px_rgba(22,163,74,0.7)]"
+        >
+          <Link href="/dashboard/admin/fields">
+            <Plus />
+            {t("Register field", "ሜዳ ያስመዝግቡ")}
+          </Link>
+        </Button>
       </header>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_336px]">
@@ -172,13 +178,14 @@ export default function AdminOverviewClient({
             </p>
           </Reveal>
 
-          {/* Stat tiles */}
+          {/* Stat tiles: each one is a door into its own screen. */}
           <Reveal
             as="section"
             delay={60}
-            className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(168px,1fr))]"
+            className="reveal-pop grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(168px,1fr))]"
           >
-            <StatCard
+            <StatLink
+              href="/dashboard/admin/users"
               label={t("Total users", "ጠቅላላ ተጠቃሚዎች")}
               value={stats.users}
               icon={Users}
@@ -187,7 +194,8 @@ export default function AdminOverviewClient({
                 `${stats.players} ተጫዋቾች · ${stats.operators} አንቀሳቃሾች`,
               )}
             />
-            <StatCard
+            <StatLink
+              href="/dashboard/admin/fields"
               label={t("Fields", "ሜዳዎች")}
               value={stats.fields}
               icon={Building2}
@@ -196,17 +204,19 @@ export default function AdminOverviewClient({
                 `${stats.availableFields} ክፍት · ${stats.downFields} ዝግ`,
               )}
             />
-            <StatCard
+            <StatLink
+              href="/dashboard/admin/users?status=banned"
               label={t("Banned accounts", "የታገዱ መለያዎች")}
               value={stats.bannedUsers}
               icon={UserX}
               hint={
                 stats.bannedUsers > 0
-                  ? t("Blocked from the platform", "ከመድረኩ ታግደዋል")
+                  ? t("See who, and why", "እነማን እና ለምን እንደሆነ ይመልከቱ")
                   : t("Clean record so far", "እስካሁን ንጹህ መዝገብ")
               }
             />
-            <StatCard
+            <StatLink
+              href="/dashboard/admin/reports"
               label={t("Open disputes", "ክፍት አለመግባባቶች")}
               value={stats.pendingReports}
               icon={ShieldAlert}
@@ -219,7 +229,7 @@ export default function AdminOverviewClient({
           </Reveal>
 
           {/* Waiting on you */}
-          <Reveal as="section" delay={120}>
+          <Reveal as="section" delay={120} className="reveal-pop">
             <Card className="overflow-hidden border-amber-500/40">
               <div className="flex items-center gap-2 border-b border-border px-5 py-4">
                 <AlertCircle className="h-[18px] w-[18px] shrink-0 text-amber-800 dark:text-amber-300" />
@@ -286,8 +296,8 @@ export default function AdminOverviewClient({
             </Card>
           </Reveal>
 
-          {/* Newest users */}
-          <Reveal as="section" delay={180}>
+          {/* Newest users — the search lives here: users are all it filters. */}
+          <Reveal as="section" delay={180} className="reveal-pop">
             <div className="mb-3 flex items-center justify-between gap-3">
               <h2 className="text-[1.15rem] font-bold">
                 {t("Newest users", "አዲስ ተጠቃሚዎች")}
@@ -299,16 +309,50 @@ export default function AdminOverviewClient({
               </Button>
             </div>
             <Card className="overflow-hidden">
+              <div className="border-b border-border p-3">
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-[15px] w-[15px] -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    ref={searchRef}
+                    type="text"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder={t(
+                      "Search users by name...",
+                      "ተጠቃሚ በስም ይፈልጉ...",
+                    )}
+                    className="pl-9"
+                    aria-label={t("Search users", "ተጠቃሚዎችን ይፈልጉ")}
+                  />
+                  <kbd
+                    aria-hidden
+                    className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-border bg-muted px-1.5 text-[0.68rem] text-muted-foreground sm:block"
+                  >
+                    /
+                  </kbd>
+                </div>
+              </div>
               {users.length > 0 ? (
                 <div className="divide-y divide-border">
-                  {users.map((u) => (
-                    <div
+                  {users.map((u, i) => (
+                    <Link
                       key={u.id}
-                      className="flex flex-wrap items-center gap-3 px-5 py-3"
+                      href={`/dashboard/admin/users/${u.id}`}
+                      style={{ animationDelay: `${i * 45}ms` }}
+                      className="admin-row-in group flex flex-wrap items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/50"
                     >
-                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[rgba(34,197,94,0.12)] text-xs font-bold tracking-wide text-pitch">
-                        {initialsOf(u.full_name)}
-                      </span>
+                      {u.avatar_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={u.avatar_url}
+                          alt=""
+                          className="h-9 w-9 shrink-0 rounded-full object-cover"
+                        />
+                      ) : (
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[rgba(34,197,94,0.12)] text-xs font-bold tracking-wide text-pitch">
+                          {initialsOf(u.full_name)}
+                        </span>
+                      )}
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold">
                           {u.full_name}
@@ -317,14 +361,10 @@ export default function AdminOverviewClient({
                           {t("Joined", "የተቀላቀለው")} {formatDateTime(u.created_at)}
                         </p>
                       </div>
-                      {sessionUser?.id === u.id && (
-                        <span className="whitespace-nowrap text-xs text-muted-foreground">
-                          {t("This is you", "ይህ እርስዎ ነዎት")}
-                        </span>
-                      )}
                       <RoleBadge role={u.role} />
                       <AccountStatusBadge status={u.account_status} />
-                    </div>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                    </Link>
                   ))}
                 </div>
               ) : (
@@ -346,7 +386,7 @@ export default function AdminOverviewClient({
         {/* ---------------------------------------------------------------- */}
         <aside className="grid gap-5 lg:sticky lg:top-6">
           {/* Field operators */}
-          <Reveal delay={80}>
+          <Reveal delay={80} className="reveal-pop">
             <Card className="overflow-hidden">
               <div className="flex items-center gap-2 border-b border-border px-5 py-4">
                 <h2 className="flex-1 text-base font-bold">
@@ -384,41 +424,55 @@ export default function AdminOverviewClient({
                     </Button>
                   </div>
                 ) : (
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold">
-                        {t(
-                          `${stats.operators} operator login${stats.operators > 1 ? "s" : ""}`,
-                          `${stats.operators} የአንቀሳቃሽ መለያ`,
-                        )}
-                      </p>
-                      {stats.pendingOperators > 0 && (
-                        <Badge variant="warning" className="mt-1.5">
+                  <>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold">
                           {t(
-                            `${stats.pendingOperators} pending approval`,
-                            `${stats.pendingOperators} ማጽደቅ በመጠበቅ ላይ`,
+                            `${stats.operators} operator login${stats.operators > 1 ? "s" : ""}`,
+                            `${stats.operators} የአንቀሳቃሽ መለያ`,
                           )}
-                        </Badge>
-                      )}
+                        </p>
+                        {stats.pendingOperators > 0 && (
+                          <Badge variant="warning" className="mt-1.5">
+                            {t(
+                              `${stats.pendingOperators} pending approval`,
+                              `${stats.pendingOperators} ማጽደቅ በመጠበቅ ላይ`,
+                            )}
+                          </Badge>
+                        )}
+                      </div>
+                      <Button asChild variant="outline" size="sm">
+                        <Link href="/dashboard/admin/operators">
+                          {t("Manage", "ያስተዳድሩ")} <ArrowRight />
+                        </Link>
+                      </Button>
                     </div>
-                    <Button asChild variant="outline" size="sm">
+                    {/* Creating more operators stays one click away even once
+                        the first one exists. */}
+                    <Button
+                      asChild
+                      size="sm"
+                      className="mt-3 w-full shadow-[0_10px_22px_-12px_rgba(22,163,74,0.7)]"
+                    >
                       <Link href="/dashboard/admin/operators">
-                        {t("Manage", "ያስተዳድሩ")} <ArrowRight />
+                        <Plus />
+                        {t("Create operator", "አንቀሳቃሽ ይፍጠሩ")}
                       </Link>
                     </Button>
-                  </div>
+                  </>
                 )}
               </div>
             </Card>
           </Reveal>
 
           {/* Coverage by sub-city */}
-          <Reveal delay={160}>
+          <Reveal delay={160} className="reveal-pop">
             <Card className="overflow-hidden">
               <div className="flex items-center gap-2 border-b border-border px-5 py-4">
                 <MapPin className="h-4 w-4 shrink-0 text-pitch" />
                 <h2 className="text-base font-bold">
-                  {t("Coverage by sub-city", "በክፍለ ከተማ ሽፋን")}
+                  {t("Coverage by sub city", "በክፍለ ከተማ ሽፋን")}
                 </h2>
               </div>
               {fieldsBySubCity.length > 0 ? (
@@ -436,7 +490,7 @@ export default function AdminOverviewClient({
                       </div>
                       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
                         <div
-                          className="h-full rounded-full bg-emerald-700 dark:bg-emerald-300"
+                          className="admin-bar-fill h-full rounded-full bg-emerald-700 dark:bg-emerald-300"
                           style={{
                             width: `${row.total > 0 ? Math.round((row.available / row.total) * 100) : 0}%`,
                           }}
@@ -472,7 +526,7 @@ export default function AdminOverviewClient({
           </Reveal>
 
           {/* Disputes */}
-          <Reveal delay={240}>
+          <Reveal delay={240} className="reveal-pop">
             <Card className="overflow-hidden">
               <div className="flex items-center gap-2 border-b border-border px-5 py-4">
                 <ShieldAlert className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -506,6 +560,36 @@ export default function AdminOverviewClient({
         </aside>
       </div>
     </>
+  );
+}
+
+/** A stat tile that is also a link to its own screen; the value counts up. */
+function StatLink({
+  href,
+  label,
+  value,
+  icon,
+  hint,
+}: {
+  href: string;
+  label: string;
+  value: number;
+  icon: LucideIcon;
+  hint?: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className="group block rounded-2xl outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-pitch focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+    >
+      <StatCard
+        label={label}
+        value={<CountUp value={value} />}
+        icon={icon}
+        hint={hint}
+        className="h-full transition-shadow group-hover:shadow-[0_12px_30px_-12px_rgba(11,18,32,0.25)]"
+      />
+    </Link>
   );
 }
 

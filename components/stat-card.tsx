@@ -11,7 +11,8 @@ export function StatCard({
   className,
 }: {
   label: string;
-  value: string | number;
+  /** Usually a number; accepts a node so callers can animate it (CountUp). */
+  value: React.ReactNode;
   icon?: LucideIcon;
   hint?: string;
   className?: string;

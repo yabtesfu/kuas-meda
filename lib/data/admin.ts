@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import type {
   BookingWithRelations,
   Field,
@@ -8,6 +9,7 @@ import type {
   GroupWithRelations,
   Profile,
   ReportWithRelations,
+  Story,
 } from "@/types/database";
 
 /**
@@ -81,6 +83,10 @@ export async function getAdminOverview(): Promise<AdminOverview> {
   const supabase = await createClient();
   if (!supabase) return empty;
 
+  const {
+    data: { user: viewer },
+  } = await supabase.auth.getUser();
+
   const [profilesRes, fieldsRes, groupsRes, bookingsRes, reportsRes] =
     await Promise.all([
       supabase.from("profiles").select("*").order("created_at", { ascending: false }),
@@ -137,8 +143,9 @@ export async function getAdminOverview(): Promise<AdminOverview> {
       pendingReports: reports.filter((r) => r.status === "pending").length,
       closedReports: reports.filter((r) => r.status !== "pending").length,
     },
-    // The admin appears in their own list too, flagged "This is you" client-side.
-    recentUsers: profiles.slice(0, 8),
+    // Everyone except the viewing admin — their own account isn't "news".
+    // Other admins still show, so a team of admins can see each other join.
+    recentUsers: profiles.filter((p) => p.id !== viewer?.id).slice(0, 8),
     recentReports: reports.filter((r) => r.status === "pending").slice(0, 5),
     fieldsBySubCity: [...bySubCity.entries()]
       .map(([sub_city, v]) => ({ sub_city, ...v }))
@@ -285,6 +292,131 @@ export async function getReportsForAdmin(): Promise<ReportWithRelations[]> {
     .order("created_at", { ascending: false });
 
   return (data as ReportWithRelations[] | null) ?? [];
+}
+
+// ===========================================================================
+// One user, in full — the admin's profile view
+// ===========================================================================
+
+export interface AdminUserFieldComment {
+  id: string;
+  score: number;
+  comment: string;
+  created_at: string;
+  field: { id: string; name: string } | null;
+}
+
+export interface AdminUserOperatorComment {
+  id: string;
+  score: number;
+  comment: string;
+  created_at: string;
+  /** Set on comments the user WROTE (who they rated). */
+  operator?: { id: string; full_name: string } | null;
+  /** Set on comments the user RECEIVED (who rated them). */
+  player?: { id: string; full_name: string } | null;
+}
+
+export interface AdminUserReportRow {
+  id: string;
+  reason: string;
+  description: string;
+  status: string;
+  created_at: string;
+}
+
+export interface AdminUserDetail {
+  profile: Profile;
+  /** Every story row still on file (live, highlighted, or expired). */
+  stories: Story[];
+  /** Field reviews they posted — these comments are public on field pages. */
+  fieldComments: AdminUserFieldComment[];
+  /** Operator reviews they posted (comments are admin-visible only). */
+  operatorCommentsAuthored: AdminUserOperatorComment[];
+  /** If they ARE an operator: what players have said about them. */
+  operatorCommentsReceived: AdminUserOperatorComment[];
+  /** Disputes filed against this user, newest first. */
+  reportsAgainst: AdminUserReportRow[];
+  /** Fields this user runs (operators only). */
+  fieldsRun: Field[];
+}
+
+/**
+ * Everything the admin sees on /dashboard/admin/users/[id]: the profile, their
+ * stories, the comments they've written and received, and any disputes filed
+ * against them. Stories are read with the service-role client when available:
+ * their RLS is owner-scoped, and the admin policy in schema.sql only helps
+ * once the schema has been re-applied — the fallback keeps the page whole
+ * either way (every caller has already passed requireRole("admin")).
+ */
+export async function getAdminUserDetail(
+  userId: string,
+): Promise<AdminUserDetail | null> {
+  // The id comes from the URL and is interpolated into a PostgREST or()
+  // filter below — only a well-formed UUID gets anywhere near it.
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) {
+    return null;
+  }
+
+  const supabase = await createClient();
+  if (!supabase) return null;
+
+  const storiesClient = createAdminClient() ?? supabase;
+
+  const [profileRes, storiesRes, fieldRes, opAuthoredRes, opReceivedRes, reportsRes, fieldsRes] =
+    await Promise.all([
+      supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
+      storiesClient
+        .from("stories")
+        .select("*")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("field_ratings")
+        .select("id, score, comment, created_at, field:fields(id, name)")
+        .eq("player_id", userId)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("operator_ratings")
+        .select(
+          "id, score, comment, created_at, operator:profiles!operator_ratings_operator_id_fkey(id, full_name)",
+        )
+        .eq("player_id", userId)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("operator_ratings")
+        .select(
+          "id, score, comment, created_at, player:profiles!operator_ratings_player_id_fkey(id, full_name)",
+        )
+        .eq("operator_id", userId)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("reports")
+        .select("id, reason, description, status, created_at")
+        .or(`reported_player_id.eq.${userId},reported_operator_id.eq.${userId}`)
+        .order("created_at", { ascending: false })
+        .limit(20),
+      supabase
+        .from("fields")
+        .select("*")
+        .eq("operator_id", userId)
+        .order("name", { ascending: true }),
+    ]);
+
+  const profile = (profileRes.data as Profile | null) ?? null;
+  if (!profile) return null;
+
+  return {
+    profile,
+    stories: (storiesRes.data as Story[] | null) ?? [],
+    fieldComments: (fieldRes.data as unknown as AdminUserFieldComment[] | null) ?? [],
+    operatorCommentsAuthored:
+      (opAuthoredRes.data as unknown as AdminUserOperatorComment[] | null) ?? [],
+    operatorCommentsReceived:
+      (opReceivedRes.data as unknown as AdminUserOperatorComment[] | null) ?? [],
+    reportsAgainst: (reportsRes.data as AdminUserReportRow[] | null) ?? [],
+    fieldsRun: (fieldsRes.data as Field[] | null) ?? [],
+  };
 }
 
 /** Groups + bookings for the admin overview tables. */
