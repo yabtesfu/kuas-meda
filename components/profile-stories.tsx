@@ -138,7 +138,7 @@ export function ProfileStories({ stories }: { stories: Story[] }) {
 
 // --- Composer ---------------------------------------------------------------
 
-function StoryComposer({ onClose }: { onClose: () => void }) {
+export function StoryComposer({ onClose }: { onClose: () => void }) {
   const t = useT();
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -251,7 +251,7 @@ function StoryComposer({ onClose }: { onClose: () => void }) {
 
 // --- Viewer -----------------------------------------------------------------
 
-function StoryViewer({
+export function StoryViewer({
   stories,
   index,
   onIndex,

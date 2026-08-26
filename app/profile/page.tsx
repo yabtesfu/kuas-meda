@@ -1,8 +1,11 @@
+import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/require-role";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Story } from "@/types/database";
+import { getPlayerStats } from "@/lib/data/player";
 import { ProfileForm } from "./profile-form";
+import { PlayerProfile } from "./player-profile";
 
 /**
  * My profile. Any signed-in role may view their own profile; the read is the
@@ -12,6 +15,12 @@ import { ProfileForm } from "./profile-form";
  */
 export default async function ProfilePage() {
   const { user, profile } = await requireUser();
+
+  // Admins have their own profile inside the console. Sending them there
+  // keeps the console chrome on screen instead of dropping them back to the
+  // public site header mid-session, and that page drops the player-only
+  // rating, reliability score and stories.
+  if (profile.role === "admin") redirect("/dashboard/admin/profile");
 
   let stories: Story[] = [];
   const supabase = await createClient();
@@ -54,5 +63,11 @@ export default async function ProfilePage() {
     stories = (data as Story[] | null) ?? [];
   }
 
+  // Players get the console profile (banner, stats, stories, history);
+  // operators keep the plain form.
+  if (profile.role === "player") {
+    const stats = await getPlayerStats(user.id, profile.created_at);
+    return <PlayerProfile profile={profile} stories={stories} stats={stats} />;
+  }
   return <ProfileForm profile={profile} stories={stories} />;
 }

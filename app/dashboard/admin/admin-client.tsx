@@ -15,8 +15,6 @@ import {
   ChevronRight,
   Plus,
   Search,
-  Sun,
-  Moon,
   type LucideIcon,
 } from "lucide-react";
 import { Reveal } from "@/components/reveal";
@@ -28,7 +26,6 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { RoleBadge, AccountStatusBadge } from "@/components/status-badges";
 import { useT, useLanguage } from "@/lib/i18n";
-import { useTheme } from "@/components/theme-provider";
 import { cn, formatDateTime } from "@/lib/utils";
 import type { AdminOverview } from "@/lib/data/admin";
 
@@ -56,8 +53,7 @@ export default function AdminOverviewClient({
   fieldsBySubCity,
 }: AdminOverview) {
   const t = useT();
-  const { lang, toggle: toggleLang } = useLanguage();
-  const { toggle: toggleTheme } = useTheme();
+  const { lang } = useLanguage();
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -81,49 +77,9 @@ export default function AdminOverviewClient({
 
   return (
     <>
-      {/* Console header: language · theme · primary CTA. (The mobile app bar
-          already carries language/theme below lg, so they're desktop-only.) */}
+      {/* The console top bar owns language, theme and notifications on every
+          admin screen, so this header is just the page's primary action. */}
       <header className="mb-8 flex flex-wrap items-center justify-end gap-2.5">
-        <div className="hidden items-center gap-2 lg:flex">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={toggleLang}
-            translate="no"
-            className="notranslate"
-            aria-label={lang === "am" ? "Switch to English" : "ወደ አማርኛ ቀይር"}
-          >
-            <span
-              className={cn(
-                "font-bold",
-                lang === "en" ? "text-pitch" : "text-muted-foreground",
-              )}
-            >
-              EN
-            </span>
-            <span className="text-muted-foreground/40">/</span>
-            <span
-              className={cn(
-                "font-ethiopic font-bold",
-                lang === "am" ? "text-pitch" : "text-muted-foreground",
-              )}
-            >
-              አማ
-            </span>
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            onClick={toggleTheme}
-            aria-label={t("Toggle light or dark theme", "ብርሃን ወይም ጨለማ ገጽታ ቀይር")}
-          >
-            <Sun className="hidden dark:block" />
-            <Moon className="dark:hidden" />
-          </Button>
-          <span aria-hidden className="h-6 w-px bg-border" />
-        </div>
         <Button
           asChild
           className="shadow-[0_10px_22px_-12px_rgba(22,163,74,0.7)]"

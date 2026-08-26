@@ -21,6 +21,8 @@ export interface SessionUser {
   id: string;
   full_name: string;
   role: UserRole;
+  /** From the auth user, not the profile row: the address they sign in with. */
+  email: string | null;
 }
 
 interface SessionState {
@@ -79,11 +81,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 id: data.id as string,
                 full_name: data.full_name as string,
                 role: data.role as UserRole,
+                email: authUser.email ?? null,
               }
             : {
                 id: authUser.id,
                 full_name: (authUser.email as string) ?? "",
                 role: "player",
+                email: authUser.email ?? null,
               },
           loading: false,
         });

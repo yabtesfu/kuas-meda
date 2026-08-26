@@ -1,0 +1,275 @@
+"use client";
+
+// ---------------------------------------------------------------------------
+// EditProfileModal - the "Edit profile" dialog from the Player Profile
+// artboard: photo, full name, @username (15-day cooldown), phone with a dial
+// code, and a Security block for a new password. Saving runs the existing
+// updateProfile action, then changePassword when a new one was typed.
+// ---------------------------------------------------------------------------
+
+import { useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Loader2, X } from "lucide-react";
+import { AvatarCropModal } from "@/components/avatar-crop";
+import { useT } from "@/lib/i18n";
+import { initials as toInitials } from "@/lib/utils";
+import { USERNAME_COOLDOWN_DAYS } from "@/lib/auth/username-shared";
+import { PHONE_COUNTRIES, normalizeLocalNumber, splitPhone } from "@/lib/phone-codes";
+import { changePassword, updateAvatar, updateProfile } from "@/app/profile/actions";
+import type { Profile } from "@/types/database";
+
+const COOLDOWN_MS = USERNAME_COOLDOWN_DAYS * 24 * 60 * 60 * 1000;
+
+export function EditProfileModal({
+  profile,
+  onClose,
+}: {
+  profile: Profile;
+  onClose: () => void;
+}) {
+  const t = useT();
+  const router = useRouter();
+  const phone = splitPhone(profile.phone_number);
+
+  const [name, setName] = useState(profile.full_name);
+  const [username, setUsername] = useState(profile.username ?? "");
+  const [code, setCode] = useState(phone.code);
+  const [local, setLocal] = useState(phone.local);
+  const [pw, setPw] = useState("");
+  const [pw2, setPw2] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [saving, startSaving] = useTransition();
+
+  const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url ?? null);
+  const [cropFile, setCropFile] = useState<File | null>(null);
+  const [avatarBusy, startAvatar] = useTransition();
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const changedAt = profile.username_changed_at
+    ? new Date(profile.username_changed_at).getTime()
+    : null;
+  const nextChange = changedAt ? changedAt + COOLDOWN_MS : null;
+  const usernameLocked = !!profile.username && !!nextChange && Date.now() < nextChange;
+  const pwMismatch = pw2.length > 0 && pw !== pw2;
+
+  const save = () => {
+    if (pwMismatch) return;
+    setError(null);
+    startSaving(async () => {
+      const fd = new FormData();
+      fd.set("full_name", name.trim());
+      fd.set("username", username.trim());
+      fd.set("phone_number", local ? `+${code}${local}` : "");
+      const res = await updateProfile({ ok: false }, fd);
+      if (!res.ok) {
+        setError(res.error ?? t("Could not save.", "ማስቀመጥ አልተቻለም።"));
+        return;
+      }
+      if (pw) {
+        const pf = new FormData();
+        pf.set("password", pw);
+        pf.set("confirm", pw2);
+        const pres = await changePassword(pf);
+        if (!pres.ok) {
+          setError(pres.error ?? t("Could not change the password.", "የይለፍ ቃል መቀየር አልተቻለም።"));
+          return;
+        }
+      }
+      router.refresh();
+      onClose();
+    });
+  };
+
+  const uploadCropped = (file: File) => {
+    setCropFile(null);
+    startAvatar(async () => {
+      const fd = new FormData();
+      fd.append("avatar", file);
+      const res = await updateAvatar(fd);
+      if (res.ok && res.url) {
+        setAvatarUrl(res.url);
+        router.refresh();
+      } else {
+        setError(res.error ?? t("Upload failed.", "መጫን አልተሳካም።"));
+      }
+    });
+  };
+
+  return (
+    <div className="pk-modal" role="dialog" aria-modal="true">
+      <div className="pk-modal__box">
+        <div className="pk-modal__head">
+          <div>
+            <h2 className="pk-modal__title">{t("Edit profile", "መገለጫ ያርትዑ")}</h2>
+            <p className="pk-modal__sub">
+              {t("Changes apply to new applications right away.", "ለውጦች ወዲያውኑ በአዲስ ማመልከቻዎች ላይ ይተገበራሉ።")}
+            </p>
+          </div>
+          <button type="button" onClick={onClose} aria-label={t("Close", "ዝጋ")} className="pk-modal__close">
+            <X className="h-[15px] w-[15px]" />
+          </button>
+        </div>
+
+        <div className="pk-modal__photo">
+          <span className="pk-modal__avatar">
+            {avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={avatarUrl} alt="" />
+            ) : (
+              toInitials(name || profile.full_name)
+            )}
+          </span>
+          <div>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) setCropFile(f);
+                e.target.value = "";
+              }}
+            />
+            <button
+              type="button"
+              disabled={avatarBusy}
+              onClick={() => fileRef.current?.click()}
+              className="pk-btn pk-btn--secondary pk-btn--sm"
+            >
+              {avatarBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              {t("Change photo", "ፎቶ ይቀይሩ")}
+            </button>
+            <p className="pk-help">{t("JPG or PNG, up to 4 MB.", "JPG ወይም PNG፣ እስከ 4 MB።")}</p>
+          </div>
+        </div>
+
+        {error && <p className="pk-alert mb-3">{error}</p>}
+
+        <div className="pk-form">
+          <div>
+            <label className="pk-label" htmlFor="ed-name">
+              {t("Full name", "ሙሉ ስም")}
+            </label>
+            <input id="ed-name" className="pk-input" value={name} onChange={(e) => setName(e.target.value)} />
+          </div>
+          <div>
+            <label className="pk-label" htmlFor="ed-user">
+              {t("Username", "የተጠቃሚ ስም")}
+            </label>
+            <div className="relative">
+              <span className="pointer-events-none absolute left-[0.8rem] top-1/2 -translate-y-1/2 font-semibold text-[var(--pk-faint)]">
+                @
+              </span>
+              <input
+                id="ed-user"
+                className="pk-input"
+                style={{ paddingLeft: "2rem" }}
+                value={username}
+                disabled={usernameLocked}
+                onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, ""))}
+              />
+            </div>
+            <p className="pk-help">
+              {usernameLocked && nextChange
+                ? t(
+                    `Changed recently. You can change it again on ${new Date(nextChange).toLocaleDateString()}.`,
+                    `በቅርቡ ተቀይሯል። በ${new Date(nextChange).toLocaleDateString()} እንደገና መቀየር ይችላሉ።`,
+                  )
+                : t(
+                    `Unique to you. Changeable once every ${USERNAME_COOLDOWN_DAYS} days.`,
+                    `ለእርስዎ ብቻ። በየ${USERNAME_COOLDOWN_DAYS} ቀኑ አንድ ጊዜ መቀየር ይቻላል።`,
+                  )}
+            </p>
+          </div>
+          <div>
+            <label className="pk-label" htmlFor="ed-phone">
+              {t("Phone number", "ስልክ ቁጥር")}
+            </label>
+            <div className="flex gap-2">
+              <select
+                aria-label={t("Country code", "የአገር ኮድ")}
+                className="pk-input pk-input--code"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+              >
+                {PHONE_COUNTRIES.map((c) => (
+                  <option key={`${c.code}-${c.name}`} value={c.code}>
+                    {c.flag} +{c.code}
+                  </option>
+                ))}
+              </select>
+              <input
+                id="ed-phone"
+                className="pk-input"
+                style={{ flex: 1 }}
+                inputMode="numeric"
+                value={local}
+                onChange={(e) => setLocal(normalizeLocalNumber(e.target.value))}
+                placeholder="966331110"
+              />
+            </div>
+            <p className="pk-help">
+              {t("Digits only. A leading 0 is dropped automatically.", "አሃዞች ብቻ። መጀመሪያ ላይ ያለ 0 በራስ ሰር ይወገዳል።")}
+            </p>
+          </div>
+
+          <div className="pk-form__section">
+            <p className="pk-form__eyebrow">{t("Security", "ደህንነት")}</p>
+            <div>
+              <label className="pk-label" htmlFor="ed-pw">
+                {t("New password", "አዲስ የይለፍ ቃል")}
+              </label>
+              <input
+                id="ed-pw"
+                className="pk-input"
+                type="password"
+                value={pw}
+                onChange={(e) => setPw(e.target.value)}
+                placeholder="••••••••"
+                autoComplete="new-password"
+              />
+            </div>
+            <div>
+              <label className="pk-label" htmlFor="ed-pw2">
+                {t("Confirm password", "የይለፍ ቃል ያረጋግጡ")}
+              </label>
+              <input
+                id="ed-pw2"
+                className="pk-input"
+                type="password"
+                value={pw2}
+                onChange={(e) => setPw2(e.target.value)}
+                placeholder="••••••••"
+                autoComplete="new-password"
+              />
+              {pwMismatch && (
+                <p className="pk-help pk-help--error">{t("Passwords do not match.", "የይለፍ ቃላቱ አይዛመዱም።")}</p>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="pk-modal__foot">
+          <button type="button" onClick={onClose} className="pk-btn pk-btn--secondary">
+            {t("Cancel", "ይቅር")}
+          </button>
+          <button
+            type="button"
+            onClick={save}
+            disabled={saving || pwMismatch}
+            className="pk-btn pk-btn--primary"
+            style={{ boxShadow: "0 8px 24px -8px rgba(22,163,74,.6)" }}
+          >
+            {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            {t("Save changes", "ለውጦችን ያስቀምጡ")}
+          </button>
+        </div>
+      </div>
+
+      {cropFile && (
+        <AvatarCropModal file={cropFile} onCancel={() => setCropFile(null)} onApply={uploadCropped} />
+      )}
+    </div>
+  );
+}

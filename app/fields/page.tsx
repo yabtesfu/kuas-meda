@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getServerT } from "@/lib/i18n-server";
+import { getUserWithProfile } from "@/lib/auth/get-user";
 import { getFieldsForBrowse } from "@/lib/data/fields";
 import { todayInAddis } from "@/lib/fields/availability";
 import { FieldsBrowser } from "@/components/fields/fields-browser";
@@ -10,9 +11,17 @@ export const metadata: Metadata = {
     "Every bookable football pitch in Addis Ababa in one place, with real photos, honest prices and live availability.",
 };
 
-export default async function FieldsPage() {
+export default async function FieldsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
   const { t } = await getServerT();
-  const fields = await getFieldsForBrowse();
+  const [{ profile }, fields, { q }] = await Promise.all([
+    getUserWithProfile(),
+    getFieldsForBrowse(),
+    searchParams,
+  ]);
 
   // Resolved server-side so the rendered markup and the first client render
   // agree on which day "today" is, even across a midnight request.
@@ -22,6 +31,10 @@ export default async function FieldsPage() {
     <FieldsBrowser
       fields={fields}
       todayIso={todayIso}
+      // A signed-in player doesn't need "Login to book" - they get the
+      // directory straight away, with the search box first.
+      signedIn={!!profile}
+      initialQuery={q ?? ""}
       copy={{
         crumbHome: t("Home", "መነሻ"),
         crumbHere: t("Book a field", "ሜዳ ያስይዙ"),

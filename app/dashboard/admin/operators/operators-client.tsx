@@ -1,19 +1,20 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import Link from "next/link";
+import { useActionState, useMemo, useState, useTransition } from "react";
 import {
   UserPlus,
   Check,
   X,
   Pause,
   Play,
-  Star,
   ShieldAlert,
   Loader2,
   AlertCircle,
   CheckCircle2,
-  Building2,
   ArrowUpRight,
+  ChevronRight,
+  MoreHorizontal,
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { Card, CardContent } from "@/components/ui/card";
@@ -22,9 +23,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { OperatorStatusBadge, AccountStatusBadge } from "@/components/status-badges";
+import { Reveal } from "@/components/reveal";
+import { Stars } from "@/components/admin/profile-media";
+import { OperatorStatusBadge } from "@/components/status-badges";
 import { adminNav } from "@/lib/nav";
 import { useT } from "@/lib/i18n";
+import { cn, formatShortDate, initials } from "@/lib/utils";
 import { SUB_CITIES, type Profile } from "@/types/database";
 import type { OperatorRow } from "@/lib/data/admin";
 import {
@@ -37,6 +41,9 @@ import {
 
 const INITIAL: ActionState = { ok: false };
 
+/** "Waiting for approval" is a status, not a place, but it filters like one. */
+const PENDING_KEY = "__pending__";
+
 export default function OperatorsClient({
   operators,
   promotable,
@@ -48,9 +55,31 @@ export default function OperatorsClient({
 }) {
   const t = useT();
   const [showCreate, setShowCreate] = useState(false);
+  const [filter, setFilter] = useState<string>("all");
 
-  const pending = operators.filter((o) => o.profile.operator_status === "pending");
-  const rest = operators.filter((o) => o.profile.operator_status !== "pending");
+  const pendingCount = operators.filter(
+    (o) => o.profile.operator_status === "pending",
+  ).length;
+
+  // Only sub cities that actually have an operator get a chip: filtering by
+  // an empty one teaches the admin nothing.
+  const subCities = useMemo(() => {
+    const seen = new Map<string, number>();
+    for (const o of operators) {
+      const key = o.profile.operator_sub_city;
+      if (!key) continue;
+      seen.set(key, (seen.get(key) ?? 0) + 1);
+    }
+    return [...seen.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  }, [operators]);
+
+  const shown = useMemo(() => {
+    if (filter === "all") return operators;
+    if (filter === PENDING_KEY) {
+      return operators.filter((o) => o.profile.operator_status === "pending");
+    }
+    return operators.filter((o) => o.profile.operator_sub_city === filter);
+  }, [operators, filter]);
 
   return (
     <DashboardShell
@@ -62,8 +91,11 @@ export default function OperatorsClient({
       nav={adminNav}
       allow={["admin"]}
       actions={
-        <Button onClick={() => setShowCreate((v) => !v)}>
-          <UserPlus className="h-4 w-4" />
+        <Button
+          onClick={() => setShowCreate((v) => !v)}
+          className="shadow-[0_10px_22px_-12px_rgba(22,163,74,0.7)]"
+        >
+          <UserPlus />
           {t("Create operator", "አንቀሳቃሽ ይፍጠሩ")}
         </Button>
       }
@@ -76,45 +108,100 @@ export default function OperatorsClient({
         />
       )}
 
-      {pending.length > 0 && (
-        <section className="mt-8">
-          <h2 className="mb-4 flex items-center gap-2 text-xl font-bold">
-            <ShieldAlert className="h-5 w-5 text-amber-500" />
-            {t("Waiting for approval", "ማጽደቅ በመጠበቅ ላይ")} ({pending.length})
-          </h2>
-          <div className="space-y-3">
-            {pending.map((row) => (
-              <OperatorCard key={row.profile.id} row={row} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="mt-8">
-        <h2 className="mb-4 text-xl font-bold">
-          {t("All operators", "ሁሉም አንቀሳቃሾች")} ({operators.length})
-        </h2>
-        {rest.length > 0 ? (
-          <div className="space-y-3">
-            {rest.map((row) => (
-              <OperatorCard key={row.profile.id} row={row} />
-            ))}
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-dashed border-border p-10 text-center">
-            <p className="font-semibold">
-              {t("No field operators yet", "እስካሁን የሜዳ አንቀሳቃሽ የለም")}
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t(
-                "Create the first operator login, then assign a field to them.",
-                "የመጀመሪያውን የአንቀሳቃሽ መለያ ይፍጠሩ፣ ከዚያም ሜዳ ይመድቡላቸው።",
-              )}
-            </p>
-          </div>
+      {/* Filter chips */}
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <FilterChip
+          active={filter === "all"}
+          count={operators.length}
+          onClick={() => setFilter("all")}
+        >
+          {t("All operators", "ሁሉም")}
+        </FilterChip>
+        {pendingCount > 0 && (
+          <FilterChip
+            active={filter === PENDING_KEY}
+            count={pendingCount}
+            tone="warning"
+            onClick={() => setFilter(PENDING_KEY)}
+          >
+            {t("Waiting for approval", "ማጽደቅ በመጠበቅ ላይ")}
+          </FilterChip>
         )}
-      </section>
+        {subCities.map(([city, count]) => (
+          <FilterChip
+            key={city}
+            active={filter === city}
+            count={count}
+            onClick={() => setFilter(city)}
+          >
+            {city}
+          </FilterChip>
+        ))}
+      </div>
+
+      {shown.length > 0 ? (
+        <div className="mt-5 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(288px,1fr))]">
+          {shown.map((row, i) => (
+            <Reveal
+              key={row.profile.id}
+              className="reveal-pop"
+              delay={Math.min(i * 45, 270)}
+            >
+              <OperatorCard row={row} />
+            </Reveal>
+          ))}
+        </div>
+      ) : (
+        <div className="mt-5 rounded-2xl border border-dashed border-border p-10 text-center">
+          <p className="font-semibold">
+            {filter === "all"
+              ? t("No field operators yet", "እስካሁን የሜዳ አንቀሳቃሽ የለም")
+              : t("No operators here", "እዚህ አንቀሳቃሽ የለም")}
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {filter === "all"
+              ? t(
+                  "Create the first operator login, then assign a field to them.",
+                  "የመጀመሪያውን የአንቀሳቃሽ መለያ ይፍጠሩ፣ ከዚያም ሜዳ ይመድቡላቸው።",
+                )
+              : t(
+                  "Try another filter, or create an operator for this area.",
+                  "ሌላ ማጣሪያ ይሞክሩ፣ ወይም ለዚህ አካባቢ አንቀሳቃሽ ይፍጠሩ።",
+                )}
+          </p>
+        </div>
+      )}
     </DashboardShell>
+  );
+}
+
+function FilterChip({
+  active,
+  count,
+  tone,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  count: number;
+  tone?: "warning";
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        "rounded-full border border-border bg-card px-3.5 py-1.5 text-[0.8rem] font-semibold text-muted-foreground transition-colors hover:text-foreground",
+        tone === "warning" && !active && "text-amber-700 dark:text-amber-300",
+        active &&
+          "border-transparent bg-[rgba(34,197,94,0.12)] text-pitch-dark shadow-[inset_0_0_0_1px_rgba(34,197,94,0.25)] dark:bg-[rgba(34,197,94,0.16)] dark:text-[#4ade80]",
+      )}
+    >
+      {children} ({count})
+    </button>
   );
 }
 
@@ -123,154 +210,203 @@ export default function OperatorsClient({
 function OperatorCard({ row }: { row: OperatorRow }) {
   const t = useT();
   const [busy, startTransition] = useTransition();
-  const { profile, fields, avgScore, reviewCount, openReports } = row;
+  const [showActions, setShowActions] = useState(false);
+  const {
+    profile,
+    fields,
+    avgScore,
+    reviewCount,
+    openReports,
+    openSlots,
+    totalSlots,
+  } = row;
 
   // "if the field operator gets a bad review every single time, the admin will
   // take charge and investigate" — surface that instead of burying it.
   const needsReview = reviewCount >= 3 && avgScore > 0 && avgScore < 3;
 
   return (
-    <Card className={needsReview ? "border-red-300 dark:border-red-500/40" : undefined}>
-      <CardContent className="p-5">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-bold">{profile.full_name}</h3>
+    <Card
+      className={cn(
+        "admin-card flex h-full flex-col overflow-hidden p-4 sm:p-[1.15rem]",
+        needsReview && "border-red-300 dark:border-red-500/40",
+      )}
+    >
+      {/* Identity: the whole block opens their public profile. */}
+      <div className="flex items-center gap-2.5">
+        <Link
+          href={`/dashboard/admin/operators/${profile.id}`}
+          className="group flex min-w-0 flex-1 items-center gap-2.5"
+        >
+          {profile.avatar_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={profile.avatar_url}
+              alt=""
+              className="h-[42px] w-[42px] shrink-0 rounded-full object-cover"
+            />
+          ) : (
+            <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#3BBE74] to-[#149049] text-[0.9rem] font-bold text-white">
+              {initials(profile.full_name)}
+            </span>
+          )}
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[0.95rem] font-bold tracking-tight group-hover:text-pitch">
+              {profile.full_name}
+            </span>
+            <span className="mt-0.5 flex items-center gap-1.5">
               <OperatorStatusBadge status={profile.operator_status} />
-              <AccountStatusBadge status={profile.account_status} />
-            </div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {profile.operator_sub_city ?? t("No sub city set", "ክፍለ ከተማ አልተዘጋጀም")}
-              {profile.phone_number && ` · ${profile.phone_number}`}
-            </p>
-            <p className="mt-2 flex flex-wrap items-center gap-3 text-sm">
-              <span className="flex items-center gap-1">
-                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                {reviewCount > 0
-                  ? t(
-                      `${avgScore.toFixed(1)} from ${reviewCount} review${reviewCount > 1 ? "s" : ""}`,
-                      `${avgScore.toFixed(1)} ከ${reviewCount} ግምገማ`,
-                    )
-                  : t("No reviews yet", "እስካሁን ግምገማ የለም")}
-              </span>
               {openReports > 0 && (
-                <Badge variant="danger">
+                <Badge variant="danger" className="gap-1">
                   <ShieldAlert className="h-3 w-3" />
-                  {t(
-                    `${openReports} open complaint${openReports > 1 ? "s" : ""}`,
-                    `${openReports} ክፍት ቅሬታ`,
-                  )}
+                  {openReports}
                 </Badge>
               )}
-            </p>
-          </div>
+            </span>
+          </span>
+          <ChevronRight className="admin-card__icon h-4 w-4 shrink-0 text-muted-foreground" />
+        </Link>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={() => setShowActions((v) => !v)}
+          aria-expanded={showActions}
+          aria-label={t("Operator actions", "የአንቀሳቃሽ እርምጃዎች")}
+          className="h-8 w-8 shrink-0 text-muted-foreground"
+        >
+          <MoreHorizontal />
+        </Button>
+      </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {profile.operator_status !== "approved" && (
-              <Button
-                size="sm"
-                disabled={busy}
-                onClick={() =>
-                  startTransition(() => setOperatorStatus(profile.id, "approved"))
-                }
-              >
-                <Check className="h-4 w-4" /> {t("Approve", "አጽድቅ")}
-              </Button>
-            )}
-            {profile.operator_status === "pending" && (
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={busy}
-                onClick={() =>
-                  startTransition(() => setOperatorStatus(profile.id, "rejected"))
-                }
-              >
-                <X className="h-4 w-4" /> {t("Reject", "አትቀበል")}
-              </Button>
-            )}
-            {profile.operator_status === "approved" && (
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={busy}
-                onClick={() =>
-                  startTransition(() => setOperatorStatus(profile.id, "suspended"))
-                }
-              >
-                <Pause className="h-4 w-4" /> {t("Suspend", "አግድ")}
-              </Button>
-            )}
-            {profile.operator_status === "suspended" && (
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={busy}
-                onClick={() =>
-                  startTransition(() => setOperatorStatus(profile.id, "approved"))
-                }
-              >
-                <Play className="h-4 w-4" /> {t("Reinstate", "መልስ")}
-              </Button>
-            )}
+      {/* Facts */}
+      <dl className="mt-3.5 grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[0.8rem]">
+        <dt className="text-muted-foreground">{t("Sub city", "ክፍለ ከተማ")}</dt>
+        <dd className="truncate font-semibold">
+          {profile.operator_sub_city ?? t("Not set", "አልተዘጋጀም")}
+        </dd>
+        <dt className="text-muted-foreground">{t("Phone", "ስልክ")}</dt>
+        <dd className="truncate font-semibold">
+          {profile.phone_number ?? t("Not set", "አልተዘጋጀም")}
+        </dd>
+        <dt className="text-muted-foreground">{t("Started", "የጀመሩት")}</dt>
+        <dd className="truncate font-semibold">
+          {formatShortDate(profile.created_at)}
+        </dd>
+        <dt className="text-muted-foreground">{t("Fields", "ሜዳዎች")}</dt>
+        <dd className="flex min-w-0 items-center gap-2">
+          <span className="font-semibold">{fields.length}</span>
+          {fields.length > 0 && totalSlots > 0 && (
+            <Badge variant={openSlots === 0 ? "navy" : "default"}>
+              {openSlots === 0
+                ? t("All booked", "ሁሉም ተይዘዋል")
+                : t(`${openSlots} open`, `${openSlots} ክፍት`)}
+            </Badge>
+          )}
+        </dd>
+      </dl>
+
+      {/* Reputation */}
+      <div className="mt-3.5 flex items-center gap-2 border-t border-border pt-3">
+        <Stars score={avgScore} />
+        {reviewCount > 0 ? (
+          <>
+            <span className="text-[0.8rem] font-bold">{avgScore.toFixed(1)}</span>
+            <span className="text-[0.72rem] text-muted-foreground">
+              {t(
+                `${reviewCount} review${reviewCount > 1 ? "s" : ""}`,
+                `${reviewCount} ግምገማዎች`,
+              )}
+            </span>
+          </>
+        ) : (
+          <span className="text-[0.72rem] text-muted-foreground">
+            {t("No reviews yet", "እስካሁን ግምገማ የለም")}
+          </span>
+        )}
+      </div>
+
+      {needsReview && (
+        <p className="mt-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+          <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          {t(
+            "Consistently rated below 3. Worth investigating.",
+            "ያለማቋረጥ ከ3 በታች ደረጃ አለው። መመርመር ተገቢ ነው።",
+          )}
+        </p>
+      )}
+
+      {showActions && (
+        <div className="mt-3 flex flex-wrap gap-1.5 border-t border-border pt-3">
+          {profile.operator_status !== "approved" && (
             <Button
               size="sm"
-              variant="ghost"
               disabled={busy}
-              onClick={() => {
-                if (
-                  confirm(
-                    t(
-                      `Demote ${profile.full_name} to a player? Their fields will be left unassigned.`,
-                      `${profile.full_name} ወደ ተጫዋችነት ይመለስ? ሜዳዎቻቸው ያለተመዳቢ ይቀራሉ።`,
-                    ),
-                  )
-                ) {
-                  startTransition(() => demoteOperator(profile.id));
-                }
-              }}
+              onClick={() =>
+                startTransition(() => setOperatorStatus(profile.id, "approved"))
+              }
             >
-              {t("Demote", "አውርድ")}
+              <Check /> {t("Approve", "አጽድቅ")}
             </Button>
-          </div>
-        </div>
-
-        {/* Fields under this operator */}
-        <div className="mt-4 border-t border-border pt-4">
-          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            <Building2 className="h-3.5 w-3.5" />
-            {t("Fields under this operator", "በዚህ አንቀሳቃሽ ስር ያሉ ሜዳዎች")} ({fields.length})
-          </p>
-          {fields.length > 0 ? (
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {fields.map((f) => (
-                <li key={f.id}>
-                  <Badge variant="outline">
-                    {f.name} · {f.sub_city}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-2 text-sm text-muted-foreground">
-              {t(
-                "No fields assigned yet: assign one from the Fields screen.",
-                "እስካሁን የተመደበ ሜዳ የለም፣ ከሜዳዎች ገጽ ይመድቡ።",
-              )}
-            </p>
           )}
+          {profile.operator_status === "pending" && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy}
+              onClick={() =>
+                startTransition(() => setOperatorStatus(profile.id, "rejected"))
+              }
+            >
+              <X /> {t("Reject", "አትቀበል")}
+            </Button>
+          )}
+          {profile.operator_status === "approved" && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy}
+              onClick={() =>
+                startTransition(() => setOperatorStatus(profile.id, "suspended"))
+              }
+            >
+              <Pause /> {t("Suspend", "አግድ")}
+            </Button>
+          )}
+          {profile.operator_status === "suspended" && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy}
+              onClick={() =>
+                startTransition(() => setOperatorStatus(profile.id, "approved"))
+              }
+            >
+              <Play /> {t("Reinstate", "መልስ")}
+            </Button>
+          )}
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={busy}
+            onClick={() => {
+              if (
+                confirm(
+                  t(
+                    `Demote ${profile.full_name} to a player? Their fields will be left unassigned.`,
+                    `${profile.full_name} ወደ ተጫዋችነት ይመለስ? ሜዳዎቻቸው ያለተመዳቢ ይቀራሉ።`,
+                  ),
+                )
+              ) {
+                startTransition(() => demoteOperator(profile.id));
+              }
+            }}
+          >
+            {t("Demote", "አውርድ")}
+          </Button>
+          {busy && <Loader2 className="h-4 w-4 animate-spin self-center" />}
         </div>
-
-        {needsReview && (
-          <p className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-            {t(
-              "This operator is consistently rated below 3. Worth investigating before it becomes a pattern of complaints.",
-              "ይህ አንቀሳቃሽ ያለማቋረጥ ከ3 በታች ደረጃ እያገኘ ነው። የቅሬታ ስርዓት ከመሆኑ በፊት መመርመር ተገቢ ነው።",
-            )}
-          </p>
-        )}
-      </CardContent>
+      )}
     </Card>
   );
 }

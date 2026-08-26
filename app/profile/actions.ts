@@ -208,6 +208,9 @@ export async function updateAvatar(
   if (current?.avatar_url) await removeByPublicUrl(AVATAR_BUCKET, current.avatar_url);
 
   revalidatePath("/profile");
+  // The admin console keeps its own profile route; refresh that too, or the
+  // new photo only appears there after a hard reload.
+  revalidatePath("/dashboard/admin/profile");
   return { ok: true, url: uploaded.url };
 }
 
@@ -309,5 +312,84 @@ export async function deleteStory(storyId: string): Promise<StoryActionState> {
 
   await removeByPublicUrl(STORY_BUCKET, story.image_url);
   revalidatePath("/profile");
+  return { ok: true };
+}
+
+// ===========================================================================
+// Cover photo + password (player console "Edit profile")
+// ===========================================================================
+
+const COVER_BUCKET = "covers";
+const MAX_COVER_BYTES = 6 * 1024 * 1024;
+
+/** Upload a banner photo for the player hero and point the profile at it. */
+export async function updateCover(
+  formData: FormData,
+): Promise<{ ok: boolean; error?: string; url?: string }> {
+  const ctx = await ownContext();
+  if ("error" in ctx) return { ok: false, error: ctx.error };
+  const { supabase, userId } = ctx;
+
+  const file = formData.get("cover");
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, error: "Choose a picture first." };
+  }
+  if (!file.type.startsWith("image/")) {
+    return { ok: false, error: "The cover must be an image." };
+  }
+  if (file.size > MAX_COVER_BYTES) {
+    return { ok: false, error: "Cover photos can be up to 6MB." };
+  }
+
+  const { data: current } = await supabase
+    .from("profiles")
+    .select("cover_url")
+    .eq("id", userId)
+    .single();
+
+  const uploaded = await uploadImage(
+    COVER_BUCKET,
+    `${userId}/cover-${Date.now()}.${fileExt(file)}`,
+    file,
+  );
+  if ("error" in uploaded) return { ok: false, error: uploaded.error };
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ cover_url: uploaded.url })
+    .eq("id", userId);
+  if (error) {
+    await removeByPublicUrl(COVER_BUCKET, uploaded.url);
+    return {
+      ok: false,
+      error: /cover_url/.test(error.message)
+        ? "The cover_url column isn't set up yet - run supabase/migration-profile-stories.sql in the Supabase SQL editor."
+        : error.message,
+    };
+  }
+  if (current?.cover_url) await removeByPublicUrl(COVER_BUCKET, current.cover_url);
+
+  revalidatePath("/profile");
+  revalidatePath("/dashboard/player");
+  return { ok: true, url: uploaded.url };
+}
+
+/** Set a new password for the signed-in user (needs a live session). */
+export async function changePassword(
+  formData: FormData,
+): Promise<{ ok: boolean; error?: string }> {
+  const ctx = await ownContext();
+  if ("error" in ctx) return { ok: false, error: ctx.error };
+  const { supabase } = ctx;
+
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+  if (password.length < 8) {
+    return { ok: false, error: "Use at least 8 characters for your password." };
+  }
+  if (password !== confirm) return { ok: false, error: "Passwords do not match." };
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { ok: false, error: error.message };
   return { ok: true };
 }

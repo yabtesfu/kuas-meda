@@ -47,7 +47,18 @@ type FieldsBrowserProps = {
   /** Today in Addis, resolved on the server so SSR and hydration agree. */
   todayIso: string;
   copy: BrowserCopy;
+  /** Signed-in players skip the guest hero: the directory comes first. */
+  signedIn?: boolean;
+  /** Seeds the search box (the console's search sends ?q=). */
+  initialQuery?: string;
 };
+
+const SEGMENT_OPTIONS: { value: Segment; label: string }[] = [
+  { value: "any", label: "Any time" },
+  { value: "morning", label: "Morning" },
+  { value: "afternoon", label: "Afternoon" },
+  { value: "evening", label: "Evening" },
+];
 
 type SortKey = "rec" | "near" | "open" | "cheap" | "dear" | "rated";
 
@@ -73,8 +84,14 @@ const PAUSED_LINE: Record<string, string> = {
 const priceLabel = (price: number) =>
   price >= 1000 ? `${Math.round(price / 100) / 10}k` : String(price);
 
-export function FieldsBrowser({ fields, todayIso, copy }: FieldsBrowserProps) {
-  const [query, setQuery] = useState("");
+export function FieldsBrowser({
+  fields,
+  todayIso,
+  copy,
+  signedIn = false,
+  initialQuery = "",
+}: FieldsBrowserProps) {
+  const [query, setQuery] = useState(initialQuery);
   const [area, setArea] = useState("all");
   const [size, setSize] = useState("all");
   const [band, setBand] = useState("all");
@@ -269,7 +286,65 @@ export function FieldsBrowser({ fields, todayIso, copy }: FieldsBrowserProps) {
 
   return (
     <div className="km-fields">
-      {/* ---- hero ---- */}
+      {signedIn ? (
+        /* ---- signed-in: compact header, the directory is the page ---- */
+        <section className="border-b border-[hsl(var(--kmf-line-soft))] bg-[hsl(var(--kmf-panel))]">
+          <div className="mx-auto max-w-[1440px] px-[clamp(16px,3vw,36px)] pb-5 pt-[clamp(18px,2.4vw,26px)]">
+            <nav aria-label="Breadcrumb" className="km-fade-up flex items-center gap-2.5 text-[13.5px] font-semibold">
+              <Link href="/dashboard/player" className="text-[hsl(var(--kmf-muted))] no-underline hover:text-[hsl(var(--kmf-ink))]">
+                {copy.crumbHome}
+              </Link>
+              <ArrowRight className="h-[15px] w-[15px] text-pitch" />
+              <span className="font-bold text-pitch dark:text-[#4ade80]">{copy.crumbHere}</span>
+            </nav>
+            <div className="mt-3 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+              <h1
+                lang="tr"
+                className="km-fade-up m-0 km-display text-[clamp(32px,4vw,56px)] uppercase leading-[0.92] tracking-[0.004em] text-[hsl(var(--kmf-ink))]"
+              >
+                {copy.title}
+              </h1>
+              {/* Day + time-of-day picker: the same state the hero calendar drives. */}
+              <div className="km-fade-up flex flex-wrap items-center gap-1.5" style={{ animationDelay: "0.1s" }}>
+                {week.map((d, i) => (
+                  <button
+                    key={d.iso}
+                    type="button"
+                    onClick={() => setDayIndex(i)}
+                    aria-pressed={i === dayIndex}
+                    className={[
+                      "h-9 rounded-full border px-3 text-[12px] font-bold transition-colors",
+                      i === dayIndex
+                        ? "border-pitch bg-pitch text-white"
+                        : "border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-card))] text-[hsl(var(--kmf-muted))] hover:border-pitch/50",
+                    ].join(" ")}
+                  >
+                    {i === 0 ? "Today" : d.short}
+                  </button>
+                ))}
+                <span aria-hidden className="mx-1 h-6 w-px bg-[hsl(var(--kmf-line))]" />
+                {SEGMENT_OPTIONS.map((seg) => (
+                  <button
+                    key={seg.value}
+                    type="button"
+                    onClick={() => setSegment(seg.value)}
+                    aria-pressed={segment === seg.value}
+                    className={[
+                      "h-9 rounded-full border px-3 text-[12px] font-semibold transition-colors",
+                      segment === seg.value
+                        ? "border-pitch/50 bg-pitch/10 text-pitch dark:text-[#4ade80]"
+                        : "border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-card))] text-[hsl(var(--kmf-muted))] hover:border-pitch/50",
+                    ].join(" ")}
+                  >
+                    {seg.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : (
+      /* ---- guest hero ---- */
       <section className="border-b border-[hsl(var(--kmf-line-soft))] bg-[hsl(var(--kmf-panel))]">
         <div className="mx-auto max-w-[1440px] px-[clamp(16px,3vw,36px)] pb-[clamp(34px,4vw,56px)] pt-[clamp(22px,3vw,38px)]">
           <nav aria-label="Breadcrumb" className="km-fade-up flex items-center gap-2.5 text-[13.5px] font-semibold">
@@ -344,6 +419,7 @@ export function FieldsBrowser({ fields, todayIso, copy }: FieldsBrowserProps) {
           </div>
         </div>
       </section>
+      )}
 
       {/* ---- results ---- */}
       <section className="mx-auto max-w-[1440px] px-[clamp(16px,3vw,36px)] pb-14 pt-5">

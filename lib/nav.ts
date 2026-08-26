@@ -1,5 +1,7 @@
 import {
   LayoutDashboard,
+  Home,
+  MapPin,
   ClipboardList,
   UserRound,
   CalendarDays,
@@ -21,10 +23,12 @@ import type { DashboardNavItem } from "@/components/dashboard-shell";
  */
 
 export const playerNav: DashboardNavItem[] = [
-  { href: "/dashboard/player", label: "Overview", labelAm: "አጠቃላይ እይታ", icon: LayoutDashboard },
-  { href: "/fields", label: "Browse fields", labelAm: "ሜዳዎችን ይመልከቱ", icon: Search },
-  { href: "/groups", label: "Find groups", labelAm: "ቡድኖች ይፈልጉ", icon: Trophy },
-  { href: "/applications", label: "My applications", labelAm: "የእኔ ማመልከቻዎች", icon: ClipboardList },
+  { href: "/dashboard/player", label: "Overview", labelAm: "አጠቃላይ እይታ", mobileLabelAm: "አጠቃላይ", icon: Home },
+  { href: "/fields", label: "Browse fields", labelAm: "ሜዳዎችን ይመልከቱ", mobileLabel: "Fields", mobileLabelAm: "ሜዳዎች", icon: MapPin },
+  { href: "/groups", label: "Find groups", labelAm: "ቡድኖች ያግኙ", mobileLabel: "Groups", mobileLabelAm: "ቡድኖች", icon: Users },
+  { href: "/applications", label: "My applications", labelAm: "ማመልከቻዎቼ", mobileLabel: "Applications", mobileLabelAm: "ማመልከቻዎች", icon: ClipboardList },
+  { href: "/dashboard/player/matches", label: "Matches", labelAm: "ጨዋታዎች", icon: CalendarDays },
+  { href: "/dashboard/player/payments", label: "Payments", labelAm: "ክፍያዎች", icon: Wallet },
   { href: "/profile", label: "Profile", labelAm: "መገለጫ", icon: UserRound },
 ];
 
@@ -42,7 +46,9 @@ export const adminNav: DashboardNavItem[] = [
   { href: "/dashboard/admin/fields", label: "Fields", labelAm: "ሜዳዎች", icon: Building2 },
   { href: "/dashboard/admin/users", label: "Users", labelAm: "ተጠቃሚዎች", icon: Users },
   { href: "/dashboard/admin/reports", label: "Disputes", labelAm: "አለመግባባቶች", icon: ShieldAlert },
-  { href: "/profile", label: "Profile", labelAm: "መገለጫ", icon: UserRound },
+  // Inside the console, not the shared /profile route: an admin landing on
+  // /profile dropped out of the console chrome into the public site header.
+  { href: "/dashboard/admin/profile", label: "Profile", labelAm: "መገለጫ", icon: UserRound },
 ];
 
 /** The sidebar for a given role. */
@@ -60,6 +66,8 @@ export function navForRole(role: UserRole): DashboardNavItem[] {
 
 export const iconMap = {
   LayoutDashboard,
+  Home,
+  MapPin,
   ClipboardList,
   UserRound,
   CalendarDays,

@@ -1,294 +1,266 @@
 "use client";
 
+// ---------------------------------------------------------------------------
+// Player overview - a transcription of the "Player Overview" artboard: hero
+// banner with avatar, rating badge, welcome + reliability meter; a floating
+// stats bar (matches / attendance / groups / total spent); then About,
+// Spending (week / all sparkline) and Activity (8-week bars) cards.
+// ---------------------------------------------------------------------------
+
 import Link from "next/link";
-import {
-  CalendarDays,
-  ClipboardList,
-  Star,
-  ShieldCheck,
-  Trophy,
-  Wallet,
-  AlertCircle,
-  UserMinus,
-} from "lucide-react";
-import { DashboardShell } from "@/components/dashboard-shell";
-import { StatCard } from "@/components/stat-card";
-import { GroupCard } from "@/components/group-card";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { DuesStatusBadge, ApplicationStatusBadge } from "@/components/status-badges";
-import { playerNav } from "@/lib/nav";
-import { useT } from "@/lib/i18n";
-import { formatBirr, formatMonth, formatDateTime } from "@/lib/utils";
-import type {
-  ApplicationWithRelations,
-  GroupWithRelations,
-  Profile,
-} from "@/types/database";
-import type { PlayerDue } from "@/lib/data/groups";
+import { useState } from "react";
+import { BarChart3, Check, Star, UserRound, Wallet } from "lucide-react";
+import { PlayerShell, HeroSparks } from "@/components/player/player-shell";
+import { useLanguage } from "@/lib/i18n";
+import { formatBirr, initials as toInitials } from "@/lib/utils";
+import type { PlayerStats } from "@/lib/data/player";
+import type { Profile } from "@/types/database";
 
 export default function PlayerDashboard({
   profile,
-  upcoming,
-  applications,
-  dues,
-  removals,
+  stats,
 }: {
   profile: Profile;
-  upcoming: GroupWithRelations[];
-  applications: ApplicationWithRelations[];
-  dues: PlayerDue[];
-  removals: {
-    group: GroupWithRelations | null;
-    removal_reason: string | null;
-    removed_at: string | null;
-  }[];
+  stats: PlayerStats;
 }) {
-  const t = useT();
-  const pending = applications.filter((a) => a.status === "pending").length;
-  const firstName = profile.full_name.split(" ")[0];
-  const owed = dues.filter((d) => d.status === "unpaid");
+  const { t } = useLanguage();
+  const [range, setRange] = useState<"week" | "all">("week");
+
+  const handle = profile.username ? `@${profile.username}` : profile.full_name;
+  const initials = toInitials(profile.full_name);
+  const rel = Math.max(0, Math.min(100, profile.reliability_score));
+  const onTime = Math.round((stats.matchesPlayed * stats.attendancePct) / 100);
+
+  // Spending sparkline: 8 points over a 300x110 box, the latest full point dotted.
+  const vals = range === "week" ? stats.spendWeek : stats.spendAll;
+  const maxV = Math.max(...vals, 1);
+  const pts = vals.map((v, i) => [12 + i * (276 / 7), 100 - (v / maxV) * 74] as const);
+  const line = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  const li = Math.max(0, vals.length - 2);
+  const [dotX, dotY] = pts[li];
+  const total = vals.reduce((a, b) => a + b, 0);
+
+  const maxM = Math.max(...stats.activity, 1);
+  const matchTotal = stats.activity.reduce((a, b) => a + b, 0);
 
   return (
-    <DashboardShell
-      title={t("Player dashboard", "የተጫዋች ዳሽቦርድ")}
-      description={t(
-        `Welcome back, ${firstName}. Here's your football at a glance.`,
-        `${firstName}, እንኳን ደህና መጡ። የእግር ኳስዎ አጠቃላይ እይታ ይኸውና`,
-      )}
-      nav={playerNav}
-      allow={["player"]}
-      actions={
-        <Button asChild>
-          <Link href="/groups">{t("Find a game", "ጨዋታ ያግኙ")}</Link>
-        </Button>
-      }
-    >
-      {/* Unpaid dues come first — this is what gets you left out of a game. */}
-      {owed.length > 0 && (
-        <div className="mb-8 rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-500/30 dark:bg-red-500/10">
-          <p className="flex items-center gap-2 font-semibold text-red-800 dark:text-red-300">
-            <AlertCircle className="h-5 w-5" />
-            {t(
-              `You owe ${owed.length} monthly payment${owed.length > 1 ? "s" : ""}`,
-              `${owed.length} ወርሃዊ ክፍያ አለብዎ`,
-            )}
-          </p>
-          <p className="mt-1 text-sm text-red-700 dark:text-red-300/90">
-            {t(
-              "Even when your group has paid as a whole, the field operator tracks each player separately: and can leave you out until your share is settled.",
-              "ቡድንዎ በአጠቃላይ ቢከፍልም፣ የሜዳ አንቀሳቃሹ እያንዳንዱን ተጫዋች ለብቻው ይከታተላል፣ ድርሻዎ እስኪከፈል ድረስም ሊያስቀርዎ ይችላል።",
-            )}
-          </p>
-          <ul className="mt-3 space-y-1.5">
-            {owed.map((d) => (
-              <li
-                key={d.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-background/70 px-3 py-2 text-sm"
-              >
-                <span>
-                  <span className="font-medium">{d.group?.title ?? t("Group", "ቡድን")}</span>{" "}
-                  · {d.field?.name} · {formatMonth(d.period_month)}
-                </span>
-                <span className="font-semibold">{formatBirr(d.amount)}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label={t("Upcoming matches", "መጪ ግጥሚያዎች")}
-          value={upcoming.length}
-          icon={CalendarDays}
-        />
-        <StatCard
-          label={t("Pending applications", "በመጠባበቅ ላይ ያሉ ማመልከቻዎች")}
-          value={pending}
-          icon={ClipboardList}
-        />
-        <StatCard
-          label={t("Player rating", "የተጫዋች ደረጃ")}
-          value={profile.rating.toFixed(1)}
-          icon={Star}
-          hint={
-            profile.rating_count > 0
-              ? t(
-                  `From ${profile.rating_count} team-mate review${profile.rating_count > 1 ? "s" : ""}`,
-                  `ከ${profile.rating_count} የቡድን አጋር ግምገማ`,
-                )
-              : t("No reviews yet", "እስካሁን ግምገማ የለም")
-          }
-        />
-        <StatCard
-          label={t("Reliability", "ታማኝነት")}
-          value={`${profile.reliability_score}%`}
-          icon={ShieldCheck}
-          hint={t("On-time & payment record", "በሰዓቱ መገኘት እና የክፍያ መዝገብ")}
-        />
-      </div>
-
-      {/* Upcoming matches */}
-      <section className="mt-10">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="flex items-center gap-2 text-xl font-bold">
-            <Trophy className="h-5 w-5 text-pitch" />{" "}
-            {t("Upcoming matches", "መጪ ግጥሚያዎች")}
-          </h2>
-        </div>
-        {upcoming.length > 0 ? (
-          <div className="grid gap-6 sm:grid-cols-2">
-            {upcoming.map((g) => (
-              <GroupCard key={g.id} group={g} />
-            ))}
+    <PlayerShell profile={profile} duesOwed={stats.duesOwed} notifCount={stats.notifCount} search promo>
+      {/* ---- hero ---- */}
+      <section className="pk-hero">
+        {profile.cover_url && (
+          <div className="pk-hero__cover">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={profile.cover_url} alt="" />
           </div>
-        ) : (
-          <EmptyState
-            title={t("No matches yet", "እስካሁን ግጥሚያ የለም")}
-            body={t(
-              "Join an open group and your upcoming games will show up here.",
-              "ክፍት ቡድን ይቀላቀሉ እና መጪ ጨዋታዎችዎ እዚህ ይታያሉ",
-            )}
-            href="/groups"
-            cta={t("Browse groups", "ቡድኖችን ይመልከቱ")}
-          />
         )}
-      </section>
+        <div className="pk-hero__shade" />
+        <HeroSparks />
 
-      {/* Payment history */}
-      {dues.length > 0 && (
-        <section className="mt-10">
-          <h2 className="mb-4 flex items-center gap-2 text-xl font-bold">
-            <Wallet className="h-5 w-5 text-pitch" />
-            {t("Your monthly payments", "ወርሃዊ ክፍያዎችዎ")}
-          </h2>
-          <Card>
-            <CardContent className="p-0">
-              <div className="divide-y divide-border">
-                {dues.map((d) => (
-                  <div
-                    key={d.id}
-                    className="flex flex-wrap items-center justify-between gap-3 p-4"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-semibold">
-                        {d.group?.title ?? t("Group", "ቡድን")}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {d.field?.name} · {formatMonth(d.period_month)} ·{" "}
-                        {formatBirr(d.amount)}
-                      </p>
-                      {d.note && (
-                        <p className="mt-1 text-xs text-muted-foreground">{d.note}</p>
-                      )}
-                    </div>
-                    <DuesStatusBadge status={d.status} />
-                  </div>
-                ))}
+        <div className="pk-hero__row">
+          <div className="pk-avatar">
+            <div className="pk-avatar__ring">
+              <div className="pk-avatar__inner">
+                {profile.avatar_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={profile.avatar_url} alt="" />
+                ) : (
+                  initials
+                )}
               </div>
-            </CardContent>
-          </Card>
-        </section>
-      )}
-
-      {/* Removed from a squad */}
-      {removals.length > 0 && (
-        <section className="mt-10">
-          <h2 className="mb-4 flex items-center gap-2 text-xl font-bold">
-            <UserMinus className="h-5 w-5 text-muted-foreground" />
-            {t("Squads you were removed from", "ከተወገዱባቸው ቡድኖች")}
-          </h2>
-          <div className="space-y-3">
-            {removals.map((r, i) => (
-              <Card key={r.group?.id ?? i}>
-                <CardContent className="p-4">
-                  <p className="font-semibold">
-                    {r.group?.title ?? t("A group", "አንድ ቡድን")}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {r.group?.field?.name}
-                    {r.removed_at && ` · ${formatDateTime(r.removed_at)}`}
-                  </p>
-                  {r.removal_reason && (
-                    <p className="mt-2 rounded-lg bg-muted/60 p-3 text-sm">
-                      <span className="font-semibold">{t("Reason", "ምክንያት")}:</span>{" "}
-                      {r.removal_reason}
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
+            </div>
+            <span className="pk-avatar__badge">
+              <Star className="h-2.5 w-2.5 fill-[#fbbf24] text-[#fbbf24]" />
+              {profile.rating.toFixed(1)}
+            </span>
           </div>
-        </section>
-      )}
 
-      {/* Applications */}
-      <section className="mt-10">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="flex items-center gap-2 text-xl font-bold">
-            <ClipboardList className="h-5 w-5 text-pitch" />{" "}
-            {t("Recent applications", "የቅርብ ጊዜ ማመልከቻዎች")}
-          </h2>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/applications">{t("View all", "ሁሉንም ይመልከቱ")}</Link>
-          </Button>
+          <div>
+            <p className="pk-hero__eyebrow">{t("Welcome back", "እንኳን ደህና መጡ")}</p>
+            <div className="pk-hero__namerow">
+              <h1 className="pk-hero__name">{handle}</h1>
+              <span className="pk-verified">
+                <Check className="h-[11px] w-[11px]" strokeWidth={3} />
+              </span>
+            </div>
+            <p className="pk-hero__sub">
+              {profile.full_name} · {t("Player", "ተጫዋች")}
+            </p>
+          </div>
+
+          <div className="pk-rel">
+            <div className="pk-rel__top">
+              <p className="pk-rel__title">{t("Reliability", "ታማኝነት")}</p>
+              <span className="pk-rel__frac">
+                {stats.matchesPlayed > 0
+                  ? t(`${onTime}/${stats.matchesPlayed} on time`, `${onTime}/${stats.matchesPlayed} በሰዓቱ`)
+                  : t("New player", "አዲስ ተጫዋች")}
+              </span>
+            </div>
+            <div className="pk-rel__bar">
+              <div className="pk-rel__fill" style={{ width: `${rel}%` }} />
+              <span className="pk-rel__dot" style={{ left: `${rel}%` }} />
+            </div>
+            <div className="pk-rel__foot">
+              <span className="pk-rel__hint">{t("On time record", "የሰዓት መዝገብ")}</span>
+              <span className="pk-rel__value">{rel}%</span>
+            </div>
+          </div>
         </div>
-        {applications.length > 0 ? (
-          <div className="space-y-3">
-            {applications.slice(0, 4).map((a) => (
-              <Card key={a.id}>
-                <CardContent className="flex items-center justify-between gap-3 p-4">
-                  <div className="min-w-0">
-                    <Link
-                      href={`/groups/${a.group_id}`}
-                      className="font-semibold hover:text-pitch"
-                    >
-                      {a.group?.title}
-                    </Link>
-                    <p className="truncate text-sm text-muted-foreground">
-                      {a.group?.field?.name} · {a.group?.field?.sub_city}
-                    </p>
-                  </div>
-                  <ApplicationStatusBadge status={a.status} />
-                </CardContent>
-              </Card>
+
+        <div className="pk-herostats">
+          <div className="pk-stats">
+            <div className="pk-stat">
+              <p className="pk-stat__label">{t("Matches", "ጨዋታዎች")}</p>
+              <p className="pk-stat__value">{stats.matchesPlayed}</p>
+            </div>
+            <div className="pk-vsep" />
+            <div className="pk-stat">
+              <p className="pk-stat__label">{t("Attendance", "መገኘት")}</p>
+              <p className="pk-stat__value pk-stat__value--green">{stats.attendancePct}%</p>
+            </div>
+            <div className="pk-vsep" />
+            <div className="pk-stat">
+              <p className="pk-stat__label">{t("Groups", "ቡድኖች")}</p>
+              <p className="pk-stat__value">{stats.groupsJoined}</p>
+            </div>
+            <div className="pk-vsep" />
+            <div className="pk-stat pk-stat--wide">
+              <p className="pk-stat__label">{t("Total spent", "ጠቅላላ ወጪ")}</p>
+              <p className="pk-stat__value">{formatBirr(stats.totalSpent)}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ---- cards ---- */}
+      <div className="pk-grid pk-grid--ov">
+        <section className="pk-card">
+          <div className="pk-card__head">
+            <span className="pk-card__icon">
+              <UserRound className="h-3.5 w-3.5" />
+            </span>
+            <h2 className="pk-card__title">{t("About", "ስለ እርስዎ")}</h2>
+          </div>
+          <p className="pk-card__body">
+            {profile.bio?.trim() ||
+              t(
+                "Welcome to your player page on Kuas Meda, where your matches, reliability, and dues live in one place. Keep showing up on time and paying on time, and every group in Addis can see you are worth a slot.",
+                "እንኳን ወደ የተጫዋች ገጽዎ በደህና መጡ። ጨዋታዎችዎ፣ ታማኝነትዎ እና ክፍያዎችዎ በአንድ ቦታ ይገኛሉ። በሰዓቱ ይገኙ፣ በሰዓቱ ይክፈሉ፤ በአዲስ አበባ ያለ እያንዳንዱ ቡድን ቦታ የሚገባዎት መሆኑን ያያል።",
+              )}
+          </p>
+          <div className="pk-kv">
+            <div>
+              <p className="pk-kv__label">{t("Dues owed", "ያለብዎት ክፍያ")}</p>
+              <p className="pk-kv__value" style={{ color: stats.duesOwed > 0 ? "#fbbf24" : "#34d399" }}>
+                {formatBirr(stats.duesOwed)}
+              </p>
+            </div>
+            <div className="pk-kv__sep" />
+            <div>
+              <p className="pk-kv__label">{t("Location", "አካባቢ")}</p>
+              <p className="pk-kv__value">
+                {stats.location
+                  ? t(`${stats.location}, Addis Ababa`, `${stats.location}፣ አዲስ አበባ`)
+                  : t("Addis Ababa", "አዲስ አበባ")}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="pk-card">
+          <div className="pk-card__head">
+            <span className="pk-card__icon">
+              <Wallet className="h-3.5 w-3.5" />
+            </span>
+            <h2 className="pk-card__title">{t("Spending", "ወጪ")}</h2>
+          </div>
+          <div className="pk-seg">
+            <button
+              type="button"
+              onClick={() => setRange("week")}
+              className={`pk-seg__btn ${range === "week" ? "is-on" : ""}`}
+            >
+              {t("Week", "ሳምንት")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setRange("all")}
+              className={`pk-seg__btn ${range === "all" ? "is-on" : ""}`}
+            >
+              {t("All", "ሁሉም")}
+            </button>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <p className="pk-headline">{formatBirr(total)}</p>
+            {stats.duesOwed > 0 ? (
+              <span className="pk-badge pk-badge--warning">
+                {t(`${formatBirr(stats.duesOwed)} owed`, `${formatBirr(stats.duesOwed)} ያለብዎት`)}
+              </span>
+            ) : (
+              <span className="pk-badge pk-badge--success">{t("All paid", "ሁሉም ተከፍሏል")}</span>
+            )}
+          </div>
+          <svg viewBox="0 0 300 110" className="mt-2 block w-full" aria-hidden>
+            <polyline
+              points={line}
+              fill="none"
+              stroke="var(--kx-pitch-light)"
+              strokeWidth={3}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <circle cx={dotX} cy={dotY} r={5} fill="#4ade80" stroke="var(--pk-card)" strokeWidth={3} />
+            <text
+              x={dotX}
+              y={Math.max(12, dotY - 12)}
+              textAnchor="middle"
+              fill="var(--pk-muted)"
+              fontSize={11}
+              fontWeight={700}
+            >
+              {vals[li].toLocaleString("en-US")}
+            </text>
+          </svg>
+          <div className="pk-axis">
+            {vals.map((_, i) => (
+              <span key={i}>{i + 1}</span>
             ))}
           </div>
-        ) : (
-          <EmptyState
-            title={t("No applications", "ማመልከቻ የለም")}
-            body={t(
-              "Apply to a group to see it tracked here.",
-              "ቡድን ላይ ያመልክቱ እዚህ ሲከታተል ለማየት",
-            )}
-            href="/groups"
-            cta={t("Find groups", "ቡድኖችን ያግኙ")}
-          />
-        )}
-      </section>
-    </DashboardShell>
-  );
-}
+        </section>
 
-function EmptyState({
-  title,
-  body,
-  href,
-  cta,
-}: {
-  title: string;
-  body: string;
-  href: string;
-  cta: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-dashed border-border p-10 text-center">
-      <p className="font-semibold">{title}</p>
-      <p className="mt-1 text-sm text-muted-foreground">{body}</p>
-      <Button asChild className="mt-4" variant="outline">
-        <Link href={href}>{cta}</Link>
-      </Button>
-    </div>
+        <section className="pk-card">
+          <div className="pk-card__head pk-card__head--between">
+            <div>
+              <span className="pk-card__icon">
+                <BarChart3 className="h-3.5 w-3.5" />
+              </span>
+              <h2 className="pk-card__title">{t("Activity", "እንቅስቃሴ")}</h2>
+            </div>
+            <span className="pk-card__meta">{t("8 weeks", "8 ሳምንታት")}</span>
+          </div>
+          <p className="pk-headline pk-headline--big">
+            {matchTotal} <span className="pk-headline__unit">{t("matches this season", "ጨዋታዎች በዚህ ወቅት")}</span>
+          </p>
+          <div className="pk-bars">
+            {stats.activity.map((v, i) => {
+              const last = i === stats.activity.length - 1;
+              return (
+                <div key={i} className="pk-bar">
+                  <div
+                    title={String(v)}
+                    className={`pk-bar__fill ${last ? "is-last" : ""}`}
+                    style={{ height: `${Math.max(8, Math.round((100 * v) / maxM))}%` }}
+                  />
+                  <span className={`pk-bar__n ${last ? "is-last" : ""}`}>{i + 1}</span>
+                </div>
+              );
+            })}
+          </div>
+          <Link href="/dashboard/player/matches" className="pk-btn pk-btn--secondary pk-btn--block">
+            {t("View match history", "የጨዋታ ታሪክ ይመልከቱ")}
+          </Link>
+        </section>
+      </div>
+    </PlayerShell>
   );
 }

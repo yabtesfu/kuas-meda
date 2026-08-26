@@ -17,6 +17,8 @@
 -- ---------------------------------------------------------------------------
 
 alter table profiles add column if not exists avatar_url text;
+-- Banner photo behind the player hero (drag a photo onto the banner).
+alter table profiles add column if not exists cover_url text;
 alter table profiles add column if not exists username_changed_at timestamptz;
 
 create table if not exists stories (

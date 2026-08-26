@@ -105,9 +105,13 @@ export function SiteHeader() {
   // The admin and field operator consoles ship their own chrome at every
   // size (a sidebar on desktop, an app bar + bottom tab bar on mobile), so
   // this header hides there entirely.
+  // The player console (overview, matches, payments, and a player's own
+  // profile) ships its own rail + header the same way.
   const isConsole =
     pathname.startsWith("/dashboard/admin") ||
-    pathname.startsWith("/dashboard/operator");
+    pathname.startsWith("/dashboard/operator") ||
+    pathname.startsWith("/dashboard/player") ||
+    (pathname.startsWith("/profile") && user?.role === "player");
 
   return (
     <header

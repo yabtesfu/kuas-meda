@@ -175,6 +175,10 @@ export interface OperatorRow {
   reviewCount: number;
   /** Pending disputes filed against them. */
   openReports: number;
+  /** Bookable slots still free across all their fields. */
+  openSlots: number;
+  /** Every slot on their fields, booked or not. */
+  totalSlots: number;
 }
 
 /**
@@ -185,7 +189,7 @@ export async function getOperatorsWithFields(): Promise<OperatorRow[]> {
   const supabase = await createClient();
   if (!supabase) return [];
 
-  const [profilesRes, fieldsRes, reportsRes] = await Promise.all([
+  const [profilesRes, fieldsRes, reportsRes, slotsRes] = await Promise.all([
     supabase
       .from("profiles")
       .select("*")
@@ -196,6 +200,7 @@ export async function getOperatorsWithFields(): Promise<OperatorRow[]> {
       .from("reports")
       .select("reported_operator_id, status")
       .eq("target_type", "operator"),
+    supabase.from("field_slots").select("field_id, status"),
   ]);
 
   const operators = (profilesRes.data as Profile[] | null) ?? [];
@@ -213,15 +218,40 @@ export async function getOperatorsWithFields(): Promise<OperatorRow[]> {
     );
   }
 
-  return operators.map((profile) => ({
+  // Slot availability per field, so a card can say "all booked" vs "2 open".
+  const slots = (slotsRes.data as { field_id: string; status: string }[] | null) ?? [];
+  const slotsByField = new Map<string, { total: number; open: number }>();
+  for (const s of slots) {
+    const entry = slotsByField.get(s.field_id) ?? { total: 0, open: 0 };
+    entry.total += 1;
+    if (s.status === "available") entry.open += 1;
+    slotsByField.set(s.field_id, entry);
+  }
+
+  return operators.map((profile) => {
+    const own = fields.filter((f) => f.operator_id === profile.id);
+    const tally = own.reduce(
+      (acc, f) => {
+        const entry = slotsByField.get(f.id);
+        return {
+          open: acc.open + (entry?.open ?? 0),
+          total: acc.total + (entry?.total ?? 0),
+        };
+      },
+      { open: 0, total: 0 },
+    );
+    return {
     profile,
-    fields: fields.filter((f) => f.operator_id === profile.id),
+    fields: own,
     // profiles.rating is kept up to date by the operator_ratings roll-up
     // trigger, so we don't need to re-read every review row here.
     avgScore: profile.rating,
     reviewCount: profile.rating_count,
     openReports: openByOperator.get(profile.id) ?? 0,
-  }));
+    openSlots: tally.open,
+    totalSlots: tally.total,
+    };
+  });
 }
 
 export interface AdminFieldRow extends Field {
@@ -444,5 +474,114 @@ export async function getGroupsAndBookingsForAdmin(): Promise<{
   return {
     groups: (groupsRes.data as GroupWithRelations[] | null) ?? [],
     bookings: (bookingsRes.data as BookingWithRelations[] | null) ?? [],
+  };
+}
+
+// ===========================================================================
+// One field operator, in full — their public profile
+// ===========================================================================
+
+export interface OperatorReview {
+  id: string;
+  score: number;
+  comment: string;
+  created_at: string;
+  player: { id: string; full_name: string; avatar_url: string | null } | null;
+}
+
+/** A field they run, with how much of it is still bookable. */
+export interface OperatorFieldRow extends Field {
+  open_slots: number;
+  total_slots: number;
+}
+
+export interface OperatorDetail {
+  profile: Profile;
+  fields: OperatorFieldRow[];
+  /** Photos they have posted (stories, newest first). */
+  posts: Story[];
+  /** What players have said about them, newest first. */
+  reviews: OperatorReview[];
+  /** Pending disputes filed against them. */
+  openReports: number;
+}
+
+/**
+ * Everything on /dashboard/admin/operators/[id]: the operator's profile, the
+ * fields they run, the photos they have posted, and every review players have
+ * left. Posts use the service-role client for the same reason the user
+ * profile does — stories are owner-scoped under RLS, and the admin policy
+ * only applies once schema.sql has been re-applied.
+ *
+ * Returns null for a non-operator id, so the route can 404 rather than
+ * rendering an operator page for a plain player.
+ */
+export async function getOperatorDetail(
+  operatorId: string,
+): Promise<OperatorDetail | null> {
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      operatorId,
+    )
+  ) {
+    return null;
+  }
+
+  const supabase = await createClient();
+  if (!supabase) return null;
+
+  const postsClient = createAdminClient() ?? supabase;
+
+  const [profileRes, fieldsRes, postsRes, reviewsRes, reportsRes, slotsRes] =
+    await Promise.all([
+      supabase.from("profiles").select("*").eq("id", operatorId).maybeSingle(),
+      supabase
+        .from("fields")
+        .select("*")
+        .eq("operator_id", operatorId)
+        .order("name", { ascending: true }),
+      postsClient
+        .from("stories")
+        .select("*")
+        .eq("user_id", operatorId)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("operator_ratings")
+        .select(
+          "id, score, comment, created_at, player:profiles!operator_ratings_player_id_fkey(id, full_name, avatar_url)",
+        )
+        .eq("operator_id", operatorId)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("reports")
+        .select("id, status")
+        .eq("reported_operator_id", operatorId)
+        .eq("status", "pending"),
+      supabase.from("field_slots").select("field_id, status"),
+    ]);
+
+  const profile = (profileRes.data as Profile | null) ?? null;
+  if (!profile || profile.role !== "field_operator") return null;
+
+  const fields = (fieldsRes.data as Field[] | null) ?? [];
+  const slots = (slotsRes.data as { field_id: string; status: string }[] | null) ?? [];
+  const byField = new Map<string, { total: number; open: number }>();
+  for (const s of slots) {
+    const entry = byField.get(s.field_id) ?? { total: 0, open: 0 };
+    entry.total += 1;
+    if (s.status === "available") entry.open += 1;
+    byField.set(s.field_id, entry);
+  }
+
+  return {
+    profile,
+    fields: fields.map((f) => ({
+      ...f,
+      open_slots: byField.get(f.id)?.open ?? 0,
+      total_slots: byField.get(f.id)?.total ?? 0,
+    })),
+    posts: (postsRes.data as Story[] | null) ?? [],
+    reviews: (reviewsRes.data as unknown as OperatorReview[] | null) ?? [],
+    openReports: ((reportsRes.data as { id: string }[] | null) ?? []).length,
   };
 }
