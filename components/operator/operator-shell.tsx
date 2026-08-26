@@ -40,9 +40,10 @@ const REACH_ADMIN_HREF = "/dashboard/operator/reach-admin";
  * The rail carries the console sections, then About, Support, and the
  * "Reach the admin" door, then Log out.
  *
- * At EVERY size a sticky top bar carries the three console wide controls,
- * language, theme, and notifications, so they are reachable from any
- * operator screen. Below lg the same bar also holds the logo, the reach the
+ * The three console wide controls, language, theme, and notifications, are
+ * reachable from any operator screen. On desktop they sit loose at the top
+ * right of the canvas with nothing behind them. Below lg, where the rail is
+ * gone, a compact app bar holds them together with the logo, the reach the
  * admin door, and log out, and a fixed bottom tab bar holds the five console
  * sections. The public SiteHeader and SiteFooter are hidden on operator
  * routes entirely.
@@ -131,6 +132,55 @@ export function OperatorShell({
         {initials(displayName) || "?"}
       </span>
     );
+
+  // The three console wide controls. Rendered once in the mobile app bar and
+  // once loose on the desktop canvas; only one of the two is visible.
+  const controls = (
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={toggleLang}
+        translate="no"
+        className="notranslate h-9 gap-1 px-2 text-[0.72rem] sm:px-3 sm:text-xs"
+        aria-label={lang === "am" ? "Switch to English" : "ወደ አማርኛ ቀይር"}
+      >
+        <span
+          className={cn("font-bold", lang === "en" ? "text-pitch" : "text-muted-foreground")}
+        >
+          EN
+        </span>
+        <span className="text-muted-foreground/40">/</span>
+        <span
+          className={cn(
+            "font-ethiopic font-bold",
+            lang === "am" ? "text-pitch" : "text-muted-foreground",
+          )}
+        >
+          አማ
+        </span>
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        onClick={toggleTheme}
+        className="h-9 w-9"
+        aria-label={t("Toggle light or dark theme", "ብርሃን ወይም ጨለማ ገጽታ ቀይር")}
+      >
+        <Sun className="hidden dark:block" />
+        <Moon className="dark:hidden" />
+      </Button>
+      <NotificationBell
+        notifications={locked ? [] : notifications}
+        className="h-9 w-9"
+        storageKey="km-operator-notifications-seen"
+        emptyHint="Booking requests, new groups and the admin's rulings land here."
+        emptyHintAm="የማስያዝ ጥያቄዎች፣ አዲስ ቡድኖች እና የአስተዳዳሪ ውሳኔዎች እዚህ ይደርሳሉ።"
+      />
+    </>
+  );
 
   const doorClass = (active: boolean) =>
     cn(
@@ -285,73 +335,28 @@ export function OperatorShell({
       </aside>
 
       <main className="kx-canvas-light min-w-0 flex-1">
-        {/* Console top bar: language, theme and the bell at every size; the
-            logo, reach the admin and log out join it below lg, where the rail
-            is gone. Identical on every operator screen, doors included. */}
-        <div className="sticky top-0 z-40 flex items-center gap-1 border-b border-border bg-card px-3 py-2 sm:gap-2 sm:px-4 lg:justify-end lg:px-8">
+        {/* Below lg the rail is gone, so a compact app bar holds the logo,
+            the three controls, reach the admin and log out. */}
+        <div className="sticky top-0 z-40 flex items-center gap-1 border-b border-border bg-card px-3 py-2 sm:gap-2 sm:px-4 lg:hidden">
           <Link
             href="/dashboard/operator"
             aria-label="Kuas Meda"
             translate="no"
-            className="notranslate flex min-w-0 items-center gap-2 lg:hidden"
+            className="notranslate flex min-w-0 items-center gap-2"
           >
             <LogoMark className="h-7 w-7 shrink-0" idPrefix="operator-appbar" />
             <span className="hidden truncate text-[0.95rem] font-extrabold tracking-tight min-[400px]:inline">
               Kuas<span className="text-pitch">Meda</span>
             </span>
           </Link>
-          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5 lg:ml-0">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={toggleLang}
-              translate="no"
-              className="notranslate h-9 gap-1 px-2 text-[0.72rem] sm:px-3 sm:text-xs"
-              aria-label={lang === "am" ? "Switch to English" : "ወደ አማርኛ ቀይር"}
-            >
-              <span
-                className={cn(
-                  "font-bold",
-                  lang === "en" ? "text-pitch" : "text-muted-foreground",
-                )}
-              >
-                EN
-              </span>
-              <span className="text-muted-foreground/40">/</span>
-              <span
-                className={cn(
-                  "font-ethiopic font-bold",
-                  lang === "am" ? "text-pitch" : "text-muted-foreground",
-                )}
-              >
-                አማ
-              </span>
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              onClick={toggleTheme}
-              className="h-9 w-9"
-              aria-label={t("Toggle light or dark theme", "ብርሃን ወይም ጨለማ ገጽታ ቀይር")}
-            >
-              <Sun className="hidden dark:block" />
-              <Moon className="dark:hidden" />
-            </Button>
-            <NotificationBell
-              notifications={locked ? [] : notifications}
-              className="h-9 w-9"
-              storageKey="km-operator-notifications-seen"
-              emptyHint="Booking requests, new groups and the admin's rulings land here."
-              emptyHintAm="የማስያዝ ጥያቄዎች፣ አዲስ ቡድኖች እና የአስተዳዳሪ ውሳኔዎች እዚህ ይደርሳሉ።"
-            />
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
+            {controls}
             {!locked && (
               <Button
                 asChild
                 variant="outline"
                 size="icon"
-                className="h-9 w-9 lg:hidden"
+                className="h-9 w-9"
                 aria-label={t("Reach the admin", "አስተዳዳሪ ያግኙ")}
               >
                 <Link href={REACH_ADMIN_HREF}>
@@ -362,7 +367,7 @@ export function OperatorShell({
             <LogoutButton
               variant="outline"
               size="icon"
-              className="h-9 w-9 lg:hidden"
+              className="h-9 w-9"
               aria-label={t("Log out", "ይውጡ")}
             >
               <LogOut />
@@ -371,6 +376,12 @@ export function OperatorShell({
         </div>
 
         <div className="admin-canvas mx-auto max-w-[1240px] px-3 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-6">
+          {/* Desktop: language, theme and the bell sit loose on the canvas,
+              top right, no bar, box or card behind them. Same spot on every
+              operator screen, doors included. */}
+          <div className="mb-6 hidden items-center justify-end gap-2 lg:flex">
+            {controls}
+          </div>
           {children}
         </div>
       </main>
