@@ -14,11 +14,9 @@ import {
   ChevronRight,
   Loader2,
   MapPin,
-  Moon,
   Plus,
   ShieldAlert,
   Star,
-  Sun,
   Trash2,
   Wallet,
   X,
@@ -34,7 +32,6 @@ import { StarRating } from "@/components/rating-stars";
 import { FieldStatusBadge, OperatorStatusBadge } from "@/components/status-badges";
 import { FIELD_STATUS_OPTIONS } from "@/lib/auth/roles";
 import { useT, useLanguage } from "@/lib/i18n";
-import { useTheme } from "@/components/theme-provider";
 import {
   cn,
   formatBirr,
@@ -84,9 +81,9 @@ export interface OperatorSummary {
 }
 
 /**
- * Field operator home, per the Operator Dashboard design: controls up top,
+ * Field operator home, per the Operator Dashboard design: one sheet holding
  * the "Selam" editorial hero with the accepting bookings switch, then three
- * columns. Left: "Waiting on you". Middle: slot fills for the last seven days
+ * columns. (Language, theme and the bell live in the shell's top bar.) Left: "Waiting on you". Middle: slot fills for the last seven days
  * and the dues collected this month. Right: a month calendar with the day's
  * bookings, and the operator's own card. Below that, every field with its
  * status control and slots, then the booking requests.
@@ -111,8 +108,7 @@ export default function OperatorDashboard({
   operator: OperatorSummary;
 }) {
   const t = useT();
-  const { lang, toggle: toggleLang } = useLanguage();
-  const { toggle: toggleTheme } = useTheme();
+  const { lang } = useLanguage();
   const [busy, startTransition] = useTransition();
 
   const firstName = operator.name.trim().split(/\s+/)[0] || operator.name;
@@ -160,61 +156,7 @@ export default function OperatorDashboard({
   const duesPct = expected > 0 ? Math.round((collected / expected) * 100) : 0;
 
   return (
-    <>
-      {/* Console header: language, theme, primary CTA. The mobile app bar
-          already carries language and theme below lg, so they're desktop only. */}
-      <header className="mb-8 flex flex-wrap items-center justify-end gap-2.5">
-        <div className="hidden items-center gap-2 lg:flex">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={toggleLang}
-            translate="no"
-            className="notranslate"
-            aria-label={lang === "am" ? "Switch to English" : "ወደ አማርኛ ቀይር"}
-          >
-            <span
-              className={cn(
-                "font-bold",
-                lang === "en" ? "text-pitch" : "text-muted-foreground",
-              )}
-            >
-              EN
-            </span>
-            <span className="text-muted-foreground/40">/</span>
-            <span
-              className={cn(
-                "font-ethiopic font-bold",
-                lang === "am" ? "text-pitch" : "text-muted-foreground",
-              )}
-            >
-              አማ
-            </span>
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            onClick={toggleTheme}
-            aria-label={t("Toggle light or dark theme", "ብርሃን ወይም ጨለማ ገጽታ ቀይር")}
-          >
-            <Sun className="hidden dark:block" />
-            <Moon className="dark:hidden" />
-          </Button>
-          <span aria-hidden className="h-6 w-px bg-border" />
-        </div>
-        <Button
-          asChild
-          className="shadow-[0_10px_22px_-12px_rgba(22,163,74,0.7)]"
-        >
-          <Link href="/dashboard/operator/calendar">
-            <Plus />
-            {t("Publish slots", "ክፍተቶች ያውጡ")}
-          </Link>
-        </Button>
-      </header>
-
+    <div className="op-sheet">
       {/* Editorial hero + the accepting bookings switch */}
       <Reveal as="section" className="mb-2 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
@@ -402,6 +344,13 @@ export default function OperatorDashboard({
                     </span>
                   </div>
                 )}
+            </div>
+            <div className="px-3 pb-3 sm:px-4 sm:pb-4">
+              <Button asChild variant="outline" size="sm" className="w-full">
+                <Link href="#bookings">
+                  {t("View all tasks", "ሁሉንም ተግባራት ይመልከቱ")} <ArrowRight />
+                </Link>
+              </Button>
             </div>
           </Card>
         </Reveal>
@@ -711,7 +660,7 @@ export default function OperatorDashboard({
           </Card>
         </Reveal>
       </section>
-    </>
+    </div>
   );
 }
 

@@ -3,13 +3,13 @@
 @tailwind utilities;
 
 /* ===========================================================================
- * KX SCALE — the one ladder every marketing surface measures itself against.
+ * KX SCALE, the one ladder every marketing surface measures itself against.
  *
  * Adapted from DESIGN-nike.md's discipline (8px base, pill CTAs, near-mono
  * chrome, colour reserved for signal) onto our green/ink/silver theme.
  *
  * Sizing note: display type, icons and card art are cut to ~0.72x of what they
- * were — that's the "if it was 10 make it 7" pass. Body and lead copy are only
+ * were, that's the "if it was 10 make it 7" pass. Body and lead copy are only
  * eased to ~0.9x on purpose: shrinking 16px body text by the same factor lands
  * at 11.5px, which is a readability bug, not a design choice. Big things got
  * smaller; readable things stayed readable.
@@ -19,7 +19,7 @@
   --kx-ink: #0b1220;
   --kx-ink-soft: #111a2e;
   --kx-canvas: #ffffff;
-  --kx-cloud: #f4f7f5;          /* soft surface — our "studio" grey */
+  --kx-cloud: #f4f7f5;          /* soft surface, our "studio" grey */
   --kx-silver: #c7cdca;         /* hairline */
   --kx-silver-soft: #e4e9e6;
   --kx-stone: #9ba09d;
@@ -66,7 +66,7 @@
 
 /* ===========================================================================
  * kx-* : greenish "cinematic commerce" design language
- * (adapted from DESIGN-shopify.md — pill shapes, editorial type, two canvases,
+ * (adapted from DESIGN-shopify.md, pill shapes, editorial type, two canvases,
  * green as the only accent). Reusable atoms so every redesigned page reads as
  * one system.
  * ======================================================================== */
@@ -111,7 +111,7 @@
     @apply inline-flex items-center gap-1 rounded-full bg-pitch-100 px-2.5 py-0.5 font-semibold text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light;
     font-size: var(--kx-t-caption);
   }
-  /* The Anton editorial tier — the seven headings that carry the brand voice.
+  /* The Anton editorial tier, the seven headings that carry the brand voice.
      Reserved on purpose: if this shows up on a card title it stops working. */
   .kx-editorial {
     font-family: var(--font-anton), var(--font-sans), var(--font-ethiopic), system-ui, sans-serif;
@@ -122,7 +122,7 @@
     text-transform: uppercase;
     text-wrap: balance;
   }
-  /* Green is the only colour the editorial tier is allowed — the second clause
+  /* Green is the only colour the editorial tier is allowed, the second clause
      carries it so the headline reads as one lockup, not two sentences. */
   .kx-editorial__accent {
     color: var(--kx-pitch-light);
@@ -137,7 +137,7 @@
 }
 
 /* ---- Landing problem: media card beside the copy (two separate blocks,
- * no wrapper card — so the band reads like the rest of the dark sections) ---- */
+ * no wrapper card, so the band reads like the rest of the dark sections) ---- */
 .problem-band {
   background:
     radial-gradient(70rem 32rem at 50% 0%, rgba(34, 197, 94, 0.08), transparent 70%),
@@ -171,7 +171,7 @@
     0 18px 55px -34px rgba(34, 197, 94, 0.5);
   transition: box-shadow 0.5s ease, border-color 0.5s ease;
 }
-/* No transforms or filters on the clip itself — anything animating above it
+/* No transforms or filters on the clip itself, anything animating above it
  * forces a re-raster every frame, which is what made playback stutter. */
 .problem-visual__media {
   display: block;
@@ -322,7 +322,7 @@
   color: #f4f8fc;
   transform: translateX(0.15rem);
 }
-/* Hovering a problem answers on the media card via its frame only — the video
+/* Hovering a problem answers on the media card via its frame only, the video
  * pixels are never touched, so the clip keeps playing at full frame rate. */
 .problem-showcase:has(.problem-item:is(:hover, :focus-visible)) .problem-visual {
   border-color: rgba(248, 113, 113, 0.45);
@@ -988,7 +988,7 @@
     padding: clamp(4rem, 10vw, 6rem) 1.25rem clamp(4.5rem, 11vw, 7rem);
   }
   .bfe-center { max-width: 420px; margin-bottom: 1rem; }
-  /* .bfe-title needs no override — --kx-t-editorial is already fluid. */
+  /* .bfe-title needs no override, --kx-t-editorial is already fluid. */
   .bfe-sub { font-size: var(--kx-t-lead); }
   .bfe-card,
   .bfe-card--wide { width: 100%; max-width: 440px; }
@@ -1019,7 +1019,7 @@
     gap: clamp(1.5rem, 3vw, 3rem);
   }
 }
-/* No card — the copy sits directly on the section, close to the phone. */
+/* No card, the copy sits directly on the section, close to the phone. */
 .kmw-copy {
   display: flex;
   min-width: 0;
@@ -1099,7 +1099,7 @@
   font-size: clamp(0.88rem, 1.02vw, 0.95rem);
   line-height: 1.55;
   /* On the cardless light canvas the muted token dips just under WCAG AA, so
-     use the foreground at reduced alpha — muted-looking but AA-clear both themes. */
+     use the foreground at reduced alpha, muted-looking but AA-clear both themes. */
   color: hsl(var(--foreground) / 0.66);
   text-wrap: pretty;
   transition: color 0.3s ease, transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1152,7 +1152,7 @@
   pointer-events: none;
   transition: opacity 0.4s ease;
 }
-/* A static, soft shadow disc — cheap depth without a per-frame drop-shadow. */
+/* A static, soft shadow disc, cheap depth without a per-frame drop-shadow. */
 .kmw-visual__shadow {
   position: absolute;
   bottom: 4%;
@@ -1242,7 +1242,7 @@
   position: absolute;
   top: 0;
   left: 50%;
-  /* ~0.55x of the previous size — a crest above the card, not the whole show. */
+  /* ~0.55x of the previous size, a crest above the card, not the whole show. */
   width: clamp(9rem, 22vw, 17rem);
   height: auto;
   transform: translate(-50%, -46%);
@@ -1268,7 +1268,7 @@
   z-index: 1;
   background: radial-gradient(closest-side, rgba(74, 222, 128, 0.24), transparent);
   /* Opacity belongs to the breathing keyframes, so hover grows the halo with
-     `scale` instead — an animated property would win over the hover rule. */
+     `scale` instead, an animated property would win over the hover rule. */
   scale: 1;
   transition: scale 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   animation: rf-glow-breathe 6s ease-in-out infinite;
@@ -1318,7 +1318,7 @@
   letter-spacing: 0.015em;
 }
 
-/* Hover: the whole card lights up together — globe grows, copy lifts and
+/* Hover: the whole card lights up together, globe grows, copy lifts and
    glows, buttons pick up a matching halo. Pointer devices only. */
 @media (hover: hover) {
   .rf-cta:hover {
@@ -1398,7 +1398,7 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  /* This section was ported from standalone HTML and carried its own stack —
+  /* This section was ported from standalone HTML and carried its own stack , 
      pinned to the site face so it can't drift back out of the system. */
   font-family: var(--font-sans), var(--font-ethiopic), system-ui, sans-serif;
 }
@@ -1432,7 +1432,7 @@
   align-self: flex-start;
 }
 /* Type comes from .kx-editorial. The old serif-italic "Kuas Meda" is retired
-   here — this heading is now part of the Anton editorial tier. */
+   here, this heading is now part of the Anton editorial tier. */
 .wkm-title-lg {
   margin: 0;
   color: #0f172a;
@@ -2492,7 +2492,7 @@
 /* Footer is always a dark, greenish surface regardless of theme. */
 /* The footer is the darkest, quietest surface on the site: a near-black navy
    with one soft cool glow overhead and no colour of its own. Green appears
-   only on hover, as signal — the green wash and dot grid that used to live
+   only on hover, as signal, the green wash and dot grid that used to live
    here fought the content for attention. */
 .site-footer-surface {
   position: relative;
@@ -2535,7 +2535,7 @@
   opacity: 1;
   transform: translateX(4px);
 }
-/* No blanket opacity here — that dimmed the rule along with the text and gave
+/* No blanket opacity here, that dimmed the rule along with the text and gave
    the divider a muddy edge. The hairline and the copy are coloured separately. */
 .site-footer-bottom {
   display: flex;
@@ -2549,7 +2549,7 @@
   line-height: 1.5;
   color: rgba(230, 235, 242, 0.5);
 }
-/* Socials read as words, not chrome — matches the template's bottom rail. */
+/* Socials read as words, not chrome, matches the template's bottom rail. */
 .site-footer-social {
   display: flex;
   flex-wrap: wrap;
@@ -2893,7 +2893,7 @@
   border-style: dashed;
   border-color: rgba(74, 222, 128, 0.1);
 }
-/* Light theme: every dark canvas on the About page goes light too — the toggle
+/* Light theme: every dark canvas on the About page goes light too, the toggle
    means the whole page, not just the bands that were already themed. */
 html:not(.dark) .about-shopify-type .kx-canvas-dark {
   background-color: #f5faf6;
@@ -4339,7 +4339,7 @@ html[lang="am"] .about-final__title {
 }
 
 /* ---------------------------------------------------------------------------
-   Fields directory — browse, field detail, slot booking.
+   Fields directory, browse, field detail, slot booking.
 
    The handoff design is drawn dark-only. Rather than force `.dark` on this
    route (which would make the header's theme toggle a no-op here), every
@@ -4348,7 +4348,7 @@ html[lang="am"] .about-final__title {
    the app's light palette. Component markup then references the token, never a
    raw hex, so both themes stay in step.
 
-   The green ramp is shared — #16a34a / #22c55e / #4ade80 read correctly on
+   The green ramp is shared, #16a34a / #22c55e / #4ade80 read correctly on
    both grounds, and they are the brand colours the rest of the site uses.
 --------------------------------------------------------------------------- */
 .km-fields {
@@ -5027,5 +5027,29 @@ html:not(.dark) .bfe-cta:hover {
   .op-bar {
     transform: none !important;
     animation: none !important;
+  }
+}
+
+/* The operator sheet: one card sized surface that holds a whole screen (hero,
+   task card, stats, calendar), per the Operator Dashboard and Calendar
+   designs. Cards inside sit on the muted tone so the sheet reads as the
+   surface and the cards as things placed on it. */
+.op-sheet {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 1.5rem;
+  padding: 1.75rem;
+  box-shadow: 0 24px 46px -34px rgba(11, 18, 32, 0.35);
+}
+.dark .op-sheet {
+  box-shadow: 0 24px 50px -30px rgba(0, 0, 0, 0.8);
+}
+.op-sheet .admin-card {
+  background: hsl(var(--muted));
+}
+@media (max-width: 767px) {
+  .op-sheet {
+    padding: 1rem;
+    border-radius: 1rem;
   }
 }

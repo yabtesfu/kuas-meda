@@ -4,28 +4,22 @@ import { useActionState, useEffect, useMemo, useState, useTransition } from "rea
 import {
   AlertCircle,
   Check,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
   Loader2,
-  Moon,
   Plus,
-  Sun,
   Trash2,
   Wallet,
   X,
 } from "lucide-react";
 import { Reveal } from "@/components/reveal";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { useT, useLanguage } from "@/lib/i18n";
-import { useTheme } from "@/components/theme-provider";
-import { cn, formatBirr, formatDate, formatTimeRange, initials } from "@/lib/utils";
+import { cn, formatBirr, formatDate, formatTimeRange, hhmm, initials } from "@/lib/utils";
 import {
   WEEKDAYS,
   addDays,
@@ -39,7 +33,7 @@ import {
 import type { BookingWithRelations, FieldSlot } from "@/types/database";
 import type { OperatorField } from "@/lib/data/operator";
 import {
-  addSlot,
+  addBooking,
   deleteSlot,
   setBookingPayment,
   setBookingStatus,
@@ -47,6 +41,13 @@ import {
 } from "../actions";
 
 const INITIAL: ActionState = { ok: false };
+
+/** A group the operator can put on an hour: one of the squads on their pitches. */
+export interface GroupOption {
+  id: string;
+  title: string;
+  fieldId: string;
+}
 
 /** One slot on the calendar with whatever booking is attached to it. */
 interface Entry {
@@ -58,40 +59,45 @@ interface Entry {
 type Tone = "held" | "request" | "open" | "blocked";
 
 /**
- * held:    approved and paid, the pitch is theirs (green)
- * request: a booking exists but is pending or unpaid (amber)
+ * held:    booked and paid, the pitch is theirs (green)
+ * request: a booking exists but is still unpaid (amber)
  * open:    published, nobody has it yet (outline)
  * blocked: the operator took it off sale (muted)
  */
 function toneOf(e: Entry): Tone {
-  if (e.booking) {
-    return e.booking.status === "approved" && e.booking.payment_status === "paid"
-      ? "held"
-      : "request";
-  }
+  if (e.booking) return e.booking.payment_status === "paid" ? "held" : "request";
   return e.slot.status === "blocked" ? "blocked" : "open";
 }
 
+/** The hours the form offers, each one hour long: 06:00 to 22:00. */
+const HOURS = Array.from({ length: 17 }, (_, i) => `${String(i + 6).padStart(2, "0")}:00`);
+
+/** "16:00" → "17:00". */
+const hourAfter = (start: string) =>
+  `${String(Number(start.slice(0, 2)) + 1).padStart(2, "0")}:00`;
+
 /**
- * Operator calendar, per the Operator Calendar design: a month grid whose
- * cells carry one chip per booking (green when paid and held, amber while a
- * request is unpaid), a "Scheduled" rail for the selected day with approve,
- * cancel, mark paid, and delete controls, and a publish slot form that drops
- * a new slot onto that day.
+ * Operator calendar, per the Operator Calendar design: one sheet holding a
+ * month grid whose cells carry one chip per booking (green when paid and
+ * held, amber while unpaid), and a "Scheduled" rail for the selected day with
+ * a card per hour (field, paid or unpaid, time, the team) plus the "Add
+ * booking" form that puts a group on one hour of one pitch that day.
+ * Language, theme and the bell live in the shell's top bar.
  */
 export default function OperatorCalendarClient({
   fields,
   bookings,
+  groups,
   today,
 }: {
   fields: OperatorField[];
   bookings: BookingWithRelations[];
+  groups: GroupOption[];
   /** Today's date in Addis Ababa, `yyyy-mm-dd`, decided on the server. */
   today: string;
 }) {
   const t = useT();
-  const { lang, toggle: toggleLang } = useLanguage();
-  const { toggle: toggleTheme } = useTheme();
+  const { lang } = useLanguage();
 
   const start = parseKey(today);
   const [view, setView] = useState({ y: start.y, m: start.m });
@@ -126,6 +132,8 @@ export default function OperatorCalendarClient({
   const cells = monthCells(view.y, view.m);
   const dayEntries = byDate.get(selected) ?? [];
   const sel = parseKey(selected);
+  const dayLabelEn = `${monthName(sel.m, "en").slice(0, 3)} ${sel.d}, ${sel.y}`;
+  const dayLabelAm = `${monthName(sel.m, "am")} ${sel.d}፣ ${sel.y}`;
 
   const selectDay = (key: string) => {
     setSelected(key);
@@ -135,58 +143,17 @@ export default function OperatorCalendarClient({
 
   return (
     <>
-      <header className="mb-6 flex flex-wrap items-end gap-3">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-extrabold tracking-tight">
-            {t("Calendar", "የቀን መቁጠሪያ")}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t(
-              "Every slot on your pitches: who booked it, and who paid.",
-              "በሜዳዎችዎ ላይ ያለ እያንዳንዱ ክፍተት፡ ማን እንደያዘ እና ማን እንደከፈለ።",
-            )}
-          </p>
-        </div>
-        <div className="hidden items-center gap-2 lg:flex">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={toggleLang}
-            translate="no"
-            className="notranslate"
-            aria-label={lang === "am" ? "Switch to English" : "ወደ አማርኛ ቀይር"}
-          >
-            <span
-              className={cn(
-                "font-bold",
-                lang === "en" ? "text-pitch" : "text-muted-foreground",
-              )}
-            >
-              EN
-            </span>
-            <span className="text-muted-foreground/40">/</span>
-            <span
-              className={cn(
-                "font-ethiopic font-bold",
-                lang === "am" ? "text-pitch" : "text-muted-foreground",
-              )}
-            >
-              አማ
-            </span>
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            onClick={toggleTheme}
-            aria-label={t("Toggle light or dark theme", "ብርሃን ወይም ጨለማ ገጽታ ቀይር")}
-          >
-            <Sun className="hidden dark:block" />
-            <Moon className="dark:hidden" />
-          </Button>
-        </div>
-      </header>
+      <Reveal as="header" className="mb-6">
+        <h1 className="text-2xl font-extrabold tracking-tight">
+          {t("Calendar", "የቀን መቁጠሪያ")}
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {t(
+            "Every slot on your pitches: who booked it, and who paid.",
+            "በሜዳዎችዎ ላይ ያለ እያንዳንዱ ክፍተት፡ ማን እንደያዘ እና ማን እንደከፈለ።",
+          )}
+        </p>
+      </Reveal>
 
       {fields.length === 0 ? (
         <Reveal className="reveal-pop">
@@ -204,7 +171,7 @@ export default function OperatorCalendarClient({
         </Reveal>
       ) : (
         <Reveal delay={60} className="reveal-pop">
-          <Card className="admin-card p-4 sm:p-6">
+          <div className="op-sheet">
             <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
               {/* ---------------------------------------------------------- */}
               {/* Month grid                                                 */}
@@ -215,15 +182,6 @@ export default function OperatorCalendarClient({
                     {monthName(view.m, lang)}{" "}
                     <span className="font-extrabold text-pitch">{view.y}</span>
                   </h2>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="hidden sm:inline-flex"
-                    onClick={() => selectDay(today)}
-                  >
-                    {t("Today", "ዛሬ")}
-                  </Button>
                   <Button
                     type="button"
                     variant="outline"
@@ -261,7 +219,6 @@ export default function OperatorCalendarClient({
                     const isSel = key === selected;
                     const isToday = key === today;
                     const chips = list.filter((e) => e.booking).slice(0, 3);
-                    const open = list.filter((e) => toneOf(e) === "open").length;
                     return (
                       <button
                         key={key}
@@ -270,7 +227,7 @@ export default function OperatorCalendarClient({
                         aria-pressed={isSel}
                         aria-label={formatDate(key)}
                         className={cn(
-                          "relative flex min-h-[52px] flex-col items-stretch gap-[2px] rounded-[0.7rem] border bg-card p-1 text-left transition-[border-color,background-color,transform] hover:-translate-y-0.5 hover:border-pitch/45 motion-reduce:transform-none sm:min-h-[96px] sm:px-2 sm:py-1.5",
+                          "relative flex min-h-[56px] flex-col items-stretch gap-[2px] rounded-[0.7rem] border bg-card p-1 text-left transition-[border-color,background-color,transform] hover:-translate-y-0.5 hover:border-pitch/45 motion-reduce:transform-none sm:min-h-[96px] sm:px-2 sm:py-1.5",
                           isSel
                             ? "border-dashed border-pitch bg-pitch/10"
                             : "border-border",
@@ -293,18 +250,10 @@ export default function OperatorCalendarClient({
                             {e.booking?.group?.title ?? e.field.name}
                           </span>
                         ))}
-                        {open > 0 && (
-                          <span className="hidden truncate text-[0.7rem] text-muted-foreground sm:block">
-                            {t(`${open} open`, `${open} ክፍት`)}
-                          </span>
-                        )}
-                        {list.length > 0 && (
+                        {chips.length > 0 && (
                           <span
                             aria-hidden
-                            className={cn(
-                              "absolute bottom-[5px] left-1/2 h-[5px] w-[5px] -translate-x-1/2 rounded-full sm:hidden",
-                              chips.length > 0 ? "bg-pitch" : "bg-muted-foreground/60",
-                            )}
+                            className="absolute bottom-[5px] left-1/2 h-[5px] w-[5px] -translate-x-1/2 rounded-full bg-pitch sm:hidden"
                           />
                         )}
                       </button>
@@ -320,10 +269,6 @@ export default function OperatorCalendarClient({
                     <span className="h-[10px] w-[3px] rounded-sm bg-amber-600 dark:bg-amber-300" />
                     {t("Unpaid request", "ያልተከፈለ ጥያቄ")}
                   </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-[10px] w-[3px] rounded-sm bg-muted-foreground/50" />
-                    {t("Open slot", "ክፍት ክፍተት")}
-                  </span>
                 </div>
               </section>
 
@@ -335,11 +280,7 @@ export default function OperatorCalendarClient({
                   <div className="min-w-0 flex-1">
                     <h2 className="text-[1.2rem] font-bold">{t("Scheduled", "የታቀደ")}</h2>
                     <p className="text-[0.82rem] text-muted-foreground">
-                      {t(
-                        `${monthName(sel.m, "en").slice(0, 3)} ${sel.d}, ${sel.y}`,
-                        `${monthName(sel.m, "am")} ${sel.d}፣ ${sel.y}`,
-                      )}
-                      {selected === today && ` · ${t("today", "ዛሬ")}`}
+                      {t(dayLabelEn, dayLabelAm)}
                     </p>
                   </div>
                   <Button
@@ -373,7 +314,7 @@ export default function OperatorCalendarClient({
                     >
                       <div className="mb-1.5 flex items-center gap-2.5">
                         <span className="text-[0.8rem] font-semibold text-muted-foreground">
-                          {e.slot.start_time}
+                          {hhmm(e.slot.start_time)}
                         </span>
                         <span className="h-px flex-1 bg-border" />
                       </div>
@@ -381,10 +322,10 @@ export default function OperatorCalendarClient({
                     </div>
                   ))
                 ) : (
-                  <div className="mb-3 rounded-[0.7rem] border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+                  <div className="mb-2 rounded-[0.7rem] border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
                     {selected < today
                       ? t("Nothing was scheduled this day.", "በዚህ ቀን የታቀደ ነገር አልነበረም።")
-                      : t("No slots this day yet. Publish one below.", "በዚህ ቀን እስካሁን ክፍተት የለም። ከታች ያውጡ።")}
+                      : t("No bookings this day. Add one below.", "በዚህ ቀን ማስያዣ የለም። ከታች ያክሉ።")}
                   </div>
                 )}
 
@@ -395,30 +336,29 @@ export default function OperatorCalendarClient({
                     onClick={() => setShowForm(true)}
                   >
                     <Plus />
-                    {t("Publish a slot", "ክፍተት ያውጡ")}
+                    {t("Add booking", "ማስያዣ ያክሉ")}
                   </Button>
                 )}
                 {selected >= today && showForm && (
-                  <PublishSlotForm
+                  <AddBookingForm
                     fields={fields}
+                    groups={groups}
                     date={selected}
-                    label={t(
-                      `${monthName(sel.m, "en").slice(0, 3)} ${sel.d}, ${sel.y}`,
-                      `${monthName(sel.m, "am")} ${sel.d}፣ ${sel.y}`,
-                    )}
+                    labelEn={dayLabelEn}
+                    labelAm={dayLabelAm}
                     onClose={() => setShowForm(false)}
                   />
                 )}
               </aside>
             </div>
-          </Card>
+          </div>
         </Reveal>
       )}
     </>
   );
 }
 
-// --- One slot on the selected day --------------------------------------------
+// --- One hour on the selected day --------------------------------------------
 
 function ScheduledCard({ entry: e }: { entry: Entry }) {
   const t = useT();
@@ -435,11 +375,7 @@ function ScheduledCard({ entry: e }: { entry: Entry }) {
     tone === "held" ? (
       <Badge variant="success">{t("Paid", "ተከፍሏል")}</Badge>
     ) : tone === "request" ? (
-      <Badge variant="warning">
-        {b?.payment_status === "paid"
-          ? t("Awaiting approval", "ማጽደቅ በመጠበቅ ላይ")
-          : t("Unpaid", "አልተከፈለም")}
-      </Badge>
+      <Badge variant="warning">{t("Unpaid", "አልተከፈለም")}</Badge>
     ) : tone === "blocked" ? (
       <Badge variant="muted">{t("Blocked", "ተዘግቷል")}</Badge>
     ) : (
@@ -478,13 +414,7 @@ function ScheduledCard({ entry: e }: { entry: Entry }) {
               {b.group?.title ?? t("Booking", "ቦታ ማስያዣ")}
             </span>
             <span className="block text-[0.7rem] text-muted-foreground">
-              {b.status === "pending"
-                ? t("request", "ጥያቄ")
-                : b.status === "completed"
-                  ? t("played", "ተጫውቷል")
-                  : t("team", "ቡድን")}
-              {" · "}
-              {formatBirr(e.slot.price)}
+              {t("team", "ቡድን")}
             </span>
           </span>
         </div>
@@ -546,25 +476,39 @@ function ScheduledCard({ entry: e }: { entry: Entry }) {
   );
 }
 
-// --- Publish a slot onto the selected day -------------------------------------
+// --- Add a booking onto the selected day -------------------------------------
 
-function PublishSlotForm({
+function AddBookingForm({
   fields,
+  groups,
   date,
-  label,
+  labelEn,
+  labelAm,
   onClose,
 }: {
   fields: OperatorField[];
+  groups: GroupOption[];
   date: string;
-  label: string;
+  labelEn: string;
+  labelAm: string;
   onClose: () => void;
 }) {
   const t = useT();
-  const [state, formAction, pending] = useActionState(addSlot, INITIAL);
+  const [state, formAction, pending] = useActionState(addBooking, INITIAL);
   const [fieldId, setFieldId] = useState(fields[0]?.id ?? "");
-  const field = fields.find((f) => f.id === fieldId) ?? fields[0];
+  const [groupId, setGroupId] = useState(
+    () => groups.find((g) => g.fieldId === fields[0]?.id)?.id ?? "",
+  );
 
-  // A successful publish closes the form; the revalidated page shows the slot.
+  const onThisField = groups.filter((g) => g.fieldId === fieldId);
+  const elsewhere = groups.filter((g) => g.fieldId !== fieldId);
+
+  // Changing the field defaults the group to the first squad on that field.
+  useEffect(() => {
+    setGroupId(groups.find((g) => g.fieldId === fieldId)?.id ?? "");
+  }, [fieldId, groups]);
+
+  // A successful save closes the form; the revalidated page shows the hour.
   useEffect(() => {
     if (state.ok) onClose();
   }, [state, onClose]);
@@ -574,20 +518,20 @@ function PublishSlotForm({
       action={formAction}
       className="mt-1 rounded-[0.8rem] border border-pitch/40 bg-card p-4"
     >
-      <p className="text-[0.9rem] font-bold">{t("Publish a slot", "ክፍተት ያውጡ")}</p>
+      <p className="text-[0.9rem] font-bold">{t("New booking", "አዲስ ማስያዣ")}</p>
       <p className="mb-3 text-[0.7rem] text-muted-foreground">
         {t(
-          `${label}. Open for booking as soon as it's published.`,
-          `${label}። እንደወጣ ወዲያውኑ ለማስያዝ ክፍት ይሆናል።`,
+          `${labelEn}. Unpaid until you mark it paid.`,
+          `${labelAm}። እስኪከፈል ድረስ ያልተከፈለ ነው።`,
         )}
       </p>
       <input type="hidden" name="date" value={date} />
 
-      <Label htmlFor="pub-field" className="text-xs">
+      <Label htmlFor="ab-field" className="text-xs">
         {t("Field", "ሜዳ")}
       </Label>
       <Select
-        id="pub-field"
+        id="ab-field"
         name="field_id"
         value={fieldId}
         onChange={(e) => setFieldId(e.target.value)}
@@ -600,49 +544,50 @@ function PublishSlotForm({
         ))}
       </Select>
 
-      <div className="grid grid-cols-2 gap-2">
-        <div>
-          <Label htmlFor="pub-start" className="text-xs">
-            {t("Start", "መጀመሪያ")}
-          </Label>
-          <Input id="pub-start" name="start_time" type="time" required defaultValue="18:00" />
-        </div>
-        <div>
-          <Label htmlFor="pub-end" className="text-xs">
-            {t("End", "መጨረሻ")}
-          </Label>
-          <Input id="pub-end" name="end_time" type="time" required defaultValue="19:00" />
-        </div>
-      </div>
-
-      <Label htmlFor="pub-price" className="mt-2.5 text-xs">
-        {t("Price (Br)", "ዋጋ (ብር)")}
+      <Label htmlFor="ab-hour" className="text-xs">
+        {t("Hour", "ሰዓት")}
       </Label>
-      <Input
-        id="pub-price"
-        name="price"
-        type="number"
-        min={0}
-        key={field?.id}
-        defaultValue={field?.price_per_hour ?? 0}
-        className="mb-3"
-      />
+      <Select id="ab-hour" name="start_time" defaultValue="18:00" className="mb-2.5">
+        {HOURS.map((h) => (
+          <option key={h} value={h}>
+            {formatTimeRange(h, hourAfter(h))}
+          </option>
+        ))}
+      </Select>
+
+      <Label htmlFor="ab-group" className="text-xs">
+        {t("Group", "ቡድን")}
+      </Label>
+      <Select
+        id="ab-group"
+        name="group_id"
+        value={groupId}
+        onChange={(e) => setGroupId(e.target.value)}
+        className="mb-3.5"
+      >
+        {onThisField.map((g) => (
+          <option key={g.id} value={g.id}>
+            {g.title}
+          </option>
+        ))}
+        {elsewhere.map((g) => (
+          <option key={g.id} value={g.id}>
+            {g.title} · {t("plays elsewhere", "ሌላ ቦታ ይጫወታል")}
+          </option>
+        ))}
+        <option value="">{t("No group yet: publish as an open slot", "ገና ቡድን የለም፡ እንደ ክፍት ክፍተት ያውጡ")}</option>
+      </Select>
 
       {state.error && (
         <p className="mb-2 flex items-center gap-1.5 text-sm text-red-600 dark:text-red-400">
           <AlertCircle className="h-4 w-4" /> {state.error}
         </p>
       )}
-      {state.ok && (
-        <p className="mb-2 flex items-center gap-1.5 text-sm text-emerald-700 dark:text-emerald-400">
-          <CheckCircle2 className="h-4 w-4" /> {t("Slot published.", "ክፍተቱ ወጥቷል።")}
-        </p>
-      )}
 
       <div className="flex items-center gap-2">
         <Button type="submit" size="sm" className="flex-1" disabled={pending}>
-          {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-          {t("Publish", "አውጣ")}
+          {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+          {groupId ? t("Save booking", "ማስያዣ ያስቀምጡ") : t("Publish slot", "ክፍተት ያውጡ")}
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={onClose}>
           {t("Close", "ዝጋ")}

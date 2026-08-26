@@ -233,3 +233,124 @@ export async function getOperatorBadges(
     openEscalations: reportsRes.count ?? 0,
   };
 }
+
+// ---------------------------------------------------------------------------
+// The bell
+// ---------------------------------------------------------------------------
+
+import { formatDate } from "@/lib/utils";
+import type { ConsoleNotification } from "@/lib/data/notifications";
+
+/**
+ * What lands in the operator's bell, newest first: booking requests waiting
+ * on them, groups that formed on their pitches in the last month, and the
+ * admin's rulings on what they escalated. Requests drop out once approved or
+ * cancelled, so the feed empties as the work is done.
+ */
+export async function getOperatorNotifications(
+  operatorId: string,
+  limit = 20,
+): Promise<ConsoleNotification[]> {
+  const supabase = await createClient();
+  if (!supabase) return [];
+
+  const { data: fieldRows } = await supabase
+    .from("fields")
+    .select("id, name")
+    .eq("operator_id", operatorId);
+
+  const fields = (fieldRows as { id: string; name: string }[] | null) ?? [];
+  const fieldName = new Map(fields.map((f) => [f.id, f.name]));
+  const fieldIds = fields.map((f) => f.id);
+
+  const monthAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+
+  const [bookingsRes, groupsRes, rulingsRes] = await Promise.all([
+    fieldIds.length > 0
+      ? supabase
+          .from("bookings")
+          .select(
+            "id, field_id, created_at, slot:field_slots(date, start_time), group:groups(title)",
+          )
+          .in("field_id", fieldIds)
+          .eq("status", "pending")
+          .order("created_at", { ascending: false })
+          .limit(limit)
+      : Promise.resolve({ data: null }),
+    fieldIds.length > 0
+      ? supabase
+          .from("groups")
+          .select("id, field_id, title, created_at")
+          .in("field_id", fieldIds)
+          .gte("created_at", monthAgo)
+          .order("created_at", { ascending: false })
+          .limit(limit)
+      : Promise.resolve({ data: null }),
+    supabase
+      .from("reports")
+      .select("id, reason, status, resolved_at")
+      .eq("reported_by", operatorId)
+      .neq("status", "pending")
+      .not("resolved_at", "is", null)
+      .order("resolved_at", { ascending: false })
+      .limit(limit),
+  ]);
+
+  const items: ConsoleNotification[] = [];
+
+  // PostgREST types an embedded one-to-one as an array; it is a single row.
+  const one = <T,>(v: T | T[] | null | undefined): T | null =>
+    Array.isArray(v) ? (v[0] ?? null) : (v ?? null);
+
+  type BookingRow = {
+    id: string;
+    field_id: string;
+    created_at: string;
+    slot: { date: string; start_time: string } | { date: string; start_time: string }[] | null;
+    group: { title: string } | { title: string }[] | null;
+  };
+  for (const b of (bookingsRes.data as BookingRow[] | null) ?? []) {
+    const slot = one(b.slot);
+    const group = one(b.group);
+    const when = slot ? `${formatDate(slot.date)} ${slot.start_time}` : "";
+    items.push({
+      id: `booking-${b.id}`,
+      kind: "booking",
+      title: "Booking request waiting for approval",
+      titleAm: "የማስያዝ ጥያቄ ማጽደቅ በመጠበቅ ላይ",
+      body: [group?.title, fieldName.get(b.field_id), when].filter(Boolean).join(" · "),
+      href: "/dashboard/operator#bookings",
+      createdAt: b.created_at,
+    });
+  }
+
+  type GroupRow = { id: string; field_id: string; title: string; created_at: string };
+  for (const g of (groupsRes.data as GroupRow[] | null) ?? []) {
+    items.push({
+      id: `group-${g.id}`,
+      kind: "group",
+      title: "New group formed on your pitch",
+      titleAm: "በሜዳዎ ላይ አዲስ ቡድን ተፈጠረ",
+      body: [g.title, fieldName.get(g.field_id)].filter(Boolean).join(" · "),
+      href: "/dashboard/operator/groups",
+      createdAt: g.created_at,
+    });
+  }
+
+  type RulingRow = { id: string; reason: string; status: string; resolved_at: string };
+  for (const r of (rulingsRes.data as RulingRow[] | null) ?? []) {
+    items.push({
+      id: `ruling-${r.id}`,
+      kind: "ruling",
+      title: "The admin ruled on your escalation",
+      titleAm: "አስተዳዳሪው በጉዳይዎ ላይ ወስኗል",
+      body: `${r.reason} · ${r.status.replace(/_/g, " ")}`,
+      href: "/dashboard/operator/reports",
+      createdAt: r.resolved_at,
+    });
+  }
+
+  return items
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, limit);
+}

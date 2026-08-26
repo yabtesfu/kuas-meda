@@ -1,5 +1,5 @@
 import { getUserWithProfile } from "@/lib/auth/get-user";
-import { getOperatorBadges } from "@/lib/data/operator";
+import { getOperatorBadges, getOperatorNotifications } from "@/lib/data/operator";
 import { OperatorShell } from "@/components/operator/operator-shell";
 
 /**
@@ -23,8 +23,13 @@ export default async function OperatorSectionLayout({
     profile?.role === "field_operator" &&
     profile.operator_status === "approved";
 
-  const badges =
-    approved && user ? await getOperatorBadges(user.id) : undefined;
+  const [badges, notifications] =
+    approved && user
+      ? await Promise.all([
+          getOperatorBadges(user.id),
+          getOperatorNotifications(user.id),
+        ])
+      : [undefined, []];
 
   return (
     <OperatorShell
@@ -33,6 +38,7 @@ export default async function OperatorSectionLayout({
       avatarUrl={profile?.avatar_url}
       locked={!approved}
       badges={badges}
+      notifications={notifications}
     >
       {children}
     </OperatorShell>

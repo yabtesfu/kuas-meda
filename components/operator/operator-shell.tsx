@@ -7,10 +7,12 @@ import { LogoMark } from "@/components/logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LogoutButton } from "@/components/logout-button";
+import { NotificationBell } from "@/components/admin/notification-bell";
 import { operatorNav } from "@/lib/nav";
 import { useT, useLanguage } from "@/lib/i18n";
 import { useTheme } from "@/components/theme-provider";
 import { cn, initials } from "@/lib/utils";
+import type { ConsoleNotification } from "@/lib/data/notifications";
 
 /** Counts that ride the nav icons as amber pills. */
 export interface OperatorBadges {
@@ -21,6 +23,11 @@ export interface OperatorBadges {
 }
 
 const NO_BADGES: OperatorBadges = { pendingBookings: 0, openEscalations: 0 };
+
+/** The three doors out of the console sections. They render inside the shell too. */
+const ABOUT_HREF = "/dashboard/operator/about";
+const SUPPORT_HREF = "/dashboard/operator/support";
+const REACH_ADMIN_HREF = "/dashboard/operator/reach-admin";
 
 /**
  * Field operator console chrome. The same shell language as the admin
@@ -33,10 +40,16 @@ const NO_BADGES: OperatorBadges = { pendingBookings: 0, openEscalations: 0 };
  * The rail carries the console sections, then About, Support, and the
  * "Reach the admin" door, then Log out.
  *
- * Mobile (<lg): the rail hides; a sticky app bar (logo, language, theme,
- * reach the admin, log out) sits on top and a fixed bottom tab bar holds
- * the five console sections. The public SiteHeader and SiteFooter are hidden
- * on operator routes entirely.
+ * At EVERY size a sticky top bar carries the three console wide controls,
+ * language, theme, and notifications, so they are reachable from any
+ * operator screen. Below lg the same bar also holds the logo, the reach the
+ * admin door, and log out, and a fixed bottom tab bar holds the five console
+ * sections. The public SiteHeader and SiteFooter are hidden on operator
+ * routes entirely.
+ *
+ * About, Support, and Reach the admin all render INSIDE this shell (they
+ * live under /dashboard/operator), so the chrome never changes on the way
+ * there and back.
  *
  * `locked` is the holding state for an operator an admin has not approved
  * yet (or has rejected or suspended): the sections collapse to the holding
@@ -48,6 +61,7 @@ export function OperatorShell({
   avatarUrl,
   locked = false,
   badges = NO_BADGES,
+  notifications = [],
   children,
 }: {
   name?: string | null;
@@ -55,6 +69,8 @@ export function OperatorShell({
   avatarUrl?: string | null;
   locked?: boolean;
   badges?: OperatorBadges;
+  /** Booking requests, new groups and admin rulings, for the bell. */
+  notifications?: ConsoleNotification[];
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -73,13 +89,21 @@ export function OperatorShell({
       )
     : operatorNav;
 
+  const onDoor = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
+  const onAnyDoor =
+    onDoor(ABOUT_HREF) || onDoor(SUPPORT_HREF) || onDoor(REACH_ADMIN_HREF);
+
   // Exactly one link lights up: the LONGEST href that owns the current path
   // (same rule as SiteHeader, so "My fields" does not stay lit on subpages).
-  const activeHref = nav.reduce<string | null>((best, item) => {
-    const owns = pathname === item.href || pathname.startsWith(`${item.href}/`);
-    if (!owns) return best;
-    return best && best.length >= item.href.length ? best : item.href;
-  }, null);
+  // On a door page nothing in the section nav is lit; the door itself is.
+  const activeHref = onAnyDoor
+    ? null
+    : nav.reduce<string | null>((best, item) => {
+        const owns = pathname === item.href || pathname.startsWith(`${item.href}/`);
+        if (!owns) return best;
+        return best && best.length >= item.href.length ? best : item.href;
+      }, null);
 
   const badgeFor = (href: string) => {
     if (locked) return 0;
@@ -108,6 +132,14 @@ export function OperatorShell({
       </span>
     );
 
+  const doorClass = (active: boolean) =>
+    cn(
+      "admin-rail__pill flex h-10 items-center gap-3 overflow-hidden whitespace-nowrap rounded-full border px-4 text-[0.82rem] font-semibold transition-colors",
+      active
+        ? "border-pitch/40 bg-[rgba(34,197,94,0.12)] text-pitch-dark dark:bg-[rgba(34,197,94,0.16)] dark:text-[#4ade80]"
+        : "border-border bg-card text-foreground hover:bg-muted",
+    );
+
   return (
     <div className="flex min-h-screen items-stretch">
       {/* Spacer keeps the canvas clear of the fixed rail without reflowing
@@ -133,7 +165,7 @@ export function OperatorShell({
               </span>
             </Link>
 
-            {/* Who's signed in: the whole row is the door to the profile. */}
+            {/* Who is signed in: the whole row is the door to the profile. */}
             <Link
               href="/profile"
               aria-label={t("My profile", "የእኔ መገለጫ")}
@@ -196,14 +228,15 @@ export function OperatorShell({
 
             <div className="flex-1" />
 
-            {/* Doors out of the console. Pills are 52px wide while the rail
+            {/* Doors out of the sections. Pills are 52px wide while the rail
                 is collapsed (icon centred under the nav icons) and grow to
                 the full width once it opens. */}
             <div className="flex shrink-0 flex-col gap-1.5">
               {!locked && (
                 <Link
-                  href="/about"
-                  className="admin-rail__pill flex h-10 items-center gap-3 overflow-hidden whitespace-nowrap rounded-full border border-border bg-card px-4 text-[0.82rem] font-semibold text-foreground transition-colors hover:bg-muted"
+                  href={ABOUT_HREF}
+                  aria-current={onDoor(ABOUT_HREF) ? "page" : undefined}
+                  className={doorClass(onDoor(ABOUT_HREF))}
                 >
                   <Globe className="h-5 w-5 shrink-0" />
                   <span className="admin-rail__label truncate">
@@ -212,8 +245,9 @@ export function OperatorShell({
                 </Link>
               )}
               <Link
-                href="/support"
-                className="admin-rail__pill flex h-10 items-center gap-3 overflow-hidden whitespace-nowrap rounded-full border border-border bg-card px-4 text-[0.82rem] font-semibold text-foreground transition-colors hover:bg-muted"
+                href={SUPPORT_HREF}
+                aria-current={onDoor(SUPPORT_HREF) ? "page" : undefined}
+                className={doorClass(onDoor(SUPPORT_HREF))}
               >
                 <LifeBuoy className="h-5 w-5 shrink-0" />
                 <span className="admin-rail__label truncate">
@@ -222,13 +256,14 @@ export function OperatorShell({
               </Link>
               {!locked && (
                 <Link
-                  href="/dashboard/operator/reach-admin"
-                  aria-current={
-                    pathname.startsWith("/dashboard/operator/reach-admin")
-                      ? "page"
-                      : undefined
-                  }
-                  className="admin-rail__pill flex h-10 items-center gap-3 overflow-hidden whitespace-nowrap rounded-full bg-navy px-4 text-[0.82rem] font-semibold text-white shadow-[inset_0_0_0_1px_rgba(34,197,94,0.35)] transition-colors hover:bg-navy-800 hover:text-white"
+                  href={REACH_ADMIN_HREF}
+                  aria-current={onDoor(REACH_ADMIN_HREF) ? "page" : undefined}
+                  className={cn(
+                    "admin-rail__pill flex h-10 items-center gap-3 overflow-hidden whitespace-nowrap rounded-full bg-navy px-4 text-[0.82rem] font-semibold text-white transition-colors hover:bg-navy-800 hover:text-white",
+                    onDoor(REACH_ADMIN_HREF)
+                      ? "shadow-[inset_0_0_0_2px_rgba(34,197,94,0.75)]"
+                      : "shadow-[inset_0_0_0_1px_rgba(34,197,94,0.35)]",
+                  )}
                 >
                   <ShieldAlert className="h-5 w-5 shrink-0" />
                   <span className="admin-rail__label truncate">
@@ -250,27 +285,29 @@ export function OperatorShell({
       </aside>
 
       <main className="kx-canvas-light min-w-0 flex-1">
-        {/* Mobile app bar */}
-        <div className="sticky top-0 z-40 flex items-center gap-1.5 border-b border-border bg-card px-3 py-2 sm:gap-2 sm:px-4 lg:hidden">
+        {/* Console top bar: language, theme and the bell at every size; the
+            logo, reach the admin and log out join it below lg, where the rail
+            is gone. Identical on every operator screen, doors included. */}
+        <div className="sticky top-0 z-40 flex items-center gap-1 border-b border-border bg-card px-3 py-2 sm:gap-2 sm:px-4 lg:justify-end lg:px-8">
           <Link
             href="/dashboard/operator"
             aria-label="Kuas Meda"
             translate="no"
-            className="notranslate flex min-w-0 items-center gap-2"
+            className="notranslate flex min-w-0 items-center gap-2 lg:hidden"
           >
             <LogoMark className="h-7 w-7 shrink-0" idPrefix="operator-appbar" />
             <span className="hidden truncate text-[0.95rem] font-extrabold tracking-tight min-[400px]:inline">
               Kuas<span className="text-pitch">Meda</span>
             </span>
           </Link>
-          <div className="ml-auto flex shrink-0 items-center gap-1.5">
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5 lg:ml-0">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={toggleLang}
               translate="no"
-              className="notranslate h-9 gap-1 px-2 text-[0.72rem]"
+              className="notranslate h-9 gap-1 px-2 text-[0.72rem] sm:px-3 sm:text-xs"
               aria-label={lang === "am" ? "Switch to English" : "ወደ አማርኛ ቀይር"}
             >
               <span
@@ -302,15 +339,22 @@ export function OperatorShell({
               <Sun className="hidden dark:block" />
               <Moon className="dark:hidden" />
             </Button>
+            <NotificationBell
+              notifications={locked ? [] : notifications}
+              className="h-9 w-9"
+              storageKey="km-operator-notifications-seen"
+              emptyHint="Booking requests, new groups and the admin's rulings land here."
+              emptyHintAm="የማስያዝ ጥያቄዎች፣ አዲስ ቡድኖች እና የአስተዳዳሪ ውሳኔዎች እዚህ ይደርሳሉ።"
+            />
             {!locked && (
               <Button
                 asChild
                 variant="outline"
                 size="icon"
-                className="h-9 w-9"
+                className="h-9 w-9 lg:hidden"
                 aria-label={t("Reach the admin", "አስተዳዳሪ ያግኙ")}
               >
-                <Link href="/dashboard/operator/reach-admin">
+                <Link href={REACH_ADMIN_HREF}>
                   <ShieldAlert />
                 </Link>
               </Button>
@@ -318,7 +362,7 @@ export function OperatorShell({
             <LogoutButton
               variant="outline"
               size="icon"
-              className="h-9 w-9"
+              className="h-9 w-9 lg:hidden"
               aria-label={t("Log out", "ይውጡ")}
             >
               <LogOut />

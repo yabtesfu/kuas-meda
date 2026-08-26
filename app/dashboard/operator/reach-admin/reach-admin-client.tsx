@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { AlertCircle, Check, Loader2, Moon, Send, Sun } from "lucide-react";
+import { AlertCircle, Check, Loader2, Send } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,8 +10,6 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useT, useLanguage } from "@/lib/i18n";
-import { useTheme } from "@/components/theme-provider";
-import { cn } from "@/lib/utils";
 import { REACH_ADMIN_TOPICS, type ReachAdminTopic } from "@/lib/operator/reach-admin";
 import { reachAdmin, type ActionState } from "../actions";
 
@@ -37,8 +35,7 @@ export default function ReachAdminClient({
   fields: FieldOption[];
 }) {
   const t = useT();
-  const { lang, toggle: toggleLang } = useLanguage();
-  const { toggle: toggleTheme } = useTheme();
+  const { lang } = useLanguage();
   // "Send another" bumps the key, which remounts the form with fresh action
   // state instead of trying to reset useActionState by hand.
   const [formKey, setFormKey] = useState(0);
@@ -49,43 +46,6 @@ export default function ReachAdminClient({
         aria-hidden
         className="pointer-events-none absolute -top-[120px] left-1/2 h-[420px] w-[640px] max-w-[100vw] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse,rgba(74,222,128,0.18),transparent_70%)]"
       />
-
-      <header className="relative mb-6 hidden items-center justify-end gap-2 lg:flex">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={toggleLang}
-          translate="no"
-          className="notranslate"
-          aria-label={lang === "am" ? "Switch to English" : "ወደ አማርኛ ቀይር"}
-        >
-          <span
-            className={cn("font-bold", lang === "en" ? "text-pitch" : "text-muted-foreground")}
-          >
-            EN
-          </span>
-          <span className="text-muted-foreground/40">/</span>
-          <span
-            className={cn(
-              "font-ethiopic font-bold",
-              lang === "am" ? "text-pitch" : "text-muted-foreground",
-            )}
-          >
-            አማ
-          </span>
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          onClick={toggleTheme}
-          aria-label={t("Toggle light or dark theme", "ብርሃን ወይም ጨለማ ገጽታ ቀይር")}
-        >
-          <Sun className="hidden dark:block" />
-          <Moon className="dark:hidden" />
-        </Button>
-      </header>
 
       <div className="relative mx-auto max-w-[720px] pb-8 pt-2 sm:pt-6">
         <Reveal as="header" className="mb-7 text-center">

@@ -78,7 +78,7 @@ export function formatShortDate(iso: string) {
 
 /** Format a time range as "18:00 to 19:00". */
 export function formatTimeRange(start: string, end: string) {
-  return `${start} to ${end}`;
+  return `${hhmm(start)} to ${hhmm(end)}`;
 }
 
 /**
@@ -117,4 +117,12 @@ export function initials(name: string) {
     .slice(0, 2)
     .join("")
     .toUpperCase();
+}
+
+/**
+ * A Postgres `time` comes back as "18:00:00"; every label in the product
+ * wants "18:00". Anything already in that shape passes through untouched.
+ */
+export function hhmm(time: string) {
+  return /^\d{2}:\d{2}:\d{2}/.test(time) ? time.slice(0, 5) : time;
 }

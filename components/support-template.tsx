@@ -5,6 +5,7 @@ import Link from "next/link";
 import { LogoMark } from "@/components/logo";
 import { useT } from "@/lib/i18n";
 import styles from "./support-template.module.css";
+import { submitSupportRequest } from "@/app/support/actions";
 
 type Topic = "booking" | "payment" | "account" | "safety" | "feedback";
 
@@ -66,12 +67,20 @@ function FloatingPin() {
  * The footer here replaces the site-wide one for this route only (see
  * <GlobalFooter />), which is why the markup is duplicated rather than reused.
  */
-export function SupportTemplate() {
+/**
+ * `embedded` renders the page as one block inside a console shell (the
+ * operator's /dashboard/operator/support): a <div> rather than a second
+ * <main>, no negative top margin, rounded corners, and the aurora kept
+ * inside the block instead of covering the console rail.
+ */
+export function SupportTemplate({ embedded = false }: { embedded?: boolean }) {
   const t = useT();
+  const Root = embedded ? "div" : "main";
   const formRef = React.useRef<HTMLFormElement>(null);
   const [topic, setTopic] = React.useState<Topic>("booking");
   const [submitting, setSubmitting] = React.useState(false);
   const [submitted, setSubmitted] = React.useState<Submitted | null>(null);
+  const [sendError, setSendError] = React.useState<string | null>(null);
   const [openFaq, setOpenFaq] = React.useState(0);
 
   const topics: { key: Topic; label: string }[] = [
@@ -86,7 +95,7 @@ export function SupportTemplate() {
     {
       q: t("Can I cancel a field booking?", "የሜዳ ማስያዣን መሰረዝ እችላለሁ?"),
       a: t(
-        "Cancellation depends on the field operator's policy and how close the booking is to kick-off. Include the field, date, and booking reference in your request.",
+        "Cancellation depends on the field operator's policy and how close the booking is to kick off. Include the field, date, and booking reference in your request.",
         "ስረዛው በሜዳ አንቀሳቃሹ ፖሊሲ እና ማስያዣው ለጨዋታው ምን ያህል እንደቀረው ይወሰናል። ሜዳውን፣ ቀኑን እና የማስያዣ ማጣቀሻውን ያካትቱ።",
       ),
     },
@@ -164,7 +173,30 @@ export function SupportTemplate() {
     };
 
     setSubmitting(true);
-    window.setTimeout(() => {
+    setSendError(null);
+    void (async () => {
+      const result = await submitSupportRequest({
+        reference: request.reference,
+        topic: request.topic,
+        fullName: request.fullName,
+        email: request.email,
+        phone: request.phone,
+        role: request.role,
+        message: request.message,
+      });
+      setSubmitting(false);
+      if (!result.ok) {
+        // Never swallow it: the old version only wrote to localStorage, so a
+        // failure looked exactly like a success and the request vanished.
+        setSendError(
+          t(
+            "We could not send that. Please try again, or email us directly.",
+            "ልንልከው አልቻልንም። እባክዎ እንደገና ይሞክሩ፣ ወይም በቀጥታ ኢሜይል ያድርጉልን።",
+          ),
+        );
+        return;
+      }
+      // A local echo so someone can find their own reference number later.
       try {
         const current = JSON.parse(
           localStorage.getItem("kuas-meda-support-requests") ?? "[]",
@@ -177,19 +209,19 @@ export function SupportTemplate() {
       } catch {
         // Private browsing can block storage; the confirmation still works.
       }
-      setSubmitting(false);
       setSubmitted({ reference, firstName: fullName.split(" ")[0] || fullName });
-    }, 650);
+    })();
   }
 
   function startOver() {
     formRef.current?.reset();
     setTopic("booking");
     setSubmitted(null);
+    setSendError(null);
   }
 
   return (
-    <main className={styles.page}>
+    <Root className={embedded ? `${styles.page} ${styles.embedded}` : styles.page}>
       <div aria-hidden className={styles.aurora} />
 
       <div className={styles.wrap}>
@@ -392,6 +424,23 @@ export function SupportTemplate() {
                   )}
                 </label>
 
+                {sendError && (
+                  <p
+                    role="alert"
+                    style={{
+                      margin: "0 0 0.75rem",
+                      borderRadius: "0.75rem",
+                      border: "1px solid rgba(239,68,68,0.35)",
+                      background: "rgba(239,68,68,0.12)",
+                      padding: "0.7rem 0.9rem",
+                      fontSize: "0.85rem",
+                      color: "#fca5a5",
+                    }}
+                  >
+                    {sendError}
+                  </p>
+                )}
+
                 <button type="submit" className={styles.send} disabled={submitting}>
                   {submitting
                     ? t("Sending...", "በመላክ ላይ...")
@@ -497,6 +546,6 @@ export function SupportTemplate() {
           <span>KuasMeda</span>
         </div>
       </footer>
-    </main>
+    </Root>
   );
 }

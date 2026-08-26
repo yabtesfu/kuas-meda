@@ -539,3 +539,124 @@ export async function reachAdmin(
   revalidatePath("/dashboard/admin/reports");
   return { ok: true, message: "Sent to the admin." };
 }
+
+// ===========================================================================
+// Adding a booking from the calendar
+// ===========================================================================
+
+const HOUR_RE = /^([01]\d|2[0-3]):00$/;
+
+/**
+ * The calendar's "Add booking": the operator puts a group on one hour of one
+ * pitch on the selected day. Walk ins and phone bookings, mostly, which is why
+ * it lands already approved but unpaid ("unpaid until you mark it paid"). If
+ * the hour is already published it is reused; otherwise it is published now at
+ * the field's hourly price. With no group chosen the hour is simply published
+ * as an open slot for a group to book.
+ */
+export async function addBooking(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const { supabase, operatorId } = await operatorContext();
+
+  const fieldId = String(formData.get("field_id") ?? "");
+  const date = String(formData.get("date") ?? "");
+  const start = String(formData.get("start_time") ?? "");
+  const groupId = String(formData.get("group_id") ?? "").trim();
+
+  if (!fieldId || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return { ok: false, error: "Pick a day and a field." };
+  }
+  if (!HOUR_RE.test(start) || start === "23:00") {
+    return { ok: false, error: "Pick an hour." };
+  }
+  const end = `${String(Number(start.slice(0, 2)) + 1).padStart(2, "0")}:00`;
+
+  const { data: field } = await supabase
+    .from("fields")
+    .select("id, price_per_hour")
+    .eq("id", fieldId)
+    .eq("operator_id", operatorId)
+    .maybeSingle();
+  if (!field) return { ok: false, error: "That field isn't assigned to you." };
+
+  if (groupId) {
+    const owned = await fieldForOwnedGroup(supabase, operatorId, groupId);
+    if (!owned) {
+      return { ok: false, error: "That group doesn't play on one of your fields." };
+    }
+  }
+
+  // Reuse the hour if it is already published, otherwise publish it now.
+  const { data: existingRows } = await supabase
+    .from("field_slots")
+    .select("id, status")
+    .eq("field_id", fieldId)
+    .eq("date", date)
+    .eq("start_time", start)
+    .limit(1);
+  const existing = (existingRows as { id: string; status: string }[] | null)?.[0];
+
+  let slotId: string;
+  let createdSlot = false;
+
+  if (existing) {
+    if (existing.status === "booked") {
+      return { ok: false, error: "That hour is already booked." };
+    }
+    if (!groupId) {
+      return { ok: false, error: "That hour is already published." };
+    }
+    slotId = existing.id;
+  } else {
+    const { data: slot, error } = await supabase
+      .from("field_slots")
+      .insert({
+        field_id: fieldId,
+        date,
+        start_time: start,
+        end_time: end,
+        price: field.price_per_hour as number,
+        status: groupId ? "booked" : "available",
+      })
+      .select("id")
+      .single();
+    if (error || !slot) {
+      return { ok: false, error: error?.message ?? "Could not publish that hour." };
+    }
+    slotId = slot.id as string;
+    createdSlot = true;
+  }
+
+  if (!groupId) {
+    revalidateOperator();
+    revalidatePath(`/fields/${fieldId}`);
+    return { ok: true, message: "Slot published." };
+  }
+
+  const { error } = await supabase.from("bookings").insert({
+    group_id: groupId,
+    field_id: fieldId,
+    slot_id: slotId,
+    booked_by: operatorId,
+    status: "approved",
+    payment_status: "unpaid",
+  });
+
+  if (error) {
+    // Don't leave an hour marked booked with nothing on it.
+    if (createdSlot) {
+      await supabase.from("field_slots").delete().eq("id", slotId);
+    }
+    return { ok: false, error: error.message };
+  }
+
+  if (!createdSlot) {
+    await supabase.from("field_slots").update({ status: "booked" }).eq("id", slotId);
+  }
+
+  revalidateOperator();
+  revalidatePath(`/fields/${fieldId}`);
+  return { ok: true, message: "Booking saved. Unpaid until you mark it paid." };
+}

@@ -61,7 +61,7 @@ export default function OperatorPendingNotice({
         <p className="mt-2 text-sm text-muted-foreground">{copy.body}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Button asChild>
-            <Link href="/support">{t("Contact support", "ድጋፍን ያነጋግሩ")}</Link>
+            <Link href="/dashboard/operator/support">{t("Contact support", "ድጋፍን ያነጋግሩ")}</Link>
           </Button>
           <Button asChild variant="outline">
             <Link href="/profile">{t("My profile", "የእኔ መገለጫ")}</Link>

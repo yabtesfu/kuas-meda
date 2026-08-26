@@ -20,6 +20,19 @@
   margin-top: -5.3rem;
   padding-top: 5.3rem;
 }
+/* Inside the operator console the page is one block on the canvas, not the
+   whole viewport: no header overlap, rounded corners, and the aurora stays
+   inside the block instead of covering the console rail. */
+.embedded {
+  margin-top: 0;
+  padding-top: 0;
+  border: 1px solid rgba(148, 163, 255, 0.14);
+  border-radius: 1.5rem;
+  overflow: hidden;
+}
+.embedded .aurora {
+  position: absolute;
+}
 .aurora {
   position: fixed;
   inset: 0;
@@ -181,7 +194,7 @@ a.infoValue:hover {
   animation: rise 0.8s ease 0.25s both;
   cursor: pointer;
   /* Hover/touch play: the float keyframes own `transform`, so the pointer
-   * reaction lives in the standalone scale/rotate channels — both compose
+   * reaction lives in the standalone scale/rotate channels, both compose
    * with the float instead of fighting it. */
   -webkit-tap-highlight-color: transparent;
 }
