@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   User,
   Building2,
+  MessageSquare,
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { StatCard } from "@/components/stat-card";
@@ -109,8 +110,12 @@ function ReportCard({ report: r }: { report: ReportWithRelations }) {
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(resolveReport, INITIAL);
 
-  const targetName =
-    r.target_type === "operator"
+  // A field operator can also write to the admin directly (Reach the admin)
+  // with nobody in particular attached; those rows carry no target at all.
+  const direct = !r.reported_player_id && !r.reported_operator_id;
+  const targetName = direct
+    ? t("no one in particular", "የተወሰነ ሰው የለም")
+    : r.target_type === "operator"
       ? (r.reported_operator?.full_name ?? t("Unknown operator", "ያልታወቀ አንቀሳቃሽ"))
       : (r.reported_player?.full_name ?? t("Unknown player", "ያልታወቀ ተጫዋች"));
 
@@ -132,7 +137,12 @@ function ReportCard({ report: r }: { report: ReportWithRelations }) {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant={r.target_type === "operator" ? "outline" : "muted"}>
-                {r.target_type === "operator" ? (
+                {direct ? (
+                  <>
+                    <MessageSquare className="h-3 w-3" />{" "}
+                    {t("Operator message", "የአንቀሳቃሽ መልእክት")}
+                  </>
+                ) : r.target_type === "operator" ? (
                   <>
                     <Building2 className="h-3 w-3" /> {t("Operator", "አንቀሳቃሽ")}
                   </>

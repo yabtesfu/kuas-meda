@@ -185,9 +185,12 @@ export default function OperatorReportsClient({
                     <div className="min-w-0">
                       <p className="font-semibold">{r.reason}</p>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        {t("About", "ስለ")}{" "}
-                        {r.reported_player?.full_name ?? t("a player", "አንድ ተጫዋች")}
-                        {r.group && ` · ${r.group.title}`} · {formatDateTime(r.created_at)}
+                        {r.reported_player_id
+                          ? `${t("About", "ስለ")} ${r.reported_player?.full_name ?? t("a player", "አንድ ተጫዋች")}`
+                          : t("Sent to the admin directly", "በቀጥታ ወደ አስተዳዳሪ ተልኳል")}
+                        {r.group && ` · ${r.group.title}`}
+                        {r.field && !r.group && ` · ${r.field.name}`} ·{" "}
+                        {formatDateTime(r.created_at)}
                       </p>
                       {r.description && (
                         <p className="mt-2 rounded-lg bg-muted/60 p-3 text-sm">

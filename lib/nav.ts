@@ -29,8 +29,9 @@ export const playerNav: DashboardNavItem[] = [
 ];
 
 export const operatorNav: DashboardNavItem[] = [
-  { href: "/dashboard/operator", label: "My fields", labelAm: "የእኔ ሜዳዎች", icon: Building2 },
-  { href: "/dashboard/operator/groups", label: "Groups & dues", labelAm: "ቡድኖች እና ክፍያ", icon: Wallet },
+  { href: "/dashboard/operator", label: "My fields", labelAm: "የእኔ ሜዳዎች", mobileLabelAm: "ሜዳዎቼ", icon: Building2 },
+  { href: "/dashboard/operator/calendar", label: "Calendar", labelAm: "የቀን መቁጠሪያ", mobileLabelAm: "ቀን መቁጠሪያ", icon: CalendarDays },
+  { href: "/dashboard/operator/groups", label: "Groups & dues", labelAm: "ቡድኖች እና ክፍያ", mobileLabel: "Groups", mobileLabelAm: "ቡድኖች", icon: Wallet },
   { href: "/dashboard/operator/reports", label: "Escalations", labelAm: "ሪፖርቶች", icon: ShieldAlert },
   { href: "/profile", label: "Profile", labelAm: "መገለጫ", icon: UserRound },
 ];

@@ -67,7 +67,7 @@ export interface OperatorGroup {
  * month's dues ledger.
  *
  * This is the screen that answers "the group paid as a whole, but did THIS
- * player pay?" — the operator marks each member individually.
+ * player pay?": the operator marks each member individually.
  */
 export async function getOperatorGroups(
   operatorId: string,
@@ -170,7 +170,7 @@ export async function getOperatorReports(
   return (data as ReportWithRelations[] | null) ?? [];
 }
 
-/** Players on this operator's fields — the pool they can report to an admin. */
+/** Players on this operator's fields: the pool they can report to an admin. */
 export async function getPlayersOnOperatorFields(
   operatorId: string,
 ): Promise<{ player: Profile; groupId: string; groupTitle: string }[]> {
@@ -194,4 +194,42 @@ export async function getPlayersOnOperatorFields(
   }
 
   return out.sort((a, b) => a.player.full_name.localeCompare(b.player.full_name));
+}
+
+/**
+ * The two counts the console shell shows as amber pills on its nav icons:
+ * booking requests waiting for the operator, and escalations still waiting
+ * on an admin. Two cheap head only queries, run on every operator screen.
+ */
+export async function getOperatorBadges(
+  operatorId: string,
+): Promise<{ pendingBookings: number; openEscalations: number }> {
+  const supabase = await createClient();
+  if (!supabase) return { pendingBookings: 0, openEscalations: 0 };
+
+  const { data: fieldRows } = await supabase
+    .from("fields")
+    .select("id")
+    .eq("operator_id", operatorId);
+  const ids = ((fieldRows as Pick<Field, "id">[] | null) ?? []).map((f) => f.id);
+
+  const [bookingsRes, reportsRes] = await Promise.all([
+    ids.length > 0
+      ? supabase
+          .from("bookings")
+          .select("id", { count: "exact", head: true })
+          .in("field_id", ids)
+          .eq("status", "pending")
+      : Promise.resolve({ count: 0 }),
+    supabase
+      .from("reports")
+      .select("id", { count: "exact", head: true })
+      .eq("reported_by", operatorId)
+      .eq("status", "pending"),
+  ]);
+
+  return {
+    pendingBookings: bookingsRes.count ?? 0,
+    openEscalations: reportsRes.count ?? 0,
+  };
 }

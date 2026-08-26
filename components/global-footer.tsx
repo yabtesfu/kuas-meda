@@ -16,7 +16,13 @@ const OWN_FOOTER = ["/support"];
 export function GlobalFooter() {
   const pathname = usePathname();
   if (OWN_FOOTER.includes(pathname)) return null;
-  // The admin console is a full-height sidebar app; no marketing footer there.
-  if (pathname.startsWith("/dashboard/admin")) return null;
+  // The admin and operator consoles are full height sidebar apps; no
+  // marketing footer there.
+  if (
+    pathname.startsWith("/dashboard/admin") ||
+    pathname.startsWith("/dashboard/operator")
+  ) {
+    return null;
+  }
   return <SiteFooter />;
 }

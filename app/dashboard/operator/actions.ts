@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireApprovedOperator } from "@/lib/auth/require-role";
+import { REACH_ADMIN_PREFIX, REACH_ADMIN_TOPICS } from "@/lib/operator/reach-admin";
 import type { DuesStatus, FieldStatus } from "@/types/database";
 
 export type ActionState = { ok: boolean; error?: string; message?: string };
@@ -18,18 +19,18 @@ const FIELD_STATUSES: FieldStatus[] = [
 const DUES_STATUSES: DuesStatus[] = ["unpaid", "paid", "waived"];
 
 /**
- * Every action here re-proves the caller is an APPROVED field operator, then
- * re-proves the target field is one of theirs. Server Actions are public HTTP
- * endpoints — the dashboard gate isn't authorization on its own.
+ * Every action here re proves the caller is an APPROVED field operator, then
+ * re proves the target field is one of theirs. Server Actions are public HTTP
+ * endpoints: the dashboard gate isn't authorization on its own.
  *
  * Note there is deliberately NO createField action: operators do not register
  * their own pitches. An admin registers a field and assigns it to them.
  */
 async function operatorContext() {
-  const { user } = await requireApprovedOperator();
+  const { user, profile } = await requireApprovedOperator();
   const supabase = await createClient();
   if (!supabase) throw new Error("Supabase isn't configured.");
-  return { supabase, operatorId: user.id };
+  return { supabase, operatorId: user.id, profile };
 }
 
 type Supa = Awaited<ReturnType<typeof createClient>>;
@@ -68,8 +69,10 @@ async function fieldForOwnedGroup(
 
 function revalidateOperator() {
   revalidatePath("/dashboard/operator");
+  revalidatePath("/dashboard/operator/calendar");
   revalidatePath("/dashboard/operator/groups");
   revalidatePath("/dashboard/operator/reports");
+  revalidatePath("/dashboard/operator/reach-admin");
 }
 
 // ===========================================================================
@@ -94,6 +97,37 @@ export async function setFieldStatus(
   revalidateOperator();
   revalidatePath("/fields");
   revalidatePath(`/fields/${fieldId}`);
+}
+
+/**
+ * The "Accepting bookings" switch on the operator home. One flip covers every
+ * field the operator runs:
+ *
+ *   off: every field that is currently "available" becomes "unavailable", so
+ *        new requests stop while existing paid bookings stay held.
+ *   on:  every "unavailable" field goes back to "available".
+ *
+ * Fields marked out of service or under construction are left alone in both
+ * directions; those are deliberate states the operator set by hand.
+ */
+export async function setAcceptingBookings(accepting: boolean): Promise<void> {
+  const { supabase, operatorId } = await operatorContext();
+
+  const from: FieldStatus = accepting ? "unavailable" : "available";
+  const to: FieldStatus = accepting ? "available" : "unavailable";
+
+  const { data } = await supabase
+    .from("fields")
+    .update({ status: to })
+    .eq("operator_id", operatorId)
+    .eq("status", from)
+    .select("id");
+
+  revalidateOperator();
+  revalidatePath("/fields");
+  for (const row of (data as { id: string }[] | null) ?? []) {
+    revalidatePath(`/fields/${row.id}`);
+  }
 }
 
 // ===========================================================================
@@ -138,7 +172,7 @@ export async function addSlot(
 
   revalidateOperator();
   revalidatePath(`/fields/${field_id}`);
-  return { ok: true };
+  return { ok: true, message: "Slot published." };
 }
 
 /** Take a slot off the schedule. */
@@ -234,7 +268,7 @@ export async function setBookingPayment(
  *
  * This is what makes "the group paid, but he didn't" visible: the group's
  * collective booking can be settled while an individual member is still marked
- * unpaid — and that member is the one the operator may remove.
+ * unpaid, and that member is the one the operator may remove.
  */
 export async function setPlayerDues(
   _prev: ActionState,
@@ -297,7 +331,7 @@ export async function setPlayerDues(
 // ===========================================================================
 
 /**
- * Remove a player from a group playing on this operator's field — the sanction
+ * Remove a player from a group playing on this operator's field: the sanction
  * for not paying their share for the month.
  *
  * The membership row is kept with status='removed' (rather than deleted) so the
@@ -434,4 +468,74 @@ export async function escalateToAdmin(
     ok: true,
     message: "Sent to the admins. They'll review it and decide what happens next.",
   };
+}
+
+// ===========================================================================
+// Reaching the admin directly
+// ===========================================================================
+
+/**
+ * The serious matters door: disputes, ban appeals, money conflicts, a problem
+ * with the field itself. Unlike an escalation this need not be about a
+ * specific player, so it lands in the same disputes queue the admin already
+ * works from, with no player attached, the operator's own field attached when
+ * the topic is their field, and a call back number folded into the message.
+ * Everyday app issues belong on /support instead.
+ */
+export async function reachAdmin(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const { supabase, operatorId, profile } = await operatorContext();
+
+  const topicRaw = String(formData.get("topic") ?? "");
+  const phone = String(formData.get("phone") ?? "").trim();
+  const message = String(formData.get("message") ?? "").trim();
+  const fieldId = String(formData.get("field_id") ?? "").trim();
+
+  const topic = REACH_ADMIN_TOPICS.find((t) => t.value === topicRaw);
+  if (!topic) return { ok: false, error: "Choose what this is about." };
+  if (message.length < 10) {
+    return {
+      ok: false,
+      error: "Describe what happened in a sentence or two, so the admin can act on it.",
+    };
+  }
+  if (message.length > 2000) {
+    return { ok: false, error: "Keep the message under 2,000 characters." };
+  }
+  if (phone && !/^\+?[0-9 ()]{7,20}$/.test(phone)) {
+    return { ok: false, error: "Enter a phone number the admin can call back." };
+  }
+
+  let field_id: string | null = null;
+  if (fieldId) {
+    if (!(await ownsField(supabase, operatorId, fieldId))) {
+      return { ok: false, error: "That field isn't assigned to you." };
+    }
+    field_id = fieldId;
+  }
+
+  const callBack = phone || profile.phone_number?.trim() || "";
+  const description = callBack
+    ? `${message}\n\nCall back: ${callBack}`
+    : message;
+
+  const { error } = await supabase.from("reports").insert({
+    target_type: "player",
+    reported_player_id: null,
+    reported_operator_id: null,
+    reported_by: operatorId,
+    field_id,
+    reason: `${REACH_ADMIN_PREFIX}${topic.label}`,
+    description,
+    status: "pending",
+  });
+
+  if (error) return { ok: false, error: error.message };
+
+  revalidateOperator();
+  revalidatePath("/dashboard/admin");
+  revalidatePath("/dashboard/admin/reports");
+  return { ok: true, message: "Sent to the admin." };
 }

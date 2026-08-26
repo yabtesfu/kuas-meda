@@ -52,7 +52,7 @@ export default function OperatorPendingNotice({
   const Icon = copy.icon;
 
   return (
-    <div className="container flex max-w-lg flex-col justify-center py-20">
+    <div className="mx-auto flex max-w-lg flex-col justify-center py-16 sm:py-20">
       <Card className="p-8 text-center">
         <span className={`mx-auto grid h-14 w-14 place-items-center rounded-full ${copy.tone}`}>
           <Icon className="h-7 w-7" />

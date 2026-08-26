@@ -4970,10 +4970,62 @@ html:not(.dark) .bfe-cta:hover {
   }
 }
 
-/* Admin subpages (Users, Fields, Operators, Disputes) still render
-   DashboardShell's .container inside the console canvas, which already pads.
-   Paying for both costs ~32px of a 320px screen, so drop the inner one. */
+/* Console subpages (admin Users, Fields, Operators, Disputes; operator Groups
+   and Escalations) still render DashboardShell's .container inside the console
+   canvas, which already pads. Paying for both costs ~32px of a 320px screen,
+   so drop the inner one. */
 .admin-canvas .container {
   max-width: none;
   padding-inline: 0;
+}
+
+/* ===========================================================================
+   Field operator console (components/operator/*, app/dashboard/operator/*)
+   ---------------------------------------------------------------------------
+   Shares the admin rail, card, and canvas classes above so the two role
+   surfaces read as one product. What follows is only what the operator
+   screens add.
+   =========================================================================== */
+
+/* Rail doors (About, Support, Reach the admin): 52px pills while the rail is
+   collapsed, so their icon sits under the nav icons, growing to the full
+   width once the rail opens. */
+.admin-rail__pill {
+  width: 52px;
+  transition:
+    width 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.admin-rail__panel:hover .admin-rail__pill,
+.admin-rail__panel:focus-within .admin-rail__pill {
+  width: 100%;
+}
+
+/* Chart bars (slot fills, dues) grow up from their baseline once their card
+   lands; each bar sets its own delay inline. */
+@keyframes op-bar-in {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.op-bar {
+  transform: scaleY(0);
+  transform-origin: bottom center;
+}
+.reveal.is-visible .op-bar {
+  animation: op-bar-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-rail__pill {
+    transition: none !important;
+  }
+  .op-bar {
+    transform: none !important;
+    animation: none !important;
+  }
 }

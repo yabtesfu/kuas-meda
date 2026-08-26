@@ -9,7 +9,7 @@ export const metadata = { title: "Groups & dues" };
  * Field operator → Groups & dues.
  *
  * The squad list for every group playing on this operator's fields, with each
- * player's monthly payment recorded individually — so "the group paid, but he
+ * player's monthly payment recorded individually, so "the group paid, but he
  * didn't" is visible, and the operator can remove the player who hasn't.
  */
 export default async function OperatorGroupsPage({

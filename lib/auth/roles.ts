@@ -28,7 +28,7 @@ export const PUBLIC_SIGNUP_ROLE: UserRole = "player";
 // Route ownership
 // ---------------------------------------------------------------------------
 // Each role gets its OWN surface. Player pages are not shown to an admin or an
-// operator, and vice versa — that separation is enforced here, in middleware,
+// operator, and vice versa. That separation is enforced here, in middleware,
 // and again by requireRole() inside each page.
 
 /** Pages that belong to players only (browsing, joining, applying). */

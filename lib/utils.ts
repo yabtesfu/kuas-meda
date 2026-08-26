@@ -12,13 +12,28 @@ export function formatBirr(amount: number) {
 }
 
 /**
- * Every date/time label in the product is Addis Ababa wall-clock time. Pinning
+ * Every date/time label in the product is Addis Ababa wall clock time. Pinning
  * the zone matters beyond correctness: these run during SSR (usually a UTC
- * server) AND in the browser (usually UTC+3) — without an explicit timeZone
+ * server) AND in the browser (usually UTC+3). Without an explicit timeZone
  * the two produce different strings and React logs a hydration mismatch, with
  * every timestamp visibly jumping right after load.
  */
 const ADDIS_TZ = "Africa/Addis_Ababa";
+
+/**
+ * Today's calendar date in Addis Ababa, as a `yyyy-mm-dd` key. Computed on the
+ * server and handed to client components as a prop, so a page rendered just
+ * before midnight in one zone and hydrated just after it in another still
+ * agrees on which day "today" is.
+ */
+export function todayKey(date: Date = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: ADDIS_TZ,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
 
 /** Format an ISO date (yyyy-mm-dd) into a friendly label. */
 export function formatDate(iso: string) {
@@ -46,13 +61,28 @@ export function formatDateTime(iso: string) {
   });
 }
 
-/** Format a HH:mm–HH:mm time range. */
+/**
+ * A timestamp as a plain calendar date: "Aug 12, 2026". For "joined" and
+ * "started" labels, where the time of day is noise.
+ */
+export function formatShortDate(iso: string) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: ADDIS_TZ,
+  });
+}
+
+/** Format a time range as "18:00 to 19:00". */
 export function formatTimeRange(start: string, end: string) {
-  return `${start} – ${end}`;
+  return `${start} to ${end}`;
 }
 
 /**
- * The first day of a month, as `yyyy-mm-01` — the key the dues ledger uses for
+ * The first day of a month, as `yyyy-mm-01`: the key the dues ledger uses for
  * a billing period. Defaults to the current month.
  */
 export function monthKey(date: Date = new Date()) {

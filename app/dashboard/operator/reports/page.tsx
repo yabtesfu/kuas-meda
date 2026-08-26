@@ -11,7 +11,7 @@ export const metadata = { title: "Escalations" };
  * Field operator → Escalations.
  *
  * When a conflict on the pitch is beyond the operator (a fight, an insult, a
- * player who keeps causing trouble), they don't judge it themselves — they
+ * player who keeps causing trouble), they don't judge it themselves: they
  * report it here and an admin decides.
  */
 export default async function OperatorReportsPage() {
