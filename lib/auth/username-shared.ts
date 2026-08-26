@@ -9,6 +9,9 @@
 export const USERNAME_MIN = 3;
 export const USERNAME_MAX = 20;
 
+/** A username can be changed at most once per this many days. */
+export const USERNAME_COOLDOWN_DAYS = 15;
+
 export function normalizeUsername(raw: string): string {
   return raw.trim().toLowerCase();
 }

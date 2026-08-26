@@ -1,0 +1,32 @@
+-- ---------------------------------------------------------------------------
+-- Profile upgrades: run this once in the Supabase SQL editor.
+--
+-- 1. Username change cooldown - the app allows one username change per
+--    15 days; the timestamp of the last change lives on the profile.
+-- 2. Stories - Instagram/Telegram-style 24-hour stories, shown on the
+--    owner's profile dashboard. Photos live in the "stories" storage bucket
+--    (created automatically on first post); rows expire after 24 hours and
+--    are purged next time the owner opens their profile.
+--
+-- The same statements live in supabase/schema.sql, so a fresh database
+-- created from the schema needs nothing extra.
+-- ---------------------------------------------------------------------------
+
+alter table profiles add column if not exists username_changed_at timestamptz;
+
+create table if not exists stories (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references profiles(id) on delete cascade,
+  image_url text not null,
+  caption text not null default '',
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default now() + interval '24 hours'
+);
+create index if not exists stories_user_idx on stories(user_id, created_at desc);
+
+alter table stories enable row level security;
+
+-- Stories are personal: only the owner reads, posts, and deletes their own.
+drop policy if exists "stories: own all" on stories;
+create policy "stories: own all" on stories
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);

@@ -2,37 +2,101 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import type { SkillLevel } from "@/types/database";
+import { createAdminClient } from "@/lib/supabase/admin";
+import {
+  normalizeUsername,
+  usernameFormatError,
+  USERNAME_MIN,
+  USERNAME_MAX,
+  USERNAME_COOLDOWN_DAYS,
+} from "@/lib/auth/username-shared";
 
 export type UpdateProfileState = { ok: boolean; error?: string };
 
-const SKILL_LEVELS: SkillLevel[] = [
-  "beginner",
-  "intermediate",
-  "advanced",
-  "mixed",
-];
+const COOLDOWN_MS = USERNAME_COOLDOWN_DAYS * 24 * 60 * 60 * 1000;
+
+const AVATAR_BUCKET = "avatars";
+const STORY_BUCKET = "stories";
+const MAX_AVATAR_BYTES = 4 * 1024 * 1024;
+const MAX_STORY_BYTES = 8 * 1024 * 1024;
+
+async function ownContext() {
+  const supabase = await createClient();
+  if (!supabase) return { error: "Authentication isn't configured." as const };
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "You are not signed in." as const };
+  return { supabase, userId: user.id };
+}
+
+/**
+ * Storage writes go through the service-role client (buckets are private to
+ * the app; no public write policies). Every caller has already proven the
+ * session above, and every object path starts with that user's own id.
+ */
+async function uploadImage(
+  bucket: string,
+  path: string,
+  file: File,
+): Promise<{ url: string } | { error: string }> {
+  const admin = createAdminClient();
+  if (!admin) {
+    return {
+      error:
+        "SUPABASE_SERVICE_ROLE_KEY is not set, so photos can't be uploaded. Add it to .env.local and restart the dev server.",
+    };
+  }
+  const { error: bucketError } = await admin.storage.createBucket(bucket, {
+    public: true,
+    fileSizeLimit: MAX_STORY_BYTES,
+  });
+  if (bucketError && !/already exists/i.test(bucketError.message)) {
+    return { error: `Storage: ${bucketError.message}` };
+  }
+  const { error } = await admin.storage.from(bucket).upload(path, file, {
+    contentType: file.type || "image/jpeg",
+    upsert: false,
+  });
+  if (error) return { error: `Upload failed: ${error.message}` };
+  return { url: admin.storage.from(bucket).getPublicUrl(path).data.publicUrl };
+}
+
+/** Best-effort delete of a storage object, addressed by its public URL. */
+async function removeByPublicUrl(bucket: string, publicUrl: string) {
+  const marker = `/object/public/${bucket}/`;
+  const at = publicUrl.indexOf(marker);
+  if (at < 0) return;
+  const path = decodeURIComponent(publicUrl.slice(at + marker.length));
+  await createAdminClient()?.storage.from(bucket).remove([path]);
+}
+
+const fileExt = (file: File) =>
+  (file.name.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+
+// ===========================================================================
+// Profile details (name, phone, username)
+// ===========================================================================
 
 /**
  * Update the signed-in user's own profile. RLS ("profiles: update own")
  * guarantees a user can only ever touch their own row, but we still scope the
  * query to auth.uid() so the intent is explicit.
+ *
+ * The username is unique (case-insensitive, DB-enforced) and can be changed
+ * at most once every USERNAME_COOLDOWN_DAYS days.
  */
 export async function updateProfile(
   _prev: UpdateProfileState,
   formData: FormData,
 ): Promise<UpdateProfileState> {
-  const supabase = await createClient();
-  if (!supabase) return { ok: false, error: "Authentication isn't configured." };
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { ok: false, error: "You are not signed in." };
+  const ctx = await ownContext();
+  if ("error" in ctx) return { ok: false, error: ctx.error };
+  const { supabase, userId } = ctx;
 
   const fullName = String(formData.get("full_name") ?? "").trim();
   const phoneRaw = String(formData.get("phone_number") ?? "").trim();
-  const skillRaw = String(formData.get("skill_level") ?? "").trim();
+  const usernameRaw = String(formData.get("username") ?? "").trim();
 
   if (!fullName) return { ok: false, error: "Full name is required." };
 
@@ -40,18 +104,176 @@ export async function updateProfile(
     full_name: fullName,
     phone_number: phoneRaw || null,
   };
-  // Skill level only comes through for players; ignore anything unexpected.
-  if (skillRaw && SKILL_LEVELS.includes(skillRaw as SkillLevel)) {
-    update.skill_level = skillRaw as SkillLevel;
+
+  // --- Username: only touched when it actually changes -------------------
+  if (usernameRaw) {
+    const next = normalizeUsername(usernameRaw);
+    const { data: current } = await supabase
+      .from("profiles")
+      .select("username, username_changed_at")
+      .eq("id", userId)
+      .single();
+
+    const previous = current?.username ? normalizeUsername(current.username) : null;
+    if (next !== previous) {
+      const formatError = usernameFormatError(next);
+      if (formatError) {
+        return {
+          ok: false,
+          error: `Username must be ${USERNAME_MIN}-${USERNAME_MAX} characters: lowercase letters, digits, _ or . (starting with a letter or digit).`,
+        };
+      }
+      if (previous && current?.username_changed_at) {
+        const nextAllowed =
+          new Date(current.username_changed_at).getTime() + COOLDOWN_MS;
+        if (Date.now() < nextAllowed) {
+          return {
+            ok: false,
+            error: `Usernames can only be changed once every ${USERNAME_COOLDOWN_DAYS} days. You can change yours again on ${new Date(nextAllowed).toLocaleDateString()}.`,
+          };
+        }
+      }
+      update.username = next;
+      update.username_changed_at = new Date().toISOString();
+    }
   }
+
+  const { error } = await supabase.from("profiles").update(update).eq("id", userId);
+  if (error) {
+    if (error.code === "23505" || /profiles_username_unique/i.test(error.message)) {
+      return { ok: false, error: "That username is already taken." };
+    }
+    return { ok: false, error: error.message };
+  }
+
+  revalidatePath("/profile");
+  return { ok: true };
+}
+
+// ===========================================================================
+// Avatar
+// ===========================================================================
+
+/** Upload a new profile picture and point the profile at it, in one step. */
+export async function updateAvatar(
+  formData: FormData,
+): Promise<{ ok: boolean; error?: string; url?: string }> {
+  const ctx = await ownContext();
+  if ("error" in ctx) return { ok: false, error: ctx.error };
+  const { supabase, userId } = ctx;
+
+  const file = formData.get("avatar");
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, error: "Choose a picture first." };
+  }
+  if (!file.type.startsWith("image/")) {
+    return { ok: false, error: "The profile picture must be an image." };
+  }
+  if (file.size > MAX_AVATAR_BYTES) {
+    return { ok: false, error: "Profile pictures can be up to 4MB." };
+  }
+
+  const { data: current } = await supabase
+    .from("profiles")
+    .select("avatar_url")
+    .eq("id", userId)
+    .single();
+
+  const uploaded = await uploadImage(
+    AVATAR_BUCKET,
+    `${userId}/avatar-${Date.now()}.${fileExt(file)}`,
+    file,
+  );
+  if ("error" in uploaded) return { ok: false, error: uploaded.error };
 
   const { error } = await supabase
     .from("profiles")
-    .update(update)
-    .eq("id", user.id);
+    .update({ avatar_url: uploaded.url })
+    .eq("id", userId);
+  if (error) {
+    await removeByPublicUrl(AVATAR_BUCKET, uploaded.url);
+    return { ok: false, error: error.message };
+  }
 
+  // The old picture is unreachable now; don't hoard it.
+  if (current?.avatar_url) await removeByPublicUrl(AVATAR_BUCKET, current.avatar_url);
+
+  revalidatePath("/profile");
+  return { ok: true, url: uploaded.url };
+}
+
+// ===========================================================================
+// Stories (24-hour, owner-only)
+// ===========================================================================
+
+export type StoryActionState = { ok: boolean; error?: string };
+
+export async function postStory(
+  _prev: StoryActionState,
+  formData: FormData,
+): Promise<StoryActionState> {
+  const ctx = await ownContext();
+  if ("error" in ctx) return { ok: false, error: ctx.error };
+  const { supabase, userId } = ctx;
+
+  const file = formData.get("story_image");
+  const caption = String(formData.get("caption") ?? "").trim().slice(0, 200);
+
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, error: "Pick a photo for your story." };
+  }
+  if (!file.type.startsWith("image/")) {
+    return { ok: false, error: "Stories are photos — choose an image." };
+  }
+  if (file.size > MAX_STORY_BYTES) {
+    return { ok: false, error: "Story photos can be up to 8MB." };
+  }
+
+  const uploaded = await uploadImage(
+    STORY_BUCKET,
+    `${userId}/${crypto.randomUUID()}.${fileExt(file)}`,
+    file,
+  );
+  if ("error" in uploaded) return { ok: false, error: uploaded.error };
+
+  // The row itself goes through the user's own session, so the "stories: own
+  // all" RLS policy is what authorizes it.
+  const { error } = await supabase.from("stories").insert({
+    user_id: userId,
+    image_url: uploaded.url,
+    caption,
+  });
+  if (error) {
+    await removeByPublicUrl(STORY_BUCKET, uploaded.url);
+    return {
+      ok: false,
+      error: /relation .* does not exist/i.test(error.message)
+        ? "The stories table isn't set up yet — run supabase/migration-profile-stories.sql in the Supabase SQL editor."
+        : error.message,
+    };
+  }
+
+  revalidatePath("/profile");
+  return { ok: true };
+}
+
+export async function deleteStory(storyId: string): Promise<StoryActionState> {
+  const ctx = await ownContext();
+  if ("error" in ctx) return { ok: false, error: ctx.error };
+  const { supabase, userId } = ctx;
+
+  const { data: story } = await supabase
+    .from("stories")
+    .select("id, image_url")
+    .eq("id", storyId)
+    .eq("user_id", userId)
+    .single();
+  if (!story) return { ok: false, error: "Story not found." };
+
+  const { error } = await supabase.from("stories").delete().eq("id", story.id);
   if (error) return { ok: false, error: error.message };
 
+  await removeByPublicUrl(STORY_BUCKET, story.image_url);
   revalidatePath("/profile");
   return { ok: true };
 }

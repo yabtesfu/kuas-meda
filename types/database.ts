@@ -58,6 +58,10 @@ export interface Profile {
   id: string;
   full_name: string;
   phone_number: string | null;
+  /** Unique public handle (Instagram/Telegram-style), lowercase. */
+  username?: string | null;
+  /** When the username was last changed; the 15-day cooldown clock. */
+  username_changed_at?: string | null;
   role: UserRole;
   skill_level: SkillLevel;
   rating: number; // 0 - 5
@@ -73,6 +77,16 @@ export interface Profile {
   /** The sub-city an operator is responsible for. */
   operator_sub_city: string | null;
   created_at: string;
+}
+
+/** A 24-hour story on the owner's profile dashboard. */
+export interface Story {
+  id: string;
+  user_id: string;
+  image_url: string;
+  caption: string;
+  created_at: string;
+  expires_at: string;
 }
 
 export interface Field {

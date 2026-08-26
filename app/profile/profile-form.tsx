@@ -1,26 +1,45 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
-import { Star, ShieldCheck, Trophy, Save, Loader2, AlertCircle } from "lucide-react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import {
+  Star,
+  ShieldCheck,
+  Trophy,
+  Save,
+  Loader2,
+  AlertCircle,
+  Camera,
+  AtSign,
+} from "lucide-react";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { StatCard } from "@/components/stat-card";
+import { ProfileStories } from "@/components/profile-stories";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { useT } from "@/lib/i18n";
 import { navForRole } from "@/lib/nav";
 import { OperatorStatusBadge } from "@/components/status-badges";
 import { initials as toInitials } from "@/lib/utils";
-import type { Profile } from "@/types/database";
-import { updateProfile, type UpdateProfileState } from "./actions";
+import { USERNAME_COOLDOWN_DAYS } from "@/lib/auth/username-shared";
+import type { Profile, Story } from "@/types/database";
+import { updateProfile, updateAvatar, type UpdateProfileState } from "./actions";
 
 const INITIAL: UpdateProfileState = { ok: false };
+const COOLDOWN_MS = USERNAME_COOLDOWN_DAYS * 24 * 60 * 60 * 1000;
 
-export function ProfileForm({ profile }: { profile: Profile }) {
+export function ProfileForm({
+  profile,
+  stories,
+}: {
+  profile: Profile;
+  stories: Story[];
+}) {
   const t = useT();
+  const router = useRouter();
   const role = profile.role;
   const nav = navForRole(role);
   const roleLabel =
@@ -36,7 +55,36 @@ export function ProfileForm({ profile }: { profile: Profile }) {
   // edits across a re-render; seeded from the real profile row.
   const [fullName, setFullName] = useState(profile.full_name);
   const [phone, setPhone] = useState(profile.phone_number ?? "");
-  const [skill, setSkill] = useState(profile.skill_level);
+  const [username, setUsername] = useState(profile.username ?? "");
+
+  // --- Avatar: picking a picture uploads it immediately -------------------
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url ?? null);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [avatarBusy, startAvatar] = useTransition();
+
+  const onAvatarPicked = (file: File | undefined) => {
+    if (!file) return;
+    setAvatarError(null);
+    startAvatar(async () => {
+      const fd = new FormData();
+      fd.append("avatar", file);
+      const res = await updateAvatar(fd);
+      if (res.ok && res.url) {
+        setAvatarUrl(res.url);
+        router.refresh();
+      } else {
+        setAvatarError(res.error ?? t("Upload failed.", "መጫን አልተሳካም።"));
+      }
+    });
+  };
+
+  // --- Username cooldown ---------------------------------------------------
+  const changedAt = profile.username_changed_at
+    ? new Date(profile.username_changed_at).getTime()
+    : null;
+  const nextChange = changedAt ? changedAt + COOLDOWN_MS : null;
+  const usernameLocked = !!profile.username && !!nextChange && Date.now() < nextChange;
 
   const [showSaved, setShowSaved] = useState(false);
   useEffect(() => {
@@ -63,10 +111,57 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         <div className="space-y-4">
           <Card>
             <CardContent className="p-6 text-center">
-              <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-pitch text-2xl font-extrabold text-white">
-                {initials}
+              <div className="relative mx-auto h-20 w-20">
+                {avatarUrl ? (
+                  // Object-fit cover; supabase host is allowed but a plain img
+                  // avoids next/image churn on freshly-uploaded URLs.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={avatarUrl}
+                    alt={fullName}
+                    className="h-20 w-20 rounded-full border-2 border-pitch/40 object-cover"
+                  />
+                ) : (
+                  <div className="grid h-20 w-20 place-items-center rounded-full bg-pitch text-2xl font-extrabold text-white">
+                    {initials}
+                  </div>
+                )}
+
+                <input
+                  ref={avatarInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    onAvatarPicked(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+                <button
+                  type="button"
+                  disabled={avatarBusy}
+                  onClick={() => avatarInputRef.current?.click()}
+                  title={t("Change profile picture", "የመገለጫ ፎቶ ይቀይሩ")}
+                  className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full border-2 border-background bg-pitch text-white shadow-md transition-transform hover:scale-105"
+                >
+                  {avatarBusy ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Camera className="h-4 w-4" />
+                  )}
+                </button>
               </div>
+
+              {avatarError && (
+                <p role="alert" className="mt-2 text-xs text-red-600 dark:text-red-400">
+                  {avatarError}
+                </p>
+              )}
+
               <h2 className="mt-3 text-lg font-bold">{fullName}</h2>
+              {profile.username && (
+                <p className="mt-0.5 text-sm font-medium text-pitch">@{profile.username}</p>
+              )}
               <div className="mt-2 flex flex-wrap justify-center gap-1.5">
                 <Badge variant="muted">{roleLabel}</Badge>
                 {role === "field_operator" && (
@@ -145,22 +240,34 @@ export function ProfileForm({ profile }: { profile: Profile }) {
                 </div>
               </div>
 
-              {role === "player" && (
-                <div>
-                  <Label htmlFor="skill">{t("Skill level", "የክህሎት ደረጃ")}</Label>
-                  <Select
-                    id="skill"
-                    name="skill_level"
-                    value={skill}
-                    onChange={(e) => setSkill(e.target.value as typeof skill)}
-                  >
-                    <option value="beginner">{t("Beginner", "ጀማሪ")}</option>
-                    <option value="intermediate">{t("Intermediate", "መካከለኛ")}</option>
-                    <option value="advanced">{t("Advanced", "ከፍተኛ")}</option>
-                    <option value="mixed">{t("Mixed", "ድብልቅ")}</option>
-                  </Select>
+              <div>
+                <Label htmlFor="username">{t("Username", "የተጠቃሚ ስም")}</Label>
+                <div className="relative">
+                  <AtSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    id="username"
+                    name="username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value.toLowerCase())}
+                    disabled={usernameLocked}
+                    className="pl-9"
+                    autoComplete="off"
+                    spellCheck={false}
+                    placeholder={t("your.handle", "your.handle")}
+                  />
                 </div>
-              )}
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {usernameLocked && nextChange
+                    ? t(
+                        `Changed recently — you can change it again on ${new Date(nextChange).toLocaleDateString()}.`,
+                        `በቅርቡ ተቀይሯል — በ${new Date(nextChange).toLocaleDateString()} እንደገና መቀየር ይችላሉ።`,
+                      )
+                    : t(
+                        `Unique to you, and changeable once every ${USERNAME_COOLDOWN_DAYS} days.`,
+                        `የእርስዎ ብቻ ነው፣ እና በየ${USERNAME_COOLDOWN_DAYS} ቀኑ አንዴ ብቻ ይቀየራል።`,
+                      )}
+                </p>
+              </div>
 
               <div className="flex items-center gap-3">
                 <Button type="submit" disabled={pending}>
@@ -180,6 +287,11 @@ export function ProfileForm({ profile }: { profile: Profile }) {
             </form>
           </CardContent>
         </Card>
+      </div>
+
+      {/* Stories — 24h, Instagram/Telegram-style, owner-only */}
+      <div className="mt-8">
+        <ProfileStories stories={stories} />
       </div>
     </DashboardShell>
   );
