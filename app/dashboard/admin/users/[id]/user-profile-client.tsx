@@ -37,7 +37,11 @@ import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { RoleBadge, AccountStatusBadge } from "@/components/status-badges";
+import {
+  RoleBadge,
+  AccountStatusBadge,
+  ReportStatusBadge,
+} from "@/components/status-badges";
 import { useT } from "@/lib/i18n";
 import { cn, formatDateTime, initials } from "@/lib/utils";
 import { SUB_CITIES } from "@/types/database";
@@ -79,9 +83,9 @@ export default function AdminUserProfileClient({
   const isAdmin = profile.role === "admin";
   const banned = profile.account_status === "banned";
 
-  const authoredComments =
-    fieldComments.filter((c) => c.comment.trim()).length +
-    operatorCommentsAuthored.filter((c) => c.comment.trim()).length;
+  // Every rating row renders as a card (score-only ones just have no quote),
+  // so the badge counts them all — the number always matches the rows below.
+  const authoredComments = fieldComments.length + operatorCommentsAuthored.length;
 
   return (
     <>
@@ -98,9 +102,14 @@ export default function AdminUserProfileClient({
         <div className="flex min-w-0 flex-col gap-6">
           {/* Identity */}
           <Reveal className="reveal-pop">
-            <Card className={cn(banned && "border-red-300 dark:border-red-500/40")}>
-              <CardContent className="p-6">
-                <div className="flex flex-wrap items-start gap-5">
+            <Card
+              className={cn(
+                "admin-card overflow-hidden",
+                banned && "border-red-300 dark:border-red-500/40",
+              )}
+            >
+              <CardContent className="p-4 sm:p-6">
+                <div className="flex flex-wrap items-start gap-4 sm:gap-5">
                   {profile.avatar_url ? (
                     <button
                       type="button"
@@ -112,21 +121,21 @@ export default function AdminUserProfileClient({
                       <img
                         src={profile.avatar_url}
                         alt=""
-                        className="h-24 w-24 rounded-full object-cover transition-transform group-hover:scale-105"
+                        className="h-20 w-20 rounded-full object-cover transition-transform group-hover:scale-105 sm:h-24 sm:w-24"
                       />
                       <span className="absolute inset-0 grid place-items-center rounded-full bg-black/0 text-white/0 transition-colors group-hover:bg-black/30 group-hover:text-white">
                         <ArrowUpRight className="h-5 w-5" />
                       </span>
                     </button>
                   ) : (
-                    <span className="grid h-24 w-24 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#3BBE74] to-[#149049] text-3xl font-bold text-white">
+                    <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#3BBE74] to-[#149049] text-2xl font-bold text-white sm:h-24 sm:w-24 sm:text-3xl">
                       {initials(profile.full_name)}
                     </span>
                   )}
 
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h1 className="text-xl font-extrabold tracking-tight">
+                      <h1 className="min-w-0 break-words text-lg font-extrabold tracking-tight sm:text-xl">
                         {profile.full_name}
                       </h1>
                       <RoleBadge role={profile.role} />
@@ -183,14 +192,14 @@ export default function AdminUserProfileClient({
 
           {/* Stories */}
           <Reveal delay={70} className="reveal-pop">
-            <Card className="overflow-hidden">
-              <div className="flex items-center gap-2 border-b border-border px-5 py-4">
+            <Card className="admin-card overflow-hidden">
+              <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
                 <h2 className="flex-1 text-base font-bold">
                   {t("Their stories", "የእነሱ ታሪኮች")}
                 </h2>
                 <Badge variant="muted">{stories.length}</Badge>
               </div>
-              <div className="px-5 pb-5 pt-4">
+              <div className="px-4 pb-5 pt-4 sm:px-5">
                 {stories.length > 0 ? (
                   <div className="flex flex-wrap gap-4">
                     {stories.map((story, i) => (
@@ -213,15 +222,15 @@ export default function AdminUserProfileClient({
 
           {/* Comments */}
           <Reveal delay={140} className="reveal-pop">
-            <Card className="overflow-hidden">
-              <div className="flex items-center gap-2 border-b border-border px-5 py-4">
-                <MessageSquare className="h-4 w-4 shrink-0 text-pitch" />
+            <Card className="admin-card overflow-hidden">
+              <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
+                <MessageSquare className="admin-card__icon h-4 w-4 shrink-0 text-pitch" />
                 <h2 className="flex-1 text-base font-bold">
                   {t("Comments", "አስተያየቶች")}
                 </h2>
                 <Badge variant="muted">{authoredComments}</Badge>
               </div>
-              <div className="grid gap-5 px-5 pb-5 pt-4">
+              <div className="grid gap-5 px-4 pb-5 pt-4 sm:px-5">
                 <CommentGroup
                   title={t("On fields (public)", "በሜዳዎች ላይ (ይፋዊ)")}
                   empty={t("No field reviews yet.", "እስካሁን የሜዳ አስተያየት የለም።")}
@@ -276,9 +285,9 @@ export default function AdminUserProfileClient({
 
           {/* Disputes involving them */}
           <Reveal delay={210} className="reveal-pop">
-            <Card className="overflow-hidden">
-              <div className="flex items-center gap-2 border-b border-border px-5 py-4">
-                <ShieldAlert className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <Card className="admin-card overflow-hidden">
+              <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
+                <ShieldAlert className="admin-card__icon h-4 w-4 shrink-0 text-muted-foreground" />
                 <h2 className="flex-1 text-base font-bold">
                   {t("Disputes against them", "በእነሱ ላይ የቀረቡ አለመግባባቶች")}
                 </h2>
@@ -289,20 +298,10 @@ export default function AdminUserProfileClient({
               {reportsAgainst.length > 0 ? (
                 <div className="divide-y divide-border">
                   {reportsAgainst.map((r) => (
-                    <div key={r.id} className="px-5 py-3">
+                    <div key={r.id} className="px-4 py-3 sm:px-5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="text-sm font-semibold">{r.reason}</p>
-                        <Badge
-                          variant={
-                            r.status === "pending"
-                              ? "warning"
-                              : r.status === "resolved"
-                                ? "success"
-                                : "muted"
-                          }
-                        >
-                          {r.status}
-                        </Badge>
+                        <ReportStatusBadge status={r.status} />
                       </div>
                       {r.description && (
                         <p className="mt-1 text-sm text-muted-foreground">
@@ -316,7 +315,7 @@ export default function AdminUserProfileClient({
                   ))}
                 </div>
               ) : (
-                <p className="px-5 py-5 text-sm text-muted-foreground">
+                <p className="px-4 py-5 text-sm text-muted-foreground sm:px-5">
                   {t(
                     "No disputes involve them.",
                     "እነሱን የሚመለከት አለመግባባት የለም።",
@@ -342,9 +341,9 @@ export default function AdminUserProfileClient({
 
           {profile.role === "field_operator" && (
             <Reveal delay={170} className="reveal-pop">
-              <Card className="overflow-hidden">
-                <div className="flex items-center gap-2 border-b border-border px-5 py-4">
-                  <Building2 className="h-4 w-4 shrink-0 text-pitch" />
+              <Card className="admin-card overflow-hidden">
+                <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
+                  <Building2 className="admin-card__icon h-4 w-4 shrink-0 text-pitch" />
                   <h2 className="flex-1 text-base font-bold">
                     {t("Fields they run", "የሚያንቀሳቅሷቸው ሜዳዎች")}
                   </h2>
@@ -356,7 +355,7 @@ export default function AdminUserProfileClient({
                       <Link
                         key={f.id}
                         href={`/fields/${f.id}`}
-                        className="group flex items-center justify-between gap-2 px-5 py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted/50"
+                        className="admin-listrow group flex items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-foreground hover:bg-muted/50 sm:px-5"
                       >
                         <span className="min-w-0 truncate">{f.name}</span>
                         <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
@@ -364,7 +363,7 @@ export default function AdminUserProfileClient({
                     ))}
                   </div>
                 ) : (
-                  <p className="px-5 py-5 text-sm text-muted-foreground">
+                  <p className="px-4 py-5 text-sm text-muted-foreground sm:px-5">
                     {t("No fields assigned yet.", "እስካሁን የተመደበ ሜዳ የለም።")}
                   </p>
                 )}
@@ -426,13 +425,16 @@ function ModerationCard({
 
   // Server actions revalidate the list pages; this detail page refreshes
   // itself once an action lands so the badges and panels update in place.
+  // Depends on the state OBJECTS (a new one per dispatch), not their .ok
+  // booleans — a second success would leave the boolean unchanged and the
+  // effect would never re-fire.
   useEffect(() => {
     if (banState.ok || promoteState.ok) {
       setShowBan(false);
       setShowPromote(false);
       router.refresh();
     }
-  }, [banState.ok, promoteState.ok, router]);
+  }, [banState, promoteState, router]);
 
   if (isSelf || isAdmin) {
     return (
@@ -445,7 +447,7 @@ function ModerationCard({
               )
             : t(
                 "Admins can't be moderated from the dashboard.",
-                "አስተዳዳሪዎች ከዳሽቦርዱ መቆጣጠር አይችሉም።",
+                "አስተዳዳሪዎችን ከዳሽቦርዱ መቆጣጠር አይቻልም።",
               )}
         </CardContent>
       </Card>
@@ -453,14 +455,14 @@ function ModerationCard({
   }
 
   return (
-    <Card className="overflow-hidden">
-      <div className="flex items-center gap-2 border-b border-border px-5 py-4">
-        <ShieldCheck className="h-4 w-4 shrink-0 text-pitch" />
+    <Card className="admin-card overflow-hidden">
+      <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
+        <ShieldCheck className="admin-card__icon h-4 w-4 shrink-0 text-pitch" />
         <h2 className="text-base font-bold">
           {t("Admin actions", "የአስተዳዳሪ እርምጃዎች")}
         </h2>
       </div>
-      <div className="grid gap-3 px-5 pb-5 pt-4">
+      <div className="grid gap-3 px-4 pb-5 pt-4 sm:px-5">
         {/* Promote / demote */}
         {profile.role === "player" && !banned && (
           <>
@@ -813,6 +815,7 @@ function AdminStoryViewer({
   const t = useT();
   const router = useRouter();
   const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const story = stories[index];
 
   useEffect(() => {
@@ -825,22 +828,46 @@ function AdminStoryViewer({
     return () => window.removeEventListener("keydown", onKey);
   }, [index, stories.length, onIndex, onClose]);
 
+  // A failure message belongs to one story, not the whole session.
+  useEffect(() => {
+    setDeleteError(null);
+  }, [index]);
+
   if (!story) return null;
 
   return (
-    <div className="admin-overlay fixed inset-0 z-50 grid place-items-center bg-black/90 p-4">
-      <div className="admin-overlay__panel relative w-full max-w-sm overflow-hidden rounded-2xl bg-black">
+    <div
+      className="admin-overlay fixed inset-0 z-50 grid place-items-center bg-black/90 p-4"
+      onClick={onClose}
+    >
+      <div
+        className="admin-overlay__panel relative w-full max-w-sm overflow-hidden rounded-2xl bg-black"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="absolute right-2 top-2 z-10 flex gap-1.5">
           <button
             type="button"
             disabled={deleting}
             onClick={async () => {
               setDeleting(true);
-              const res = await deleteStoryAsAdmin(story.id);
-              setDeleting(false);
-              if (res.ok) {
-                router.refresh();
-                onClose();
+              setDeleteError(null);
+              try {
+                const res = await deleteStoryAsAdmin(story.id);
+                if (res.ok) {
+                  router.refresh();
+                  onClose();
+                  return;
+                }
+                setDeleteError(
+                  res.error ??
+                    t("Could not remove the story.", "ታሪኩን ማስወገድ አልተቻለም።"),
+                );
+              } catch {
+                setDeleteError(
+                  t("Could not remove the story.", "ታሪኩን ማስወገድ አልተቻለም።"),
+                );
+              } finally {
+                setDeleting(false);
               }
             }}
             title={t("Remove story (moderation)", "ታሪክ አስወግድ (ቁጥጥር)")}
@@ -862,11 +889,20 @@ function AdminStoryViewer({
           </button>
         </div>
 
+        {deleteError && (
+          <p
+            role="alert"
+            className="absolute inset-x-3 top-14 z-10 rounded-lg bg-red-600/95 p-2.5 text-xs font-medium text-white"
+          >
+            {deleteError}
+          </p>
+        )}
+
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={story.image_url}
           alt={story.caption || t("Story", "ታሪክ")}
-          className="aspect-[9/14] w-full object-contain"
+          className="max-h-[78vh] min-h-[240px] w-full object-contain"
         />
 
         {index > 0 && (

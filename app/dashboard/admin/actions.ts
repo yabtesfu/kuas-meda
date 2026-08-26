@@ -131,13 +131,31 @@ export async function promoteToOperator(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const { supabase } = await adminContext();
+  const { supabase, adminId } = await adminContext();
 
   const userId = String(formData.get("user_id") ?? "");
   const subCity = String(formData.get("operator_sub_city") ?? "").trim();
   if (!userId) return { ok: false, error: "Missing user." };
+  if (userId === adminId) {
+    return { ok: false, error: "You can't change your own role." };
+  }
   if (!SUB_CITIES.includes(subCity as (typeof SUB_CITIES)[number])) {
     return { ok: false, error: "Choose the sub-city this operator covers." };
+  }
+
+  // Only a PLAYER can be promoted — never an admin (that would silently strip
+  // their admin role) and never a banned account.
+  const { data: target } = await supabase
+    .from("profiles")
+    .select("role, account_status")
+    .eq("id", userId)
+    .maybeSingle();
+  if (!target) return { ok: false, error: "That user no longer exists." };
+  if (target.role !== "player") {
+    return { ok: false, error: "Only players can be promoted to field operator." };
+  }
+  if (target.account_status === "banned") {
+    return { ok: false, error: "Lift their ban before promoting them." };
   }
 
   const { error } = await supabase
@@ -147,7 +165,10 @@ export async function promoteToOperator(
       operator_status: "pending",
       operator_sub_city: subCity,
     })
-    .eq("id", userId);
+    .eq("id", userId)
+    // Belt to the check above's braces: the filter makes the check-then-update
+    // race-proof — a role that changed in between simply matches zero rows.
+    .eq("role", "player");
 
   if (error) return { ok: false, error: error.message };
 
@@ -173,13 +194,26 @@ export async function setOperatorStatus(
 
 /** Demote an operator back to a plain player and unassign their fields. */
 export async function demoteOperator(operatorId: string): Promise<void> {
-  const { supabase } = await adminContext();
+  const { supabase, adminId } = await adminContext();
+
+  // Only an actual FIELD OPERATOR can be demoted. Without this, the endpoint
+  // could strip an admin's role (bypassing every "admins can't be moderated"
+  // guard) or let an admin demote themself out of the console.
+  if (operatorId === adminId) return;
+  const { data: target } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", operatorId)
+    .maybeSingle();
+  if (target?.role !== "field_operator") return;
 
   await supabase.from("fields").update({ operator_id: null }).eq("operator_id", operatorId);
   await supabase
     .from("profiles")
     .update({ role: "player", operator_status: "none", operator_sub_city: null })
-    .eq("id", operatorId);
+    .eq("id", operatorId)
+    // Race-proof: same filter setOperatorStatus uses.
+    .eq("role", "field_operator");
 
   revalidateAdmin();
 }
@@ -222,7 +256,9 @@ export async function banUser(
       banned_at: new Date().toISOString(),
       banned_by: adminId,
     })
-    .eq("id", userId);
+    .eq("id", userId)
+    // The admin check above, made race-proof inside the update itself.
+    .neq("role", "admin");
 
   if (error) return { ok: false, error: error.message };
 
@@ -302,6 +338,30 @@ export async function deleteStoryAsAdmin(storyId: string): Promise<ActionState> 
  * browser can't follow them — this action does, then parses the final URL
  * (and, as a fallback, the page itself, where Google embeds the pin).
  */
+/**
+ * Exact-domain allowlist for resolveMapLink. Matched as `host === d` or
+ * `host.endsWith("." + d)` — never as a substring, so google.evil.com or
+ * sphere.com can't sneak through and point this server-side fetch at
+ * internal addresses.
+ */
+const MAP_LINK_HOSTS = [
+  "google.com",
+  "google.com.et",
+  "goo.gl",
+  "g.co",
+  "apple.com",
+  "openstreetmap.org",
+  "osm.org",
+  "waze.com",
+  "bing.com",
+  "here.com",
+];
+
+function isAllowedMapHost(hostname: string): boolean {
+  const h = hostname.toLowerCase().replace(/\.$/, "");
+  return MAP_LINK_HOSTS.some((d) => h === d || h.endsWith(`.${d}`));
+}
+
 export async function resolveMapLink(
   link: string,
 ): Promise<{ ok: boolean; lat?: number; lng?: number }> {
@@ -315,7 +375,7 @@ export async function resolveMapLink(
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") return { ok: false };
   // Only hop out to known map hosts — this action fetches whatever it's given.
-  if (!/google|goo\.gl|g\.co|apple|openstreetmap|osm\.org|waze|bing|here\.com/i.test(url.hostname)) {
+  if (!isAllowedMapHost(url.hostname)) {
     return { ok: false };
   }
 
@@ -325,6 +385,16 @@ export async function resolveMapLink(
       signal: AbortSignal.timeout(8000),
       headers: { "user-agent": "Mozilla/5.0 (compatible; KuasMeda/1.0)" },
     });
+    // Redirects were followed above; refuse to parse anything that landed
+    // outside the allowlist (a listed host 302-ing us somewhere else).
+    let finalHost = "";
+    try {
+      finalHost = new URL(res.url).hostname;
+    } catch {
+      return { ok: false };
+    }
+    if (!isAllowedMapHost(finalHost)) return { ok: false };
+
     const fromUrl = parseMapCoords(res.url);
     if (fromUrl) return { ok: true, ...fromUrl };
     // The pin often only lives in the page markup (escaped &s included).

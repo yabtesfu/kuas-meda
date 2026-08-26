@@ -113,7 +113,7 @@ export default function AdminFieldsClient({
               groupBy === "sub_city" ? "bg-background shadow-sm" : "text-muted-foreground"
             }`}
           >
-            {t("By sub-city", "በክፍለ ከተማ")}
+            {t("By sub city", "በክፍለ ከተማ")}
           </button>
           <button
             type="button"
@@ -316,7 +316,7 @@ function CreateFieldForm({
             <Input id="f-loc" name="location_name" required />
           </div>
           <div>
-            <Label htmlFor="f-sub">{t("Sub-city", "ክፍለ ከተማ")}</Label>
+            <Label htmlFor="f-sub">{t("Sub city", "ክፍለ ከተማ")}</Label>
             <Select id="f-sub" name="sub_city" defaultValue="Bole">
               {SUB_CITIES.map((c) => (
                 <option key={c} value={c}>
@@ -413,7 +413,7 @@ function EditFieldForm({
         />
       </div>
       <div>
-        <Label htmlFor={`e-sub-${field.id}`}>{t("Sub-city", "ክፍለ ከተማ")}</Label>
+        <Label htmlFor={`e-sub-${field.id}`}>{t("Sub city", "ክፍለ ከተማ")}</Label>
         <Select id={`e-sub-${field.id}`} name="sub_city" defaultValue={field.sub_city}>
           {SUB_CITIES.map((c) => (
             <option key={c} value={c}>

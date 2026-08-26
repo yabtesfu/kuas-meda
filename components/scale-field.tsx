@@ -497,12 +497,20 @@ export function ScaleField({
     );
     io.observe(host);
 
-    // Re-read the palette when the theme class flips on <html>.
+    // Re-read the palette when the theme class flips on <html>. Rebaking the
+    // cache means ~900 ellipses plus four sprites, so it waits for the next
+    // frame: doing it inside the observer would land in the very frame the
+    // theme crossfade is starting.
+    let themeRepaint = 0;
     const themeWatch = new MutationObserver(() => {
-      readTheme();
-      paintCache();
-      needFull = true;
-      wake();
+      if (themeRepaint) return;
+      themeRepaint = requestAnimationFrame(() => {
+        themeRepaint = 0;
+        readTheme();
+        paintCache();
+        needFull = true;
+        wake();
+      });
     });
     themeWatch.observe(document.documentElement, {
       attributes: true,
@@ -532,6 +540,7 @@ export function ScaleField({
 
     return () => {
       cancelAnimationFrame(raf);
+      if (themeRepaint) cancelAnimationFrame(themeRepaint);
       ro.disconnect();
       io.disconnect();
       themeWatch.disconnect();

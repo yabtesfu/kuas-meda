@@ -140,7 +140,7 @@ function OperatorCard({ row }: { row: OperatorRow }) {
               <AccountStatusBadge status={profile.account_status} />
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
-              {profile.operator_sub_city ?? t("No sub-city set", "ክፍለ ከተማ አልተዘጋጀም")}
+              {profile.operator_sub_city ?? t("No sub city set", "ክፍለ ከተማ አልተዘጋጀም")}
               {profile.phone_number && ` · ${profile.phone_number}`}
             </p>
             <p className="mt-2 flex flex-wrap items-center gap-3 text-sm">
@@ -381,7 +381,7 @@ function CreateOperatorForm({
                 />
               </div>
               <div className="sm:col-span-2">
-                <Label htmlFor="op-sub">{t("Sub-city they cover", "የሚሸፍኑት ክፍለ ከተማ")}</Label>
+                <Label htmlFor="op-sub">{t("Sub city they cover", "የሚሸፍኑት ክፍለ ከተማ")}</Label>
                 <Select id="op-sub" name="operator_sub_city" defaultValue="Bole">
                   {SUB_CITIES.map((c) => (
                     <option key={c} value={c}>
@@ -425,7 +425,7 @@ function CreateOperatorForm({
             </div>
             <div className="sm:col-span-2">
               <Label htmlFor="promote-sub">
-                {t("Sub-city they cover", "የሚሸፍኑት ክፍለ ከተማ")}
+                {t("Sub city they cover", "የሚሸፍኑት ክፍለ ከተማ")}
               </Label>
               <Select id="promote-sub" name="operator_sub_city" defaultValue="Bole">
                 {SUB_CITIES.map((c) => (

@@ -11,13 +11,24 @@ export function formatBirr(amount: number) {
   return `${amount.toLocaleString("en-US")} Br`;
 }
 
+/**
+ * Every date/time label in the product is Addis Ababa wall-clock time. Pinning
+ * the zone matters beyond correctness: these run during SSR (usually a UTC
+ * server) AND in the browser (usually UTC+3) — without an explicit timeZone
+ * the two produce different strings and React logs a hydration mismatch, with
+ * every timestamp visibly jumping right after load.
+ */
+const ADDIS_TZ = "Africa/Addis_Ababa";
+
 /** Format an ISO date (yyyy-mm-dd) into a friendly label. */
 export function formatDate(iso: string) {
-  const d = new Date(iso + "T00:00:00");
+  // Parse AND format as UTC so the calendar date survives every runtime TZ.
+  const d = new Date(iso + "T00:00:00Z");
   return d.toLocaleDateString("en-US", {
     weekday: "short",
     month: "short",
     day: "numeric",
+    timeZone: "UTC",
   });
 }
 
@@ -31,6 +42,7 @@ export function formatDateTime(iso: string) {
     year: "numeric",
     hour: "numeric",
     minute: "2-digit",
+    timeZone: ADDIS_TZ,
   });
 }
 
@@ -51,9 +63,13 @@ export function monthKey(date: Date = new Date()) {
 
 /** Turn a `yyyy-mm-01` period key into "August 2026". */
 export function formatMonth(period: string) {
-  const d = new Date(`${period.slice(0, 7)}-01T00:00:00`);
+  const d = new Date(`${period.slice(0, 7)}-01T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return period;
-  return d.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  return d.toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 /** The last `count` month keys, most recent first. */

@@ -1,7 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import {
+  useActionState,
+  useEffect,
+  useMemo,
+  useState,
+  useTransition,
+} from "react";
 import {
   Users,
   UserX,
@@ -25,7 +32,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { RoleBadge, AccountStatusBadge } from "@/components/status-badges";
 import { adminNav } from "@/lib/nav";
 import { useT } from "@/lib/i18n";
-import { formatDateTime, initials } from "@/lib/utils";
+import { cn, formatDateTime, initials } from "@/lib/utils";
 import type { Profile, UserRole } from "@/types/database";
 import { banUser, unbanUser, type ActionState } from "../actions";
 
@@ -36,16 +43,50 @@ export default function AdminUsersClient({
   currentAdminId,
   initialStatus = "all",
   initialRole = "all",
+  initialQuery = "",
 }: {
   profiles: Profile[];
   currentAdminId: string;
   initialStatus?: "all" | "active" | "banned";
   initialRole?: UserRole | "all";
+  initialQuery?: string;
 }) {
   const t = useT();
-  const [query, setQuery] = useState("");
+  const router = useRouter();
+  const [query, setQuery] = useState(initialQuery);
   const [roleFilter, setRoleFilter] = useState<UserRole | "all">(initialRole);
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "banned">(initialStatus);
+
+  // The URL is the source of truth for the filters. Same-route navigations
+  // (back/forward, the overview's "Banned accounts" tile while already here)
+  // don't remount this component, so prop changes must flow back into state.
+  useEffect(() => {
+    setStatusFilter(initialStatus);
+  }, [initialStatus]);
+  useEffect(() => {
+    setRoleFilter(initialRole);
+  }, [initialRole]);
+  useEffect(() => {
+    setQuery(initialQuery);
+  }, [initialQuery]);
+
+  // ...and filter changes flow back into the URL, so refresh/share/back all
+  // land on what's actually shown.
+  function applyFilters(
+    nextRole: UserRole | "all",
+    nextStatus: "all" | "active" | "banned",
+  ) {
+    setRoleFilter(nextRole);
+    setStatusFilter(nextStatus);
+    const params = new URLSearchParams();
+    if (nextRole !== "all") params.set("role", nextRole);
+    if (nextStatus !== "all") params.set("status", nextStatus);
+    if (query.trim()) params.set("q", query.trim());
+    const qs = params.toString();
+    router.replace(qs ? `/dashboard/admin/users?${qs}` : "/dashboard/admin/users", {
+      scroll: false,
+    });
+  }
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -70,7 +111,7 @@ export default function AdminUsersClient({
       nav={adminNav}
       allow={["admin"]}
     >
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard label={t("All users", "ሁሉም ተጠቃሚዎች")} value={profiles.length} icon={Users} />
         <StatCard
           label={t("Players", "ተጫዋቾች")}
@@ -90,8 +131,8 @@ export default function AdminUsersClient({
       </div>
 
       {/* Filters */}
-      <div className="mt-8 grid gap-3 sm:grid-cols-[1fr_auto_auto]">
-        <div className="relative">
+      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto]">
+        <div className="relative sm:col-span-2 lg:col-span-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={query}
@@ -103,7 +144,9 @@ export default function AdminUsersClient({
         </div>
         <Select
           value={roleFilter}
-          onChange={(e) => setRoleFilter(e.target.value as UserRole | "all")}
+          onChange={(e) =>
+            applyFilters(e.target.value as UserRole | "all", statusFilter)
+          }
           aria-label={t("Filter by role", "በሚና ያጣሩ")}
         >
           <option value="all">{t("All roles", "ሁሉም ሚናዎች")}</option>
@@ -114,7 +157,7 @@ export default function AdminUsersClient({
         <Select
           value={statusFilter}
           onChange={(e) =>
-            setStatusFilter(e.target.value as "all" | "active" | "banned")
+            applyFilters(roleFilter, e.target.value as "all" | "active" | "banned")
           }
           aria-label={t("Filter by status", "በሁኔታ ያጣሩ")}
         >
@@ -148,11 +191,22 @@ function UserRow({ profile, isSelf }: { profile: Profile; isSelf: boolean }) {
   const banned = profile.account_status === "banned";
   const canBan = !isSelf && profile.role !== "admin";
 
+  // Without this, the form silently survives a successful ban and pops back
+  // open on its own the moment "Lift ban" flips `banned` false again.
+  useEffect(() => {
+    if (banned) setShowBan(false);
+  }, [banned]);
+
   return (
-    <Card className={banned ? "border-red-300 dark:border-red-500/40" : undefined}>
+    <Card
+      className={cn(
+        "admin-card overflow-hidden",
+        banned && "border-red-300 dark:border-red-500/40",
+      )}
+    >
       <CardContent className="p-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3 sm:gap-4">
+          <div className="flex w-full min-w-0 items-center gap-3 sm:w-auto">
             <Link
               href={`/dashboard/admin/users/${profile.id}`}
               className="shrink-0"
@@ -202,7 +256,7 @@ function UserRow({ profile, isSelf }: { profile: Profile; isSelf: boolean }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
             <Button asChild size="sm" variant="ghost">
               <Link href={`/dashboard/admin/users/${profile.id}`}>
                 <UserRound className="h-4 w-4" /> {t("Profile", "መገለጫ")}

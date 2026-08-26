@@ -15,7 +15,7 @@ const ROLES: UserRole[] = ["player", "field_operator", "admin"];
 export default async function AdminUsersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; role?: string }>;
+  searchParams: Promise<{ status?: string; role?: string; q?: string }>;
 }) {
   const { user } = await requireRole("admin");
   const params = await searchParams;
@@ -28,6 +28,8 @@ export default async function AdminUsersPage({
   const initialRole = ROLES.includes(params.role as UserRole)
     ? (params.role as UserRole)
     : "all";
+  const initialQuery =
+    typeof params.q === "string" ? params.q.slice(0, 80) : "";
 
   return (
     <AdminUsersClient
@@ -35,6 +37,7 @@ export default async function AdminUsersPage({
       currentAdminId={user.id}
       initialStatus={initialStatus}
       initialRole={initialRole}
+      initialQuery={initialQuery}
     />
   );
 }

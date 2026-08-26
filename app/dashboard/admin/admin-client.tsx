@@ -166,7 +166,13 @@ export default function AdminOverviewClient({
                   Selam, Admin.
                   <br />
                   What will you{" "}
-                  <span className="kx-editorial__accent">settle</span> today?
+                  {/* The accent's default #22c55e was tuned for dark canvases;
+                      on the light mist canvas it fails contrast, so force the
+                      darker pitch there (same trick the About page uses). */}
+                  <span className="kx-editorial__accent text-pitch dark:text-pitch-light">
+                    settle
+                  </span>{" "}
+                  today?
                 </h1>
               </>
             )}
@@ -182,7 +188,7 @@ export default function AdminOverviewClient({
           <Reveal
             as="section"
             delay={60}
-            className="reveal-pop grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(168px,1fr))]"
+            className="reveal-pop grid gap-3 sm:gap-4 [grid-template-columns:repeat(auto-fit,minmax(150px,1fr))]"
           >
             <StatLink
               href="/dashboard/admin/users"
@@ -230,9 +236,9 @@ export default function AdminOverviewClient({
 
           {/* Waiting on you */}
           <Reveal as="section" delay={120} className="reveal-pop">
-            <Card className="overflow-hidden border-amber-500/40">
-              <div className="flex items-center gap-2 border-b border-border px-5 py-4">
-                <AlertCircle className="h-[18px] w-[18px] shrink-0 text-amber-800 dark:text-amber-300" />
+            <Card className="admin-card overflow-hidden border-amber-500/40">
+              <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
+                <AlertCircle className="admin-card__icon h-[18px] w-[18px] shrink-0 text-amber-800 dark:text-amber-300" />
                 <h2 className="text-[1.02rem] font-bold">
                   {t("Waiting on you", "እርስዎን በመጠበቅ ላይ")}
                 </h2>
@@ -285,7 +291,7 @@ export default function AdminOverviewClient({
                     href="/dashboard/admin/reports"
                   />
                 ) : (
-                  <div className="flex items-center gap-[0.65rem] px-5 py-3 text-[0.85rem] text-muted-foreground">
+                  <div className="flex items-center gap-[0.65rem] px-4 py-3 text-[0.85rem] text-muted-foreground sm:px-5">
                     <Check className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300" />
                     <span>
                       {t("Disputes queue is clear", "የአለመግባባት ወረፋ ባዶ ነው")}
@@ -308,7 +314,7 @@ export default function AdminOverviewClient({
                 </Link>
               </Button>
             </div>
-            <Card className="overflow-hidden">
+            <Card className="admin-card overflow-hidden">
               <div className="border-b border-border p-3">
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-[15px] w-[15px] -translate-y-1/2 text-muted-foreground" />
@@ -318,11 +324,14 @@ export default function AdminOverviewClient({
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder={t(
-                      "Search users by name...",
-                      "ተጠቃሚ በስም ይፈልጉ...",
+                      "Search the newest users...",
+                      "አዲስ ተጠቃሚዎችን ይፈልጉ...",
                     )}
                     className="pl-9"
-                    aria-label={t("Search users", "ተጠቃሚዎችን ይፈልጉ")}
+                    aria-label={t(
+                      "Search the newest users",
+                      "አዲስ ተጠቃሚዎችን ይፈልጉ",
+                    )}
                   />
                   <kbd
                     aria-hidden
@@ -339,42 +348,60 @@ export default function AdminOverviewClient({
                       key={u.id}
                       href={`/dashboard/admin/users/${u.id}`}
                       style={{ animationDelay: `${i * 45}ms` }}
-                      className="admin-row-in group flex flex-wrap items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/50"
+                      className="admin-row-in admin-listrow group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 hover:bg-muted/50 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:px-5"
                     >
                       {u.avatar_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={u.avatar_url}
                           alt=""
-                          className="h-9 w-9 shrink-0 rounded-full object-cover"
+                          className="col-start-1 row-start-1 row-span-2 h-9 w-9 shrink-0 rounded-full object-cover sm:row-span-1"
                         />
                       ) : (
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[rgba(34,197,94,0.12)] text-xs font-bold tracking-wide text-pitch">
+                        <span className="col-start-1 row-start-1 row-span-2 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[rgba(34,197,94,0.12)] text-xs font-bold tracking-wide text-pitch sm:row-span-1">
                           {initialsOf(u.full_name)}
                         </span>
                       )}
-                      <div className="min-w-0 flex-1">
+                      <div className="col-start-2 row-start-1 min-w-0">
                         <p className="truncate text-sm font-semibold">
                           {u.full_name}
                         </p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="truncate text-xs text-muted-foreground">
                           {t("Joined", "የተቀላቀለው")} {formatDateTime(u.created_at)}
                         </p>
                       </div>
-                      <RoleBadge role={u.role} />
-                      <AccountStatusBadge status={u.account_status} />
-                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                      {/* Badges ride under the name on phones, inline from sm up. */}
+                      <div className="col-start-2 row-start-2 flex flex-wrap items-center gap-1.5 sm:col-start-3 sm:row-start-1">
+                        <RoleBadge role={u.role} />
+                        <AccountStatusBadge status={u.account_status} />
+                      </div>
+                      <ChevronRight className="col-start-3 row-start-1 row-span-2 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:col-start-4 sm:row-span-1" />
                     </Link>
                   ))}
                 </div>
+              ) : q ? (
+                // This box only holds the newest signups — a miss here is NOT
+                // "this user doesn't exist", so hand the query to the full
+                // search rather than dead-ending.
+                <div className="p-6 text-center">
+                  <p className="text-sm text-muted-foreground">
+                    {t(
+                      "No matches among the newest users.",
+                      "ከአዲስ ተጠቃሚዎች መካከል የሚዛመድ የለም።",
+                    )}
+                  </p>
+                  <Button asChild variant="link" size="sm" className="mt-1">
+                    <Link
+                      href={`/dashboard/admin/users?q=${encodeURIComponent(query.trim())}`}
+                    >
+                      {t("Search all users instead", "በምትኩ ሁሉንም ተጠቃሚዎች ይፈልጉ")}{" "}
+                      <ArrowRight />
+                    </Link>
+                  </Button>
+                </div>
               ) : (
                 <p className="p-6 text-center text-sm text-muted-foreground">
-                  {q
-                    ? t(
-                        "No users match your search.",
-                        "ከፍለጋዎ ጋር የሚዛመድ ተጠቃሚ የለም።",
-                      )
-                    : t("No users yet.", "እስካሁን ተጠቃሚ የለም።")}
+                  {t("No users yet.", "እስካሁን ተጠቃሚ የለም።")}
                 </p>
               )}
             </Card>
@@ -387,14 +414,14 @@ export default function AdminOverviewClient({
         <aside className="grid gap-5 lg:sticky lg:top-6">
           {/* Field operators */}
           <Reveal delay={80} className="reveal-pop">
-            <Card className="overflow-hidden">
-              <div className="flex items-center gap-2 border-b border-border px-5 py-4">
+            <Card className="admin-card overflow-hidden">
+              <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
                 <h2 className="flex-1 text-base font-bold">
                   {t("Field operators", "የሜዳ አንቀሳቃሾች")}
                 </h2>
                 <Badge variant="muted">{stats.operators}</Badge>
               </div>
-              <div className="px-5 pb-5 pt-4">
+              <div className="px-4 pb-5 pt-4 sm:px-5">
                 <p className="mb-4 text-xs text-muted-foreground [text-wrap:pretty]">
                   {t(
                     "Operators never sign up: you create their login here, approve them, then assign their fields.",
@@ -468,15 +495,15 @@ export default function AdminOverviewClient({
 
           {/* Coverage by sub-city */}
           <Reveal delay={160} className="reveal-pop">
-            <Card className="overflow-hidden">
-              <div className="flex items-center gap-2 border-b border-border px-5 py-4">
-                <MapPin className="h-4 w-4 shrink-0 text-pitch" />
+            <Card className="admin-card overflow-hidden">
+              <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
+                <MapPin className="admin-card__icon h-4 w-4 shrink-0 text-pitch" />
                 <h2 className="text-base font-bold">
                   {t("Coverage by sub city", "በክፍለ ከተማ ሽፋን")}
                 </h2>
               </div>
               {fieldsBySubCity.length > 0 ? (
-                <div className="grid gap-[1.1rem] px-5 py-[1.1rem]">
+                <div className="grid gap-[1.1rem] px-4 py-[1.1rem] sm:px-5">
                   {fieldsBySubCity.map((row) => (
                     <div key={row.sub_city}>
                       <div className="flex items-baseline justify-between gap-2">
@@ -508,7 +535,7 @@ export default function AdminOverviewClient({
                   ))}
                 </div>
               ) : (
-                <p className="px-5 py-5 text-sm text-muted-foreground">
+                <p className="px-4 py-5 text-sm text-muted-foreground sm:px-5">
                   {t(
                     "No fields registered yet.",
                     "እስካሁን የተመዘገበ ሜዳ የለም።",
@@ -527,9 +554,9 @@ export default function AdminOverviewClient({
 
           {/* Disputes */}
           <Reveal delay={240} className="reveal-pop">
-            <Card className="overflow-hidden">
-              <div className="flex items-center gap-2 border-b border-border px-5 py-4">
-                <ShieldAlert className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <Card className="admin-card overflow-hidden">
+              <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
+                <ShieldAlert className="admin-card__icon h-4 w-4 shrink-0 text-muted-foreground" />
                 <h2 className="flex-1 text-base font-bold">
                   {t("Disputes", "አለመግባባቶች")}
                 </h2>
@@ -541,7 +568,7 @@ export default function AdminOverviewClient({
                   </Badge>
                 )}
               </div>
-              <div className="px-5 pb-5 pt-4">
+              <div className="px-4 pb-5 pt-4 sm:px-5">
                 <p className="text-[0.95rem] font-bold">
                   {t(
                     `${stats.pendingReports} open · ${stats.closedReports} closed`,
@@ -610,7 +637,7 @@ function TaskRow({
   tone?: "warning" | "danger";
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
       <span className="flex min-w-0 items-center gap-[0.65rem] text-sm font-medium">
         <Icon
           className={cn(

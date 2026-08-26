@@ -6,9 +6,10 @@ import { AdminSessionGuard } from "@/components/admin/admin-session-guard";
  * Every admin screen renders inside the console shell: sticky sidebar on the
  * left (app bar + bottom tabs on mobile), mist canvas on the right. The
  * unassigned-field count feeds the warning pill next to "Fields". The session
- * guard enforces the console's stricter session policy (idle lock, max age,
- * MFA step-up). Role enforcement stays in each page (requireRole), and RLS
- * means this query returns nothing for non-admins.
+ * guard is the UX half of the console's session policy (idle countdown +
+ * polite sign-out); the enforced half (MFA step-up, max session age) lives
+ * server-side in requireRole("admin"). Role enforcement stays in each page
+ * (requireRole), and RLS means this query returns nothing for non-admins.
  */
 export default async function AdminSectionLayout({
   children,

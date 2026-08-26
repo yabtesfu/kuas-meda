@@ -8,6 +8,7 @@ import type {
   FieldStatus,
   GroupWithRelations,
   Profile,
+  ReportStatus,
   ReportWithRelations,
   Story,
 } from "@/types/database";
@@ -321,7 +322,7 @@ export interface AdminUserReportRow {
   id: string;
   reason: string;
   description: string;
-  status: string;
+  status: ReportStatus;
   created_at: string;
 }
 

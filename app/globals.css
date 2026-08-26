@@ -1798,12 +1798,6 @@
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
-  .theme-switching,
-  .theme-switching * {
-    transition-property: color, background-color, border-color, fill, stroke !important;
-    transition-duration: 240ms !important;
-    transition-timing-function: ease !important;
-  }
   ::selection {
     @apply bg-pitch-100 text-pitch-dark;
   }
@@ -1866,10 +1860,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .theme-switching,
-    .theme-switching * {
-      transition: none !important;
-    }
     .reveal {
       opacity: 1 !important;
       transform: none !important;
@@ -4627,7 +4617,10 @@ html[lang="am"] .about-final__title {
   transition-timing-function: cubic-bezier(0.3, 1.4, 0.45, 1);
 }
 
-/* Staggered entrance for list rows (delay set inline per row). */
+/* Staggered entrance for list rows (delay set inline per row). Gated on the
+   Reveal parent's .is-visible so the choreography plays when the card enters
+   the viewport, not invisibly at mount (below the fold on mobile, the card
+   would otherwise finish animating long before anyone scrolled to it). */
 @keyframes admin-row-in {
   0% {
     opacity: 0;
@@ -4639,10 +4632,13 @@ html[lang="am"] .about-final__title {
   }
 }
 .admin-row-in {
+  opacity: 0;
+}
+.reveal.is-visible .admin-row-in {
   animation: admin-row-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Coverage bars grow from the left once the rail lands. */
+/* Coverage bars grow from the left once their card actually lands. */
 @keyframes admin-bar-in {
   from {
     transform: scaleX(0);
@@ -4652,7 +4648,10 @@ html[lang="am"] .about-final__title {
   }
 }
 .admin-bar-fill {
+  transform: scaleX(0);
   transform-origin: left center;
+}
+.reveal.is-visible .admin-bar-fill {
   animation: admin-bar-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
 }
 
@@ -4692,6 +4691,12 @@ html[lang="am"] .about-final__title {
   .admin-overlay,
   .admin-overlay__panel {
     animation: none !important;
+  }
+  .admin-row-in {
+    opacity: 1 !important;
+  }
+  .admin-bar-fill {
+    transform: none !important;
   }
 }
 
@@ -4786,4 +4791,189 @@ html:not(.dark) .bfe-cta:hover {
   }
   /* Snappier icon flip on touch - matches the scroll driver's pace. */
   .wkm-icon { transition-duration: 0.3s; }
+}
+
+/* ===========================================================================
+   Admin console: the left rail (icons only, opens on hover/focus)
+   ---------------------------------------------------------------------------
+   The rail's contents are ALWAYS laid out at the open width and the panel
+   simply clips them, so opening is a pure width transition: no reflow, no
+   text re-wrapping, and the icons never move.
+   =========================================================================== */
+.admin-rail__panel {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  width: 76px;
+  overflow: hidden;
+  border-right: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  transition:
+    width 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.42s ease;
+}
+.admin-rail__panel:hover,
+.admin-rail__panel:focus-within {
+  width: 264px;
+  box-shadow: 0 26px 60px -30px rgba(11, 18, 32, 0.5);
+}
+.dark .admin-rail__panel:hover,
+.dark .admin-rail__panel:focus-within {
+  box-shadow: 0 26px 60px -26px rgba(0, 0, 0, 0.85);
+}
+.admin-rail__inner {
+  display: flex;
+  flex: 0 0 264px;
+  width: 264px;
+  height: 100%;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem 0.75rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+.admin-rail__inner::-webkit-scrollbar {
+  display: none;
+}
+/* Everything that only makes sense once the rail is open. */
+.admin-rail__label {
+  opacity: 0;
+  transform: translateX(-6px);
+  transition:
+    opacity 0.24s ease,
+    transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.admin-rail__wide {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.28s ease,
+    transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.admin-rail__panel:hover .admin-rail__label,
+.admin-rail__panel:focus-within .admin-rail__label,
+.admin-rail__panel:hover .admin-rail__wide,
+.admin-rail__panel:focus-within .admin-rail__wide {
+  opacity: 1;
+  transform: none;
+}
+/* The count rides the icon while collapsed; the pill takes over once open. */
+.admin-rail__dot {
+  transition: opacity 0.2s ease;
+}
+.admin-rail__panel:hover .admin-rail__dot,
+.admin-rail__panel:focus-within .admin-rail__dot {
+  opacity: 0;
+}
+/* Icons lean in slightly as you sweep the rail. */
+.admin-rail__icon {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.admin-rail__link:hover .admin-rail__icon {
+  transform: scale(1.14);
+}
+.admin-rail__link:active .admin-rail__icon {
+  transform: scale(1.02);
+}
+
+/* ===========================================================================
+   Admin console: card motion (hover on pointers, press on touch)
+   =========================================================================== */
+.admin-card {
+  position: relative;
+  transition:
+    transform 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.34s ease,
+    border-color 0.34s ease;
+}
+/* A pitch-green edge that draws itself across the top on hover. */
+.admin-card::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--kx-pitch), var(--kx-pitch-glow));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  z-index: 1;
+}
+.admin-card__icon {
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.35s ease;
+}
+@media (hover: hover) {
+  .admin-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(34, 197, 94, 0.4);
+    box-shadow: 0 24px 46px -28px rgba(11, 18, 32, 0.5);
+  }
+  .dark .admin-card:hover {
+    box-shadow: 0 24px 50px -26px rgba(0, 0, 0, 0.85);
+  }
+  .admin-card:hover::after {
+    transform: scaleX(1);
+  }
+  .admin-card:hover .admin-card__icon {
+    transform: scale(1.16) rotate(-6deg);
+  }
+}
+/* Touch: the same language, as a press response. */
+.admin-card:active {
+  transform: translateY(-2px) scale(0.995);
+}
+.admin-card:active::after {
+  transform: scaleX(1);
+}
+/* Rows inside a card get a quiet slide instead of a lift. */
+.admin-listrow {
+  transition:
+    background-color 0.22s ease,
+    padding-left 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .admin-listrow:hover {
+    padding-left: 1.5rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .admin-listrow:active {
+    padding-left: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-rail__panel,
+  .admin-rail__label,
+  .admin-rail__wide,
+  .admin-rail__icon,
+  .admin-rail__dot,
+  .admin-card,
+  .admin-card::after,
+  .admin-card__icon,
+  .admin-listrow {
+    transition: none !important;
+  }
+  .admin-card:hover,
+  .admin-card:active,
+  .admin-card:hover .admin-card__icon,
+  .admin-rail__link:hover .admin-rail__icon {
+    transform: none !important;
+  }
+}
+
+/* Admin subpages (Users, Fields, Operators, Disputes) still render
+   DashboardShell's .container inside the console canvas, which already pads.
+   Paying for both costs ~32px of a 320px screen, so drop the inner one. */
+.admin-canvas .container {
+  max-width: none;
+  padding-inline: 0;
 }

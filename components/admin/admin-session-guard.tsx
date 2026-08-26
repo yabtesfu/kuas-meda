@@ -2,23 +2,26 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Loader2, ShieldCheck, TimerReset } from "lucide-react";
+import { Loader2, TimerReset } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/lib/i18n";
 
 /**
- * Session policy for the admin console:
+ * The admin console's session UX layer:
  *
  *  - 15 minutes idle → warn for the final 60 seconds, then sign out and send
  *    the admin back to /login.
- *  - 8 hours absolute session age (measured from last_sign_in_at) → sign out.
- *  - MFA step-up: if the account has verified TOTP factors but this session
- *    is still AAL1, the console is blocked behind a 6-digit code prompt.
- *    Accounts with no factors enrolled are unaffected.
+ *  - 8 hours session age → sign out from this tab too.
  *
- * Renders nothing in the happy path; mounts inside the admin layout so every
+ * This component is deliberately just the POLITE half. The actual controls
+ * live server-side in requireRole("admin") (lib/auth/require-role.ts), which
+ * refuses admin pages and admin server actions for sessions that are past
+ * the 8 hour age limit or still AAL1 when TOTP is enrolled (redirecting to
+ * /dashboard/admin/verify for the step-up). Nothing here is load-bearing for
+ * security; deleting it in devtools changes nothing the server will accept.
+ *
+ * Renders nothing in the happy path; mounted by the admin layout so every
  * /dashboard/admin screen is covered. Does nothing in mock (no-Supabase) mode.
  */
 
@@ -38,7 +41,6 @@ export function AdminSessionGuard() {
 
   const [warnSecondsLeft, setWarnSecondsLeft] = useState<number | null>(null);
   const [signingOut, setSigningOut] = useState(false);
-  const [mfa, setMfa] = useState<{ factorId: string } | null>(null);
 
   const signOutTo = useCallback(
     async (reason: "idle" | "expired") => {
@@ -55,7 +57,6 @@ export function AdminSessionGuard() {
     [supabase, router],
   );
 
-  // --- Idle + max-session clocks -------------------------------------------
   useEffect(() => {
     if (!supabase) return;
 
@@ -114,27 +115,6 @@ export function AdminSessionGuard() {
     };
   }, [supabase, signOutTo]);
 
-  // --- MFA step-up ----------------------------------------------------------
-  useEffect(() => {
-    if (!supabase) return;
-    let active = true;
-
-    (async () => {
-      const { data: aal } =
-        await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (!active || !aal) return;
-      if (aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
-        const { data: factors } = await supabase.auth.mfa.listFactors();
-        const totp = factors?.totp?.find((f) => f.status === "verified");
-        if (active && totp) setMfa({ factorId: totp.id });
-      }
-    })();
-
-    return () => {
-      active = false;
-    };
-  }, [supabase]);
-
   if (!supabase) return null;
 
   if (signingOut) {
@@ -145,19 +125,6 @@ export function AdminSessionGuard() {
           {t("Signing you out…", "በመውጣት ላይ…")}
         </div>
       </Overlay>
-    );
-  }
-
-  if (mfa) {
-    return (
-      <MfaGate
-        factorId={mfa.factorId}
-        onVerified={() => {
-          setMfa(null);
-          router.refresh();
-        }}
-        onSignOut={() => void signOutTo("expired")}
-      />
     );
   }
 
@@ -199,80 +166,5 @@ function Overlay({ children }: { children: React.ReactNode }) {
         {children}
       </div>
     </div>
-  );
-}
-
-function MfaGate({
-  factorId,
-  onVerified,
-  onSignOut,
-}: {
-  factorId: string;
-  onVerified: () => void;
-  onSignOut: () => void;
-}) {
-  const t = useT();
-  const supabase = useMemo(() => createClient(), []);
-  const [code, setCode] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
-
-  async function verify(e: React.FormEvent) {
-    e.preventDefault();
-    if (!supabase || pending) return;
-    setPending(true);
-    setError(null);
-    const { error: verifyError } = await supabase.auth.mfa.challengeAndVerify({
-      factorId,
-      code: code.trim(),
-    });
-    setPending(false);
-    if (verifyError) {
-      setError(verifyError.message);
-      return;
-    }
-    onVerified();
-  }
-
-  return (
-    <Overlay>
-      <form onSubmit={verify} className="grid w-full max-w-sm gap-3 text-center">
-        <ShieldCheck className="mx-auto h-8 w-8 text-pitch" />
-        <h2 className="text-lg font-bold">
-          {t("Verify it's you", "እርስዎ መሆንዎን ያረጋግጡ")}
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          {t(
-            "The admin console requires two step verification. Enter the 6 digit code from your authenticator app.",
-            "የአስተዳዳሪ ኮንሶል ባለ ሁለት ደረጃ ማረጋገጫ ይፈልጋል። ከማረጋገጫ መተግበሪያዎ ያለውን ባለ 6 አሃዝ ኮድ ያስገቡ።",
-          )}
-        </p>
-        <Input
-          value={code}
-          onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          placeholder="123456"
-          className="text-center text-lg tracking-[0.4em]"
-          autoFocus
-        />
-        {error && (
-          <p
-            role="alert"
-            className="flex items-center justify-center gap-1.5 text-sm text-red-600 dark:text-red-400"
-          >
-            <AlertCircle className="h-4 w-4 shrink-0" />
-            {error}
-          </p>
-        )}
-        <Button type="submit" disabled={pending || code.length !== 6}>
-          {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-          {t("Verify", "አረጋግጥ")}
-        </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={onSignOut}>
-          {t("Sign out instead", "በምትኩ ውጣ")}
-        </Button>
-      </form>
-    </Overlay>
   );
 }
