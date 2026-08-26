@@ -54,6 +54,9 @@ export const SUB_CITIES = [
 ] as const;
 export type SubCity = (typeof SUB_CITIES)[number];
 
+export const AVAILABILITY_STATUSES = ["available", "busy", "away"] as const;
+export type AvailabilityStatus = (typeof AVAILABILITY_STATUSES)[number];
+
 export interface Profile {
   id: string;
   full_name: string;
@@ -68,6 +71,12 @@ export interface Profile {
   rating_count: number;
   reliability_score: number; // 0 - 100
   avatar_url?: string | null;
+  /** Banner photo behind the player hero. */
+  cover_url?: string | null;
+  /** Free-text blurb shown on the public profile. Empty until they write one. */
+  bio?: string;
+  /** Whether work can be routed to them right now. */
+  availability?: AvailabilityStatus;
   account_status: AccountStatus;
   ban_reason: string | null;
   banned_at: string | null;
@@ -302,4 +311,24 @@ export interface ReportWithRelations extends Report {
   reporter?: Profile | null;
   group?: Group | null;
   field?: Field | null;
+}
+
+/**
+ * A message filed through the public support form. Anyone can create one
+ * (signed in or not); only admins can read them, and they surface in the
+ * console's notification bell.
+ */
+export interface SupportRequest {
+  id: string;
+  /** KM-YYMMDD-NNNN code echoed back to the sender. */
+  reference: string;
+  topic: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  reporter_role: string;
+  message: string;
+  status: "new" | "read" | "closed";
+  user_id: string | null;
+  created_at: string;
 }

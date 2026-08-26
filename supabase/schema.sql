@@ -1039,6 +1039,7 @@ create policy "reports: admin all" on reports
 -- ===========================================================================
 
 alter table profiles add column if not exists avatar_url text;
+alter table profiles add column if not exists cover_url text;
 alter table profiles add column if not exists username_changed_at timestamptz;
 
 create table if not exists stories (
@@ -1064,3 +1065,70 @@ create policy "stories: own all" on stories
 drop policy if exists "stories: admin all" on stories;
 create policy "stories: admin all" on stories
   for all using (public.is_admin()) with check (public.is_admin());
+
+-- ===========================================================================
+-- Operator bio
+-- ---------------------------------------------------------------------------
+-- Shown on the operator's public profile (the admin console links to it from
+-- the Field operators grid). Plain text, owner-editable, admin-readable via
+-- the existing profiles policies.
+-- ===========================================================================
+alter table profiles add column if not exists bio text not null default '';
+
+-- ===========================================================================
+-- Support requests
+-- ---------------------------------------------------------------------------
+-- The public support form used to keep submissions in localStorage, which
+-- meant nobody ever saw them. They land here instead, and surface in the
+-- admin console's notification bell alongside operator approvals and
+-- disputes.
+--
+-- Anyone may INSERT (support has to work for signed-out visitors too); only
+-- admins may read or triage. `reference` is the KM-YYMMDD-NNNN code shown
+-- back to the person who filed it.
+-- ===========================================================================
+create table if not exists support_requests (
+  id uuid primary key default gen_random_uuid(),
+  reference text not null unique,
+  topic text not null default 'booking',
+  full_name text not null,
+  email text not null,
+  phone text not null default '',
+  reporter_role text not null default '',
+  message text not null,
+  status text not null default 'new' check (status in ('new', 'read', 'closed')),
+  -- Set when the sender happened to be signed in; null for public visitors.
+  user_id uuid references profiles(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+create index if not exists support_requests_new_idx
+  on support_requests(created_at desc)
+  where status = 'new';
+
+alter table support_requests enable row level security;
+
+drop policy if exists "support: anyone can file" on support_requests;
+create policy "support: anyone can file" on support_requests
+  for insert with check (true);
+
+drop policy if exists "support: admin reads" on support_requests;
+create policy "support: admin reads" on support_requests
+  for select using (public.is_admin());
+
+drop policy if exists "support: admin triages" on support_requests;
+create policy "support: admin triages" on support_requests
+  for update using (public.is_admin()) with check (public.is_admin());
+
+-- ===========================================================================
+-- Availability
+-- ---------------------------------------------------------------------------
+-- Shown as a pill on the profile. For an admin it answers "can disputes and
+-- approvals be routed to me right now"; players and operators use the same
+-- field to say whether they are open to collaboration.
+-- ===========================================================================
+do $$ begin
+  create type availability_status as enum ('available', 'busy', 'away');
+exception when duplicate_object then null; end $$;
+
+alter table profiles
+  add column if not exists availability availability_status not null default 'available';
