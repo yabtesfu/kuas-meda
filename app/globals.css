@@ -6115,7 +6115,15 @@ html:not(.dark) .bfe-cta:hover {
   color: var(--pk-ink-2);
   letter-spacing: -0.01em;
 }
-.pk-li__ball { width: 19px; height: 19px; color: var(--pk-green); flex-shrink: 0; }
+.pk-li__mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 0.6rem;
+  object-fit: cover;
+  flex-shrink: 0;
+  margin-left: 0.15rem;
+  box-shadow: 0 4px 12px -6px rgba(0, 0, 0, 0.5);
+}
 .pk-li__handle { margin: 0.2rem 0 0; font-size: 1rem; font-weight: 700; color: var(--pk-ink-2); opacity: 0.85; }
 .pk-li__bio {
   margin: 0.5rem 0 0;

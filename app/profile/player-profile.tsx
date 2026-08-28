@@ -12,7 +12,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, Check, Loader2, Pencil, Star, Trophy, Volleyball } from "lucide-react";
+import { CalendarDays, Loader2, Pencil, Star, Trophy } from "lucide-react";
 import { PlayerShell, HeroSparks, PlayerFootNote } from "@/components/player/player-shell";
 import { HighlightsRow } from "@/components/player/player-stories";
 import { EditProfileModal } from "@/components/player/edit-profile-modal";
@@ -162,10 +162,11 @@ export function PlayerProfile({
             <div className="pk-li__who">
               <div className="pk-li__namerow">
                 <h1 className="pk-li__name">{profile.full_name}</h1>
-                <Volleyball className="pk-li__ball" aria-hidden />
-                <span className="pk-verified">
-                  <Check className="h-[11px] w-[11px]" strokeWidth={3} />
-                </span>
+                {/* The player mark, one drawing per theme. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/player-mark-light.png" alt="" className="pk-li__mark dark:hidden" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/player-mark-dark.png" alt="" className="pk-li__mark hidden dark:block" />
               </div>
               <p className="pk-li__handle">{handle}</p>
               {profile.bio?.trim() && <p className="pk-li__bio">{profile.bio.trim()}</p>}
