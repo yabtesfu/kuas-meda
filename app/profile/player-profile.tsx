@@ -1,16 +1,19 @@
 "use client";
 
 // ---------------------------------------------------------------------------
-// Player profile - a transcription of the "Player Profile" artboard: cover
-// banner (drop a photo to change it) with a centred avatar and rating, an
-// Edit profile dialog, a floating stats bar, then Stories + Football record
-// and Match history + Achievements.
+// Player profile, laid out the way LinkedIn lays out a person.
+//
+// One hero card: cover photo on top (drag a photo onto it to change it), the
+// avatar overlapping the cover's bottom left, the name block and Edit profile
+// on one row, and the five stat columns closing the card. Stories run as a
+// horizontal strip directly under the stats, full width. Then the football
+// record beside achievements, and match history closing the page.
 // ---------------------------------------------------------------------------
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, Camera, Check, Loader2, Pencil, Star, Trophy } from "lucide-react";
-import { PlayerShell, HeroSparks } from "@/components/player/player-shell";
+import { PlayerShell, HeroSparks, PlayerFootNote } from "@/components/player/player-shell";
 import { PlayerStories } from "@/components/player/player-stories";
 import { EditProfileModal } from "@/components/player/edit-profile-modal";
 import { MatchHistoryTable } from "@/components/player/match-history";
@@ -81,50 +84,45 @@ export function PlayerProfile({
       title="My profile"
       titleAm="የእኔ መገለጫ"
     >
-      {/* ---- hero ---- */}
-      <section
-        className={`pk-hero pk-hero--profile ${dropping ? "pk-hero--dropping" : ""}`}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDropping(true);
-        }}
-        onDragLeave={() => setDropping(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDropping(false);
-          uploadCover(e.dataTransfer.files?.[0]);
-        }}
-      >
-        {coverUrl && (
-          <div className="pk-hero__cover">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={coverUrl} alt="" />
-          </div>
-        )}
-        <div className="pk-hero__shade" />
-        <HeroSparks />
-
-        <input
-          ref={coverInput}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={(e) => {
-            uploadCover(e.target.files?.[0]);
-            e.target.value = "";
+      {/* ---- hero card ---- */}
+      <section className={`pk-li ${dropping ? "pk-li--dropping" : ""}`}>
+        <div
+          className="pk-li__cover"
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDropping(true);
           }}
-        />
-        <button type="button" className="pk-hero__hint" onClick={() => coverInput.current?.click()}>
-          {coverBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Camera className="h-3 w-3" />}
-          {coverError ?? t("Drag a photo onto the banner to change your cover", "ሽፋንዎን ለመቀየር ፎቶ ወደ ሰንደቁ ይጎትቱ")}
-        </button>
-        <button type="button" onClick={() => setEditing(true)} className="pk-btn pk-btn--primary pk-hero__edit">
-          <Pencil className="h-3.5 w-3.5" />
-          {t("Edit profile", "መገለጫ ያርትዑ")}
-        </button>
+          onDragLeave={() => setDropping(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDropping(false);
+            uploadCover(e.dataTransfer.files?.[0]);
+          }}
+        >
+          {coverUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={coverUrl} alt="" />
+          )}
+          <div className="pk-li__shade" />
+          <HeroSparks />
+          <input
+            ref={coverInput}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              uploadCover(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          <button type="button" className="pk-li__hint" onClick={() => coverInput.current?.click()}>
+            {coverBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Camera className="h-3 w-3" />}
+            {coverError ?? t("Drag a photo onto the banner to change your cover", "ሽፋንዎን ለመቀየር ፎቶ ወደ ሰንደቁ ይጎትቱ")}
+          </button>
+        </div>
 
-        <div className="pk-hero__col">
-          <div className="pk-avatar pk-avatar--lg">
+        <div className="pk-li__body">
+          <div className="pk-avatar pk-avatar--lg pk-li__avatar">
             <div className="pk-avatar__ring">
               <div className="pk-avatar__inner">
                 {profile.avatar_url ? (
@@ -140,55 +138,63 @@ export function PlayerProfile({
               {profile.rating.toFixed(1)}
             </span>
           </div>
-          <div className="pk-hero__namerow">
-            <h1 className="pk-hero__name">{handle}</h1>
-            <span className="pk-verified">
-              <Check className="h-[11px] w-[11px]" strokeWidth={3} />
-            </span>
-          </div>
-          <p className="pk-hero__sub">
-            {profile.full_name} · {t("Player", "ተጫዋች")}
-            {profile.phone_number ? ` · ${profile.phone_number}` : ""}
-          </p>
-        </div>
 
-        <div className="pk-herostats">
-          <div className="pk-stats">
-            <div className="pk-stat">
-              <p className="pk-stat__label">{t("Rating", "ደረጃ")}</p>
-              <p className="pk-stat__value">
-                <Star className="h-[13px] w-[13px] fill-[#fbbf24] text-[#fbbf24]" />
-                {profile.rating.toFixed(1)}
+          <div className="pk-li__inforow">
+            <div className="min-w-0">
+              <div className="pk-li__namerow">
+                <h1 className="pk-li__name">{handle}</h1>
+                <span className="pk-verified">
+                  <Check className="h-[11px] w-[11px]" strokeWidth={3} />
+                </span>
+              </div>
+              <p className="pk-li__sub">
+                {profile.full_name} · {t("Player", "ተጫዋች")}
+                {profile.phone_number ? ` · ${profile.phone_number}` : ""}
               </p>
             </div>
-            <div className="pk-vsep" />
-            <div className="pk-stat">
-              <p className="pk-stat__label">{t("Reliability", "ታማኝነት")}</p>
-              <p className="pk-stat__value pk-stat__value--green">{profile.reliability_score}%</p>
-            </div>
-            <div className="pk-vsep" />
-            <div className="pk-stat">
-              <p className="pk-stat__label">{t("Matches", "ጨዋታዎች")}</p>
-              <p className="pk-stat__value">{stats.matchesPlayed}</p>
-            </div>
-            <div className="pk-vsep" />
-            <div className="pk-stat">
-              <p className="pk-stat__label">{t("Groups", "ቡድኖች")}</p>
-              <p className="pk-stat__value">{stats.groupsJoined}</p>
-            </div>
-            <div className="pk-vsep" />
-            <div className="pk-stat pk-stat--wide">
-              <p className="pk-stat__label">{t("Member since", "አባል ከሆኑበት")}</p>
-              <p className="pk-stat__value">{memberSince}</p>
-            </div>
+            <button type="button" onClick={() => setEditing(true)} className="pk-btn pk-btn--primary">
+              <Pencil className="h-3.5 w-3.5" />
+              {t("Edit profile", "መገለጫ ያርትዑ")}
+            </button>
+          </div>
+        </div>
+
+        <div className="pk-li__stats">
+          <div className="pk-stat">
+            <p className="pk-stat__label">{t("Rating", "ደረጃ")}</p>
+            <p className="pk-stat__value">
+              <Star className="h-[13px] w-[13px] fill-[#fbbf24] text-[#fbbf24]" />
+              {profile.rating.toFixed(1)}
+            </p>
+          </div>
+          <div className="pk-vsep" />
+          <div className="pk-stat">
+            <p className="pk-stat__label">{t("Reliability", "ታማኝነት")}</p>
+            <p className="pk-stat__value pk-stat__value--green">{profile.reliability_score}%</p>
+          </div>
+          <div className="pk-vsep" />
+          <div className="pk-stat">
+            <p className="pk-stat__label">{t("Matches", "ጨዋታዎች")}</p>
+            <p className="pk-stat__value">{stats.matchesPlayed}</p>
+          </div>
+          <div className="pk-vsep" />
+          <div className="pk-stat">
+            <p className="pk-stat__label">{t("Groups", "ቡድኖች")}</p>
+            <p className="pk-stat__value">{stats.groupsJoined}</p>
+          </div>
+          <div className="pk-vsep" />
+          <div className="pk-stat">
+            <p className="pk-stat__label">{t("Member since", "አባል ከሆኑበት")}</p>
+            <p className="pk-stat__value">{memberSince}</p>
           </div>
         </div>
       </section>
 
-      {/* ---- row 1: stories + record ---- */}
-      <div className="pk-grid pk-grid--pf1">
-        <PlayerStories stories={stories} />
+      {/* ---- stories, full width right under the stats ---- */}
+      <PlayerStories stories={stories} wide />
 
+      {/* ---- record + achievements ---- */}
+      <div className="pk-grid pk-grid--duo">
         <section className="pk-card">
           <div className="pk-card__head" style={{ marginBottom: "0.5rem" }}>
             <span className="pk-card__icon">
@@ -217,24 +223,6 @@ export function PlayerProfile({
             <span className={stats.duesOwed > 0 ? "pk-amber" : "pk-mint"}>{formatBirr(stats.duesOwed)}</span>
           </div>
         </section>
-      </div>
-
-      {/* ---- row 2: history + achievements ---- */}
-      <div className="pk-grid pk-grid--pf2">
-        <section className="pk-card">
-          <div className="pk-card__head" style={{ marginBottom: "0.75rem" }}>
-            <span className="pk-card__icon">
-              <CalendarDays className="h-3.5 w-3.5" />
-            </span>
-            <div>
-              <h2 className="pk-card__title">{t("Match history", "የጨዋታ ታሪክ")}</h2>
-              <p className="pk-card__desc">
-                {t("Your recent games and how each one went.", "የቅርብ ጊዜ ጨዋታዎችዎ እና እያንዳንዱ እንዴት እንደሄደ።")}
-              </p>
-            </div>
-          </div>
-          <MatchHistoryTable rows={stats.history.slice(0, 6)} />
-        </section>
 
         <section className="pk-card">
           <div className="pk-card__head pk-card__head--between" style={{ marginBottom: "0.4rem" }}>
@@ -259,6 +247,24 @@ export function PlayerProfile({
           ))}
         </section>
       </div>
+
+      {/* ---- match history, full width ---- */}
+      <section className="pk-card">
+        <div className="pk-card__head" style={{ marginBottom: "0.75rem" }}>
+          <span className="pk-card__icon">
+            <CalendarDays className="h-3.5 w-3.5" />
+          </span>
+          <div>
+            <h2 className="pk-card__title">{t("Match history", "የጨዋታ ታሪክ")}</h2>
+            <p className="pk-card__desc">
+              {t("Your recent games and how each one went.", "የቅርብ ጊዜ ጨዋታዎችዎ እና እያንዳንዱ እንዴት እንደሄደ።")}
+            </p>
+          </div>
+        </div>
+        <MatchHistoryTable rows={stats.history.slice(0, 6)} />
+      </section>
+
+      <PlayerFootNote />
 
       {editing && <EditProfileModal profile={profile} onClose={() => setEditing(false)} />}
     </PlayerShell>

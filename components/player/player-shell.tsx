@@ -81,7 +81,10 @@ export function PlayerShell({
   const { lang, toggle: toggleLang, t } = useLanguage();
   const { theme, toggle: toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
+  const [hovering, setHovering] = useState(false);
   const [query, setQuery] = useState("");
+  // The rail opens while the pointer rests on it and stays open when pinned.
+  const expanded = open || hovering;
 
   useEffect(() => {
     try {
@@ -118,12 +121,16 @@ export function PlayerShell({
 
   return (
     <div className="pk">
-      <aside className={cn("pk-side", open && "pk-side--open")}>
+      <aside
+        className={cn("pk-side", expanded && "pk-side--open")}
+        onMouseEnter={() => setHovering(true)}
+        onMouseLeave={() => setHovering(false)}
+      >
         <button
           type="button"
           onClick={toggleSide}
           aria-label={t("Toggle navigation", "አሰሳን ቀያይር")}
-          aria-expanded={open}
+          aria-expanded={expanded}
           className="pk-side__toggle"
         >
           <Menu className="h-[17px] w-[17px]" />

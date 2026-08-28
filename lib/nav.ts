@@ -93,7 +93,7 @@ export const iconMap = {
  * get, so those two do have to wait for the session.
  */
 const PLAYER_ONLY_ROUTES = ["/dashboard/player", "/applications"];
-const PLAYER_SHARED_ROUTES = ["/profile", "/fields", "/groups"];
+const PLAYER_SHARED_ROUTES = ["/profile", "/fields", "/groups", "/support", "/about"];
 
 const owns = (pathname: string, href: string) =>
   pathname === href || pathname.startsWith(`${href}/`);

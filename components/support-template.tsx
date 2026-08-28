@@ -16,7 +16,9 @@ function FloatingPin() {
   return (
     <div className={styles.visual}>
       <div aria-hidden className={styles.glow} />
-      <LogoMark className={styles.pin} idPrefix="support-pin" />
+      <div className={styles.pinWrap}>
+        <LogoMark className={styles.pin} idPrefix="support-pin" />
+      </div>
       <div aria-hidden className={styles.pinShadow} />
       <span
         aria-hidden

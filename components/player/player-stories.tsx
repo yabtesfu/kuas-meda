@@ -22,9 +22,12 @@ import type { Story } from "@/types/database";
 export function PlayerStories({
   stories,
   compact = false,
+  wide = false,
 }: {
   stories: Story[];
   compact?: boolean;
+  /** Full width under the profile stats: horizontal strip, wide highlight grid. */
+  wide?: boolean;
 }) {
   const t = useT();
   const [composing, setComposing] = useState(false);
@@ -47,7 +50,7 @@ export function PlayerStories({
         </p>
       </div>
 
-      <div className={compact ? "pk-stories pk-stories--strip" : "pk-stories"}>
+      <div className={compact || wide ? "pk-stories pk-stories--strip" : "pk-stories"}>
         <div className="pk-story">
           <button
             type="button"
@@ -77,7 +80,7 @@ export function PlayerStories({
 
       {!compact && <p className="pk-stories__sub">{t("Highlights", "ድምቀቶች")}</p>}
       {compact ? null : highlights.length > 0 ? (
-        <div className="pk-hl-grid">
+        <div className={wide ? "pk-hl-grid pk-hl-grid--wide" : "pk-hl-grid"}>
           {highlights.map((story, i) => (
             <button
               key={story.id}
