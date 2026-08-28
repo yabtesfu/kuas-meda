@@ -1,5 +1,5 @@
 -- ---------------------------------------------------------------------------
--- Profile upgrades: run this once in the Supabase SQL editor.
+-- Profile upgrades, applied once. Every statement is idempotent.
 --
 -- 1. avatar_url - databases created from an older schema predate this column
 --    ("create table if not exists" never adds columns), so it's added here.
@@ -12,8 +12,8 @@
 -- 4. Highlights - a story the owner stars is permanent (is_highlight) and
 --    never expires.
 --
--- The same statements live in supabase/schema.sql, so a fresh database
--- created from the schema needs nothing extra.
+-- The same statements live in supabase/schema.sql, so a database created from
+-- the schema already has all of this.
 -- ---------------------------------------------------------------------------
 
 alter table profiles add column if not exists avatar_url text;

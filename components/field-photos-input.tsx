@@ -68,7 +68,7 @@ export function FieldPhotosInput({
       <Label>
         {t("Field photos", "የሜዳ ፎቶዎች")}{" "}
         <span className="font-normal text-muted-foreground">
-          {t("(first one is the card — optional)", "(የመጀመሪያው ካርድ ነው — አማራጭ)")}
+          {t("(first one is the card, optional)", "(የመጀመሪያው ካርድ ነው, አማራጭ)")}
         </span>
       </Label>
 
@@ -109,7 +109,7 @@ export function FieldPhotosInput({
           {t("Upload photos", "ፎቶዎችን ይጫኑ")}
         </span>
         <span className="text-xs">
-          {t("Click or drag & drop — they upload when you confirm", "ጠቅ ያድርጉ ወይም ይጎትቱ — ሲያረጋግጡ ይጫናሉ")}
+          {t("Click or drag & drop. They upload when you confirm", "ጠቅ ያድርጉ ወይም ይጎትቱ። ሲያረጋግጡ ይጫናሉ")}
         </span>
       </button>
 

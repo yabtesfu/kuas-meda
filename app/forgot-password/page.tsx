@@ -84,8 +84,8 @@ export default function ForgotPasswordPage() {
       setStep("verify");
       setInfo(
         t(
-          "You requested a code recently. Check your inbox and spam, then enter it below — you can resend once the timer ends.",
-          "በቅርቡ ኮድ ጠይቀዋል። የገቢ መልእክት ሳጥንዎን እና አይፈለጌዎን ይመልከቱ፣ ከዚያ ከታች ያስገቡ — ሰዓቱ ሲያልቅ እንደገና መላክ ይችላሉ።",
+          "You requested a code recently. Check your inbox and spam, then enter it below. You can resend once the timer ends.",
+          "በቅርቡ ኮድ ጠይቀዋል። የገቢ መልእክት ሳጥንዎን እና አይፈለጌዎን ይመልከቱ፣ ከዚያ ከታች ያስገቡ። ሰዓቱ ሲያልቅ እንደገና መላክ ይችላሉ።",
         ),
       );
       return;

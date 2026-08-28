@@ -1,6 +1,6 @@
 /**
  * Country dial codes for the phone input. Ethiopia leads (home market), the
- * rest are alphabetical. Codes are digits only — the input renders the "+".
+ * rest are alphabetical. Codes are digits only, the input renders the "+".
  */
 export type PhoneCountry = { code: string; name: string; flag: string };
 

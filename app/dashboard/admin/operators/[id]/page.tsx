@@ -8,7 +8,7 @@ export const metadata = { title: "Field operator" };
 /**
  * A field operator's public profile, as the admin sees it: who they are, the
  * fields they run, the photos they have posted, and every review players have
- * left — plus the approve / suspend / demote controls in one place.
+ * left, plus the approve / suspend / demote controls in one place.
  *
  * 404s for any id that is not an approved-or-pending field operator, so a
  * player's id can't be dressed up as an operator page.

@@ -24,7 +24,7 @@ export function FieldGallery({
 }) {
   const t = useT();
 
-  // The card image leads, then the gallery — de-duplicated in case the card
+  // The card image leads, then the gallery, de-duplicated in case the card
   // image is also in the gallery.
   const all = [
     ...(cover ? [cover] : []),

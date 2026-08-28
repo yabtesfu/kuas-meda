@@ -8,7 +8,7 @@ export const metadata = { title: "Verify it's you" };
 
 /**
  * MFA step-up for the admin console. requireRole("admin") redirects here when
- * the admin has TOTP enrolled but the current session is still AAL1 — so this
+ * the admin has TOTP enrolled but the current session is still AAL1, so this
  * page deliberately does NOT use requireRole (that would loop) and re-checks
  * the pieces itself. Once the session is AAL2 (or no step-up is needed) it
  * bounces straight back to the console.

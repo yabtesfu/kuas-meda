@@ -19,7 +19,7 @@ export type FieldWithWeek = Field & {
 /**
  * Field reads for the PLAYER side of the product.
  *
- * Operators don't browse — their own fields come from lib/data/operator.ts, and
+ * Operators don't browse, their own fields come from lib/data/operator.ts, and
  * the "fields: select scoped by role" policy means these queries return nothing
  * for them anyway.
  */
@@ -28,7 +28,7 @@ export type FieldWithWeek = Field & {
  * Fields for the browse list, each with its open-slot count.
  *
  * `unavailable` is the operator's "hide this" switch, so it's excluded. Pitches
- * that are out of service, under construction, or currently booked ARE listed —
+ * that are out of service, under construction, or currently booked ARE listed, 
  * players should be able to see that a field exists and why they can't book it,
  * rather than have it silently vanish.
  */
@@ -83,7 +83,7 @@ export async function getFieldById(id: string): Promise<Field | null> {
  * player reviews.
  *
  * Field reviews (score AND comment) are public. Operator reviews are NOT read
- * here — only the operator's rolled-up score on their profile is shown; the
+ * here, only the operator's rolled-up score on their profile is shown; the
  * comments stay private to their author and to admins.
  */
 export async function getFieldDetail(id: string): Promise<{
@@ -138,7 +138,7 @@ export async function getFieldDetail(id: string): Promise<{
 }
 
 /**
- * Fields a player can actually book on right now, with only their free slots —
+ * Fields a player can actually book on right now, with only their free slots, 
  * for the create-group form. A pitch that's out of service or under
  * construction can't host a new group, so it isn't offered.
  */
@@ -200,8 +200,8 @@ export async function getMyOperatorReview(
  * The browse directory: every listed field plus the slots it has published for
  * the next seven days.
  *
- * The whole design keys off availability — card chips, "N with open slots",
- * the calendar badges — and the player re-filters by day and time-of-day
+ * The whole design keys off availability, card chips, "N with open slots",
+ * the calendar badges, and the player re-filters by day and time-of-day
  * without a round trip, so the week ships with the page rather than one
  * request per interaction.
  *

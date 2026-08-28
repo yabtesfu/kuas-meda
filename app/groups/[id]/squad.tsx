@@ -37,7 +37,7 @@ export type SquadMember = GroupMember & { player?: Profile };
  *
  * "if there's a conflict between players while playing… they can remove them
  * from their group, or each user can give them a rating making them a bad
- * player even when they apply to a new group" — this is both of those, plus a
+ * player even when they apply to a new group", this is both of those, plus a
  * route to escalate to an admin when it's more serious than a bad review.
  */
 export function Squad({

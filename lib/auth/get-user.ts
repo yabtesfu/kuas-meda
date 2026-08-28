@@ -9,7 +9,7 @@ import type { Profile } from "@/types/database";
  *
  * These run in Server Components, Route Handlers, and Server Actions. They
  * always resolve the user from `auth.getUser()` (which validates the token
- * against Supabase) rather than trusting a cached session — never use
+ * against Supabase) rather than trusting a cached session, never use
  * `getSession()` for authorization decisions on the server.
  *
  * Everything returns null (instead of throwing) when Supabase isn't configured
@@ -35,7 +35,7 @@ export async function getProfile(): Promise<Profile | null> {
 }
 
 /**
- * The user and their profile in one round-trip's worth of work — preferred when
+ * The user and their profile in one round-trip's worth of work, preferred when
  * a page needs both, so we don't call getUser() twice.
  */
 export async function getUserWithProfile(): Promise<{

@@ -10,7 +10,7 @@ import nodemailer from "nodemailer";
  * SMTP that Supabase Auth already uses).
  *
  * Everything here is best-effort: if SMTP isn't configured (e.g. local dev) or
- * anything fails, we log and return — signup must never break because a
+ * anything fails, we log and return, signup must never break because a
  * courtesy email couldn't be sent.
  */
 
@@ -41,7 +41,7 @@ function readSmtpConfig(): SmtpConfig | null {
 
 // The designed HTML lives in /public/email/welcome-email.html (single source of
 // truth, also used for previews). Fetch it over HTTP so this works the same in
-// dev and on serverless (where /public isn't on the fs). Use a TRUSTED base —
+// dev and on serverless (where /public isn't on the fs). Use a TRUSTED base, 
 // never the request's own origin, which comes from a spoofable Host header and
 // would otherwise let a forged Host swap in attacker-controlled email content.
 const TEMPLATE_BASE =
@@ -107,7 +107,7 @@ export async function sendWelcomeEmail({ to }: { to: string }): Promise<void> {
       text: PLAIN_TEXT,
       headers: {
         // Nudge Gmail to treat this as a 1:1 transactional message (Primary tab)
-        // rather than bucket it with bulk/Promotions mail. Not a guarantee —
+        // rather than bucket it with bulk/Promotions mail. Not a guarantee, 
         // sender-domain auth (DKIM/DMARC) and lighter content matter far more.
         "X-Entity-Ref-ID": randomUUID(),
       },

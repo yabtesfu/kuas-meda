@@ -299,7 +299,7 @@ function CreateFieldForm({
         <form
           action={(formData: FormData) => {
             // The curated photo list (removals, chosen card) lives in React
-            // state, not in a file input — attach it at submit time.
+            // state, not in a file input, attach it at submit time.
             for (const photo of photos) formData.append("photos", photo);
             formAction(formData);
           }}

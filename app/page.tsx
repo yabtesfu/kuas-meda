@@ -20,7 +20,7 @@ import { formatBirr } from "@/lib/utils";
 
 /**
  * The welcome page is for guests only. Once you have an account this is never
- * your landing spot again — you go straight to the dashboard for your role, and
+ * your landing spot again, you go straight to the dashboard for your role, and
  * you only see this page again after logging out. Middleware does the same
  * redirect at the edge; this is the server-side belt to that braces.
  */
@@ -33,19 +33,19 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Hero — sticky photo stage + payoff marquee ----------------- */}
+      {/* Hero: sticky photo stage + payoff marquee ----------------- */}
       <LandingHero />
 
-      {/* The Kuas Meda way + the problem — one frame, phone flies in --- */}
+      {/* The Kuas Meda way + the problem: one frame, phone flies in --- */}
       <WayAndProblem />
 
-      {/* Built for everyone — draggable rotating cards ---------------- */}
+      {/* Built for everyone: draggable rotating cards ---------------- */}
       <BuiltForEveryone />
 
-      {/* How it works — scroll-driven timeline ------------------------- */}
+      {/* How it works: scroll-driven timeline ------------------------- */}
       <HowItWorks />
 
-      {/* Fields — expanding album gallery ----------------------------- */}
+      {/* Fields: expanding album gallery ----------------------------- */}
       <section className="kx-section kx-canvas-light">
         <div className="container">
           <Reveal className="mx-auto max-w-2xl text-center">
@@ -108,7 +108,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Final CTA — globe + bold heading ----------------------------- */}
+      {/* Final CTA: globe + bold heading ----------------------------- */}
       <section className="pb-24">
         <div className="container">
           <Reveal className="rf-cta">

@@ -83,7 +83,7 @@ export default function AdminUserProfileClient({
   const banned = profile.account_status === "banned";
 
   // Every rating row renders as a card (score-only ones just have no quote),
-  // so the badge counts them all — the number always matches the rows below.
+  // so the badge counts them all, the number always matches the rows below.
   const authoredComments = fieldComments.length + operatorCommentsAuthored.length;
 
   return (
@@ -425,7 +425,7 @@ function ModerationCard({
   // Server actions revalidate the list pages; this detail page refreshes
   // itself once an action lands so the badges and panels update in place.
   // Depends on the state OBJECTS (a new one per dispatch), not their .ok
-  // booleans — a second success would leave the boolean unchanged and the
+  // booleans, a second success would leave the boolean unchanged and the
   // effect would never re-fire.
   useEffect(() => {
     if (banState.ok || promoteState.ok) {

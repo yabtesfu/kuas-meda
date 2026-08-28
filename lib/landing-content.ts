@@ -5,7 +5,7 @@
 // renders this static copy of the real fields rather than querying Supabase
 // (fields are gated behind auth by RLS, so a guest would see an empty page).
 //
-// These mirror supabase/seed-fields.sql — same ids, coordinates and photos, so
+// These mirror supabase/seed-fields.sql, same ids, coordinates and photos, so
 // the "See all" links land on the real field pages once you sign in.
 // Prices are the same placeholders as the seed; update both when the real
 // numbers are set.

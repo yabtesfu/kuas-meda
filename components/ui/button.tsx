@@ -20,7 +20,7 @@ const buttonVariants = cva(
       size: {
         default: "h-9 px-3.5 py-1.5",
         sm: "h-8 px-3 text-xs",
-        // 40px tall with 24px side padding — DESIGN-nike.md's pill, trimmed to
+        // 40px tall with 24px side padding, DESIGN-nike.md's pill, trimmed to
         // our scale and still above the 40px comfortable-tap floor.
         lg: "h-10 px-6 text-sm",
         icon: "h-9 w-9",

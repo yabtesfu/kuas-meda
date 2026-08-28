@@ -256,8 +256,8 @@ export function ProfileForm({
                 <p className="mt-1 text-xs text-muted-foreground">
                   {usernameLocked && nextChange
                     ? t(
-                        `Changed recently — you can change it again on ${new Date(nextChange).toLocaleDateString()}.`,
-                        `በቅርቡ ተቀይሯል — በ${new Date(nextChange).toLocaleDateString()} እንደገና መቀየር ይችላሉ።`,
+                        `Changed recently. You can change it again on ${new Date(nextChange).toLocaleDateString()}.`,
+                        `በቅርቡ ተቀይሯል። በ${new Date(nextChange).toLocaleDateString()} እንደገና መቀየር ይችላሉ።`,
                       )
                     : t(
                         `Unique to you, and changeable once every ${USERNAME_COOLDOWN_DAYS} days.`,
@@ -286,7 +286,7 @@ export function ProfileForm({
         </Card>
       </div>
 
-      {/* Stories — 24h, Instagram/Telegram-style, owner-only */}
+      {/* Stories: 24h, Instagram and Telegram style, owner only */}
       <div className="mt-8">
         <ProfileStories stories={stories} />
       </div>

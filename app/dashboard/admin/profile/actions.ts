@@ -199,7 +199,7 @@ export async function updateAdminPassword(
   }
 
   // Re-authenticate. On success this also refreshes the session cookies, so
-  // last_sign_in_at moves and the 8 hour clock restarts — which is correct:
+  // last_sign_in_at moves and the 8 hour clock restarts, which is correct:
   // they just proved who they are.
   const { error: reauthError } = await supabase.auth.signInWithPassword({
     email: user.email,

@@ -15,8 +15,8 @@ export interface SupportRequestInput {
 /**
  * File a support request.
  *
- * Open to signed-out visitors on purpose — someone locked out of their account
- * is exactly who needs support — so the insert policy is `with check (true)`
+ * Open to signed-out visitors on purpose, someone locked out of their account
+ * is exactly who needs support, so the insert policy is `with check (true)`
  * and only admins can read the table back. When the sender happens to be
  * signed in we stamp their id, which saves the admin guessing who they are.
  *

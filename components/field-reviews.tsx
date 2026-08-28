@@ -30,7 +30,7 @@ const INITIAL: ReviewState = { ok: false };
 
 /**
  * Public reviews of a FIELD. Both the score and the comment are shown to
- * everyone — this is the feedback players read before booking.
+ * everyone, this is the feedback players read before booking.
  */
 export function FieldReviews({
   fieldId,

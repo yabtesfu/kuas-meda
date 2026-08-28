@@ -9,7 +9,7 @@ import { canRoleAccess, dashboardPathForRole } from "@/lib/auth/roles";
  *   1. Keeps the Supabase auth cookie fresh (Server Components can't write
  *      cookies, so the token refresh has to happen here).
  *   2. Keeps signed-out visitors off private routes.
- *   3. Keeps each ROLE on its own surface — a signed-in admin or field operator
+ *   3. Keeps each ROLE on its own surface, a signed-in admin or field operator
  *      never lands on the player's browsing pages, and nobody lands on the
  *      marketing home page once they have an account.
  *
@@ -122,7 +122,7 @@ export async function updateSession(request: NextRequest) {
 
   // The welcome page and the auth screens are for guests only. GET only:
   // POSTs here are server actions (e.g. /login enrolling a passkey right
-  // after signing in), and redirecting an action call swallows it — the
+  // after signing in), and redirecting an action call swallows it, the
   // client would hang awaiting an action response that never comes.
   if (GUEST_ONLY_PATHS.includes(path) && request.method === "GET") {
     return redirectTo(home);

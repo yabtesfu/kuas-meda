@@ -229,7 +229,7 @@ function SlotRow({
     <div className="flex items-center justify-between gap-2.5 rounded-[13px] border border-[hsl(var(--kmf-line))] px-3 py-[9px]">
       <div>
         <p className="m-0 text-[13.5px] font-bold">
-          {shortTime(slot.start_time)} – {shortTime(slot.end_time)}
+          {shortTime(slot.start_time)} to {shortTime(slot.end_time)}
         </p>
         <p className="m-0 mt-px text-[11.5px] text-[hsl(var(--kmf-faint))]">
           {formatBirr(slot.price)}

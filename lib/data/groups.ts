@@ -51,7 +51,7 @@ export async function getOpenGroups(): Promise<GroupWithRelations[]> {
  * per RLS; other viewers just see their own application, if any.
  *
  * Removed members are returned too (status='removed') so the squad can see who
- * was taken out and why — that transparency is the point of keeping the row.
+ * was taken out and why, that transparency is the point of keeping the row.
  */
 export async function getGroupDetail(
   id: string,
@@ -92,7 +92,7 @@ export async function getApplicationsForPlayer(
 }
 
 /**
- * Open/full groups the player is an ACTIVE member of — their upcoming matches.
+ * Open/full groups the player is an ACTIVE member of, their upcoming matches.
  * A player removed from a squad (unpaid dues, misconduct) stops seeing it here.
  */
 export async function getUpcomingGroupsForPlayer(
@@ -153,7 +153,7 @@ export interface PlayerDue extends GroupDue {
 
 /**
  * A player's own monthly dues across every group they're in, for the last few
- * months. This is what stops "I thought the group had paid" — each player can
+ * months. This is what stops "I thought the group had paid", each player can
  * see exactly which months the operator has marked them down for.
  */
 export async function getDuesForPlayer(playerId: string): Promise<PlayerDue[]> {

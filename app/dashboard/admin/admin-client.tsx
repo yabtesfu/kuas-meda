@@ -43,7 +43,7 @@ function initialsOf(name: string) {
 /**
  * Admin overview, per the console redesign: controls up top, the "Selam,
  * Admin" editorial hero, four clickable stat tiles that count up, a "Waiting
- * on you" task card and the newest users (with their own search — users are
+ * on you" task card and the newest users (with their own search, users are
  * all it filters) on the left; operators, sub-city coverage, and disputes
  * stacked in a sticky rail on the right.
  */
@@ -258,7 +258,7 @@ export default function AdminOverviewClient({
             </Card>
           </Reveal>
 
-          {/* Newest users — the search lives here: users are all it filters. */}
+          {/* Newest users: the search lives here: users are all it filters. */}
           <Reveal as="section" delay={180} className="reveal-pop">
             <div className="mb-3 flex items-center justify-between gap-3">
               <h2 className="text-[1.15rem] font-bold">
@@ -336,7 +336,7 @@ export default function AdminOverviewClient({
                   ))}
                 </div>
               ) : q ? (
-                // This box only holds the newest signups — a miss here is NOT
+                // This box only holds the newest signups, a miss here is NOT
                 // "this user doesn't exist", so hand the query to the full
                 // search rather than dead-ending.
                 <div className="p-6 text-center">

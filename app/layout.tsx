@@ -12,8 +12,8 @@ import { getLang } from "@/lib/i18n-server";
 
 // The whole site runs on exactly two Latin faces now: Space Grotesk for every
 // piece of running text (nav, body, cards, footer) and Anton for the seven
-// editorial headings. No `weight` array on purpose — that makes next/font
-// serve the variable file, so the full 300–700 range costs one download.
+// editorial headings. No `weight` array on purpose, that makes next/font
+// serve the variable file, so the full 300 to 700 range costs one download.
 // Anything asking for 800/900 clamps to 700 rather than faux-bolding.
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],

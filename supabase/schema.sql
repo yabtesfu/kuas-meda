@@ -1,10 +1,10 @@
 -- ===========================================================================
 -- Kuas Meda - Supabase schema
 --
--- Run this WHOLE file in the Supabase SQL editor. It is idempotent: safe on a
--- brand-new project AND safe to re-run over the previous version of this
--- schema (it migrates the old `field_status` values and adds the new columns,
--- tables, triggers and policies in place).
+-- The whole schema, in one file, applied as one unit. It is idempotent: safe
+-- on a brand new project and safe to apply again over the previous version of
+-- itself, migrating the old `field_status` values and adding the new columns,
+-- tables, triggers and policies in place.
 --
 -- Authorization model
 -- -------------------
@@ -518,8 +518,8 @@ $$;
  *
  * !! This function MUST NOT be SECURITY DEFINER, and neither may its callers.
  * Inside a SECURITY DEFINER function `current_user` is the function's OWNER
- * (postgres), so this would return true for every caller — including an
- * ordinary signup — and the role guard below would wave it straight through.
+ * (postgres), so this would return true for every caller, including an
+ * ordinary signup, and the role guard below would wave it straight through.
  * The two guard triggers are deliberately SECURITY INVOKER for this reason.
  */
 create or replace function public.is_service_role()
@@ -579,7 +579,7 @@ $$;
 -- That metadata is client-controlled, so the DB is the thing that decides:
 -- a self-created profile is ALWAYS a player. Only an admin (or a SECURITY
 -- DEFINER/service-role call) may set another role.
--- SECURITY INVOKER (the default) on purpose — see the note on is_service_role().
+-- SECURITY INVOKER (the default) on purpose, see the note on is_service_role().
 -- It needs no elevated privileges of its own: it only rewrites NEW, and the
 -- is_admin() it calls is SECURITY DEFINER in its own right.
 create or replace function public.enforce_profile_role()
@@ -671,7 +671,7 @@ language plpgsql security definer set search_path = public
 as $$
 declare fid uuid;
 begin
-  -- On DELETE, NEW is unassigned — reading it would raise, so branch on TG_OP.
+  -- On DELETE, NEW is unassigned, reading it would raise, so branch on TG_OP.
   if tg_op = 'DELETE' then fid := old.field_id; else fid := new.field_id; end if;
   update public.fields f
   set rating = coalesce((select round(avg(score)::numeric, 1) from public.field_ratings where field_id = fid), 0),

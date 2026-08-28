@@ -5,7 +5,7 @@
 //
 // A real Supabase-backed session for Client Components. Exposes the same
 // `useSession()` shape the app already consumed from the demo layer
-// ({ user: { id, full_name, role }, loading }), so consumers didn't change —
+// ({ user: { id, full_name, role }, loading }), so consumers didn't change, 
 // only what's underneath did. Server Components should use lib/auth/get-user
 // and lib/auth/require-role instead of this.
 // ---------------------------------------------------------------------------
@@ -64,7 +64,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      // Defer the DB read out of the callback — awaiting supabase calls inline
+      // Defer the DB read out of the callback, awaiting supabase calls inline
       // inside onAuthStateChange can deadlock the client.
       setTimeout(async () => {
         const { data } = await supabase

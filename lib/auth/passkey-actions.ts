@@ -228,7 +228,7 @@ export async function finishPasskeyLogin(input: {
       storedCounter: passkey.counter,
     });
 
-    // Persist the moving counter (clone detection) — best effort.
+    // Persist the moving counter (clone detection), best effort.
     const updated = passkeysOf(linkData.user).map((p) =>
       p.id === passkey.id ? { ...p, counter } : p,
     );

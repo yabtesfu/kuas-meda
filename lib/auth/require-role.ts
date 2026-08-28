@@ -55,7 +55,7 @@ export async function requireUser() {
   const { user, profile } = await getUserWithProfile();
 
   if (!user) redirect("/login");
-  // A signed-in user with no profile row is a broken/mid-signup state — send
+  // A signed-in user with no profile row is a broken/mid-signup state, send
   // them back to login rather than rendering a half-built page.
   if (!profile) redirect("/login");
   if (profile.account_status === "banned") redirect("/banned");
@@ -93,7 +93,7 @@ export async function requireRole(...allowed: UserRole[]) {
  *
  * An operator whose account is still pending (or was rejected/suspended) keeps
  * their login but gets the holding page at /dashboard/operator instead of the
- * field controls — so `page.tsx` for that route uses requireRole() and checks
+ * field controls, so `page.tsx` for that route uses requireRole() and checks
  * `operator_status` itself. Every OTHER operator route uses this.
  */
 export async function requireApprovedOperator() {

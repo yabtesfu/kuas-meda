@@ -182,7 +182,7 @@ export function SupportPageContent() {
               <div className="rounded-2xl border border-white/12 bg-white/5 p-4">
                 <Clock3 className="h-5 w-5 text-pitch-light" />
                 <p className="mt-3 text-sm font-semibold text-white">{t("Support hours", "የድጋፍ ሰዓቶች")}</p>
-                <p className="mt-1 text-sm text-white/60">{t("Mon–Sat · 8:00–20:00 EAT", "ሰኞ–ቅዳሜ · 8:00–20:00")}</p>
+                <p className="mt-1 text-sm text-white/60">{t("Mon to Sat · 8:00 to 20:00 EAT", "ሰኞ እስከ ቅዳሜ · 8:00 እስከ 20:00")}</p>
               </div>
               <div className="rounded-2xl border border-white/12 bg-white/5 p-4">
                 <MessageSquare className="h-5 w-5 text-pitch-light" />

@@ -58,7 +58,7 @@ export function PhoneInput({
       <p className="mt-1 text-xs text-muted-foreground">
         {full
           ? t(`Will be saved as ${full}`, `እንደ ${full} ይቀመጣል`)
-          : t("Digits only — a leading 0 is dropped automatically.", "ቁጥሮች ብቻ — መጀመሪያ ላይ ያለ 0 በራስ-ሰር ይወገዳል።")}
+          : t("Digits only. A leading 0 is dropped automatically.", "ቁጥሮች ብቻ። መጀመሪያ ላይ ያለ 0 በራስ-ሰር ይወገዳል።")}
       </p>
     </div>
   );

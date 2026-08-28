@@ -1,8 +1,8 @@
 -- ---------------------------------------------------------------------------
 -- Kuas Meda - demo availability for the seeded fields.
 --
--- Run AFTER schema.sql and seed-fields.sql. Safe to re-run: it only inserts
--- slots that are not already there, so operator-created slots are never
+-- Follows schema.sql and seed-fields.sql. Safe to apply again: it only inserts
+-- slots that are not already there, so slots an operator created are never
 -- touched or duplicated.
 --
 -- Publishes a rolling 7 days from today for the three seeded pitches:

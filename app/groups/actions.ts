@@ -161,7 +161,7 @@ export async function respondToApplication(
       role_in_group: "player",
     });
 
-    // Refresh the group's current player count from the ACTIVE member rows —
+    // Refresh the group's current player count from the ACTIVE member rows, 
     // players who were removed don't count towards the squad size.
     const { count } = await supabase
       .from("group_members")
@@ -198,7 +198,7 @@ export type SquadState = { ok: boolean; error?: string; message?: string };
 /**
  * The captain removes a player from their own squad.
  *
- * This is the group's own remedy — separate from the operator removing someone
+ * This is the group's own remedy, separate from the operator removing someone
  * for unpaid dues. It's used when a player punched someone, insulted the squad,
  * or simply doesn't fit. The row is kept with status='removed' and a reason so
  * the player (and, if it escalates, an admin) can see what was said.
@@ -266,7 +266,7 @@ export async function removeMemberAsCaptain(
  *
  * The four scores roll up into that player's profile rating (see the
  * ratings_rollup trigger), so a reputation follows someone into their next
- * application — which is exactly what an organizer wants to see before
+ * application, which is exactly what an organizer wants to see before
  * accepting a stranger.
  */
 export async function ratePlayer(

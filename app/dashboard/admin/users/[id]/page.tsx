@@ -8,7 +8,7 @@ export const metadata = { title: "User profile" };
 /**
  * Admin → Users → one user, in full: their avatar (viewable full-frame and
  * saveable), stories, the comments they've written and received, disputes
- * involving them, and the moderation controls — ban / lift ban, promote a
+ * involving them, and the moderation controls, ban / lift ban, promote a
  * player to field operator, demote an operator back to player.
  */
 export default async function AdminUserProfilePage({

@@ -58,7 +58,7 @@ export function MapLinkInput({ id = "f-maplink" }: { id?: string }) {
     const timer = window.setTimeout(async () => {
       try {
         const res = await resolveMapLink(text);
-        if (requestSeq.current !== seq) return; // stale — the link changed
+        if (requestSeq.current !== seq) return; // stale, the link changed
         if (res.ok && res.lat !== undefined && res.lng !== undefined) {
           setStatus("found");
           setPoint({ lat: res.lat, lng: res.lng });
@@ -81,7 +81,7 @@ export function MapLinkInput({ id = "f-maplink" }: { id?: string }) {
       <Label htmlFor={id}>
         {t("Location link", "የካርታ አገናኝ")}{" "}
         <span className="font-normal text-muted-foreground">
-          {t("(Google Maps, Apple Maps, OSM — optional)", "(Google Maps, Apple Maps, OSM — አማራጭ)")}
+          {t("(Google Maps, Apple Maps, OSM, optional)", "(Google Maps, Apple Maps, OSM, አማራጭ)")}
         </span>
       </Label>
       <Input

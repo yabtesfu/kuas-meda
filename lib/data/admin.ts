@@ -144,7 +144,7 @@ export async function getAdminOverview(): Promise<AdminOverview> {
       pendingReports: reports.filter((r) => r.status === "pending").length,
       closedReports: reports.filter((r) => r.status !== "pending").length,
     },
-    // Everyone except the viewing admin — their own account isn't "news".
+    // Everyone except the viewing admin, their own account isn't "news".
     // Other admins still show, so a team of admins can see each other join.
     recentUsers: profiles.filter((p) => p.id !== viewer?.id).slice(0, 8),
     recentReports: reports.filter((r) => r.status === "pending").slice(0, 5),
@@ -183,7 +183,7 @@ export interface OperatorRow {
 
 /**
  * Field operators with the fields they run, their review score, and any open
- * complaints — everything the admin needs to decide whether to investigate.
+ * complaints, everything the admin needs to decide whether to investigate.
  */
 export async function getOperatorsWithFields(): Promise<OperatorRow[]> {
   const supabase = await createClient();
@@ -326,7 +326,7 @@ export async function getReportsForAdmin(): Promise<ReportWithRelations[]> {
 }
 
 // ===========================================================================
-// One user, in full — the admin's profile view
+// One user, in full: the admin's profile view
 // ===========================================================================
 
 export interface AdminUserFieldComment {
@@ -360,7 +360,7 @@ export interface AdminUserDetail {
   profile: Profile;
   /** Every story row still on file (live, highlighted, or expired). */
   stories: Story[];
-  /** Field reviews they posted — these comments are public on field pages. */
+  /** Field reviews they posted, these comments are public on field pages. */
   fieldComments: AdminUserFieldComment[];
   /** Operator reviews they posted (comments are admin-visible only). */
   operatorCommentsAuthored: AdminUserOperatorComment[];
@@ -377,14 +377,14 @@ export interface AdminUserDetail {
  * stories, the comments they've written and received, and any disputes filed
  * against them. Stories are read with the service-role client when available:
  * their RLS is owner-scoped, and the admin policy in schema.sql only helps
- * once the schema has been re-applied — the fallback keeps the page whole
+ * once the schema has been re-applied, the fallback keeps the page whole
  * either way (every caller has already passed requireRole("admin")).
  */
 export async function getAdminUserDetail(
   userId: string,
 ): Promise<AdminUserDetail | null> {
   // The id comes from the URL and is interpolated into a PostgREST or()
-  // filter below — only a well-formed UUID gets anywhere near it.
+  // filter below, only a well-formed UUID gets anywhere near it.
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) {
     return null;
   }
@@ -478,7 +478,7 @@ export async function getGroupsAndBookingsForAdmin(): Promise<{
 }
 
 // ===========================================================================
-// One field operator, in full — their public profile
+// One field operator, in full: their public profile
 // ===========================================================================
 
 export interface OperatorReview {
@@ -510,7 +510,7 @@ export interface OperatorDetail {
  * Everything on /dashboard/admin/operators/[id]: the operator's profile, the
  * fields they run, the photos they have posted, and every review players have
  * left. Posts use the service-role client for the same reason the user
- * profile does — stories are owner-scoped under RLS, and the admin policy
+ * profile does, stories are owner-scoped under RLS, and the admin policy
  * only applies once schema.sql has been re-applied.
  *
  * Returns null for a non-operator id, so the route can 404 rather than

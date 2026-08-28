@@ -28,7 +28,7 @@ const FIELD_STATUSES: FieldStatus[] = [
 /**
  * Every action in this file re-proves the caller is an admin server-side.
  * The dashboard already gates on requireRole("admin"), but a Server Action is a
- * public HTTP endpoint — hidden UI is not authorization.
+ * public HTTP endpoint, hidden UI is not authorization.
  */
 async function adminContext() {
   const { user } = await requireRole("admin");
@@ -143,7 +143,7 @@ export async function promoteToOperator(
     return { ok: false, error: "Choose the sub-city this operator covers." };
   }
 
-  // Only a PLAYER can be promoted — never an admin (that would silently strip
+  // Only a PLAYER can be promoted, never an admin (that would silently strip
   // their admin role) and never a banned account.
   const { data: target } = await supabase
     .from("profiles")
@@ -167,7 +167,7 @@ export async function promoteToOperator(
     })
     .eq("id", userId)
     // Belt to the check above's braces: the filter makes the check-then-update
-    // race-proof — a role that changed in between simply matches zero rows.
+    // race-proof, a role that changed in between simply matches zero rows.
     .eq("role", "player");
 
   if (error) return { ok: false, error: error.message };
@@ -287,7 +287,7 @@ const STORY_BUCKET = "stories";
 
 /**
  * Remove someone's story (moderation, from the admin user-profile view).
- * Stories RLS is owner-scoped, so this goes through the service-role client —
+ * Stories RLS is owner-scoped, so this goes through the service-role client, 
  * adminContext() has already re-proven the caller is an admin.
  */
 export async function deleteStoryAsAdmin(storyId: string): Promise<ActionState> {
@@ -331,16 +331,16 @@ export async function deleteStoryAsAdmin(storyId: string): Promise<ActionState> 
 // Fields
 // ===========================================================================
 
-/** Register a field. Only an admin can — operators never create their own. */
+/** Register a field. Only an admin can, operators never create their own. */
 /**
  * Expand a pasted map link server-side and return its pinned coordinates.
  * Shortened links (maps.app.goo.gl, goo.gl/maps) don't allow CORS, so the
- * browser can't follow them — this action does, then parses the final URL
+ * browser can't follow them, this action does, then parses the final URL
  * (and, as a fallback, the page itself, where Google embeds the pin).
  */
 /**
  * Exact-domain allowlist for resolveMapLink. Matched as `host === d` or
- * `host.endsWith("." + d)` — never as a substring, so google.evil.com or
+ * `host.endsWith("." + d)`, never as a substring, so google.evil.com or
  * sphere.com can't sneak through and point this server-side fetch at
  * internal addresses.
  */
@@ -374,7 +374,7 @@ export async function resolveMapLink(
     return { ok: false };
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") return { ok: false };
-  // Only hop out to known map hosts — this action fetches whatever it's given.
+  // Only hop out to known map hosts, this action fetches whatever it's given.
   if (!isAllowedMapHost(url.hostname)) {
     return { ok: false };
   }
@@ -489,7 +489,7 @@ export async function createFieldAsAdmin(
       return { ok: false, error: `${photo.name} is not an image.` };
     }
     if (photo.size > MAX_PHOTO_BYTES) {
-      return { ok: false, error: `${photo.name} is over 8MB — resize it and try again.` };
+      return { ok: false, error: `${photo.name} is over 8MB. Resize it and try again.` };
     }
   }
 
@@ -568,7 +568,7 @@ export async function createFieldAsAdmin(
   return { ok: true, message: `${name} registered.` };
 }
 
-/** Edit a field's details (admin only — the operator can't change these). */
+/** Edit a field's details (admin only, the operator can't change these). */
 export async function updateFieldAsAdmin(
   _prev: ActionState,
   formData: FormData,

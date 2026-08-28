@@ -9,7 +9,7 @@ import type { UserRole } from "@/types/database";
  *
  * 1. Exchange the code for a session (sets the auth cookies).
  * 2. Create the user's profile row explicitly (upsert, ignore-if-exists) from
- *    the metadata captured at signup — the DB trigger was removed on purpose.
+ *    the metadata captured at signup, the DB trigger was removed on purpose.
  * 3. Redirect to the role's dashboard (or a safe `next` path).
  */
 export async function GET(request: NextRequest) {
@@ -81,7 +81,7 @@ export async function GET(request: NextRequest) {
   }
 
   // With ignoreDuplicates a row is returned only on the FIRST insert, so this
-  // fires exactly once per account: send the welcome email. Best-effort — it
+  // fires exactly once per account: send the welcome email. Best-effort, it
   // swallows its own errors and is capped by its own SMTP timeout, so it never
   // breaks or noticeably stalls the confirmation redirect.
   if (created && created.length > 0 && user.email) {

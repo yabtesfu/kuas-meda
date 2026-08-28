@@ -19,7 +19,7 @@ import type { AdminNotification } from "@/lib/data/notifications";
  * Admin console chrome.
  *
  * Desktop (lg+): a 76px icon rail pinned to the left edge. Hovering it (or
- * tabbing into it) slides it open to 264px over the canvas — the content
+ * tabbing into it) slides it open to 264px over the canvas, the content
  * underneath never reflows, because the rail's contents are always laid out
  * at full width and the rail simply clips them.
  *
@@ -27,8 +27,8 @@ import type { AdminNotification } from "@/lib/data/notifications";
  * out in the same bar, plus a fixed bottom tab bar with the five sections.
  * The public SiteHeader is hidden on admin routes entirely.
  *
- * At EVERY size a sticky top bar carries the three console-wide controls —
- * language, theme, and notifications — so they are reachable from any admin
+ * At EVERY size a sticky top bar carries the three console-wide controls, 
+ * language, theme, and notifications, so they are reachable from any admin
  * screen rather than only the overview.
  */
 export function AdminShell({
@@ -87,7 +87,7 @@ export function AdminShell({
               </span>
             </Link>
 
-            {/* Who's signed in — the whole block opens their profile. */}
+            {/* Who is signed in: the whole block opens their profile. */}
             <Link
               href="/dashboard/admin/profile"
               aria-label={t("My profile", "የእኔ መገለጫ")}
@@ -176,7 +176,7 @@ export function AdminShell({
 
       <main className="kx-canvas-light min-w-0 flex-1">
         {/* Console controls. Deliberately NOT a bar: no surface, no border,
-            no sticky strip — the three symbols sit straight on the canvas, in
+            no sticky strip, the three symbols sit straight on the canvas, in
             the order notifications, language, theme. Below lg the logo and the
             account actions ride the same bare row, since the rail that
             normally holds them is hidden. */}

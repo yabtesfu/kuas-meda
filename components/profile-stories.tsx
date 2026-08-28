@@ -84,7 +84,7 @@ export function ProfileStories({ stories }: { stories: Story[] }) {
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-lg font-bold">{t("Your story", "የእርስዎ ታሪክ")}</h2>
           <span className="text-xs text-muted-foreground">
-            {t("Stories last 24 hours — highlights stay", "ታሪኮች ለ24 ሰዓታት ይቆያሉ — ማድመቂያዎች ይቀራሉ")}
+            {t("Stories last 24 hours, highlights stay", "ታሪኮች ለ24 ሰዓታት ይቆያሉ፣ ማድመቂያዎች ይቀራሉ")}
           </span>
         </div>
 
@@ -419,7 +419,7 @@ export function StoryViewer({
             {story.is_highlight ? (
               <>
                 <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                {t("Highlight — stays on your profile", "ማድመቂያ — በመገለጫዎ ላይ ይቆያል")}
+                {t("Highlight, stays on your profile", "ማድመቂያ፣ በመገለጫዎ ላይ ይቆያል")}
               </>
             ) : (
               <>

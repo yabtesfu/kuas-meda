@@ -3,7 +3,7 @@
 // A pane of "glass" over the hero with real water on it: beads cling to the
 // surface, fat ones lose their grip and slide down leaving a wet trail, and
 // stray droplets keep falling in and splashing. Click (or tap) anywhere and the
-// water around the hit is blown outward — an expanding ripple, a spray of
+// water around the hit is blown outward, an expanding ripple, a spray of
 // droplets thrown into the air, and beads knocked loose that arc away, land,
 // and settle back onto the glass.
 //

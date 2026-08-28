@@ -7,7 +7,7 @@ export const metadata = { title: "Profile" };
 /**
  * The admin's own profile, inside the console shell.
  *
- * It lives here rather than at /profile so it inherits the console chrome —
+ * It lives here rather than at /profile so it inherits the console chrome, 
  * the shared /profile route sits outside /dashboard/admin, so an admin
  * landing there dropped back to the public site header, which read as a
  * different product mid-session.

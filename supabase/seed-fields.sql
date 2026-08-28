@@ -1,15 +1,15 @@
 -- ===========================================================================
 -- Kuas Meda - real Addis Ababa fields
 --
--- Run this in the Supabase SQL editor AFTER schema.sql.
--- Safe to re-run: every row is keyed on a fixed id and upserted.
+-- Follows schema.sql. Safe to apply again: every row is keyed on a fixed id
+-- and upserted.
 --
 -- Coordinates come from the Google Maps place links for each venue.
 -- Photos live in the repo under public/fields/<slug>/ and are served by Next,
 -- so no storage bucket is required.
 --
--- PRICES AND MONTHLY FEES BELOW ARE PLACEHOLDERS.
--- Set the real numbers from Admin -> Fields -> Edit on each field.
+-- Prices and monthly fees below are placeholders. The real numbers are set
+-- per field from Admin, Fields, Edit.
 --
 -- fields.operator_id is left NULL: an admin assigns each field to a field
 -- operator from the admin dashboard after creating that operator's login.

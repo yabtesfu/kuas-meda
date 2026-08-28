@@ -222,7 +222,7 @@ function OperatorCard({ row }: { row: OperatorRow }) {
   } = row;
 
   // "if the field operator gets a bad review every single time, the admin will
-  // take charge and investigate" — surface that instead of burying it.
+  // take charge and investigate", surface that instead of burying it.
   const needsReview = reviewCount >= 3 && avgScore > 0 && avgScore < 3;
 
   return (

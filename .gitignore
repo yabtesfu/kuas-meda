@@ -18,13 +18,13 @@ tsconfig.tsbuildinfo
 pictures/
 
 # ---------------------------------------------------------------------------
-# Same rule, applied to the newer art (~28 MB). Everything below stays on disk
-# — it is just kept out of git history, because a committed binary is forever.
+# Same rule, applied to the newer art (~28 MB). Everything below stays on disk.
+# It is just kept out of git history, because a committed binary is forever.
 # The optimized derivative that the app actually serves IS committed in each
 # case; the line comment says which one.
 # ---------------------------------------------------------------------------
 
-# Design source material — layered art and reference GIFs, never served.
+# Design source material, layered art and reference GIFs, never served.
 design-assets/
 
 # Exported but unused: the "Built for everyone" cards draw inline SVG instead.
@@ -42,7 +42,7 @@ public/landing-page-assets/kuas-meda-phone-scroll.gif
 
 # Unused stills in public/Images/. The six the landing hero DOES reference
 # (team1, team2, white, tegbared, friendship, couch) are deliberately not
-# listed here — they must ship.
+# listed here, they must ship.
 # good 2.png -> cta-huddle-*.webp
 public/Images/good 2.png
 public/Images/good.png
@@ -52,3 +52,4 @@ public/Images/avg.png
 public/Images/nice prospect.png
 
 Kuas Meda design system/
+template/

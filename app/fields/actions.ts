@@ -41,7 +41,7 @@ export async function bookSlot(
   }
 
   // The operator may have taken the whole pitch out of service since the page
-  // was rendered — don't take a booking they can't honour. (PostgREST types the
+  // was rendered, don't take a booking they can't honour. (PostgREST types the
   // embedded relation loosely, hence the narrowing here.)
   const embedded = (slot as unknown as {
     field?: { status: FieldStatus } | { status: FieldStatus }[] | null;
@@ -70,7 +70,7 @@ export async function bookSlot(
 }
 
 /**
- * A player reviews a FIELD. Score and comment are both public — this is the
+ * A player reviews a FIELD. Score and comment are both public, this is the
  * feedback other players read on the field page before booking.
  */
 export async function rateField(

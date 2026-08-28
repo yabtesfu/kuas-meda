@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
- * Landing hero — a sticky "stage" that the scroll scrubs away.
+ * Landing hero: a sticky "stage" that the scroll scrubs away.
  *
  * The section is 100vh of stage plus the scrub distance; the stage sticks, so
  * scrolling fades the copy up and out and blacks the photo while the next band
@@ -89,7 +89,7 @@
   );
   pointer-events: none;
 }
-/* Fades in as you scroll — the stage "goes dark" before it is released. */
+/* Fades in as you scroll, the stage "goes dark" before it is released. */
 .dark {
   position: absolute;
   inset: 0;

@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 type UsernameState = "idle" | "checking" | "free" | "taken" | "invalid";
 
 /**
- * Public signup — players only.
+ * Public signup: players only.
  *
  * Field operator and admin accounts are never self-served: an admin creates the
  * operator's login from the admin dashboard and approves it. The database
@@ -152,7 +152,7 @@ export default function SignupPage() {
       options: {
         emailRedirectTo,
         // Read back in /auth/callback to create the profile row (explicit
-        // insert — see supabase/schema.sql; the DB trigger was removed).
+        // insert, see supabase/schema.sql; the DB trigger was removed).
         data: {
           full_name: fullName.trim(),
           username: cleanUsername,
@@ -184,7 +184,7 @@ export default function SignupPage() {
       return;
     }
 
-    // A session here means Supabase's "Confirm email" setting is OFF — signUp
+    // A session here means Supabase's "Confirm email" setting is OFF, signUp
     // logged the user in WITHOUT verifying they own this address. Refuse it:
     // sign back out immediately so nobody gets into an account on an email that
     // may not be theirs. Fix: enable Authentication → Providers → Email →
@@ -200,7 +200,7 @@ export default function SignupPage() {
       return;
     }
 
-    // Confirmation is on — the confirmation email/link is on its way.
+    // Confirmation is on, the confirmation email/link is on its way.
     setSubmittedEmail(trimmedEmail);
   }
 

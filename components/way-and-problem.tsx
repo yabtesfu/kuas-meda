@@ -192,7 +192,7 @@ export function WayAndProblem() {
   return (
     <section className={styles.band}>
       <div className={styles.frame}>
-        {/* The Kuas Meda way — the promise, first ------------------------ */}
+        {/* The Kuas Meda way: the promise, first ------------------------ */}
         <div className={`${styles.card} ${styles.way}`}>
           <span className={styles.eyebrow}>
             <span aria-hidden className={styles.eyebrowDot} />
@@ -241,7 +241,7 @@ export function WayAndProblem() {
           </div>
         </div>
 
-        {/* The problem — second, and offset to the lower right ---------- */}
+        {/* The problem: second, offset to the lower right ---------- */}
         <div className={`${styles.card} ${styles.problem}`}>
           <div className={styles.problemBody}>
             <div className={styles.clip}>
