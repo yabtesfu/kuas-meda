@@ -16,13 +16,14 @@
 // ---------------------------------------------------------------------------
 
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowRight,
   Bell,
   ChevronDown,
   Info,
+  Languages,
   LifeBuoy,
   LogOut,
   Mail,
@@ -85,6 +86,26 @@ export function PlayerShell({
   const [query, setQuery] = useState("");
   // The rail opens while the pointer rests on it and stays open when pinned.
   const expanded = open || hovering;
+
+  // The "Me" menu on the account chip, LinkedIn style.
+  const [meOpen, setMeOpen] = useState(false);
+  const meRef = useRef<HTMLDivElement>(null);
+  useEffect(() => setMeOpen(false), [pathname]);
+  useEffect(() => {
+    if (!meOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (meRef.current && !meRef.current.contains(e.target as Node)) setMeOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMeOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [meOpen]);
 
   useEffect(() => {
     try {
@@ -306,27 +327,101 @@ export function PlayerShell({
               {notifCount > 0 && <span className="pk-iconbtn__badge">{notifCount}</span>}
             </Link>
 
-            <Link
-              href="/profile"
-              className={cn(
-                "pk-chip",
-                chip === "hello" && "pk-chip--hello",
-                onProfile && "pk-chip--on",
-              )}
-            >
-              <span className="pk-chip__avatar">
-                {profile.avatar_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={profile.avatar_url} alt="" />
-                ) : (
-                  initials
+            <div ref={meRef} className="pk-me">
+              <button
+                type="button"
+                onClick={() => setMeOpen((v) => !v)}
+                aria-haspopup="menu"
+                aria-expanded={meOpen}
+                className={cn(
+                  "pk-chip",
+                  chip === "hello" && "pk-chip--hello",
+                  (onProfile || meOpen) && "pk-chip--on",
                 )}
-              </span>
-              <span className="pk-chip__name">
-                {chip === "hello" ? t(`Hello, ${firstName}`, `ሰላም፣ ${firstName}`) : handle}
-              </span>
-              {!onProfile && <ChevronDown className="h-[13px] w-[13px] text-[var(--pk-faint)]" />}
-            </Link>
+              >
+                <span className="pk-chip__avatar">
+                  {profile.avatar_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={profile.avatar_url} alt="" />
+                  ) : (
+                    initials
+                  )}
+                </span>
+                <span className="pk-chip__name">
+                  {chip === "hello" ? t(`Hello, ${firstName}`, `ሰላም፣ ${firstName}`) : t("Me", "እኔ")}
+                </span>
+                <ChevronDown
+                  className={cn(
+                    "h-[13px] w-[13px] text-[var(--pk-faint)] transition-transform duration-200",
+                    meOpen && "rotate-180",
+                  )}
+                />
+              </button>
+
+              {meOpen && (
+                <div className="pk-me__menu" role="menu" aria-label={t("Account menu", "የመለያ ምናሌ")}>
+                  <div className="pk-me__head">
+                    <span className="pk-me__avatar">
+                      {profile.avatar_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={profile.avatar_url} alt="" />
+                      ) : (
+                        initials
+                      )}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="pk-me__name">{profile.full_name}</p>
+                      <p className="pk-me__sub">
+                        {t("Player", "ተጫዋች")} · {handle}
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    href="/profile"
+                    role="menuitem"
+                    className="pk-me__view"
+                    onClick={() => setMeOpen(false)}
+                  >
+                    {t("View profile", "መገለጫ ይመልከቱ")}
+                  </Link>
+
+                  <p className="pk-me__sect">{t("Account", "መለያ")}</p>
+                  <Link
+                    href="/profile?edit=1"
+                    role="menuitem"
+                    className="pk-me__item"
+                    onClick={() => setMeOpen(false)}
+                  >
+                    <Settings />
+                    {t("Settings", "ቅንብሮች")}
+                  </Link>
+                  <Link
+                    href="/support"
+                    role="menuitem"
+                    className="pk-me__item"
+                    onClick={() => setMeOpen(false)}
+                  >
+                    <LifeBuoy />
+                    {t("Support", "ድጋፍ")}
+                  </Link>
+                  <button type="button" role="menuitem" className="pk-me__item" onClick={toggleLang}>
+                    <Languages />
+                    {t("Language", "ቋንቋ")}
+                    <span className="pk-me__langtag">{lang === "am" ? "አማ" : "EN"}</span>
+                  </button>
+
+                  <div className="pk-me__rule" />
+                  <LogoutButton
+                    variant="ghost"
+                    className="pk-me__item pk-me__item--out"
+                    onLoggedOut={() => setMeOpen(false)}
+                  >
+                    <LogOut />
+                    {t("Sign out", "ዘግተው ይውጡ")}
+                  </LogoutButton>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 

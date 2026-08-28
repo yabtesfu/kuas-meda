@@ -12,7 +12,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, Camera, Check, Loader2, Pencil, Star, Trophy } from "lucide-react";
+import { CalendarDays, Camera, Check, Loader2, Pencil, Star, Trophy, Volleyball } from "lucide-react";
 import { PlayerShell, HeroSparks, PlayerFootNote } from "@/components/player/player-shell";
 import { PlayerStories } from "@/components/player/player-stories";
 import { EditProfileModal } from "@/components/player/edit-profile-modal";
@@ -143,15 +143,14 @@ export function PlayerProfile({
           <div className="pk-li__inforow">
             <div className="min-w-0">
               <div className="pk-li__namerow">
-                <h1 className="pk-li__name">{handle}</h1>
+                <h1 className="pk-li__name">{profile.full_name}</h1>
+                <Volleyball className="pk-li__ball" aria-hidden />
                 <span className="pk-verified">
                   <Check className="h-[11px] w-[11px]" strokeWidth={3} />
                 </span>
               </div>
-              <p className="pk-li__sub">
-                {profile.full_name} · {t("Player", "ተጫዋች")}
-                {profile.phone_number ? ` · ${profile.phone_number}` : ""}
-              </p>
+              <p className="pk-li__role">{t("Player", "ተጫዋች")}</p>
+              <p className="pk-li__handle">{handle}</p>
             </div>
             <button type="button" onClick={() => setEditing(true)} className="pk-btn pk-btn--primary">
               <Pencil className="h-3.5 w-3.5" />

@@ -5453,6 +5453,110 @@ html:not(.dark) .bfe-cta:hover {
 .pk-chip__avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pk-chip__name { font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
 
+/* ---- the Me menu, LinkedIn's account dropdown ---- */
+.pk-me { position: relative; }
+.pk-me .pk-chip { font: inherit; cursor: pointer; }
+.pk-me__menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.55rem);
+  width: min(280px, calc(100vw - 2rem));
+  border-radius: 1rem;
+  border: 1px solid var(--pk-line-2);
+  background: var(--pk-card);
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.75);
+  padding: 0.9rem;
+  z-index: 70;
+  transform-origin: top right;
+  animation: pk-pop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes pk-pop {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+}
+.pk-me__head { display: flex; align-items: center; gap: 0.7rem; padding: 0.1rem 0.2rem 0.75rem; }
+.pk-me__avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(150deg, #152238, #0b1220);
+  color: #dbe4ee;
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.pk-me__avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pk-me__name {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--pk-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pk-me__sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.75rem;
+  color: var(--pk-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pk-me__view {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.15rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--pk-green);
+  color: var(--pk-green);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+.pk-me__view:hover { background: rgba(34, 197, 94, 0.1); }
+.pk-me__sect {
+  margin: 0.85rem 0 0.25rem;
+  padding: 0 0.2rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pk-faint);
+}
+.pk-me__item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.6rem;
+  width: 100%;
+  height: auto;
+  padding: 0.5rem;
+  border-radius: 0.6rem;
+  border: 0;
+  background: transparent;
+  color: var(--pk-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+.pk-me__item:hover { background: var(--pk-hover); color: var(--pk-ink-2); }
+.pk-me__item svg { width: 16px; height: 16px; color: var(--pk-faint); transition: color 0.15s; }
+.pk-me__item:hover svg { color: var(--pk-green); }
+.pk-me__langtag { margin-left: auto; font-size: 0.7rem; font-weight: 800; color: var(--pk-green); }
+.pk-me__rule { height: 1px; background: var(--pk-line); margin: 0.6rem 0 0.4rem; }
+.pk-me__item--out.pk-me__item--out { color: #f87171; }
+.pk-me__item--out.pk-me__item--out:hover { background: rgba(239, 68, 68, 0.1); color: #f87171; }
+.pk-me__item--out.pk-me__item--out:hover svg { color: #f87171; }
+
 /* ---- main + hero ---- */
 .pk-main {
   flex: 1;
@@ -5629,12 +5733,14 @@ html:not(.dark) .bfe-cta:hover {
 .pk-li__namerow { display: flex; align-items: center; gap: 0.4rem; }
 .pk-li__name {
   margin: 0;
-  font-size: 1.35rem;
+  font-size: 1.45rem;
   font-weight: 700;
   color: var(--pk-ink-2);
   letter-spacing: -0.01em;
 }
-.pk-li__sub { margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--pk-muted); }
+.pk-li__ball { width: 19px; height: 19px; color: var(--pk-green); flex-shrink: 0; }
+.pk-li__role { margin: 0.2rem 0 0; font-size: 0.85rem; font-weight: 600; color: var(--pk-muted); }
+.pk-li__handle { margin: 0.1rem 0 0; font-size: 0.8rem; font-weight: 600; color: var(--pk-faint); }
 .pk-li__stats {
   display: flex;
   align-items: center;
@@ -6569,6 +6675,7 @@ html:not(.dark) .bfe-cta:hover {
 @media (prefers-reduced-motion: reduce) {
   .pk-side, .pk-btn { transition: none !important; }
   .pk-main { animation: none !important; }
+  .pk-me__menu { animation: none !important; }
   .pk-tile, .pk-tonight, .pk-tile__strip > div { transition: none !important; }
   .pk-spin { animation: none !important; }
 }
