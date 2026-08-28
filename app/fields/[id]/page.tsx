@@ -18,6 +18,8 @@ import {
 } from "@/lib/data/fields";
 import { getOpenGroupsForField } from "@/lib/data/groups";
 import { getUserWithProfile } from "@/lib/auth/get-user";
+import { getConsoleCounts } from "@/lib/data/player";
+import { PlayerShell, PlayerFootNote } from "@/components/player/player-shell";
 
 export async function generateMetadata({
   params,
@@ -76,9 +78,17 @@ export default async function FieldDetailPage({
   const pausedNote = bookable ? null : PAUSED_NOTE[field.status] ?? statusMeta.label;
   const hasCoords = field.latitude != null && field.longitude != null;
 
-  return (
-    <div className="km-fields">
-      <section className="mx-auto max-w-[1440px] px-[clamp(16px,3vw,36px)] pb-16 pt-[22px]">
+  // A player arrived here from their rail, so they stay inside the console and
+  // the page drops its own page level gutters to the shell's main padding.
+  const inConsole = profile?.role === "player";
+
+  const body = (
+    <div className={`km-fields ${inConsole ? "km-fields--embedded" : ""}`}>
+      <section
+        className={
+          inConsole ? "" : "mx-auto max-w-[1440px] px-[clamp(16px,3vw,36px)] pb-16 pt-[22px]"
+        }
+      >
         <Link
           href="/fields"
           className="inline-flex items-center gap-1.5 py-1.5 pr-2.5 text-[13px] font-semibold text-[hsl(var(--kmf-muted))] no-underline hover:text-[hsl(var(--kmf-ink))]"
@@ -300,6 +310,23 @@ export default async function FieldDetailPage({
       </section>
     </div>
   );
+
+  if (inConsole && user && profile) {
+    const { duesOwed, notifCount } = await getConsoleCounts(user.id);
+    return (
+      <PlayerShell
+        profile={profile}
+        duesOwed={duesOwed}
+        notifCount={notifCount}
+        title={field.name}
+        titleAm={field.name}
+      >
+        {body}
+        <PlayerFootNote />
+      </PlayerShell>
+    );
+  }
+  return body;
 }
 
 /* -------------------------------------------------------------------------- */

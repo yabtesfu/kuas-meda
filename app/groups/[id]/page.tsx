@@ -26,6 +26,8 @@ import {
   getRatingsAboutPlayers,
 } from "@/lib/data/groups";
 import { getUserWithProfile } from "@/lib/auth/get-user";
+import { getConsoleCounts } from "@/lib/data/player";
+import { PlayerShell, PlayerFootNote } from "@/components/player/player-shell";
 import { computeMatchScore, computeMatchBreakdown } from "@/lib/match-score";
 import { getServerT } from "@/lib/i18n-server";
 
@@ -98,8 +100,11 @@ export default async function GroupDetailPage({
     { label: t("Time fit", "የጊዜ ተስማሚነት"), value: breakdown.availability },
   ];
 
-  return (
-    <div className="container py-8">
+  // A player arrived from their rail, so the squad stays inside the console.
+  const inConsole = profile.role === "player";
+
+  const body = (
+    <div className={inConsole ? "" : "container py-8"}>
       <Link
         href="/groups"
         className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -344,6 +349,23 @@ export default async function GroupDetailPage({
       </div>
     </div>
   );
+
+  if (inConsole && user) {
+    const { duesOwed, notifCount } = await getConsoleCounts(user.id);
+    return (
+      <PlayerShell
+        profile={profile}
+        duesOwed={duesOwed}
+        notifCount={notifCount}
+        title={group.title}
+        titleAm={group.title}
+      >
+        {body}
+        <PlayerFootNote />
+      </PlayerShell>
+    );
+  }
+  return body;
 }
 
 function Fact({

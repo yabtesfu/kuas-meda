@@ -79,3 +79,37 @@ export const iconMap = {
   Wallet,
   Search,
 };
+
+/**
+ * Routes the player rail owns, split by whether the URL alone settles it.
+ *
+ * The first list is player only at the server gate, so the path is proof and
+ * no session read is needed. That matters: the header renders before the
+ * client session resolves, and role gating these would flash the marketing
+ * chrome over the console on every load.
+ *
+ * The second list is genuinely public. Browsing fields and finding groups are
+ * the same URLs a guest can open, and only the role decides which surface they
+ * get, so those two do have to wait for the session.
+ */
+const PLAYER_ONLY_ROUTES = ["/dashboard/player", "/applications"];
+const PLAYER_SHARED_ROUTES = ["/profile", "/fields", "/groups"];
+
+const owns = (pathname: string, href: string) =>
+  pathname === href || pathname.startsWith(`${href}/`);
+
+/** Is this player looking at a page their console rail wraps? */
+export function isPlayerConsole(pathname: string, role?: UserRole | null): boolean {
+  if (PLAYER_ONLY_ROUTES.some((href) => owns(pathname, href))) return true;
+  if (role !== "player") return false;
+  return PLAYER_SHARED_ROUTES.some((href) => owns(pathname, href));
+}
+
+/** Is this any of the three role consoles, for whoever is signed in? */
+export function isConsolePath(pathname: string, role?: UserRole | null): boolean {
+  return (
+    pathname.startsWith("/dashboard/admin") ||
+    pathname.startsWith("/dashboard/operator") ||
+    isPlayerConsole(pathname, role)
+  );
+}

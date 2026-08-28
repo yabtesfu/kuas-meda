@@ -11,7 +11,7 @@ import { LogoutButton } from "@/components/logout-button";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
 import { useSession } from "@/lib/auth";
-import { navForRole } from "@/lib/nav";
+import { navForRole, isConsolePath } from "@/lib/nav";
 import type { UserRole } from "@/types/database";
 
 type NavItem = { href: string; en: string; am: string };
@@ -102,16 +102,11 @@ export function SiteHeader() {
     return best && best.length >= item.href.length ? best : item.href;
   }, null);
 
-  // The admin and field operator consoles ship their own chrome at every
-  // size (a sidebar on desktop, an app bar + bottom tab bar on mobile), so
-  // this header hides there entirely.
-  // The player console (overview, matches, payments, and a player's own
-  // profile) ships its own rail + header the same way.
-  const isConsole =
-    pathname.startsWith("/dashboard/admin") ||
-    pathname.startsWith("/dashboard/operator") ||
-    pathname.startsWith("/dashboard/player") ||
-    (pathname.startsWith("/profile") && user?.role === "player");
+  // All three consoles ship their own chrome at every size (a sidebar on
+  // desktop, an app bar and bottom tab bar on mobile), so this header stands
+  // down there. The route list lives in lib/nav so the footer cannot disagree
+  // with it and leave a page wearing both sets of chrome.
+  const isConsole = isConsolePath(pathname, user?.role);
 
   return (
     <header

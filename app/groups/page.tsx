@@ -1,16 +1,27 @@
 import Link from "next/link";
-import { LogIn } from "lucide-react";
+import { LogIn, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getServerT } from "@/lib/i18n-server";
 import { getUserWithProfile } from "@/lib/auth/get-user";
 import { getOpenGroups } from "@/lib/data/groups";
+import { getConsoleCounts } from "@/lib/data/player";
 import { computeMatchScore } from "@/lib/match-score";
+import {
+  PlayerShell,
+  PlayerPageHead,
+  PlayerFootNote,
+} from "@/components/player/player-shell";
 import { GroupsBrowser } from "./groups-browser";
+
+export const metadata = { title: "Find groups" };
 
 /**
  * Open groups directory. Groups are readable to authenticated users only (RLS),
  * so signed-out visitors get a login prompt. Match scores are computed against
  * the signed-in user's profile.
+ *
+ * A player reaching this from their rail stays in the console. Nobody else can
+ * see the directory at all, so there is no third case to design for.
  */
 export default async function GroupsPage() {
   const { t } = await getServerT();
@@ -49,6 +60,36 @@ export default async function GroupsPage() {
   const groups = (await getOpenGroups())
     .map((g) => ({ ...g, match_score: computeMatchScore(profile, g) }))
     .sort((a, b) => (b.match_score ?? 0) - (a.match_score ?? 0));
+
+  if (profile.role === "player") {
+    const { duesOwed, notifCount } = await getConsoleCounts(user.id);
+    return (
+      <PlayerShell
+        profile={profile}
+        duesOwed={duesOwed}
+        notifCount={notifCount}
+        title="Find groups"
+        titleAm="ቡድኖች ያግኙ"
+      >
+        <PlayerPageHead
+          title={t("Find groups", "ቡድኖች ያግኙ")}
+          actions={
+            <Link href="/groups/create" className="pk-ghostbtn">
+              <Plus className="h-3.5 w-3.5" />
+              {t("Create a group", "ቡድን ይፍጠሩ")}
+            </Link>
+          }
+        />
+        <GroupsBrowser
+          groups={groups}
+          playerName={profile.full_name}
+          playerSkill={profile.skill_level}
+          embedded
+        />
+        <PlayerFootNote />
+      </PlayerShell>
+    );
+  }
 
   return (
     <GroupsBrowser

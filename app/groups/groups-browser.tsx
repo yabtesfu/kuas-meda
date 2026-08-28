@@ -15,10 +15,17 @@ export function GroupsBrowser({
   groups,
   playerName,
   playerSkill,
+  embedded = false,
 }: {
   groups: GroupWithRelations[];
   playerName: string;
   playerSkill: SkillLevel;
+  /**
+   * Rendered inside the player console. The rail and PlayerPageHead carry the
+   * chrome, so the hero band and the two full bleed canvases come off and the
+   * filters move onto a console card.
+   */
+  embedded?: boolean;
 }) {
   const t = useT();
   const [query, setQuery] = useState("");
@@ -42,7 +49,8 @@ export function GroupsBrowser({
 
   return (
     <div>
-      {/* Cinematic hero band */}
+      {/* Cinematic hero band, guests and the public directory only */}
+      {!embedded && (
       <section className="kx-canvas-dark">
         <div className="container py-14 sm:py-20">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
@@ -75,10 +83,11 @@ export function GroupsBrowser({
           </div>
         </div>
       </section>
+      )}
 
       {/* Filters + results */}
-      <section className="kx-canvas-light">
-        <div className="container py-12 sm:py-16">
+      <section className={embedded ? "" : "kx-canvas-light"}>
+        <div className={embedded ? "" : "container py-12 sm:py-16"}>
           {/* Sorted-by-match banner */}
           <div className="inline-flex items-center gap-2 rounded-full bg-pitch-100 px-4 py-2 text-sm text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light">
             <Sparkles className="h-4 w-4 shrink-0" />
@@ -90,7 +99,13 @@ export function GroupsBrowser({
           </div>
 
           {/* Filters */}
-          <div className="mt-6 grid gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:grid-cols-[1fr_180px_180px]">
+          <div
+            className={`mt-6 grid gap-3 p-4 sm:grid-cols-[1fr_180px_180px] ${
+              embedded
+                ? "rounded-[1.25rem] border border-[var(--pk-line)] bg-[var(--pk-card)]"
+                : "rounded-2xl border border-border bg-card shadow-sm"
+            }`}
+          >
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
@@ -141,7 +156,13 @@ export function GroupsBrowser({
               ))}
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-border bg-card/60 py-20 text-center text-muted-foreground">
+            <div
+              className={
+                embedded
+                  ? "pk-empty"
+                  : "rounded-2xl border border-dashed border-border bg-card/60 py-20 text-center text-muted-foreground"
+              }
+            >
               {t(
                 "No groups match your filters yet.",
                 "እስካሁን ከማጣሪያዎችዎ ጋር የሚዛመድ ቡድን የለም",

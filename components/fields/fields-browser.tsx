@@ -49,6 +49,13 @@ type FieldsBrowserProps = {
   copy: BrowserCopy;
   /** Signed-in players skip the guest hero: the directory comes first. */
   signedIn?: boolean;
+  /**
+   * Rendered inside the player console rather than as its own page. The rail
+   * and PlayerPageHead already carry the chrome and the title, so the browser
+   * drops its breadcrumb, its display heading and its page level gutters and
+   * lets the console's main padding govern.
+   */
+  embedded?: boolean;
   /** Seeds the search box (the console's search sends ?q=). */
   initialQuery?: string;
 };
@@ -89,6 +96,7 @@ export function FieldsBrowser({
   todayIso,
   copy,
   signedIn = false,
+  embedded = false,
   initialQuery = "",
 }: FieldsBrowserProps) {
   const [query, setQuery] = useState(initialQuery);
@@ -285,11 +293,24 @@ export function FieldsBrowser({
   ];
 
   return (
-    <div className="km-fields">
+    <div className={`km-fields ${embedded ? "km-fields--embedded" : ""}`}>
       {signedIn ? (
         /* ---- signed-in: compact header, the directory is the page ---- */
-        <section className="border-b border-[hsl(var(--kmf-line-soft))] bg-[hsl(var(--kmf-panel))]">
-          <div className="mx-auto max-w-[1440px] px-[clamp(16px,3vw,36px)] pb-5 pt-[clamp(18px,2.4vw,26px)]">
+        <section
+          className={
+            embedded
+              ? ""
+              : "border-b border-[hsl(var(--kmf-line-soft))] bg-[hsl(var(--kmf-panel))]"
+          }
+        >
+          <div
+            className={
+              embedded
+                ? ""
+                : "mx-auto max-w-[1440px] px-[clamp(16px,3vw,36px)] pb-5 pt-[clamp(18px,2.4vw,26px)]"
+            }
+          >
+            {!embedded && (
             <nav aria-label="Breadcrumb" className="km-fade-up flex items-center gap-2.5 text-[13.5px] font-semibold">
               <Link href="/dashboard/player" className="text-[hsl(var(--kmf-muted))] no-underline hover:text-[hsl(var(--kmf-ink))]">
                 {copy.crumbHome}
@@ -297,13 +318,18 @@ export function FieldsBrowser({
               <ArrowRight className="h-[15px] w-[15px] text-pitch" />
               <span className="font-bold text-pitch dark:text-[#4ade80]">{copy.crumbHere}</span>
             </nav>
-            <div className="mt-3 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+            )}
+            <div
+              className={`flex flex-wrap items-end justify-between gap-x-8 gap-y-4 ${embedded ? "" : "mt-3"}`}
+            >
+              {!embedded && (
               <h1
                 lang="tr"
                 className="km-fade-up m-0 km-display text-[clamp(32px,4vw,56px)] uppercase leading-[0.92] tracking-[0.004em] text-[hsl(var(--kmf-ink))]"
               >
                 {copy.title}
               </h1>
+              )}
               {/* Day + time-of-day picker: the same state the hero calendar drives. */}
               <div className="km-fade-up flex flex-wrap items-center gap-1.5" style={{ animationDelay: "0.1s" }}>
                 {week.map((d, i) => (
@@ -422,12 +448,18 @@ export function FieldsBrowser({
       )}
 
       {/* ---- results ---- */}
-      <section className="mx-auto max-w-[1440px] px-[clamp(16px,3vw,36px)] pb-14 pt-5">
+      <section
+        className={
+          embedded ? "" : "mx-auto max-w-[1440px] px-[clamp(16px,3vw,36px)] pb-14 pt-5"
+        }
+      >
         <div ref={resultsRef} className="flex flex-wrap items-end justify-between gap-x-[26px] gap-y-3.5 scroll-mt-20">
           <div className="min-w-0">
+            {!embedded && (
             <h2 lang="tr" className="m-0 km-display text-[clamp(26px,3vw,40px)] uppercase leading-none tracking-[-0.01em]">
               {copy.allFields}
             </h2>
+            )}
             <p className="m-0 mt-2 text-[12.5px] font-semibold text-[hsl(var(--kmf-muted))]">
               {results.length} {results.length === 1 ? "field" : "fields"} ·{" "}
               <span className="text-pitch dark:text-[#4ade80]">

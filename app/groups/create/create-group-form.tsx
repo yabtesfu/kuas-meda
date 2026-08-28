@@ -18,7 +18,14 @@ const INITIAL: CreateGroupState = { ok: false };
 
 type FieldWithSlots = Field & { slots: FieldSlot[] };
 
-export function CreateGroupForm({ fields }: { fields: FieldWithSlots[] }) {
+export function CreateGroupForm({
+  fields,
+  embedded = false,
+}: {
+  fields: FieldWithSlots[];
+  /** Rendered inside the player console, which supplies its own page padding. */
+  embedded?: boolean;
+}) {
   const t = useT();
   const [state, formAction, pending] = useActionState(createGroup, INITIAL);
 
@@ -62,7 +69,7 @@ export function CreateGroupForm({ fields }: { fields: FieldWithSlots[] }) {
   }
 
   return (
-    <div className="container max-w-2xl py-10">
+    <div className={embedded ? "mx-auto w-full max-w-2xl" : "container max-w-2xl py-10"}>
       <Link
         href="/groups"
         className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"

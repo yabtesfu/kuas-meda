@@ -331,3 +331,36 @@ export async function getFeaturedGroup(userId: string): Promise<FeaturedGroup | 
     price: g.price_per_player,
   };
 }
+
+/** Just the two numbers the console chrome shows: the dues pill and the bell. */
+export interface ConsoleCounts {
+  duesOwed: number;
+  notifCount: number;
+}
+
+/**
+ * The dues total and the bell count on their own.
+ *
+ * Pages that only need to wear the console chrome (browsing fields, finding
+ * groups, a group's squad) use this instead of getPlayerStats, which runs five
+ * queries to build numbers those pages never read.
+ */
+export async function getConsoleCounts(userId: string): Promise<ConsoleCounts> {
+  const supabase = await createClient();
+  if (!supabase) return { duesOwed: 0, notifCount: 0 };
+
+  const [duesRes, appsRes] = await Promise.all([
+    supabase.from("group_dues").select("amount").eq("player_id", userId).eq("status", "unpaid"),
+    supabase
+      .from("group_applications")
+      .select("id", { count: "exact", head: true })
+      .eq("player_id", userId)
+      .eq("status", "pending"),
+  ]);
+
+  const unpaid = (duesRes.data as { amount: number }[] | null) ?? [];
+  return {
+    duesOwed: unpaid.reduce((sum, d) => sum + Number(d.amount), 0),
+    notifCount: (appsRes.count ?? 0) + unpaid.length,
+  };
+}

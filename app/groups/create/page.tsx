@@ -1,6 +1,15 @@
 import { requireRole } from "@/lib/auth/require-role";
 import { getBookableFieldsWithAvailableSlots } from "@/lib/data/fields";
+import { getConsoleCounts } from "@/lib/data/player";
+import {
+  PlayerShell,
+  PlayerPageHead,
+  PlayerFootNote,
+} from "@/components/player/player-shell";
+import { getServerT } from "@/lib/i18n-server";
 import { CreateGroupForm } from "./create-group-form";
+
+export const metadata = { title: "Create a group" };
 
 /**
  * Create a group. Players only (RLS + server gate). Only offers pitches that
@@ -8,7 +17,24 @@ import { CreateGroupForm } from "./create-group-form";
  * under construction can't host a new group.
  */
 export default async function CreateGroupPage() {
-  await requireRole("player");
-  const fields = await getBookableFieldsWithAvailableSlots();
-  return <CreateGroupForm fields={fields} />;
+  const { user, profile } = await requireRole("player");
+  const { t } = await getServerT();
+  const [fields, { duesOwed, notifCount }] = await Promise.all([
+    getBookableFieldsWithAvailableSlots(),
+    getConsoleCounts(user.id),
+  ]);
+
+  return (
+    <PlayerShell
+      profile={profile}
+      duesOwed={duesOwed}
+      notifCount={notifCount}
+      title="Create a group"
+      titleAm="ቡድን ይፍጠሩ"
+    >
+      <PlayerPageHead title={t("Create a group", "ቡድን ይፍጠሩ")} />
+      <CreateGroupForm fields={fields} embedded />
+      <PlayerFootNote />
+    </PlayerShell>
+  );
 }

@@ -4408,6 +4408,12 @@ html[lang="am"] .about-final__title {
   background: hsl(var(--kmf-ground));
   color: hsl(var(--kmf-ink));
 }
+/* Hosted inside the player console. The shell owns the canvas and the ink; the
+   field tokens above still drive the cards, chips and calendars. */
+.km-fields--embedded {
+  background: transparent;
+  color: inherit;
+}
 .km-fields ::selection {
   background: rgba(34, 197, 94, 0.3);
 }
