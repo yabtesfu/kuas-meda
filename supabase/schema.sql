@@ -1048,10 +1048,12 @@ create table if not exists stories (
   image_url text not null,
   caption text not null default '',
   is_highlight boolean not null default false,
+  highlight_name text,
   created_at timestamptz not null default now(),
   expires_at timestamptz not null default now() + interval '24 hours'
 );
 alter table stories add column if not exists is_highlight boolean not null default false;
+alter table stories add column if not exists highlight_name text;
 create index if not exists stories_user_idx on stories(user_id, created_at desc);
 
 alter table stories enable row level security;

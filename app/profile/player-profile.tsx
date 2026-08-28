@@ -14,7 +14,7 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, Camera, Check, Loader2, Pencil, Star, Trophy, Volleyball } from "lucide-react";
 import { PlayerShell, HeroSparks, PlayerFootNote } from "@/components/player/player-shell";
-import { PlayerStories } from "@/components/player/player-stories";
+import { HighlightsRow } from "@/components/player/player-stories";
 import { EditProfileModal } from "@/components/player/edit-profile-modal";
 import { MatchHistoryTable } from "@/components/player/match-history";
 import { useLanguage } from "@/lib/i18n";
@@ -27,11 +27,14 @@ import type { Profile, Story } from "@/types/database";
 export function PlayerProfile({
   profile,
   stories,
+  archive,
   stats,
   openEditor = false,
 }: {
   profile: Profile;
   stories: Story[];
+  /** Everything ever posted, for the highlight picker. */
+  archive: Story[];
   stats: PlayerStats;
   /** Arrive with the edit dialog already open (the console's settings gear). */
   openEditor?: boolean;
@@ -190,8 +193,8 @@ export function PlayerProfile({
         </div>
       </section>
 
-      {/* ---- stories, full width right under the stats ---- */}
-      <PlayerStories stories={stories} wide />
+      {/* ---- highlights and live stories, bare, right under the stats ---- */}
+      <HighlightsRow stories={stories} archive={archive} />
 
       {/* ---- record + achievements ---- */}
       <div className="pk-grid pk-grid--duo">

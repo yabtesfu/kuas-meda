@@ -31,7 +31,7 @@ import {
   PlayerPageHead,
   PlayerFootNote,
 } from "@/components/player/player-shell";
-import { PlayerStories } from "@/components/player/player-stories";
+import { StoryRail } from "@/components/player/player-stories";
 import { useLanguage } from "@/lib/i18n";
 import { formatBirr } from "@/lib/utils";
 import type { FeaturedGroup, PlayerStats } from "@/lib/data/player";
@@ -204,8 +204,12 @@ export default function PlayerDashboard({
         </section>
       </div>
 
-      {/* ---- rings + tonight ---- */}
-      <div className="pk-ringrow">
+      </div>
+
+      <aside className="pk-ovside">
+        <StoryRail stories={stories} />
+      {/* ---- rings + tonight, stacked under the stories ---- */}
+      <div className="pk-sidecards">
         <Ring
           value={rel}
           color="var(--kx-pitch-light)"
@@ -252,10 +256,7 @@ export default function PlayerDashboard({
           <ArrowRight className="pk-tonight__arrow h-[18px] w-[18px]" strokeWidth={2.5} />
         </Link>
       </div>
-
-      </div>
-
-      <PlayerStories stories={stories} vertical />
+      </aside>
       </div>
 
       <PlayerFootNote />

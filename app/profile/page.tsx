@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/require-role";
-import { getOwnStories } from "@/lib/data/stories";
+import { getOwnStories, getStoryArchive } from "@/lib/data/stories";
 import { getPlayerStats } from "@/lib/data/player";
 import { ProfileForm } from "./profile-form";
 import { PlayerProfile } from "./player-profile";
@@ -26,14 +26,23 @@ export default async function ProfilePage({
   // rating, reliability score and stories.
   if (profile.role === "admin") redirect("/dashboard/admin/profile");
 
-  const stories = await getOwnStories(user.id);
+  const [stories, archive] = await Promise.all([
+    getOwnStories(user.id),
+    getStoryArchive(user.id),
+  ]);
 
   // Players get the console profile (banner, stats, stories, history);
   // operators keep the plain form.
   if (profile.role === "player") {
     const stats = await getPlayerStats(user.id, profile.created_at);
     return (
-      <PlayerProfile profile={profile} stories={stories} stats={stats} openEditor={openEditor} />
+      <PlayerProfile
+        profile={profile}
+        stories={stories}
+        archive={archive}
+        stats={stats}
+        openEditor={openEditor}
+      />
     );
   }
   return <ProfileForm profile={profile} stories={stories} />;

@@ -17,6 +17,9 @@
 -- ---------------------------------------------------------------------------
 
 alter table profiles add column if not exists avatar_url text;
+
+-- Named highlights: stories sharing a highlight_name form one highlight reel.
+alter table stories add column if not exists highlight_name text;
 -- Banner photo behind the player hero (drag a photo onto the banner).
 alter table profiles add column if not exists cover_url text;
 alter table profiles add column if not exists username_changed_at timestamptz;

@@ -96,6 +96,8 @@ export interface Story {
   caption: string;
   /** Starred by the owner: permanent on the profile, never expires. */
   is_highlight: boolean;
+  /** The named reel this story belongs to, when it is a highlight. */
+  highlight_name?: string | null;
   created_at: string;
   expires_at: string;
 }

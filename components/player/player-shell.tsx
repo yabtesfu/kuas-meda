@@ -500,14 +500,21 @@ export function PlayerPageHead({
   );
 }
 
-/** The credit line that closes every player page. */
+/** The slim navy band that closes every player page, cut from the site footer. */
 export function PlayerFootNote() {
   const { t } = useLanguage();
   return (
-    <p className="pk-footnote">
-      <span>©2026</span> <strong>Kuas Meda</strong> ·{" "}
-      <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> ·{" "}
-      {t("All rights reserved", "መብቱ በህግ የተጠበቀ ነው")}
-    </p>
+    <footer className="pk-footbar">
+      <p className="pk-footbar__line">
+        <span>©2026 <strong>Kuas Meda</strong>.</span>
+        <span aria-hidden>·</span>
+        <span>{t("All rights reserved.", "መብቱ በህግ የተጠበቀ ነው።")}</span>
+        <span aria-hidden>·</span>
+        <span>{t("Built for Addis Ababa.", "ለአዲስ አበባ የተሰራ።")}</span>
+      </p>
+      <a className="pk-footbar__mail" href={`mailto:${CONTACT_EMAIL}`}>
+        {t("Contact us @", "ያግኙን @")} {CONTACT_EMAIL}
+      </a>
+    </footer>
   );
 }

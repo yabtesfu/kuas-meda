@@ -463,3 +463,31 @@ export async function deleteOwnAccount(): Promise<{ ok: boolean; error?: string 
   await supabase.auth.signOut();
   return { ok: true };
 }
+
+/**
+ * Turn a set of archived stories into a named highlight reel. Every id has to
+ * belong to the caller; RLS backs that up even if the filter were bypassed.
+ */
+export async function createHighlight(
+  name: string,
+  storyIds: string[],
+): Promise<{ ok: boolean; error?: string }> {
+  const ctx = await ownContext();
+  if ("error" in ctx) return { ok: false, error: ctx.error };
+  const { supabase, userId } = ctx;
+
+  const trimmed = name.trim();
+  if (!trimmed) return { ok: false, error: "Give the highlight a name." };
+  if (trimmed.length > 30) return { ok: false, error: "Highlight names stay under 30 characters." };
+  if (!storyIds.length) return { ok: false, error: "Pick at least one story." };
+
+  const { error } = await supabase
+    .from("stories")
+    .update({ is_highlight: true, highlight_name: trimmed })
+    .in("id", storyIds.slice(0, 60))
+    .eq("user_id", userId);
+  if (error) return { ok: false, error: error.message };
+
+  revalidatePath("/profile");
+  return { ok: true };
+}
