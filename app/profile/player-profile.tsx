@@ -24,14 +24,17 @@ export function PlayerProfile({
   profile,
   stories,
   stats,
+  openEditor = false,
 }: {
   profile: Profile;
   stories: Story[];
   stats: PlayerStats;
+  /** Arrive with the edit dialog already open (the console's settings gear). */
+  openEditor?: boolean;
 }) {
   const { lang, t } = useLanguage();
   const router = useRouter();
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(openEditor);
   const [dropping, setDropping] = useState(false);
   const [coverUrl, setCoverUrl] = useState(profile.cover_url ?? null);
   const [coverError, setCoverError] = useState<string | null>(null);

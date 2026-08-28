@@ -1,119 +1,199 @@
 "use client";
 
+// ---------------------------------------------------------------------------
+// My applications, on the player console chrome. Same reading order as the
+// overview: Anton headline, counters, then the list itself and the credit line.
+// ---------------------------------------------------------------------------
+
 import Link from "next/link";
 import { useTransition } from "react";
-import { ClipboardList, MapPin, CalendarClock, Loader2 } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard-shell";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { playerNav } from "@/lib/nav";
+import {
+  CalendarClock,
+  CheckCheck,
+  ClipboardList,
+  Hourglass,
+  Loader2,
+  MapPin,
+  Users,
+  XCircle,
+} from "lucide-react";
+import {
+  PlayerShell,
+  PlayerPageHead,
+  PlayerFootNote,
+} from "@/components/player/player-shell";
 import { formatDate, formatTimeRange } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
-import type { ApplicationStatus, ApplicationWithRelations } from "@/types/database";
+import type { PlayerStats } from "@/lib/data/player";
+import type {
+  ApplicationStatus,
+  ApplicationWithRelations,
+  Profile,
+} from "@/types/database";
 import { withdrawApplication } from "@/app/groups/actions";
 
 export function ApplicationsList({
+  profile,
+  stats,
   applications,
 }: {
+  profile: Profile;
+  stats: PlayerStats;
   applications: ApplicationWithRelations[];
 }) {
   const t = useT();
   const [pending, startTransition] = useTransition();
 
-  const statusVariant: Record<ApplicationStatus, "success" | "danger" | "warning"> = {
-    accepted: "success",
-    rejected: "danger",
-    pending: "warning",
-  };
+  const count = (status: ApplicationStatus) =>
+    applications.filter((a) => a.status === status).length;
 
-  const statusLabel: Record<ApplicationStatus, string> = {
-    accepted: t("accepted", "ተቀባይነት አግኝቷል"),
-    rejected: t("rejected", "ተቀባይነት አላገኘም"),
-    pending: t("pending", "በመጠባበቅ ላይ"),
+  const badge: Record<ApplicationStatus, { cls: string; label: string }> = {
+    accepted: { cls: "pk-badge pk-badge--success", label: t("Accepted", "ተቀባይነት አግኝቷል") },
+    rejected: { cls: "pk-badge pk-badge--danger", label: t("Not accepted", "ተቀባይነት አላገኘም") },
+    pending: { cls: "pk-badge pk-badge--warning", label: t("Waiting", "በመጠባበቅ ላይ") },
   };
 
   return (
-    <DashboardShell
-      title={t("My applications", "የእኔ ማመልከቻዎች")}
-      description={t(
-        "Track the groups you've applied to join.",
-        "ለመቀላቀል ያመለከቷቸውን ቡድኖች ይከታተሉ",
-      )}
-      nav={playerNav}
-      allow={["player"]}
+    <PlayerShell
+      profile={profile}
+      duesOwed={stats.duesOwed}
+      notifCount={stats.notifCount}
+      title="My applications"
+      titleAm="ማመልከቻዎቼ"
     >
-      {applications.length > 0 ? (
-        <div className="space-y-4">
-          {applications.map((a) => (
-            <Card key={a.id}>
-              <CardContent className="flex flex-wrap items-start justify-between gap-4 p-5">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <Link
-                      href={`/groups/${a.group_id}`}
-                      className="text-lg font-bold hover:text-pitch"
-                    >
-                      {a.group?.title}
-                    </Link>
-                    <Badge variant={statusVariant[a.status]}>
-                      {statusLabel[a.status]}
-                    </Badge>
-                  </div>
-                  <div className="mt-2 flex flex-wrap gap-4 text-sm text-muted-foreground">
-                    <span className="flex items-center gap-1">
-                      <MapPin className="h-4 w-4" /> {a.group?.field?.name} ·{" "}
-                      {a.group?.field?.sub_city}
+      <PlayerPageHead
+        title={t("My applications", "ማመልከቻዎቼ")}
+        actions={
+          <Link href="/groups" className="pk-ghostbtn">
+            <Users className="h-3.5 w-3.5" />
+            {t("Find a group", "ቡድን ያግኙ")}
+          </Link>
+        }
+      />
+
+      <div className="pk-tiles">
+        <div className="pk-tile pk-tile--teal">
+          <span className="pk-tile__icon">
+            <Hourglass className="h-[18px] w-[18px]" />
+          </span>
+          <p className="pk-tile__value">{count("pending")}</p>
+          <p className="pk-tile__label">{t("Waiting on an organizer", "አዘጋጅ በመጠባበቅ ላይ")}</p>
+          <div className="pk-tile__strip">
+            <div style={{ width: `${share(count("pending"), applications.length)}%` }} />
+          </div>
+        </div>
+        <div className="pk-tile pk-tile--pitch">
+          <span className="pk-tile__icon">
+            <CheckCheck className="h-[18px] w-[18px]" />
+          </span>
+          <p className="pk-tile__value">{count("accepted")}</p>
+          <p className="pk-tile__label">{t("Accepted", "ተቀባይነት አግኝቷል")}</p>
+          <div className="pk-tile__strip">
+            <div style={{ width: `${share(count("accepted"), applications.length)}%` }} />
+          </div>
+        </div>
+        <div className="pk-tile pk-tile--navy">
+          <span className="pk-tile__icon">
+            <XCircle className="h-[18px] w-[18px]" />
+          </span>
+          <p className="pk-tile__value">{count("rejected")}</p>
+          <p className="pk-tile__label">{t("Not accepted", "ተቀባይነት አላገኘም")}</p>
+          <div className="pk-tile__strip">
+            <div style={{ width: `${share(count("rejected"), applications.length)}%` }} />
+          </div>
+        </div>
+        <div className="pk-tile pk-tile--mint">
+          <span className="pk-tile__icon">
+            <Users className="h-[18px] w-[18px]" />
+          </span>
+          <p className="pk-tile__value">{stats.groupsJoined}</p>
+          <p className="pk-tile__label">{t("Groups you are in", "ያሉበት ቡድኖች")}</p>
+          <div className="pk-tile__strip">
+            <div style={{ width: "100%" }} />
+          </div>
+        </div>
+      </div>
+
+      <section className="pk-card">
+        <div className="pk-card__head pk-card__head--between">
+          <div>
+            <span className="pk-card__icon">
+              <ClipboardList className="h-3.5 w-3.5" />
+            </span>
+            <div>
+              <h2 className="pk-card__title">{t("Every application", "ሁሉም ማመልከቻዎች")}</h2>
+              <p className="pk-card__desc">
+                {t(
+                  "Newest first. Withdraw one any time before an organizer answers.",
+                  "አዲሱ መጀመሪያ። አዘጋጅ ከመመለሱ በፊት በማንኛውም ጊዜ ማንሳት ይችላሉ።",
+                )}
+              </p>
+            </div>
+          </div>
+          <span className="pk-card__meta">{applications.length}</span>
+        </div>
+
+        {applications.length === 0 ? (
+          <div className="pk-empty">
+            <p className="pk-empty__title">{t("No applications yet", "ገና ማመልከቻ የለም")}</p>
+            <p className="pk-empty__sub">
+              {t(
+                "Apply to an open group and it will show up here while you wait.",
+                "ክፍት ቡድን ላይ ያመልክቱ፤ በሚጠብቁበት ጊዜ እዚህ ይታያል።",
+              )}
+            </p>
+            <Link href="/groups" className="pk-btn pk-btn--primary" style={{ fontSize: "0.82rem" }}>
+              {t("Find a group", "ቡድን ያግኙ")}
+            </Link>
+          </div>
+        ) : (
+          applications.map((a) => (
+            <div key={a.id} className="pk-appl">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link href={`/groups/${a.group_id}`} className="pk-appl__title">
+                    {a.group?.title}
+                  </Link>
+                  <span className={badge[a.status].cls}>{badge[a.status].label}</span>
+                </div>
+                <div className="pk-appl__meta">
+                  <span>
+                    <MapPin className="h-3.5 w-3.5" />
+                    {a.group?.field?.name} · {a.group?.field?.sub_city}
+                  </span>
+                  {a.group?.slot && (
+                    <span>
+                      <CalendarClock className="h-3.5 w-3.5" />
+                      {formatDate(a.group.slot.date)} ·{" "}
+                      {formatTimeRange(a.group.slot.start_time, a.group.slot.end_time)}
                     </span>
-                    {a.group?.slot && (
-                      <span className="flex items-center gap-1">
-                        <CalendarClock className="h-4 w-4" />
-                        {formatDate(a.group.slot.date)} ·{" "}
-                        {formatTimeRange(
-                          a.group.slot.start_time,
-                          a.group.slot.end_time,
-                        )}
-                      </span>
-                    )}
-                  </div>
-                  {a.message && (
-                    <p className="mt-3 rounded-lg bg-muted/60 p-3 text-sm text-muted-foreground">
-                      “{a.message}”
-                    </p>
                   )}
                 </div>
-                {a.status === "pending" && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={pending}
-                    onClick={() =>
-                      startTransition(() => withdrawApplication(a.id))
-                    }
-                  >
-                    {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-                    {t("Withdraw", "አንሳ")}
-                  </Button>
-                )}
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      ) : (
-        <div className="rounded-2xl border border-dashed border-border p-12 text-center">
-          <ClipboardList className="mx-auto h-10 w-10 text-muted-foreground" />
-          <p className="mt-3 font-semibold">{t("No applications", "ማመልከቻ የለም")}</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t(
-              "When you apply to a group, it will show up here.",
-              "ቡድን ላይ ሲያመለክቱ እዚህ ይታያል",
-            )}
-          </p>
-          <Button asChild className="mt-4">
-            <Link href="/groups">{t("Find a group", "ቡድን ያግኙ")}</Link>
-          </Button>
-        </div>
-      )}
-    </DashboardShell>
+                {a.message && <p className="pk-appl__note">“{a.message}”</p>}
+              </div>
+
+              {a.status === "pending" && (
+                <button
+                  type="button"
+                  className="pk-btn pk-btn--secondary pk-btn--sm"
+                  disabled={pending}
+                  onClick={() => startTransition(() => withdrawApplication(a.id))}
+                >
+                  {pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  {t("Withdraw", "አንሳ")}
+                </button>
+              )}
+            </div>
+          ))
+        )}
+      </section>
+
+      <PlayerFootNote />
+    </PlayerShell>
   );
+}
+
+/** A counter's strip: this slice of the whole pile, or empty when there is none. */
+function share(part: number, whole: number) {
+  return whole <= 0 ? 0 : Math.round((part / whole) * 100);
 }

@@ -2,23 +2,35 @@
 
 // ---------------------------------------------------------------------------
 // EditProfileModal - the "Edit profile" dialog from the Player Profile
-// artboard: photo, full name, @username (15-day cooldown), phone with a dial
-// code, and a Security block for a new password. Saving runs the existing
-// updateProfile action, then changePassword when a new one was typed.
+// artboard: photo, cover, full name, @username (15-day cooldown), phone with a
+// dial code, a Security block for a new password, and the danger zone. Saving
+// runs updateProfile, then changePassword when a new one was typed.
+//
+// Deleting asks twice: the first press arms the button for three and a half
+// seconds and it disarms itself if nothing follows, so the row that closes an
+// account can never be reached by one stray tap.
 // ---------------------------------------------------------------------------
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, X } from "lucide-react";
+import { ImagePlus, Loader2, X } from "lucide-react";
 import { AvatarCropModal } from "@/components/avatar-crop";
 import { useT } from "@/lib/i18n";
 import { initials as toInitials } from "@/lib/utils";
 import { USERNAME_COOLDOWN_DAYS } from "@/lib/auth/username-shared";
 import { PHONE_COUNTRIES, normalizeLocalNumber, splitPhone } from "@/lib/phone-codes";
-import { changePassword, updateAvatar, updateProfile } from "@/app/profile/actions";
+import {
+  changePassword,
+  deleteOwnAccount,
+  updateAvatar,
+  updateCover,
+  updateProfile,
+} from "@/app/profile/actions";
 import type { Profile } from "@/types/database";
 
 const COOLDOWN_MS = USERNAME_COOLDOWN_DAYS * 24 * 60 * 60 * 1000;
+/** How long the delete button stays armed after the first press. */
+const ARMED_MS = 3500;
 
 export function EditProfileModal({
   profile,
@@ -44,6 +56,20 @@ export function EditProfileModal({
   const [cropFile, setCropFile] = useState<File | null>(null);
   const [avatarBusy, startAvatar] = useTransition();
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const [coverUrl, setCoverUrl] = useState(profile.cover_url ?? null);
+  const [coverBusy, startCover] = useTransition();
+  const coverRef = useRef<HTMLInputElement>(null);
+
+  const [armed, setArmed] = useState(false);
+  const [deleting, startDelete] = useTransition();
+
+  // The armed state disarms itself; clean it up so an unmount cannot set state.
+  useEffect(() => {
+    if (!armed) return;
+    const id = window.setTimeout(() => setArmed(false), ARMED_MS);
+    return () => window.clearTimeout(id);
+  }, [armed]);
 
   const changedAt = profile.username_changed_at
     ? new Date(profile.username_changed_at).getTime()
@@ -77,6 +103,40 @@ export function EditProfileModal({
       }
       router.refresh();
       onClose();
+    });
+  };
+
+  const uploadCover = (file: File | undefined) => {
+    if (!file) return;
+    setError(null);
+    startCover(async () => {
+      const fd = new FormData();
+      fd.append("cover", file);
+      const res = await updateCover(fd);
+      if (res.ok && res.url) {
+        setCoverUrl(res.url);
+        router.refresh();
+      } else {
+        setError(res.error ?? t("Upload failed.", "መጫን አልተሳካም።"));
+      }
+    });
+  };
+
+  const removeAccount = () => {
+    if (!armed) {
+      setArmed(true);
+      return;
+    }
+    setArmed(false);
+    setError(null);
+    startDelete(async () => {
+      const res = await deleteOwnAccount();
+      if (res.ok) {
+        router.replace("/");
+        router.refresh();
+      } else {
+        setError(res.error ?? t("Could not close the account.", "መለያውን መዝጋት አልተቻለም።"));
+      }
     });
   };
 
@@ -147,6 +207,47 @@ export function EditProfileModal({
         {error && <p className="pk-alert mb-3">{error}</p>}
 
         <div className="pk-form">
+          <div>
+            <label className="pk-label">{t("Cover photo", "የሽፋን ፎቶ")}</label>
+            <input
+              ref={coverRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                uploadCover(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            <button
+              type="button"
+              disabled={coverBusy}
+              onClick={() => coverRef.current?.click()}
+              className="pk-coverslot"
+              aria-label={t("Change cover photo", "የሽፋን ፎቶ ይቀይሩ")}
+            >
+              {coverUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={coverUrl} alt="" />
+              )}
+              <span className="pk-coverslot__cue">
+                {coverBusy ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <ImagePlus className="h-3.5 w-3.5" />
+                )}
+                {coverUrl
+                  ? t("Replace cover photo", "የሽፋን ፎቶ ይተኩ")
+                  : t("Choose a cover photo", "የሽፋን ፎቶ ይምረጡ")}
+              </span>
+            </button>
+            <p className="pk-help">
+              {t(
+                "Shows on your profile and overview banners.",
+                "በመገለጫዎ እና በአጠቃላይ እይታ ሰንደቆች ላይ ይታያል።",
+              )}
+            </p>
+          </div>
           <div>
             <label className="pk-label" htmlFor="ed-name">
               {t("Full name", "ሙሉ ስም")}
@@ -250,6 +351,29 @@ export function EditProfileModal({
           </div>
         </div>
 
+        <div className="pk-danger">
+          <p className="pk-danger__eyebrow">{t("Danger zone", "አደገኛ ክፍል")}</p>
+          <div className="pk-danger__row">
+            <button
+              type="button"
+              onClick={removeAccount}
+              disabled={deleting}
+              className={`pk-danger__btn ${armed ? "is-armed" : ""}`}
+            >
+              {deleting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              {armed
+                ? t("Press again to confirm", "ለማረጋገጥ እንደገና ይጫኑ")
+                : t("Delete account", "መለያ ይሰርዙ")}
+            </button>
+            <p className="pk-danger__hint">
+              {t(
+                "Permanently removes your profile, match history, and reliability record. Any due you still owe has to be settled first.",
+                "መገለጫዎን፣ የጨዋታ ታሪክዎን እና የታማኝነት መዝገብዎን እስከመጨረሻ ያስወግዳል። ያለብዎት ክፍያ ካለ በቅድሚያ መከፈል አለበት።",
+              )}
+            </p>
+          </div>
+        </div>
+
         <div className="pk-modal__foot">
           <button type="button" onClick={onClose} className="pk-btn pk-btn--secondary">
             {t("Cancel", "ይቅር")}
@@ -257,7 +381,7 @@ export function EditProfileModal({
           <button
             type="button"
             onClick={save}
-            disabled={saving || pwMismatch}
+            disabled={saving || deleting || pwMismatch}
             className="pk-btn pk-btn--primary"
             style={{ boxShadow: "0 8px 24px -8px rgba(22,163,74,.6)" }}
           >

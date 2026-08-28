@@ -8,6 +8,9 @@
 // caption overlay - or a dashed prompt when nothing is pinned yet. Posting,
 // viewing, starring and deleting reuse the composer/viewer from
 // components/profile-stories.tsx, so behaviour is identical to before.
+//
+// The overview asks for `compact`: the same strip, scrolling sideways instead
+// of wrapping, with the highlights grid left to the profile.
 // ---------------------------------------------------------------------------
 
 import { useState } from "react";
@@ -16,7 +19,13 @@ import { useT } from "@/lib/i18n";
 import { StoryComposer, StoryViewer } from "@/components/profile-stories";
 import type { Story } from "@/types/database";
 
-export function PlayerStories({ stories }: { stories: Story[] }) {
+export function PlayerStories({
+  stories,
+  compact = false,
+}: {
+  stories: Story[];
+  compact?: boolean;
+}) {
   const t = useT();
   const [composing, setComposing] = useState(false);
   const [viewing, setViewing] = useState<{ list: Story[]; index: number } | null>(null);
@@ -38,7 +47,7 @@ export function PlayerStories({ stories }: { stories: Story[] }) {
         </p>
       </div>
 
-      <div className="pk-stories">
+      <div className={compact ? "pk-stories pk-stories--strip" : "pk-stories"}>
         <div className="pk-story">
           <button
             type="button"
@@ -66,8 +75,8 @@ export function PlayerStories({ stories }: { stories: Story[] }) {
         ))}
       </div>
 
-      <p className="pk-stories__sub">{t("Highlights", "ድምቀቶች")}</p>
-      {highlights.length > 0 ? (
+      {!compact && <p className="pk-stories__sub">{t("Highlights", "ድምቀቶች")}</p>}
+      {compact ? null : highlights.length > 0 ? (
         <div className="pk-hl-grid">
           {highlights.map((story, i) => (
             <button

@@ -1,7 +1,12 @@
 "use client";
 
-import { AlertCircle, Wallet } from "lucide-react";
-import { PlayerShell } from "@/components/player/player-shell";
+import Link from "next/link";
+import { AlertCircle, CalendarRange, ShieldCheck, Wallet } from "lucide-react";
+import {
+  PlayerShell,
+  PlayerPageHead,
+  PlayerFootNote,
+} from "@/components/player/player-shell";
 import { useLanguage } from "@/lib/i18n";
 import { formatBirr, formatMonth } from "@/lib/utils";
 import type { PlayerStats } from "@/lib/data/player";
@@ -37,28 +42,61 @@ export default function PaymentsClient({
       title="Payments"
       titleAm="ክፍያዎች"
     >
-      <div className="pk-grid pk-grid--pf1" style={{ gridTemplateColumns: "1fr 1fr 1fr", marginTop: 0 }}>
-        <section className="pk-card">
-          <p className="pk-stat__label">{t("Dues owed", "ያለብዎት ክፍያ")}</p>
-          <p
-            className="pk-stat__value"
-            style={{ justifyContent: "flex-start", color: stats.duesOwed > 0 ? "#fbbf24" : "#34d399" }}
-          >
-            {formatBirr(stats.duesOwed)}
-          </p>
-        </section>
-        <section className="pk-card">
-          <p className="pk-stat__label">{t("Total spent", "ጠቅላላ ወጪ")}</p>
-          <p className="pk-stat__value" style={{ justifyContent: "flex-start" }}>
-            {formatBirr(stats.totalSpent)}
-          </p>
-        </section>
-        <section className="pk-card">
-          <p className="pk-stat__label">{t("Months tracked", "የተከታተሉ ወራት")}</p>
-          <p className="pk-stat__value" style={{ justifyContent: "flex-start" }}>
-            {dues.length}
-          </p>
-        </section>
+      <PlayerPageHead
+        title={t("Payments", "ክፍያዎች")}
+        actions={
+          <Link href="/dashboard/player/matches" className="pk-ghostbtn">
+            <CalendarRange className="h-3.5 w-3.5" />
+            {t("See the matches behind them", "ከኋላቸው ያሉትን ጨዋታዎች ይመልከቱ")}
+          </Link>
+        }
+      />
+
+      <div className="pk-tiles">
+        <div className={`pk-tile ${stats.duesOwed > 0 ? "pk-tile--teal" : "pk-tile--mint"}`}>
+          <span className="pk-tile__icon">
+            <Wallet className="h-[18px] w-[18px]" />
+          </span>
+          <p className="pk-tile__value">{formatBirr(stats.duesOwed)}</p>
+          <p className="pk-tile__label">{t("Dues owed", "ያለብዎት ክፍያ")}</p>
+          <div className="pk-tile__strip">
+            <div style={{ width: `${stats.paymentsPct}%` }} />
+          </div>
+        </div>
+        <div className="pk-tile pk-tile--pitch">
+          <span className="pk-tile__icon">
+            <Wallet className="h-[18px] w-[18px]" />
+          </span>
+          <p className="pk-tile__value">{formatBirr(stats.totalSpent)}</p>
+          <p className="pk-tile__label">{t("Total spent", "ጠቅላላ ወጪ")}</p>
+          <div className="pk-tile__strip">
+            <div style={{ width: "100%" }} />
+          </div>
+        </div>
+        <div className="pk-tile pk-tile--navy">
+          <span className="pk-tile__icon">
+            <CalendarRange className="h-[18px] w-[18px]" />
+          </span>
+          <p className="pk-tile__value">{dues.length}</p>
+          <p className="pk-tile__label">{t("Months tracked", "የተከታተሉ ወራት")}</p>
+          <div className="pk-tile__strip">
+            <div
+              style={{
+                width: `${dues.length ? Math.round((100 * (dues.length - owed.length)) / dues.length) : 0}%`,
+              }}
+            />
+          </div>
+        </div>
+        <div className="pk-tile pk-tile--mint">
+          <span className="pk-tile__icon">
+            <ShieldCheck className="h-[18px] w-[18px]" />
+          </span>
+          <p className="pk-tile__value">{stats.paymentsPct}%</p>
+          <p className="pk-tile__label">{t("Payments on time", "በሰዓቱ ክፍያ")}</p>
+          <div className="pk-tile__strip">
+            <div style={{ width: `${stats.paymentsPct}%` }} />
+          </div>
+        </div>
       </div>
 
       {owed.length > 0 && (
@@ -113,6 +151,8 @@ export default function PaymentsClient({
           ))
         )}
       </section>
+
+      <PlayerFootNote />
     </PlayerShell>
   );
 }

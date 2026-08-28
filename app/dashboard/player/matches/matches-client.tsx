@@ -1,8 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarDays, Clock3, MapPin } from "lucide-react";
-import { PlayerShell } from "@/components/player/player-shell";
+import { CalendarDays, Clock3, MapPin, ShieldCheck, Trophy, Users } from "lucide-react";
+import {
+  PlayerShell,
+  PlayerPageHead,
+  PlayerFootNote,
+} from "@/components/player/player-shell";
 import { MatchHistoryTable, matchDateLabel } from "@/components/player/match-history";
 import { useLanguage } from "@/lib/i18n";
 import { formatBirr } from "@/lib/utils";
@@ -26,6 +30,67 @@ export default function MatchesClient({
       title="Matches"
       titleAm="ጨዋታዎች"
     >
+      <PlayerPageHead
+        title={t("Matches", "ጨዋታዎች")}
+        actions={
+          <Link href="/groups" className="pk-ghostbtn">
+            <Users className="h-3.5 w-3.5" />
+            {t("Find a game", "ጨዋታ ያግኙ")}
+          </Link>
+        }
+      />
+
+      <div className="pk-tiles">
+        <div className="pk-tile pk-tile--teal">
+          <span className="pk-tile__icon">
+            <Clock3 className="h-[18px] w-[18px]" />
+          </span>
+          <p className="pk-tile__value">{stats.upcoming.length}</p>
+          <p className="pk-tile__label">{t("Coming up", "መጪ")}</p>
+          <div className="pk-tile__strip">
+            <div style={{ width: stats.upcoming.length > 0 ? "100%" : "0%" }} />
+          </div>
+        </div>
+        <div className="pk-tile pk-tile--pitch">
+          <span className="pk-tile__icon">
+            <Trophy className="h-[18px] w-[18px]" />
+          </span>
+          <p className="pk-tile__value">{stats.matchesPlayed}</p>
+          <p className="pk-tile__label">{t("Matches played", "የተጫወቷቸው ጨዋታዎች")}</p>
+          <div className="pk-tile__strip">
+            <div
+              style={{
+                width: `${stats.history.length ? Math.round((100 * stats.matchesPlayed) / stats.history.length) : 0}%`,
+              }}
+            />
+          </div>
+        </div>
+        <div className="pk-tile pk-tile--navy">
+          <span className="pk-tile__icon">
+            <MapPin className="h-[18px] w-[18px]" />
+          </span>
+          <p className="pk-tile__value">{stats.fieldsVisited}</p>
+          <p className="pk-tile__label">{t("Fields visited", "የጎበኟቸው ሜዳዎች")}</p>
+          <div className="pk-tile__strip">
+            <div
+              style={{
+                width: `${stats.matchesPlayed ? Math.round((100 * stats.fieldsVisited) / stats.matchesPlayed) : 0}%`,
+              }}
+            />
+          </div>
+        </div>
+        <div className="pk-tile pk-tile--mint">
+          <span className="pk-tile__icon">
+            <ShieldCheck className="h-[18px] w-[18px]" />
+          </span>
+          <p className="pk-tile__value">{stats.attendancePct}%</p>
+          <p className="pk-tile__label">{t("Attendance on time", "በሰዓቱ መገኘት")}</p>
+          <div className="pk-tile__strip">
+            <div style={{ width: `${stats.attendancePct}%` }} />
+          </div>
+        </div>
+      </div>
+
       <section className="pk-card">
         <div className="pk-card__head pk-card__head--between">
           <div>
@@ -85,6 +150,8 @@ export default function MatchesClient({
         </div>
         <MatchHistoryTable rows={stats.history} />
       </section>
+
+      <PlayerFootNote />
     </PlayerShell>
   );
 }

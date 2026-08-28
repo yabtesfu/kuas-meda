@@ -236,7 +236,7 @@ export async function postStory(
     return { ok: false, error: "Pick a photo for your story." };
   }
   if (!file.type.startsWith("image/")) {
-    return { ok: false, error: "Stories are photos — choose an image." };
+    return { ok: false, error: "Stories are photos. Choose an image." };
   }
   if (file.size > MAX_STORY_BYTES) {
     return { ok: false, error: "Story photos can be up to 8MB." };
@@ -262,7 +262,7 @@ export async function postStory(
     return {
       ok: false,
       error: /relation .* does not exist/i.test(error.message)
-        ? "The stories table isn't set up yet — run supabase/migration-profile-stories.sql in the Supabase SQL editor."
+        ? "Stories are not switched on for this deployment yet."
         : error.message,
     };
   }
@@ -363,7 +363,7 @@ export async function updateCover(
     return {
       ok: false,
       error: /cover_url/.test(error.message)
-        ? "The cover_url column isn't set up yet - run supabase/migration-profile-stories.sql in the Supabase SQL editor."
+        ? "Cover photos are not switched on for this deployment yet."
         : error.message,
     };
   }
@@ -391,5 +391,75 @@ export async function changePassword(
 
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}
+
+// ===========================================================================
+// Closing an account
+// ===========================================================================
+
+/**
+ * Delete the signed in account and everything hanging off it.
+ *
+ * profiles.id references auth.users on delete cascade, and every row a player
+ * owns (memberships, applications, dues, ratings, bookings, stories) cascades
+ * from profiles, so removing the auth user is the whole job.
+ *
+ * One thing is refused: closing an account with dues still outstanding. Those
+ * rows are an operator's record of money owed, and letting a player erase them
+ * by pressing delete would turn this into a way to walk out on a debt. They
+ * settle first, the operator marks it paid, and then the account can go.
+ */
+export async function deleteOwnAccount(): Promise<{ ok: boolean; error?: string }> {
+  const ctx = await ownContext();
+  if ("error" in ctx) return { ok: false, error: ctx.error };
+  const { supabase, userId } = ctx;
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", userId)
+    .single();
+
+  // An admin closing their own account could leave the platform with nobody
+  // able to appoint operators or settle disputes. That goes through a person.
+  if (profile?.role === "admin") {
+    return {
+      ok: false,
+      error: "Admin accounts are closed by another admin, not from this dialog.",
+    };
+  }
+
+  const { data: open } = await supabase
+    .from("group_dues")
+    .select("amount")
+    .eq("player_id", userId)
+    .eq("status", "unpaid");
+
+  if (open?.length) {
+    const total = open.reduce((sum, d) => sum + Number(d.amount), 0);
+    return {
+      ok: false,
+      error: `You still owe ${total.toLocaleString("en-US")} Br. Settle it with your field operator, wait for them to mark it paid, then close the account.`,
+    };
+  }
+
+  const admin = createAdminClient();
+  if (!admin) {
+    return { ok: false, error: "Account deletion isn't configured on this deployment." };
+  }
+
+  // Photos live outside the database, so no cascade reaches them.
+  for (const bucket of [AVATAR_BUCKET, COVER_BUCKET, STORY_BUCKET]) {
+    const { data: files } = await admin.storage.from(bucket).list(userId);
+    if (files?.length) {
+      await admin.storage.from(bucket).remove(files.map((f) => `${userId}/${f.name}`));
+    }
+  }
+
+  const { error } = await admin.auth.admin.deleteUser(userId);
+  if (error) return { ok: false, error: error.message };
+
+  await supabase.auth.signOut();
   return { ok: true };
 }

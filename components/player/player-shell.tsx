@@ -6,9 +6,13 @@
 //
 // Left: a 78px icon rail that a toggle opens to 248px (the choice sticks in
 // localStorage). Overview gets the "Find a game tonight" promo card when the
-// rail is open. Top: a search box (overview) or the page title, then the dues
+// rail is open. Top: the page title, an optional search box, then the dues
 // pill with "Pay dues", the language toggle, theme, notifications, and the
 // account chip. Below 1060px the rail hides and a bottom tab bar takes over.
+//
+// Two header dressings, one shell. The overview runs the wide search box, the
+// sun and moon switch, the settings gear and a "Hello, name" chip; every other
+// page runs the compact title, the dues pill and the handle chip.
 // ---------------------------------------------------------------------------
 
 import Link from "next/link";
@@ -25,6 +29,7 @@ import {
   Menu,
   Moon,
   Search,
+  Settings,
   Sun,
 } from "lucide-react";
 import { LogoMark } from "@/components/logo";
@@ -46,23 +51,35 @@ export function PlayerShell({
   titleAm,
   search = false,
   promo = false,
+  dues = true,
+  chip = "handle",
+  themeControl = "icon",
+  settings = false,
   children,
 }: {
   profile: Profile;
   duesOwed: number;
   notifCount: number;
-  /** Page title in the header; omitted on the overview, which shows search. */
+  /** Page title in the header. */
   title?: string;
   titleAm?: string;
   search?: boolean;
   /** "Find a game tonight" card in the open rail (overview only). */
   promo?: boolean;
+  /** The dues pill with "Pay dues". Off on the overview, where dues are a tile. */
+  dues?: boolean;
+  /** "handle" shows @username, "hello" greets by first name (overview). */
+  chip?: "handle" | "hello";
+  /** "switch" is the sun and moon pair from the overview artboard. */
+  themeControl?: "icon" | "switch";
+  /** The gear, which opens the profile with the edit dialog already up. */
+  settings?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
   const router = useRouter();
   const { lang, toggle: toggleLang, t } = useLanguage();
-  const { toggle: toggleTheme } = useTheme();
+  const { theme, toggle: toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
@@ -92,6 +109,7 @@ export function PlayerShell({
   }, null);
 
   const handle = profile.username ? `@${profile.username}` : profile.full_name;
+  const firstName = profile.full_name.trim().split(/\s+/)[0];
   const initials = toInitials(profile.full_name);
   const onProfile = pathname.startsWith("/profile");
   const bottomNav = playerNav.filter(
@@ -188,8 +206,13 @@ export function PlayerShell({
       </aside>
 
       <div className="pk-body">
-        <header className="pk-header">
-          {search ? (
+        <header className={cn("pk-header", search && "pk-header--wide")}>
+          {title && (
+            <h1 className={cn("pk-header__title", search && "pk-header__title--lg")}>
+              {t(title, titleAm ?? title)}
+            </h1>
+          )}
+          {search && (
             <form
               role="search"
               className="pk-search"
@@ -199,25 +222,54 @@ export function PlayerShell({
                 router.push(q ? `/fields?q=${encodeURIComponent(q)}` : "/fields");
               }}
             >
-              <Search className="h-3.5 w-3.5 shrink-0" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t("Search fields, groups", "ሜዳዎች፣ ቡድኖች ይፈልጉ")}
                 aria-label={t("Search fields, groups", "ሜዳዎች፣ ቡድኖች ይፈልጉ")}
               />
+              <button type="submit" aria-label={t("Search", "ይፈልጉ")}>
+                <Search className="h-[15px] w-[15px]" strokeWidth={2.5} />
+              </button>
             </form>
-          ) : (
-            <h1 className="pk-header__title">{t(title ?? "", titleAm ?? title ?? "")}</h1>
           )}
 
           <div className="pk-header__end">
-            <div className="pk-dues">
-              <span className="pk-dues__value">{formatBirr(duesOwed)}</span>
-              <Link href="/dashboard/player/payments" className="pk-btn pk-btn--primary pk-btn--sm">
-                {t("Pay dues", "ክፍያ ይክፈሉ")}
-              </Link>
-            </div>
+            {dues && (
+              <div className="pk-dues">
+                <span className="pk-dues__value">{formatBirr(duesOwed)}</span>
+                <Link href="/dashboard/player/payments" className="pk-btn pk-btn--primary pk-btn--sm">
+                  {t("Pay dues", "ክፍያ ይክፈሉ")}
+                </Link>
+              </div>
+            )}
+
+            {themeControl === "switch" ? (
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="pk-themeswitch"
+                aria-label={t("Toggle light or dark theme", "ብርሃን ወይም ጨለማ ገጽታ ቀይር")}
+              >
+                <span className={cn("pk-themeswitch__half", theme === "light" && "is-on")}>
+                  <Sun className="h-[13px] w-[13px]" />
+                </span>
+                <span className={cn("pk-themeswitch__half", theme === "dark" && "is-on")}>
+                  <Moon className="h-[13px] w-[13px]" />
+                </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="pk-iconbtn"
+                aria-label={t("Toggle light or dark theme", "ብርሃን ወይም ጨለማ ገጽታ ቀይር")}
+              >
+                <Sun className="hidden h-4 w-4 dark:block" />
+                <Moon className="h-4 w-4 dark:hidden" />
+              </button>
+            )}
+
             <button
               type="button"
               onClick={toggleLang}
@@ -227,24 +279,34 @@ export function PlayerShell({
             >
               EN / አማ
             </button>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="pk-iconbtn"
-              aria-label={t("Toggle light or dark theme", "ብርሃን ወይም ጨለማ ገጽታ ቀይር")}
-            >
-              <Sun className="hidden h-4 w-4 dark:block" />
-              <Moon className="h-4 w-4 dark:hidden" />
-            </button>
+
+            {settings && (
+              <Link
+                href="/profile?edit=1"
+                className="pk-iconbtn pk-iconbtn--bare"
+                aria-label={t("Account settings", "የመለያ ቅንብሮች")}
+              >
+                <Settings className="h-[18px] w-[18px]" />
+              </Link>
+            )}
+
             <Link
               href={duesOwed > 0 ? "/dashboard/player/payments" : "/applications"}
-              className="pk-iconbtn"
+              className={cn("pk-iconbtn", settings && "pk-iconbtn--bare")}
               aria-label={t("Notifications", "ማሳወቂያዎች")}
             >
               <Bell className="h-4 w-4" />
               {notifCount > 0 && <span className="pk-iconbtn__badge">{notifCount}</span>}
             </Link>
-            <Link href="/profile" className={cn("pk-chip", onProfile && "pk-chip--on")}>
+
+            <Link
+              href="/profile"
+              className={cn(
+                "pk-chip",
+                chip === "hello" && "pk-chip--hello",
+                onProfile && "pk-chip--on",
+              )}
+            >
               <span className="pk-chip__avatar">
                 {profile.avatar_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -253,7 +315,9 @@ export function PlayerShell({
                   initials
                 )}
               </span>
-              <span className="pk-chip__name">{handle}</span>
+              <span className="pk-chip__name">
+                {chip === "hello" ? t(`Hello, ${firstName}`, `ሰላም፣ ${firstName}`) : handle}
+              </span>
               {!onProfile && <ChevronDown className="h-[13px] w-[13px] text-[var(--pk-faint)]" />}
             </Link>
           </div>
@@ -309,5 +373,39 @@ export function HeroSparks() {
         </svg>
       ))}
     </>
+  );
+}
+
+/**
+ * The Anton headline that opens every player page, with room on the right for
+ * the page's own controls. Uppercase editorial is the brand's only Anton tier,
+ * and lang="tr" is what gives Turkish shaping rules the dotted capital I.
+ */
+export function PlayerPageHead({
+  title,
+  actions,
+}: {
+  title: string;
+  actions?: ReactNode;
+}) {
+  return (
+    <div className="pk-pagehead">
+      <h2 lang="tr" className="pk-pagehead__title">
+        {title}
+      </h2>
+      {actions && <div className="pk-pagehead__actions">{actions}</div>}
+    </div>
+  );
+}
+
+/** The credit line that closes every player page. */
+export function PlayerFootNote() {
+  const { t } = useLanguage();
+  return (
+    <p className="pk-footnote">
+      <span>©2026</span> <strong>Kuas Meda</strong> ·{" "}
+      <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> ·{" "}
+      {t("All rights reserved", "መብቱ በህግ የተጠበቀ ነው")}
+    </p>
   );
 }

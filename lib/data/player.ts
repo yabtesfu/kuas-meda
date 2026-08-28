@@ -43,6 +43,12 @@ export interface PlayerStats {
   spendAll: number[];
   /** Matches played per week, oldest -> newest (8 buckets). */
   activity: number[];
+  /** Matches played per week over the season chart's window, oldest first. */
+  seasonMatches: number[];
+  /** Birr settled per week over the same window, oldest first. */
+  seasonSpend: number[];
+  /** Share of dues settled rather than outstanding. 100 when none were owed. */
+  paymentsPct: number;
   groupsCreated: number;
   /** Days of clean record (no removal, nothing unpaid), capped at 30. */
   perfectStreakDays: number;
@@ -53,6 +59,8 @@ export interface PlayerStats {
 }
 
 const BUCKETS = 8;
+/** Weeks on the overview's season chart. */
+export const SEASON_WEEKS = 12;
 
 export const EMPTY_PLAYER_STATS: PlayerStats = {
   matchesPlayed: 0,
@@ -67,6 +75,9 @@ export const EMPTY_PLAYER_STATS: PlayerStats = {
   spendWeek: Array(BUCKETS).fill(0),
   spendAll: Array(BUCKETS).fill(0),
   activity: Array(BUCKETS).fill(0),
+  seasonMatches: Array(SEASON_WEEKS).fill(0),
+  seasonSpend: Array(SEASON_WEEKS).fill(0),
+  paymentsPct: 100,
   groupsCreated: 0,
   perfectStreakDays: 0,
   location: null,
@@ -165,11 +176,26 @@ export async function getPlayerStats(
     if (i >= 0 && i < BUCKETS) activity[i] += 1;
   }
 
+  // The overview's season chart runs a longer window than the 8 week cards,
+  // and plots matches and money on the same 12 buckets so the two lines line up.
+  const seasonIndex = (iso: string) => {
+    const daysAgo = Math.floor((today.getTime() - dayDate(iso).getTime()) / DAY_MS);
+    if (daysAgo < 0) return -1;
+    return SEASON_WEEKS - 1 - Math.floor(daysAgo / 7);
+  };
+  const seasonMatches = Array(SEASON_WEEKS).fill(0) as number[];
+  const seasonSpend = Array(SEASON_WEEKS).fill(0) as number[];
+  for (const h of played) {
+    const i = seasonIndex(h.date);
+    if (i >= 0 && i < SEASON_WEEKS) seasonMatches[i] += 1;
+  }
+
   const spendWeek = Array(BUCKETS).fill(0) as number[];
   const spendAll = Array(BUCKETS).fill(0) as number[];
   let totalSpent = 0;
   let duesOwed = 0;
   let unpaidCount = 0;
+  let paidCount = 0;
   let lastUnpaidAt: string | null = null;
   for (const d of dues) {
     if (d.status === "paid") {
@@ -177,6 +203,9 @@ export async function getPlayerStats(
       const paidIso = (d.marked_at ?? d.created_at).slice(0, 10);
       const wi = weekIndex(paidIso);
       if (wi >= 0 && wi < BUCKETS) spendWeek[wi] += Number(d.amount);
+      const si = seasonIndex(paidIso);
+      if (si >= 0 && si < SEASON_WEEKS) seasonSpend[si] += Number(d.amount);
+      paidCount += 1;
       const mi = monthIndex(d.period_month.slice(0, 10));
       if (mi >= 0 && mi < BUCKETS) spendAll[mi] += Number(d.amount);
     } else if (d.status === "unpaid") {
@@ -222,9 +251,83 @@ export async function getPlayerStats(
     spendWeek,
     spendAll,
     activity,
+    seasonMatches,
+    seasonSpend,
+    paymentsPct: paidCount + unpaidCount === 0
+      ? 100
+      : Math.round((paidCount / (paidCount + unpaidCount)) * 100),
     groupsCreated: createdRes.count ?? 0,
     perfectStreakDays,
     location: history[0]?.subCity ?? null,
     notifCount: (appsRes.count ?? 0) + unpaidCount,
+  };
+}
+
+/** The one open group the overview puts forward as worth joining. */
+export interface FeaturedGroup {
+  id: string;
+  title: string;
+  fieldName: string;
+  subCity: string;
+  players: number;
+  maxPlayers: number;
+  date: string;
+  start: string;
+  end: string;
+  price: number;
+}
+
+/**
+ * Picks the group to show in the overview's featured card: open, playing on a
+ * day that has not passed, still short of its cap, and one the player has not
+ * already joined or applied to. Soonest kick off wins, and among same day
+ * groups the one with the most room, so the card never points at a slot that
+ * fills before the player clicks it.
+ */
+export async function getFeaturedGroup(userId: string): Promise<FeaturedGroup | null> {
+  const supabase = await createClient();
+  if (!supabase) return null;
+
+  const todayIso = todayInAddis();
+  const [groupsRes, mineRes, appliedRes] = await Promise.all([
+    supabase
+      .from("groups")
+      .select("*, field:fields(*), slot:field_slots(*)")
+      .eq("status", "open"),
+    supabase.from("group_members").select("group_id").eq("player_id", userId),
+    supabase.from("group_applications").select("group_id").eq("player_id", userId),
+  ]);
+
+  const taken = new Set<string>([
+    ...((mineRes.data as { group_id: string }[] | null) ?? []).map((r) => r.group_id),
+    ...((appliedRes.data as { group_id: string }[] | null) ?? []).map((r) => r.group_id),
+  ]);
+
+  const open = ((groupsRes.data as GroupWithRelations[] | null) ?? [])
+    .filter((g) => g.field && g.slot && !taken.has(g.id))
+    .filter((g) => g.slot!.date >= todayIso)
+    .filter((g) => g.current_players < g.max_players)
+    .sort((a, b) => {
+      const byDate = a.slot!.date.localeCompare(b.slot!.date);
+      if (byDate !== 0) return byDate;
+      const roomA = a.max_players - a.current_players;
+      const roomB = b.max_players - b.current_players;
+      if (roomA !== roomB) return roomB - roomA;
+      return a.slot!.start_time.localeCompare(b.slot!.start_time);
+    });
+
+  const g = open[0];
+  if (!g) return null;
+  return {
+    id: g.id,
+    title: g.title,
+    fieldName: g.field!.name,
+    subCity: g.field!.sub_city,
+    players: g.current_players,
+    maxPlayers: g.max_players,
+    date: g.slot!.date,
+    start: g.slot!.start_time,
+    end: g.slot!.end_time,
+    price: g.price_per_player,
   };
 }
