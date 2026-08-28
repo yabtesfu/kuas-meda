@@ -3,7 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { Menu, X } from "lucide-react";
+import {
+  ArrowRight,
+  Home,
+  Info,
+  LifeBuoy,
+  LogIn,
+  MapPin,
+  Menu,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { Logo } from "@/components/logo";
 import { LangToggle, ThemeToggle } from "@/components/site-controls";
 import { Button } from "@/components/ui/button";
@@ -14,7 +24,7 @@ import { useSession } from "@/lib/auth";
 import { navForRole, isConsolePath } from "@/lib/nav";
 import type { UserRole } from "@/types/database";
 
-type NavItem = { href: string; en: string; am: string };
+type NavItem = { href: string; en: string; am: string; icon?: LucideIcon };
 
 /**
  * Full-width top bar: logo pinned to the left edge, a centered links-only pill,
@@ -22,10 +32,42 @@ type NavItem = { href: string; en: string; am: string };
  * the single, role-scoped navigation (from lib/nav).
  */
 const GUEST_NAV: NavItem[] = [
-  { href: "/fields", en: "Fields", am: "ሜዳዎች" },
-  { href: "/about", en: "About", am: "ስለ እኛ" },
-  { href: "/support", en: "Support", am: "ድጋፍ" },
+  { href: "/", en: "Home", am: "መነሻ", icon: Home },
+  { href: "/fields", en: "Fields", am: "ሜዳዎች", icon: MapPin },
+  { href: "/about", en: "About", am: "ስለ እኛ", icon: Info },
+  { href: "/support", en: "Support", am: "ድጋፍ", icon: LifeBuoy },
 ];
+
+/**
+ * Guest link: an icon in a pill that breathes its name out on hover, focus,
+ * or while its page is open, the way a bottom tab bar names its active tab.
+ */
+function GuestNavLink({
+  item,
+  active,
+  label,
+  onNavigate,
+}: {
+  item: NavItem;
+  active: boolean;
+  label: string;
+  onNavigate?: () => void;
+}) {
+  const Icon = item.icon ?? Home;
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      data-active={active ? "true" : undefined}
+      aria-label={label}
+      className="gnav-link"
+      onClick={onNavigate}
+    >
+      <Icon aria-hidden />
+      <span className="gnav-link__label">{label}</span>
+    </Link>
+  );
+}
 
 function navFor(role: UserRole | undefined): NavItem[] {
   if (!role) return GUEST_NAV;
@@ -124,17 +166,26 @@ export function SiteHeader() {
         {/* Center: primary links (desktop) */}
         <nav
           aria-label={t("Primary navigation", "ዋና አሰሳ")}
-          className="site-nav-links hidden lg:flex"
+          className={cn(user ? "site-nav-links" : "gnav", "hidden lg:flex")}
         >
-          {nav.map((item) => (
-            <MagneticNavLink
-              key={item.href}
-              href={item.href}
-              active={item.href === activeHref}
-            >
-              {t(item.en, item.am)}
-            </MagneticNavLink>
-          ))}
+          {nav.map((item) =>
+            user ? (
+              <MagneticNavLink
+                key={item.href}
+                href={item.href}
+                active={item.href === activeHref}
+              >
+                {t(item.en, item.am)}
+              </MagneticNavLink>
+            ) : (
+              <GuestNavLink
+                key={item.href}
+                item={item}
+                active={item.href === activeHref}
+                label={t(item.en, item.am)}
+              />
+            ),
+          )}
         </nav>
 
         {/* Right: language + auth (desktop) */}
@@ -146,11 +197,17 @@ export function SiteHeader() {
             <LogoutButton size="sm" className="site-nav-cta" />
           ) : (
             <>
-              <Button asChild variant="ghost" size="sm" className="site-nav-auth-link">
-                <Link href="/login">{t("Log in", "ይግቡ")}</Link>
+              <Button asChild variant="ghost" size="sm" className="site-nav-auth-link site-nav-gothic">
+                <Link href="/login">
+                  <LogIn className="h-4 w-4" />
+                  {t("Log in", "ይግቡ")}
+                </Link>
               </Button>
-              <Button asChild size="sm" className="site-nav-cta">
-                <Link href="/signup">{t("Get started", "ይጀምሩ")}</Link>
+              <Button asChild size="sm" className="site-nav-cta site-nav-gothic">
+                <Link href="/signup">
+                  {t("Get started", "ይጀምሩ")}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
               </Button>
             </>
           )}
@@ -179,8 +236,9 @@ export function SiteHeader() {
         aria-hidden={!open}
       >
         <nav aria-label={t("Mobile navigation", "የሞባይል አሰሳ")} className="grid gap-1.5">
-          {nav.map((item) => {
+          {nav.map((item, i) => {
             const active = item.href === activeHref;
+            const Icon = item.icon;
             return (
               <Link
                 key={item.href}
@@ -190,7 +248,9 @@ export function SiteHeader() {
                 tabIndex={open ? 0 : -1}
                 onClick={() => setOpen(false)}
                 className="site-nav-mobile-link"
+                style={{ animationDelay: `${0.04 * i}s` }}
               >
+                {Icon && <Icon aria-hidden className="h-[18px] w-[18px]" />}
                 <span>{t(item.en, item.am)}</span>
                 <span aria-hidden className="site-nav-mobile-link__dot" />
               </Link>
@@ -207,11 +267,17 @@ export function SiteHeader() {
             />
           ) : (
             <>
-              <Button asChild variant="outline" tabIndex={open ? 0 : -1} className="rounded-full">
-                <Link href="/login" onClick={() => setOpen(false)}>{t("Log in", "ይግቡ")}</Link>
+              <Button asChild variant="outline" tabIndex={open ? 0 : -1} className="rounded-full site-nav-gothic">
+                <Link href="/login" onClick={() => setOpen(false)}>
+                  <LogIn className="h-4 w-4" />
+                  {t("Log in", "ይግቡ")}
+                </Link>
               </Button>
-              <Button asChild tabIndex={open ? 0 : -1} className="rounded-full">
-                <Link href="/signup" onClick={() => setOpen(false)}>{t("Get started", "ይጀምሩ")}</Link>
+              <Button asChild tabIndex={open ? 0 : -1} className="rounded-full site-nav-gothic">
+                <Link href="/signup" onClick={() => setOpen(false)}>
+                  {t("Get started", "ይጀምሩ")}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
               </Button>
             </>
           )}

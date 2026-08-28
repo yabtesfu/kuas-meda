@@ -89,6 +89,8 @@ export default function PlayerDashboard({
       themeControl="switch"
       settings
     >
+      <div className="pk-ovwrap">
+      <div className="pk-ovmain">
       <PlayerPageHead
         title={`${greetWord}, ${firstName}!`}
         actions={
@@ -251,7 +253,10 @@ export default function PlayerDashboard({
         </Link>
       </div>
 
-      <PlayerStories stories={stories} compact />
+      </div>
+
+      <PlayerStories stories={stories} vertical />
+      </div>
 
       <PlayerFootNote />
     </PlayerShell>

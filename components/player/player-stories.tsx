@@ -23,11 +23,14 @@ export function PlayerStories({
   stories,
   compact = false,
   wide = false,
+  vertical = false,
 }: {
   stories: Story[];
   compact?: boolean;
   /** Full width under the profile stats: horizontal strip, wide highlight grid. */
   wide?: boolean;
+  /** The overview's right rail: a sticky column of rings, no highlights. */
+  vertical?: boolean;
 }) {
   const t = useT();
   const [composing, setComposing] = useState(false);
@@ -36,8 +39,9 @@ export function PlayerStories({
   const highlights = stories.filter((s) => s.is_highlight);
   const live = stories.filter((s) => !s.is_highlight);
 
+  const trimmed = compact || vertical;
   return (
-    <section className="pk-card">
+    <section className={vertical ? "pk-card pk-svert" : "pk-card"}>
       <div className="pk-card__head pk-card__head--between" style={{ marginBottom: "1rem" }}>
         <div>
           <span className="pk-card__icon">
@@ -50,7 +54,15 @@ export function PlayerStories({
         </p>
       </div>
 
-      <div className={compact || wide ? "pk-stories pk-stories--strip" : "pk-stories"}>
+      <div
+        className={
+          vertical
+            ? "pk-stories pk-stories--vert"
+            : compact || wide
+              ? "pk-stories pk-stories--strip"
+              : "pk-stories"
+        }
+      >
         <div className="pk-story">
           <button
             type="button"
@@ -78,8 +90,8 @@ export function PlayerStories({
         ))}
       </div>
 
-      {!compact && <p className="pk-stories__sub">{t("Highlights", "ድምቀቶች")}</p>}
-      {compact ? null : highlights.length > 0 ? (
+      {!trimmed && <p className="pk-stories__sub">{t("Highlights", "ድምቀቶች")}</p>}
+      {trimmed ? null : highlights.length > 0 ? (
         <div className={wide ? "pk-hl-grid pk-hl-grid--wide" : "pk-hl-grid"}>
           {highlights.map((story, i) => (
             <button
