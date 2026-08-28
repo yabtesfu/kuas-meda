@@ -1,7 +1,7 @@
 "use client";
 
 // ---------------------------------------------------------------------------
-// FieldsBrowser - the /fields directory.
+// FieldsBrowser: the /fields directory.
 //
 // The whole week ships with the page, so changing day, time of day, or any
 // filter derives the cards again instantly with no round trip. The hero calendar
@@ -66,7 +66,7 @@ type FieldsBrowserProps = {
   /** Today in Addis, resolved on the server so SSR and hydration agree. */
   todayIso: string;
   copy: BrowserCopy;
-  /** Signed-in players skip the guest hero: the directory comes first. */
+  /** Signed in players skip the guest hero: the directory comes first. */
   signedIn?: boolean;
   /**
    * Rendered inside the player console rather than as its own page. The rail
@@ -111,7 +111,7 @@ const PAUSED_LINE: Record<string, [string, string]> = {
   under_construction: ["Being built, not bookable yet", "በግንባታ ላይ፣ ገና አይያዝም"],
   booked: ["Block-booked, not bookable right now", "በጅምላ ተይዟል፣ አሁን አይያዝም"],
 };
-/** The console's wording for the paused lines, where the guest literal keeps a hyphen. */
+/** Console wording that departs from the guest literal, which stays verbatim. */
 const PAUSED_LINE_CONSOLE: Record<string, string> = {
   booked: "Block booked, not bookable right now",
 };
@@ -202,7 +202,7 @@ export function FieldsBrowser({
     return `${MONTHS[m - 1]} ${y}`;
   }, [todayIso]);
 
-  /** Every field with the slots that survive the day + time-of-day pick. */
+  /** Every field with the slots that survive the day and time of day pick. */
   const enriched = useMemo(() => {
     return fields.map((field) => {
       const days = byDate(field.week_slots);
@@ -536,7 +536,7 @@ export function FieldsBrowser({
   return (
     <div className="km-fields">
       {signedIn ? (
-        /* ---- signed-in: compact header, the directory is the page ---- */
+        /* ---- signed in: compact header, the directory is the page ---- */
         <section className="border-b border-[hsl(var(--kmf-line-soft))] bg-[hsl(var(--kmf-panel))]">
           <div className="mx-auto max-w-[1440px] px-[clamp(16px,3vw,36px)] pb-5 pt-[clamp(18px,2.4vw,26px)]">
             <nav aria-label="Breadcrumb" className="km-fade-up flex items-center gap-2.5 text-[13.5px] font-semibold">
@@ -553,7 +553,7 @@ export function FieldsBrowser({
               >
                 {copy.title}
               </h1>
-              {/* Day + time-of-day picker: the same state the hero calendar drives. */}
+              {/* Day and time picker: the same state the hero calendar drives. */}
               <div className="km-fade-up flex flex-wrap items-center gap-1.5" style={{ animationDelay: "0.1s" }}>
                 {week.map((d, i) => (
                   <button

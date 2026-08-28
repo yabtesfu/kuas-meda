@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   Loader2,
   AlertCircle,
+  ChevronDown,
   Scale,
   Users,
 } from "lucide-react";
@@ -53,8 +54,8 @@ export function CreateGroupForm({
           <span className="pk-card__icon pk-card__icon--lg mx-auto">
             <CheckCircle2 className="h-5 w-5" />
           </span>
-          <h2 className="pk-card__title mt-3">{t("Group created!", "ቡድን ተፈጥሯል!")}</h2>
-          <p className="pk-card__desc mx-auto max-w-md">
+          <h2 className="pk-card__title !mt-3">{t("Group created!", "ቡድን ተፈጥሯል!")}</h2>
+          <p className="pk-card__desc !mx-auto max-w-md">
             {t(
               "Your session is live. Players can now find it on the groups page and apply to join.",
               "የእርስዎ ክፍለ ጊዜ አሁን ቀጥታ ነው። ተጫዋቾች በቡድኖች ገጽ ላይ ሊያገኙት እና ለመቀላቀል ማመልከት ይችላሉ።",
@@ -85,7 +86,7 @@ export function CreateGroupForm({
                 "እስካሁን ክፍት ክፍተት ያላቸው ሜዳዎች የሉም። አንቀሳቃሾች ሲያትሙ ተመልሰው ይመልከቱ።",
               )}
             </p>
-            <Link href="/fields" className="pk-btn pk-btn--primary" style={{ fontSize: "0.82rem" }}>
+            <Link href="/fields" className="pk-btn pk-btn--primary pk-btn--sm">
               {t("Browse fields", "ሜዳዎችን ይመልከቱ")}
             </Link>
           </div>
@@ -115,7 +116,10 @@ export function CreateGroupForm({
 
         <form action={formAction} className="pk-form">
           {state.error && (
-            <div role="alert" className="pk-alert flex items-start gap-2">
+            <div
+              role="alert"
+              className="pk-alert flex items-start gap-2"
+            >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{state.error}</span>
             </div>
@@ -156,42 +160,48 @@ export function CreateGroupForm({
                 <label className="pk-label" htmlFor="field">
                   {t("Field", "ሜዳ")}
                 </label>
-                <select
-                  id="field"
-                  name="field_id"
-                  className="pk-input"
-                  value={fieldId}
-                  onChange={(e) => {
-                    setFieldId(e.target.value);
-                    setSlotId("");
-                  }}
-                >
-                  {fields.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.name} · {f.sub_city}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <select
+                    id="field"
+                    name="field_id"
+                    className="pk-input appearance-none !pr-9"
+                    value={fieldId}
+                    onChange={(e) => {
+                      setFieldId(e.target.value);
+                      setSlotId("");
+                    }}
+                  >
+                    {fields.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.name} · {f.sub_city}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--pk-faint)]" />
+                </div>
               </div>
               <div>
                 <label className="pk-label" htmlFor="slot">
                   {t("Time slot", "የሰዓት ክፍተት")}
                 </label>
-                <select
-                  id="slot"
-                  name="slot_id"
-                  className="pk-input"
-                  value={slotId}
-                  onChange={(e) => setSlotId(e.target.value)}
-                >
-                  <option value="">{t("No specific slot", "የተወሰነ ክፍተት የለም")}</option>
-                  {slots.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {formatDate(s.date)} · {formatTimeRange(s.start_time, s.end_time)} ·{" "}
-                      {formatBirr(s.price)}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <select
+                    id="slot"
+                    name="slot_id"
+                    className="pk-input appearance-none !pr-9"
+                    value={slotId}
+                    onChange={(e) => setSlotId(e.target.value)}
+                  >
+                    <option value="">{t("No specific slot", "የተወሰነ ክፍተት የለም")}</option>
+                    {slots.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {formatDate(s.date)} · {formatTimeRange(s.start_time, s.end_time)} ·{" "}
+                        {formatBirr(s.price)}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--pk-faint)]" />
+                </div>
                 {slots.length === 0 && (
                   <p className="pk-help">
                     {t(
@@ -211,12 +221,20 @@ export function CreateGroupForm({
                 <label className="pk-label" htmlFor="skill">
                   {t("Skill level", "የክህሎት ደረጃ")}
                 </label>
-                <select id="skill" name="skill_level" className="pk-input" defaultValue="intermediate">
-                  <option value="beginner">{t("Beginner", "ጀማሪ")}</option>
-                  <option value="intermediate">{t("Intermediate", "መካከለኛ")}</option>
-                  <option value="advanced">{t("Advanced", "የተራቀቀ")}</option>
-                  <option value="mixed">{t("Mixed", "የተቀላቀለ")}</option>
-                </select>
+                <div className="relative">
+                  <select
+                    id="skill"
+                    name="skill_level"
+                    className="pk-input appearance-none !pr-9"
+                    defaultValue="intermediate"
+                  >
+                    <option value="beginner">{t("Beginner", "ጀማሪ")}</option>
+                    <option value="intermediate">{t("Intermediate", "መካከለኛ")}</option>
+                    <option value="advanced">{t("Advanced", "የተራቀቀ")}</option>
+                    <option value="mixed">{t("Mixed", "የተቀላቀለ")}</option>
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--pk-faint)]" />
+                </div>
               </div>
               <div>
                 <label className="pk-label" htmlFor="max">
@@ -248,7 +266,7 @@ export function CreateGroupForm({
               </div>
             </div>
             {slot && (
-              <p className="pk-help">
+              <p className="pk-help !mt-0">
                 {t(
                   `This slot costs ${formatBirr(slot.price)}. Split across ${heads} players that is about ${formatBirr(perHead)} each.`,
                   `ይህ ክፍተት ${formatBirr(slot.price)} ያስከፍላል። በ${heads} ተጫዋቾች ሲካፈል ለእያንዳንዱ በግምት ${formatBirr(perHead)} ነው።`,

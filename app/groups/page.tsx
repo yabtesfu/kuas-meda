@@ -17,8 +17,8 @@ export const metadata = { title: "Find groups" };
 
 /**
  * Open groups directory. Groups are readable to authenticated users only (RLS),
- * so signed-out visitors get a login prompt. Match scores are computed against
- * the signed-in user's profile.
+ * so signed out visitors get a login prompt. Match scores are computed against
+ * the signed in user's profile.
  *
  * A player reaching this from their rail stays in the console. Nobody else can
  * see the directory at all, so there is no third case to design for.

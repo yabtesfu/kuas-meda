@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
+import { Mail } from "lucide-react";
 import { getUserWithProfile } from "@/lib/auth/get-user";
 import { getConsoleCounts } from "@/lib/data/player";
-import { PlayerShell } from "@/components/player/player-shell";
+import { getServerT } from "@/lib/i18n-server";
+import {
+  PlayerShell,
+  PlayerPageHead,
+  PlayerFootNote,
+} from "@/components/player/player-shell";
 import { SupportTemplate } from "@/components/support-template";
 
 export const metadata: Metadata = {
@@ -9,6 +15,8 @@ export const metadata: Metadata = {
   description:
     "Get help with Kuas Meda bookings, groups, payments, accounts, and field listings.",
 };
+
+const SUPPORT_EMAIL = "ethiookuasmeda@gmail.com";
 
 /**
  * Support. Guests get the standalone dark canvas; a player stays inside their
@@ -19,7 +27,10 @@ export default async function SupportPage() {
   const { user, profile } = await getUserWithProfile();
 
   if (profile?.role === "player" && user) {
-    const { duesOwed, notifCount } = await getConsoleCounts(user.id);
+    const [{ duesOwed, notifCount }, { t }] = await Promise.all([
+      getConsoleCounts(user.id),
+      getServerT(),
+    ]);
     return (
       <PlayerShell
         profile={profile}
@@ -28,7 +39,17 @@ export default async function SupportPage() {
         title="Support"
         titleAm="ድጋፍ"
       >
-        <SupportTemplate embedded />
+        <PlayerPageHead
+          title={t("Support", "ድጋፍ")}
+          actions={
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="pk-ghostbtn">
+              <Mail className="h-3.5 w-3.5" />
+              {t("Email us", "ኢሜይል ይላኩልን")}
+            </a>
+          }
+        />
+        <SupportTemplate inConsole />
+        <PlayerFootNote />
       </PlayerShell>
     );
   }

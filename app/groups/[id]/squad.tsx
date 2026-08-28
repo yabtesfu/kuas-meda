@@ -107,9 +107,11 @@ export function Squad({
         </div>
 
         {active.length === 0 ? (
-          <div className="pk-empty pk-empty--soft">
+          <div className="pk-empty">
             <p className="pk-empty__title">{t("Nobody in yet", "ገና ማንም አልገባም")}</p>
-            <p>{t("The first accepted player shows up here.", "የመጀመሪያው ተቀባይነት ያገኘ ተጫዋች እዚህ ይታያል።")}</p>
+            <p className="pk-empty__sub">
+              {t("The first accepted player shows up here.", "የመጀመሪያው ተቀባይነት ያገኘ ተጫዋች እዚህ ይታያል።")}
+            </p>
           </div>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">{cards}</div>

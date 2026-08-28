@@ -106,11 +106,11 @@ export function ArchiveClient({
         )}
       </section>
 
-      <PlayerFootNote />
-
       {viewing != null && archive[viewing] && (
         <StoryViewer stories={archive} index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} />
       )}
+
+      <PlayerFootNote />
     </PlayerShell>
   );
 }

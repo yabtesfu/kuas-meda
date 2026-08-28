@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { LifeBuoy } from "lucide-react";
 import { getUserWithProfile } from "@/lib/auth/get-user";
 import { getConsoleCounts } from "@/lib/data/player";
-import { PlayerShell, PlayerFootNote } from "@/components/player/player-shell";
+import { getServerT } from "@/lib/i18n-server";
+import {
+  PlayerShell,
+  PlayerPageHead,
+  PlayerFootNote,
+} from "@/components/player/player-shell";
 import { AboutContent } from "@/components/about-content";
 
 export const metadata: Metadata = {
@@ -18,7 +25,10 @@ export default async function AboutPage() {
   const { user, profile } = await getUserWithProfile();
 
   if (profile?.role === "player" && user) {
-    const { duesOwed, notifCount } = await getConsoleCounts(user.id);
+    const [{ duesOwed, notifCount }, { t }] = await Promise.all([
+      getConsoleCounts(user.id),
+      getServerT(),
+    ]);
     return (
       <PlayerShell
         profile={profile}
@@ -27,7 +37,16 @@ export default async function AboutPage() {
         title="About us"
         titleAm="ስለ እኛ"
       >
-        <AboutContent embedded />
+        <PlayerPageHead
+          title={t("About us", "ስለ እኛ")}
+          actions={
+            <Link href="/support" className="pk-ghostbtn">
+              <LifeBuoy className="h-3.5 w-3.5" />
+              {t("Contact support", "ድጋፍ ያግኙ")}
+            </Link>
+          }
+        />
+        <AboutContent inConsole />
         <PlayerFootNote />
       </PlayerShell>
     );

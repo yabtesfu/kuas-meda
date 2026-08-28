@@ -7,7 +7,7 @@ import { useT } from "@/lib/i18n";
 import { respondToApplication } from "@/app/groups/actions";
 
 /**
- * Organizer-only accept / reject controls for a pending application.
+ * Organizer only accept / reject controls for a pending application.
  * `embedded` renders the console's pills instead of the marketing buttons.
  */
 export function ApplicantActions({

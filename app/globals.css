@@ -6530,9 +6530,36 @@ html:not(.dark) .bfe-cta:hover {
   border-radius: 0.75rem;
   border: 1px solid rgba(248, 113, 113, 0.4);
   background: rgba(248, 113, 113, 0.1);
-  color: #f87171;
+  color: #dc2626;
   padding: 0.6rem 0.85rem;
   font-size: 0.8rem;
+}
+.dark .pk-alert { color: #f87171; }
+.pk-alert--warning { border-color: rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.1); color: #b45309; }
+.dark .pk-alert--warning { color: #fbbf24; }
+
+/* ---- application rows: a hairline list, the note quoted off a rule ---- */
+.pk-appl {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--pk-line);
+}
+.pk-appl:last-child { border-bottom: 0; padding-bottom: 0; }
+.pk-appl__title { font-size: 0.95rem; font-weight: 700; color: var(--pk-ink-2); text-decoration: none; transition: color 0.15s; }
+.pk-appl__title:hover { color: var(--pk-green); }
+.pk-appl__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin-top: 0.25rem; font-size: 0.8rem; color: var(--pk-muted); }
+.pk-appl__meta > span { display: inline-flex; align-items: center; gap: 0.375rem; }
+.pk-appl__note {
+  margin: 0.5rem 0 0;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--pk-line-2);
+  font-size: 0.82rem;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--pk-faint);
 }
 
 /* ---- mobile ---- */

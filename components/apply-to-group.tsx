@@ -13,7 +13,7 @@ import { applyToGroup, type ApplyState } from "@/app/groups/actions";
 const INITIAL: ApplyState = { ok: false };
 
 /**
- * Player-facing "apply to join" flow. Inserts a real group_applications row via
+ * The player side of "apply to join". Inserts a real group_applications row via
  * the applyToGroup server action (RLS enforces player_id = auth.uid()).
  * `embedded` is the same flow dressed in the player console's form vocabulary.
  */
@@ -164,7 +164,7 @@ function ConsoleApply({
   if (!user) {
     return (
       <div className="pk-empty">
-        <p className="pk-empty__title">{t("Log in to apply", "ለማመልከት ይግቡ")}</p>
+        <p className="pk-empty__title">{t("Log in first", "መጀመሪያ ይግቡ")}</p>
         <p className="pk-empty__sub">
           {t(
             "Log in as a player to apply to this group.",
@@ -257,7 +257,7 @@ function ConsoleApply({
       <div>
         <button
           type="submit"
-          className="pk-btn pk-btn--primary w-full"
+          className="pk-btn pk-btn--primary pk-btn--block"
           disabled={pending}
         >
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}

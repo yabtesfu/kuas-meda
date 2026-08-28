@@ -49,7 +49,7 @@ const PAUSED_NOTE: Record<string, string> = {
   under_construction:
     "This pitch is still being built and is not accepting bookings yet.",
   booked:
-    "This pitch is block-booked and not accepting new bookings right now.",
+    "This pitch is block booked and not accepting new bookings right now.",
 };
 const PAUSED_NOTE_AM: Record<string, string> = {
   out_of_service:
@@ -59,6 +59,22 @@ const PAUSED_NOTE_AM: Record<string, string> = {
   booked:
     "ይህ ሜዳ ሙሉ በሙሉ ተይዟል እና አሁን አዲስ ቦታ ማስያዝ አይቀበልም።",
 };
+
+// The shared review forms keep their own primitives, so these descendant rules
+// pull them onto the console tokens without changing what guests see.
+const EMBEDDED_FORM_SKIN = [
+  "[&>div>div:first-child>button]:border-[var(--pk-line-2)]",
+  "[&>div>div:first-child>button]:bg-[var(--pk-card)]",
+  "[&>div>div:first-child>button]:text-[var(--pk-ink)]",
+  "[&_form]:rounded-[1rem] [&_form]:border [&_form]:border-[var(--pk-line)]",
+  "[&_form]:bg-[var(--pk-input)] [&_form]:p-4",
+  "[&_label]:text-[0.78rem] [&_label]:font-semibold [&_label]:text-[var(--pk-muted)]",
+  "[&_label_span]:text-[var(--pk-faint)]",
+  "[&_textarea]:rounded-[0.75rem] [&_textarea]:border-[var(--pk-line-2)]",
+  "[&_textarea]:bg-[var(--pk-card)] [&_textarea]:text-[var(--pk-ink)]",
+  "[&_label+input]:rounded-[0.75rem] [&_label+input]:border-[var(--pk-line-2)]",
+  "[&_label+input]:bg-[var(--pk-card)] [&_label+input]:text-[var(--pk-ink)]",
+].join(" ");
 
 export default async function FieldDetailPage({
   params,
@@ -331,8 +347,8 @@ export default async function FieldDetailPage({
     </div>
   );
 
-  // The console body: the same data on the artboard's cards. The guest body
-  // above stays as it is, so signed out visitors see nothing different.
+  // Players get the same data on the artboard's cards. The guest body above is
+  // left alone so a signed out visitor sees nothing different.
   const openShare = weekSlots.length > 0 ? Math.round((weekOpen / weekSlots.length) * 100) : 0;
   const consoleNote = bookable
     ? null
@@ -454,7 +470,7 @@ export default async function FieldDetailPage({
               </div>
               <div className="km-fields km-fields--embedded relative h-[280px] overflow-hidden rounded-[1rem] border border-[var(--pk-line)] bg-[var(--pk-input)]">
                 <FieldLocationMap
-                  ariaLabel={`${field.name} on the map`}
+                  ariaLabel={t(`${field.name} on the map`, `${field.name} በካርታ ላይ`)}
                   field={{
                     id: field.id,
                     lat: field.latitude as number,
@@ -529,7 +545,9 @@ export default async function FieldDetailPage({
                 and empty list are hidden here because the card above already
                 draws both. */}
             {user ? (
-              <div className="mt-4 border-t border-[var(--pk-line)] pt-4 [&>div>div:last-child]:hidden [&>div]:mt-0 [&_h2]:hidden">
+              <div
+                className={`mt-4 border-t border-[var(--pk-line)] pt-4 [&>div>div:last-child]:hidden [&>div]:mt-0 [&_h2]:hidden [&>div>div:not(:first-child)]:rounded-none [&>div>div:not(:first-child)]:border-0 [&>div>div:not(:first-child)]:bg-transparent [&>div>div:not(:first-child)]:shadow-none [&>div>div:not(:first-child)>div]:p-0 ${EMBEDDED_FORM_SKIN}`}
+              >
                 <FieldReviews
                   fieldId={field.id}
                   reviews={[]}
@@ -622,7 +640,7 @@ export default async function FieldDetailPage({
                     {operator.phone_number}
                   </a>
                 ) : null}
-                <div className="[&>div]:border-[var(--pk-line)]">
+                <div className={`[&>div]:border-[var(--pk-line)] ${EMBEDDED_FORM_SKIN}`}>
                   <OperatorFeedback
                     operator={operator}
                     fieldId={field.id}

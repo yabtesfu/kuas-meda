@@ -5,7 +5,7 @@ import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
 
-/** Read-only star display. `embedded` swaps the greys for the console tokens. */
+/** Read only star display. `embedded` swaps the greys for the console tokens. */
 export function StarRating({
   score,
   count,

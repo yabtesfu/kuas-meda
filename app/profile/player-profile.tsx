@@ -314,9 +314,9 @@ export function PlayerProfile({
         <MatchHistoryTable rows={stats.history.slice(0, 6)} quiet />
       </section>
 
-      <PlayerFootNote />
-
       {editing && <EditProfileModal profile={profile} onClose={() => setEditing(false)} />}
+
+      <PlayerFootNote />
     </PlayerShell>
   );
 }

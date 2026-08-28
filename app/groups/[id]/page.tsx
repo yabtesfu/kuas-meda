@@ -9,7 +9,6 @@ import {
   Gauge,
   Info,
   MapPin,
-  Star,
   UserPlus,
   Users,
   Wallet,
@@ -100,7 +99,7 @@ export default async function GroupDetailPage({
   const isFull = spotsLeft <= 0 || group.status !== "open";
 
   // Reviews this viewer has already written in this group (so the rating form
-  // opens pre-filled), and the reputation of anyone waiting to join.
+  // opens already filled), and the reputation of anyone waiting to join.
   const pendingApplicants = (group.applications ?? []).filter(
     (a) => a.status === "pending",
   );
@@ -203,7 +202,7 @@ export default async function GroupDetailPage({
             </div>
           )}
 
-          {/* Squad: rate a team-mate, remove one, or escalate to an admin */}
+          {/* Squad: rate a team mate, remove one, or escalate to an admin */}
           <Squad
             groupId={group.id}
             members={members}
@@ -664,7 +663,7 @@ export default async function GroupDetailPage({
                 </div>
               </div>
               {isOrganizer ? (
-                <div className="pk-empty pk-empty--soft">
+                <div className="pk-empty">
                   <CheckCircle2 className="mx-auto mb-2 h-6 w-6 text-[var(--pk-green)]" />
                   <p className="pk-empty__title">{t("You run this squad", "ይህን ቡድን እርስዎ ያስተዳድራሉ")}</p>
                   <p className="pk-empty__sub">
@@ -678,7 +677,7 @@ export default async function GroupDetailPage({
                   </Link>
                 </div>
               ) : isMember ? (
-                <div className="pk-empty pk-empty--soft">
+                <div className="pk-empty">
                   <CheckCircle2 className="mx-auto mb-2 h-6 w-6 text-[var(--pk-green)]" />
                   <p className="pk-empty__title">{t("You're in this squad", "በዚህ ቡድን ውስጥ ነዎት")}</p>
                   <p className="pk-empty__sub">

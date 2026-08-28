@@ -232,7 +232,7 @@ export function GroupsBrowser({
       {/* Filters + results */}
       <section className="kx-canvas-light">
         <div className="container py-12 sm:py-16">
-          {/* Sorted-by-match banner */}
+          {/* Sorted by match banner */}
           <div className="inline-flex items-center gap-2 rounded-full bg-pitch-100 px-4 py-2 text-sm text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light">
             <Sparkles className="h-4 w-4 shrink-0" />
             <span>

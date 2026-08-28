@@ -39,7 +39,7 @@ export default async function FieldsPage({
     searchParams,
   ]);
 
-  // Resolved server-side so the rendered markup and the first client render
+  // Resolved on the server so the rendered markup and the first client render
   // agree on which day "today" is, even across a midnight request.
   const todayIso = todayInAddis();
   const isPlayer = profile?.role === "player";

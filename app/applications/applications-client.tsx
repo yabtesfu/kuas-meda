@@ -3,8 +3,6 @@
 // ---------------------------------------------------------------------------
 // My applications, on the player console chrome. Same reading order as the
 // overview: Anton headline, counters, then the list itself and the credit line.
-// Rows carry their own token utilities: globals.css knows .pk-appl only as the
-// scroll reveal hook.
 // ---------------------------------------------------------------------------
 
 import Link from "next/link";
@@ -171,27 +169,21 @@ export function ApplicationsList({
           </div>
         ) : (
           applications.map((a) => (
-            <div
-              key={a.id}
-              className="pk-appl flex items-start justify-between gap-4 border-b border-[var(--pk-line)] py-3.5 last:border-b-0 last:pb-0"
-            >
+            <div key={a.id} className="pk-appl">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Link
-                    href={`/groups/${a.group_id}`}
-                    className="text-[0.95rem] font-bold text-[var(--pk-ink-2)] no-underline transition-colors hover:text-[var(--pk-green)]"
-                  >
+                  <Link href={`/groups/${a.group_id}`} className="pk-appl__title">
                     {a.group?.title}
                   </Link>
                   <span className={badge[a.status].cls}>{badge[a.status].label}</span>
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.8rem] text-[var(--pk-muted)]">
-                  <span className="inline-flex items-center gap-1.5">
+                <div className="pk-appl__meta">
+                  <span>
                     <MapPin className="h-3.5 w-3.5 shrink-0" />
                     {a.group?.field?.name} · {a.group?.field?.sub_city}
                   </span>
                   {a.group?.slot && (
-                    <span className="inline-flex items-center gap-1.5">
+                    <span>
                       <CalendarClock className="h-3.5 w-3.5 shrink-0" />
                       {formatDate(a.group.slot.date)} ·{" "}
                       {formatTimeRange(a.group.slot.start_time, a.group.slot.end_time)}
@@ -199,7 +191,7 @@ export function ApplicationsList({
                   )}
                 </div>
                 {a.message && (
-                  <p className="mt-2 border-l-2 border-[var(--pk-line-2)] pl-3 text-[0.82rem] italic leading-relaxed text-[var(--pk-faint)]">
+                  <p className="pk-appl__note">
                     “{a.message}”
                   </p>
                 )}

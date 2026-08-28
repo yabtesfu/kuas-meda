@@ -64,9 +64,8 @@ export default function PaymentsClient({
           </span>
           <p className="pk-tile__value">{formatBirr(stats.duesOwed)}</p>
           <p className="pk-tile__label">{t("Dues owed", "ያለብዎት ክፍያ")}</p>
-          {/* Strip: the share of every due raised against them that is settled. */}
           <div className="pk-tile__strip">
-            <div style={{ width: `${stats.paymentsPct}%` }} />
+            <div style={{ width: `${pct(stats.duesOwed, stats.totalSpent + stats.duesOwed)}%` }} />
           </div>
         </div>
         <div className="pk-tile pk-tile--pitch">
@@ -75,7 +74,6 @@ export default function PaymentsClient({
           </span>
           <p className="pk-tile__value">{formatBirr(stats.totalSpent)}</p>
           <p className="pk-tile__label">{t("Total spent", "ጠቅላላ ወጪ")}</p>
-          {/* Strip: the share of everything they have ever paid that fell in this season. */}
           <div className="pk-tile__strip">
             <div style={{ width: `${pct(seasonSpend, stats.totalSpent)}%` }} />
           </div>
@@ -86,7 +84,6 @@ export default function PaymentsClient({
           </span>
           <p className="pk-tile__value">{dues.length}</p>
           <p className="pk-tile__label">{t("Months tracked", "የተከታተሉ ወራት")}</p>
-          {/* Strip: how many of those months are closed, paid or waived. */}
           <div className="pk-tile__strip">
             <div style={{ width: `${pct(dues.length - owed.length, dues.length)}%` }} />
           </div>
@@ -97,7 +94,6 @@ export default function PaymentsClient({
           </span>
           <p className="pk-tile__value">{stats.paymentsPct}%</p>
           <p className="pk-tile__label">{t("Payments on time", "በሰዓቱ ክፍያ")}</p>
-          {/* Strip: the score itself. */}
           <div className="pk-tile__strip">
             <div style={{ width: `${stats.paymentsPct}%` }} />
           </div>
@@ -107,7 +103,7 @@ export default function PaymentsClient({
       {owed.length > 0 && (
         <div
           role="alert"
-          className="pk-alert flex items-start gap-2 text-[#dc2626] dark:text-[#f87171]"
+          className="pk-alert flex items-start gap-2"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <div className="min-w-0">
