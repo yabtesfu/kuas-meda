@@ -5,7 +5,6 @@ import { CalendarDays, Clock3, MapPin, ShieldCheck, Trophy, Users } from "lucide
 import {
   PlayerShell,
   PlayerPageHead,
-  PlayerFootNote,
 } from "@/components/player/player-shell";
 import { MatchHistoryTable, matchDateLabel } from "@/components/player/match-history";
 import { addDays, todayInAddis } from "@/lib/fields/availability";
@@ -162,7 +161,6 @@ export default function MatchesClient({
         <MatchHistoryTable rows={stats.history} />
       </section>
 
-      <PlayerFootNote />
     </PlayerShell>
   );
 }

@@ -9,7 +9,6 @@ import { computeMatchScore } from "@/lib/match-score";
 import {
   PlayerShell,
   PlayerPageHead,
-  PlayerFootNote,
 } from "@/components/player/player-shell";
 import { GroupsBrowser } from "./groups-browser";
 
@@ -86,7 +85,6 @@ export default async function GroupsPage() {
           playerSkill={profile.skill_level}
           embedded
         />
-        <PlayerFootNote />
       </PlayerShell>
     );
   }

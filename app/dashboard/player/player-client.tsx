@@ -27,7 +27,6 @@ import { LogoMark } from "@/components/logo";
 import {
   PlayerShell,
   PlayerPageHead,
-  PlayerFootNote,
 } from "@/components/player/player-shell";
 import { StoryRail } from "@/components/player/player-stories";
 import { useLanguage } from "@/lib/i18n";
@@ -233,7 +232,6 @@ export default function PlayerDashboard({
         />
       </div>
 
-      <PlayerFootNote />
     </PlayerShell>
   );
 }

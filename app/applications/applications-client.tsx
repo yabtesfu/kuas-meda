@@ -20,7 +20,6 @@ import {
 import {
   PlayerShell,
   PlayerPageHead,
-  PlayerFootNote,
 } from "@/components/player/player-shell";
 import { formatDate, formatTimeRange } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
@@ -213,7 +212,6 @@ export function ApplicationsList({
         )}
       </section>
 
-      <PlayerFootNote />
     </PlayerShell>
   );
 }

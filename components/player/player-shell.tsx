@@ -21,6 +21,7 @@ import {
   Bell,
   ChevronDown,
   Info,
+  Instagram,
   Languages,
   LifeBuoy,
   LogOut,
@@ -114,6 +115,7 @@ export function PlayerShell({
 
   return (
     <div className="pk">
+      <div className="pk-row">
       <div className="pk-sidewrap">
         <Link href="/dashboard/player" className="pk-brand notranslate" translate="no">
           <LogoMark className="pk-brand__mark" idPrefix="pk-rail" />
@@ -375,6 +377,9 @@ export function PlayerShell({
           {children}
         </main>
       </div>
+      </div>
+
+      <ConsoleFooter />
 
       <nav aria-label={t("Player sections", "የተጫዋች ክፍሎች")} className="pk-bottomnav">
         {bottomNav.map((item) => {
@@ -448,8 +453,11 @@ export function PlayerPageHead({
   );
 }
 
-/** The page footer from the artboard: greyscale mark, the line, three ways to reach us. */
-export function PlayerFootNote() {
+/**
+ * The band that closes every console page, edge to edge under the rail and
+ * the body. Navy in both themes, the one surface the brand keeps constant.
+ */
+function ConsoleFooter() {
   const { t } = useLanguage();
   return (
     <footer className="pk-footbar">
@@ -478,13 +486,22 @@ export function PlayerFootNote() {
             <MapPin className="h-[18px] w-[18px]" />
           </a>
           <a
-            href="https://www.google.com/search?q=Kuas+Meda"
+            href="https://www.google.com/search?q=Kuas+Meda+site%3Akuas-meda.vercel.app"
             target="_blank"
             rel="noopener"
-            aria-label="Google"
-            title="Google"
+            aria-label={t("Kuas Meda on Google", "Kuas Meda በጉግል ላይ")}
+            title={t("Kuas Meda on Google", "Kuas Meda በጉግል ላይ")}
           >
-            <Search className="h-[18px] w-[18px]" />
+            <GoogleGlyph />
+          </a>
+          <a
+            href="https://www.instagram.com/kuas.meda/"
+            target="_blank"
+            rel="noopener"
+            aria-label="Instagram"
+            title="@kuas.meda"
+          >
+            <Instagram className="h-[18px] w-[18px]" />
           </a>
           <a href={`mailto:${CONTACT_EMAIL}`} aria-label="Email" title={CONTACT_EMAIL}>
             <Mail className="h-[18px] w-[18px]" />
@@ -493,5 +510,14 @@ export function PlayerFootNote() {
         <p className="pk-footbar__built">{t("Built for Addis Ababa.", "ለአዲስ አበባ የተሰራ።")}</p>
       </div>
     </footer>
+  );
+}
+
+/** Google's G in one ink, since lucide carries no brand marks. */
+function GoogleGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden>
+      <path d="M12 10.2v3.9h5.5c-.25 1.4-1.65 4.1-5.5 4.1-3.3 0-6-2.75-6-6.15S8.7 5.9 12 5.9c1.9 0 3.15.8 3.85 1.5l2.65-2.55C16.8 3.25 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.65 0 9.4-3.95 9.4-9.55 0-.65-.05-1.15-.15-1.65z" />
+    </svg>
   );
 }

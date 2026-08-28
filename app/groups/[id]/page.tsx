@@ -33,7 +33,6 @@ import { getConsoleCounts } from "@/lib/data/player";
 import {
   PlayerShell,
   PlayerPageHead,
-  PlayerFootNote,
 } from "@/components/player/player-shell";
 import { computeMatchScore, computeMatchBreakdown } from "@/lib/match-score";
 import { getServerT } from "@/lib/i18n-server";
@@ -697,7 +696,6 @@ export default async function GroupDetailPage({
           </aside>
         </div>
 
-        <PlayerFootNote />
       </PlayerShell>
     );
   }

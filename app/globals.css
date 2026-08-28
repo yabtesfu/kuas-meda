@@ -5199,9 +5199,12 @@ html:not(.dark) .bfe-cta:hover {
   --pk-green: var(--kx-pitch);
   min-height: 100vh;
   display: flex;
+  flex-direction: column;
   background: var(--pk-bg);
   color: var(--pk-ink);
 }
+/* The rail and the body share a row; the footer band runs under both. */
+.pk-row { display: flex; flex: 1; min-height: 0; }
 .dark .pk {
   --pk-bg: #0b1017;
   --pk-side: #0e141d;
@@ -5969,31 +5972,33 @@ html:not(.dark) .bfe-cta:hover {
 
 /* ---- the closing line, cut from the site footer ---- */
 .pk-footbar {
-  margin-top: 0.5rem;
-  border-top: 1px solid var(--pk-line);
-  padding-top: 1.6rem;
+  background:
+    radial-gradient(85% 130% at 56% -12%, rgba(56, 87, 150, 0.26), transparent 62%),
+    #080d18;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 1.6rem 1.5rem 1.8rem;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1.5rem;
   flex-wrap: wrap;
   font-size: 0.82rem;
-  color: var(--pk-faint);
+  color: rgba(241, 245, 249, 0.55);
 }
 .pk-footbar__brand {
   display: flex;
   align-items: center;
   gap: 0.6rem;
   text-decoration: none;
-  color: var(--pk-ink);
+  color: #f1f5f9;
 }
 .pk-footbar__brand > span:first-child { display: inline-grid; place-items: center; filter: grayscale(1); }
 .pk-footbar__word { font-weight: 700; font-size: 1.15rem; letter-spacing: -0.01em; white-space: nowrap; }
 .pk-footbar__line { margin: 0.8rem 0 0; }
 .pk-footbar__end { display: flex; flex-direction: column; align-items: flex-end; gap: 0.8rem; }
 .pk-footbar__social { display: flex; align-items: center; gap: 1.1rem; }
-.pk-footbar__social a { color: var(--pk-muted); display: grid; place-items: center; transition: color 0.2s; }
-.pk-footbar__social a:hover { color: var(--pk-green); }
+.pk-footbar__social a { color: rgba(241, 245, 249, 0.65); display: grid; place-items: center; transition: color 0.2s; }
+.pk-footbar__social a:hover { color: var(--kx-pitch-light); }
 .pk-footbar__built { margin: 0; }
 
 /* ---- loading ghosts + the page entrance ---- */
@@ -6966,13 +6971,15 @@ html:not(.dark) .bfe-cta:hover {
   .pk-li__inforow { grid-template-columns: 1fr auto; }
   .pk-li__stats { grid-column: 1 / -1; justify-content: flex-start; }
   .pk-bottomnav { display: flex; }
-  .pk-main { padding-bottom: 6rem; }
+  .pk-main { padding-bottom: 2rem; }
+  .pk-footbar { padding-bottom: calc(1.8rem + 4.5rem + env(safe-area-inset-bottom)); }
   .pk-header--wide .pk-search { flex: 1 1 auto; }
 }
 @media (max-width: 820px) {
   .pk-search { display: none; }
   .pk-header { padding: 0.85rem 1rem; }
-  .pk-main { padding: 1rem 1rem 6rem; }
+  .pk-main { padding: 1rem 1rem 2rem; }
+  .pk-footbar { padding-left: 1rem; padding-right: 1rem; }
   .pk-grid--duo { grid-template-columns: 1fr; }
   .pk-li__body { padding: 0 1.25rem 1rem; }
   .pk-dues__value { display: none; }

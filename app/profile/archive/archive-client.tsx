@@ -5,7 +5,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Images, Star, UserRound } from "lucide-react";
-import { PlayerShell, PlayerPageHead, PlayerFootNote } from "@/components/player/player-shell";
+import { PlayerShell, PlayerPageHead } from "@/components/player/player-shell";
 import { StoryViewer } from "@/components/profile-stories";
 import { useLanguage } from "@/lib/i18n";
 import type { Profile, Story } from "@/types/database";
@@ -110,7 +110,6 @@ export function ArchiveClient({
         <StoryViewer stories={archive} index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} />
       )}
 
-      <PlayerFootNote />
     </PlayerShell>
   );
 }

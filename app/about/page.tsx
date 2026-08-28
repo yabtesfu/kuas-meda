@@ -7,7 +7,6 @@ import { getServerT } from "@/lib/i18n-server";
 import {
   PlayerShell,
   PlayerPageHead,
-  PlayerFootNote,
 } from "@/components/player/player-shell";
 import { AboutContent } from "@/components/about-content";
 
@@ -47,7 +46,6 @@ export default async function AboutPage() {
           }
         />
         <AboutContent inConsole />
-        <PlayerFootNote />
       </PlayerShell>
     );
   }

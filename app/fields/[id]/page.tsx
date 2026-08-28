@@ -31,7 +31,7 @@ import {
 import { getOpenGroupsForField } from "@/lib/data/groups";
 import { getUserWithProfile } from "@/lib/auth/get-user";
 import { getConsoleCounts } from "@/lib/data/player";
-import { PlayerShell, PlayerPageHead, PlayerFootNote } from "@/components/player/player-shell";
+import { PlayerShell, PlayerPageHead } from "@/components/player/player-shell";
 
 export async function generateMetadata({
   params,
@@ -674,7 +674,6 @@ export default async function FieldDetailPage({
         titleAm={field.name}
       >
         {consoleBody}
-        <PlayerFootNote />
       </PlayerShell>
     );
   }

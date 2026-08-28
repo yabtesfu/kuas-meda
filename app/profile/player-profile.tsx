@@ -15,7 +15,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Archive, CalendarDays, Loader2, Pencil, Star, Trophy } from "lucide-react";
-import { PlayerShell, PlayerPageHead, HeroSparks, PlayerFootNote } from "@/components/player/player-shell";
+import { PlayerShell, PlayerPageHead, HeroSparks } from "@/components/player/player-shell";
 import { HighlightsRow } from "@/components/player/player-stories";
 import { EditProfileModal } from "@/components/player/edit-profile-modal";
 import { MatchHistoryTable } from "@/components/player/match-history";
@@ -316,7 +316,6 @@ export function PlayerProfile({
 
       {editing && <EditProfileModal profile={profile} onClose={() => setEditing(false)} />}
 
-      <PlayerFootNote />
     </PlayerShell>
   );
 }

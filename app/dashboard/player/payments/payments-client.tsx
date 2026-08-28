@@ -5,7 +5,6 @@ import { AlertCircle, CalendarRange, ShieldCheck, Users, Wallet } from "lucide-r
 import {
   PlayerShell,
   PlayerPageHead,
-  PlayerFootNote,
 } from "@/components/player/player-shell";
 import { useLanguage } from "@/lib/i18n";
 import { formatBirr, formatMonth } from "@/lib/utils";
@@ -173,7 +172,6 @@ export default function PaymentsClient({
         )}
       </section>
 
-      <PlayerFootNote />
     </PlayerShell>
   );
 }

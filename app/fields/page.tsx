@@ -10,7 +10,6 @@ import { FieldsBrowser } from "@/components/fields/fields-browser";
 import {
   PlayerShell,
   PlayerPageHead,
-  PlayerFootNote,
 } from "@/components/player/player-shell";
 
 export const metadata: Metadata = {
@@ -88,7 +87,6 @@ export default async function FieldsPage({
           initialQuery={q ?? ""}
           copy={copy}
         />
-        <PlayerFootNote />
       </PlayerShell>
     );
   }

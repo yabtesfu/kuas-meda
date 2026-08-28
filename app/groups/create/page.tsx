@@ -6,7 +6,6 @@ import { getConsoleCounts } from "@/lib/data/player";
 import {
   PlayerShell,
   PlayerPageHead,
-  PlayerFootNote,
 } from "@/components/player/player-shell";
 import { getServerT } from "@/lib/i18n-server";
 import { CreateGroupForm } from "./create-group-form";
@@ -44,7 +43,6 @@ export default async function CreateGroupPage() {
         }
       />
       <CreateGroupForm fields={fields} embedded />
-      <PlayerFootNote />
     </PlayerShell>
   );
 }

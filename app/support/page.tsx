@@ -6,7 +6,6 @@ import { getServerT } from "@/lib/i18n-server";
 import {
   PlayerShell,
   PlayerPageHead,
-  PlayerFootNote,
 } from "@/components/player/player-shell";
 import { SupportTemplate } from "@/components/support-template";
 
@@ -49,7 +48,6 @@ export default async function SupportPage() {
           }
         />
         <SupportTemplate inConsole />
-        <PlayerFootNote />
       </PlayerShell>
     );
   }
