@@ -48,6 +48,7 @@ export function EditProfileModal({
   const [username, setUsername] = useState(profile.username ?? "");
   const [code, setCode] = useState(phone.code);
   const [local, setLocal] = useState(phone.local);
+  const [bio, setBio] = useState(profile.bio ?? "");
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -87,6 +88,7 @@ export function EditProfileModal({
       fd.set("full_name", name.trim());
       fd.set("username", username.trim());
       fd.set("phone_number", local ? `+${code}${local}` : "");
+      fd.set("bio", bio.trim());
       const res = await updateProfile({ ok: false }, fd);
       if (!res.ok) {
         setError(res.error ?? t("Could not save.", "ማስቀመጥ አልተቻለም።"));
@@ -314,6 +316,22 @@ export function EditProfileModal({
             <p className="pk-help">
               {t("Digits only. A leading 0 is dropped automatically.", "አሃዞች ብቻ። መጀመሪያ ላይ ያለ 0 በራስ ሰር ይወገዳል።")}
             </p>
+          </div>
+
+          <div>
+            <label className="pk-label" htmlFor="ed-bio">
+              {t("Bio", "ስለ እርስዎ")}
+            </label>
+            <textarea
+              id="ed-bio"
+              className="pk-input pk-input--area"
+              rows={3}
+              maxLength={160}
+              value={bio}
+              onChange={(e) => setBio(e.target.value)}
+              placeholder={t("Striker on Sundays, keeper when nobody else will.", "እሁድ አጥቂ፣ ሌላ ሰው ካልፈለገ ግብ ጠባቂ።")}
+            />
+            <p className="pk-help">{t(`${bio.length} of 160`, `ከ160 ${bio.length}`)}</p>
           </div>
 
           <div className="pk-form__section">

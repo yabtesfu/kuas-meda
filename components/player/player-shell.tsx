@@ -19,6 +19,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Archive,
   ArrowRight,
   Bell,
   ChevronDown,
@@ -396,6 +397,15 @@ export function PlayerShell({
                     {t("Settings", "ቅንብሮች")}
                   </Link>
                   <Link
+                    href="/profile/archive"
+                    role="menuitem"
+                    className="pk-me__item"
+                    onClick={() => setMeOpen(false)}
+                  >
+                    <Archive />
+                    {t("Archive", "ማህደር")}
+                  </Link>
+                  <Link
                     href="/support"
                     role="menuitem"
                     className="pk-me__item"
@@ -506,7 +516,7 @@ export function PlayerFootNote() {
   return (
     <footer className="pk-footbar">
       <p className="pk-footbar__line">
-        <span>©2026 <strong>Kuas Meda</strong>.</span>
+        <span>© 2026 <strong>Kuas Meda</strong>.</span>
         <span aria-hidden>·</span>
         <span>{t("All rights reserved.", "መብቱ በህግ የተጠበቀ ነው።")}</span>
         <span aria-hidden>·</span>

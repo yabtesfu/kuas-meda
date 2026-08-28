@@ -12,14 +12,15 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, Camera, Check, Loader2, Pencil, Star, Trophy, Volleyball } from "lucide-react";
+import { CalendarDays, Check, Loader2, Pencil, Star, Trophy, Volleyball } from "lucide-react";
 import { PlayerShell, HeroSparks, PlayerFootNote } from "@/components/player/player-shell";
 import { HighlightsRow } from "@/components/player/player-stories";
 import { EditProfileModal } from "@/components/player/edit-profile-modal";
 import { MatchHistoryTable } from "@/components/player/match-history";
 import { useLanguage } from "@/lib/i18n";
 import { formatBirr, initials as toInitials } from "@/lib/utils";
-import { updateCover } from "./actions";
+import { removeCover, updateCover } from "./actions";
+import { CoverStudio } from "@/components/player/cover-editor";
 import { shrinkImage } from "@/lib/images";
 import type { PlayerStats } from "@/lib/data/player";
 import type { Profile, Story } from "@/types/database";
@@ -42,7 +43,7 @@ export function PlayerProfile({
   const { lang, t } = useLanguage();
   const router = useRouter();
   const [editing, setEditing] = useState(openEditor);
-  const [dropping, setDropping] = useState(false);
+  const [studio, setStudio] = useState(false);
   const [coverUrl, setCoverUrl] = useState(profile.cover_url ?? null);
   const [coverError, setCoverError] = useState<string | null>(null);
   const [coverBusy, startCover] = useTransition();
@@ -64,9 +65,24 @@ export function PlayerProfile({
       const res = await updateCover(fd);
       if (res.ok && res.url) {
         setCoverUrl(res.url);
+        setStudio(false);
         router.refresh();
       } else {
         setCoverError(res.error ?? t("Upload failed.", "መጫን አልተሳካም።"));
+      }
+    });
+  };
+
+  const deleteCover = () => {
+    setCoverError(null);
+    startCover(async () => {
+      const res = await removeCover();
+      if (res.ok) {
+        setCoverUrl(null);
+        setStudio(false);
+        router.refresh();
+      } else {
+        setCoverError(res.error ?? t("Could not remove the cover.", "ሽፋኑን ማስወገድ አልተቻለም።"));
       }
     });
   };
@@ -89,20 +105,8 @@ export function PlayerProfile({
       titleAm="የእኔ መገለጫ"
     >
       {/* ---- hero card ---- */}
-      <section className={`pk-li ${dropping ? "pk-li--dropping" : ""}`}>
-        <div
-          className="pk-li__cover"
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDropping(true);
-          }}
-          onDragLeave={() => setDropping(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setDropping(false);
-            uploadCover(e.dataTransfer.files?.[0]);
-          }}
-        >
+      <section className="pk-li">
+        <div className="pk-li__cover">
           {coverUrl && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={coverUrl} alt="" />
@@ -119,9 +123,13 @@ export function PlayerProfile({
               e.target.value = "";
             }}
           />
-          <button type="button" className="pk-li__hint" onClick={() => coverInput.current?.click()}>
-            {coverBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Camera className="h-3 w-3" />}
-            {coverError ?? t("Drag a photo onto the banner to change your cover", "ሽፋንዎን ለመቀየር ፎቶ ወደ ሰንደቁ ይጎትቱ")}
+          <button
+            type="button"
+            className="pk-li__coverbtn"
+            onClick={() => setStudio(true)}
+            aria-label={t("Edit cover photo", "የሽፋን ፎቶ አርትዕ")}
+          >
+            {coverBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Pencil className="h-4 w-4" />}
           </button>
         </div>
 
@@ -144,7 +152,7 @@ export function PlayerProfile({
           </div>
 
           <div className="pk-li__inforow">
-            <div className="min-w-0">
+            <div className="pk-li__who">
               <div className="pk-li__namerow">
                 <h1 className="pk-li__name">{profile.full_name}</h1>
                 <Volleyball className="pk-li__ball" aria-hidden />
@@ -152,46 +160,56 @@ export function PlayerProfile({
                   <Check className="h-[11px] w-[11px]" strokeWidth={3} />
                 </span>
               </div>
-              <p className="pk-li__role">{t("Player", "ተጫዋች")}</p>
               <p className="pk-li__handle">{handle}</p>
+              {profile.bio?.trim() && <p className="pk-li__bio">{profile.bio.trim()}</p>}
+              {coverError && <p className="pk-help pk-help--error">{coverError}</p>}
             </div>
-            <button type="button" onClick={() => setEditing(true)} className="pk-btn pk-btn--primary">
-              <Pencil className="h-3.5 w-3.5" />
-              {t("Edit profile", "መገለጫ ያርትዑ")}
-            </button>
-          </div>
-        </div>
 
-        <div className="pk-li__stats">
-          <div className="pk-stat">
-            <p className="pk-stat__label">{t("Rating", "ደረጃ")}</p>
-            <p className="pk-stat__value">
-              <Star className="h-[13px] w-[13px] fill-[#fbbf24] text-[#fbbf24]" />
-              {profile.rating.toFixed(1)}
-            </p>
-          </div>
-          <div className="pk-vsep" />
-          <div className="pk-stat">
-            <p className="pk-stat__label">{t("Reliability", "ታማኝነት")}</p>
-            <p className="pk-stat__value pk-stat__value--green">{profile.reliability_score}%</p>
-          </div>
-          <div className="pk-vsep" />
-          <div className="pk-stat">
-            <p className="pk-stat__label">{t("Matches", "ጨዋታዎች")}</p>
-            <p className="pk-stat__value">{stats.matchesPlayed}</p>
-          </div>
-          <div className="pk-vsep" />
-          <div className="pk-stat">
-            <p className="pk-stat__label">{t("Groups", "ቡድኖች")}</p>
-            <p className="pk-stat__value">{stats.groupsJoined}</p>
-          </div>
-          <div className="pk-vsep" />
-          <div className="pk-stat">
-            <p className="pk-stat__label">{t("Member since", "አባል ከሆኑበት")}</p>
-            <p className="pk-stat__value">{memberSince}</p>
+            <div className="pk-li__side">
+              <button type="button" onClick={() => setEditing(true)} className="pk-btn pk-btn--primary">
+                <Pencil className="h-3.5 w-3.5" />
+                {t("Edit profile", "መገለጫ ያርትዑ")}
+              </button>
+              <div className="pk-li__stats">
+                <div className="pk-stat">
+                  <p className="pk-stat__label">{t("Rating", "ደረጃ")}</p>
+                  <p className="pk-stat__value">
+                    <Star className="h-[12px] w-[12px] fill-[#fbbf24] text-[#fbbf24]" />
+                    {profile.rating.toFixed(1)}
+                  </p>
+                </div>
+                <div className="pk-stat">
+                  <p className="pk-stat__label">{t("Reliability", "ታማኝነት")}</p>
+                  <p className="pk-stat__value pk-stat__value--green">{profile.reliability_score}%</p>
+                </div>
+                <div className="pk-stat">
+                  <p className="pk-stat__label">{t("Matches", "ጨዋታዎች")}</p>
+                  <p className="pk-stat__value">{stats.matchesPlayed}</p>
+                </div>
+                <div className="pk-stat">
+                  <p className="pk-stat__label">{t("Groups", "ቡድኖች")}</p>
+                  <p className="pk-stat__value">{stats.groupsJoined}</p>
+                </div>
+                <div className="pk-stat">
+                  <p className="pk-stat__label">{t("Member since", "አባል ከሆኑበት")}</p>
+                  <p className="pk-stat__value">{memberSince}</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
+
+      {studio && (
+        <CoverStudio
+          coverUrl={coverUrl}
+          busy={coverBusy}
+          onClose={() => setStudio(false)}
+          onPick={() => coverInput.current?.click()}
+          onSave={(file) => uploadCover(file)}
+          onDelete={deleteCover}
+        />
+      )}
 
       {/* ---- highlights and live stories, bare, right under the stats ---- */}
       <HighlightsRow stories={stories} archive={archive} />

@@ -203,7 +203,7 @@ export function SiteHeader() {
                   {t("Log in", "ይግቡ")}
                 </Link>
               </Button>
-              <Button asChild size="sm" className="site-nav-cta site-nav-gothic">
+              <Button asChild size="sm" className="site-nav-cta site-nav-gothic site-nav-gothic--plain">
                 <Link href="/signup">
                   {t("Get started", "ይጀምሩ")}
                   <ArrowRight className="h-4 w-4" />
@@ -273,7 +273,7 @@ export function SiteHeader() {
                   {t("Log in", "ይግቡ")}
                 </Link>
               </Button>
-              <Button asChild tabIndex={open ? 0 : -1} className="rounded-full site-nav-gothic">
+              <Button asChild tabIndex={open ? 0 : -1} className="rounded-full site-nav-gothic site-nav-gothic--plain">
                 <Link href="/signup" onClick={() => setOpen(false)}>
                   {t("Get started", "ይጀምሩ")}
                   <ArrowRight className="h-4 w-4" />

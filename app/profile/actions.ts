@@ -97,8 +97,10 @@ export async function updateProfile(
   const fullName = String(formData.get("full_name") ?? "").trim();
   const phoneRaw = String(formData.get("phone_number") ?? "").trim();
   const usernameRaw = String(formData.get("username") ?? "").trim();
+  const bio = String(formData.get("bio") ?? "").trim();
 
   if (!fullName) return { ok: false, error: "Full name is required." };
+  if (bio.length > 160) return { ok: false, error: "Bios stay under 160 characters." };
 
   // The PhoneInput submits a normalized +<code><local> (no trunk zero); this
   // guard is the server-side backstop for hand-crafted requests.
@@ -112,6 +114,7 @@ export async function updateProfile(
   const update: Record<string, unknown> = {
     full_name: fullName,
     phone_number: phoneRaw || null,
+    bio,
   };
 
   // --- Username: only touched when it actually changes -------------------
@@ -374,6 +377,30 @@ export async function updateCover(
   return { ok: true, url: uploaded.url };
 }
 
+/** Take the banner down: clear the pointer, then drop the file behind it. */
+export async function removeCover(): Promise<{ ok: boolean; error?: string }> {
+  const ctx = await ownContext();
+  if ("error" in ctx) return { ok: false, error: ctx.error };
+  const { supabase, userId } = ctx;
+
+  const { data: current } = await supabase
+    .from("profiles")
+    .select("cover_url")
+    .eq("id", userId)
+    .single();
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ cover_url: null })
+    .eq("id", userId);
+  if (error) return { ok: false, error: error.message };
+  if (current?.cover_url) await removeByPublicUrl(COVER_BUCKET, current.cover_url);
+
+  revalidatePath("/profile");
+  revalidatePath("/dashboard/player");
+  return { ok: true };
+}
+
 /** Set a new password for the signed-in user (needs a live session). */
 export async function changePassword(
   formData: FormData,
@@ -481,11 +508,26 @@ export async function createHighlight(
   if (trimmed.length > 30) return { ok: false, error: "Highlight names stay under 30 characters." };
   if (!storyIds.length) return { ok: false, error: "Pick at least one story." };
 
+  const ids = storyIds.slice(0, 60);
   const { error } = await supabase
     .from("stories")
     .update({ is_highlight: true, highlight_name: trimmed })
-    .in("id", storyIds.slice(0, 60))
+    .in("id", ids)
     .eq("user_id", userId);
+
+  // A database still on the older schema has no highlight_name column. The
+  // reel is saved unnamed rather than lost, and it picks up its name once the
+  // schema catches up.
+  if (error && /highlight_name/.test(error.message)) {
+    const fallback = await supabase
+      .from("stories")
+      .update({ is_highlight: true })
+      .in("id", ids)
+      .eq("user_id", userId);
+    if (fallback.error) return { ok: false, error: fallback.error.message };
+    revalidatePath("/profile");
+    return { ok: true };
+  }
   if (error) return { ok: false, error: error.message };
 
   revalidatePath("/profile");
