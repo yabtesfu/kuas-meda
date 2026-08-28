@@ -5501,7 +5501,7 @@ html:not(.dark) .bfe-cta:hover {
 /* ---- overview: content left, stories standing on the right ---- */
 .pk-ovwrap {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 138px;
+  grid-template-columns: minmax(0, 1fr) 104px;
   gap: 1.25rem;
   align-items: start;
 }
@@ -5517,8 +5517,14 @@ html:not(.dark) .bfe-cta:hover {
   display: flex;
   flex-direction: column;
   max-height: calc(100vh - 2.5rem);
-  padding: 1.1rem 0.9rem;
+  padding: 0.85rem 0.5rem;
 }
+.pk-svert .pk-card__title { font-size: 0.8rem; }
+.pk-svert .pk-card__icon { width: 1.7rem; height: 1.7rem; }
+.pk-svert .pk-story { width: 58px; gap: 0.3rem; }
+.pk-svert .pk-story__add,
+.pk-svert .pk-story__ring { width: 46px; height: 46px; }
+.pk-svert .pk-story__label { font-size: 0.6rem; max-width: 58px; }
 .pk-svert .pk-card__head { flex-direction: column; gap: 0.4rem; margin-bottom: 0.9rem; }
 .pk-svert .pk-card__head p { display: none; }
 .pk-stories--vert {
@@ -5571,7 +5577,7 @@ html:not(.dark) .bfe-cta:hover {
 }
 .pk-li__cover {
   position: relative;
-  height: clamp(160px, 24vw, 232px);
+  height: clamp(136px, 17vw, 184px);
   background: radial-gradient(80% 130% at 50% -20%, #1fae63 0%, #12703f 38%, #0d2b1d 78%, #0b1a12 100%);
 }
 .pk-li__cover img {
@@ -5609,8 +5615,8 @@ html:not(.dark) .bfe-cta:hover {
   transition: background 0.2s;
 }
 .pk-li__hint:hover { background: rgba(8, 13, 24, 0.75); }
-.pk-li__body { position: relative; padding: 0 1.75rem 1.1rem; }
-.pk-li__avatar { display: inline-block; margin-top: -64px; }
+.pk-li__body { position: relative; padding: 0 1.5rem 0.9rem; }
+.pk-li__avatar { display: inline-block; margin-top: -62px; }
 .pk-li__avatar .pk-avatar__ring { box-shadow: 0 0 0 4px var(--pk-card); }
 .pk-li__inforow {
   display: flex;
@@ -5618,7 +5624,7 @@ html:not(.dark) .bfe-cta:hover {
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
-  margin-top: 0.8rem;
+  margin-top: 0.4rem;
 }
 .pk-li__namerow { display: flex; align-items: center; gap: 0.4rem; }
 .pk-li__name {
@@ -5634,32 +5640,52 @@ html:not(.dark) .bfe-cta:hover {
   align-items: center;
   gap: 0.5rem;
   border-top: 1px solid var(--pk-line);
-  margin-top: 1.1rem;
-  padding: 1rem 1.5rem;
+  margin-top: 0.8rem;
+  padding: 0.75rem 1.5rem;
 }
 .pk-grid--duo { grid-template-columns: 1fr 1fr; }
 .pk-hl-grid--wide { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+
+/* The wide stories card runs as one slim row: title left, rings inline,
+   highlights only when there are any. About a third of its old height. */
+.pk-swide {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  padding: 0.7rem 1.1rem;
+}
+.pk-swide .pk-card__head { margin: 0; flex-shrink: 0; }
+.pk-swide .pk-card__head p { display: none; }
+.pk-swide .pk-stories { flex: 1 1 260px; min-width: 0; }
+.pk-swide .pk-story { width: 56px; gap: 0.3rem; }
+.pk-swide .pk-story__add,
+.pk-swide .pk-story__ring { width: 46px; height: 46px; }
+.pk-swide .pk-story__label { font-size: 0.62rem; max-width: 56px; }
+.pk-swide .pk-stories__sub { display: none; }
+.pk-swide .pk-hl-grid { flex: 1 1 100%; gap: 0.6rem; }
+.pk-swide .pk-hl { aspect-ratio: 16 / 8; }
 .pk-avatar { position: relative; flex-shrink: 0; }
+/* A plain circle in a ring the color of the card, LinkedIn's treatment. */
 .pk-avatar__ring {
   width: 96px;
   height: 96px;
-  border-radius: 34%;
-  padding: 3px;
-  background: linear-gradient(160deg, #a7f3d0, #149049);
-  box-shadow: 0 18px 50px -12px rgba(10, 40, 20, 0.9);
+  border-radius: 50%;
+  padding: 4px;
+  background: var(--pk-card);
+  box-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.55);
 }
-.pk-avatar--lg .pk-avatar__ring { width: 122px; height: 122px; }
+.pk-avatar--lg .pk-avatar__ring { width: 126px; height: 126px; }
 .pk-avatar__inner {
   width: 100%;
   height: 100%;
-  border-radius: 32%;
-  background: linear-gradient(150deg, #0e2b1c, #0b1a26);
+  border-radius: 50%;
+  background: linear-gradient(150deg, #152238, #0b1220);
   display: grid;
   place-items: center;
   font-size: 1.8rem;
   font-weight: 700;
-  color: #a7f3d0;
-  border: 2px solid rgba(10, 20, 15, 0.6);
+  color: #dbe4ee;
   overflow: hidden;
 }
 .pk-avatar--lg .pk-avatar__inner { font-size: 2.3rem; }
@@ -5672,8 +5698,8 @@ html:not(.dark) .bfe-cta:hover {
   height: 24px;
   padding: 0 0.45rem;
   border-radius: 999px;
-  background: linear-gradient(150deg, #3bbe74, #149049);
-  border: 3px solid #0d2b1d;
+  background: #0b1220;
+  border: 3px solid var(--pk-card);
   color: #fff;
   font-size: 0.7rem;
   font-weight: 800;
@@ -5711,7 +5737,7 @@ html:not(.dark) .bfe-cta:hover {
 }
 .pk-stat__value {
   margin: 0.25rem 0 0;
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   font-weight: 800;
   color: var(--pk-ink-2);
   display: flex;

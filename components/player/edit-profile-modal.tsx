@@ -19,6 +19,7 @@ import { useT } from "@/lib/i18n";
 import { initials as toInitials } from "@/lib/utils";
 import { USERNAME_COOLDOWN_DAYS } from "@/lib/auth/username-shared";
 import { PHONE_COUNTRIES, normalizeLocalNumber, splitPhone } from "@/lib/phone-codes";
+import { shrinkImage } from "@/lib/images";
 import {
   changePassword,
   deleteOwnAccount,
@@ -111,7 +112,7 @@ export function EditProfileModal({
     setError(null);
     startCover(async () => {
       const fd = new FormData();
-      fd.append("cover", file);
+      fd.append("cover", await shrinkImage(file, 2400));
       const res = await updateCover(fd);
       if (res.ok && res.url) {
         setCoverUrl(res.url);

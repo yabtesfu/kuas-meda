@@ -33,6 +33,7 @@ import { Input } from "@/components/ui/input";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { Story } from "@/types/database";
+import { shrinkImage } from "@/lib/images";
 import {
   postStory,
   deleteStory,
@@ -178,8 +179,8 @@ export function StoryComposer({ onClose }: { onClose: () => void }) {
         </div>
 
         <form
-          action={(fd: FormData) => {
-            if (file) fd.set("story_image", file);
+          action={async (fd: FormData) => {
+            if (file) fd.set("story_image", await shrinkImage(file, 1600, 0.87));
             formAction(fd);
           }}
           className="mt-4 space-y-3"

@@ -20,6 +20,7 @@ import { MatchHistoryTable } from "@/components/player/match-history";
 import { useLanguage } from "@/lib/i18n";
 import { formatBirr, initials as toInitials } from "@/lib/utils";
 import { updateCover } from "./actions";
+import { shrinkImage } from "@/lib/images";
 import type { PlayerStats } from "@/lib/data/player";
 import type { Profile, Story } from "@/types/database";
 
@@ -56,7 +57,7 @@ export function PlayerProfile({
     setCoverError(null);
     startCover(async () => {
       const fd = new FormData();
-      fd.append("cover", file);
+      fd.append("cover", await shrinkImage(file, 2400));
       const res = await updateCover(fd);
       if (res.ok && res.url) {
         setCoverUrl(res.url);

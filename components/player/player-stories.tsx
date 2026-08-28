@@ -41,7 +41,7 @@ export function PlayerStories({
 
   const trimmed = compact || vertical;
   return (
-    <section className={vertical ? "pk-card pk-svert" : "pk-card"}>
+    <section className={vertical ? "pk-card pk-svert" : wide ? "pk-card pk-swide" : "pk-card"}>
       <div className="pk-card__head pk-card__head--between" style={{ marginBottom: "1rem" }}>
         <div>
           <span className="pk-card__icon">
@@ -90,8 +90,10 @@ export function PlayerStories({
         ))}
       </div>
 
-      {!trimmed && <p className="pk-stories__sub">{t("Highlights", "ድምቀቶች")}</p>}
-      {trimmed ? null : highlights.length > 0 ? (
+      {!trimmed && !(wide && highlights.length === 0) && (
+        <p className="pk-stories__sub">{t("Highlights", "ድምቀቶች")}</p>
+      )}
+      {trimmed || (wide && highlights.length === 0) ? null : highlights.length > 0 ? (
         <div className={wide ? "pk-hl-grid pk-hl-grid--wide" : "pk-hl-grid"}>
           {highlights.map((story, i) => (
             <button

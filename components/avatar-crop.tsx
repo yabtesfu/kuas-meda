@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Loader2, X, ZoomIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n";
+import { stepDown } from "@/lib/images";
 
 const VIEW = 288; // CSS px of the square crop viewport
 const OUT = 512; // exported avatar resolution
@@ -66,21 +67,28 @@ export function AvatarCropModal({
     if (!size || !imgRef.current || busy) return;
     setBusy(true);
     try {
-      const canvas = document.createElement("canvas");
-      canvas.width = OUT;
-      canvas.height = OUT;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("no 2d context");
       // Viewport top-left, in source-image pixels.
       const sx = (size.w * scale - VIEW) / 2 / scale - offset.x / scale;
       const sy = (size.h * scale - VIEW) / 2 / scale - offset.y / scale;
       const sw = VIEW / scale;
-      ctx.drawImage(imgRef.current, sx, sy, sw, sw, 0, 0, OUT, OUT);
+      // Lift the cropped region out at its native resolution first, then walk
+      // it down in halving steps: one long drawImage jump lets the sampler
+      // skip pixels and lands a soft, smeared avatar.
+      const region = document.createElement("canvas");
+      const side = Math.max(OUT, Math.min(4096, Math.round(sw)));
+      region.width = side;
+      region.height = side;
+      const rctx = region.getContext("2d");
+      if (!rctx) throw new Error("no 2d context");
+      rctx.imageSmoothingEnabled = true;
+      rctx.imageSmoothingQuality = "high";
+      rctx.drawImage(imgRef.current, sx, sy, sw, sw, 0, 0, side, side);
+      const canvas = stepDown(region, side, side, OUT, OUT);
       const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, "image/jpeg", 0.9),
+        canvas.toBlob(resolve, "image/webp", 0.92),
       );
       if (!blob) throw new Error("crop failed");
-      onApply(new File([blob], "avatar.jpg", { type: "image/jpeg" }));
+      onApply(new File([blob], "avatar.webp", { type: "image/webp" }));
     } catch {
       setBusy(false);
     }
