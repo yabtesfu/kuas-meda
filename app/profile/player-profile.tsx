@@ -10,13 +10,14 @@
 // record beside achievements, and match history closing the page.
 // ---------------------------------------------------------------------------
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, Check, Loader2, Pencil, Star, Trophy, Volleyball } from "lucide-react";
 import { PlayerShell, HeroSparks, PlayerFootNote } from "@/components/player/player-shell";
 import { HighlightsRow } from "@/components/player/player-stories";
 import { EditProfileModal } from "@/components/player/edit-profile-modal";
 import { MatchHistoryTable } from "@/components/player/match-history";
+import { CountUp } from "@/components/count-up";
 import { useLanguage } from "@/lib/i18n";
 import { formatBirr, initials as toInitials } from "@/lib/utils";
 import { removeCover, updateCover } from "./actions";
@@ -44,6 +45,12 @@ export function PlayerProfile({
   const router = useRouter();
   const [editing, setEditing] = useState(openEditor);
   const [studio, setStudio] = useState(false);
+  // Bars and rows animate in once the page has painted.
+  const [alive, setAlive] = useState(false);
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => setAlive(true));
+    return () => window.cancelAnimationFrame(id);
+  }, []);
   const [coverUrl, setCoverUrl] = useState(profile.cover_url ?? null);
   const [coverError, setCoverError] = useState<string | null>(null);
   const [coverBusy, startCover] = useTransition();
@@ -165,37 +172,36 @@ export function PlayerProfile({
               {coverError && <p className="pk-help pk-help--error">{coverError}</p>}
             </div>
 
-            <div className="pk-li__side">
-              <button type="button" onClick={() => setEditing(true)} className="pk-btn pk-btn--primary">
-                <Pencil className="h-3.5 w-3.5" />
-                {t("Edit profile", "መገለጫ ያርትዑ")}
-              </button>
-              <div className="pk-li__stats">
-                <div className="pk-stat">
-                  <p className="pk-stat__label">{t("Rating", "ደረጃ")}</p>
-                  <p className="pk-stat__value">
-                    <Star className="h-[12px] w-[12px] fill-[#fbbf24] text-[#fbbf24]" />
-                    {profile.rating.toFixed(1)}
-                  </p>
-                </div>
-                <div className="pk-stat">
-                  <p className="pk-stat__label">{t("Reliability", "ታማኝነት")}</p>
-                  <p className="pk-stat__value pk-stat__value--green">{profile.reliability_score}%</p>
-                </div>
-                <div className="pk-stat">
-                  <p className="pk-stat__label">{t("Matches", "ጨዋታዎች")}</p>
-                  <p className="pk-stat__value">{stats.matchesPlayed}</p>
-                </div>
-                <div className="pk-stat">
-                  <p className="pk-stat__label">{t("Groups", "ቡድኖች")}</p>
-                  <p className="pk-stat__value">{stats.groupsJoined}</p>
-                </div>
-                <div className="pk-stat">
-                  <p className="pk-stat__label">{t("Member since", "አባል ከሆኑበት")}</p>
-                  <p className="pk-stat__value">{memberSince}</p>
-                </div>
+            <div className="pk-li__stats">
+              <div className="pk-stat">
+                <p className="pk-stat__label">{t("Rating", "ደረጃ")}</p>
+                <p className="pk-stat__value">
+                  <Star className="h-[12px] w-[12px] fill-[#fbbf24] text-[#fbbf24]" />
+                  {profile.rating.toFixed(1)}
+                </p>
+              </div>
+              <div className="pk-stat">
+                <p className="pk-stat__label">{t("Reliability", "ታማኝነት")}</p>
+                <p className="pk-stat__value pk-stat__value--green">{profile.reliability_score}%</p>
+              </div>
+              <div className="pk-stat">
+                <p className="pk-stat__label">{t("Matches", "ጨዋታዎች")}</p>
+                <p className="pk-stat__value">{stats.matchesPlayed}</p>
+              </div>
+              <div className="pk-stat">
+                <p className="pk-stat__label">{t("Groups", "ቡድኖች")}</p>
+                <p className="pk-stat__value">{stats.groupsJoined}</p>
+              </div>
+              <div className="pk-stat">
+                <p className="pk-stat__label">{t("Member since", "አባል ከሆኑበት")}</p>
+                <p className="pk-stat__value">{memberSince}</p>
               </div>
             </div>
+
+            <button type="button" onClick={() => setEditing(true)} className="pk-btn pk-btn--primary pk-li__edit">
+              <Pencil className="h-3.5 w-3.5" />
+              {t("Edit profile", "መገለጫ ያርትዑ")}
+            </button>
           </div>
         </div>
       </section>
@@ -215,50 +221,60 @@ export function PlayerProfile({
       <HighlightsRow stories={stories} archive={archive} />
 
       {/* ---- record + achievements ---- */}
-      <div className="pk-grid pk-grid--duo">
-        <section className="pk-card">
-          <div className="pk-card__head" style={{ marginBottom: "0.5rem" }}>
-            <span className="pk-card__icon">
-              <Trophy className="h-3.5 w-3.5" />
+      <div className={`pk-grid pk-grid--duo pk-grid--big ${alive ? "is-alive" : ""}`}>
+        <section className="pk-card pk-bigcard">
+          <div className="pk-card__head">
+            <span className="pk-card__icon pk-card__icon--lg">
+              <Trophy className="h-4 w-4" />
             </span>
             <h2 className="pk-card__title">{t("Football record", "የእግር ኳስ መዝገብ")}</h2>
           </div>
-          <div className="pk-record__row">
-            <span>{t("Matches played", "የተጫወቷቸው ጨዋታዎች")}</span>
-            <span>{stats.matchesPlayed}</span>
-          </div>
-          <div className="pk-record__row">
-            <span>{t("Groups joined", "የተቀላቀሏቸው ቡድኖች")}</span>
-            <span>{stats.groupsJoined}</span>
-          </div>
-          <div className="pk-record__row">
-            <span>{t("Fields visited", "የጎበኟቸው ሜዳዎች")}</span>
-            <span>{stats.fieldsVisited}</span>
-          </div>
-          <div className="pk-record__row">
+          {[
+            { label: t("Matches played", "የተጫወቷቸው ጨዋታዎች"), value: stats.matchesPlayed },
+            { label: t("Groups joined", "የተቀላቀሏቸው ቡድኖች"), value: stats.groupsJoined },
+            { label: t("Fields visited", "የጎበኟቸው ሜዳዎች"), value: stats.fieldsVisited },
+          ].map((row, i) => (
+            <div key={row.label} className="pk-record__row" style={{ animationDelay: `${0.08 * i}s` }}>
+              <span>{row.label}</span>
+              <span>
+                <CountUp value={row.value} />
+              </span>
+            </div>
+          ))}
+          <div className="pk-record__row" style={{ animationDelay: "0.24s" }}>
             <span>{t("Attendance on time", "በሰዓቱ መገኘት")}</span>
-            <span className="pk-green">{stats.attendancePct}%</span>
+            <span className="pk-green">
+              <CountUp value={stats.attendancePct} />%
+            </span>
           </div>
-          <div className="pk-record__row">
+          <div className="pk-record__row" style={{ animationDelay: "0.32s" }}>
             <span>{t("Dues owed", "ያለብዎት ክፍያ")}</span>
             <span className={stats.duesOwed > 0 ? "pk-amber" : "pk-mint"}>{formatBirr(stats.duesOwed)}</span>
           </div>
         </section>
 
-        <section className="pk-card">
-          <div className="pk-card__head pk-card__head--between" style={{ marginBottom: "0.4rem" }}>
-            <h2 className="pk-card__title">{t("Achievements", "ስኬቶች")}</h2>
+        <section className="pk-card pk-bigcard">
+          <div className="pk-card__head pk-card__head--between">
+            <div>
+              <span className="pk-card__icon pk-card__icon--lg">
+                <Star className="h-4 w-4" />
+              </span>
+              <h2 className="pk-card__title">{t("Achievements", "ስኬቶች")}</h2>
+            </div>
             <span className="pk-badge pk-badge--muted">{t(`${done} of 4`, `ከ4 ${done}`)}</span>
           </div>
-          {ach.map((a) => (
-            <div key={a.label} className="pk-ach__row">
+          {ach.map((a, i) => (
+            <div key={a.label} className="pk-ach__row" style={{ animationDelay: `${0.08 * i}s` }}>
               <span className={`pk-ach__chip ${a.done ? "is-done" : ""}`}>
-                <Trophy className="h-[15px] w-[15px]" />
+                <Trophy className="h-4 w-4" />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="pk-ach__label">{a.label}</p>
                 <div className="pk-ach__track">
-                  <div className={`pk-ach__fill ${a.done ? "is-done" : ""}`} style={{ width: a.width }} />
+                  <div
+                    className={`pk-ach__fill ${a.done ? "is-done" : ""}`}
+                    style={{ width: alive ? a.width : "0%", transitionDelay: `${0.25 + 0.1 * i}s` }}
+                  />
                 </div>
               </div>
               <span className="pk-ach__count">
@@ -282,7 +298,7 @@ export function PlayerProfile({
             </p>
           </div>
         </div>
-        <MatchHistoryTable rows={stats.history.slice(0, 6)} />
+        <MatchHistoryTable rows={stats.history.slice(0, 6)} quiet />
       </section>
 
       <PlayerFootNote />

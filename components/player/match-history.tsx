@@ -18,9 +18,17 @@ export function matchDateLabel(row: MatchRow, lang: string): string {
   return `${day} · ${hm(row.start)} ${lang === "am" ? "እስከ" : "to"} ${hm(row.end)}`;
 }
 
-export function MatchHistoryTable({ rows }: { rows: MatchRow[] }) {
+export function MatchHistoryTable({
+  rows,
+  quiet = false,
+}: {
+  rows: MatchRow[];
+  /** Render nothing at all when there are no rows (the profile's choice). */
+  quiet?: boolean;
+}) {
   const { lang, t } = useLanguage();
 
+  if (rows.length === 0 && quiet) return null;
   if (rows.length === 0) {
     return (
       <div className="pk-empty">

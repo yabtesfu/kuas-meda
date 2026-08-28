@@ -2218,6 +2218,14 @@
   transform: rotate(-12deg) translateY(-1px) scale(1.06);
   filter: drop-shadow(0 6px 8px rgba(22, 163, 74, 0.22));
 }
+.site-nav-shell.site-nav-shell--bare,
+.dark .site-nav-shell.site-nav-shell--bare {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding-inline: 0.25rem;
+}
 .site-nav-shell {
   position: relative;
   display: flex;
@@ -6092,13 +6100,13 @@ html:not(.dark) .bfe-cta:hover {
 .pk-li__avatar { display: inline-block; margin-top: -62px; }
 .pk-li__avatar .pk-avatar__ring { box-shadow: 0 0 0 4px var(--pk-card); }
 .pk-li__inforow {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem 2.25rem;
   margin-top: 0.4rem;
 }
+.pk-li__who { min-width: 0; }
 .pk-li__namerow { display: flex; align-items: center; gap: 0.4rem; }
 .pk-li__name {
   margin: 0;
@@ -6109,31 +6117,62 @@ html:not(.dark) .bfe-cta:hover {
 }
 .pk-li__ball { width: 19px; height: 19px; color: var(--pk-green); flex-shrink: 0; }
 .pk-li__handle { margin: 0.2rem 0 0; font-size: 1rem; font-weight: 700; color: var(--pk-ink-2); opacity: 0.85; }
-.pk-li__who { min-width: 0; flex: 1 1 260px; }
 .pk-li__bio {
-  margin: 0.55rem 0 0;
-  max-width: 46ch;
+  margin: 0.5rem 0 0;
+  max-width: 40ch;
   font-size: 0.85rem;
   line-height: 1.5;
   color: var(--pk-muted);
 }
-.pk-li__side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.9rem;
-  flex: 0 1 auto;
-}
 .pk-li__stats {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.6rem 1.6rem;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem 1.75rem;
 }
 .pk-li__stats .pk-stat { flex: 0 0 auto; text-align: center; }
 .pk-li__stats .pk-stat__label { font-size: 0.58rem; }
-.pk-li__stats .pk-stat__value { font-size: 0.98rem; margin-top: 0.15rem; }
+.pk-li__stats .pk-stat__value { font-size: 1rem; margin-top: 0.15rem; }
+.pk-li__edit { justify-self: end; }
 .pk-grid--duo { grid-template-columns: 1fr 1fr; }
+.pk-bigcard { padding: 1.75rem 1.85rem; min-height: 360px; }
+.pk-bigcard .pk-card__head { margin-bottom: 1rem; }
+.pk-bigcard .pk-card__title { font-size: 1.15rem; }
+.pk-card__icon--lg { width: 2.5rem; height: 2.5rem; }
+.pk-bigcard .pk-record__row { padding: 0.95rem 0; font-size: 0.95rem; }
+.pk-bigcard .pk-record__row > span:last-child { font-size: 1.15rem; }
+.pk-bigcard .pk-ach__row { padding: 0.9rem 0; }
+.pk-bigcard .pk-ach__chip { width: 2.6rem; height: 2.6rem; }
+.pk-bigcard .pk-ach__label { font-size: 0.9rem; }
+.pk-bigcard .pk-ach__track { height: 7px; margin-top: 0.5rem; }
+/* Rows glide in one after another; bars grow to their mark after the paint. */
+.pk-grid--big .pk-record__row,
+.pk-grid--big .pk-ach__row {
+  animation: pk-rowin 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition: background-color 0.2s, transform 0.2s;
+}
+@keyframes pk-rowin {
+  from { opacity: 0; transform: translateX(-10px); }
+}
+.pk-grid--big .pk-record__row:hover,
+.pk-grid--big .pk-ach__row:hover { transform: translateX(4px); }
+.pk-grid--big .pk-ach__fill { transition: width 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+/* A finished achievement wears a slow spinning halo. */
+.pk-grid--big .pk-ach__chip.is-done {
+  position: relative;
+  overflow: visible;
+}
+.pk-grid--big .pk-ach__chip.is-done::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 60%, #fbbf24 80%, transparent 100%);
+  animation: pk-halo 2.6s linear infinite;
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+}
+@keyframes pk-halo { to { transform: rotate(360deg); } }
 
 /* The wide stories card runs as one slim row: title left, rings inline,
    highlights only when there are any. About a third of its old height. */
@@ -6968,8 +7007,8 @@ html:not(.dark) .bfe-cta:hover {
 }
 @media (max-width: 1060px) {
   .pk-side { display: none; }
-  .pk-li__side { align-items: flex-start; }
-  .pk-li__stats { justify-content: flex-start; }
+  .pk-li__inforow { grid-template-columns: 1fr auto; }
+  .pk-li__stats { grid-column: 1 / -1; justify-content: flex-start; }
   .pk-bottomnav { display: flex; }
   .pk-main { padding-bottom: 6rem; }
   .pk-header--wide .pk-search { flex: 1 1 auto; }
@@ -6996,6 +7035,8 @@ html:not(.dark) .bfe-cta:hover {
   .pk-side, .pk-btn { transition: none !important; }
   .pk-main { animation: none !important; }
   .pk-me__menu { animation: none !important; }
+  .pk-grid--big .pk-record__row, .pk-grid--big .pk-ach__row, .pk-grid--big .pk-ach__chip.is-done::before { animation: none !important; }
+  .pk-grid--big .pk-ach__fill { transition: none !important; }
   .pk-sed__inks button { transition: none !important; }
   .pk-tile, .pk-tonight, .pk-tile__strip > div { transition: none !important; }
   .pk-spin { animation: none !important; }
