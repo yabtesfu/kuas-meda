@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Anton } from "next/font/google";
+import { Space_Grotesk, Anton, Inter } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
@@ -10,11 +10,13 @@ import { LanguageProvider } from "@/lib/i18n";
 import { AuthProvider } from "@/lib/auth";
 import { getLang } from "@/lib/i18n-server";
 
-// The whole site runs on exactly two Latin faces now: Space Grotesk for every
-// piece of running text (nav, body, cards, footer) and Anton for the seven
-// editorial headings. No `weight` array on purpose, that makes next/font
-// serve the variable file, so the full 300 to 700 range costs one download.
-// Anything asking for 800/900 clamps to 700 rather than faux-bolding.
+// Three Latin faces, each with one job. Space Grotesk carries every piece of
+// running text (nav, body, cards, footer). Anton is the uppercase editorial
+// tier. Inter exists for one reason: the brand sets every button in weight 900,
+// and Space Grotesk stops at 700, so asking it for 900 clamps rather than
+// getting heavier. No `weight` array on the two variable faces, on purpose,
+// which is what makes next/font serve the variable file and buy the whole
+// range for one download.
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-sans",
@@ -22,6 +24,12 @@ const spaceGrotesk = Space_Grotesk({
 });
 // Bold condensed display, reserved for the .kx-editorial tier.
 const anton = Anton({ subsets: ["latin"], weight: "400", variable: "--font-anton" });
+// Button text, and nothing else. See --font-stack-heavy in globals.css.
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-heavy",
+  display: "swap",
+});
 // Balderas (SIL OFL) - the Amharic display face used for all Ethiopic text.
 const ethiopic = localFont({
   src: "./fonts/Balderas-Regular.ttf",
@@ -51,7 +59,7 @@ export default async function RootLayout({
     <html
       lang={lang}
       translate="no"
-      className={`notranslate ${spaceGrotesk.variable} ${anton.variable} ${ethiopic.variable}`}
+      className={`notranslate ${spaceGrotesk.variable} ${anton.variable} ${inter.variable} ${ethiopic.variable}`}
       suppressHydrationWarning
     >
       <head>

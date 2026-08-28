@@ -1,113 +1,207 @@
-# Email Setup for Kuas Meda
+# Email setup
 
-This guide fixes the problem where signup confirmations and password-reset OTPs only reach one inbox. It walks you through wiring **custom SMTP via Brevo** into Supabase Auth using a single verified sender — **no domain purchase required**.
+How Kuas Meda sends mail, and why it is wired this way.
 
-## Why the built-in email only reaches one address
+Signup confirmations and password reset codes go out through **custom SMTP on
+Brevo**, using one verified sender and no purchased domain. Supabase Auth sends
+them; the app sends only the welcome email, over the same credentials.
 
-Supabase's default email service runs on a shared, best-effort SMTP relay that Supabase deliberately locks down. As of the change that took effect on **26 September 2024** (still current in 2025–2026), it (a) is capped at just **2 emails per hour** for the whole project, and (b) **only delivers to addresses that belong to your project's organization/team** — every other recipient fails with `Email address not authorized`. Your own email works because you're the org owner (an allowlisted team member); real external users are not on that allowlist, so they silently get nothing. Supabase officially calls this service testing-only and tells anyone with real users to configure custom SMTP.
+## Why the built in Supabase mailer is not enough
 
-## Recommended fix: Brevo custom SMTP (single verified sender, no domain)
+Supabase's default email service runs on a shared, best effort relay that
+Supabase deliberately locks down. Since the change that took effect on
+**26 September 2024** (still the case through 2026) it:
 
-Brevo lets you verify **one "from" address you already control** (e.g. a Gmail) and immediately send transactional email to any recipient. The free plan sends **300 emails/day forever, no credit card**. Because you haven't authenticated a domain, Brevo automatically rewrites your visible sending domain to a shared subdomain like `yourname@<account-id>.brevosend.com` — mail still reaches everyone (see Deliverability below).
+* is capped at **2 emails per hour** for the whole project, and
+* **only delivers to addresses inside the project's organization or team**.
+  Every other recipient fails with `Email address not authorized`.
 
-Follow every step in order.
+Mail to the org owner arrives, because the owner is on that allowlist. Real
+users are not, so their confirmation silently never lands. Supabase calls the
+service testing only and points anyone with real users at custom SMTP.
 
-1. **Create a Brevo account.** Go to [brevo.com](https://www.brevo.com) and sign up for the free plan (no credit card). Click the activation link Brevo emails to your signup address.
-2. **Verify a single sender.** In Brevo, open **Settings → Senders, Domains & Dedicated IPs → Senders tab → Add a sender**. Enter a *From name* and the *From email* you control (e.g. your Gmail). Brevo sends a confirmation code/link to that inbox — open it and confirm to mark the sender **verified**. No domain is needed.
-3. **Know what the `brevosend.com` rewrite is.** Because you have not authenticated a domain (no DKIM in DNS), Brevo automatically rewrites the visible From to a shared subdomain such as `yourname@<your-account-id>.brevosend.com`. This is automatic and lets you send to any recipient. You do nothing here.
-4. **Generate an SMTP key.** In Brevo, open the top-right menu → **SMTP & API** → **SMTP tab**. Copy the **Login** string shown (format `xxxxxx@smtp-brevo.com`), then click **Generate a new SMTP key** and copy the key value now. This key is your SMTP password. **Use the SMTP key, NOT an API key** — an API key here causes `535 5.7.8 Authentication failed`.
-5. **Open Supabase SMTP settings.** In the Supabase Dashboard go to **Authentication → Emails → SMTP Settings** (direct URL: `https://supabase.com/dashboard/project/_/auth/smtp`). Toggle **Enable Custom SMTP** on.
-6. **Fill in the SMTP fields exactly:**
-   - **Sender email** = your verified Brevo sender (e.g. your Gmail from step 2)
-   - **Sender name** = anything (e.g. `Kuas Meda`)
-   - **Host** = `smtp-relay.brevo.com`
-   - **Port** = `587` (STARTTLS; use `465` for SSL or `2525` as a fallback if 587 is blocked)
-   - **Username** = the SMTP **Login** from step 4 (`xxxxxx@smtp-brevo.com`)
-   - **Password** = the **SMTP key** from step 4
-   - **Minimum interval between emails** = leave at default (60s) unless you need it lower
-7. **Save.** Supabase test-connects on save, so a wrong host/password fails immediately. Check for a trailing space in the Host field if it errors.
-8. **Test end-to-end.** Trigger a signup and a password reset in the app and confirm both arrive at an arbitrary external address (they'll show as coming from the `@…brevosend.com` subdomain).
+## Brevo, one verified sender, no domain
 
-## Bump the Auth rate limit after enabling SMTP
+Brevo verifies **a single from address you already control**, a Gmail included,
+and then relays to any recipient. The free plan carries **300 emails a day,
+permanently, with no card**. With no authenticated domain, Brevo rewrites the
+visible sending domain to a shared subdomain, `yourname@<account-id>.brevosend.com`.
+Mail still reaches everyone. See Deliverability below for what that costs.
 
-Enabling custom SMTP raises the cap off the built-in 2/hour, but it **starts at a deliberately low 30 messages/hour**. Go to **Authentication → Rate Limits** (`https://supabase.com/dashboard/project/_/auth/rate-limits`) and raise **"Rate limit for sending emails"** to fit your signup traffic — but keep it comfortably **under Brevo's 300 emails/day** free cap. If needed, also raise the OTP limit (default 30 OTPs/hour). Don't set it sky-high; a huge limit just invites bounces that hurt your sending reputation.
+### 1. Brevo account
 
-## The recovery email template must use `{{ .Token }}`
+[brevo.com](https://www.brevo.com), free plan, no card. Activate through the
+link Brevo emails to the signup address.
 
-Your `/forgot-password` flow verifies with `verifyOtp({ email, token, type: 'recovery' })`, which consumes the **6-digit code**. That code is surfaced **only** by `{{ .Token }}`.
+### 2. Verify one sender
 
-1. Go to **Authentication → Emails → Templates** and edit the **Reset Password** template.
-2. Make sure the body uses **`{{ .Token }}`** to print the 6-digit OTP — **not** `{{ .ConfirmationURL }}` (that's a magic link) and **not** `{{ .TokenHash }}` (that's a hashed value for building your own link, not the enterable code).
+**Settings → Senders, Domains & Dedicated IPs → Senders tab → Add a sender**.
+Give a from name and the from address you control. Brevo mails a confirmation
+to that inbox; confirming marks the sender **verified**. No domain involved.
 
-## Alternatives without a domain
+### 3. The brevosend.com rewrite
 
-- **SendGrid — Single Sender Verification (no domain, but no longer free).** Verifies one from-address (no DNS), so it can reach any recipient. However, SendGrid **retired its permanent free tier on 27 May 2025** — new accounts get roughly a 60-day trial, then it's paid. If you use it: Host `smtp.sendgrid.net`, Port `587`, Username the literal string `apikey`, Password = your SendGrid API key, Sender = your verified single-sender address.
-- **Resend — needs a domain.** Resend's `onboarding@resend.dev` sandbox **only delivers to the email you signed up with** (the account owner), and it refuses to relay from any unverified domain. It's an excellent option — 3,000 emails/month free — but only *after* you add and DNS-verify one domain, so it does not fit a no-domain setup.
+With no DKIM record in DNS, Brevo rewrites the visible from address to a shared
+subdomain such as `yourname@<your-account-id>.brevosend.com`. This is automatic
+and is what allows sending to any recipient. Nothing to configure.
 
-For a genuinely free, no-domain path today, **Brevo (above) is the best fit**.
+### 4. SMTP key
 
-## Deliverability (avoid the spam folder)
+Top right menu → **SMTP & API** → **SMTP tab**. Copy the **Login** string, in
+the shape `xxxxxx@smtp-brevo.com`, then **Generate a new SMTP key** and copy the
+key immediately. That key is the SMTP password.
 
-Sending through Brevo's shared `brevosend.com` subdomain means you don't own the sending domain — DKIM/SPF/DMARC pass for **Brevo's** domain, not yours, and you share reputation with other unauthenticated senders. That's acceptable for low-volume Auth mail, but the machine-looking From raises Spam/Promotions risk. To improve inbox placement without a domain:
+It must be the **SMTP key, not an API key**. An API key in this field fails with
+`535 5.7.8 Authentication failed`.
 
-- **Verify the single sender properly** and use an address you actually control; an unverified/mismatched From is an instant spam signal.
-- **Keep volume low and warm up.** Auth mail is naturally low-volume; stay well under **5,000/day** so Gmail/Yahoo's strict bulk-sender rules don't bite.
-- **Write clean transactional copy.** Short plain subjects (e.g. `Confirm your email`, `Your reset code`), minimal links/images, no emoji, no marketing language.
-- **Never inject unsanitized user data** (display names, usernames) into Auth templates — it lets attackers smuggle spammy/phishing text through your trusted channel.
-- **Separate Auth from marketing.** Send any marketing through a different service/sender so marketing complaints can't drag down Auth deliverability.
-- **Monitor** Brevo's logs for bounces/complaints; keep your spam-complaint rate under **0.3%** (ideally under **0.1%**).
+### 5. Supabase SMTP settings
 
-## When you eventually need a real domain
+**Authentication → Emails → SMTP Settings**
+(`https://supabase.com/dashboard/project/_/auth/smtp`). Turn **Enable Custom
+SMTP** on and fill it in exactly:
 
-Move to a custom domain once you want a **recognizable From** (no `brevosend.com` rewrite), **DKIM/SPF/DMARC alignment you control**, volumes approaching the **5,000/day** bulk-sender line, or you keep landing in Spam/Promotions. At that point:
+| Field | Value |
+|---|---|
+| Sender email | the verified Brevo sender from step 2 |
+| Sender name | `Kuas Meda` |
+| Host | `smtp-relay.brevo.com` |
+| Port | `587` for STARTTLS. `465` for SSL, `2525` if 587 is blocked |
+| Username | the SMTP **Login** from step 4 (`xxxxxx@smtp-brevo.com`) |
+| Password | the **SMTP key** from step 4 |
+| Minimum interval between emails | default 60s |
 
-1. Buy a domain and, in your provider (Brevo, or switch to Resend's 3,000/mo free tier), **authenticate it** by adding the SPF/DKIM (and DMARC) DNS records — ideally on a dedicated subdomain like `auth.kuasmeda.com`, kept separate from any marketing subdomain.
-2. Update Supabase's **Sender email** to an address on that authenticated domain.
-3. Optionally set a **Supabase project custom domain** so verification links match your brand.
+Supabase test connects on save, so a wrong host or password fails on the spot. A
+trailing space in the Host field is the usual cause.
 
-Until then, the Brevo single-sender setup above delivers to all your users for free.
+### 6. Confirm end to end
 
-## Step-by-step: authenticate your own domain in Brevo (the real fix)
+A real signup and a real password reset, both to an outside address. They arrive
+from the `@…brevosend.com` subdomain.
 
-This is the change that stops Gmail hiding your email images and filing mail under Spam/Promotions. Once **your** domain passes SPF + DKIM + DMARC, Gmail trusts the sender, auto-loads images, and files the transactional mail in Primary.
+## The Auth rate limit needs raising too
 
-### 0. Prerequisite — a domain you control
+Custom SMTP lifts the built in 2 per hour cap, but it lands on a deliberately
+low **30 messages per hour**. **Authentication → Rate Limits**
+(`https://supabase.com/dashboard/project/_/auth/rate-limits`), raise **Rate
+limit for sending emails** to match real signup traffic, and keep it
+comfortably **under Brevo's 300 a day**. The OTP limit (default 30 an hour) may
+need the same. Setting either sky high only invites bounces, which cost sending
+reputation.
 
-You need a domain whose DNS you can edit. **A `*.vercel.app` subdomain will NOT work** — you can't edit vercel.app's DNS. If you don't own one, buy a cheap domain (~$10/yr at Cloudflare, Namecheap, or Porkbun). Everything below uses `kuasmeda.com` as the example — substitute your real domain everywhere.
+## The recovery template has to use `{{ .Token }}`
 
-### 1. Add the domain in Brevo
+`/forgot-password` verifies with `verifyOtp({ email, token, type: 'recovery' })`,
+which consumes the **six digit code**. Only `{{ .Token }}` prints that code.
 
-Brevo → **Settings → Senders, Domains & Dedicated IPs → Domains tab → Add a domain**. Enter `kuasmeda.com` and continue. Brevo then shows the exact DNS records to add. **Copy Brevo's exact values** — the DKIM key and the ownership code are unique to your account and can't be guessed or copied from here.
+**Authentication → Emails → Templates**, edit **Reset Password**, and make the
+body use `{{ .Token }}`. Not `{{ .ConfirmationURL }}`, which is a magic link.
+Not `{{ .TokenHash }}`, which is a hashed value for building a link yourself,
+not something anyone can type in.
 
-### 2. Add these DNS records at your registrar
+## What was ruled out
 
-Open your domain's DNS (Cloudflare, Namecheap, etc.) and add:
+**SendGrid.** Single Sender Verification needs no DNS and reaches any recipient,
+but SendGrid **retired its permanent free tier on 27 May 2025**; new accounts get
+roughly a 60 day trial and then it is paid. If it is ever worth revisiting: host
+`smtp.sendgrid.net`, port `587`, username the literal string `apikey`, password
+the API key, sender the verified single sender address.
 
-| Purpose | Type | Host / Name | Value |
+**Resend.** The `onboarding@resend.dev` sandbox **only delivers to the account
+owner's own address**, and Resend refuses to relay from an unverified domain. It
+is a strong option at 3,000 emails a month free, but only once a domain is added
+and verified in DNS, so it does not fit a no domain setup.
+
+Brevo is the one that works for free with no domain.
+
+## Deliverability
+
+Sending through Brevo's shared `brevosend.com` subdomain means the sending
+domain is not ours. DKIM, SPF and DMARC pass for **Brevo's** domain, and the
+reputation is shared with every other unauthenticated sender on it. That is
+acceptable for low volume Auth mail, but a machine looking from address raises
+the odds of Spam or Promotions. What helps, short of owning a domain:
+
+* **Verify the single sender properly**, on an address actually controlled. An
+  unverified or mismatched from address is an immediate spam signal.
+* **Stay low volume.** Auth mail naturally is. Keeping well under **5,000 a day**
+  stays clear of Gmail and Yahoo's strict bulk sender rules.
+* **Keep the copy transactional.** Short plain subjects such as
+  `Confirm your email` or `Your reset code`, few links, few images, no emoji, no
+  marketing language.
+* **Never put unsanitized user data** (display names, usernames) into an Auth
+  template. It is a way for an attacker to push phishing text through a channel
+  the recipient trusts.
+* **Keep Auth and marketing apart.** Marketing goes through a different service
+  and sender, so its complaints cannot drag Auth deliverability down with them.
+* **Watch Brevo's logs** for bounces and complaints. Spam complaints belong under
+  **0.3%**, ideally under **0.1%**.
+
+## Moving to a real domain
+
+Worth doing once any of these is true: a recognizable from address matters (no
+`brevosend.com` rewrite), DKIM, SPF and DMARC alignment needs to be ours,
+volume approaches the **5,000 a day** bulk sender line, or mail keeps landing in
+Spam and Promotions.
+
+Once **our** domain passes SPF, DKIM and DMARC, Gmail trusts the sender, loads
+images without asking, and files transactional mail in Primary.
+
+### Prerequisite
+
+A domain whose DNS is editable. **A `*.vercel.app` subdomain will not do**, since
+vercel.app's DNS is not ours to edit. A cheap domain runs about $10 a year at
+Cloudflare, Namecheap or Porkbun. `kuasmeda.com` stands in for the real one
+everywhere below.
+
+### Add the domain in Brevo
+
+**Settings → Senders, Domains & Dedicated IPs → Domains tab → Add a domain**.
+Enter the domain and continue; Brevo then prints the exact DNS records. **Use
+Brevo's own values.** The DKIM key and the ownership code are unique to the
+account and cannot be copied from here.
+
+### The DNS records
+
+| Purpose | Type | Host or name | Value |
 |---|---|---|---|
-| Brevo ownership | TXT | `@` (root) | `brevo-code:XXXXXXXX` ← the exact code Brevo shows you |
-| DKIM | TXT | the `…_domainkey` host Brevo shows (often `mail._domainkey`) | `k=rsa; p=…` ← the exact long key Brevo shows you |
+| Brevo ownership | TXT | `@` (root) | `brevo-code:XXXXXXXX`, the exact code Brevo shows |
+| DKIM | TXT | the `…_domainkey` host Brevo shows, often `mail._domainkey` | `k=rsa; p=…`, the exact long key Brevo shows |
 | SPF | TXT | `@` (root) | `v=spf1 include:spf.brevo.com ~all` |
 | DMARC | TXT | `_dmarc` | `v=DMARC1; p=none; rua=mailto:dmarc@kuasmeda.com; fo=1` |
 
-Notes:
-- **SPF:** a domain may have only **one** SPF TXT record. If one already exists, merge `include:spf.brevo.com` into it (e.g. `v=spf1 include:spf.brevo.com include:_spf.google.com ~all`) — do not add a second SPF record.
-- **DKIM host:** if your DNS UI auto-appends the domain, enter just the label (`mail._domainkey`), not the full `mail._domainkey.kuasmeda.com`.
-- **Cloudflare:** set every one of these to **DNS only** (grey cloud), never proxied.
-- **DMARC:** start with `p=none` (monitor only). After a week of clean reports, tighten to `p=quarantine`, then later `p=reject`.
+Four things that trip this up:
 
-### 3. Verify in Brevo
+* **SPF allows only one record per domain.** If one already exists, merge
+  `include:spf.brevo.com` into it, as in
+  `v=spf1 include:spf.brevo.com include:_spf.google.com ~all`. A second SPF
+  record breaks both.
+* **DKIM host.** Where the DNS interface appends the domain automatically, enter
+  the label alone (`mail._domainkey`), not `mail._domainkey.kuasmeda.com`.
+* **Cloudflare.** Every one of these is **DNS only**, the grey cloud. Never
+  proxied.
+* **DMARC.** Start at `p=none`, which only reports. After a week of clean
+  reports, tighten to `p=quarantine`, and later `p=reject`.
 
-Back on Brevo's Domains screen, click **Authenticate / Verify**. DNS propagation takes anywhere from a few minutes to a couple of hours. When all rows go green, the domain is authenticated and Brevo stops rewriting your From to `…@brevosend.com`.
+### Verify, then point the sender at it
 
-### 4. Point the sender at the domain
+Back on Brevo's Domains screen, **Authenticate / Verify**. Propagation runs from
+a few minutes to a couple of hours. Once every row is green the domain is
+authenticated and the rewrite to `…@brevosend.com` stops.
 
-1. Brevo → **Senders** → add and verify a sender on the domain, e.g. `no-reply@kuasmeda.com` (or `auth@kuasmeda.com`).
-2. Supabase → **Authentication → Emails → SMTP settings** → set **Sender email** to that same `no-reply@kuasmeda.com` and save.
-3. Update `EMAIL_FROM` (the welcome-email env) to the same address — in `.env.local` and on Vercel.
+Then:
 
-### 5. Re-test
+1. Brevo → **Senders**, add and verify a sender on the domain, such as
+   `no-reply@kuasmeda.com`.
+2. Supabase → **Authentication → Emails → SMTP settings**, set **Sender email**
+   to that address.
+3. `EMAIL_FROM`, the welcome email variable, to the same address, in
+   `.env.local` and in Vercel.
 
-Sign up a fresh test account and trigger a password reset. The From now reads `no-reply@kuasmeda.com`, images load automatically, and confirm / reset / OTP land in **Primary**.
+A fresh signup and a password reset should now come from
+`no-reply@kuasmeda.com`, load their images without a prompt, and land in
+**Primary**.
 
-> Caveat: the **welcome** email is image-heavy with marketing-style copy, so Gmail may still file *that one* under Promotions on content alone, even with a perfect domain. Transactional mail (confirm / reset / OTP) is what benefits most. For the welcome in Primary too, switch it to a lighter, text-forward layout.
+> The **welcome** email is image heavy with marketing shaped copy, so Gmail may
+> still file that one under Promotions on content alone, even behind a perfectly
+> authenticated domain. The transactional mail is what gains most. Getting the
+> welcome into Primary too means rebuilding it lighter and text first.

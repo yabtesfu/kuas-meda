@@ -68,7 +68,7 @@ You need a Supabase project; see sections 3 and 4.
 
 ## 3. Database
 
-Run these in the Supabase SQL editor, in order:
+Three files, applied in this order:
 
 1. **[`supabase/schema.sql`](supabase/schema.sql)**: the whole database. Enums,
    tables, indexes, triggers, and every RLS policy. It is idempotent: safe on a

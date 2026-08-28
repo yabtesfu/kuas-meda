@@ -48,6 +48,8 @@ const config: Config = {
       fontFamily: {
         sans: ["var(--font-sans)", "var(--font-ethiopic)", "system-ui", "sans-serif"],
         ethiopic: ["var(--font-ethiopic)", "var(--font-sans)", "sans-serif"],
+        // Button text. Space Grotesk stops at 700, so Inter carries weight 900.
+        heavy: ["var(--font-heavy)", "var(--font-sans)", "var(--font-ethiopic)", "system-ui", "sans-serif"],
       },
       keyframes: {
         "fade-up": {
