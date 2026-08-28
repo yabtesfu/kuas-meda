@@ -1,6 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import {
+  ChevronLeft,
+  Info,
+  MapPin,
+  MessageSquare,
+  Navigation,
+  Phone,
+  Plus,
+  Star,
+  UserRound,
+  Users,
+} from "lucide-react";
 import { GroupCard } from "@/components/group-card";
 import { FieldReviews, OperatorFeedback } from "@/components/field-reviews";
 import { FieldGallery } from "@/components/field-gallery";
@@ -19,7 +31,7 @@ import {
 import { getOpenGroupsForField } from "@/lib/data/groups";
 import { getUserWithProfile } from "@/lib/auth/get-user";
 import { getConsoleCounts } from "@/lib/data/player";
-import { PlayerShell, PlayerFootNote } from "@/components/player/player-shell";
+import { PlayerShell, PlayerPageHead, PlayerFootNote } from "@/components/player/player-shell";
 
 export async function generateMetadata({
   params,
@@ -39,6 +51,14 @@ const PAUSED_NOTE: Record<string, string> = {
   booked:
     "This pitch is block-booked and not accepting new bookings right now.",
 };
+const PAUSED_NOTE_AM: Record<string, string> = {
+  out_of_service:
+    "በጥገና ላይ ነው። አስተዳዳሪው በዚህ ሜዳ ላይ ቦታ ማስያዝን አቁሟል። ክፍት መሆኑን ሲያመለክቱ እንደገና ይከፈታል።",
+  under_construction:
+    "ይህ ሜዳ ገና በግንባታ ላይ ነው እና እስካሁን ቦታ ማስያዝ አይቀበልም።",
+  booked:
+    "ይህ ሜዳ ሙሉ በሙሉ ተይዟል እና አሁን አዲስ ቦታ ማስያዝ አይቀበልም።",
+};
 
 export default async function FieldDetailPage({
   params,
@@ -46,7 +66,7 @@ export default async function FieldDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { t } = await getServerT();
+  const { t, lang } = await getServerT();
 
   // Public: guests may view the field; booking requires a player account.
   const { user, profile } = await getUserWithProfile();
@@ -311,6 +331,320 @@ export default async function FieldDetailPage({
     </div>
   );
 
+  // The console body: the same data on the artboard's cards. The guest body
+  // above stays as it is, so signed out visitors see nothing different.
+  const openShare = weekSlots.length > 0 ? Math.round((weekOpen / weekSlots.length) * 100) : 0;
+  const consoleNote = bookable
+    ? null
+    : PAUSED_NOTE[field.status]
+      ? t(PAUSED_NOTE[field.status], PAUSED_NOTE_AM[field.status] ?? statusMeta.labelAm)
+      : t(statusMeta.label, statusMeta.labelAm);
+  const reviewDate = (iso: string) =>
+    new Date(iso).toLocaleDateString(lang === "am" ? "am-ET" : "en-GB", {
+      day: "numeric", month: "short", year: "numeric",
+    });
+
+  const consoleBody = (
+    <>
+      <PlayerPageHead
+        title={field.name}
+        actions={
+          <>
+            <Link href="/fields" className="pk-ghostbtn">
+              <ChevronLeft className="h-3.5 w-3.5" />
+              {t("All fields", "ሁሉም ሜዳዎች")}
+            </Link>
+            <Link href="/groups/create" className="pk-ghostbtn">
+              <Plus className="h-3.5 w-3.5" />
+              {t("Start a group", "ቡድን ይጀምሩ")}
+            </Link>
+          </>
+        }
+      />
+
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,1fr)]">
+        <div className="grid min-w-0 content-start gap-5">
+          <FieldGallery
+            name={field.name}
+            cover={field.image_url}
+            images={images}
+            badge={field.field_type}
+          />
+
+          <section className="pk-card">
+            <div className="flex flex-wrap items-center gap-2">
+              {bookable ? (
+                <span className="pk-badge pk-badge--success">{t("Available", "ክፍት")}</span>
+              ) : (
+                <span className="pk-badge pk-badge--warning">
+                  {t(statusMeta.label, statusMeta.labelAm)}
+                </span>
+              )}
+              <span className="pk-badge pk-badge--muted">{field.field_type}</span>
+              {field.rating_count > 0 ? (
+                <span className="inline-flex items-center gap-1.5 text-[0.8rem]">
+                  <PkStars score={field.rating} size={13} />
+                  <span className="font-bold text-[var(--pk-ink-2)]">{field.rating.toFixed(1)}</span>
+                  <span className="text-[var(--pk-faint)]">({field.rating_count})</span>
+                </span>
+              ) : null}
+            </div>
+
+            <p className="m-0 mt-3.5 flex items-center gap-1.5 text-[0.85rem] text-[var(--pk-muted)]">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--pk-green)]" />
+              {field.location_name}, {field.sub_city}, {field.city}
+            </p>
+
+            {field.description ? (
+              <p className="m-0 mt-3 max-w-[640px] text-[0.9rem] leading-[1.6] text-[var(--pk-muted)]">
+                {field.description}
+              </p>
+            ) : null}
+
+            {consoleNote ? (
+              <p className="m-0 mt-4 flex items-start gap-2.5 rounded-[0.75rem] border border-amber-400/40 bg-amber-400/10 px-3.5 py-2.5 text-[0.8rem] leading-[1.55] text-amber-700 dark:text-amber-300">
+                <Info className="mt-0.5 h-[15px] w-[15px] shrink-0" />
+                <span>{consoleNote}</span>
+              </p>
+            ) : null}
+
+            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <ConsoleStat
+                label={t("Price / hour", "ዋጋ / ሰዓት")}
+                value={formatBirr(field.price_per_hour)}
+                accent
+              />
+              <ConsoleStat
+                label={t("Monthly / player", "ወርሃዊ / ተጫዋች")}
+                value={formatBirr(field.monthly_fee_per_player)}
+              />
+              <ConsoleStat label={t("Field type", "የሜዳ ዓይነት")} value={field.field_type} />
+              <ConsoleStat
+                label={t("Open this week", "በዚህ ሳምንት ክፍት")}
+                value={`${weekOpen} ${t("slots", "ሰዓቶች")}`}
+                /* Strip: the share of this week's published slots still open. */
+                fill={openShare}
+              />
+            </div>
+          </section>
+
+          {hasCoords ? (
+            <section className="pk-card">
+              <div className="pk-card__head pk-card__head--between">
+                <div>
+                  <span className="pk-card__icon">
+                    <MapPin className="h-3.5 w-3.5" />
+                  </span>
+                  <div>
+                    <h2 className="pk-card__title">{t("Location", "አካባቢ")}</h2>
+                    <p className="pk-card__desc">
+                      {field.location_name}, {field.sub_city}
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href={`https://maps.google.com/?q=${field.latitude},${field.longitude}`}
+                  target="_blank"
+                  rel="noopener"
+                  className="pk-ghostbtn"
+                >
+                  <Navigation className="h-3.5 w-3.5" />
+                  {t("Directions", "አቅጣጫ")}
+                </a>
+              </div>
+              <div className="km-fields km-fields--embedded relative h-[280px] overflow-hidden rounded-[1rem] border border-[var(--pk-line)] bg-[var(--pk-input)]">
+                <FieldLocationMap
+                  ariaLabel={`${field.name} on the map`}
+                  field={{
+                    id: field.id,
+                    lat: field.latitude as number,
+                    lng: field.longitude as number,
+                    name: field.name,
+                    sub: `${field.sub_city} · ${formatBirr(field.price_per_hour)}`,
+                    label: "",
+                    tone: bookable ? "open" : "paused",
+                  }}
+                />
+              </div>
+            </section>
+          ) : null}
+
+          <section className="pk-card">
+            <div className="pk-card__head pk-card__head--between">
+              <div>
+                <span className="pk-card__icon">
+                  <MessageSquare className="h-3.5 w-3.5" />
+                </span>
+                <div>
+                  <h2 className="pk-card__title">{t("What players say", "ተጫዋቾች ምን ይላሉ")}</h2>
+                  <p className="pk-card__desc">
+                    {field.rating_count > 0
+                      ? t(
+                          `${field.rating.toFixed(1)} from ${field.rating_count} ratings`,
+                          `ከ${field.rating_count} ደረጃዎች ${field.rating.toFixed(1)}`,
+                        )
+                      : t("No ratings yet", "እስካሁን ደረጃ የለም")}
+                  </p>
+                </div>
+              </div>
+              <span className="pk-card__meta">{reviews.length}</span>
+            </div>
+
+            {reviews.length > 0 ? (
+              <div className="grid gap-2.5">
+                {reviews.map((review) => (
+                  <div
+                    key={review.id}
+                    className="rounded-[1rem] border border-[var(--pk-line)] bg-[var(--pk-input)] px-4 py-3.5"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--pk-active)] text-[0.75rem] font-bold text-[var(--pk-green)]">
+                        {initials(review.player?.full_name ?? "?")}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="m-0 truncate text-[0.85rem] font-bold text-[var(--pk-ink-2)]">
+                          {review.player?.full_name ?? t("Player", "ተጫዋች")}
+                        </p>
+                        <p className="m-0 text-[0.72rem] text-[var(--pk-faint)]">
+                          {reviewDate(review.created_at)}
+                        </p>
+                      </div>
+                      <PkStars score={review.score} size={12} />
+                    </div>
+                    {review.comment ? (
+                      <p className="m-0 mt-2.5 text-[0.85rem] leading-[1.55] text-[var(--pk-muted)]">
+                        {review.comment}
+                      </p>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="pk-empty pk-empty--soft">
+                <p>{t("No reviews yet. Be the first after your game.", "እስካሁን ግምገማ የለም። ከጨዋታዎ በኋላ የመጀመሪያው ይሁኑ")}</p>
+              </div>
+            )}
+
+            {/* The form lives in the shared reviews component. Its own heading
+                and empty list are hidden here because the card above already
+                draws both. */}
+            {user ? (
+              <div className="mt-4 border-t border-[var(--pk-line)] pt-4 [&>div>div:last-child]:hidden [&>div]:mt-0 [&_h2]:hidden">
+                <FieldReviews
+                  fieldId={field.id}
+                  reviews={[]}
+                  canReview
+                  myReview={myFieldReview}
+                />
+              </div>
+            ) : null}
+          </section>
+
+          {groupsHere.length > 0 ? (
+            <section className="pk-card">
+              <div className="pk-card__head pk-card__head--between">
+                <div>
+                  <span className="pk-card__icon">
+                    <Users className="h-3.5 w-3.5" />
+                  </span>
+                  <div>
+                    <h2 className="pk-card__title">{t("Groups on this field", "በዚህ ሜዳ ያሉ ቡድኖች")}</h2>
+                    <p className="pk-card__desc">
+                      {t("Open groups still looking for players here", "እዚህ አሁንም ተጫዋቾችን የሚፈልጉ ክፍት ቡድኖች")}
+                    </p>
+                  </div>
+                </div>
+                <span className="pk-card__meta">{groupsHere.length}</span>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {groupsHere.map((g) => (
+                  <GroupCard key={g.id} group={g} />
+                ))}
+              </div>
+            </section>
+          ) : null}
+        </div>
+
+        <aside className="grid min-w-0 content-start gap-5 lg:sticky lg:top-6 lg:self-start">
+          {/* The panel keeps its field tokens, so it stays inside a km-fields
+              scope; the card outside owns the border and the padding. */}
+          <section className="pk-card km-fields km-fields--embedded [&>div>h2]:text-[0.95rem] [&>div>h2]:normal-case [&>div>h2]:tracking-normal [&>div>h2]:text-[var(--pk-ink-2)] [&>div]:border-0 [&>div]:bg-transparent [&>div]:p-0">
+            <BookingPanel
+              slots={weekSlots}
+              todayIso={todayIso}
+              bookable={bookable}
+              canBook={canBook}
+              loginHref="/login"
+            />
+          </section>
+
+          <section className="pk-card">
+            <div className="pk-card__head">
+              <span className="pk-card__icon">
+                <UserRound className="h-3.5 w-3.5" />
+              </span>
+              <div>
+                <h2 className="pk-card__title">{t("Managed by", "የሚተዳደረው በ")}</h2>
+                <p className="pk-card__desc">
+                  {t("Approves every request on this pitch", "በዚህ ሜዳ ላይ እያንዳንዱን ጥያቄ ያጸድቃል")}
+                </p>
+              </div>
+            </div>
+            {operator ? (
+              <>
+                <div className="flex items-center gap-3">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--pk-active)] text-[0.9rem] font-bold text-[var(--pk-green)]">
+                    {initials(operator.full_name)}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="m-0 truncate text-[0.9rem] font-bold text-[var(--pk-ink-2)]">
+                      {operator.full_name}
+                    </p>
+                    <p className="m-0 text-[0.75rem] text-[var(--pk-faint)]">
+                      {t("Field operator", "የሜዳ አስተዳዳሪ")}
+                    </p>
+                  </div>
+                </div>
+                {operator.rating_count > 0 ? (
+                  <div className="mt-3 flex items-center gap-1.5">
+                    <PkStars score={operator.rating} size={12} />
+                    <span className="text-[0.8rem] font-semibold text-[var(--pk-muted)]">
+                      {operator.rating.toFixed(1)} ({operator.rating_count})
+                    </span>
+                  </div>
+                ) : null}
+                {operator.phone_number ? (
+                  <a
+                    href={`tel:${operator.phone_number}`}
+                    className="mt-3 inline-flex items-center gap-2 text-[0.85rem] text-[var(--pk-muted)] no-underline hover:text-[var(--pk-green)]"
+                  >
+                    <Phone className="h-3.5 w-3.5" />
+                    {operator.phone_number}
+                  </a>
+                ) : null}
+                <div className="[&>div]:border-[var(--pk-line)]">
+                  <OperatorFeedback
+                    operator={operator}
+                    fieldId={field.id}
+                    canReview={Boolean(user)}
+                    myReview={myOperatorReview}
+                  />
+                </div>
+              </>
+            ) : (
+              <p className="m-0 text-[0.85rem] text-[var(--pk-faint)]">
+                {t(
+                  "No operator has been assigned to this pitch yet.",
+                  "ለዚህ ሜዳ እስካሁን አስተዳዳሪ አልተመደበም",
+                )}
+              </p>
+            )}
+          </section>
+        </aside>
+      </div>
+    </>
+  );
+
   if (inConsole && user && profile) {
     const { duesOwed, notifCount } = await getConsoleCounts(user.id);
     return (
@@ -321,7 +655,7 @@ export default async function FieldDetailPage({
         title={field.name}
         titleAm={field.name}
       >
-        {body}
+        {consoleBody}
         <PlayerFootNote />
       </PlayerShell>
     );
@@ -369,6 +703,53 @@ function Stars({ score, size }: { score: number; size: number }) {
         </svg>
       ))}
     </>
+  );
+}
+
+/* ---- console helpers ---- */
+
+function ConsoleStat({
+  label, value, accent, fill,
+}: {
+  label: string;
+  value: string;
+  accent?: boolean;
+  /** Percentage for the thin strip under the value. */
+  fill?: number;
+}) {
+  return (
+    <div className="rounded-[1rem] border border-[var(--pk-line)] bg-[var(--pk-input)] px-3.5 py-3">
+      <p className="m-0 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-[var(--pk-faint)]">
+        {label}
+      </p>
+      <p className={`m-0 mt-1 text-[1.05rem] font-extrabold ${accent ? "text-[var(--pk-green)]" : "text-[var(--pk-ink-2)]"}`}>
+        {value}
+      </p>
+      {fill != null ? (
+        <div className="mt-2 h-1 overflow-hidden rounded-full bg-[var(--pk-track)]">
+          <div
+            className="h-full rounded-full bg-[var(--pk-green)]"
+            style={{ width: `${Math.max(0, Math.min(100, fill))}%` }}
+          />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function PkStars({ score, size }: { score: number; size: number }) {
+  const filled = Math.round(score);
+  return (
+    <span className="inline-flex gap-px" aria-hidden>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <Star
+          key={i}
+          size={size}
+          strokeWidth={1.6}
+          className={i <= filled ? "fill-amber-400 text-amber-400" : "text-[var(--pk-dim)]"}
+        />
+      ))}
+    </span>
   );
 }
 

@@ -1,11 +1,11 @@
 "use client";
 
 // ---------------------------------------------------------------------------
-// Player overview, built from the "Player Overview" artboard.
+// Player home, built from the "Player Overview" artboard.
 //
-// Reading down: an Anton greeting with the day's controls, four gradient
-// counters, the season chart paired with the group we want them to join, three
-// rings and a standing invitation to play tonight, then their stories.
+// Reading down: an Anton greeting with the day's controls and the story rings,
+// four gradient counters, the season chart paired with the group we want them
+// to join, then the three rings and the page footer.
 //
 // Every number is real. Where the artboard drew a decorative progress strip
 // under a counter, the strip below carries a measurement, and the comment on
@@ -16,10 +16,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  ArrowRight,
   CalendarDays,
   ChevronDown,
-  Globe,
   RefreshCw,
   ShieldCheck,
   Trophy,
@@ -80,17 +78,9 @@ export default function PlayerDashboard({
       profile={profile}
       duesOwed={stats.duesOwed}
       notifCount={stats.notifCount}
-      title="Overview"
-      titleAm="አጠቃላይ እይታ"
-      search
-      promo
-      dues={false}
-      chip="hello"
-      themeControl="switch"
-      settings
+      title="Home"
+      titleAm="መነሻ"
     >
-      <div className="pk-ovwrap">
-      <div className="pk-ovmain">
       <PlayerPageHead
         title={`${greetWord}, ${firstName}!`}
         actions={
@@ -111,6 +101,9 @@ export default function PlayerDashboard({
               {t("All groups", "ሁሉም ቡድኖች")}
               <ChevronDown className="h-3.5 w-3.5" />
             </Link>
+            <div className="pk-headstories">
+              <StoryRail stories={stories} />
+            </div>
           </>
         }
       />
@@ -204,12 +197,8 @@ export default function PlayerDashboard({
         </section>
       </div>
 
-      </div>
-
-      <aside className="pk-ovside">
-        <StoryRail stories={stories} />
-      {/* ---- rings + tonight, stacked under the stories ---- */}
-      <div className="pk-sidecards">
+      {/* ---- the three rings ---- */}
+      <div className="pk-ringrow">
         <Ring
           value={rel}
           color="var(--kx-pitch-light)"
@@ -242,21 +231,6 @@ export default function PlayerDashboard({
               : t("Every due settled", "እያንዳንዱ ክፍያ ተከፍሏል")
           }
         />
-
-        <Link href="/groups" className="pk-tonight">
-          <span className="pk-tonight__icon">
-            <Globe className="h-[22px] w-[22px]" />
-          </span>
-          <span>
-            <span className="pk-tonight__title">{t("Find a game tonight", "ዛሬ ማታ ጨዋታ ያግኙ")}</span>
-            <span className="pk-tonight__sub">
-              {t("Open groups near you have free slots.", "በአቅራቢያዎ ያሉ ክፍት ቡድኖች ነጻ ቦታ አላቸው።")}
-            </span>
-          </span>
-          <ArrowRight className="pk-tonight__arrow h-[18px] w-[18px]" strokeWidth={2.5} />
-        </Link>
-      </div>
-      </aside>
       </div>
 
       <PlayerFootNote />

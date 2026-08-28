@@ -5,20 +5,23 @@ import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
 
-/** Read-only star display. */
+/** Read-only star display. `embedded` swaps the greys for the console tokens. */
 export function StarRating({
   score,
   count,
   className,
   size = "sm",
+  embedded = false,
 }: {
   score: number;
   count?: number;
   className?: string;
   size?: "sm" | "md";
+  embedded?: boolean;
 }) {
   const t = useT();
   const px = size === "md" ? "h-5 w-5" : "h-3.5 w-3.5";
+  const empty = embedded ? "text-[var(--pk-dim)]" : "text-muted-foreground/40";
 
   return (
     <span className={cn("inline-flex items-center gap-1", className)}>
@@ -28,16 +31,23 @@ export function StarRating({
             key={i}
             className={cn(
               px,
-              i <= Math.round(score)
-                ? "fill-amber-400 text-amber-400"
-                : "text-muted-foreground/40",
+              i <= Math.round(score) ? "fill-amber-400 text-amber-400" : empty,
             )}
           />
         ))}
       </span>
-      <span className="text-sm font-semibold">{score.toFixed(1)}</span>
+      <span
+        className={cn("text-sm font-semibold", embedded && "text-[var(--pk-ink-2)]")}
+      >
+        {score.toFixed(1)}
+      </span>
       {typeof count === "number" && (
-        <span className="text-xs text-muted-foreground">
+        <span
+          className={cn(
+            "text-xs",
+            embedded ? "text-[var(--pk-faint)]" : "text-muted-foreground",
+          )}
+        >
           {count > 0
             ? t(`(${count} review${count > 1 ? "s" : ""})`, `(${count} ግምገማ)`)
             : t("(no reviews)", "(ግምገማ የለም)")}
@@ -55,19 +65,27 @@ export function StarInput({
   name,
   defaultValue = 0,
   label,
+  embedded = false,
 }: {
   name: string;
   defaultValue?: number;
   label?: string;
+  embedded?: boolean;
 }) {
   const t = useT();
   const [score, setScore] = useState(defaultValue);
   const [hover, setHover] = useState(0);
   const shown = hover || score;
+  const empty = embedded ? "text-[var(--pk-dim)]" : "text-muted-foreground/40";
 
   return (
     <div>
-      {label && <p className="mb-1.5 text-sm font-medium">{label}</p>}
+      {label &&
+        (embedded ? (
+          <p className="pk-label">{label}</p>
+        ) : (
+          <p className="mb-1.5 text-sm font-medium">{label}</p>
+        ))}
       <input type="hidden" name={name} value={score} />
       <div
         className="flex items-center gap-1"
@@ -91,15 +109,18 @@ export function StarInput({
             <Star
               className={cn(
                 "h-6 w-6 transition-colors",
-                i <= shown
-                  ? "fill-amber-400 text-amber-400"
-                  : "text-muted-foreground/40",
+                i <= shown ? "fill-amber-400 text-amber-400" : empty,
               )}
             />
           </button>
         ))}
         {score > 0 && (
-          <span className="ml-2 text-sm text-muted-foreground">
+          <span
+            className={cn(
+              "ml-2 text-sm",
+              embedded ? "text-[var(--pk-faint)]" : "text-muted-foreground",
+            )}
+          >
             {score}/5
           </span>
         )}

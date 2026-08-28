@@ -3,17 +3,19 @@
 // ---------------------------------------------------------------------------
 // Player profile, laid out the way LinkedIn lays out a person.
 //
-// One hero card: cover photo on top (drag a photo onto it to change it), the
-// avatar overlapping the cover's bottom left, the name block and Edit profile
-// on one row, and the five stat columns closing the card. Stories run as a
-// horizontal strip directly under the stats, full width. Then the football
-// record beside achievements, and match history closing the page.
+// The console headline opens the page with a way into the story archive.
+// Then one hero card: cover photo on top (drag a photo onto it to change it),
+// the avatar overlapping the cover's bottom left, the name block and Edit
+// profile on one row, and the five stat columns closing the card. Stories run
+// as a horizontal strip directly under the stats, full width. Then the
+// football record beside achievements, and match history closing the page.
 // ---------------------------------------------------------------------------
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarDays, Loader2, Pencil, Star, Trophy } from "lucide-react";
-import { PlayerShell, HeroSparks, PlayerFootNote } from "@/components/player/player-shell";
+import { Archive, CalendarDays, Loader2, Pencil, Star, Trophy } from "lucide-react";
+import { PlayerShell, PlayerPageHead, HeroSparks, PlayerFootNote } from "@/components/player/player-shell";
 import { HighlightsRow } from "@/components/player/player-stories";
 import { EditProfileModal } from "@/components/player/edit-profile-modal";
 import { MatchHistoryTable } from "@/components/player/match-history";
@@ -111,6 +113,16 @@ export function PlayerProfile({
       title="My profile"
       titleAm="የእኔ መገለጫ"
     >
+      <PlayerPageHead
+        title={t("My profile", "የእኔ መገለጫ")}
+        actions={
+          <Link href="/profile/archive" className="pk-ghostbtn">
+            <Archive className="h-3.5 w-3.5" />
+            {t("Story archive", "የታሪክ ማህደር")}
+          </Link>
+        }
+      />
+
       {/* ---- hero card ---- */}
       <section className="pk-li">
         <div className="pk-li__cover">
@@ -161,7 +173,7 @@ export function PlayerProfile({
           <div className="pk-li__inforow">
             <div className="pk-li__who">
               <div className="pk-li__namerow">
-                <h1 className="pk-li__name">{profile.full_name}</h1>
+                <h2 className="pk-li__name">{profile.full_name}</h2>
                 {/* The player mark, one drawing per theme. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/player-mark-light.png" alt="" className="pk-li__mark dark:hidden" />

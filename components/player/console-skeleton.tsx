@@ -24,22 +24,33 @@ function Ghost({
 export function ConsoleSkeleton() {
   return (
     <div className="pk pk-skel" aria-busy="true">
-      <aside className="pk-side">
-        <Ghost w="38px" h="38px" r="0.7rem" />
-        <Ghost w="30px" h="30px" r="50%" />
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem", marginTop: "0.5rem" }}>
-          {Array.from({ length: 7 }).map((_, i) => (
-            <Ghost key={i} w="38px" h="30px" r="0.7rem" />
-          ))}
+      <div className="pk-sidewrap">
+        <div className="pk-brand">
+          <Ghost w="96px" h="96px" r="50%" />
+          <Ghost w="150px" h="26px" r="0.5rem" />
         </div>
-      </aside>
+        <aside className="pk-side">
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+            {Array.from({ length: 7 }).map((_, i) => (
+              <Ghost key={i} w="100%" h="40px" r="0.8rem" />
+            ))}
+          </div>
+          <div className="pk-side__foot" style={{ gap: "0.5rem" }}>
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Ghost key={i} w="100%" h="36px" r="0.8rem" />
+            ))}
+          </div>
+        </aside>
+      </div>
       <div className="pk-body">
-        <header className="pk-header">
-          <Ghost w="130px" h="22px" r="999px" />
+        <header className="pk-header pk-header--wide">
+          <Ghost w="min(480px, 50%)" h="40px" r="999px" />
           <div className="pk-header__end">
-            <Ghost w="120px" h="34px" r="999px" />
+            <Ghost w="62px" h="34px" r="999px" />
+            <Ghost w="70px" h="34px" r="999px" />
             <Ghost w="38px" h="38px" r="50%" />
             <Ghost w="38px" h="38px" r="50%" />
+            <Ghost w="140px" h="34px" r="999px" />
           </div>
         </header>
         <main className="pk-main">

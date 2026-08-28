@@ -81,14 +81,23 @@ export function ReportStatusBadge({ status }: { status: ReportStatus }) {
   }
 }
 
-export function ApplicationStatusBadge({ status }: { status: ApplicationStatus }) {
+/** `embedded` draws the console's .pk-badge instead of the marketing pill. */
+export function ApplicationStatusBadge({
+  status,
+  embedded = false,
+}: {
+  status: ApplicationStatus;
+  embedded?: boolean;
+}) {
   const t = useT();
-  switch (status) {
-    case "accepted":
-      return <Badge variant="success">{t("Accepted", "ተቀባይነት አግኝቷል")}</Badge>;
-    case "rejected":
-      return <Badge variant="danger">{t("Rejected", "ተቀባይነት አላገኘም")}</Badge>;
-    default:
-      return <Badge variant="warning">{t("Pending", "በመጠባበቅ ላይ")}</Badge>;
+  const meta =
+    status === "accepted"
+      ? { tone: "success" as const, label: t("Accepted", "ተቀባይነት አግኝቷል") }
+      : status === "rejected"
+        ? { tone: "danger" as const, label: t("Rejected", "ተቀባይነት አላገኘም") }
+        : { tone: "warning" as const, label: t("Pending", "በመጠባበቅ ላይ") };
+  if (embedded) {
+    return <span className={`pk-badge pk-badge--${meta.tone}`}>{meta.label}</span>;
   }
+  return <Badge variant={meta.tone}>{meta.label}</Badge>;
 }

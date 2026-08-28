@@ -23,7 +23,7 @@ import type { DashboardNavItem } from "@/components/dashboard-shell";
  */
 
 export const playerNav: DashboardNavItem[] = [
-  { href: "/dashboard/player", label: "Overview", labelAm: "አጠቃላይ እይታ", mobileLabelAm: "አጠቃላይ", icon: Home },
+  { href: "/dashboard/player", label: "Home", labelAm: "መነሻ", icon: Home },
   { href: "/fields", label: "Browse fields", labelAm: "ሜዳዎችን ይመልከቱ", mobileLabel: "Fields", mobileLabelAm: "ሜዳዎች", icon: MapPin },
   { href: "/groups", label: "Find groups", labelAm: "ቡድኖች ያግኙ", mobileLabel: "Groups", mobileLabelAm: "ቡድኖች", icon: Users },
   { href: "/applications", label: "My applications", labelAm: "ማመልከቻዎቼ", mobileLabel: "Applications", mobileLabelAm: "ማመልከቻዎች", icon: ClipboardList },

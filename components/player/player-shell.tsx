@@ -1,18 +1,16 @@
 "use client";
 
 // ---------------------------------------------------------------------------
-// PlayerShell - the player console chrome from the "Player Overview" /
-// "Player Profile" artboards.
+// PlayerShell - the player console chrome from the "Player Overview" artboard.
 //
-// Left: a 78px icon rail that a toggle opens to 248px (the choice sticks in
-// localStorage). Overview gets the "Find a game tonight" promo card when the
-// rail is open. Top: the page title, an optional search box, then the dues
-// pill with "Pay dues", the language toggle, theme, notifications, and the
-// account chip. Below 1060px the rail hides and a bottom tab bar takes over.
+// Left: the logo sits on the canvas, always visible, and under it a rounded
+// panel that fits its own content: the seven sections, then Support, About
+// us, Contact us and Log out. Top: a search box, the sun and moon switch, the
+// language toggle, the settings gear, notifications and the "Hello, name"
+// chip. Below 1060px the rail hides and a bottom tab bar takes over.
 //
-// Two header dressings, one shell. The overview runs the wide search box, the
-// sun and moon switch, the settings gear and a "Hello, name" chip; every other
-// page runs the compact title, the dues pill and the handle chip.
+// The page title is not drawn. The Anton headline inside the page carries the
+// name, so the header stays the same band on every route.
 // ---------------------------------------------------------------------------
 
 import Link from "next/link";
@@ -20,7 +18,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Archive,
-  ArrowRight,
   Bell,
   ChevronDown,
   Info,
@@ -28,7 +25,7 @@ import {
   LifeBuoy,
   LogOut,
   Mail,
-  Menu,
+  MapPin,
   Moon,
   Search,
   Settings,
@@ -42,7 +39,6 @@ import { useTheme } from "@/components/theme-provider";
 import { cn, formatBirr, initials as toInitials } from "@/lib/utils";
 import type { Profile } from "@/types/database";
 
-const SIDE_KEY = "km-player-side";
 const CONTACT_EMAIL = "ethiookuasmeda@gmail.com";
 
 export function PlayerShell({
@@ -51,28 +47,25 @@ export function PlayerShell({
   notifCount,
   title,
   titleAm,
-  search = false,
-  promo = false,
-  dues = true,
-  chip = "handle",
-  themeControl = "icon",
-  settings = false,
+  search = true,
+  dues = false,
+  chip = "hello",
+  themeControl = "switch",
+  settings = true,
   children,
 }: {
   profile: Profile;
   duesOwed: number;
   notifCount: number;
-  /** Page title in the header. */
+  /** Names the page for assistive tech only; nothing in the header draws it. */
   title?: string;
   titleAm?: string;
   search?: boolean;
-  /** "Find a game tonight" card in the open rail (overview only). */
-  promo?: boolean;
-  /** The dues pill with "Pay dues". Off on the overview, where dues are a tile. */
+  /** The dues pill with "Pay dues". Off by default: dues live on their own page. */
   dues?: boolean;
-  /** "handle" shows @username, "hello" greets by first name (overview). */
+  /** "hello" greets by first name, "handle" shows @username. */
   chip?: "handle" | "hello";
-  /** "switch" is the sun and moon pair from the overview artboard. */
+  /** "switch" is the sun and moon pair from the artboard. */
   themeControl?: "icon" | "switch";
   /** The gear, which opens the profile with the edit dialog already up. */
   settings?: boolean;
@@ -82,11 +75,7 @@ export function PlayerShell({
   const router = useRouter();
   const { lang, toggle: toggleLang, t } = useLanguage();
   const { theme, toggle: toggleTheme } = useTheme();
-  const [open, setOpen] = useState(false);
-  const [hovering, setHovering] = useState(false);
   const [query, setQuery] = useState("");
-  // The rail opens while the pointer rests on it and stays open when pinned.
-  const expanded = open || hovering;
 
   // The "Me" menu on the account chip, LinkedIn style.
   const [meOpen, setMeOpen] = useState(false);
@@ -108,25 +97,7 @@ export function PlayerShell({
     };
   }, [meOpen]);
 
-  useEffect(() => {
-    try {
-      setOpen(localStorage.getItem(SIDE_KEY) === "open");
-    } catch {
-      /* no storage: stay collapsed */
-    }
-  }, []);
-  const toggleSide = () => {
-    setOpen((v) => {
-      try {
-        localStorage.setItem(SIDE_KEY, v ? "closed" : "open");
-      } catch {
-        /* ignore */
-      }
-      return !v;
-    });
-  };
-
-  // Longest matching href wins, so Overview doesn't glow on every subpage.
+  // Longest matching href wins, so Home doesn't glow on every subpage.
   const activeHref = playerNav.reduce<string | null>((best, item) => {
     const owns = pathname === item.href || pathname.startsWith(`${item.href}/`);
     if (!owns) return best;
@@ -143,104 +114,69 @@ export function PlayerShell({
 
   return (
     <div className="pk">
-      <aside
-        className={cn("pk-side", expanded && "pk-side--open")}
-        onMouseEnter={() => setHovering(true)}
-        onMouseLeave={() => setHovering(false)}
-      >
-        <button
-          type="button"
-          onClick={toggleSide}
-          aria-label={t("Toggle navigation", "አሰሳን ቀያይር")}
-          aria-expanded={expanded}
-          className="pk-side__toggle"
-        >
-          <Menu className="h-[17px] w-[17px]" />
-        </button>
-
-        <Link href="/dashboard/player" className="pk-side__brand notranslate" translate="no">
-          <LogoMark className="h-[30px] w-[30px] shrink-0" idPrefix="pk-rail" />
-          <span className="pk-side__word">
+      <div className="pk-sidewrap">
+        <Link href="/dashboard/player" className="pk-brand notranslate" translate="no">
+          <LogoMark className="pk-brand__mark" idPrefix="pk-rail" />
+          <span className="pk-brand__word">
             Kuas<span className="text-[var(--kx-pitch-light)]">Meda</span>
           </span>
         </Link>
 
-        {promo && (
-          <Link href="/groups" className="pk-side__promo">
-            <p className="pk-side__promo-title">{t("Find a game tonight", "ዛሬ ማታ ጨዋታ ያግኙ")}</p>
-            <p className="pk-side__promo-sub">
-              {t("Open groups near you have free slots.", "በአቅራቢያዎ ያሉ ክፍት ቡድኖች ነጻ ቦታ አላቸው።")}
-            </p>
-            <span className="pk-side__promo-arrow">
-              <ArrowRight className="h-3.5 w-3.5" />
-            </span>
-          </Link>
-        )}
+        <aside className="pk-side">
+          <nav className="pk-nav">
+            {playerNav.map((item) => {
+              const Icon = item.icon;
+              const active = item.href === activeHref;
+              const label = t(item.label, item.labelAm);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  title={label}
+                  aria-current={active ? "page" : undefined}
+                  className={cn("pk-nav__link", active && "is-active")}
+                >
+                  <span className="pk-nav__icon">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="pk-nav__label">{label}</span>
+                </Link>
+              );
+            })}
+          </nav>
 
-        <nav className="pk-nav">
-          {playerNav.map((item) => {
-            const Icon = item.icon;
-            const active = item.href === activeHref;
-            const label = t(item.label, item.labelAm);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                title={label}
-                aria-current={active ? "page" : undefined}
-                className={cn("pk-nav__link", active && "is-active")}
-              >
-                <span className="pk-nav__icon">
-                  <Icon className="h-4 w-4" />
-                </span>
-                <span className="pk-nav__label">{label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="pk-side__foot">
-          <Link href="/support" title={t("Support", "ድጋፍ")} className="pk-nav__link">
-            <span className="pk-nav__icon">
-              <LifeBuoy className="h-4 w-4" />
-            </span>
-            <span className="pk-nav__label">{t("Support", "ድጋፍ")}</span>
-          </Link>
-          <Link href="/about" title={t("About us", "ስለ እኛ")} className="pk-nav__link">
-            <span className="pk-nav__icon">
-              <Info className="h-4 w-4" />
-            </span>
-            <span className="pk-nav__label">{t("About us", "ስለ እኛ")}</span>
-          </Link>
-          <a href={`mailto:${CONTACT_EMAIL}`} title={t("Contact us", "ያግኙን")} className="pk-nav__link">
-            <span className="pk-nav__icon">
-              <Mail className="h-4 w-4" />
-            </span>
-            <span className="pk-nav__label">{t("Contact us", "ያግኙን")}</span>
-          </a>
-          <LogoutButton
-            variant="ghost"
-            className={cn(
-              "pk-nav__link h-auto rounded-[0.7rem] px-3 py-[0.55rem] text-[0.82rem] font-semibold text-[var(--pk-muted)] hover:bg-[var(--pk-hover)] hover:text-[var(--pk-green)]",
-              open ? "justify-start" : "justify-center",
-            )}
-          >
-            <span className="pk-nav__icon">
-              <LogOut className="h-4 w-4" />
-            </span>
-            <span className="pk-nav__label">{t("Log out", "ይውጡ")}</span>
-          </LogoutButton>
-          <p className="pk-side__mail">{CONTACT_EMAIL}</p>
-        </div>
-      </aside>
+          <div className="pk-side__foot">
+            <Link href="/support" title={t("Support", "ድጋፍ")} className="pk-nav__link">
+              <span className="pk-nav__icon">
+                <LifeBuoy className="h-5 w-5" />
+              </span>
+              <span className="pk-nav__label">{t("Support", "ድጋፍ")}</span>
+            </Link>
+            <Link href="/about" title={t("About us", "ስለ እኛ")} className="pk-nav__link">
+              <span className="pk-nav__icon">
+                <Info className="h-5 w-5" />
+              </span>
+              <span className="pk-nav__label">{t("About us", "ስለ እኛ")}</span>
+            </Link>
+            <a href={`mailto:${CONTACT_EMAIL}`} title={t("Contact us", "ያግኙን")} className="pk-nav__link">
+              <span className="pk-nav__icon">
+                <Mail className="h-5 w-5" />
+              </span>
+              <span className="pk-nav__label">{t("Contact us", "ያግኙን")}</span>
+            </a>
+            <LogoutButton variant="ghost" className="pk-nav__link pk-nav__link--out">
+              <span className="pk-nav__icon">
+                <LogOut className="h-5 w-5" />
+              </span>
+              <span className="pk-nav__label">{t("Log out", "ይውጡ")}</span>
+            </LogoutButton>
+            <p className="pk-side__mail">{CONTACT_EMAIL}</p>
+          </div>
+        </aside>
+      </div>
 
       <div className="pk-body">
         <header className={cn("pk-header", search && "pk-header--wide")}>
-          {title && (
-            <h1 className={cn("pk-header__title", search && "pk-header__title--lg")}>
-              {t(title, titleAm ?? title)}
-            </h1>
-          )}
           {search && (
             <form
               role="search"
@@ -435,7 +371,9 @@ export function PlayerShell({
           </div>
         </header>
 
-        <main className="pk-main">{children}</main>
+        <main className="pk-main" aria-label={title ? t(title, titleAm ?? title) : undefined}>
+          {children}
+        </main>
       </div>
 
       <nav aria-label={t("Player sections", "የተጫዋች ክፍሎች")} className="pk-bottomnav">
@@ -510,21 +448,50 @@ export function PlayerPageHead({
   );
 }
 
-/** The slim navy band that closes every player page, cut from the site footer. */
+/** The page footer from the artboard: greyscale mark, the line, three ways to reach us. */
 export function PlayerFootNote() {
   const { t } = useLanguage();
   return (
     <footer className="pk-footbar">
-      <p className="pk-footbar__line">
-        <span>© 2026 <strong>Kuas Meda</strong>.</span>
-        <span aria-hidden>·</span>
-        <span>{t("All rights reserved.", "መብቱ በህግ የተጠበቀ ነው።")}</span>
-        <span aria-hidden>·</span>
-        <span>{t("Built for Addis Ababa.", "ለአዲስ አበባ የተሰራ።")}</span>
-      </p>
-      <a className="pk-footbar__mail" href={`mailto:${CONTACT_EMAIL}`}>
-        {t("Contact us @", "ያግኙን @")} {CONTACT_EMAIL}
-      </a>
+      <div>
+        <Link href="/dashboard/player" className="pk-footbar__brand notranslate" translate="no">
+          <span>
+            <LogoMark className="h-[34px] w-[34px]" idPrefix="pk-foot" />
+          </span>
+          <span className="pk-footbar__word">
+            Kuas<span className="text-[var(--kx-pitch-light)]">Meda</span>
+          </span>
+        </Link>
+        <p className="pk-footbar__line">
+          © 2026 Kuas Meda. · {t("All rights reserved.", "መብቱ በህግ የተጠበቀ ነው።")}
+        </p>
+      </div>
+      <div className="pk-footbar__end">
+        <div className="pk-footbar__social">
+          <a
+            href="https://maps.google.com/?q=Addis+Ababa"
+            target="_blank"
+            rel="noopener"
+            aria-label="Google Maps"
+            title="Google Maps"
+          >
+            <MapPin className="h-[18px] w-[18px]" />
+          </a>
+          <a
+            href="https://www.google.com/search?q=Kuas+Meda"
+            target="_blank"
+            rel="noopener"
+            aria-label="Google"
+            title="Google"
+          >
+            <Search className="h-[18px] w-[18px]" />
+          </a>
+          <a href={`mailto:${CONTACT_EMAIL}`} aria-label="Email" title={CONTACT_EMAIL}>
+            <Mail className="h-[18px] w-[18px]" />
+          </a>
+        </div>
+        <p className="pk-footbar__built">{t("Built for Addis Ababa.", "ለአዲስ አበባ የተሰራ።")}</p>
+      </div>
     </footer>
   );
 }

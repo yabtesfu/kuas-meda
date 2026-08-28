@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { requireRole } from "@/lib/auth/require-role";
 import { getBookableFieldsWithAvailableSlots } from "@/lib/data/fields";
 import { getConsoleCounts } from "@/lib/data/player";
@@ -32,7 +34,15 @@ export default async function CreateGroupPage() {
       title="Create a group"
       titleAm="ቡድን ይፍጠሩ"
     >
-      <PlayerPageHead title={t("Create a group", "ቡድን ይፍጠሩ")} />
+      <PlayerPageHead
+        title={t("Create a group", "ቡድን ይፍጠሩ")}
+        actions={
+          <Link href="/groups" className="pk-ghostbtn">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            {t("Back to groups", "ወደ ቡድኖች ተመለስ")}
+          </Link>
+        }
+      />
       <CreateGroupForm fields={fields} embedded />
       <PlayerFootNote />
     </PlayerShell>

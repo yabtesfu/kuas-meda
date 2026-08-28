@@ -36,7 +36,7 @@ export function MatchHistoryTable({
         <p className="pk-empty__sub">
           {t("Join an open group and your games will show up here.", "ክፍት ቡድን ይቀላቀሉ፤ ጨዋታዎችዎ እዚህ ይታያሉ።")}
         </p>
-        <Link href="/groups" className="pk-btn pk-btn--primary" style={{ fontSize: "0.82rem" }}>
+        <Link href="/groups" className="pk-btn pk-btn--primary pk-btn--sm">
           {t("Find a game", "ጨዋታ ያግኙ")}
         </Link>
       </div>
@@ -66,12 +66,18 @@ export function MatchHistoryTable({
       {rows.map((m) => (
         <div key={`${m.id}-${m.date}`} className="pk-table__row">
           <span>
-            <Link href={`/groups/${m.id}`} className="hover:text-[var(--pk-green)]">
+            <Link href={`/groups/${m.id}`} className="no-underline hover:text-[var(--pk-green)]">
               {m.title}
             </Link>
           </span>
           <span>
-            {m.fieldName} · {m.subCity}
+            <Link
+              href={`/fields/${m.fieldId}`}
+              className="text-[var(--pk-muted)] no-underline hover:text-[var(--pk-green)]"
+            >
+              {m.fieldName}
+            </Link>{" "}
+            · {m.subCity}
           </span>
           <span>{matchDateLabel(m, lang)}</span>
           <span>{badge(m.status)}</span>

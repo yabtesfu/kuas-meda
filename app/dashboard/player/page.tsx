@@ -3,7 +3,7 @@ import { getFeaturedGroup, getPlayerStats } from "@/lib/data/player";
 import { getOwnStories } from "@/lib/data/stories";
 import PlayerDashboard from "./player-client";
 
-export const metadata = { title: "Overview" };
+export const metadata = { title: "Home" };
 
 /**
  * Player overview. Server-side gate: only players get in. Every number on the
