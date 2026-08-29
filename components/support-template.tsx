@@ -3,20 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  BadgeCheck,
-  CalendarX,
-  ChevronDown,
-  ChevronRight,
-  CircleHelp,
-  Clock,
-  Lightbulb,
-  Mail,
-  MapPin,
-  MessageSquare,
   Send,
-  ShieldAlert,
-  UserRound,
-  Wallet,
 } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { useT } from "@/lib/i18n";
@@ -28,22 +15,6 @@ type Topic = "booking" | "payment" | "account" | "safety" | "feedback";
 type Submitted = { reference: string; firstName: string };
 
 const SUPPORT_EMAIL = "ethiookuasmeda@gmail.com";
-
-/**
- * Support runs Mon to Sat, 8:00 to 20:00 in Addis Ababa. Read from the
- * Addis clock, not the visitor's, so a player abroad sees the same badge.
- */
-function supportOpenNow(now = new Date()) {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Africa/Addis_Ababa",
-    weekday: "short",
-    hour: "numeric",
-    hour12: false,
-  }).formatToParts(now);
-  const weekday = parts.find((p) => p.type === "weekday")?.value ?? "";
-  const hour = Number(parts.find((p) => p.type === "hour")?.value ?? "0") % 24;
-  return weekday !== "Sun" && hour >= 8 && hour < 20;
-}
 
 /** The pin that floats beside the form: our logo mark, lit like neon. */
 function FloatingPin() {
@@ -105,19 +76,14 @@ function FloatingPin() {
  */
 /**
  * `embedded` renders the page as one block inside a console shell (the
- * operator's /dashboard/operator/support): a <div> rather than a second
- * <main>, no negative top margin, rounded corners, and the aurora kept
- * inside the block instead of covering the console rail.
- *
- * `inConsole` is the player's version: no canvas at all, just .pk-card sections
- * dropped straight into the PlayerShell main, which pads and centers them.
+ * operator's /dashboard/operator/support and the player's /support): a <div>
+ * rather than a second <main>, no negative top margin, rounded corners, and
+ * the aurora kept inside the block instead of covering the console rail.
  */
 export function SupportTemplate({
   embedded = false,
-  inConsole = false,
 }: {
   embedded?: boolean;
-  inConsole?: boolean;
 }) {
   const t = useT();
   const Root = embedded ? "div" : "main";
@@ -128,16 +94,6 @@ export function SupportTemplate({
   const [submitted, setSubmitted] = React.useState<Submitted | null>(null);
   const [sendError, setSendError] = React.useState<string | null>(null);
   const [openFaq, setOpenFaq] = React.useState(0);
-  // Clock dependent, so it settles after mount and the server markup stays
-  // identical to the first client paint.
-  const [openNow, setOpenNow] = React.useState<boolean | null>(null);
-
-  React.useEffect(() => {
-    if (!inConsole) return;
-    setOpenNow(supportOpenNow());
-    const timer = window.setInterval(() => setOpenNow(supportOpenNow()), 60_000);
-    return () => window.clearInterval(timer);
-  }, [inConsole]);
 
   const topics: { key: Topic; label: string }[] = [
     { key: "booking", label: t("Booking", "ቦታ ማስያዣ") },
@@ -284,329 +240,6 @@ export function SupportTemplate({
       messageRef.current?.focus({ preventScroll: true });
       messageRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     });
-  }
-
-  if (inConsole) {
-    const helpTopics: { key: Topic; icon: React.ReactNode; title: string; desc: string }[] = [
-      {
-        key: "booking",
-        icon: <CalendarX className="h-4 w-4" />,
-        title: t("Cancel or change a field booking", "የሜዳ ማስያዣ ይሰርዙ ወይም ይቀይሩ"),
-        desc: t("Field, date, and booking reference", "ሜዳ፣ ቀን እና የማስያዣ ማጣቀሻ"),
-      },
-      {
-        key: "payment",
-        icon: <Wallet className="h-4 w-4" />,
-        title: t("Dues, receipts, and refunds", "ክፍያዎች፣ ደረሰኞች እና ተመላሽ ገንዘብ"),
-        desc: t("Anything about money you paid or owe", "ስለከፈሉት ወይም ስለሚከፍሉት ገንዘብ ማንኛውም ነገር"),
-      },
-      {
-        key: "account",
-        icon: <UserRound className="h-4 w-4" />,
-        title: t("Username, password, and profile", "የተጠቃሚ ስም፣ የይለፍ ቃል እና መገለጫ"),
-        desc: t("Signing in, your details, your photos", "መግባት፣ ዝርዝሮችዎ፣ ፎቶዎችዎ"),
-      },
-      {
-        key: "safety",
-        icon: <ShieldAlert className="h-4 w-4" />,
-        title: t("Report unsafe behavior", "አደገኛ ባህሪን ሪፖርት ያድርጉ"),
-        desc: t("Who, where, and when", "ማን፣ የት እና መቼ"),
-      },
-      {
-        key: "feedback",
-        icon: <Lightbulb className="h-4 w-4" />,
-        title: t("Tell us what to improve", "ምን እንደሚሻሻል ይንገሩን"),
-        desc: t("Ideas, praise, and rough edges", "ሀሳቦች፣ ምስጋና እና ጉድለቶች"),
-      },
-    ];
-
-    return (
-      <>
-        <div className={styles.consoleGrid}>
-          <section className="pk-card">
-            <div className="pk-card__head">
-              <span className="pk-card__icon">
-                <MessageSquare className="h-4 w-4" />
-              </span>
-              <div>
-                <h2 className="pk-card__title">{t("Contact support", "ድጋፍ ያግኙ")}</h2>
-                <p className="pk-card__desc">
-                  {t(
-                    "Tell us what happened and include the useful details. We'll organize the request so the right kind of help is easy to find.",
-                    "ምን እንደተከሰተ እና ጠቃሚ ዝርዝሮችን ይንገሩን። ትክክለኛውን እገዛ በቀላሉ ለማግኘት ጥያቄዎን እናደራጃለን።",
-                  )}
-                </p>
-              </div>
-            </div>
-
-            {submitted ? (
-              <div className={styles.consoleSent} aria-live="polite">
-                <span className={`pk-card__icon pk-card__icon--lg ${styles.consoleSentIcon}`}>
-                  <BadgeCheck className="h-5 w-5" />
-                </span>
-                <p className={styles.consoleSentTitle}>
-                  {t(
-                    `Request sent, ${submitted.firstName}. We'll reply within one business day.`,
-                    `ጥያቄው ተልኳል፣ ${submitted.firstName}። በአንድ የስራ ቀን ውስጥ ምላሽ እንሰጣለን።`,
-                  )}
-                </p>
-                <p className="pk-help">
-                  {t("Keep this reference for any follow up.", "ለማንኛውም ክትትል ይህን ማጣቀሻ ያስቀምጡ።")}
-                </p>
-                <span className={`pk-badge pk-badge--success ${styles.consoleSentRef}`}>
-                  {submitted.reference}
-                </span>
-                <button
-                  type="button"
-                  className="pk-btn pk-btn--secondary pk-btn--sm"
-                  onClick={startOver}
-                >
-                  {t("Send another request", "ሌላ ጥያቄ ይላኩ")}
-                </button>
-              </div>
-            ) : (
-              <form ref={formRef} className="pk-form" onSubmit={submit} noValidate>
-                <div>
-                  <span className="pk-label">{t("Topic", "ርዕስ")}</span>
-                  <div className={styles.consoleChips} role="group" aria-label={t("Topic", "ርዕስ")}>
-                    {topics.map((item) => (
-                      <button
-                        key={item.key}
-                        type="button"
-                        onClick={() => setTopic(item.key)}
-                        aria-pressed={topic === item.key}
-                        className={`${styles.consoleChip} ${topic === item.key ? styles.consoleChipOn : ""}`}
-                      >
-                        {item.label}
-                      </button>
-                    ))}
-                  </div>
-                  <input type="hidden" name="topic" value={topic} />
-                </div>
-
-                <div className={styles.consoleFields}>
-                  <div>
-                    <label className="pk-label" htmlFor="support-name">
-                      {t("Full name", "ሙሉ ስም")}
-                    </label>
-                    <input
-                      id="support-name"
-                      name="fullName"
-                      type="text"
-                      required
-                      autoComplete="name"
-                      className="pk-input"
-                      placeholder={t("Abel Tesfaye", "አቤል ተስፋዬ")}
-                    />
-                  </div>
-                  <div>
-                    <label className="pk-label" htmlFor="support-email">
-                      {t("Email", "ኢሜይል")}
-                    </label>
-                    <input
-                      id="support-email"
-                      name="email"
-                      type="email"
-                      required
-                      autoComplete="email"
-                      className="pk-input"
-                      placeholder="abel@example.com"
-                    />
-                  </div>
-                  <div>
-                    <label className="pk-label" htmlFor="support-phone">
-                      {t("Phone (optional)", "ስልክ (አማራጭ)")}
-                    </label>
-                    <input
-                      id="support-phone"
-                      name="phone"
-                      type="tel"
-                      autoComplete="tel"
-                      className="pk-input"
-                      placeholder="+251 9..."
-                    />
-                  </div>
-                  <div>
-                    <label className="pk-label" htmlFor="support-role">
-                      {t("I use Kuas Meda as...", "Kuas Meda ን የምጠቀመው...")}
-                    </label>
-                    <select
-                      id="support-role"
-                      name="role"
-                      required
-                      defaultValue="player"
-                      className="pk-input"
-                    >
-                      <option value="player">{t("Player", "ተጫዋች")}</option>
-                      <option value="organizer">{t("Organizer", "አዘጋጅ")}</option>
-                      <option value="operator">{t("Field operator", "የሜዳ አንቀሳቃሽ")}</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="pk-label" htmlFor="support-message">
-                    {t("Tell us what happened", "ምን እንደተከሰተ ይንገሩን")}
-                  </label>
-                  <textarea
-                    ref={messageRef}
-                    id="support-message"
-                    name="message"
-                    rows={4}
-                    required
-                    minLength={20}
-                    className="pk-input pk-input--area"
-                    placeholder={t(
-                      "Include the field or group name, date, and what you expected to happen...",
-                      "የሜዳውን ወይም የቡድኑን ስም፣ ቀን እና ምን እንዲሆን እንደጠበቁ ያካትቱ...",
-                    )}
-                  />
-                  <p className="pk-help">
-                    {t("At least 20 characters.", "ቢያንስ 20 ፊደላት።")}
-                  </p>
-                </div>
-
-                <label className={styles.consoleConsent}>
-                  <input type="checkbox" name="consent" required />
-                  {t(
-                    "I agree that Kuas Meda may use these details to review and respond to this request.",
-                    "Kuas Meda እነዚህን ዝርዝሮች ጥያቄውን ለመገምገም እና ምላሽ ለመስጠት እንዲጠቀም ተስማምቻለሁ።",
-                  )}
-                </label>
-
-                {sendError && (
-                  <p role="alert" className="pk-alert text-[#dc2626] dark:text-[#f87171]">
-                    {sendError}
-                  </p>
-                )}
-
-                <div className={styles.consoleFoot}>
-                  <button type="submit" className="pk-btn pk-btn--primary" disabled={submitting}>
-                    <Send className="h-3.5 w-3.5" />
-                    {submitting
-                      ? t("Sending...", "በመላክ ላይ...")
-                      : t("Send support request", "የድጋፍ ጥያቄ ላክ")}
-                  </button>
-                </div>
-              </form>
-            )}
-          </section>
-
-          <div className={styles.consoleSide}>
-            <section className="pk-card">
-              <div className="pk-card__head pk-card__head--between">
-                <div>
-                  <span className="pk-card__icon">
-                    <Mail className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <h2 className="pk-card__title">{t("Reach us", "ያግኙን")}</h2>
-                    <p className="pk-card__desc">
-                      {t("Typical response within one business day", "መደበኛ ምላሽ በአንድ የስራ ቀን ውስጥ")}
-                    </p>
-                  </div>
-                </div>
-                {openNow !== null && (
-                  <span className={`pk-badge ${openNow ? "pk-badge--success" : "pk-badge--muted"}`}>
-                    {openNow ? t("Open now", "አሁን ክፍት ነው") : t("Closed now", "አሁን ዝግ ነው")}
-                  </span>
-                )}
-              </div>
-              <div className="pk-record__row">
-                <span>{t("Email", "ኢሜይል")}</span>
-                <span>
-                  <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-[var(--pk-green)]">
-                    {SUPPORT_EMAIL}
-                  </a>
-                </span>
-              </div>
-              <div className="pk-record__row">
-                <span>
-                  <MapPin className="mr-1.5 inline h-3.5 w-3.5 align-[-2px]" />
-                  {t("Location", "አድራሻ")}
-                </span>
-                <span>{t("Addis Ababa, Ethiopia", "አዲስ አበባ፣ ኢትዮጵያ")}</span>
-              </div>
-              <div className="pk-record__row">
-                <span>
-                  <Clock className="mr-1.5 inline h-3.5 w-3.5 align-[-2px]" />
-                  {t("Support hours", "የድጋፍ ሰዓቶች")}
-                </span>
-                <span>{t("Mon to Sat · 8:00 to 20:00 EAT", "ከሰኞ እስከ ቅዳሜ · ከ8:00 እስከ 20:00")}</span>
-              </div>
-            </section>
-
-            <section className="pk-card">
-              <div className="pk-card__head">
-                <span className="pk-card__icon">
-                  <CircleHelp className="h-4 w-4" />
-                </span>
-                <div>
-                  <h2 className="pk-card__title">{t("Help topics", "የእገዛ ርዕሶች")}</h2>
-                  <p className="pk-card__desc">
-                    {t("Pick one and the form takes that topic.", "አንዱን ይምረጡ፣ ቅጹ ያንን ርዕስ ይይዛል።")}
-                  </p>
-                </div>
-              </div>
-              {helpTopics.map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  className={styles.consoleTopic}
-                  onClick={() => pickTopic(item.key)}
-                >
-                  <span className="pk-card__icon">{item.icon}</span>
-                  <span className={styles.consoleTopicText}>
-                    <span className={`block ${styles.consoleTopicTitle}`}>{item.title}</span>
-                    <span className={`block ${styles.consoleTopicDesc}`}>{item.desc}</span>
-                  </span>
-                  <ChevronRight className={`h-4 w-4 ${styles.consoleTopicArrow}`} />
-                </button>
-              ))}
-            </section>
-          </div>
-        </div>
-
-        <section className="pk-card">
-          <div className="pk-card__head">
-            <span className="pk-card__icon">
-              <CircleHelp className="h-4 w-4" />
-            </span>
-            <div>
-              <h2 className="pk-card__title">
-                {t("Answers to your top questions", "ለዋና ጥያቄዎችዎ መልሶች")}
-              </h2>
-              <p className="pk-card__desc">
-                {t(
-                  "A few quick answers before you send a request.",
-                  "ጥያቄ ከመላክዎ በፊት ጥቂት ፈጣን መልሶች።",
-                )}
-              </p>
-            </div>
-          </div>
-          <div className={styles.consoleFaq}>
-            {faqs.map((item, index) => {
-              const open = openFaq === index;
-              return (
-                <button
-                  key={item.q}
-                  type="button"
-                  className={`${styles.consoleFaqItem} ${open ? styles.consoleFaqOpen : ""}`}
-                  aria-expanded={open}
-                  onClick={() => setOpenFaq(open ? -1 : index)}
-                >
-                  <span className={styles.consoleFaqQ}>
-                    <span className={styles.consoleFaqQText}>{item.q}</span>
-                    <ChevronDown className={`h-4 w-4 ${styles.consoleFaqChevron}`} />
-                  </span>
-                  {open && <span className={styles.consoleFaqA}>{item.a}</span>}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      </>
-    );
   }
 
   return (

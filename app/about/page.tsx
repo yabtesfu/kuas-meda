@@ -45,7 +45,7 @@ export default async function AboutPage() {
             </Link>
           }
         />
-        <AboutContent inConsole />
+        <AboutContent embedded />
       </PlayerShell>
     );
   }

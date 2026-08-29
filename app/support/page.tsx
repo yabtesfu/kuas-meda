@@ -47,7 +47,7 @@ export default async function SupportPage() {
             </a>
           }
         />
-        <SupportTemplate inConsole />
+        <SupportTemplate embedded />
       </PlayerShell>
     );
   }
