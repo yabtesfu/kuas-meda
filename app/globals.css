@@ -36,7 +36,7 @@
   --font-stack-heavy: var(--font-heavy), var(--font-sans), var(--font-ethiopic), system-ui, sans-serif;
   /* One dial for every button on the product: height, padding, label size,
      icon size and the glow grain all multiply through it. */
-  --kx-btn-scale: 3;
+  --kx-btn-scale: 1;
 
   /* -- display type: Anton tier + sans tier ------------------------------ */
   --kx-t-editorial: clamp(2.1rem, 5.6vw, 4.6rem);   /* the 7 Anton headings */
@@ -1312,6 +1312,7 @@
     color 0.5s ease;
 }
 .rf-cta__btns {
+  --kx-btn-scale: 2.4;
   margin-top: var(--kx-s-6);
   display: flex;
   flex-wrap: wrap;
@@ -1325,6 +1326,9 @@
   font-family: var(--font-stack-heavy);
   font-weight: 900;
   letter-spacing: 0.015em;
+}
+@media (max-width: 640px) {
+  .rf-cta__btns { --kx-btn-scale: 1.6; }
 }
 
 /* Hover: the whole card lights up together, globe grows, copy lifts and
@@ -2515,13 +2519,6 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link[data-
 .gnav-link:focus-visible svg {
   transform: translateY(-1px) scale(1.1) rotate(-6deg);
 }
-
-/* Header chrome cannot carry the product's full button scale: at 3x the two
-   auth pills stand taller than the bar and crowd the links pill onto the
-   logo. The header runs its own dial, half again the base size, so the pills
-   keep their presence and the bar keeps its geometry. */
-.site-nav-end,
-.site-nav-mobile { --kx-btn-scale: 1.5; }
 
 /* The two auth pills speak in gothic capitals. Doubled class beats the
    button base utilities without touching them anywhere else. */
@@ -4442,13 +4439,13 @@ html[lang="am"] .about-step-card__number { letter-spacing: 0.04em; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 3.5rem;
+  height: 7rem;
   margin-top: clamp(2rem, 3.5vw, 3rem);
   border-radius: 9999px;
-  padding: 0 2.25rem;
+  padding: 0 4.5rem;
   color: #fff;
   background: #16a34a;
-  font-size: 1.05rem;
+  font-size: 2.1rem;
   font-weight: 700;
   transition: transform 0.2s ease-out, box-shadow 0.25s ease-out, background-color 0.2s ease-out;
 }
@@ -6356,18 +6353,11 @@ html:not(.dark) .bfe-cta:hover {
 }
 .pk-btn:hover { transform: translateY(-1px); }
 .pk-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-.pk-btn--primary {
-  background: linear-gradient(150deg, #22c55e, #15803d);
-  color: #fff;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
+.pk-btn--primary { background: linear-gradient(150deg, #22c55e, #15803d); color: #fff; }
 .pk-btn--secondary {
   background: transparent;
   color: var(--pk-ink);
   border-color: var(--pk-line-2);
-  font-style: italic;
-  font-weight: 700;
 }
 .pk-btn--secondary:hover { background: var(--pk-hover); border-color: rgba(34, 197, 94, 0.4); }
 .pk-btn--block { width: 100%; margin-top: 1.1rem; font-size: calc(0.8rem * var(--kx-btn-scale)); }
@@ -7081,33 +7071,31 @@ html:not(.dark) .bfe-cta:hover {
   .pk-spin { animation: none !important; }
 }
 
-/* A phone is 390 wide: at the full scale a three word label wraps into three
-   lines and a card button pushes past its card. The dial eases to half again
-   the base size below the tablet breakpoint; the header already sits there. */
-@media (max-width: 640px) {
-  :root { --kx-btn-scale: 1.5; }
-}
-
 /* ==========================================================================
-   Button faces. Every action is still a 900 weight pill on the heavy stack;
-   the face on top of that says what kind of action it is. Caps for the
-   institutional move (secondary, destructive, the console primary), italic
-   for the quiet alternative (outline, ghost link, hero ghost), bold for the
-   plain ghost, and the glow for the one button on a surface that matters.
-   Doubled selectors beat the Tailwind utilities the Button component sets.
+   Button faces for the marketing CTAs. The product keeps its 900 weight pill
+   on the heavy stack; the landing hero, the final CTA and the about page
+   scale up (each scopes --kx-btn-scale) and speak in the Wise manner: a heavy
+   geometric grotesque, uppercase, tracked tight, set in Jost. Doubled
+   selectors beat the Tailwind utilities the Button component sets.
    ========================================================================== */
-.kx-btn-caps.kx-btn-caps {
+.kx-btn-wise.kx-btn-wise {
+  font-family: var(--font-wise), "Futura", "Century Gothic", var(--font-stack-heavy);
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: -0.02em;
+  line-height: 1;
 }
-.kx-btn-italic.kx-btn-italic {
-  font-style: italic;
-  font-weight: 700;
-  letter-spacing: 0.01em;
+.kx-btn-wise.kx-btn-wise svg { stroke-width: 2.5; }
+
+/* The login button: a flat pale green with ink on it, the Wise template. */
+.kx-btn-mint.kx-btn-mint {
+  background: #4ade80;
+  color: #06130b;
 }
-.kx-btn-bold.kx-btn-bold {
-  font-weight: 900;
-  letter-spacing: -0.01em;
+.kx-btn-mint.kx-btn-mint:hover,
+.kx-btn-mint.kx-btn-mint:active {
+  background: #22c55e;
+  color: #06130b;
 }
 
 /* The glow: a charcoal glass pill with lime light bleeding in from the lower
@@ -7168,4 +7156,11 @@ html:not(.dark) .bfe-cta:hover {
 }
 @media (prefers-reduced-motion: reduce) {
   .kx-btn-glow.kx-btn-glow { transition: none; }
+}
+
+/* The about page's opening pair, on the marketing dial. */
+.about-hero__ctas { --kx-btn-scale: 2.2; }
+@media (max-width: 640px) {
+  .about-hero__ctas { --kx-btn-scale: 1.5; }
+  .about-final__btn { height: 5rem; padding: 0 3rem; font-size: 1.5rem; }
 }

@@ -8,17 +8,14 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // The face rides on the variant: the primary glows, the navy and the
-        // destructive speak in capitals, the outline and the link lean italic,
-        // the ghost stays plain bold. Recipes live in globals.css.
-        default: "kx-btn-glow bg-pitch text-white hover:bg-pitch-dark active:bg-pitch-dark",
+        default: "bg-pitch text-white hover:bg-pitch-dark active:bg-pitch-dark",
         secondary:
-          "kx-btn-caps bg-navy text-white hover:bg-navy-800 active:bg-navy-800",
+          "bg-navy text-white hover:bg-navy-800 active:bg-navy-800",
         outline:
-          "kx-btn-italic border border-border bg-card text-foreground hover:bg-muted active:bg-muted",
-        ghost: "kx-btn-bold text-foreground hover:bg-muted active:bg-muted",
-        destructive: "kx-btn-caps bg-red-600 text-white hover:bg-red-700 active:bg-red-700",
-        link: "kx-btn-italic text-pitch underline-offset-4 hover:underline active:underline",
+          "border border-border bg-card text-foreground hover:bg-muted active:bg-muted",
+        ghost: "text-foreground hover:bg-muted active:bg-muted",
+        destructive: "bg-red-600 text-white hover:bg-red-700 active:bg-red-700",
+        link: "text-pitch underline-offset-4 hover:underline active:underline",
       },
       size: {
         // Every dimension multiplies through --kx-btn-scale (globals.css), so

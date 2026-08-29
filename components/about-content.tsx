@@ -87,8 +87,8 @@ export async function AboutContent({
               "አዲስ አበባ ማንም ሊከታተለው ከሚችለው በላይ በፍጥነት ሜዳዎችን እየገነባች ነው። Kuas Meda በእጅ የሚሰራውን የሜዳ አስተዳደር ለሰዓት ክፍተቶች፣ ለቡድኖች እና ለማስያዣዎች ወደ አንድ ግልጽ ዲጂታል ስርዓት ይለውጣል",
             )}
           </p>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-            <Button asChild size="lg">
+          <div className="about-hero__ctas mt-10 flex flex-wrap items-center justify-center gap-3">
+            <Button asChild size="lg" className="kx-btn-glow kx-btn-wise">
               <Link href="/signup">
                 {t("Get started", "ይጀምሩ")}
                 <ArrowRight className="h-4 w-4" />
@@ -98,7 +98,7 @@ export async function AboutContent({
               asChild
               size="lg"
               variant="outline"
-              className="border-slate-300 bg-transparent text-slate-900 hover:bg-slate-900/5 hover:text-slate-900 active:bg-slate-900/5 dark:border-white/25 dark:text-white dark:hover:bg-white/10 dark:hover:text-white dark:active:bg-white/10"
+              className="kx-btn-wise border-slate-300 bg-transparent text-slate-900 hover:bg-slate-900/5 hover:text-slate-900 active:bg-slate-900/5 dark:border-white/25 dark:text-white dark:hover:bg-white/10 dark:hover:text-white dark:active:bg-white/10"
             >
               <Link href="/fields">{t("Explore fields", "ሜዳዎችን ይመልከቱ")}</Link>
             </Button>
@@ -277,7 +277,7 @@ export async function AboutContent({
                 "ተጫዋቾች ሜዳዎችን እንዲያገኙ፣ ቡድኖችን እንዲቀላቀሉ፣ የሰዓት ክፍተቶችን እንዲይዙ እና የዕለት ተዕለት እግር ኳስን ወደ በተሻለ የተደራጀ የማህበረሰብ ተሞክሮ እንዲቀይሩ ብልጥ መንገድ እየገነባን ነው",
               )}
             </p>
-            <Link href="/fields" className="about-final__btn">
+            <Link href="/fields" className="about-final__btn kx-btn-wise">
               {t("Explore fields", "ሜዳዎችን ይመልከቱ")}
             </Link>
           </div>

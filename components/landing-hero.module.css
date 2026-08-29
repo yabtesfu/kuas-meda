@@ -9,13 +9,11 @@
 
 .hero {
   position: relative;
-  /* 100vh of stage + exactly the scrub distance. 35vh: one confident wheel
-   * flick covers the whole handoff. The old 75vh read as a dead zone, the
-   * visitor flicked once, watched the copy fade, and had to flick again
-   * before the next band owned the screen. Keep this in step with the 0.35
-   * divisors in landing-hero.tsx and the band's -35vh overlap in
-   * way-and-problem.module.css; the three describe one distance. */
-  height: 135vh;
+  /* 100vh of stage + 50vh of sticky scrub. The next band rises over the stuck
+   * stage and owns the screen at half a viewport of scroll (see .band in
+   * way-and-problem.module.css); the 0.5 divisors in landing-hero.tsx are the
+   * same distance. */
+  height: 150vh;
   background: #070c10;
   /* Tuck under the sticky site header so the photo runs to the very top. */
   margin-top: -5.3rem;
@@ -186,6 +184,7 @@
   line-height: 1.6;
 }
 .ctas {
+  --kx-btn-scale: 2;
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
@@ -218,7 +217,6 @@
   backdrop-filter: blur(8px);
   color: #e9f0f2;
   font-weight: 700;
-  font-style: italic;
 }
 .btnGhost:hover {
   border-color: #2fd66f;
@@ -328,6 +326,7 @@
 /* --- phone: the pair stacks full width so the labels stay on one line ---- */
 @media (max-width: 640px) {
   .ctas {
+    --kx-btn-scale: 1.2;
     flex-direction: column;
     align-items: stretch;
   }

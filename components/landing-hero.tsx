@@ -86,7 +86,7 @@ export function LandingHero() {
       } else {
         const y = window.scrollY || document.documentElement.scrollTop;
         // The same scrub span the loop below uses, so the two stay in step.
-        const p = Math.min(1, Math.max(0, y / (window.innerHeight * 0.35)));
+        const p = Math.min(1, Math.max(0, y / (window.innerHeight * 0.5)));
         // 0.66 lands the swap at roughly a 78% whiteout, where it cannot be
         // seen.
         next = p >= 0.66;
@@ -127,9 +127,9 @@ export function LandingHero() {
 
     const tick = () => {
       const y = window.scrollY || document.documentElement.scrollTop;
-      // The scrub spans the full sticky overlap (135vh - 100vh), so the
+      // The scrub spans the full sticky overlap (150vh - 100vh), so the
       // crossfade lasts the whole handoff instead of finishing early.
-      const p = Math.min(1, Math.max(0, y / (window.innerHeight * 0.35)));
+      const p = Math.min(1, Math.max(0, y / (window.innerHeight * 0.5)));
       const e = easeInOut(p);
 
       // Skip the style writes while nothing changed (idle, or fully handed
@@ -226,10 +226,10 @@ export function LandingHero() {
                 )}
               </p>
               <div className={styles.ctas}>
-                <Link href="/fields" className={`${styles.btn} ${styles.btnPrimary} kx-btn-glow`}>
+                <Link href="/fields" className={`${styles.btn} ${styles.btnPrimary} kx-btn-glow kx-btn-wise`}>
                   {t("Browse fields", "ሜዳዎችን ይመልከቱ")} <span aria-hidden>↗</span>
                 </Link>
-                <Link href="/groups" className={`${styles.btn} ${styles.btnGhost}`}>
+                <Link href="/groups" className={`${styles.btn} ${styles.btnGhost} kx-btn-wise`}>
                   {t("Find an open group", "ክፍት ቡድን ያግኙ")} <span aria-hidden>→</span>
                 </Link>
               </div>

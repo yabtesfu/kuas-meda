@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Anton, Inter } from "next/font/google";
+import { Space_Grotesk, Anton, Inter, Jost } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
@@ -24,6 +24,9 @@ const spaceGrotesk = Space_Grotesk({
 });
 // Bold condensed display, reserved for the .kx-editorial tier.
 const anton = Anton({ subsets: ["latin"], weight: "400", variable: "--font-anton" });
+// The marketing CTAs speak in a heavy geometric grotesque, tight uppercase in
+// the Wise manner. Jost is the Futura cut Google serves; .kx-btn-wise uses it.
+const jost = Jost({ subsets: ["latin"], variable: "--font-wise", display: "swap" });
 // Button text, and nothing else. See --font-stack-heavy in globals.css.
 const inter = Inter({
   subsets: ["latin"],
@@ -59,7 +62,7 @@ export default async function RootLayout({
     <html
       lang={lang}
       translate="no"
-      className={`notranslate ${spaceGrotesk.variable} ${anton.variable} ${inter.variable} ${ethiopic.variable}`}
+      className={`notranslate ${spaceGrotesk.variable} ${anton.variable} ${inter.variable} ${jost.variable} ${ethiopic.variable}`}
       suppressHydrationWarning
     >
       <head>

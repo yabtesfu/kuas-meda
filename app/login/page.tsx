@@ -416,7 +416,7 @@ export default function LoginPage() {
             }
           />
 
-          <Button type="submit" size="lg" className="w-full" disabled={loading || passkeyBusy}>
+          <Button type="submit" size="lg" className="w-full kx-btn-mint" disabled={loading || passkeyBusy}>
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             {loading ? t("Logging in…", "በመግባት ላይ…") : t("Log in", "ይግቡ")}
           </Button>
