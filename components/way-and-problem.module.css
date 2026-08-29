@@ -16,9 +16,12 @@
    * while the photo fades into this background beneath them. The top edge is
    * soft on purpose; a hard line would read as a wipe. */
   z-index: 10;
-  /* Exactly the hero's sticky overlap, so the band starts rising from the
-   * very first scrolled pixel and tops out at one viewport of scroll. */
-  margin-top: -35vh;
+  /* Rests one viewport down and rises over the stuck hero. With scroll driven
+   * animations the layout top is half a viewport up and the band starts
+   * translated down by the difference, so it climbs at twice the scroll speed
+   * and owns the screen after half a screen of scrolling; elsewhere it sits at
+   * the hero's sticky overlap and arrives at scroll speed. */
+  margin-top: -50vh;
   background:
     linear-gradient(
       180deg,
@@ -31,6 +34,27 @@
   padding-block: clamp(4rem, 9vw, 8rem);
   /* No overflow clip: the phone is transformed up out of this box while it
    * flies in from the hero, and a clip here would decapitate the flight. */
+}
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .band {
+      margin-top: -100vh;
+      animation-name: bandRise;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 50vh;
+    }
+  }
+}
+@keyframes bandRise {
+  from {
+    transform: translate3d(0, 50vh, 0);
+  }
+  to {
+    transform: none;
+  }
 }
 
 .frame {

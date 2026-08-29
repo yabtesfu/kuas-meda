@@ -24,9 +24,9 @@ const easeInOutCubic = (x: number) =>
  *
  * The phone always lives in its slot: the flight is expressed purely as a
  * transform away from that home position (translate + scale + one rotateX
- * backflip), so nothing about it touches layout. Geometry is measured once
- * (and on resize), which makes each frame arithmetic plus one composited
- * transform. Once it lands, the loop stops for good and the feed starts.
+ * backflip), so nothing about it touches layout. Each frame reads two
+ * rectangles and writes one composited transform. Once it lands, the loop
+ * stops for good and the feed starts.
  */
 export function WayAndProblem() {
   const t = useT();
@@ -50,40 +50,41 @@ export function WayAndProblem() {
 
     let raf = 0;
     let stopped = false;
-    // Cached geometry: origin in viewport space (it rides the sticky hero,
-    // so it holds still while stuck), slot in document space.
-    let originX = 0;
-    let originY = 0;
+    // The band carrying the slot climbs at twice the scroll speed where the
+    // browser animates it (see .band in the module CSS) and at scroll speed
+    // elsewhere, so progress is read off the slot's real position each frame
+    // rather than the scroll offset: 0 where the slot rests with the page at
+    // the top, 1 once it is centred in the viewport.
+    let origin: HTMLElement | null = null;
+    let restTop = 0;
+    let centerTop = 0;
     let scaleFrom = 1;
-    let slotX = 0;
-    let slotDocY = 0;
-    let endScroll = 1;
 
     const measure = () => {
-      const origin = document.getElementById(PHONE_ORIGIN_ID);
+      origin = document.getElementById(PHONE_ORIGIN_ID);
       const slotBox = slot.getBoundingClientRect();
-      const y = window.scrollY || document.documentElement.scrollTop;
       if (!origin || !slotBox.width) return false;
-      const originBox = origin.getBoundingClientRect();
-      originX = originBox.left;
-      originY = originBox.top;
-      scaleFrom = originBox.width / slotBox.width;
-      slotX = slotBox.left;
-      slotDocY = slotBox.top + y;
-      // The journey ends with the slot centred in the viewport.
-      endScroll = Math.max(1, slotDocY - (window.innerHeight - slotBox.height) / 2);
+      const y = window.scrollY || document.documentElement.scrollTop;
+      scaleFrom = origin.getBoundingClientRect().width / slotBox.width;
+      // Exact at the top of the page. Loaded part way down it assumes scroll
+      // speed, which only shapes the curve; landing is still the centred slot.
+      restTop = slotBox.top + y;
+      centerTop = (window.innerHeight - slotBox.height) / 2;
       return true;
     };
 
     const frame = () => {
-      const y = window.scrollY || document.documentElement.scrollTop;
-      const p = Math.min(1, Math.max(0, y / endScroll));
+      const anchor = origin;
+      if (!anchor) return;
+      const slotBox = slot.getBoundingClientRect();
+      const originBox = anchor.getBoundingClientRect();
+      const p = clamp01((restTop - slotBox.top) / Math.max(1, restTop - centerTop));
       const move = easeInOutCubic(clamp01((p - 0.1) / 0.9));
       const spin = easeInOutCubic(clamp01((p - 0.06) / 0.82));
 
       // Offset from the phone's real position in the slot back to the hero.
-      const dx = (1 - move) * (originX - slotX);
-      const dy = (1 - move) * (originY - (slotDocY - y));
+      const dx = (1 - move) * (originBox.left - slotBox.left);
+      const dy = (1 - move) * (originBox.top - slotBox.top);
       const scale = 1 + (1 - move) * (scaleFrom - 1);
 
       phone.style.transform =
