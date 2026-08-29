@@ -19,7 +19,6 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { LogoMark } from "@/components/logo";
 import { TiltCard } from "@/components/tilt-card";
 import { ScaleField } from "@/components/scale-field";
@@ -88,20 +87,14 @@ export async function AboutContent({
             )}
           </p>
           <div className="about-hero__ctas mt-10 flex flex-wrap items-center justify-center gap-3">
-            <Button asChild size="lg" className="kx-btn-glow kx-btn-wise">
-              <Link href="/signup">
-                {t("Get started", "ይጀምሩ")}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="kx-btn-wise border-slate-300 bg-transparent text-slate-900 hover:bg-slate-900/5 hover:text-slate-900 active:bg-slate-900/5 dark:border-white/25 dark:text-white dark:hover:bg-white/10 dark:hover:text-white dark:active:bg-white/10"
-            >
-              <Link href="/fields">{t("Explore fields", "ሜዳዎችን ይመልከቱ")}</Link>
-            </Button>
+            <Link href="/signup" className="km-btn km-btn-split">
+              {t("Get started", "ይጀምሩ")}
+              <span className="km-chip" aria-hidden>→</span>
+            </Link>
+            <Link href="/fields" className="km-btn km-btn-split km-btn-split-ghost">
+              {t("Explore fields", "ሜዳዎችን ይመልከቱ")}
+              <span className="km-chip" aria-hidden>→</span>
+            </Link>
           </div>
         </Reveal>
       </section>
@@ -277,7 +270,7 @@ export async function AboutContent({
                 "ተጫዋቾች ሜዳዎችን እንዲያገኙ፣ ቡድኖችን እንዲቀላቀሉ፣ የሰዓት ክፍተቶችን እንዲይዙ እና የዕለት ተዕለት እግር ኳስን ወደ በተሻለ የተደራጀ የማህበረሰብ ተሞክሮ እንዲቀይሩ ብልጥ መንገድ እየገነባን ነው",
               )}
             </p>
-            <Link href="/fields" className="about-final__btn kx-btn-wise">
+            <Link href="/fields" className="about-final__btn">
               {t("Explore fields", "ሜዳዎችን ይመልከቱ")}
             </Link>
           </div>

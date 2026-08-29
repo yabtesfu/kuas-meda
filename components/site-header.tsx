@@ -170,7 +170,7 @@ export function SiteHeader() {
       {/* One cohesive floating pill: brand · links · actions */}
       <div className={cn("site-nav-shell", !user && "site-nav-shell--bare")}>
         <div className="site-nav-logo">
-          <Logo markClassName="h-14 w-14" wordClassName="text-2xl" />
+          <Logo markClassName="h-14 w-14" wordClassName="text-2xl site-nav-word" />
         </div>
 
         {/* Center: primary links (desktop) */}

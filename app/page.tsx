@@ -133,19 +133,12 @@ export default async function HomePage() {
                 )}
               </p>
               <div className="rf-cta__btns">
-                <Button asChild size="lg" className="kx-btn-glow kx-btn-wise">
-                  <Link href="/signup">
-                    {t("Get started free", "በነጻ ይጀምሩ")} <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button
-                  asChild
-                  size="lg"
-                  variant="outline"
-                  className="kx-btn-wise border-white/25 bg-white/5 text-white hover:bg-white/10 hover:text-white active:bg-white/10"
-                >
-                  <Link href="/about">{t("See how it works", "እንዴት እንደሚሰራ ይመልከቱ")}</Link>
-                </Button>
+                <Link href="/signup" className="km-btn km-btn-primary">
+                  {t("Get started free", "በነጻ ይጀምሩ")} <span aria-hidden>→</span>
+                </Link>
+                <Link href="/about" className="km-btn km-btn-ghost">
+                  {t("See how it works", "እንዴት እንደሚሰራ ይመልከቱ")}
+                </Link>
               </div>
             </div>
           </Reveal>

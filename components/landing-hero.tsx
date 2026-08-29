@@ -226,10 +226,10 @@ export function LandingHero() {
                 )}
               </p>
               <div className={styles.ctas}>
-                <Link href="/fields" className={`${styles.btn} ${styles.btnPrimary} kx-btn-glow kx-btn-wise`}>
+                <Link href="/fields" className="km-btn km-btn-primary">
                   {t("Browse fields", "ሜዳዎችን ይመልከቱ")} <span aria-hidden>↗</span>
                 </Link>
-                <Link href="/groups" className={`${styles.btn} ${styles.btnGhost} kx-btn-wise`}>
+                <Link href="/groups" className="km-btn km-btn-link">
                   {t("Find an open group", "ክፍት ቡድን ያግኙ")} <span aria-hidden>→</span>
                 </Link>
               </div>
