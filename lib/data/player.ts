@@ -2,7 +2,7 @@ import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
 import { todayInAddis } from "@/lib/fields/availability";
-import type { GroupDue, GroupWithRelations } from "@/types/database";
+import type { GroupDue, GroupRole, GroupStatus, GroupWithRelations } from "@/types/database";
 
 /**
  * Everything the player console's numbers are made of - matches, groups,
@@ -23,6 +23,32 @@ export interface MatchRow {
   end: string;
   price: number;
   status: "upcoming" | "attended" | "removed";
+}
+
+/** One line of the dues ledger, with its group named. */
+export interface DueRow {
+  id: string;
+  groupId: string;
+  groupTitle: string;
+  /** yyyy-mm-01 */
+  period: string;
+  amount: number;
+  status: GroupDue["status"];
+  /** yyyy-mm-dd: the day it was marked, else the day it was raised. */
+  date: string;
+}
+
+/** A group the player is active in. */
+export interface MembershipRow {
+  groupId: string;
+  title: string;
+  players: number;
+  maxPlayers: number;
+  fieldId: string;
+  fieldName: string;
+  subCity: string;
+  captain: boolean;
+  status: GroupStatus;
 }
 
 export interface PlayerStats {
@@ -56,6 +82,16 @@ export interface PlayerStats {
   location: string | null;
   /** Things waiting on the player: pending applications + unpaid dues. */
   notifCount: number;
+  /** Every due, newest first. */
+  dues: DueRow[];
+  /** Groups the player is active in, most recently joined first. */
+  memberships: MembershipRow[];
+  /** First photo of each field on the player's record, by field id. */
+  fieldCovers: Record<string, string>;
+  /** Applications that were accepted. */
+  acceptedApplications: number;
+  /** Team-mate ratings that scored behavior 4 or 5. */
+  positiveRatings: number;
 }
 
 const BUCKETS = 8;
@@ -82,14 +118,22 @@ export const EMPTY_PLAYER_STATS: PlayerStats = {
   perfectStreakDays: 0,
   location: null,
   notifCount: 0,
+  dues: [],
+  memberships: [],
+  fieldCovers: {},
+  acceptedApplications: 0,
+  positiveRatings: 0,
 };
 
 type MemberRow = {
   status: "active" | "removed";
   removed_at: string | null;
   joined_at: string;
+  role_in_group: GroupRole;
   group: GroupWithRelations | null;
 };
+
+type DueWithGroup = GroupDue & { group: { title: string } | null };
 
 const DAY_MS = 86_400_000;
 /** yyyy-mm-dd -> a Date pinned to noon UTC, so day maths never slips a day. */
@@ -102,13 +146,18 @@ export async function getPlayerStats(
   const supabase = await createClient();
   if (!supabase) return EMPTY_PLAYER_STATS;
 
-  const [membersRes, duesRes, ratingsRes, createdRes, appsRes] = await Promise.all([
+  const [membersRes, duesRes, ratingsRes, createdRes, appsRes, acceptedRes] = await Promise.all([
     supabase
       .from("group_members")
-      .select("status, removed_at, joined_at, group:groups(*, field:fields(*), slot:field_slots(*))")
+      .select(
+        "status, removed_at, joined_at, role_in_group, group:groups(*, field:fields(*), slot:field_slots(*))",
+      )
       .eq("player_id", userId),
-    supabase.from("group_dues").select("*").eq("player_id", userId),
-    supabase.from("ratings").select("attendance_score").eq("rated_player_id", userId),
+    supabase.from("group_dues").select("*, group:groups(title)").eq("player_id", userId),
+    supabase
+      .from("ratings")
+      .select("attendance_score, behavior_score")
+      .eq("rated_player_id", userId),
     supabase
       .from("groups")
       .select("id", { count: "exact", head: true })
@@ -118,11 +167,18 @@ export async function getPlayerStats(
       .select("id", { count: "exact", head: true })
       .eq("player_id", userId)
       .eq("status", "pending"),
+    supabase
+      .from("group_applications")
+      .select("id", { count: "exact", head: true })
+      .eq("player_id", userId)
+      .eq("status", "accepted"),
   ]);
 
   const members = (membersRes.data as MemberRow[] | null) ?? [];
-  const dues = (duesRes.data as GroupDue[] | null) ?? [];
-  const ratings = (ratingsRes.data as { attendance_score: number }[] | null) ?? [];
+  const dues = (duesRes.data as DueWithGroup[] | null) ?? [];
+  const ratings =
+    (ratingsRes.data as { attendance_score: number; behavior_score: number | null }[] | null) ??
+    [];
 
   const todayIso = todayInAddis();
   const today = dayDate(todayIso);
@@ -157,6 +213,25 @@ export async function getPlayerStats(
   const upcoming = history
     .filter((h) => h.status === "upcoming")
     .sort((a, b) => (a.date < b.date ? -1 : 1));
+
+  // --- Groups the player is in, newest first --------------------------------
+  const memberships: MembershipRow[] = members
+    .filter((m) => m.status === "active" && m.group?.field && m.group.status !== "cancelled")
+    .sort((a, b) => (a.joined_at < b.joined_at ? 1 : -1))
+    .map((m) => {
+      const g = m.group!;
+      return {
+        groupId: g.id,
+        title: g.title,
+        players: g.current_players,
+        maxPlayers: g.max_players,
+        fieldId: g.field!.id,
+        fieldName: g.field!.name,
+        subCity: g.field!.sub_city,
+        captain: m.role_in_group === "captain",
+        status: g.status,
+      };
+    });
 
   // --- Buckets: 8 weeks / 8 months, index 7 = now ---------------------------
   const weekIndex = (iso: string) => {
@@ -197,7 +272,17 @@ export async function getPlayerStats(
   let unpaidCount = 0;
   let paidCount = 0;
   let lastUnpaidAt: string | null = null;
+  const dueRows: DueRow[] = [];
   for (const d of dues) {
+    dueRows.push({
+      id: d.id,
+      groupId: d.group_id,
+      groupTitle: d.group?.title ?? "",
+      period: d.period_month.slice(0, 10),
+      amount: Number(d.amount),
+      status: d.status,
+      date: (d.marked_at ?? d.created_at).slice(0, 10),
+    });
     if (d.status === "paid") {
       totalSpent += Number(d.amount);
       const paidIso = (d.marked_at ?? d.created_at).slice(0, 10);
@@ -214,6 +299,7 @@ export async function getPlayerStats(
       if (!lastUnpaidAt || d.created_at > lastUnpaidAt) lastUnpaidAt = d.created_at;
     }
   }
+  dueRows.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 
   // --- Clean-record streak -------------------------------------------------
   const lastRemoval = members
@@ -235,6 +321,20 @@ export async function getPlayerStats(
         (ratings.reduce((s, r) => s + r.attendance_score, 0) / (ratings.length * 5)) * 100,
       )
     : 100;
+
+  // --- One photo per field on the record ------------------------------------
+  const fieldIds = [...new Set(history.map((h) => h.fieldId))];
+  const fieldCovers: Record<string, string> = {};
+  if (fieldIds.length) {
+    const { data } = await supabase
+      .from("field_images")
+      .select("field_id, url, sort_order")
+      .in("field_id", fieldIds)
+      .order("sort_order");
+    for (const img of (data as { field_id: string; url: string }[] | null) ?? []) {
+      if (!fieldCovers[img.field_id]) fieldCovers[img.field_id] = img.url;
+    }
+  }
 
   return {
     matchesPlayed: played.length,
@@ -260,6 +360,11 @@ export async function getPlayerStats(
     perfectStreakDays,
     location: history[0]?.subCity ?? null,
     notifCount: (appsRes.count ?? 0) + unpaidCount,
+    dues: dueRows,
+    memberships,
+    fieldCovers,
+    acceptedApplications: acceptedRes.count ?? 0,
+    positiveRatings: ratings.filter((r) => (r.behavior_score ?? 0) >= 4).length,
   };
 }
 

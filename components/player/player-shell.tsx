@@ -5,7 +5,7 @@
 //
 // Left: the logo sits on the canvas, always visible, and under it a rounded
 // panel that fits its own content: the seven sections, then Support, About
-// us, Contact us and Log out. Top: a search box, the sun and moon switch, the
+// us and Log out. Top: a search box, the sun and moon switch, the
 // language toggle, the settings gear, notifications and the "Hello, name"
 // chip. Below 1060px the rail hides and a bottom tab bar takes over.
 //
@@ -160,12 +160,6 @@ export function PlayerShell({
               </span>
               <span className="pk-nav__label">{t("About us", "ስለ እኛ")}</span>
             </Link>
-            <a href={`mailto:${CONTACT_EMAIL}`} title={t("Contact us", "ያግኙን")} className="pk-nav__link">
-              <span className="pk-nav__icon">
-                <Mail className="h-5 w-5" />
-              </span>
-              <span className="pk-nav__label">{t("Contact us", "ያግኙን")}</span>
-            </a>
             <LogoutButton variant="ghost" className="pk-nav__link pk-nav__link--out">
               <span className="pk-nav__icon">
                 <LogOut className="h-5 w-5" />

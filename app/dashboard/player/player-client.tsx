@@ -16,11 +16,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  ArrowRight,
   CalendarDays,
   ChevronDown,
   RefreshCw,
   ShieldCheck,
   Trophy,
+  Users,
   Wallet,
 } from "lucide-react";
 import { LogoMark } from "@/components/logo";
@@ -92,13 +94,13 @@ export default function PlayerDashboard({
             >
               <RefreshCw className={`h-[15px] w-[15px] ${refreshing ? "pk-spin" : ""}`} />
             </button>
-            <Link href="/dashboard/player/matches" className="pk-ghostbtn">
-              <CalendarDays className="h-3.5 w-3.5" />
-              {t("Today", "ዛሬ")}
-            </Link>
             <Link href="/groups" className="pk-ghostbtn">
               {t("All groups", "ሁሉም ቡድኖች")}
               <ChevronDown className="h-3.5 w-3.5" />
+            </Link>
+            <Link href="/dashboard/player/matches" className="pk-ghostbtn">
+              <CalendarDays className="h-3.5 w-3.5" />
+              {t("Today", "ዛሬ")}
             </Link>
             <div className="pk-headstories">
               <StoryRail stories={stories} />
@@ -149,7 +151,7 @@ export default function PlayerDashboard({
 
         <section className="pk-featured">
           <h3 className="pk-featured__title">{t("Featured group", "የተመረጠ ቡድን")}</h3>
-          <div className="pk-featured__rings">
+          <div className="pk-featured__rings pk-featured__rings--live">
             <span />
             <span />
             <span />
@@ -196,8 +198,8 @@ export default function PlayerDashboard({
         </section>
       </div>
 
-      {/* ---- the three rings ---- */}
-      <div className="pk-ringrow">
+      {/* ---- the three rings and the way into tonight's game ---- */}
+      <div className="pk-ringrow pk-ringrow--cta">
         <Ring
           value={rel}
           color="var(--kx-pitch-light)"
@@ -230,6 +232,18 @@ export default function PlayerDashboard({
               : t("Every due settled", "እያንዳንዱ ክፍያ ተከፍሏል")
           }
         />
+        <Link href="/groups" className="pk-tonight">
+          <span className="pk-tonight__icon">
+            <Users className="h-[22px] w-[22px]" />
+          </span>
+          <span>
+            <span className="pk-tonight__title">{t("Find a game tonight", "ዛሬ ማታ ጨዋታ ያግኙ")}</span>
+            <span className="pk-tonight__sub">
+              {t("Open groups near you have free slots.", "በአቅራቢያዎ ክፍት ቦታዎች አሉ።")}
+            </span>
+          </span>
+          <ArrowRight className="h-[18px] w-[18px]" />
+        </Link>
       </div>
 
     </PlayerShell>
