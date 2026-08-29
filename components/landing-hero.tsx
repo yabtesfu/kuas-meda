@@ -56,6 +56,59 @@ export function LandingHero() {
     };
   }, [schedule]);
 
+  // The sticky chrome sits on this stage's photography, so globals.css gives it
+  // the on-dark treatment in both themes for as long as [data-hero-stage] is on
+  // the page and this attribute is not. Releasing it hands the chrome back to
+  // the theme, and the moment to do that is while the stage is whiting out
+  // underneath: by then the surface is pale enough for dark nav ink to read,
+  // and the theme's own scrim has nothing left to show up against.
+  //
+  // Deliberately its own listener rather than a branch of the rAF loop below:
+  // that loop is gated on prefers-reduced-motion, and legible chrome is not a
+  // motion preference. With reduced motion nothing whitens, so the release
+  // waits for the stage itself to leave instead.
+  useEffect(() => {
+    const body = document.body;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let released: boolean | null = null;
+
+    const sync = () => {
+      let next: boolean;
+      if (reduced) {
+        // No whiteout plays under reduced motion, so a scroll fraction would
+        // swap the chrome while the photo is still beneath it. Geometry is the
+        // honest test there: release only once the hero has scrolled out from
+        // under the header.
+        const hero = rootRef.current?.firstElementChild;
+        const header = document.querySelector(".site-header");
+        const headerBottom = header ? header.getBoundingClientRect().bottom : 96;
+        next = hero ? hero.getBoundingClientRect().bottom <= headerBottom : true;
+      } else {
+        const y = window.scrollY || document.documentElement.scrollTop;
+        // The same scrub span the loop below uses, so the two stay in step.
+        const p = Math.min(1, Math.max(0, y / (window.innerHeight * 0.75)));
+        // 0.66 lands the swap at roughly a 78% whiteout, where it cannot be
+        // seen.
+        next = p >= 0.66;
+      }
+      if (next !== released) {
+        released = next;
+        body.toggleAttribute("data-chrome-released", next);
+      }
+    };
+
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    return () => {
+      window.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+      // Leaving the landing page takes the hero with it, so the attribute has to
+      // go too, or the next route keeps chrome that is waiting on a stage.
+      body.removeAttribute("data-chrome-released");
+    };
+  }, []);
+
   // Scroll scrub: the copy lifts and fades, the photo darkens, the stage eases
   // back. One rAF loop drives all of it, in both directions.
   useEffect(() => {
@@ -127,7 +180,7 @@ export function LandingHero() {
 
   return (
     <div ref={rootRef}>
-      <section className={styles.hero} aria-label={t("Kuas Meda", "ኳስ ሜዳ")}>
+      <section data-hero-stage className={styles.hero} aria-label={t("Kuas Meda", "ኳስ ሜዳ")}>
         <div ref={stageRef} className={styles.stage}>
           {SLIDES.map((slide, index) => (
             <div
