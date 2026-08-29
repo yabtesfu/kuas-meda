@@ -226,7 +226,7 @@ export function LandingHero() {
                 )}
               </p>
               <div className={styles.ctas}>
-                <Link href="/fields" className={`${styles.btn} ${styles.btnPrimary}`}>
+                <Link href="/fields" className={`${styles.btn} ${styles.btnPrimary} kx-btn-glow`}>
                   {t("Browse fields", "ሜዳዎችን ይመልከቱ")} <span aria-hidden>↗</span>
                 </Link>
                 <Link href="/groups" className={`${styles.btn} ${styles.btnGhost}`}>
