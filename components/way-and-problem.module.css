@@ -16,7 +16,9 @@
    * while the photo fades into this background beneath them. The top edge is
    * soft on purpose; a hard line would read as a wipe. */
   z-index: 10;
-  margin-top: -60vh;
+  /* Exactly the hero's sticky overlap, so the band starts rising from the
+   * very first scrolled pixel and tops out at one viewport of scroll. */
+  margin-top: -35vh;
   background:
     linear-gradient(
       180deg,
@@ -29,12 +31,6 @@
   padding-block: clamp(4rem, 9vw, 8rem);
   /* No overflow clip: the phone is transformed up out of this box while it
    * flies in from the hero, and a clip here would decapitate the flight. */
-}
-/* Short viewports: less room above the fold, so less overlap. */
-@media (max-height: 700px) {
-  .band {
-    margin-top: -40vh;
-  }
 }
 
 .frame {

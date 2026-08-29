@@ -86,7 +86,7 @@ export function LandingHero() {
       } else {
         const y = window.scrollY || document.documentElement.scrollTop;
         // The same scrub span the loop below uses, so the two stay in step.
-        const p = Math.min(1, Math.max(0, y / (window.innerHeight * 0.75)));
+        const p = Math.min(1, Math.max(0, y / (window.innerHeight * 0.35)));
         // 0.66 lands the swap at roughly a 78% whiteout, where it cannot be
         // seen.
         next = p >= 0.66;
@@ -127,9 +127,9 @@ export function LandingHero() {
 
     const tick = () => {
       const y = window.scrollY || document.documentElement.scrollTop;
-      // The scrub spans the full sticky overlap (175vh - 100vh), so the
+      // The scrub spans the full sticky overlap (135vh - 100vh), so the
       // crossfade lasts the whole handoff instead of finishing early.
-      const p = Math.min(1, Math.max(0, y / (window.innerHeight * 0.75)));
+      const p = Math.min(1, Math.max(0, y / (window.innerHeight * 0.35)));
       const e = easeInOut(p);
 
       // Skip the style writes while nothing changed (idle, or fully handed

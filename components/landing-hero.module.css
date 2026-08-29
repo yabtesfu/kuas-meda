@@ -9,9 +9,13 @@
 
 .hero {
   position: relative;
-  /* 100vh of stage + exactly the scrub distance (75vh of sticky overlap was
-   * leaving a dead zone where scrolling did nothing). */
-  height: 175vh;
+  /* 100vh of stage + exactly the scrub distance. 35vh: one confident wheel
+   * flick covers the whole handoff. The old 75vh read as a dead zone, the
+   * visitor flicked once, watched the copy fade, and had to flick again
+   * before the next band owned the screen. Keep this in step with the 0.35
+   * divisors in landing-hero.tsx and the band's -35vh overlap in
+   * way-and-problem.module.css; the three describe one distance. */
+  height: 135vh;
   background: #070c10;
   /* Tuck under the sticky site header so the photo runs to the very top. */
   margin-top: -5.3rem;
