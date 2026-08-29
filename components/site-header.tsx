@@ -150,17 +150,27 @@ export function SiteHeader() {
   // with it and leave a page wearing both sets of chrome.
   const isConsole = isConsolePath(pathname, user?.role);
 
+  // The auth screens are guest surfaces, but the moment a password login
+  // succeeds the new session flips this header to its member links while
+  // /login is still showing the passkey offer. That navigation belongs to
+  // nobody: every signed-in role gets its own console chrome, never this
+  // bar. Middleware already bounces signed-in GETs off these paths, so all
+  // this covers is the client-side beat in between, and the offer screen
+  // stands alone the way an interstitial should.
+  const isAuthPage =
+    pathname === "/login" || pathname === "/signup" || pathname === "/forgot-password";
+
   return (
     <header
       className={cn(
         "site-header sticky top-0 z-40 w-full",
-        isConsole && "hidden",
+        (isConsole || (isAuthPage && !!user)) && "hidden",
       )}
     >
       {/* One cohesive floating pill: brand · links · actions */}
       <div className={cn("site-nav-shell", !user && "site-nav-shell--bare")}>
         <div className="site-nav-logo">
-          <Logo markClassName="h-7 w-7" wordClassName="text-[0.95rem]" />
+          <Logo markClassName="h-14 w-14" wordClassName="text-2xl" />
         </div>
 
         {/* Center: primary links (desktop) */}

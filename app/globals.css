@@ -2389,6 +2389,19 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-link[d
   align-items: center;
   gap: 0.35rem;
 }
+/* The shell's three cells, rebalanced. space-between alone let the pill in
+ * the middle lean toward whichever side was lighter (the logo), which read
+ * as misalignment on pages whose body centers, /login most of all. Equal
+ * flexible sides put the links pill on the page's own center axis; each
+ * side still floors at its content, so when a viewport tightens the pill
+ * cedes true center gracefully instead of overlapping. */
+.site-nav-logo {
+  flex: 1 1 0;
+}
+.site-nav-end {
+  flex: 1 1 0;
+  justify-content: flex-end;
+}
 .site-nav-control.site-nav-control {
   height: 2.55rem;
   border-color: rgba(15, 23, 42, 0.09);
