@@ -103,12 +103,14 @@
 /* Invisible anchor: where the app phone rests on load. It hangs past the
  * bottom of the stage on purpose, so the phone straddles the hero photo and
  * the band that slides up beneath it. */
+/* Tucked into the corner: the centered headline and the glass bar own the
+ * middle of the frame, so the phone rests where neither reaches. */
 .phoneOrigin {
   position: absolute;
-  right: clamp(1rem, 6vw, 6.5rem);
-  bottom: -12%;
+  right: clamp(0.5rem, 2.5vw, 2.5rem);
+  bottom: -24%;
   z-index: 3;
-  width: min(18rem, 21vw);
+  width: min(15rem, 17vw);
   aspect-ratio: 340 / 700;
   pointer-events: none;
 }
@@ -118,7 +120,7 @@
   }
 }
 
-/* --- hero copy ----------------------------------------------------------- */
+/* --- hero copy: centered on the frame, pushed toward the lower third ------ */
 .content {
   position: relative;
   z-index: 4;
@@ -126,19 +128,18 @@
   width: 100%;
   max-width: 1320px;
   flex: 1;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 48px;
+  align-items: flex-end;
+  justify-content: center;
   margin: 0 auto;
-  padding: 5.3rem 28px 0;
+  padding: 5.3rem 28px 3.5vh;
 }
 .copy {
   display: flex;
-  max-width: 800px;
+  max-width: 900px;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 26px;
+  text-align: center;
 }
 .badge {
   display: inline-flex;
@@ -166,10 +167,10 @@
   margin: 0;
   color: #e9f0f2;
   font-family: var(--font-anton), var(--font-ethiopic), system-ui, sans-serif;
-  font-size: clamp(45px, 6vw, 93px);
+  font-size: clamp(46px, 6.2vw, 96px);
   font-weight: 400;
   letter-spacing: 0.008em;
-  line-height: 0.92;
+  line-height: 0.94;
   text-shadow: 0 4px 40px rgba(0, 0, 0, 0.45);
   text-transform: uppercase;
 }
@@ -180,7 +181,7 @@
   margin: 0;
   max-width: 460px;
   color: #dbe6ea;
-  font-size: 17px;
+  font-size: 15px;
   line-height: 1.6;
 }
 .ctas {
@@ -190,37 +191,37 @@
   gap: 26px;
 }
 
-/* --- bottom row: stats · dots · scroll cue -------------------------------- */
+/* --- bottom: slide dots over the glass bar --------------------------------- */
 .bottom {
   position: relative;
   z-index: 4;
   display: flex;
   width: 100%;
   max-width: 1320px;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
   margin: 0 auto;
   padding: 0 28px 30px;
 }
-.stats {
+.bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 18px 34px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1.25rem;
+  padding: 12px 14px 12px 26px;
+  background: rgba(7, 12, 16, 0.55);
+  backdrop-filter: blur(12px);
 }
-.statValue {
-  color: #3ddc7e;
-  font-family: var(--font-anton), var(--font-ethiopic), system-ui, sans-serif;
-  font-size: 30px;
-  line-height: 1.1;
-}
-.statLabel {
-  color: #c7d3d8;
-  font-size: 11px;
+.barNote {
+  margin: 0;
+  color: #e9f0f2;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  line-height: 1.4;
 }
 .dots {
   display: flex;
@@ -241,19 +242,6 @@
   width: 34px;
   background: #2fd66f;
 }
-.cue {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #c7d3d8;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-}
-.cueArrow {
-  display: inline-block;
-}
-
 @media (max-width: 640px) {
   .content {
     padding-inline: 20px;
@@ -261,8 +249,12 @@
   .bottom {
     padding-inline: 20px;
   }
-  .stats {
-    gap: 24px;
+  .bar {
+    flex-direction: column;
+    width: 100%;
+    gap: 16px;
+    padding: 18px 20px;
+    text-align: center;
   }
 }
 
@@ -286,11 +278,11 @@
   background: #f5faf6;
 }
 
-/* --- phone: the pair stacks, primary pill over the text link -------------- */
+/* --- phone: the bar's CTA pair stacks, text link over the primary pill ----- */
 @media (max-width: 640px) {
   .ctas {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     gap: 18px;
   }
 }

@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { LANDING_STATS } from "@/lib/landing-content";
 import { PHONE_ORIGIN_ID } from "@/components/way-and-problem";
 import { useT } from "@/lib/i18n";
 import styles from "./landing-hero.module.css";
@@ -31,13 +30,10 @@ export function LandingHero() {
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const darkRef = useRef<HTMLDivElement>(null);
-  const cueRef = useRef<HTMLSpanElement>(null);
   const timerRef = useRef<number | null>(null);
   // True once the hero has been scrubbed away; the slideshow holds its frame
   // so nothing blinks behind (or after) the handoff to the next section.
   const pausedRef = useRef(false);
-
-  const stats = LANDING_STATS;
 
   // Auto-advance. Restarted on every manual pick so a tap gives a full dwell.
   const schedule = useCallback(() => {
@@ -164,9 +160,6 @@ export function LandingHero() {
           }
         }
       }
-      if (cueRef.current && e < 0.98) {
-        cueRef.current.style.transform = `translateY(${Math.sin(Date.now() / 400) * 3}px)`;
-      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -225,31 +218,10 @@ export function LandingHero() {
                   "ክፍት ሜዳ ከማግኘት እስከ ቡድንዎን ማግኘት ድረስ፣ Kuas Meda እያንዳንዱን ደረጃ ቀላል፣ ፍትሃዊ እና ዝግጁ ያደርገዋል።",
                 )}
               </p>
-              <div className={styles.ctas}>
-                <Link href="/fields" className="km-btn km-btn-primary">
-                  {t("Browse fields", "ሜዳዎችን ይመልከቱ")} <span aria-hidden>↗</span>
-                </Link>
-                <Link href="/groups" className="km-btn km-btn-link">
-                  {t("Find an open group", "ክፍት ቡድን ያግኙ")} <span aria-hidden>→</span>
-                </Link>
-              </div>
             </div>
           </div>
 
           <div className={styles.bottom} data-hero-away>
-            <dl className={styles.stats}>
-              {[
-                { label: t("Fields", "ሜዳዎች"), value: `${stats.fields}+` },
-                { label: t("Open groups", "ክፍት ቡድኖች"), value: `${stats.openGroups}` },
-                { label: t("Sub-cities", "ክፍለ ከተሞች"), value: "6" },
-              ].map((stat) => (
-                <div key={stat.label}>
-                  <dt className={styles.statValue}>{stat.value}</dt>
-                  <dd className={styles.statLabel}>{stat.label}</dd>
-                </div>
-              ))}
-            </dl>
-
             <div className={styles.dots}>
               {SLIDES.map((slide, index) => (
                 <button
@@ -263,11 +235,21 @@ export function LandingHero() {
               ))}
             </div>
 
-            <div className={styles.cue}>
-              <span ref={cueRef} aria-hidden className={styles.cueArrow}>
-                ↓
-              </span>
-              {t("SCROLL", "ወደታች")}
+            <div className={styles.bar}>
+              <p className={styles.barNote}>
+                {t(
+                  "No calls. No waiting lists. Just your game, booked fairly.",
+                  "ጥሪ የለም። ወረፋ የለም። ጨዋታዎ በፍትሃዊነት ይያዛል።",
+                )}
+              </p>
+              <div className={styles.ctas}>
+                <Link href="/groups" className="km-btn km-btn-link">
+                  {t("Find an open group", "ክፍት ቡድን ያግኙ")} <span aria-hidden>→</span>
+                </Link>
+                <Link href="/fields" className="km-btn km-btn-primary">
+                  {t("Browse fields", "ሜዳዎችን ይመልከቱ")} <span aria-hidden>↗</span>
+                </Link>
+              </div>
             </div>
           </div>
         </div>
