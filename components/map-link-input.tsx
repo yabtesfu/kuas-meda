@@ -86,6 +86,7 @@ export function MapLinkInput({ id = "f-maplink" }: { id?: string }) {
       </Label>
       <Input
         id={id}
+        name="map_link"
         value={link}
         onChange={(e) => setLink(e.target.value)}
         placeholder="https://maps.app.goo.gl/…"

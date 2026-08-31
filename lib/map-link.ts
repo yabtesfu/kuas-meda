@@ -19,40 +19,111 @@ const point = (m: RegExpMatchArray | null): MapPoint | null => {
   return inRange(lat, lng) ? { lat, lng } : null;
 };
 
+const reversedPoint = (m: RegExpMatchArray | null): MapPoint | null => {
+  if (!m) return null;
+  const lng = Number(m[1]);
+  const lat = Number(m[2]);
+  return inRange(lat, lng) ? { lat, lng } : null;
+};
+
 /** Patterns tried in order of trustworthiness: the pin itself beats the viewport. */
-const PATTERNS: RegExp[] = [
+const EXACT_PATTERNS: RegExp[] = [
   // Google place links encode the actual PIN as !3d<lat>!4d<lng> (the /@.../
   // part is only where the viewport was).
   new RegExp(`!3d${NUM}!4d${NUM}`),
+  // Current Google embed responses identify a concrete feature as
+  // ["0x...:0x...", "place name", [<lat>, <lng>], ...]. This must be checked
+  // before static-map `center=` values, which can be the centre of the whole
+  // city rather than the shared pin.
+  new RegExp(
+    `\\["0x[0-9a-f]+:0x[0-9a-f]+","(?:\\\\.|[^"])*",\\[\\s*${NUM}\\s*,\\s*${NUM}\\s*\\]`,
+    "i",
+  ),
   // Explicit query/marker params: ?q=, ?ll=, ?query=, ?center=, ?destination=,
-  // ?daddr=, ?markers= (Google, Apple, static maps).
-  new RegExp(`[?&](?:q|ll|query|center|destination|daddr|markers)=${NUM}\\s*,\\s*${NUM}`),
-  // OpenStreetMap marker: ?mlat=<lat>&mlon=<lng> (either order handled below).
+  // ?daddr=, ?markers= (Google, Apple, static maps). A `loc:` prefix is used
+  // by some older Google share links.
+  new RegExp(
+    `[?&](?:q|ll|query|center|destination|daddr|markers)=(?:loc:)?${NUM}\\s*,\\s*${NUM}`,
+    "i",
+  ),
+  // OpenStreetMap marker: ?mlat=<lat>&mlon=<lng>.
   new RegExp(`[?&]mlat=${NUM}[^#]*[?&]mlon=${NUM}`),
+  // A coordinate pair used as the Google place path.
+  new RegExp(`/maps/place/${NUM}\\s*,\\s*${NUM}`, "i"),
+  // A bare "9.0192, 38.8514" typed straight in.
+  new RegExp(`^${NUM}\\s*,\\s*${NUM}$`),
+];
+
+const REVERSED_EXACT_PATTERNS: RegExp[] = [
+  // OpenStreetMap also emits the marker parameters in the opposite order.
+  new RegExp(`[?&]mlon=${NUM}[^#]*[?&]mlat=${NUM}`),
+];
+
+const VIEWPORT_PATTERNS: RegExp[] = [
+  // Google map protobuf URLs commonly store longitude before latitude.
+  new RegExp(`!2d${NUM}!3d${NUM}`),
   // Google viewport: .../@<lat>,<lng>,15z
   new RegExp(`@${NUM},${NUM}`),
   // OpenStreetMap viewport: #map=15/<lat>/<lng>
   new RegExp(`#map=\\d+(?:\\.\\d+)?/${NUM}/${NUM}`),
-  // A bare "9.0192, 38.8514" typed straight in.
-  new RegExp(`^${NUM}\\s*,\\s*${NUM}$`),
 ];
+
+function textCandidates(raw: string): string[] {
+  const candidates: string[] = [];
+  const add = (value: string) => {
+    if (!candidates.includes(value)) candidates.push(value);
+  };
+
+  // Google returns coordinates in URLs, HTML attributes, and JavaScript JSON.
+  // Normalising their harmless encodings here lets one parser handle all three.
+  let current = raw
+    .replace(/&amp;/gi, "&")
+    .replace(/\\u0026/gi, "&")
+    .replace(/\\u003d/gi, "=")
+    .replace(/\\u002c/gi, ",")
+    .replace(/\\x26/gi, "&")
+    .replace(/\\x3d/gi, "=");
+  add(current);
+
+  // Some share links are encoded twice (for example `%252C`). Decode a
+  // maximum of two layers so malformed or adversarial input cannot loop.
+  for (let i = 0; i < 2; i++) {
+    try {
+      const decoded = decodeURIComponent(current);
+      if (decoded === current) break;
+      current = decoded;
+      add(current);
+    } catch {
+      break;
+    }
+  }
+  return candidates;
+}
 
 export function parseMapCoords(text: string): MapPoint | null {
   const raw = text.trim();
   if (!raw) return null;
 
-  // Try both the raw string and a URL-decoded copy (q=9.01%2C38.85).
-  const candidates = [raw];
-  try {
-    const decoded = decodeURIComponent(raw);
-    if (decoded !== raw) candidates.push(decoded);
-  } catch {
-    /* malformed escapes: raw only */
-  }
+  const candidates = textCandidates(raw);
 
-  for (const pattern of PATTERNS) {
+  for (const pattern of EXACT_PATTERNS) {
     for (const s of candidates) {
       const found = point(s.match(pattern));
+      if (found) return found;
+    }
+  }
+
+  for (const pattern of REVERSED_EXACT_PATTERNS) {
+    for (const s of candidates) {
+      const found = reversedPoint(s.match(pattern));
+      if (found) return found;
+    }
+  }
+
+  for (const pattern of VIEWPORT_PATTERNS) {
+    for (const s of candidates) {
+      const match = s.match(pattern);
+      const found = pattern.source.startsWith("!2d") ? reversedPoint(match) : point(match);
       if (found) return found;
     }
   }

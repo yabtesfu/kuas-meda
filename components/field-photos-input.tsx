@@ -4,9 +4,9 @@
 // FieldPhotosInput - the admin picks the field's photos and sees them
 // immediately: click or drag-and-drop, thumbnail grid, the first photo wears
 // the "Card" badge (any other can be promoted to it), and each can be removed
-// before anything is sent. The files themselves are appended to the form's
-// FormData at submit time by the parent, and uploaded to Supabase Storage by
-// the server action in the same confirm step that creates the field.
+// before anything is sent. On confirmation the parent uploads the files
+// directly from the browser to signed Supabase Storage URLs, keeping large
+// photo bodies out of the Vercel Server Action request.
 // ---------------------------------------------------------------------------
 
 import { useEffect, useMemo, useRef, useState } from "react";

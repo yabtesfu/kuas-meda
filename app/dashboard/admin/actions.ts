@@ -357,16 +357,52 @@ const MAP_LINK_HOSTS = [
   "here.com",
 ];
 
+const MAP_LINK_TIMEOUT_MS = 25_000;
+const MAP_LINK_MAX_REDIRECTS = 6;
+
 function isAllowedMapHost(hostname: string): boolean {
   const h = hostname.toLowerCase().replace(/\.$/, "");
   return MAP_LINK_HOSTS.some((d) => h === d || h.endsWith(`.${d}`));
 }
 
-export async function resolveMapLink(
+/**
+ * Google's normal place page is comparatively slow and often puts a city-wide
+ * viewport before the actual pin in its markup. Its lightweight embed response
+ * is faster and includes the selected feature's exact coordinate pair.
+ */
+function googleEmbedLookupUrl(url: URL): URL | null {
+  if (!/(^|\.)google\.com(?:\.et)?$/i.test(url.hostname)) return null;
+  if (url.pathname.startsWith("/maps/embed") || url.searchParams.get("output") === "embed") {
+    return null;
+  }
+
+  const placeId = url.searchParams.get("query_place_id");
+  let query = url.searchParams.get("q") ?? url.searchParams.get("query");
+  if (placeId) query = `place_id:${placeId}`;
+
+  if (!query) {
+    const placeMatch = url.pathname.match(/\/maps\/place\/([^/]+)/i);
+    if (placeMatch) {
+      try {
+        query = decodeURIComponent(placeMatch[1].replace(/\+/g, " "));
+      } catch {
+        query = placeMatch[1].replace(/\+/g, " ");
+      }
+    }
+  }
+  if (!query) return null;
+
+  const embed = new URL("https://maps.google.com/maps");
+  embed.searchParams.set("q", query);
+  const featureId = url.searchParams.get("ftid");
+  if (featureId) embed.searchParams.set("ftid", featureId);
+  embed.searchParams.set("output", "embed");
+  return embed;
+}
+
+async function resolveMapLinkCoordinates(
   link: string,
 ): Promise<{ ok: boolean; lat?: number; lng?: number }> {
-  await requireRole("admin");
-
   let url: URL;
   try {
     url = new URL(link.trim());
@@ -374,52 +410,89 @@ export async function resolveMapLink(
     return { ok: false };
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") return { ok: false };
-  // Only hop out to known map hosts, this action fetches whatever it's given.
-  if (!isAllowedMapHost(url.hostname)) {
-    return { ok: false };
-  }
+  if (!isAllowedMapHost(url.hostname)) return { ok: false };
+
+  const direct = parseMapCoords(url.toString());
+  if (direct) return { ok: true, ...direct };
+
+  // A single deadline covers every redirect and response-body read.
+  const signal = AbortSignal.timeout(MAP_LINK_TIMEOUT_MS);
+  let current = googleEmbedLookupUrl(url) ?? url;
 
   try {
-    const res = await fetch(url.toString(), {
-      redirect: "follow",
-      signal: AbortSignal.timeout(8000),
-      headers: { "user-agent": "Mozilla/5.0 (compatible; KuasMeda/1.0)" },
-    });
-    // Redirects were followed above; refuse to parse anything that landed
-    // outside the allowlist (a listed host 302-ing us somewhere else).
-    let finalHost = "";
-    try {
-      finalHost = new URL(res.url).hostname;
-    } catch {
+    for (let hop = 0; hop <= MAP_LINK_MAX_REDIRECTS; hop++) {
+      if (!isAllowedMapHost(current.hostname)) return { ok: false };
+
+      const res = await fetch(current.toString(), {
+        redirect: "manual",
+        signal,
+        headers: {
+          accept: "text/html,application/xhtml+xml",
+          "accept-language": "en",
+          "user-agent": "Mozilla/5.0 (compatible; KuasMeda/1.0)",
+        },
+      });
+
+      if (res.status >= 300 && res.status < 400) {
+        const location = res.headers.get("location");
+        if (!location || hop === MAP_LINK_MAX_REDIRECTS) return { ok: false };
+
+        let next: URL;
+        try {
+          next = new URL(location, current);
+        } catch {
+          return { ok: false };
+        }
+        if (
+          (next.protocol !== "https:" && next.protocol !== "http:") ||
+          !isAllowedMapHost(next.hostname)
+        ) {
+          return { ok: false };
+        }
+
+        const fromRedirect = parseMapCoords(next.toString());
+        if (fromRedirect) return { ok: true, ...fromRedirect };
+        current = googleEmbedLookupUrl(next) ?? next;
+        continue;
+      }
+
+      if (!res.ok) return { ok: false };
+
+      const fromUrl = parseMapCoords(res.url || current.toString());
+      if (fromUrl) return { ok: true, ...fromUrl };
+      const fromBody = parseMapCoords((await res.text()).slice(0, 1_000_000));
+      if (fromBody) return { ok: true, ...fromBody };
       return { ok: false };
     }
-    if (!isAllowedMapHost(finalHost)) return { ok: false };
-
-    const fromUrl = parseMapCoords(res.url);
-    if (fromUrl) return { ok: true, ...fromUrl };
-    // The pin often only lives in the page markup (escaped &s included).
-    const body = (await res.text()).slice(0, 400_000).replace(/\\u0026/g, "&");
-    const fromBody = parseMapCoords(body);
-    if (fromBody) return { ok: true, ...fromBody };
   } catch {
     /* timeout or network failure: treated as not found */
   }
   return { ok: false };
 }
 
+export async function resolveMapLink(
+  link: string,
+): Promise<{ ok: boolean; lat?: number; lng?: number }> {
+  await requireRole("admin");
+  return resolveMapLinkCoordinates(link);
+}
+
 const PHOTO_BUCKET = "field-photos";
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 const MAX_PHOTOS = 8;
 
-/**
- * Upload the admin's chosen photos to Supabase Storage and return their public
- * URLs (first one = the card). Uses the service-role client: storage writes are
- * privileged, and every caller has already passed requireRole("admin").
- */
-async function uploadFieldPhotos(
-  fieldName: string,
-  photos: File[],
-): Promise<{ urls: string[]; paths: string[] } | { error: string }> {
+export interface FieldPhotoUploadTicket {
+  path: string;
+  token: string;
+}
+
+interface FieldPhotoMetadata {
+  name: string;
+  size: number;
+  type: string;
+}
+
+async function ensureFieldPhotoBucket() {
   const admin = createAdminClient();
   if (!admin) {
     return {
@@ -433,34 +506,114 @@ async function uploadFieldPhotos(
     public: true,
     fileSizeLimit: MAX_PHOTO_BYTES,
   });
-  if (bucketError && !/already exists/i.test(bucketError.message)) {
+  if (bucketError && !/already exists|duplicate/i.test(bucketError.message)) {
     return { error: `Photo storage: ${bucketError.message}` };
   }
+  return { admin };
+}
 
-  const slug =
-    fieldName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "field";
-  const folder = `${slug}-${crypto.randomUUID().slice(0, 8)}`;
-  const urls: string[] = [];
-  const paths: string[] = [];
+function photoExtension(file: FieldPhotoMetadata): string {
+  const fromName = (file.name.split(".").pop() ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (fromName) return fromName.slice(0, 10);
+  return (file.type.split("/")[1] ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+}
 
-  for (let i = 0; i < photos.length; i++) {
-    const photo = photos[i];
-    const ext =
-      (photo.name.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-    const path = `${folder}/${i + 1}.${ext}`;
-    const { error } = await admin.storage.from(PHOTO_BUCKET).upload(path, photo, {
-      contentType: photo.type || "image/jpeg",
-      upsert: false,
-    });
-    if (error) {
-      // Don't leave a half-uploaded set behind.
-      if (paths.length) await admin.storage.from(PHOTO_BUCKET).remove(paths);
-      return { error: `Photo upload failed: ${error.message}` };
+function validatePhotoMetadata(files: FieldPhotoMetadata[]): string | null {
+  if (!Array.isArray(files)) return "The photo selection is invalid. Choose the photos again.";
+  if (files.length > MAX_PHOTOS) return `Choose no more than ${MAX_PHOTOS} photos.`;
+  for (const file of files) {
+    if (
+      !file ||
+      typeof file.name !== "string" ||
+      typeof file.type !== "string" ||
+      typeof file.size !== "number"
+    ) {
+      return "The photo selection is invalid. Choose the photos again.";
     }
-    paths.push(path);
-    urls.push(admin.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl);
+    if (!file.type.startsWith("image/")) return `${file.name} is not an image.`;
+    if (!Number.isFinite(file.size) || file.size <= 0) return `${file.name} is empty.`;
+    if (file.size > MAX_PHOTO_BYTES) return `${file.name} is over 8MB. Resize it and try again.`;
   }
-  return { urls, paths };
+  return null;
+}
+
+/**
+ * Mint one-use Supabase upload tokens. The browser sends the photo bytes
+ * straight to Storage, avoiding Vercel's fixed 4.5MB Function body limit.
+ */
+export async function prepareFieldPhotoUploads(
+  files: FieldPhotoMetadata[],
+): Promise<{ ok: true; uploads: FieldPhotoUploadTicket[] } | { ok: false; error: string }> {
+  const { user } = await requireRole("admin");
+  const metadataError = validatePhotoMetadata(files);
+  if (metadataError) return { ok: false, error: metadataError };
+  if (files.length === 0) return { ok: true, uploads: [] };
+
+  const bucket = await ensureFieldPhotoBucket();
+  if ("error" in bucket) {
+    return { ok: false, error: bucket.error ?? "Photo storage is not configured." };
+  }
+
+  const folder = `${user.id}/${crypto.randomUUID()}`;
+  const uploads: FieldPhotoUploadTicket[] = [];
+  for (let i = 0; i < files.length; i++) {
+    const path = `${folder}/${i + 1}.${photoExtension(files[i])}`;
+    const { data, error } = await bucket.admin.storage
+      .from(PHOTO_BUCKET)
+      .createSignedUploadUrl(path);
+    if (error || !data?.token) {
+      return { ok: false, error: `Could not prepare photo upload: ${error?.message ?? "No upload token returned."}` };
+    }
+    uploads.push({ path, token: data.token });
+  }
+  return { ok: true, uploads };
+}
+
+function validatePreparedPhotoPaths(
+  value: unknown,
+  adminId: string,
+): { paths: string[] } | { error: string } {
+  let parsed: unknown = value;
+  if (typeof value === "string") {
+    if (!value.trim()) return { paths: [] };
+    try {
+      parsed = JSON.parse(value);
+    } catch {
+      return { error: "The photo upload information is invalid. Choose the photos again." };
+    }
+  }
+  if (!Array.isArray(parsed) || parsed.length > MAX_PHOTOS) {
+    return { error: `Choose no more than ${MAX_PHOTOS} photos.` };
+  }
+
+  const pathPattern = new RegExp(
+    `^${adminId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/[0-9a-f-]{36}/[1-8]\\.[a-z0-9]{1,10}$`,
+    "i",
+  );
+  const paths = parsed.filter((path): path is string => typeof path === "string");
+  if (paths.length !== parsed.length || new Set(paths).size !== paths.length || paths.some((p) => !pathPattern.test(p))) {
+    return { error: "The photo upload information is invalid. Choose the photos again." };
+  }
+  return { paths };
+}
+
+async function removeFieldPhotos(paths: string[]) {
+  if (!paths.length) return;
+  await createAdminClient()?.storage.from(PHOTO_BUCKET).remove(paths);
+}
+
+/** Remove a partially uploaded batch when a browser-side Storage upload fails. */
+export async function discardFieldPhotoUploads(paths: string[]): Promise<ActionState> {
+  const { user } = await requireRole("admin");
+  const validated = validatePreparedPhotoPaths(paths, user.id);
+  if ("error" in validated) return { ok: false, error: validated.error };
+  const admin = createAdminClient();
+  if (!admin) return { ok: false, error: "Photo storage is not configured." };
+  if (validated.paths.length) {
+    const { error } = await admin.storage.from(PHOTO_BUCKET).remove(validated.paths);
+    if (error) return { ok: false, error: error.message };
+  }
+  return { ok: true };
 }
 
 export async function createFieldAsAdmin(
@@ -479,50 +632,60 @@ export async function createFieldAsAdmin(
   const monthly_fee_per_player = Number(formData.get("monthly_fee_per_player") ?? 0);
   const latRaw = String(formData.get("latitude") ?? "").trim();
   const lngRaw = String(formData.get("longitude") ?? "").trim();
-  const photos = formData
-    .getAll("photos")
-    .filter((p): p is File => p instanceof File && p.size > 0)
-    .slice(0, MAX_PHOTOS);
+  const mapLink = String(formData.get("map_link") ?? "").trim();
+  const preparedPaths = validatePreparedPhotoPaths(formData.get("photo_paths"), adminId);
+  if ("error" in preparedPaths) return { ok: false, error: preparedPaths.error };
+  const photoPaths = preparedPaths.paths;
+  const fail = async (error: string): Promise<ActionState> => {
+    await removeFieldPhotos(photoPaths);
+    return { ok: false, error };
+  };
 
-  for (const photo of photos) {
-    if (!photo.type.startsWith("image/")) {
-      return { ok: false, error: `${photo.name} is not an image.` };
-    }
-    if (photo.size > MAX_PHOTO_BYTES) {
-      return { ok: false, error: `${photo.name} is over 8MB. Resize it and try again.` };
-    }
+  const photoAdmin = photoPaths.length ? createAdminClient() : null;
+  if (photoPaths.length && !photoAdmin) {
+    return fail("Photo storage is not configured. Check SUPABASE_SERVICE_ROLE_KEY.");
   }
+  const photoUrls = photoPaths.map(
+    (path) => photoAdmin!.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl,
+  );
 
   if (!name || !location_name) {
-    return { ok: false, error: "Field name and location are required." };
+    return fail("Field name and location are required.");
   }
   if (!SUB_CITIES.includes(sub_city as (typeof SUB_CITIES)[number])) {
-    return { ok: false, error: "Choose a sub-city." };
+    return fail("Choose a sub-city.");
   }
   if (!Number.isFinite(price_per_hour) || price_per_hour < 0) {
-    return { ok: false, error: "Enter a valid price per hour." };
+    return fail("Enter a valid price per hour.");
   }
   if (!Number.isFinite(monthly_fee_per_player) || monthly_fee_per_player < 0) {
-    return { ok: false, error: "Enter a valid monthly fee per player." };
+    return fail("Enter a valid monthly fee per player.");
   }
 
-  const latitude = latRaw === "" ? null : Number(latRaw);
-  const longitude = lngRaw === "" ? null : Number(lngRaw);
+  let latitude = latRaw === "" ? null : Number(latRaw);
+  let longitude = lngRaw === "" ? null : Number(lngRaw);
   if (latitude !== null && !Number.isFinite(latitude)) {
-    return { ok: false, error: "Latitude must be a number (or left blank)." };
+    return fail("Latitude must be a number (or left blank).");
   }
   if (longitude !== null && !Number.isFinite(longitude)) {
-    return { ok: false, error: "Longitude must be a number (or left blank)." };
+    return fail("Longitude must be a number (or left blank).");
+  }
+  if ((latitude === null) !== (longitude === null)) {
+    return fail("The map location needs both latitude and longitude.");
   }
 
-  // Upload first so the field row is only created once its photos are safe.
-  let photoUrls: string[] = [];
-  let photoPaths: string[] = [];
-  if (photos.length) {
-    const uploaded = await uploadFieldPhotos(name, photos);
-    if ("error" in uploaded) return { ok: false, error: uploaded.error };
-    photoUrls = uploaded.urls;
-    photoPaths = uploaded.paths;
+  // If the admin submits while the client-side preview is still resolving,
+  // resolve the pasted link here as well so a valid map pin is never silently
+  // saved as an unlocated field.
+  if (mapLink && latitude === null && longitude === null) {
+    const resolved = await resolveMapLinkCoordinates(mapLink);
+    if (!resolved.ok || resolved.lat === undefined || resolved.lng === undefined) {
+      return fail(
+        "Could not read that map link. Copy the place's Share link from Google Maps and try again.",
+      );
+    }
+    latitude = resolved.lat;
+    longitude = resolved.lng;
   }
 
   const { data: created, error } = await supabase
@@ -549,11 +712,7 @@ export async function createFieldAsAdmin(
     .single();
 
   if (error || !created) {
-    // Don't strand the uploads if the row never landed.
-    if (photoPaths.length) {
-      await createAdminClient()?.storage.from(PHOTO_BUCKET).remove(photoPaths);
-    }
-    return { ok: false, error: error?.message ?? "Could not register the field." };
+    return fail(error?.message ?? "Could not register the field.");
   }
 
   // Every photo goes in the gallery; the field page dedupes the cover itself.
