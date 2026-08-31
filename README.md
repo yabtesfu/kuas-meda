@@ -82,6 +82,13 @@ Three files, applied in this order:
    days of demo availability for the seeded pitches. Insert only and safe to
    run again, so slots created by operators are never touched or duplicated.
 
+### RLS hardening migration
+
+Existing databases that already run `schema.sql` should also apply
+**[`supabase/migration-rls-hardening.sql`](supabase/migration-rls-hardening.sql)**.
+It closes the group-member, group-update, booking, and teammate-rating RLS
+gaps. Fresh databases receive the same rules directly from `schema.sql`.
+
 If your database predates usernames,
 [`supabase/migration-username.sql`](supabase/migration-username.sql) adds the
 column and its unique index on its own; a fresh database created from

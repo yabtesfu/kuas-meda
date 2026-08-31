@@ -664,6 +664,73 @@ create trigger fields_operator_update_guard
   before update on fields
   for each row execute function public.enforce_field_operator_update();
 
+-- --- Guard immutable group-member columns ---------------------------------
+-- SECURITY INVOKER, for the same reason as enforce_profile_role() above.
+create or replace function public.enforce_member_columns()
+returns trigger
+language plpgsql set search_path = public
+as $$
+begin
+  if public.is_admin() or public.is_service_role() then
+    return new;
+  end if;
+
+  new.group_id := old.group_id;
+  new.player_id := old.player_id;
+  new.joined_at := old.joined_at;
+
+  -- Only the group creator (or the privileged callers above) may assign the
+  -- captain/player role. Everyone else keeps the row's existing role.
+  if not exists (
+    select 1
+    from public.groups g
+    where g.id = old.group_id and g.created_by = auth.uid()
+  ) then
+    new.role_in_group := old.role_in_group;
+  end if;
+
+  return new;
+end $$;
+
+drop trigger if exists group_members_column_guard on group_members;
+create trigger group_members_column_guard
+  before update on group_members
+  for each row execute function public.enforce_member_columns();
+
+-- --- Guard immutable group columns and derive the active member count ------
+-- SECURITY INVOKER, for the same reason as enforce_profile_role() above.
+create or replace function public.enforce_group_columns()
+returns trigger
+language plpgsql set search_path = public
+as $$
+declare active_member_count integer;
+begin
+  if public.is_admin() or public.is_service_role() then
+    return new;
+  end if;
+
+  new.created_by := old.created_by;
+  new.field_id := old.field_id;
+  new.slot_id := old.slot_id;
+  new.created_at := old.created_at;
+
+  select count(*)::integer
+    into active_member_count
+  from public.group_members m
+  where m.group_id = old.id and m.status = 'active';
+
+  -- Never trust a caller-supplied counter. The value is always the active
+  -- roster count at the moment this group update runs.
+  new.current_players := active_member_count;
+
+  return new;
+end $$;
+
+drop trigger if exists groups_column_guard on groups;
+create trigger groups_column_guard
+  before update on groups
+  for each row execute function public.enforce_group_columns();
+
 -- --- Rating roll-ups -------------------------------------------------------
 create or replace function public.refresh_field_rating()
 returns trigger
@@ -885,19 +952,26 @@ create policy "groups: admin all" on groups
 -- --- group_members ---------------------------------------------------------
 create policy "members: authenticated read" on group_members
   for select using (auth.uid() is not null);
-create policy "members: player joins self" on group_members
-  for insert with check (auth.uid() = player_id and not public.is_banned());
+drop policy if exists "members: player joins self" on group_members;
 create policy "members: creator adds to own group" on group_members
   for insert with check (
     exists (select 1 from groups g where g.id = group_members.group_id and g.created_by = auth.uid())
     and not public.is_banned()
   );
--- Removing a member: the player themself, the group captain, the operator of
--- the field they play on (non-payment / misconduct), or an admin.
-create policy "members: removal by self, captain, operator or admin" on group_members
+drop policy if exists "members: removal by self, captain, operator or admin"
+  on group_members;
+-- A player can leave a group, but cannot use the update path to remain active
+-- while changing removal metadata or protected membership columns.
+drop policy if exists "members: self removes own membership" on group_members;
+create policy "members: self removes own membership" on group_members
+  for update using (auth.uid() = player_id)
+  with check (auth.uid() = player_id and status = 'removed');
+-- The creator/captain, the assigned operator, and admins retain their existing
+-- authority to manage membership rows. The trigger above protects columns.
+drop policy if exists "members: creator operator or admin updates" on group_members;
+create policy "members: creator operator or admin updates" on group_members
   for update using (
-    auth.uid() = player_id
-    or exists (select 1 from groups g where g.id = group_members.group_id and g.created_by = auth.uid())
+    exists (select 1 from groups g where g.id = group_members.group_id and g.created_by = auth.uid())
     or public.operates_group_field(group_members.group_id)
     or public.is_admin()
   );
@@ -938,8 +1012,22 @@ create policy "bookings: read own group, own field, or admin" on bookings
     or exists (select 1 from fields f where f.id = bookings.field_id and f.operator_id = auth.uid())
     or public.is_admin()
   );
+drop policy if exists "bookings: booker creates own" on bookings;
 create policy "bookings: booker creates own" on bookings
-  for insert with check (auth.uid() = booked_by and not public.is_banned());
+  for insert with check (
+    auth.uid() = booked_by
+    and not public.is_banned()
+    and exists (
+      select 1 from groups g
+      where g.id = bookings.group_id and g.created_by = auth.uid()
+    )
+    and exists (
+      select 1 from field_slots s
+      where s.id = bookings.slot_id
+        and s.field_id = bookings.field_id
+        and s.status = 'available'
+    )
+  );
 create policy "bookings: operator updates own field" on bookings
   for update using (public.operates_field(bookings.field_id));
 create policy "bookings: admin all" on bookings
@@ -975,13 +1063,23 @@ create policy "ratings: read about self, by self, squad or admin" on ratings
     )
     or public.is_admin()
   );
+drop policy if exists "ratings: participant creates" on ratings;
 create policy "ratings: participant creates" on ratings
   for insert with check (
     auth.uid() = rated_by
+    and rated_player_id <> rated_by
     and not public.is_banned()
     and exists (
-      select 1 from group_members m
-      where m.group_id = ratings.group_id and m.player_id = auth.uid()
+      select 1 from group_members rater
+      where rater.group_id = ratings.group_id
+        and rater.player_id = auth.uid()
+        and rater.status = 'active'
+    )
+    and exists (
+      select 1 from group_members rated
+      where rated.group_id = ratings.group_id
+        and rated.player_id = ratings.rated_player_id
+        and rated.status = 'active'
     )
   );
 create policy "ratings: author updates own" on ratings

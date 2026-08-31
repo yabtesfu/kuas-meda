@@ -10,7 +10,7 @@ npm-debug.log*
 .vercel
 next-env.d.ts
 tsconfig.tsbuildinfo
-.claude/
+
 
 # Original full-resolution field photos (~34 MB of PNGs). The app serves the
 # optimized WebP copies in public/field-photos/, which ARE committed. Keep the
@@ -53,3 +53,5 @@ public/Images/nice prospect.png
 
 Kuas Meda design system/
 template/
+reference/
+.claude/
