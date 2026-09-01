@@ -15,6 +15,7 @@ import {
   CheckCircle2,
   Search,
   SlidersHorizontal,
+  Trash2,
   X,
 } from "lucide-react";
 import { MapLinkInput } from "@/components/map-link-input";
@@ -39,6 +40,7 @@ import {
 import type { AdminFieldRow } from "@/lib/data/admin";
 import {
   createFieldAsAdmin,
+  deleteFieldAsAdmin,
   discardFieldPhotoUploads,
   prepareFieldPhotoUploads,
   updateFieldAsAdmin,
@@ -90,6 +92,9 @@ export default function AdminFieldsClient({
 
   const [showCreate, setShowCreate] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleting, startDelete] = useTransition();
 
   useEffect(() => {
     if (!saved) return;
@@ -167,6 +172,26 @@ export default function AdminFieldsClient({
         return next;
       });
       setSaved(true);
+    });
+  }
+
+  function deleteField() {
+    if (!sel) return;
+    const field = sel;
+    startDelete(async () => {
+      const result = await deleteFieldAsAdmin(field.id);
+      if (!result.ok) {
+        setDeleteError(result.error ?? "Could not delete the field.");
+        return;
+      }
+      setConfirmingDelete(false);
+      setDetailOpen(false);
+      setSelId(null);
+      setDrafts((prev) => {
+        const next = { ...prev };
+        delete next[field.id];
+        return next;
+      });
     });
   }
 
@@ -383,6 +408,17 @@ export default function AdminFieldsClient({
         >
           {t("Edit field details", "የሜዳ ዝርዝሮችን ያርትዑ")}
         </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="w-full text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300"
+          onClick={() => {
+            setDeleteError(null);
+            setConfirmingDelete(true);
+          }}
+        >
+          <Trash2 className="h-4 w-4" /> {t("Delete field", "ሜዳውን ይሰርዙ")}
+        </Button>
       </div>
     </div>
   );
@@ -523,6 +559,53 @@ export default function AdminFieldsClient({
       )}
       {editing && sel && (
         <EditFieldForm field={sel} onDone={() => setEditing(false)} />
+      )}
+
+      {confirmingDelete && sel && (
+        <div
+          className="admin-overlay fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-4"
+          onClick={() => !deleting && setConfirmingDelete(false)}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-label={t("Delete this field?", "ይህ ሜዳ ይሰረዝ?")}
+            onClick={(e) => e.stopPropagation()}
+            className="admin-overlay__panel my-auto w-full max-w-sm rounded-2xl border border-border bg-card p-5 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)]"
+          >
+            <h2 className="text-lg font-bold">
+              {t("Delete this field?", "ይህ ሜዳ ይሰረዝ?")}
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {t(
+                `${sel.name} goes away for good, and its photos, time slots, groups and their bookings go with it. This cannot be undone.`,
+                `${sel.name} ለዘላለም ይጠፋል፣ ፎቶዎቹ፣ የሰዓት ክፍተቶቹ፣ ቡድኖቹ እና ማስያዣዎቻቸው አብረው ይጠፋሉ። ይህ መመለስ አይቻልም።`,
+              )}
+            </p>
+            {deleteError && (
+              <div
+                role="alert"
+                className="mt-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{deleteError}</span>
+              </div>
+            )}
+            <div className="mt-4 flex gap-2">
+              <Button variant="destructive" disabled={deleting} onClick={deleteField}>
+                {deleting && <Loader2 className="h-4 w-4 animate-spin" />}
+                {t("Delete field", "ሜዳውን ይሰርዙ")}
+              </Button>
+              <Button
+                variant="ghost"
+                disabled={deleting}
+                onClick={() => setConfirmingDelete(false)}
+              >
+                {t("Cancel", "ይቅር")}
+              </Button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

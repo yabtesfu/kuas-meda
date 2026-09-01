@@ -811,6 +811,45 @@ export async function setFieldStatusAsAdmin(
   revalidatePath(`/fields/${fieldId}`);
 }
 
+/**
+ * Remove a field outright (a duplicate registration, a pitch that no longer
+ * exists). Slots, groups, bookings and image rows cascade with it in the
+ * database; reports keep their row with field_id set to null.
+ */
+export async function deleteFieldAsAdmin(fieldId: string): Promise<ActionState> {
+  const { supabase } = await adminContext();
+
+  // Collect the photo URLs before the rows cascade away with the field.
+  const [{ data: field }, { data: images }] = await Promise.all([
+    supabase.from("fields").select("id, image_url").eq("id", fieldId).maybeSingle(),
+    supabase.from("field_images").select("url").eq("field_id", fieldId),
+  ]);
+  if (!field) return { ok: false, error: "That field is already gone." };
+
+  const { error } = await supabase.from("fields").delete().eq("id", fieldId);
+  if (error) return { ok: false, error: error.message };
+
+  // Best-effort: drop the photos behind it too (storage needs the service key).
+  const admin = createAdminClient();
+  if (admin) {
+    const marker = `/object/public/${PHOTO_BUCKET}/`;
+    const paths = [field.image_url, ...(images ?? []).map((i) => i.url)]
+      .map((url) => {
+        if (!url) return null;
+        const at = (url as string).indexOf(marker);
+        return at >= 0
+          ? decodeURIComponent((url as string).slice(at + marker.length))
+          : null;
+      })
+      .filter((p): p is string => !!p);
+    if (paths.length) await admin.storage.from(PHOTO_BUCKET).remove(paths);
+  }
+
+  revalidateAdmin();
+  revalidatePath("/fields");
+  return { ok: true, message: "Field deleted." };
+}
+
 // ===========================================================================
 // Disputes
 // ===========================================================================
