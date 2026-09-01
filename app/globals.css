@@ -4790,6 +4790,22 @@ html[lang="am"] .about-final__title {
   transition-timing-function: cubic-bezier(0.3, 1.4, 0.45, 1);
 }
 
+/* Directional and zoom reveal variants (landing sections). */
+.reveal.reveal-left {
+  transform: translateX(-36px);
+}
+.reveal.reveal-right {
+  transform: translateX(36px);
+}
+.reveal.reveal-zoom {
+  transform: translateY(16px) scale(0.94);
+}
+.reveal.reveal-left.is-visible,
+.reveal.reveal-right.is-visible,
+.reveal.reveal-zoom.is-visible {
+  transform: none;
+}
+
 /* Staggered entrance for list rows (delay set inline per row). Gated on the
    Reveal parent's .is-visible so the choreography plays when the card enters
    the viewport, not invisibly at mount (below the fold on mobile, the card
@@ -4856,7 +4872,10 @@ html[lang="am"] .about-final__title {
 
 @media (prefers-reduced-motion: reduce) {
   .reveal.reveal-pop,
-  .reveal.reveal-pop.is-visible {
+  .reveal.reveal-pop.is-visible,
+  .reveal.reveal-left,
+  .reveal.reveal-right,
+  .reveal.reveal-zoom {
     transform: none !important;
   }
   .admin-row-in,
@@ -4989,13 +5008,15 @@ html:not(.dark) .bfe-cta:hover {
     width 0.42s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.42s ease;
 }
+/* :has(:focus-visible), not :focus-within: a clicked link keeps focus after
+   navigation and would pin the rail open. Keyboard focus still opens it. */
 .admin-rail__panel:hover,
-.admin-rail__panel:focus-within {
+.admin-rail__panel:has(:focus-visible) {
   width: 264px;
   box-shadow: 0 26px 60px -30px rgba(11, 18, 32, 0.5);
 }
 .dark .admin-rail__panel:hover,
-.dark .admin-rail__panel:focus-within {
+.dark .admin-rail__panel:has(:focus-visible) {
   box-shadow: 0 26px 60px -26px rgba(0, 0, 0, 0.85);
 }
 .admin-rail__inner {
@@ -5029,9 +5050,9 @@ html:not(.dark) .bfe-cta:hover {
     transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .admin-rail__panel:hover .admin-rail__label,
-.admin-rail__panel:focus-within .admin-rail__label,
+.admin-rail__panel:has(:focus-visible) .admin-rail__label,
 .admin-rail__panel:hover .admin-rail__wide,
-.admin-rail__panel:focus-within .admin-rail__wide {
+.admin-rail__panel:has(:focus-visible) .admin-rail__wide {
   opacity: 1;
   transform: none;
 }
@@ -5040,7 +5061,7 @@ html:not(.dark) .bfe-cta:hover {
   transition: opacity 0.2s ease;
 }
 .admin-rail__panel:hover .admin-rail__dot,
-.admin-rail__panel:focus-within .admin-rail__dot {
+.admin-rail__panel:has(:focus-visible) .admin-rail__dot {
   opacity: 0;
 }
 /* Icons lean in slightly as you sweep the rail. */
@@ -5171,7 +5192,7 @@ html:not(.dark) .bfe-cta:hover {
     color 0.2s ease;
 }
 .admin-rail__panel:hover .admin-rail__pill,
-.admin-rail__panel:focus-within .admin-rail__pill {
+.admin-rail__panel:has(:focus-visible) .admin-rail__pill {
   width: 100%;
 }
 

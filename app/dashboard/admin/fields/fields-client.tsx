@@ -431,7 +431,7 @@ export default function AdminFieldsClient({
   );
 
   return (
-    <div className="py-4 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[220px_minmax(0,1fr)_300px]">
+    <div className="py-4 lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[190px_minmax(0,1fr)_300px]">
       <aside className="hidden lg:block lg:self-start lg:sticky lg:top-6">
         {filterRail}
       </aside>
@@ -516,7 +516,7 @@ export default function AdminFieldsClient({
             </p>
           </div>
         ) : (
-          <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-4">
+          <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4">
             {filtered.map((f) => (
               <FieldCard
                 key={f.id}

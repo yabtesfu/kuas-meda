@@ -180,7 +180,7 @@ export function AdminShell({
             the order notifications, language, theme. Below lg the logo and the
             account actions ride the same bare row, since the rail that
             normally holds them is hidden. */}
-        <div className="admin-canvas mx-auto max-w-[1240px] px-3 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-12">
+        <div className="admin-canvas mx-auto max-w-[1240px] px-3 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-12 2xl:max-w-[1440px]">
           <div className="mb-3 flex items-center gap-0.5">
             <Link
               href="/dashboard/admin"
