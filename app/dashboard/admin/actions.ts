@@ -713,6 +713,11 @@ export async function createFieldAsAdmin(
     .single();
 
   if (error || !created) {
+    if (error && /invalid input value for enum field_type/i.test(error.message)) {
+      return fail(
+        "The database doesn't know this field size yet. Run supabase/migration-field-types.sql in the Supabase SQL editor, then register again.",
+      );
+    }
     return fail(error?.message ?? "Could not register the field.");
   }
 
@@ -774,7 +779,16 @@ export async function updateFieldAsAdmin(
     })
     .eq("id", id);
 
-  if (error) return { ok: false, error: error.message };
+  if (error) {
+    if (/invalid input value for enum field_type/i.test(error.message)) {
+      return {
+        ok: false,
+        error:
+          "The database doesn't know this field size yet. Run supabase/migration-field-types.sql in the Supabase SQL editor, then save again.",
+      };
+    }
+    return { ok: false, error: error.message };
+  }
 
   revalidateAdmin();
   revalidatePath(`/fields/${id}`);

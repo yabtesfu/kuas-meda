@@ -21,12 +21,24 @@ import { resolveMapLink } from "@/app/dashboard/admin/actions";
 
 type Status = "idle" | "checking" | "found" | "notfound";
 
-export function MapLinkInput({ id = "f-maplink" }: { id?: string }) {
+export function MapLinkInput({
+  id = "f-maplink",
+  onPoint,
+}: {
+  id?: string;
+  /** Fired when a pasted link resolves to a pin. */
+  onPoint?: (point: MapPoint) => void;
+}) {
   const t = useT();
   const [link, setLink] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [pointState, setPoint] = useState<MapPoint | null>(null);
   const requestSeq = useRef(0);
+  // Ref, so the lookup effect doesn't rerun when the parent re-renders.
+  const onPointRef = useRef(onPoint);
+  useEffect(() => {
+    onPointRef.current = onPoint;
+  });
 
   useEffect(() => {
     const seq = ++requestSeq.current;
@@ -43,6 +55,7 @@ export function MapLinkInput({ id = "f-maplink" }: { id?: string }) {
     if (local) {
       setStatus("found");
       setPoint(local);
+      onPointRef.current?.(local);
       return;
     }
 
@@ -62,6 +75,7 @@ export function MapLinkInput({ id = "f-maplink" }: { id?: string }) {
         if (res.ok && res.lat !== undefined && res.lng !== undefined) {
           setStatus("found");
           setPoint({ lat: res.lat, lng: res.lng });
+          onPointRef.current?.({ lat: res.lat, lng: res.lng });
         } else {
           setStatus("notfound");
           setPoint(null);

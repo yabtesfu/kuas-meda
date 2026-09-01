@@ -58,6 +58,7 @@ export const SUB_CITIES = [
   "Gulele",
   "Kirkos",
   "Kolfe Keranio",
+  "Lemi Kura",
   "Lideta",
   "Nifas Silk-Lafto",
   "Yeka",

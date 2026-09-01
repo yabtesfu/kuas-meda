@@ -5,6 +5,8 @@
  * what counts as a location.
  */
 
+import type { SubCity } from "@/types/database";
+
 export type MapPoint = { lat: number; lng: number };
 
 const NUM = "(-?\\d{1,3}(?:\\.\\d+)?)";
@@ -134,4 +136,37 @@ export function parseMapCoords(text: string): MapPoint | null {
 /** Links that need a server-side hop to expand before they reveal coordinates. */
 export function looksLikeMapUrl(text: string): boolean {
   return /^https?:\/\//i.test(text.trim());
+}
+
+/**
+ * Rough centres of Addis Ababa's sub-cities, used to pre-fill the register
+ * form's sub city from a pinned location. A suggestion, not a boundary: the
+ * admin can still pick another one.
+ */
+const SUB_CITY_CENTERS: [SubCity, number, number][] = [
+  ["Addis Ketema", 9.033, 38.733],
+  ["Akaky Kaliti", 8.905, 38.772],
+  ["Arada", 9.037, 38.755],
+  ["Bole", 8.995, 38.795],
+  ["Gulele", 9.062, 38.74],
+  ["Kirkos", 9.011, 38.756],
+  ["Kolfe Keranio", 9.005, 38.68],
+  ["Lemi Kura", 9.03, 38.873],
+  ["Lideta", 9.015, 38.735],
+  ["Nifas Silk-Lafto", 8.955, 38.735],
+  ["Yeka", 9.032, 38.818],
+];
+
+/** Null when the point is nowhere near Addis (more than about 25km out). */
+export function nearestSubCity({ lat, lng }: MapPoint): SubCity | null {
+  let best: SubCity | null = null;
+  let bestD = 0.25 ** 2;
+  for (const [name, cLat, cLng] of SUB_CITY_CENTERS) {
+    const d = (lat - cLat) ** 2 + (lng - cLng) ** 2;
+    if (d < bestD) {
+      bestD = d;
+      best = name;
+    }
+  }
+  return best;
 }

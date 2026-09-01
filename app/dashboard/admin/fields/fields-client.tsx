@@ -28,6 +28,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { FieldStatusBadge } from "@/components/status-badges";
 import { useT } from "@/lib/i18n";
+import { nearestSubCity } from "@/lib/map-link";
 import { cn, formatBirr } from "@/lib/utils";
 import { FIELD_STATUS_OPTIONS, fieldStatusMeta } from "@/lib/auth/roles";
 import { createClient as createBrowserSupabaseClient } from "@/lib/supabase/client";
@@ -790,6 +791,7 @@ function CreateFieldForm({
   const [state, setState] = useState<ActionState>(INITIAL);
   const [photos, setPhotos] = useState<File[]>([]);
   const [fieldType, setFieldType] = useState<FieldType>("5v5");
+  const [subCity, setSubCity] = useState<string>("Bole");
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -900,7 +902,12 @@ function CreateFieldForm({
           </div>
           <div>
             <Label htmlFor="f-sub">{t("Sub city", "ክፍለ ከተማ")}</Label>
-            <Select id="f-sub" name="sub_city" defaultValue="Bole">
+            <Select
+              id="f-sub"
+              name="sub_city"
+              value={subCity}
+              onChange={(e) => setSubCity(e.target.value)}
+            >
               {SUB_CITIES.map((c) => (
                 <option key={c} value={c}>
                   {c}
@@ -939,7 +946,12 @@ function CreateFieldForm({
             <Label>{t("Type", "ዓይነት")}</Label>
             <TypePicker value={fieldType} onChange={setFieldType} />
           </div>
-          <MapLinkInput />
+          <MapLinkInput
+            onPoint={(p) => {
+              const guess = nearestSubCity(p);
+              if (guess) setSubCity(guess);
+            }}
+          />
           <FieldPhotosInput photos={photos} onChange={setPhotos} />
           <div className="sm:col-span-2">
             <Label htmlFor="f-desc">{t("Description", "መግለጫ")}</Label>
