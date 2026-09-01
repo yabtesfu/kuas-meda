@@ -5,7 +5,17 @@
 
 export type UserRole = "player" | "field_operator" | "admin";
 export type SkillLevel = "beginner" | "intermediate" | "advanced" | "mixed";
-export type FieldType = "5v5" | "7v7" | "11v11";
+export const FIELD_TYPES = [
+  "4v4",
+  "5v5",
+  "6v6",
+  "7v7",
+  "8v8",
+  "9v9",
+  "10v10",
+  "11v11",
+] as const;
+export type FieldType = (typeof FIELD_TYPES)[number];
 
 /** What a field operator can set their pitch to. */
 export type FieldStatus =

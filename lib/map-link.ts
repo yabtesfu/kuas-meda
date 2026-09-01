@@ -40,10 +40,11 @@ const EXACT_PATTERNS: RegExp[] = [
     "i",
   ),
   // Explicit query/marker params: ?q=, ?ll=, ?query=, ?center=, ?destination=,
-  // ?daddr=, ?markers= (Google, Apple, static maps). A `loc:` prefix is used
-  // by some older Google share links.
+  // ?daddr=, ?markers= (Google, Apple, static maps). `coordinate=` and `sll=`
+  // are Apple's current place and search params. A `loc:` prefix is used by
+  // some older Google share links.
   new RegExp(
-    `[?&](?:q|ll|query|center|destination|daddr|markers)=(?:loc:)?${NUM}\\s*,\\s*${NUM}`,
+    `[?&](?:q|ll|query|center|destination|daddr|markers|coordinate|sll)=(?:loc:)?${NUM}\\s*,\\s*${NUM}`,
     "i",
   ),
   // OpenStreetMap marker: ?mlat=<lat>&mlon=<lng>.

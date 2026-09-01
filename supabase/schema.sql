@@ -59,8 +59,14 @@ do $$ begin
 exception when duplicate_object then null; end $$;
 
 do $$ begin
-  create type field_type as enum ('5v5', '7v7', '11v11');
+  create type field_type as enum ('4v4', '5v5', '6v6', '7v7', '8v8', '9v9', '10v10', '11v11');
 exception when duplicate_object then null; end $$;
+-- Databases created before the full ladder existed pick up the missing sizes.
+alter type field_type add value if not exists '4v4' before '5v5';
+alter type field_type add value if not exists '6v6' after '5v5';
+alter type field_type add value if not exists '8v8' after '7v7';
+alter type field_type add value if not exists '9v9' after '8v8';
+alter type field_type add value if not exists '10v10' after '9v9';
 
 do $$ begin
   create type slot_status as enum ('available', 'booked', 'blocked');

@@ -81,7 +81,7 @@ export function MapLinkInput({ id = "f-maplink" }: { id?: string }) {
       <Label htmlFor={id}>
         {t("Location link", "የካርታ አገናኝ")}{" "}
         <span className="font-normal text-muted-foreground">
-          {t("(Google Maps, Apple Maps, OSM, optional)", "(Google Maps, Apple Maps, OSM, አማራጭ)")}
+          {t("Google Maps, Apple Maps or OSM", "Google Maps, Apple Maps ወይም OSM")}
         </span>
       </Label>
       <Input

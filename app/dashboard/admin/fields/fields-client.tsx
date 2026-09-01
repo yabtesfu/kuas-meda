@@ -32,6 +32,7 @@ import { cn, formatBirr } from "@/lib/utils";
 import { FIELD_STATUS_OPTIONS, fieldStatusMeta } from "@/lib/auth/roles";
 import { createClient as createBrowserSupabaseClient } from "@/lib/supabase/client";
 import {
+  FIELD_TYPES,
   SUB_CITIES,
   type FieldStatus,
   type FieldType,
@@ -59,8 +60,6 @@ function bucket(status: FieldStatus): StatusBucket {
   if (status === "booked") return "booked";
   return "down";
 }
-
-const FIELD_TYPES: FieldType[] = ["5v5", "7v7", "11v11"];
 
 type Draft = { operator?: string; status?: FieldStatus };
 
@@ -95,12 +94,19 @@ export default function AdminFieldsClient({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deleting, startDelete] = useTransition();
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (!saved) return;
     const id = setTimeout(() => setSaved(false), 1800);
     return () => clearTimeout(id);
   }, [saved]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const id = setTimeout(() => setNotice(null), 4000);
+    return () => clearTimeout(id);
+  }, [notice]);
 
   const available = fields.filter((f) => f.status === "available").length;
   const unassigned = fields.filter((f) => !f.operator_id).length;
@@ -473,6 +479,13 @@ export default function AdminFieldsClient({
           </div>
         </div>
 
+        {notice && (
+          <div className="mt-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{notice}</span>
+          </div>
+        )}
+
         {showFilters && (
           <div className="mt-4 rounded-2xl border border-border bg-card p-4 lg:hidden">
             {filterRail}
@@ -555,7 +568,18 @@ export default function AdminFieldsClient({
       )}
 
       {showCreate && (
-        <CreateFieldForm operators={operators} onDone={() => setShowCreate(false)} />
+        <CreateFieldForm
+          operators={operators}
+          onDone={() => setShowCreate(false)}
+          onCreated={(id, message) => {
+            setShowCreate(false);
+            setNotice(message);
+            if (id) {
+              setSelId(id);
+              setDetailOpen(true);
+            }
+          }}
+        />
       )}
       {editing && sel && (
         <EditFieldForm field={sel} onDone={() => setEditing(false)} />
@@ -722,16 +746,50 @@ function FieldCard({
 
 // --- Forms -----------------------------------------------------------------
 
+/** Field type as a chip row; the picked value rides along as a hidden input. */
+function TypePicker({
+  value,
+  onChange,
+}: {
+  value: FieldType;
+  onChange: (type: FieldType) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {FIELD_TYPES.map((ty) => (
+        <button
+          key={ty}
+          type="button"
+          aria-pressed={value === ty}
+          onClick={() => onChange(ty)}
+          className={cn(
+            "rounded-[0.6rem] px-3.5 py-1.5 text-[0.8rem] font-semibold transition-colors",
+            value === ty
+              ? "bg-[rgba(34,197,94,0.14)] text-pitch-dark shadow-[inset_0_0_0_1px_rgba(34,197,94,0.4)] dark:text-pitch-light"
+              : "bg-card text-foreground shadow-[inset_0_0_0_1px_hsl(var(--border))] hover:bg-muted",
+          )}
+        >
+          {ty}
+        </button>
+      ))}
+      <input type="hidden" name="field_type" value={value} />
+    </div>
+  );
+}
+
 function CreateFieldForm({
   operators,
   onDone,
+  onCreated,
 }: {
   operators: Profile[];
   onDone: () => void;
+  onCreated: (id: string | null, message: string) => void;
 }) {
   const t = useT();
   const [state, setState] = useState<ActionState>(INITIAL);
   const [photos, setPhotos] = useState<File[]>([]);
+  const [fieldType, setFieldType] = useState<FieldType>("5v5");
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -781,7 +839,12 @@ function CreateFieldForm({
       setSubmitting(true);
       const result = await createFieldAsAdmin(INITIAL, formData);
       setState(result);
-      if (result.ok) setPhotos([]);
+      if (result.ok) {
+        setPhotos([]);
+        const name = String(formData.get("name") ?? "").trim();
+        onCreated(result.id ?? null, t(`${name} registered.`, `${name} ተመዝግቧል።`));
+        return;
+      }
     } catch (error) {
       // A failed Storage upload is safe to roll back. Once registration has
       // started, the server action owns cleanup so we never delete photos from
@@ -856,14 +919,6 @@ function CreateFieldForm({
               ))}
             </Select>
           </div>
-          <div>
-            <Label htmlFor="f-type">{t("Type", "ዓይነት")}</Label>
-            <Select id="f-type" name="field_type" defaultValue="5v5">
-              <option value="5v5">5v5</option>
-              <option value="7v7">7v7</option>
-              <option value="11v11">11v11</option>
-            </Select>
-          </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label htmlFor="f-price">{t("Price/hr", "ዋጋ/ሰዓት")}</Label>
@@ -879,6 +934,10 @@ function CreateFieldForm({
                 defaultValue={500}
               />
             </div>
+          </div>
+          <div className="sm:col-span-2">
+            <Label>{t("Type", "ዓይነት")}</Label>
+            <TypePicker value={fieldType} onChange={setFieldType} />
           </div>
           <MapLinkInput />
           <FieldPhotosInput photos={photos} onChange={setPhotos} />
@@ -917,6 +976,7 @@ function EditFieldForm({
 }) {
   const t = useT();
   const [state, formAction, pending] = useActionState(updateFieldAsAdmin, INITIAL);
+  const [fieldType, setFieldType] = useState<FieldType>(field.field_type);
 
   return (
     <div
@@ -958,13 +1018,9 @@ function EditFieldForm({
               ))}
             </Select>
           </div>
-          <div>
-            <Label htmlFor={`e-type-${field.id}`}>{t("Type", "ዓይነት")}</Label>
-            <Select id={`e-type-${field.id}`} name="field_type" defaultValue={field.field_type}>
-              <option value="5v5">5v5</option>
-              <option value="7v7">7v7</option>
-              <option value="11v11">11v11</option>
-            </Select>
+          <div className="sm:col-span-2">
+            <Label>{t("Type", "ዓይነት")}</Label>
+            <TypePicker value={fieldType} onChange={setFieldType} />
           </div>
           <div>
             <Label htmlFor={`e-price-${field.id}`}>{t("Price/hr", "ዋጋ/ሰዓት")}</Label>

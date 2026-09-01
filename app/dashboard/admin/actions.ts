@@ -11,12 +11,11 @@ import type {
   OperatorStatus,
   ReportStatus,
 } from "@/types/database";
-import { SUB_CITIES } from "@/types/database";
+import { FIELD_TYPES, SUB_CITIES } from "@/types/database";
 import { parseMapCoords } from "@/lib/map-link";
 
 export type ActionState = { ok: boolean; error?: string; message?: string };
 
-const FIELD_TYPES: FieldType[] = ["5v5", "7v7", "11v11"];
 const FIELD_STATUSES: FieldStatus[] = [
   "available",
   "unavailable",
@@ -350,6 +349,8 @@ const MAP_LINK_HOSTS = [
   "goo.gl",
   "g.co",
   "apple.com",
+  // Apple's short share links live on the bare .apple TLD (maps.apple/p/…).
+  "maps.apple",
   "openstreetmap.org",
   "osm.org",
   "waze.com",
@@ -619,7 +620,7 @@ export async function discardFieldPhotoUploads(paths: string[]): Promise<ActionS
 export async function createFieldAsAdmin(
   _prev: ActionState,
   formData: FormData,
-): Promise<ActionState> {
+): Promise<ActionState & { id?: string }> {
   const { supabase, adminId } = await adminContext();
 
   const name = String(formData.get("name") ?? "").trim();
@@ -724,7 +725,7 @@ export async function createFieldAsAdmin(
 
   revalidateAdmin();
   revalidatePath("/fields");
-  return { ok: true, message: `${name} registered.` };
+  return { ok: true, id: created.id, message: `${name} registered.` };
 }
 
 /** Edit a field's details (admin only, the operator can't change these). */

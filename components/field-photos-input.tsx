@@ -68,7 +68,7 @@ export function FieldPhotosInput({
       <Label>
         {t("Field photos", "የሜዳ ፎቶዎች")}{" "}
         <span className="font-normal text-muted-foreground">
-          {t("(first one is the card, optional)", "(የመጀመሪያው ካርድ ነው, አማራጭ)")}
+          {t("the first photo is the card", "የመጀመሪያው ፎቶ ካርዱ ነው")}
         </span>
       </Label>
 

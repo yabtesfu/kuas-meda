@@ -45,7 +45,7 @@ import {
 } from "@/lib/fields/availability";
 import { useLanguage } from "@/lib/i18n";
 import { formatBirr } from "@/lib/utils";
-import { SUB_CITIES } from "@/types/database";
+import { FIELD_TYPES, SUB_CITIES } from "@/types/database";
 
 export type BrowserCopy = {
   crumbHome: string;
@@ -333,9 +333,12 @@ export function FieldsBrowser({
       id: "size", title: say("Field size", "የሜዳ መጠን"), value: size, onPick: setSize,
       options: [
         { value: "all", label: say("Any size", "ማንኛውም መጠን") },
-        { value: "5v5", label: say("5v5 small", "5v5 ትንሽ") },
-        { value: "7v7", label: say("7v7 medium", "7v7 መካከለኛ") },
-        { value: "11v11", label: say("11v11 large", "11v11 ትልቅ") },
+        ...FIELD_TYPES.map((ty) => {
+          const side = Number(ty.split("v")[0]);
+          const word =
+            side <= 5 ? say("small", "ትንሽ") : side <= 8 ? say("medium", "መካከለኛ") : say("large", "ትልቅ");
+          return { value: ty, label: `${ty} ${word}` };
+        }),
       ],
     },
     {
