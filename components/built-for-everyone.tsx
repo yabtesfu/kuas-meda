@@ -4,6 +4,7 @@ import { useEffect, useRef, type PointerEvent as ReactPointerEvent, type ReactNo
 import Link from "next/link";
 import { useT } from "@/lib/i18n";
 import { DisplayTitle } from "@/components/display-title";
+import { Reveal } from "@/components/reveal";
 
 type Card = {
   key: string;
@@ -290,18 +291,20 @@ export function BuiltForEveryone() {
       aria-label={t("Built for everyone", "ለሁሉም የተሰራ")}
     >
       <div ref={centerRef} className="bfe-center">
-        <span className="bfe-eyebrow">{t("For everyone", "ለሁሉም")}</span>
-        <DisplayTitle
-          className="bfe-title"
-          text={t("Built for everyone on the", "በሜዳ ላይ ላለ ሁሉም ሰው")}
-          accent={t("pitch", "የተሰራ")}
-        />
-        <p className="bfe-sub">
-          {t(
-            "Whether you play, organize, or run a field, Kuas Meda has a home for you.",
-            "ይጫወቱ፣ ያደራጁ፣ ወይም ሜዳ ያንቀሳቅሱ፤ Kuas Meda ለእርስዎ ቦታ አለው",
-          )}
-        </p>
+        <Reveal className="reveal-pop">
+          <span className="bfe-eyebrow">{t("For everyone", "ለሁሉም")}</span>
+          <DisplayTitle
+            className="bfe-title"
+            text={t("Built for everyone on the", "በሜዳ ላይ ላለ ሁሉም ሰው")}
+            accent={t("pitch", "የተሰራ")}
+          />
+          <p className="bfe-sub">
+            {t(
+              "Whether you play, organize, or run a field, Kuas Meda has a home for you.",
+              "ይጫወቱ፣ ያደራጁ፣ ወይም ሜዳ ያንቀሳቅሱ፤ Kuas Meda ለእርስዎ ቦታ አለው",
+            )}
+          </p>
+        </Reveal>
       </div>
 
       {cards.map((c, i) => (

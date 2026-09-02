@@ -54,55 +54,58 @@ export default async function HomePage() {
 
           <div className="ff-grid mt-12">
             {/* Featured price card */}
-            <div className="ff-card ff-feature">
-              <p className="ff-feature__title">
-                {t("Fields by the hour", "ሜዳዎች በሰዓት")}
-              </p>
-              <div className="ff-feature__list">
-                {featuredFields.map((field) => (
-                  <div key={field.id} className="ff-feature__row">
-                    <span className="truncate">{field.name}</span>
-                    <span>{formatBirr(field.price_per_hour)}</span>
-                  </div>
-                ))}
-              </div>
-              <Link href="/support" className="ff-feature__note">
-                {t("How does booking work?", "ማስያዝ እንዴት ይሰራል?")}
-              </Link>
-              <Button asChild className="w-full">
-                <Link href="/fields">
-                  {t("Find More Fields", "ተጨማሪ ሜዳዎች")}
-                  <ArrowRight className="h-4 w-4" />
+            <Reveal className="reveal-left">
+              <div className="ff-card ff-feature">
+                <p className="ff-feature__title">
+                  {t("Fields by the hour", "ሜዳዎች በሰዓት")}
+                </p>
+                <div className="ff-feature__list">
+                  {featuredFields.map((field) => (
+                    <div key={field.id} className="ff-feature__row">
+                      <span className="truncate">{field.name}</span>
+                      <span>{formatBirr(field.price_per_hour)}</span>
+                    </div>
+                  ))}
+                </div>
+                <Link href="/support" className="ff-feature__note">
+                  {t("How does booking work?", "ማስያዝ እንዴት ይሰራል?")}
                 </Link>
-              </Button>
-            </div>
+                <Button asChild className="w-full">
+                  <Link href="/fields">
+                    {t("Find More Fields", "ተጨማሪ ሜዳዎች")}
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+              </div>
+            </Reveal>
 
             {/* Field photo cards */}
-            {featuredFields.map((field) => (
-              <Link
-                key={field.id}
-                href={`/fields/${field.id}`}
-                className="ff-card ff-photo"
-                aria-label={field.name}
-              >
-                <Image
-                  src={field.image_url ?? "/field-photos/cmc-football-pitch/card.webp"}
-                  alt={field.name}
-                  fill
-                  sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 23vw"
-                  className="ff-photo__img"
-                />
-                <span className="ff-badge">
-                  <span aria-hidden className="ff-badge__dot" />
-                  {t("Available", "ክፍት")}
-                </span>
-                <div className="ff-photo__foot">
-                  <p className="ff-photo__title">{field.name}</p>
-                  <span aria-hidden className="ff-photo__arrow">
-                    <ArrowUpRight className="h-5 w-5" />
+            {featuredFields.map((field, index) => (
+              <Reveal key={field.id} className="reveal-zoom" delay={(index + 1) * 90}>
+                <Link
+                  href={`/fields/${field.id}`}
+                  className="ff-card ff-photo"
+                  aria-label={field.name}
+                >
+                  <Image
+                    src={field.image_url ?? "/field-photos/cmc-football-pitch/card.webp"}
+                    alt={field.name}
+                    fill
+                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 23vw"
+                    className="ff-photo__img"
+                  />
+                  <span className="ff-badge">
+                    <span aria-hidden className="ff-badge__dot" />
+                    {t("Available", "ክፍት")}
                   </span>
-                </div>
-              </Link>
+                  <div className="ff-photo__foot">
+                    <p className="ff-photo__title">{field.name}</p>
+                    <span aria-hidden className="ff-photo__arrow">
+                      <ArrowUpRight className="h-5 w-5" />
+                    </span>
+                  </div>
+                </Link>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -111,7 +114,7 @@ export default async function HomePage() {
       {/* Final CTA: globe + bold heading ----------------------------- */}
       <section className="pb-24">
         <div className="container">
-          <Reveal className="rf-cta">
+          <Reveal className="rf-cta reveal-zoom">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/ready-photos/globe_ball.webp"

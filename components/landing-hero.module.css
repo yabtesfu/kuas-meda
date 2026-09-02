@@ -1,34 +1,22 @@
 /* ---------------------------------------------------------------------------
- * Landing hero: a sticky "stage" that the scroll scrubs away.
- *
- * The section is 100vh of stage plus the scrub distance; the stage sticks, so
- * scrolling fades the copy up and out and blacks the photo while the next band
- * slides up over it and takes its place. Scoped as a CSS module so this
- * file never collides with globals.css.
+ * Landing hero: one screen of photo stage, the next band follows in normal
+ * flow. Scoped as a CSS module so this file never collides with globals.css.
  * ------------------------------------------------------------------------ */
 
 .hero {
   position: relative;
-  /* 100vh of stage + 50vh of sticky scrub. The next band rises over the stuck
-   * stage and owns the screen at half a viewport of scroll (see .band in
-   * way-and-problem.module.css); the 0.5 divisors in landing-hero.tsx are the
-   * same distance. */
-  height: 150vh;
   background: #070c10;
   /* Tuck under the sticky site header so the photo runs to the very top. */
   margin-top: -5.3rem;
 }
 
 .stage {
-  position: sticky;
-  top: 0;
+  position: relative;
   display: flex;
   height: 100vh;
   height: 100svh;
   flex-direction: column;
   overflow: hidden;
-  transform-origin: 50% 40%;
-  will-change: transform;
 }
 
 /* --- background slideshow ------------------------------------------------ */
@@ -49,19 +37,6 @@
 .kenburns img {
   animation: kb 9s ease-out both;
   will-change: transform;
-}
-/* Once the stage is scrubbed away, the photo behind the handoff must hold
- * still: the drift freezes here and the slide advance is skipped in JS. */
-.stagePaused .kenburns img {
-  animation-play-state: paused;
-}
-/* Fully handed off: the photo layers leave the compositor entirely, so the
- * band above scrolls with no full-screen textures being dragged beneath it.
- * The stage face stays painted by the (now fully opaque) exit overlay. */
-.stageHidden .slide,
-.stageHidden .tint,
-.stageHidden .scrim {
-  visibility: hidden;
 }
 @keyframes kb {
   from {
@@ -91,33 +66,6 @@
   );
   pointer-events: none;
 }
-/* Fades in as you scroll, the stage "goes dark" before it is released. */
-.dark {
-  position: absolute;
-  inset: 0;
-  background: #070c10;
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* Invisible anchor: where the app phone rests on load. It hangs past the
- * bottom of the stage on purpose, so the phone straddles the hero photo and
- * the band that slides up beneath it. */
-.phoneOrigin {
-  position: absolute;
-  right: clamp(1rem, 6vw, 6.5rem);
-  bottom: -12%;
-  z-index: 3;
-  width: min(18rem, 21vw);
-  aspect-ratio: 340 / 700;
-  pointer-events: none;
-}
-@media (max-width: 1023.98px) {
-  .phoneOrigin {
-    display: none;
-  }
-}
-
 /* --- hero copy ----------------------------------------------------------- */
 .content {
   position: relative;
@@ -252,6 +200,16 @@
 }
 .cueArrow {
   display: inline-block;
+  animation: cueBob 1.6s ease-in-out infinite;
+}
+@keyframes cueBob {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
 }
 
 @media (max-width: 640px) {
@@ -270,20 +228,10 @@
   .slide {
     transition: none;
   }
-  .kenburns img {
+  .kenburns img,
+  .cueArrow {
     animation: none;
   }
-}
-
-/* --- light theme ----------------------------------------------------------
- * The photo stage keeps its cinematic treatment in both themes; what changes
- * is what the stage exits INTO. In light mode the blackout overlay becomes a
- * whiteout, so the scrub crossfades into the light band sliding up over it. */
-:global(html:not(.dark)) .hero {
-  background: #f5faf6;
-}
-:global(html:not(.dark)) .dark {
-  background: #f5faf6;
 }
 
 /* --- phone: the pair stacks, primary pill over the text link -------------- */
