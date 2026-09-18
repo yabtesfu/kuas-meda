@@ -637,22 +637,25 @@ export function FieldsBrowser({
                 />
               </div>
 
+              {/* The split pill pair from the about hero (.km-btn-split). */}
               <div
-                className="km-fade-up mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5"
+                className="km-fade-up km-fields-ctas mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3"
                 style={{ animationDelay: "0.22s" }}
               >
                 <Link
                   href="/login"
-                  className="flex w-full items-center justify-center rounded-full border border-white/30 bg-[linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,0)_46%),linear-gradient(180deg,#1db457,#15803d)] px-[30px] py-[14px] text-[14px] font-bold text-white no-underline shadow-[0_0_24px_rgba(34,197,94,.38),0_12px_30px_rgba(22,163,74,.3),inset_0_1px_0_rgba(255,255,255,.45),inset_0_-9px_16px_rgba(0,0,0,.28)] transition-transform hover:-translate-y-0.5 hover:text-white sm:w-auto"
+                  className="km-btn km-btn-split w-full justify-between sm:w-auto sm:justify-start"
                 >
                   {copy.ctaBook}
+                  <span className="km-chip" aria-hidden>→</span>
                 </Link>
                 <button
                   type="button"
                   onClick={scrollToResults}
-                  className="flex w-full items-center justify-center rounded-full border border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-card))] px-[26px] py-[14px] text-[14px] font-bold text-[hsl(var(--kmf-ink))] transition-transform hover:-translate-y-0.5 sm:w-auto sm:bg-[hsl(var(--kmf-raise))]"
+                  className="km-btn km-btn-split km-btn-split-ghost w-full justify-between sm:w-auto sm:justify-start"
                 >
                   {copy.ctaBrowse}
+                  <span className="km-chip" aria-hidden>→</span>
                 </button>
               </div>
             </div>

@@ -16,7 +16,13 @@
 // before it counts as a drag, and a real drag swallows the click that follows.
 // ---------------------------------------------------------------------------
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from "react";
 import Image from "next/image";
 import runningPhoto from "@/public/Images/runningss.webp";
 import pushingPhoto from "@/public/Images/pushing.webp";
@@ -51,14 +57,19 @@ type HeroCollageProps = {
   pin: MapField | null;
 };
 
-const SEGMENTS: { value: Segment; label: string }[] = [
-  { value: "any", label: "Any" },
-  { value: "morning", label: "Morning" },
-  { value: "afternoon", label: "Afternoon" },
-  { value: "evening", label: "Evening" },
+const SEGMENTS: { value: Segment; label: string; Icon: (() => ReactNode) | null }[] = [
+  { value: "any", label: "Any", Icon: null },
+  { value: "morning", label: "Morning", Icon: MorningIcon },
+  { value: "afternoon", label: "Afternoon", Icon: AfternoonIcon },
+  { value: "evening", label: "Evening", Icon: EveningIcon },
 ];
 
 const WEEKDAY_INITIALS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+
+/* The template's glossy green, shared by the selected day, the Any pill and
+   the clock badge. */
+const GLOSS_GREEN =
+  "bg-[linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0)_46%),linear-gradient(180deg,#1db457,#15803d)]";
 
 export function HeroCollage({
   dayIndex,
@@ -73,6 +84,30 @@ export function HeroCollage({
   // Below `lg` the carousel is the visible hero and this collage is
   // display:none - which never intersects, so the loop below never starts.
   const inView = useInView(stageRef);
+
+  // "September 2026" -> block month plus year; the year takes the accent.
+  const monthAt = monthLabel.lastIndexOf(" ");
+  const monthName = monthAt > 0 ? monthLabel.slice(0, monthAt) : monthLabel;
+  const monthYear = monthAt > 0 ? monthLabel.slice(monthAt + 1) : "";
+
+  // The anchor photo tilts a few degrees toward the pointer with a glare that
+  // follows it; both are CSS variables so nothing re-renders.
+  const onTilt = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "touch") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = e.currentTarget;
+    const b = el.getBoundingClientRect();
+    const px = (e.clientX - b.left) / b.width - 0.5;
+    const py = (e.clientY - b.top) / b.height - 0.5;
+    el.style.setProperty("--ktx", `${(-py * 5).toFixed(2)}deg`);
+    el.style.setProperty("--kty", `${(px * 6.5).toFixed(2)}deg`);
+    el.style.setProperty("--kgx", `${((px + 0.5) * 100).toFixed(1)}%`);
+    el.style.setProperty("--kgy", `${((py + 0.5) * 100).toFixed(1)}%`);
+  };
+  const offTilt = (e: ReactPointerEvent<HTMLDivElement>) => {
+    e.currentTarget.style.setProperty("--ktx", "0deg");
+    e.currentTarget.style.setProperty("--kty", "0deg");
+  };
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -212,34 +247,56 @@ export function HeroCollage({
           against its corners. 16/9 is the file's native ratio (1672x941), so
           object-cover has nothing to crop. */}
       <div className="relative aspect-[16/9] w-full">
-      {/* 1 - the availability calendar; drives the whole directory */}
+      {/* 1 - the availability calendar; drives the whole directory. Styled to
+          the glassy template card: ball mark and block month, bookable chip,
+          raised day tiles with a glowing selected day, icon segment pills. */}
       <div
-        className="km-orb absolute left-0 top-0 z-[6] w-[min(215px,34%)]"
+        className="km-orb absolute left-0 top-0 z-[6] w-[min(254px,38%)]"
         data-o="1"
         style={{ "--kmx": "-55%", "--kmy": "-55%" } as CSSProperties}
       >
-        <div className="rounded-[15px] border border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-panel))] p-[10px_11px] shadow-[0_18px_44px_hsl(var(--kmf-shadow)/var(--kmf-shadow-a))]">
-          <div className="flex items-baseline justify-between gap-2.5">
-            <p className="m-0 whitespace-nowrap text-[12px] font-bold">{monthLabel}</p>
-            <span className="whitespace-nowrap text-[9.5px] font-bold text-pitch dark:text-[#4ade80]">
-              Next 7 days bookable
-            </span>
-          </div>
+        <div className="relative overflow-hidden rounded-[16px] border border-[#4ade80]/35 bg-[hsl(var(--kmf-panel))] p-[12px_13px] shadow-[0_0_34px_rgba(34,197,94,0.16),0_18px_44px_hsl(var(--kmf-shadow)/var(--kmf-shadow-a))]">
+          {/* pitch corner lines, faint, top right like the template */}
+          <svg
+            viewBox="0 0 120 90"
+            aria-hidden
+            className="pointer-events-none absolute right-[-14px] top-[-10px] h-[72px] w-auto text-pitch opacity-[0.09] dark:text-[#4ade80] dark:opacity-[0.15]"
+          >
+            <g fill="none" stroke="currentColor" strokeWidth="1.3">
+              <path d="M120 8H36v74" />
+              <path d="M120 26H70v38h50" />
+              <circle cx="36" cy="45" r="13" />
+            </g>
+          </svg>
 
-          <div className="mt-2 grid grid-cols-7 gap-[2px]">
+          <div className="relative flex items-center gap-2">
+            <BallMark />
+            <p
+              lang="tr"
+              className="km-display m-0 whitespace-nowrap text-[15px] uppercase tracking-[0.03em] text-[hsl(var(--kmf-ink))]"
+            >
+              {monthName} <span className="dark:text-[#4ade80]">{monthYear}</span>
+            </p>
+          </div>
+          <span className="relative mt-2 inline-flex items-center gap-1.5 rounded-full border border-pitch/45 px-2.5 py-[3px] text-[8.5px] font-bold uppercase tracking-[0.09em] text-pitch dark:border-[#4ade80]/40 dark:text-[#4ade80]">
+            <CalendarCheckIcon className="h-[11px] w-[11px]" />
+            Next 7 days bookable
+          </span>
+
+          <div className="relative mt-2.5 grid grid-cols-7 gap-[3px]">
             {WEEKDAY_INITIALS.map((d) => (
               <span
                 key={d}
-                className="text-center text-[8.5px] font-bold text-[hsl(var(--kmf-faint))]"
+                className="text-center text-[8px] font-bold uppercase tracking-[0.08em] text-[hsl(var(--kmf-faint))]"
               >
                 {d}
               </span>
             ))}
           </div>
 
-          <div className="mt-[3px] grid grid-cols-7 gap-[2px]">
+          <div className="relative mt-[4px] grid grid-cols-7 gap-[3px]">
             {monthCells.map((cell, i) => {
-              if (!cell) return <span key={`pad-${i}`} className="h-[18px]" />;
+              if (!cell) return <span key={`pad-${i}`} className="h-[21px]" />;
               const bookable = cell.index !== null;
               const selected = cell.index === dayIndex;
               const isToday = cell.index === 0;
@@ -252,13 +309,13 @@ export function HeroCollage({
                   aria-label={`${monthLabel} ${cell.dayOfMonth}`}
                   aria-pressed={selected}
                   className={[
-                    "h-[18px] rounded-[5px] border p-0 text-[10px] font-semibold transition-colors",
+                    "h-[21px] rounded-[6px] border p-0 text-[10.5px] font-bold transition-colors",
                     selected
-                      ? "border-pitch bg-pitch text-white"
+                      ? `border-white/40 ${GLOSS_GREEN} text-white shadow-[0_0_16px_rgba(34,197,94,.55),inset_0_1px_0_rgba(255,255,255,.4)]`
                       : isToday
                         ? "border-pitch/70 bg-transparent text-[hsl(var(--kmf-ink))]"
                         : bookable
-                          ? "border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-raise))] text-[hsl(var(--kmf-ink))] hover:border-pitch/60"
+                          ? "border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-raise))] text-[hsl(var(--kmf-ink))] shadow-[0_2px_5px_hsl(var(--kmf-shadow)/0.10)] hover:border-pitch/60"
                           : "cursor-default border-transparent bg-transparent text-[hsl(var(--kmf-dim))]",
                   ].join(" ")}
                 >
@@ -268,7 +325,7 @@ export function HeroCollage({
             })}
           </div>
 
-          <div className="mt-[9px] flex gap-[2px] border-t border-[hsl(var(--kmf-line-soft))] pt-[9px]">
+          <div className="relative mt-[10px] flex gap-[3px] border-t border-[hsl(var(--kmf-line-soft))] pt-[10px]">
             {SEGMENTS.map((s) => {
               const on = s.value === segment;
               return (
@@ -278,12 +335,13 @@ export function HeroCollage({
                   onClick={() => onPickSegment(s.value)}
                   aria-pressed={on}
                   className={[
-                    "flex-1 whitespace-nowrap rounded-full border px-[2px] py-[4px] text-[9.5px] font-semibold transition-colors",
+                    "flex flex-1 items-center justify-center gap-[3px] whitespace-nowrap rounded-full border px-[3px] py-[5px] text-[8px] font-bold uppercase tracking-[0.05em] transition-colors",
                     on
-                      ? "border-pitch bg-pitch text-white"
+                      ? `border-white/40 ${GLOSS_GREEN} text-white shadow-[0_0_12px_rgba(34,197,94,.5)]`
                       : "border-[hsl(var(--kmf-line))] bg-transparent text-[hsl(var(--kmf-muted))] hover:border-pitch/50",
                   ].join(" ")}
                 >
+                  {s.Icon ? <s.Icon /> : null}
                   {s.label}
                 </button>
               );
@@ -292,27 +350,42 @@ export function HeroCollage({
         </div>
       </div>
 
-      {/* Players running - the anchor photo. Static by design. */}
-      <div className="absolute inset-0 z-[1] overflow-hidden rounded-[20px] border border-[hsl(var(--kmf-line))] shadow-[0_26px_60px_hsl(var(--kmf-shadow)/0.5)]">
-        <Image
-          src={runningPhoto}
-          alt=""
-          aria-hidden
-          fill
-          // Below `lg` this collage is display:none but the browser would still
-          // fetch it. The 1px branch makes it pick the smallest candidate there
-          // instead of a full-viewport rendition nobody ever sees.
-          sizes="(min-width: 1024px) 720px, 1px"
-          quality={90}
-          placeholder="blur"
-          className="object-cover"
-          priority
-        />
+      {/* Players running - the anchor photo. It stays home, but leans toward
+          the pointer with a glare while the picture breathes up a touch. */}
+      <div
+        className="group absolute inset-0 z-[1] [perspective:900px]"
+        onPointerMove={onTilt}
+        onPointerLeave={offTilt}
+      >
+        <div className="relative h-full w-full overflow-hidden rounded-[20px] border border-[hsl(var(--kmf-line))] shadow-[0_26px_60px_hsl(var(--kmf-shadow)/0.5)] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] [transform:rotateX(var(--ktx,0deg))_rotateY(var(--kty,0deg))]">
+          <Image
+            src={runningPhoto}
+            alt=""
+            aria-hidden
+            fill
+            // Below `lg` this collage is display:none but the browser would still
+            // fetch it. The 1px branch makes it pick the smallest candidate there
+            // instead of a full-viewport rendition nobody ever sees.
+            sizes="(min-width: 1024px) 720px, 1px"
+            quality={90}
+            placeholder="blur"
+            className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.045]"
+            priority
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(300px_circle_at_var(--kgx,50%)_var(--kgy,40%),rgba(255,255,255,0.16),transparent_70%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          />
+        </div>
       </div>
 
-      {/* Training drill - sits on the big photo's bottom-left corner and
-          covers roughly a third of it. Static, like the photo behind it. */}
-      <div className="absolute bottom-0 left-0 z-[4] aspect-[4/3] w-[50%] translate-x-[-41%] translate-y-[41%]">
+      {/* Training drill - hangs off the bottom-left corner and drifts and
+          drags like the rest of the pile. */}
+      <div
+        className="km-orb absolute bottom-0 left-0 z-[4] aspect-[4/3] w-[50%]"
+        data-o="2"
+        style={{ "--kmx": "-41%", "--kmy": "41%" } as CSSProperties}
+      >
         <div className="absolute inset-0 overflow-hidden rounded-[16px] border-2 border-[hsl(var(--kmf-panel))] shadow-[0_22px_50px_hsl(var(--kmf-shadow)/0.55)]">
           <Image
             src={pushingPhoto}
@@ -327,32 +400,98 @@ export function HeroCollage({
         </div>
       </div>
 
-      {/* 4 - satellite square */}
-      <div
-        className="km-orb absolute bottom-[5%] right-[3%] z-[4] h-[24%] w-[34%]"
-        data-o="4"
-        style={{ translate: "calc(var(--ksy,0) * 0.09px) calc(var(--ksy,0) * 0.07px)" }}
-      >
-        <div className="absolute inset-0 overflow-hidden rounded-[14px] border border-[hsl(var(--kmf-line))] shadow-[0_18px_40px_hsl(var(--kmf-shadow)/0.5)]">
-          {pin ? <KmMap fields={[pin]} single mini ariaLabel="" /> : null}
+      {/* 4 - the field's location: a tilted satellite slab, read like a map
+          laid on a table, with a standing pin bobbing over the spot */}
+      <div className="km-orb absolute bottom-[2%] right-[2%] z-[4] w-[36%]" data-o="4">
+        <div className="[perspective:640px]">
+          <div className="relative aspect-[16/10] overflow-hidden rounded-[14px] border border-[hsl(var(--kmf-line))] shadow-[0_26px_44px_hsl(var(--kmf-shadow)/0.55)] [transform:rotateX(48deg)_rotateZ(-8deg)]">
+            {pin ? <KmMap fields={[pin]} single mini ariaLabel="" /> : null}
+            <span
+              aria-hidden
+              className="absolute left-1/2 top-1/2 h-[12px] w-[36px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/45 blur-[3px]"
+            />
+          </div>
+          <PinMark className="km-pin-3d absolute left-1/2 top-1/2 h-[56px] w-[45px] -translate-x-1/2 -translate-y-[86%] drop-shadow-[0_12px_10px_rgba(0,0,0,0.35)]" />
         </div>
       </div>
 
-      {/* Status chips - same drift and grab behaviour as the other pieces */}
-      <span
-        className="km-orb absolute right-[-3%] top-[30%] z-[7] flex items-center gap-[7px] whitespace-nowrap rounded-full border-[1.5px] border-white/85 bg-pitch px-4 py-[9px] text-[12.5px] font-bold text-white shadow-[0_12px_28px_hsl(var(--kmf-shadow)/0.45)]"
-        data-o="8"
-      >
-        <ClockIcon className="h-3.5 w-3.5" />
-        Live slots
-      </span>
-      <span
-        className="km-orb absolute left-[40%] top-[-5%] z-[7] flex items-center gap-[7px] whitespace-nowrap rounded-full border border-[#4ade80]/50 bg-navy px-4 py-[9px] text-[12.5px] font-bold text-[#4ade80] shadow-[0_12px_28px_hsl(var(--kmf-shadow)/0.45)]"
-        data-o="9"
-      >
-        <ShieldIcon className="h-3.5 w-3.5" />
-        Verified pitches
-      </span>
+      {/* Status badges - block letters inside the shape of what they say:
+          a ticking clock face and a shield. Same drift and grab as the rest. */}
+      <div className="km-orb absolute right-[-4%] top-[24%] z-[7] h-[94px] w-[94px]" data-o="8">
+        <div
+          className={`relative grid h-full w-full place-items-center rounded-full border-2 border-white/70 ${GLOSS_GREEN} text-white shadow-[0_0_28px_rgba(34,197,94,.45),0_14px_30px_hsl(var(--kmf-shadow)/0.45),inset_0_1px_0_rgba(255,255,255,.4)]`}
+        >
+          <svg viewBox="0 0 96 96" aria-hidden className="absolute inset-0 h-full w-full opacity-70">
+            {Array.from({ length: 12 }).map((_, i) => {
+              const a = (i * Math.PI) / 6;
+              // toFixed keeps server and client markup identical; raw sin/cos
+              // differ in the last float digits and break hydration.
+              return (
+                <line
+                  key={i}
+                  x1={(48 + Math.sin(a) * 40).toFixed(2)}
+                  y1={(48 - Math.cos(a) * 40).toFixed(2)}
+                  x2={(48 + Math.sin(a) * 44).toFixed(2)}
+                  y2={(48 - Math.cos(a) * 44).toFixed(2)}
+                  stroke="rgba(255,255,255,.75)"
+                  strokeWidth={i % 3 === 0 ? 2.6 : 1.4}
+                  strokeLinecap="round"
+                />
+              );
+            })}
+            <line
+              className="km-hand"
+              x1="48"
+              y1="48"
+              x2="48"
+              y2="14"
+              stroke="rgba(255,255,255,.5)"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+            />
+          </svg>
+          <span
+            lang="tr"
+            className="km-display relative text-center text-[13.5px] uppercase leading-[1.05] tracking-[0.06em]"
+          >
+            Live
+            <br />
+            slots
+          </span>
+        </div>
+      </div>
+      <div className="km-orb absolute left-[38%] top-[-11%] z-[7] h-[110px] w-[94px]" data-o="9">
+        <svg
+          viewBox="0 0 96 112"
+          aria-hidden
+          className="absolute inset-0 h-full w-full drop-shadow-[0_0_18px_rgba(74,222,128,0.3)]"
+        >
+          <defs>
+            <linearGradient id="km-shield-g" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#17253f" />
+              <stop offset="1" stopColor="#0b1220" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M48 3 88 15v38c0 26-17 43-40 53C25 96 8 79 8 53V15z"
+            fill="url(#km-shield-g)"
+            stroke="#4ade80"
+            strokeWidth="2.5"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <div className="relative flex h-full w-full flex-col items-center justify-center gap-[5px] pb-2.5 text-white">
+          <CheckIcon className="h-[22px] w-[22px] text-[#4ade80]" />
+          <span
+            lang="tr"
+            className="km-display text-center text-[11.5px] uppercase leading-[1.12] tracking-[0.05em]"
+          >
+            Verified
+            <br />
+            pitches
+          </span>
+        </div>
+      </div>
 
       {/* 5, 6, 7 - kit chips */}
       <IconOrb o={5} title="Match ball" className="left-[-3%] top-[46%] h-[46px] w-[46px]">
@@ -397,20 +536,95 @@ const stroke = {
   strokeLinejoin: "round" as const,
 };
 
-function ClockIcon({ className }: { className?: string }) {
+function CheckIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} stroke="currentColor" {...stroke} aria-hidden>
-      <circle cx="12" cy="12" r="10" />
-      <polyline points="12 6 12 12 16 14" />
+    <svg viewBox="0 0 24 24" className={className} stroke="currentColor" {...stroke} strokeWidth={3} aria-hidden>
+      <path d="m4.5 12.5 5 5L19.5 7" />
     </svg>
   );
 }
 
-function ShieldIcon({ className }: { className?: string }) {
+function CalendarCheckIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} stroke="currentColor" {...stroke} aria-hidden>
-      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-      <path d="m9 12 2 2 4-4" />
+      <rect x="3" y="5" width="18" height="16" rx="2.5" />
+      <path d="M8 3v4M16 3v4M3 10h18M9.5 15.5l2 2 3.5-4" />
+    </svg>
+  );
+}
+
+/** Glossy ball mark from the template's calendar header. */
+function BallMark() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden>
+      <defs>
+        <radialGradient id="km-cal-ball" cx="35%" cy="30%" r="75%">
+          <stop offset="0" stopColor="#4ade80" />
+          <stop offset="0.55" stopColor="#16a34a" />
+          <stop offset="1" stopColor="#0c5227" />
+        </radialGradient>
+      </defs>
+      <circle cx="16" cy="16" r="15" fill="url(#km-cal-ball)" />
+      <circle cx="16" cy="16" r="14.4" fill="none" stroke="rgba(255,255,255,.3)" strokeWidth="1.1" />
+      <path d="M16 9.5 11.5 13l1.7 5.4h5.6l1.7-5.4z" fill="#fff" opacity=".92" />
+      <path
+        d="M16 3.5v6M6.4 10.6l5.1 2.3M8 25l4-4.1M24 25l-4-4.1M25.6 10.6l-5.1 2.3"
+        stroke="rgba(255,255,255,.7)"
+        strokeWidth="1.4"
+        fill="none"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/** A standing map pin with a lit face, for the tilted satellite slab. */
+function PinMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 60" className={className} aria-hidden>
+      <defs>
+        <linearGradient id="km-pin-g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#4ade80" />
+          <stop offset="0.5" stopColor="#16a34a" />
+          <stop offset="1" stopColor="#0e6b33" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M24 2C12.4 2 3 11.2 3 22.6 3 38 24 58 24 58s21-20 21-35.4C45 11.2 35.6 2 24 2z"
+        fill="url(#km-pin-g)"
+        stroke="rgba(255,255,255,.55)"
+        strokeWidth="1.6"
+      />
+      <circle cx="24" cy="21.5" r="8.6" fill="#fff" />
+      <circle cx="24" cy="21.5" r="4" fill="#0b1220" />
+      <ellipse cx="15.5" cy="11.5" rx="6" ry="3.2" fill="rgba(255,255,255,.35)" transform="rotate(-28 15.5 11.5)" />
+    </svg>
+  );
+}
+
+function MorningIcon() {
+  return (
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth={2.6} strokeLinecap="round" aria-hidden>
+      <circle cx="12" cy="12" r="4" fill="#f59e0b" stroke="none" />
+      <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9 19 19M19 5l-2.1 2.1M7.1 16.9 5 19" />
+    </svg>
+  );
+}
+
+function AfternoonIcon() {
+  return (
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth={2.6} strokeLinecap="round" aria-hidden>
+      <path d="M5 16a7 7 0 0 1 14 0z" fill="#f59e0b" stroke="none" />
+      <path d="M2.5 16h19M12 3.5v3M4.6 7.6l2.1 2.1M19.4 7.6l-2.1 2.1" />
+    </svg>
+  );
+}
+
+function EveningIcon() {
+  return (
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M20.6 14.6A8.6 8.6 0 0 1 9.4 3.4a8.6 8.6 0 1 0 11.2 11.2z" />
+      <path d="m17.5 3.5.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" />
     </svg>
   );
 }

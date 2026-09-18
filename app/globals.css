@@ -4714,6 +4714,23 @@ html[lang="am"] .about-final__title {
   z-index: 45;
 }
 
+/* The 3D location pin bobs over its slab; the clock badge hand sweeps. */
+.km-pin-3d { animation: km-pin-bob 3.4s ease-in-out infinite; }
+@keyframes km-pin-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
+}
+.km-hand {
+  transform-origin: 48px 48px;
+  animation: km-hand-sweep 9s linear infinite;
+}
+@keyframes km-hand-sweep {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .km-pin-3d, .km-hand { animation: none; }
+}
+
 /* ---- leaflet skin ---- */
 .km-map .leaflet-container {
   background: hsl(var(--kmf-inner));
@@ -8045,16 +8062,20 @@ select.pk-input { appearance: auto; }
   color: var(--km-text);
 }
 .km-btn-split-ghost:hover { border-color: rgba(255, 255, 255, 0.4); }
-/* The about hero sits on the light canvas in light mode; the split pair takes ink. */
-html:not(.dark) .about-hero__ctas .km-btn-split-ghost {
+/* The about and fields heroes sit on light canvases in light mode; the
+   split pair takes ink there. */
+html:not(.dark) .about-hero__ctas .km-btn-split-ghost,
+html:not(.dark) .km-fields-ctas .km-btn-split-ghost {
   color: #0b1220;
   border-color: rgba(11, 18, 32, 0.18);
 }
-html:not(.dark) .about-hero__ctas .km-btn-split-ghost .km-chip {
+html:not(.dark) .about-hero__ctas .km-btn-split-ghost .km-chip,
+html:not(.dark) .km-fields-ctas .km-btn-split-ghost .km-chip {
   color: #0b1220;
   border-color: rgba(11, 18, 32, 0.35);
 }
-html:not(.dark) .about-hero__ctas .km-btn-split-ghost:hover { border-color: rgba(11, 18, 32, 0.4); }
+html:not(.dark) .about-hero__ctas .km-btn-split-ghost:hover,
+html:not(.dark) .km-fields-ctas .km-btn-split-ghost:hover { border-color: rgba(11, 18, 32, 0.4); }
 .km-btn:focus-visible { outline: 2px solid var(--km-green); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   .km-btn, .km-btn-split .km-chip { transition: none; }
