@@ -112,7 +112,9 @@ export default async function HomePage() {
       </section>
 
       {/* Final CTA: globe + bold heading ----------------------------- */}
-      <section className="pb-24">
+      {/* flow-root keeps the CTA card's top margin inside the section, so the
+          canvas runs unbroken from the fields grid to the footer. */}
+      <section className="kx-canvas-light flow-root pb-24">
         <div className="container">
           <Reveal className="rf-cta reveal-zoom">
             {/* eslint-disable-next-line @next/next/no-img-element */}

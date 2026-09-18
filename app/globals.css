@@ -790,12 +790,11 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  background: radial-gradient(
-    1200px 700px at 50% 42%,
-    #0b1526 0%,
-    #070d18 55%,
-    #050a12 100%
-  );
+  /* Opens on the band's #070c10 and closes on the dark theme background, so
+     the section blends into both neighbours instead of cutting. */
+  background:
+    radial-gradient(1200px 700px at 50% 42%, rgba(31, 61, 112, 0.22), transparent 70%),
+    linear-gradient(180deg, #070c10 0%, #070d18 55%, hsl(222 47% 7%) 100%);
 }
 
 /* Centre block ------------------------------------------------------ */
@@ -1012,6 +1011,69 @@
   .bfe-card--wide .bfe-body { max-width: 100%; }
 }
 
+/* Light theme: the same section on the site's light canvas, white cards and
+   ink text, so the landing reads as one surface from the hero down. */
+html:not(.dark) .bfe {
+  background:
+    radial-gradient(1200px 700px at 50% 42%, rgba(34, 197, 94, 0.08), transparent 70%),
+    #f5faf6;
+}
+html:not(.dark) .bfe-eyebrow {
+  border-color: rgba(22, 163, 74, 0.3);
+  background: #e7f6ec;
+  color: #15803d;
+}
+html:not(.dark) .bfe-title { color: #0b1220; }
+html:not(.dark) .bfe-title .kx-editorial__accent { color: var(--kx-pitch); }
+html:not(.dark) .bfe-sub { color: #52606f; }
+html:not(.dark) .bfe-inner {
+  background: linear-gradient(165deg, #ffffff 0%, #fafdfb 100%);
+  border-color: rgba(15, 23, 42, 0.06);
+  box-shadow:
+    0 34px 70px -34px rgba(15, 23, 42, 0.3),
+    0 24px 60px -30px rgba(34, 197, 94, 0.14);
+}
+html:not(.dark) .bfe-icon {
+  border-color: rgba(22, 163, 74, 0.28);
+  background: #e7f6ec;
+  color: #15803d;
+}
+html:not(.dark) .bfe-icon:hover {
+  background: #dcf2e4;
+  box-shadow: 0 0 22px rgba(22, 163, 74, 0.3);
+}
+html:not(.dark) .bfe-tag {
+  border-color: rgba(22, 163, 74, 0.25);
+  background: #e7f6ec;
+  color: #15803d;
+}
+html:not(.dark) .bfe-card-title { color: #0b1220; }
+html:not(.dark) .bfe-point { color: #52606f; }
+html:not(.dark) .bfe-dot { background: #16a34a; }
+html:not(.dark) .bfe-art { color: #6b7a89; }
+html:not(.dark) .bfe-art:hover {
+  color: #15803d;
+  filter: drop-shadow(0 0 16px rgba(22, 163, 74, 0.45));
+}
+html:not(.dark) .bfe-art__glow {
+  background: radial-gradient(
+    closest-side,
+    rgba(34, 197, 94, 0.14),
+    rgba(34, 197, 94, 0) 72%
+  );
+}
+html:not(.dark) .bfe-cta {
+  border-color: rgba(15, 23, 42, 0.16);
+  background: #ffffff;
+  color: #0b1220;
+}
+html:not(.dark) .bfe-cta:hover {
+  border-color: rgba(22, 163, 74, 0.5);
+  background: #e7f6ec;
+  box-shadow: 0 0 20px rgba(22, 163, 74, 0.18);
+  color: #15803d;
+}
+
 /* ---- Landing "The Kuas Meda way": open points + floating phone ---- */
 .kmw-grid {
   display: grid;
@@ -1220,7 +1282,9 @@
   isolation: isolate;
   overflow: hidden;               /* the photo is clipped to the card radius */
   border-radius: var(--kx-r-card);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  /* Transparent at rest (hover still lights it green); the shadow and the
+     photo carry the edge, so the card sits on the canvas without an outline. */
+  border: 1px solid transparent;
   background-color: #16221a;      /* sampled mean of the photo, for first paint */
   background-image: image-set(
     url("/landing-page-assets/cta-huddle-1672.webp") 1x,

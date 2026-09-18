@@ -33,7 +33,6 @@
 /* --- the two cards -------------------------------------------------------- */
 .card {
   position: relative;
-  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: clamp(1.25rem, 2vw, 2rem);
   padding: clamp(1.5rem, 2.5vw, 2.75rem);
   background: linear-gradient(165deg, rgba(17, 27, 46, 0.9), rgba(10, 18, 32, 0.9));
@@ -226,8 +225,48 @@
   }
 }
 
+/* --- rows pop in one after another once their card has revealed ----------- */
+.card:global(.is-visible) :global(.kmw-item),
+.card:global(.is-visible) :global(.problem-item) {
+  animation: rowIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.card:global(.is-visible) :global(.kmw-item:nth-child(1)),
+.card:global(.is-visible) :global(.problem-item:nth-child(1)) {
+  animation-delay: 0.18s;
+}
+.card:global(.is-visible) :global(.kmw-item:nth-child(2)),
+.card:global(.is-visible) :global(.problem-item:nth-child(2)) {
+  animation-delay: 0.26s;
+}
+.card:global(.is-visible) :global(.kmw-item:nth-child(3)),
+.card:global(.is-visible) :global(.problem-item:nth-child(3)) {
+  animation-delay: 0.34s;
+}
+.card:global(.is-visible) :global(.kmw-item:nth-child(4)),
+.card:global(.is-visible) :global(.problem-item:nth-child(4)) {
+  animation-delay: 0.42s;
+}
+.card:global(.is-visible) :global(.kmw-item:nth-child(5)),
+.card:global(.is-visible) :global(.problem-item:nth-child(5)) {
+  animation-delay: 0.5s;
+}
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .phone {
+    animation: none;
+  }
+  .card:global(.is-visible) :global(.kmw-item),
+  .card:global(.is-visible) :global(.problem-item) {
     animation: none;
   }
 }
@@ -246,7 +285,6 @@
   color: #0b1220;
 }
 :global(html:not(.dark)) .card {
-  border-color: rgba(15, 23, 42, 0.08);
   background: linear-gradient(165deg, #ffffff, #fafdfb);
   box-shadow:
     0 40px 80px -46px rgba(15, 23, 42, 0.28),
