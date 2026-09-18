@@ -18,7 +18,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Reveal } from "@/components/reveal";
-import { StatCard } from "@/components/stat-card";
 import { CountUp } from "@/components/count-up";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -79,7 +78,7 @@ export default function AdminOverviewClient({
     <>
       {/* The console top bar owns language, theme and notifications on every
           admin screen, so this header is just the page's primary action. */}
-      <header className="mb-8 flex flex-wrap items-center justify-end gap-2.5">
+      <header className="mb-5 flex flex-wrap items-center justify-end gap-2.5">
         <Button
           asChild
           className="shadow-[0_10px_22px_-12px_rgba(22,163,74,0.7)]"
@@ -91,13 +90,13 @@ export default function AdminOverviewClient({
         </Button>
       </header>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_336px]">
+      <div className="grid items-start gap-6 min-[1200px]:grid-cols-[minmax(0,1fr)_336px]">
         {/* ---------------------------------------------------------------- */}
         {/* Left column                                                      */}
         {/* ---------------------------------------------------------------- */}
         <div className="flex min-w-0 flex-col gap-6">
           {/* Editorial hero */}
-          <Reveal as="section">
+          <Reveal as="section" className="reveal-rise">
             {lang === "am" ? (
               <h1
                 lang="am"
@@ -117,15 +116,14 @@ export default function AdminOverviewClient({
                 <h1
                   aria-hidden="true"
                   lang="tr"
-                  className="kx-editorial text-[length:clamp(2.1rem,3.2vw,2.8rem)] text-foreground"
+                  className="kx-editorial text-[length:clamp(2.1rem,3.2vw,2.8rem)] leading-[1.02] text-foreground"
                 >
                   Selam, Admin.
                   <br />
                   What will you{" "}
-                  {/* The accent's default #22c55e was tuned for dark canvases;
-                      on the light mist canvas it fails contrast, so force the
-                      darker pitch there (same trick the About page uses). */}
-                  <span className="kx-editorial__accent text-pitch dark:text-pitch-light">
+                  {/* The editorial accent's default #22c55e fails contrast on
+                      the light canvas, so take the console accent instead. */}
+                  <span className="text-[var(--pk-green)]">
                     settle
                   </span>{" "}
                   today?
@@ -144,7 +142,7 @@ export default function AdminOverviewClient({
           <Reveal
             as="section"
             delay={60}
-            className="reveal-pop grid gap-3 sm:gap-4 [grid-template-columns:repeat(auto-fit,minmax(150px,1fr))]"
+            className="reveal-rise grid gap-3 sm:gap-4 [grid-template-columns:repeat(auto-fit,minmax(150px,1fr))]"
           >
             <StatLink
               href="/dashboard/admin/users"
@@ -191,7 +189,7 @@ export default function AdminOverviewClient({
           </Reveal>
 
           {/* Waiting on you */}
-          <Reveal as="section" delay={120} className="reveal-pop">
+          <Reveal as="section" delay={120} className="reveal-rise">
             <Card className="admin-card overflow-hidden border-amber-500/40">
               <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
                 <AlertCircle className="admin-card__icon h-[18px] w-[18px] shrink-0 text-amber-800 dark:text-amber-300" />
@@ -259,7 +257,7 @@ export default function AdminOverviewClient({
           </Reveal>
 
           {/* Newest users: the search lives here: users are all it filters. */}
-          <Reveal as="section" delay={180} className="reveal-pop">
+          <Reveal as="section" delay={180} className="reveal-rise">
             <div className="mb-3 flex items-center justify-between gap-3">
               <h2 className="text-[1.15rem] font-bold">
                 {t("Newest users", "አዲስ ተጠቃሚዎች")}
@@ -283,7 +281,7 @@ export default function AdminOverviewClient({
                       "Search the newest users...",
                       "አዲስ ተጠቃሚዎችን ይፈልጉ...",
                     )}
-                    className="pl-9"
+                    className="rounded-[0.7rem] bg-foreground/[0.04] pl-9"
                     aria-label={t(
                       "Search the newest users",
                       "አዲስ ተጠቃሚዎችን ይፈልጉ",
@@ -304,7 +302,7 @@ export default function AdminOverviewClient({
                       key={u.id}
                       href={`/dashboard/admin/users/${u.id}`}
                       style={{ animationDelay: `${i * 45}ms` }}
-                      className="admin-row-in admin-listrow group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 hover:bg-muted/50 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:px-5"
+                      className="admin-row-in admin-row-in--x admin-listrow group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 hover:bg-muted/50 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:px-5"
                     >
                       {u.avatar_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -367,9 +365,9 @@ export default function AdminOverviewClient({
         {/* ---------------------------------------------------------------- */}
         {/* Right rail                                                       */}
         {/* ---------------------------------------------------------------- */}
-        <aside className="grid gap-5 lg:sticky lg:top-6">
+        <aside className="grid gap-5 min-[1200px]:sticky min-[1200px]:top-6">
           {/* Field operators */}
-          <Reveal delay={80} className="reveal-pop">
+          <Reveal delay={80} className="reveal-rise">
             <Card className="admin-card overflow-hidden">
               <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
                 <h2 className="flex-1 text-base font-bold">
@@ -450,7 +448,7 @@ export default function AdminOverviewClient({
           </Reveal>
 
           {/* Coverage by sub-city */}
-          <Reveal delay={160} className="reveal-pop">
+          <Reveal delay={160} className="reveal-rise">
             <Card className="admin-card overflow-hidden">
               <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
                 <MapPin className="admin-card__icon h-4 w-4 shrink-0 text-pitch" />
@@ -460,8 +458,12 @@ export default function AdminOverviewClient({
               </div>
               {fieldsBySubCity.length > 0 ? (
                 <div className="grid gap-[1.1rem] px-4 py-[1.1rem] sm:px-5">
-                  {fieldsBySubCity.map((row) => (
-                    <div key={row.sub_city}>
+                  {fieldsBySubCity.map((row, i) => (
+                    <div
+                      key={row.sub_city}
+                      style={{ animationDelay: `${i * 60}ms` }}
+                      className="admin-row-in admin-row-in--x"
+                    >
                       <div className="flex items-baseline justify-between gap-2">
                         <p className="text-sm font-semibold">{row.sub_city}</p>
                         <span className="text-xs text-muted-foreground">
@@ -509,7 +511,7 @@ export default function AdminOverviewClient({
           </Reveal>
 
           {/* Disputes */}
-          <Reveal delay={240} className="reveal-pop">
+          <Reveal delay={240} className="reveal-rise">
             <Card className="admin-card overflow-hidden">
               <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
                 <ShieldAlert className="admin-card__icon h-4 w-4 shrink-0 text-muted-foreground" />
@@ -551,7 +553,7 @@ function StatLink({
   href,
   label,
   value,
-  icon,
+  icon: Icon,
   hint,
 }: {
   href: string;
@@ -563,15 +565,18 @@ function StatLink({
   return (
     <Link
       href={href}
-      className="group block rounded-2xl outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-pitch focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="block h-full rounded-[1.1rem] border border-border bg-card px-[1.2rem] py-[1.15rem] text-foreground outline-none transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[3px] hover:shadow-[0_12px_30px_-12px_rgba(11,18,32,0.35)] focus-visible:ring-2 focus-visible:ring-pitch focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transform-none motion-reduce:transition-none"
     >
-      <StatCard
-        label={label}
-        value={<CountUp value={value} />}
-        icon={icon}
-        hint={hint}
-        className="h-full transition-shadow group-hover:shadow-[0_12px_30px_-12px_rgba(11,18,32,0.25)]"
-      />
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-[0.82rem] font-semibold text-muted-foreground">{label}</p>
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[0.6rem] bg-[rgba(34,197,94,0.1)] text-[var(--pk-green)]">
+          <Icon className="h-[15px] w-[15px]" />
+        </span>
+      </div>
+      <p className="mt-2.5 text-[1.9rem] font-extrabold leading-none tracking-tight">
+        <CountUp value={value} />
+      </p>
+      {hint && <p className="mt-1.5 text-[0.74rem] text-muted-foreground">{hint}</p>}
     </Link>
   );
 }

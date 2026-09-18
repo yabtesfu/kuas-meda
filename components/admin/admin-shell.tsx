@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, Moon, Sun, UserRound } from "lucide-react";
+import { Info, LifeBuoy, LogOut, Mail, Moon, Sun } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { LogoutButton } from "@/components/logout-button";
 import { NotificationBell } from "@/components/admin/notification-bell";
+import { ConsoleFooter, CONTACT_EMAIL } from "@/components/console-footer";
 import { adminNav } from "@/lib/nav";
 import { useT, useLanguage } from "@/lib/i18n";
 import { useTheme } from "@/components/theme-provider";
@@ -15,28 +15,27 @@ import { useSession } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import type { AdminNotification } from "@/lib/data/notifications";
 
+const PROFILE_HREF = "/dashboard/admin/profile";
+
 /**
- * Admin console chrome.
+ * Admin console chrome, on the same kit as the player console (the pk classes
+ * in globals.css).
  *
- * Desktop (lg+): a 76px icon rail pinned to the left edge. Hovering it (or
- * tabbing into it) slides it open to 264px over the canvas, the content
- * underneath never reflows, because the rail's contents are always laid out
- * at full width and the rail simply clips them.
+ * Desktop (lg+): the logo sits on the canvas above a floating rounded rail.
+ * The rail shows icons at 78px and opens to 248px on hover or keyboard focus.
+ * It opens over the canvas, so the page underneath never reflows.
  *
- * Mobile (<lg): the rail hides and the console gets a logo, profile and log
- * out in the same bar, plus a fixed bottom tab bar with the five sections.
- * The public SiteHeader is hidden on admin routes entirely.
- *
- * At EVERY size a sticky top bar carries the three console-wide controls, 
- * language, theme, and notifications, so they are reachable from any admin
- * screen rather than only the overview.
+ * The controls sit bare at the top right of every admin screen: notifications,
+ * language, theme, then the avatar that leads to the profile. Below lg the
+ * rail hides, the logo and log out join that row, and a fixed bottom tab bar
+ * holds the five sections. The footer band closes every screen.
  */
 export function AdminShell({
   fieldsBadge = 0,
   notifications = [],
   children,
 }: {
-  /** Unassigned-field count shown as a warning pill next to "Fields". */
+  /** Count of unassigned fields, shown as a warning pill next to "Fields". */
   fieldsBadge?: number;
   /** Open support requests, operator approvals and disputes, for the bell. */
   notifications?: AdminNotification[];
@@ -48,7 +47,6 @@ export function AdminShell({
   const { toggle: toggleTheme } = useTheme();
   const { user } = useSession();
   const name = user?.full_name?.trim() || "Admin";
-  const email = user?.email ?? "";
 
   // Exactly one link lights up: the LONGEST href that owns the current path
   // (same rule as SiteHeader, so Overview doesn't stay lit on subpages).
@@ -58,213 +56,219 @@ export function AdminShell({
     return best && best.length >= item.href.length ? best : item.href;
   }, null);
 
-  // The bottom bar holds the five console sections; Profile lives in the
-  // top app bar instead (six tabs don't fit a phone).
-  const bottomNav = adminNav.filter((item) => item.href !== "/profile");
+  // The bottom bar holds the five console sections; Profile is the avatar in
+  // the top row instead (six tabs don't fit a phone).
+  const bottomNav = adminNav.filter((item) => item.href !== PROFILE_HREF);
 
   return (
-    <div className="flex min-h-screen items-stretch">
-      {/* Spacer keeps the canvas clear of the fixed rail without reflowing
-          when it expands. */}
-      <aside className="hidden w-[76px] shrink-0 lg:block">
-        <div className="admin-rail__panel">
-          <div className="admin-rail__inner">
-            {/* Brand */}
+    <div className="pk">
+      <div className="pk-row">
+        <div className="ad-sidewrap hidden lg:block">
+          <div className="ad-rail">
             <Link
               href="/dashboard/admin"
               aria-label="Kuas Meda"
               translate="no"
-              className="notranslate flex shrink-0 items-center gap-3 px-3 py-1"
+              className="ad-brand notranslate"
             >
-              <LogoMark className="h-7 w-7 shrink-0" idPrefix="admin-rail" />
-              <span className="admin-rail__label flex flex-col leading-none">
+              <LogoMark className="h-[30px] w-[30px] shrink-0" idPrefix="admin-rail" />
+              <span className="ad-rail__open flex-col leading-[1.1]">
                 <span className="text-[1.05rem] font-extrabold tracking-tight">
-                  Kuas<span className="text-pitch">Meda</span>
+                  Kuas<span className="text-[var(--pk-green)]">Meda</span>
                 </span>
-                <span className="font-ethiopic text-[0.72rem] font-medium tracking-wide text-muted-foreground">
-                  ኳስ ሜዳ
-                </span>
-              </span>
-            </Link>
-
-            {/* Who is signed in: the whole block opens their profile. */}
-            <Link
-              href="/dashboard/admin/profile"
-              aria-label={t("My profile", "የእኔ መገለጫ")}
-              className="flex shrink-0 items-center gap-3 rounded-full px-1.5 py-1 transition-colors hover:bg-muted"
-            >
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#3BBE74] to-[#149049] text-base font-bold text-white shadow-[0_10px_22px_-12px_rgba(22,163,74,0.7)]">
-                {name.charAt(0).toUpperCase()}
-              </span>
-              <span className="admin-rail__label flex min-w-0 flex-col leading-tight">
-                <span className="truncate text-[0.88rem] font-bold tracking-tight">
-                  {name}
-                </span>
-                <span className="truncate text-[0.72rem] text-muted-foreground">
-                  {email || t("Administrator", "አስተዳዳሪ")}
+                <span className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-[var(--pk-faint)]">
+                  {t("Admin console", "አስተዳዳሪ ኮንሶል")}
                 </span>
               </span>
             </Link>
 
-            {/* Console navigation */}
-            <nav className="flex shrink-0 flex-col gap-1">
-              {adminNav.map((item) => {
-                const active = item.href === activeHref;
-                const Icon = item.icon;
-                const showBadge =
-                  item.href === "/dashboard/admin/fields" && fieldsBadge > 0;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "admin-rail__link relative flex h-11 items-center gap-3 rounded-full px-4 text-[0.88rem] font-semibold transition-colors",
-                      active
-                        ? "bg-[rgba(34,197,94,0.12)] text-pitch-dark shadow-[inset_0_0_0_1px_rgba(34,197,94,0.16)] dark:bg-[rgba(34,197,94,0.16)] dark:text-[#4ade80] dark:shadow-[inset_0_0_0_1px_rgba(34,197,94,0.22)]"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                    )}
-                  >
-                    <span className="relative inline-flex shrink-0">
-                      <Icon className="admin-rail__icon h-5 w-5" />
-                      {/* Collapsed, the count rides the icon; expanded, the
-                          pill below takes over. */}
+            <aside className="pk-side ad-side">
+              <nav className="pk-nav">
+                {adminNav.map((item) => {
+                  const active = item.href === activeHref;
+                  const Icon = item.icon;
+                  const label = t(item.label, item.labelAm);
+                  const showBadge =
+                    item.href === "/dashboard/admin/fields" && fieldsBadge > 0;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      title={label}
+                      aria-current={active ? "page" : undefined}
+                      className={cn("pk-nav__link", active && "is-active")}
+                    >
+                      <span className="pk-nav__icon relative">
+                        <Icon className="h-5 w-5" />
+                        {/* Collapsed, the count rides the icon; open, the
+                            pill takes over. */}
+                        {showBadge && (
+                          <span className="ad-rail__dot absolute -right-[7px] -top-[5px] grid h-4 min-w-4 place-items-center rounded-full bg-amber-500 px-[3px] text-[0.55rem] font-bold text-white">
+                            {fieldsBadge}
+                          </span>
+                        )}
+                      </span>
+                      <span className="pk-nav__label">{label}</span>
                       {showBadge && (
-                        <span className="admin-rail__dot absolute -right-1.5 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-amber-500 px-1 text-[0.55rem] font-bold text-white">
+                        <Badge variant="warning" className="ad-rail__open ml-auto">
                           {fieldsBadge}
-                        </span>
+                        </Badge>
                       )}
-                    </span>
-                    <span className="admin-rail__label truncate">
-                      {t(item.label, item.labelAm)}
-                    </span>
-                    {showBadge && (
-                      <Badge
-                        variant="warning"
-                        className="admin-rail__label ml-auto shrink-0"
-                      >
-                        {fieldsBadge}
-                      </Badge>
-                    )}
-                  </Link>
-                );
-              })}
-            </nav>
+                    </Link>
+                  );
+                })}
+              </nav>
 
-            <div className="flex-1" />
-
-            {/* Brand card: only meaningful once the rail is open. */}
-            <div className="admin-brand-card admin-rail__wide shrink-0 p-4">
-              <p className="admin-brand-card__title relative z-[1] text-[0.9rem] font-bold leading-[1.35]">
-                {t("Every pitch, booked fairly.", "እያንዳንዱ ሜዳ፣ በፍትሃዊነት ይያዛል።")}
-              </p>
-              <p className="admin-brand-card__sub relative z-[1] mt-1 text-xs">
-                {t("Kuas Meda admin console", "የኳስ ሜዳ አስተዳዳሪ ኮንሶል")}
-              </p>
-            </div>
-
-            <LogoutButton
-              variant="ghost"
-              className="h-11 shrink-0 justify-start gap-3 rounded-full px-4 text-[0.88rem] text-muted-foreground hover:text-foreground [&_svg]:size-5"
-            >
-              <LogOut />
-              <span className="admin-rail__label">{t("Log out", "ይውጡ")}</span>
-            </LogoutButton>
-          </div>
-        </div>
-      </aside>
-
-      <main className="kx-canvas-light min-w-0 flex-1">
-        {/* Console controls. Deliberately NOT a bar: no surface, no border,
-            no sticky strip, the three symbols sit straight on the canvas, in
-            the order notifications, language, theme. Below lg the logo and the
-            account actions ride the same bare row, since the rail that
-            normally holds them is hidden. */}
-        <div className="admin-canvas mx-auto max-w-[1240px] px-3 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-12 2xl:max-w-[1440px]">
-          <div className="mb-3 flex items-center gap-0.5">
-            <Link
-              href="/dashboard/admin"
-              aria-label="Kuas Meda"
-              translate="no"
-              className="notranslate flex min-w-0 items-center gap-2 lg:hidden"
-            >
-              <LogoMark className="h-7 w-7 shrink-0" idPrefix="admin-appbar" />
-              <span className="hidden truncate text-[0.95rem] font-extrabold tracking-tight min-[400px]:inline">
-                Kuas<span className="text-pitch">Meda</span>
-              </span>
-            </Link>
-
-            <div className="ml-auto flex shrink-0 items-center gap-0.5">
-              <NotificationBell
-                notifications={notifications}
-                variant="ghost"
-                className="h-9 w-9"
-              />
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={toggleLang}
-                translate="no"
-                className="notranslate h-9 gap-1 px-2 text-[0.72rem]"
-                aria-label={lang === "am" ? "Switch to English" : "ወደ አማርኛ ቀይር"}
-              >
-                <span
-                  className={cn(
-                    "font-bold",
-                    lang === "en" ? "text-pitch" : "text-muted-foreground",
-                  )}
+              <div className="ad-pitch">
+                <svg
+                  viewBox="0 0 200 260"
+                  preserveAspectRatio="xMidYMid slice"
+                  className="ad-pitch__lines"
+                  aria-hidden
                 >
-                  EN
-                </span>
-                <span className="text-muted-foreground/40">/</span>
-                <span
-                  className={cn(
-                    "font-ethiopic font-bold",
-                    lang === "am" ? "text-pitch" : "text-muted-foreground",
-                  )}
-                >
-                  አማ
-                </span>
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={toggleTheme}
-                className="h-9 w-9"
-                aria-label={t("Toggle light or dark theme", "ብርሃን ወይም ጨለማ ገጽታ ቀይር")}
-              >
-                <Sun className="hidden dark:block" />
-                <Moon className="dark:hidden" />
-              </Button>
+                  <g fill="none" stroke="currentColor" strokeWidth="1.2" opacity="0.38">
+                    <rect x="20" y="14" width="160" height="232" rx="6" />
+                    <line x1="20" y1="130" x2="180" y2="130" />
+                    <rect x="60" y="14" width="80" height="34" />
+                    <rect x="60" y="212" width="80" height="34" />
+                  </g>
+                  <circle
+                    className="ad-pitch__centre"
+                    cx="100"
+                    cy="130"
+                    r="26"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                  />
+                  <circle className="ad-pitch__ball" r="4" fill="currentColor" />
+                </svg>
+                <div className="ad-pitch__caption">
+                  <p className="text-[0.8rem] font-bold leading-[1.35] text-[var(--pk-muted)]">
+                    {t("Every pitch, booked fairly.", "እያንዳንዱ ሜዳ፣ በፍትሃዊነት ይያዛል።")}
+                  </p>
+                  <p className="mt-1 text-[0.66rem] text-[var(--pk-dim)]">
+                    {t("Kuas Meda admin console", "የኳስ ሜዳ አስተዳዳሪ ኮንሶል")}
+                  </p>
+                </div>
+              </div>
 
-              {/* The rail already carries these on desktop. */}
-              <Button
-                asChild
-                variant="ghost"
-                size="icon"
-                className="h-9 w-9 lg:hidden"
-                aria-label={t("Profile", "መገለጫ")}
-              >
-                <Link href="/dashboard/admin/profile">
-                  <UserRound />
+              <div className="pk-side__foot">
+                <Link href="/support" title={t("Support", "ድጋፍ")} className="pk-nav__link">
+                  <span className="pk-nav__icon">
+                    <LifeBuoy className="h-5 w-5" />
+                  </span>
+                  <span className="pk-nav__label">{t("Support", "ድጋፍ")}</span>
                 </Link>
-              </Button>
-              <LogoutButton
-                variant="ghost"
-                size="icon"
-                className="h-9 w-9 lg:hidden"
-                aria-label={t("Log out", "ይውጡ")}
-              >
-                <LogOut />
-              </LogoutButton>
-            </div>
+                <Link href="/about" title={t("About us", "ስለ እኛ")} className="pk-nav__link">
+                  <span className="pk-nav__icon">
+                    <Info className="h-5 w-5" />
+                  </span>
+                  <span className="pk-nav__label">{t("About us", "ስለ እኛ")}</span>
+                </Link>
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  title={t("Contact us", "ያግኙን")}
+                  className="pk-nav__link"
+                >
+                  <span className="pk-nav__icon">
+                    <Mail className="h-5 w-5" />
+                  </span>
+                  <span className="pk-nav__label">{t("Contact us", "ያግኙን")}</span>
+                </a>
+                <LogoutButton
+                  variant="ghost"
+                  title={t("Log out", "ይውጡ")}
+                  className="pk-nav__link pk-nav__link--out"
+                >
+                  <span className="pk-nav__icon">
+                    <LogOut className="h-5 w-5" />
+                  </span>
+                  <span className="pk-nav__label">{t("Log out", "ይውጡ")}</span>
+                </LogoutButton>
+                <p className="pk-side__mail">{CONTACT_EMAIL}</p>
+              </div>
+            </aside>
           </div>
-
-          {children}
         </div>
-      </main>
+
+        <main className="pk-body">
+          <div className="admin-canvas mx-auto w-full max-w-[1240px] flex-1 px-3 pb-10 pt-4 sm:px-6 lg:px-8 lg:pb-12 2xl:max-w-[1440px]">
+            {/* No bar behind these: they sit straight on the canvas. Below lg
+                the logo and log out join the row, since the rail is hidden. */}
+            <div className="ad-controls mb-5 flex items-center gap-2">
+              <Link
+                href="/dashboard/admin"
+                aria-label="Kuas Meda"
+                translate="no"
+                className="notranslate flex min-w-0 items-center gap-2 lg:hidden"
+              >
+                <LogoMark className="h-7 w-7 shrink-0" idPrefix="admin-appbar" />
+                <span className="hidden truncate text-[0.95rem] font-extrabold tracking-tight sm:inline">
+                  Kuas<span className="text-[var(--pk-green)]">Meda</span>
+                </span>
+              </Link>
+
+              <div className="pk-header__end">
+                <NotificationBell
+                  notifications={notifications}
+                  variant="ghost"
+                  dot
+                  className="h-9 w-9 text-[var(--pk-muted)] hover:bg-transparent hover:text-[var(--pk-green)] sm:h-[38px] sm:w-[38px]"
+                />
+                <button
+                  type="button"
+                  onClick={toggleLang}
+                  translate="no"
+                  className="pk-pill-btn notranslate"
+                  aria-label={lang === "am" ? "Switch to English" : "ወደ አማርኛ ቀይር"}
+                >
+                  <span className={cn(lang === "en" && "text-[var(--pk-green)]")}>EN</span>
+                  {" / "}
+                  <span
+                    className={cn("font-ethiopic", lang === "am" && "text-[var(--pk-green)]")}
+                  >
+                    አማ
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className="pk-themeswitch"
+                  aria-label={t("Toggle light or dark theme", "ብርሃን ወይም ጨለማ ገጽታ ቀይር")}
+                >
+                  <span className="pk-themeswitch__half">
+                    <Sun className="h-[13px] w-[13px]" />
+                  </span>
+                  <span className="pk-themeswitch__half">
+                    <Moon className="h-[13px] w-[13px]" />
+                  </span>
+                </button>
+                <Link
+                  href={PROFILE_HREF}
+                  aria-label={t("My profile", "የእኔ መገለጫ")}
+                  className="pk-chip pk-chip--hello"
+                >
+                  <span className="pk-chip__avatar">{name.charAt(0).toUpperCase()}</span>
+                  <span className="pk-chip__name">{name}</span>
+                </Link>
+                <LogoutButton
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9 text-[var(--pk-muted)] lg:hidden"
+                  aria-label={t("Log out", "ይውጡ")}
+                >
+                  <LogOut />
+                </LogoutButton>
+              </div>
+            </div>
+
+            {children}
+          </div>
+        </main>
+      </div>
+
+      <ConsoleFooter href="/dashboard/admin" />
 
       {/* Mobile bottom tab bar */}
       <nav

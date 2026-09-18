@@ -51,6 +51,7 @@ export function NotificationBell({
   notifications,
   className,
   variant = "outline",
+  dot = false,
   storageKey = DEFAULT_SEEN_KEY,
   emptyHint,
   emptyHintAm,
@@ -59,6 +60,8 @@ export function NotificationBell({
   className?: string;
   /** "ghost" for chrome-less consoles where the bell sits bare on the canvas. */
   variant?: "outline" | "ghost";
+  /** Mark unread with a bare amber dot; the count stays in the label. */
+  dot?: boolean;
   /** Per console "seen up to" key, so the admin and operator bells don't share one watermark. */
   storageKey?: string;
   /** What the empty state promises will land here; defaults to the admin copy. */
@@ -137,11 +140,14 @@ export function NotificationBell({
         className={cn("relative", className)}
       >
         <Bell />
-        {unread > 0 && (
-          <span className="pointer-events-none absolute -right-1 -top-1 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-pitch px-1 text-[0.6rem] font-bold leading-none text-white">
-            {unread > 9 ? "9+" : unread}
-          </span>
-        )}
+        {unread > 0 &&
+          (dot ? (
+            <span className="pointer-events-none absolute right-[7px] top-[7px] h-2 w-2 rounded-full bg-amber-500" />
+          ) : (
+            <span className="pointer-events-none absolute -right-1 -top-1 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-pitch px-1 text-[0.6rem] font-bold leading-none text-white">
+              {unread > 9 ? "9+" : unread}
+            </span>
+          ))}
       </Button>
 
       {open && (
