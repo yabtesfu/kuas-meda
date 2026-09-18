@@ -79,7 +79,7 @@ export function MatchHistoryTable({
             </Link>{" "}
             · {m.subCity}
           </span>
-          <span>{matchDateLabel(m, lang)}</span>
+          <span className="pk-table__date">{matchDateLabel(m, lang)}</span>
           <span>{badge(m.status)}</span>
           <span className="pk-table__paid">{formatBirr(m.price)}</span>
         </div>

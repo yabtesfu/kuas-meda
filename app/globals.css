@@ -6415,6 +6415,7 @@ html:not(.dark) .bfe-cta:hover {
 .pk-table__row > span { color: var(--pk-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pk-table__row > span:first-child { font-weight: 600; color: var(--pk-ink-2); }
 .pk-table__paid { text-align: right; font-weight: 600; color: var(--pk-ink-2) !important; }
+.pk-table__date { white-space: nowrap; }
 .pk-record__row {
   display: flex;
   justify-content: space-between;
