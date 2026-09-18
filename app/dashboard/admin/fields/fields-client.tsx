@@ -12,6 +12,7 @@ import {
   MapPin,
   Loader2,
   AlertCircle,
+  Camera,
   CheckCircle2,
   Search,
   SlidersHorizontal,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 import { MapLinkInput } from "@/components/map-link-input";
 import { FieldPhotosInput } from "@/components/field-photos-input";
+import { PhotoLightbox } from "@/components/admin/photo-lightbox";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -93,6 +95,9 @@ export default function AdminFieldsClient({
   const [showCreate, setShowCreate] = useState(false);
   const [editing, setEditing] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  /** Which gallery photo the lightbox shows; null keeps it closed. */
+  const [shot, setShot] = useState<number | null>(null);
+  useEffect(() => setShot(null), [selId]);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deleting, startDelete] = useTransition();
   const [notice, setNotice] = useState<string | null>(null);
@@ -303,14 +308,43 @@ export default function AdminFieldsClient({
 
   const detailPanel = sel && (
     <div className="flex h-full flex-col gap-4">
-      <div className="aspect-[16/10] overflow-hidden rounded-xl bg-muted">
-        {sel.image_url && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={sel.image_url}
-            alt={sel.name}
-            className="h-full w-full object-cover"
-          />
+      <div className="space-y-2">
+        <button
+          type="button"
+          onClick={() => sel.images.length > 0 && setShot(0)}
+          aria-label={t("Open photos", "ፎቶዎችን ክፈት")}
+          className="relative block aspect-[16/10] w-full overflow-hidden rounded-xl bg-muted"
+        >
+          {sel.image_url && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={sel.image_url}
+              alt={sel.name}
+              className="h-full w-full object-cover"
+            />
+          )}
+          {sel.images.length > 1 && (
+            <span className="absolute bottom-2 right-2 z-[1] flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[0.7rem] font-semibold text-white">
+              <Camera className="h-3 w-3" />
+              {sel.images.length}
+            </span>
+          )}
+        </button>
+        {sel.images.length > 1 && (
+          <div className="flex gap-1.5 overflow-x-auto pb-1">
+            {sel.images.map((url, i) => (
+              <button
+                key={url}
+                type="button"
+                onClick={() => setShot(i)}
+                aria-label={t("Photo", "ፎቶ") + " " + String(i + 1)}
+                className="h-12 w-16 shrink-0 overflow-hidden rounded-lg border border-border"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={url} alt="" className="h-full w-full object-cover" />
+              </button>
+            ))}
+          </div>
         )}
       </div>
 
@@ -566,6 +600,16 @@ export default function AdminFieldsClient({
             {detailPanel}
           </div>
         </div>
+      )}
+
+      {sel && shot != null && sel.images.length > 0 && (
+        <PhotoLightbox
+          photos={sel.images}
+          index={Math.min(shot, sel.images.length - 1)}
+          title={sel.name}
+          onIndex={setShot}
+          onClose={() => setShot(null)}
+        />
       )}
 
       {showCreate && (

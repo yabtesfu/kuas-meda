@@ -258,6 +258,8 @@ export interface AdminFieldRow extends Field {
   operator?: Profile | null;
   open_slots: number;
   total_slots: number;
+  /** Gallery photos, cover first. Empty when nobody has uploaded any. */
+  images: string[];
 }
 
 /** Every field with its operator and slot counts, for the admin Fields screen. */
@@ -268,7 +270,7 @@ export async function getAllFieldsForAdmin(): Promise<{
   const supabase = await createClient();
   if (!supabase) return { fields: [], operators: [] };
 
-  const [fieldsRes, operatorsRes, slotsRes] = await Promise.all([
+  const [fieldsRes, operatorsRes, slotsRes, imagesRes] = await Promise.all([
     supabase
       .from("fields")
       .select("*, operator:profiles!fields_operator_id_fkey(*)")
@@ -281,6 +283,10 @@ export async function getAllFieldsForAdmin(): Promise<{
       .eq("operator_status", "approved")
       .order("full_name", { ascending: true }),
     supabase.from("field_slots").select("field_id, status"),
+    supabase
+      .from("field_images")
+      .select("field_id, url, sort_order")
+      .order("sort_order", { ascending: true }),
   ]);
 
   const fields =
@@ -295,12 +301,30 @@ export async function getAllFieldsForAdmin(): Promise<{
     totals.set(s.field_id, entry);
   }
 
+  // Gallery photos, grouped per field. The field's own image_url is the
+  // cover, so it leads and is never repeated in the gallery behind it.
+  const imageRows =
+    (imagesRes.data as { field_id: string; url: string }[] | null) ?? [];
+  const galleryByField = new Map<string, string[]>();
+  for (const row of imageRows) {
+    const list = galleryByField.get(row.field_id) ?? [];
+    list.push(row.url);
+    galleryByField.set(row.field_id, list);
+  }
+
   return {
-    fields: fields.map((f) => ({
-      ...f,
-      open_slots: totals.get(f.id)?.open ?? 0,
-      total_slots: totals.get(f.id)?.total ?? 0,
-    })),
+    fields: fields.map((f) => {
+      const gallery = galleryByField.get(f.id) ?? [];
+      const images = f.image_url
+        ? [f.image_url, ...gallery.filter((u) => u !== f.image_url)]
+        : gallery;
+      return {
+        ...f,
+        open_slots: totals.get(f.id)?.open ?? 0,
+        total_slots: totals.get(f.id)?.total ?? 0,
+        images,
+      };
+    }),
     operators: (operatorsRes.data as Profile[] | null) ?? [],
   };
 }
