@@ -68,10 +68,11 @@ export default async function RootLayout({
       <head>
         <meta name="google" content="notranslate" />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {/* The intro plays once per browser session; repeat loads skip it. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "document.documentElement.classList.add('km-intro-pending');",
+              "try{if(sessionStorage.getItem('km-intro-seen')!=='1')document.documentElement.classList.add('km-intro-pending')}catch(e){document.documentElement.classList.add('km-intro-pending')}",
           }}
         />
       </head>

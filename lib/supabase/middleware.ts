@@ -30,6 +30,25 @@ const PROTECTED_PREFIXES = [
 ];
 
 /**
+ * Short lived cache of "role:account_status" so most navigations skip the
+ * profiles query. Routing only: every page still proves the role with
+ * requireRole() and RLS, so a tampered or stale cookie can misroute nothing
+ * but its own browser, and a role or ban change waits at most five minutes
+ * to reach these redirects.
+ */
+const ROLE_COOKIE = "km-role";
+const ROLE_COOKIE_MAX_AGE = 300;
+const ROLES = ["player", "field_operator", "admin"] as const;
+const STATUSES = ["active", "banned"] as const;
+
+/** @supabase/ssr keeps the session in sb-<ref>-auth-token (sometimes chunked). */
+function hasAuthCookie(request: NextRequest) {
+  return request.cookies
+    .getAll()
+    .some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
+}
+
+/**
  * Routes a signed-in user should never see again: the marketing landing page
  * and the auth screens. They get sent to their own dashboard instead.
  */
@@ -43,6 +62,21 @@ export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
   if (!isSupabaseEnabled) return supabaseResponse;
+
+  // No session cookie means there is nothing to refresh: guests get through
+  // (or to /login) without a single Supabase round trip.
+  if (!hasAuthCookie(request)) {
+    if (startsWithAny(request.nextUrl.pathname, PROTECTED_PREFIXES)) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/login";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+    if (request.cookies.has(ROLE_COOKIE)) {
+      supabaseResponse.cookies.delete(ROLE_COOKIE);
+    }
+    return supabaseResponse;
+  }
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -92,23 +126,36 @@ export async function updateSession(request: NextRequest) {
 
   // --- Signed out ----------------------------------------------------------
   if (!user) {
+    supabaseResponse.cookies.delete(ROLE_COOKIE);
     if (startsWithAny(path, PROTECTED_PREFIXES)) return redirectTo("/login");
     return supabaseResponse;
   }
 
-  // --- Signed in: resolve the role once ------------------------------------
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role, account_status")
-    .eq("id", user.id)
-    .maybeSingle();
+  // --- Signed in: resolve the role, from the cookie when it is fresh -------
+  const cached = (request.cookies.get(ROLE_COOKIE)?.value ?? "").split(":");
+  let role = cached[0] as UserRole;
+  let accountStatus = cached[1] as AccountStatus;
 
-  // No profile row yet (mid-signup): let the request through so /auth/callback
-  // and /login can finish the job.
-  if (!profile) return supabaseResponse;
+  if (!ROLES.includes(role) || !STATUSES.includes(accountStatus)) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role, account_status")
+      .eq("id", user.id)
+      .maybeSingle();
 
-  const role = profile.role as UserRole;
-  const accountStatus = profile.account_status as AccountStatus;
+    // No profile row yet (mid-signup): let the request through so
+    // /auth/callback and /login can finish the job.
+    if (!profile) return supabaseResponse;
+
+    role = profile.role as UserRole;
+    accountStatus = profile.account_status as AccountStatus;
+    supabaseResponse.cookies.set(ROLE_COOKIE, `${role}:${accountStatus}`, {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: ROLE_COOKIE_MAX_AGE,
+    });
+  }
 
   // Banned accounts keep their session but only get the explainer page.
   if (accountStatus === "banned") {

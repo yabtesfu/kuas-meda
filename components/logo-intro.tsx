@@ -1,17 +1,21 @@
 "use client";
 
-// Full-screen logo reveal that plays on every full page load. The pin draws
-// itself in the centre over a solid (theme-aware) backdrop, then the whole
-// lockup flies toward the top-left corner and fades - handing off to the real
-// header logo underneath. The animation begins after two painted frames so a
-// busy mobile browser cannot consume the opening beats before they are visible.
-// CSS owns the sequence; this component only handles setup and cleanup.
+// Full-screen logo reveal that plays on the first full page load of a browser
+// session, then stands down (sessionStorage flag, mirrored by the inline
+// script in app/layout.tsx so repeat loads never hide the page). The pin
+// draws itself in the centre over a solid (theme-aware) backdrop, then the
+// whole lockup flies toward the top-left corner and fades, handing off to the
+// real header logo underneath. The animation begins after two painted frames
+// so a busy mobile browser cannot consume the opening beats before they are
+// visible. CSS owns the sequence; this component only handles setup and
+// cleanup.
 
 import * as React from "react";
 
 const DESKTOP_FALLBACK_MS = 4100;
 const TOUCH_FALLBACK_MS = 4400;
 const REDUCED_FALLBACK_MS = 3200;
+const SEEN_KEY = "km-intro-seen";
 
 export function LogoIntro() {
   const [done, setDone] = React.useState(false);
@@ -32,10 +36,24 @@ export function LogoIntro() {
     document.documentElement.classList.remove("km-intro-pending");
     document.documentElement.classList.add("km-intro-complete");
     window.dispatchEvent(new Event("kuas:intro-complete"));
+    try {
+      sessionStorage.setItem(SEEN_KEY, "1");
+    } catch {
+      // No storage: the intro simply plays again next load.
+    }
     setDone(true);
   }, []);
 
   React.useEffect(() => {
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem(SEEN_KEY) === "1";
+    } catch {}
+    if (seen) {
+      finish();
+      return;
+    }
+
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;

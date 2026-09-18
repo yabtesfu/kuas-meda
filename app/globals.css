@@ -1882,6 +1882,10 @@
 }
 
 /* ---- Logo reveal intro (components/logo-intro.tsx) ---- */
+/* A repeat visit this session skips the intro; without the pending flag the
+   overlay must never cover the page, not even for the frame before React
+   unmounts it. */
+html:not(.km-intro-pending) .km-intro { display: none; }
 .km-intro {
   position: fixed;
   inset: 0;
@@ -4790,6 +4794,12 @@ html[lang="am"] .about-final__title {
   transition-timing-function: cubic-bezier(0.3, 1.4, 0.45, 1);
 }
 
+/* The admin overview's entrance: a shorter, quicker rise on the house ease. */
+.reveal.reveal-rise {
+  transform: translateY(14px);
+  transition-duration: 0.5s;
+}
+
 /* Directional and zoom reveal variants (landing sections). */
 .reveal.reveal-left {
   transform: translateX(-36px);
@@ -4825,6 +4835,19 @@ html[lang="am"] .about-final__title {
 }
 .reveal.is-visible .admin-row-in {
   animation: admin-row-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes admin-row-in-x {
+  0% {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.reveal.is-visible .admin-row-in--x {
+  animation-name: admin-row-in-x;
 }
 
 /* Coverage bars grow from the left once their card actually lands. */
@@ -4986,7 +5009,7 @@ html:not(.dark) .bfe-cta:hover {
 }
 
 /* ===========================================================================
-   Admin console: the left rail (icons only, opens on hover/focus)
+   Operator console: the left rail (icons only, opens on hover/focus)
    ---------------------------------------------------------------------------
    The rail's contents are ALWAYS laid out at the open width and the panel
    simply clips them, so opening is a pure width transition: no reflow, no
@@ -7080,6 +7103,140 @@ html:not(.dark) .bfe-cta:hover {
   .pk-sed__inks button { transition: none !important; }
   .pk-tile, .pk-tile__strip > div { transition: none !important; }
   .pk-spin { animation: none !important; }
+}
+
+/* =========================================================================
+   Admin console shell (components/admin/admin-shell.tsx)
+   Built on the player kit above: the .pk tokens, the panel, the nav links,
+   the header controls and the footer band. What follows is what the admin
+   rail adds. It rests at 78px showing icons and opens to 248px on hover or
+   keyboard focus. It opens over the canvas, so the page never reflows.
+   ========================================================================= */
+.ad-sidewrap {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  align-self: flex-start;
+  flex-shrink: 0;
+  width: 78px;
+  height: 100vh;
+  height: 100dvh;
+  margin-left: 1rem;
+}
+.ad-rail {
+  position: absolute;
+  inset: 1rem auto 1.5rem 0;
+  width: 78px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  transition: width 0.25s ease;
+}
+/* :has(:focus-visible), not :focus-within: a clicked link keeps focus after
+   navigation and would pin the rail open. */
+.ad-sidewrap:is(:hover, :has(:focus-visible)) .ad-rail {
+  width: 248px;
+}
+/* The left padding holds the mark at the collapsed rail's centre, so it does
+   not move when the wordmark appears. */
+.ad-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+  padding: 1.2rem 0.5rem 0 24px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--pk-ink);
+}
+.ad-side {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  box-shadow: 0 14px 34px -22px rgba(11, 18, 32, 0.45);
+}
+.ad-side::-webkit-scrollbar { display: none; }
+.ad-side .pk-side__foot { margin-top: auto; }
+.ad-rail .pk-nav { gap: 0.3rem; }
+/* Fixed row heights, so nothing shifts when the labels appear. */
+.ad-rail .pk-nav__link { justify-content: center; min-height: 3.1rem; }
+.ad-rail .pk-side__foot .pk-nav__link { min-height: 2.9rem; }
+.ad-rail .pk-nav__label,
+.ad-rail .pk-side__mail,
+.ad-rail__open,
+.ad-pitch { display: none; }
+.ad-sidewrap:is(:hover, :has(:focus-visible)) .pk-nav__link { justify-content: flex-start; }
+.ad-sidewrap:is(:hover, :has(:focus-visible)) .pk-nav__label { display: inline; }
+.ad-sidewrap:is(:hover, :has(:focus-visible)) .pk-side__mail { display: block; }
+.ad-sidewrap:is(:hover, :has(:focus-visible)) .ad-rail__open { display: flex; }
+.ad-sidewrap:is(:hover, :has(:focus-visible)) .ad-rail__dot { display: none; }
+
+/* The brand card: a pitch drawing that fills whatever height is left. */
+.ad-pitch {
+  flex: 1;
+  min-height: 120px;
+  margin: 0.5rem 0.15rem;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid rgba(34, 197, 94, 0.14);
+  background: linear-gradient(165deg, rgba(34, 197, 94, 0.07), rgba(34, 197, 94, 0.02));
+  color: var(--pk-green);
+}
+.ad-pitch__lines { flex: 1; min-height: 0; width: 100%; opacity: 0.6; }
+.ad-pitch__centre {
+  opacity: 0.4;
+  transform-origin: 100px 130px;
+  animation: ad-pitch-pulse 5s ease-in-out infinite;
+}
+.ad-pitch__ball {
+  opacity: 0.55;
+  offset-path: path("M 100 60 C 150 90 150 170 100 200 C 50 170 50 90 100 60 Z");
+  animation: ad-pitch-ball 14s linear infinite;
+}
+@keyframes ad-pitch-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.08); }
+}
+@keyframes ad-pitch-ball {
+  to { offset-distance: 100%; }
+}
+.ad-pitch__caption {
+  padding: 0.9rem 0.95rem;
+  border-top: 1px solid rgba(34, 197, 94, 0.12);
+  background: rgba(34, 197, 94, 0.04);
+}
+/* The card only fits once the rail is tall enough for it. */
+@media (min-height: 880px) {
+  .ad-sidewrap:is(:hover, :has(:focus-visible)) .ad-pitch { display: flex; }
+}
+/* Short laptop screens: tighter rows, so Log out stays above the fold. */
+@media (max-height: 760px) {
+  .ad-brand { padding-top: 0.4rem; }
+  .ad-side { margin-top: 0.4rem; padding-block: 0.75rem; }
+  .ad-rail .pk-nav__link { min-height: 2.6rem; padding-block: 0.5rem; }
+  .ad-rail .pk-side__foot .pk-nav__link { min-height: 2.4rem; padding-block: 0.45rem; }
+}
+
+/* The theme switch reads the html class, so it is right before hydration. */
+html:not(.dark) .ad-controls .pk-themeswitch__half:first-child,
+.dark .ad-controls .pk-themeswitch__half:last-child {
+  background: var(--kx-pitch);
+  color: #fff;
+}
+/* 320px phones: the logo, five controls and log out share one row. */
+@media (max-width: 420px) {
+  .ad-controls .pk-header__end { gap: 0.2rem; }
+  .ad-controls .pk-pill-btn { padding: 0.4rem 0.55rem; }
+  .ad-controls .pk-themeswitch__half { width: 22px; height: 22px; }
+  .ad-controls .pk-chip--hello { padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad-rail { transition: none; }
+  .ad-pitch__centre,
+  .ad-pitch__ball { animation: none; }
 }
 
 /* The login button: a flat pale green with ink on it, the Wise template. */
