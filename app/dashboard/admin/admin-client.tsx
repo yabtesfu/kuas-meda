@@ -475,7 +475,7 @@ export default function AdminOverviewClient({
                       </div>
                       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
                         <div
-                          className="admin-bar-fill h-full rounded-full bg-emerald-700 dark:bg-emerald-300"
+                          className="admin-bar-fill h-full rounded-full bg-[var(--pk-green)]"
                           style={{
                             width: `${row.total > 0 ? Math.round((row.available / row.total) * 100) : 0}%`,
                           }}

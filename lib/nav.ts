@@ -41,7 +41,7 @@ export const operatorNav: DashboardNavItem[] = [
 ];
 
 export const adminNav: DashboardNavItem[] = [
-  { href: "/dashboard/admin", label: "Overview", labelAm: "አጠቃላይ እይታ", mobileLabelAm: "አጠቃላይ", icon: LayoutDashboard },
+  { href: "/dashboard/admin", label: "Dashboard", labelAm: "ዳሽቦርድ", icon: LayoutDashboard },
   { href: "/dashboard/admin/operators", label: "Field operators", labelAm: "የሜዳ አንቀሳቃሾች", mobileLabel: "Operators", mobileLabelAm: "አንቀሳቃሾች", icon: ShieldCheck },
   { href: "/dashboard/admin/fields", label: "Fields", labelAm: "ሜዳዎች", icon: Building2 },
   { href: "/dashboard/admin/users", label: "Users", labelAm: "ተጠቃሚዎች", icon: Users },

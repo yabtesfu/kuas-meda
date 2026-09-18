@@ -142,7 +142,7 @@ export function NotificationBell({
         <Bell />
         {unread > 0 &&
           (dot ? (
-            <span className="pointer-events-none absolute right-[7px] top-[7px] h-2 w-2 rounded-full bg-amber-500" />
+            <span className="pointer-events-none absolute right-[5px] top-1 h-2 w-2 rounded-full border-2 border-[color:var(--pk-bg,hsl(var(--background)))] bg-amber-500" />
           ) : (
             <span className="pointer-events-none absolute -right-1 -top-1 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-pitch px-1 text-[0.6rem] font-bold leading-none text-white">
               {unread > 9 ? "9+" : unread}
