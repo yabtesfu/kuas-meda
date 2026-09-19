@@ -15,7 +15,7 @@ import {
   MapPin,
   CheckCircle2,
 } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard-shell";
+import { OpPageHeader } from "@/components/operator/op-page-header";
 import { StatCard } from "@/components/stat-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { DuesStatusBadge } from "@/components/status-badges";
-import { operatorNav } from "@/lib/nav";
 import { useT } from "@/lib/i18n";
 import { formatBirr, formatMonth, initials } from "@/lib/utils";
 import type { OperatorGroup, RosterEntry } from "@/lib/data/operator";
@@ -57,14 +56,14 @@ export default function OperatorGroupsClient({
   const totalPaid = groups.reduce((n, g) => n + g.paidCount, 0);
 
   return (
-    <DashboardShell
-      title={t("Groups & dues", "ቡድኖች እና ክፍያ")}
+    <>
+    <OpPageHeader
+      titleEn="Groups & dues"
+      titleAm="ቡድኖች እና ክፍያ"
       description={t(
         "Every squad playing on your fields, and who has paid their share this month.",
         "በሜዳዎችዎ ላይ የሚጫወት እያንዳንዱ ቡድን፣ እና በዚህ ወር ድርሻውን የከፈለ ማን እንደሆነ።",
       )}
-      nav={operatorNav}
-      allow={["field_operator"]}
       actions={
         <div>
           <Label htmlFor="month" className="text-xs">
@@ -85,7 +84,7 @@ export default function OperatorGroupsClient({
           </Select>
         </div>
       }
-    >
+    />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label={t("Groups", "ቡድኖች")} value={groups.length} icon={Users} />
         <StatCard label={t("Active players", "ንቁ ተጫዋቾች")} value={totalPlayers} icon={Users} />
@@ -120,7 +119,7 @@ export default function OperatorGroupsClient({
           </div>
         )}
       </section>
-    </DashboardShell>
+    </>
   );
 }
 

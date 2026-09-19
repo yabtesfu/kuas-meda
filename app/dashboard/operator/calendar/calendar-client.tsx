@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { Reveal } from "@/components/reveal";
+import { OpPageHeader } from "@/components/operator/op-page-header";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
@@ -143,17 +144,14 @@ export default function OperatorCalendarClient({
 
   return (
     <>
-      <Reveal as="header" className="mb-6">
-        <h1 className="text-2xl font-extrabold tracking-tight">
-          {t("Calendar", "የቀን መቁጠሪያ")}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t(
-            "Every slot on your pitches: who booked it, and who paid.",
-            "በሜዳዎችዎ ላይ ያለ እያንዳንዱ ክፍተት፡ ማን እንደያዘ እና ማን እንደከፈለ።",
-          )}
-        </p>
-      </Reveal>
+      <OpPageHeader
+        titleEn="Calendar"
+        titleAm="የቀን መቁጠሪያ"
+        description={t(
+          "Every slot on your pitches: who booked it, and who paid.",
+          "በሜዳዎችዎ ላይ ያለ እያንዳንዱ ክፍተት፡ ማን እንደያዘ እና ማን እንደከፈለ።",
+        )}
+      />
 
       {fields.length === 0 ? (
         <Reveal className="reveal-pop">

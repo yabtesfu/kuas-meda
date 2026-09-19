@@ -221,7 +221,7 @@ export default function OperatorProfileClient({
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <span className="flex items-center gap-2">
               <IconChip icon={Activity} />
-              <h2 className="text-base font-bold">{t("Operations radar", "የስራ ራዳር")}</h2>
+              <h2 className="fo-card-title">{t("Operations radar", "የስራ ራዳር")}</h2>
             </span>
             <div className="flex flex-wrap gap-4">
               <span className="flex items-center gap-1.5 text-[0.74rem] font-bold text-[var(--pk-muted)]">
@@ -290,7 +290,7 @@ export default function OperatorProfileClient({
         <section className="fo-card p-5" style={{ animationDelay: "180ms" }}>
           <span className="mb-3 flex items-center gap-2">
             <IconChip icon={CalendarCheck} />
-            <h2 className="text-base font-bold">{t("Recent bookings", "የቅርብ ጊዜ ማስያዣዎች")}</h2>
+            <h2 className="fo-card-title">{t("Recent bookings", "የቅርብ ጊዜ ማስያዣዎች")}</h2>
           </span>
           <div className="flex gap-2.5 px-2 pb-1.5 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-[var(--pk-dim)]">
             <span className="flex-1">{t("Booking", "ማስያዣ")}</span>
@@ -352,7 +352,7 @@ export default function OperatorProfileClient({
         >
           <span className="mb-4 flex items-center gap-2">
             <IconChip icon={BarChart3} />
-            <h2 className="text-base font-bold">
+            <h2 className="fo-card-title">
               {t("Operator statistics", "የአንቀሳቃሽ ስታቲስቲክስ")}
             </h2>
           </span>
@@ -403,7 +403,7 @@ export default function OperatorProfileClient({
       <section className="fo-card mt-6 p-5" style={{ animationDelay: "300ms" }}>
         <span className="mb-4 flex items-center gap-2">
           <IconChip icon={ShieldCheck} />
-          <h2 className="text-base font-bold">{t("Your permissions", "የእርስዎ ፈቃዶች")}</h2>
+          <h2 className="fo-card-title">{t("Your permissions", "የእርስዎ ፈቃዶች")}</h2>
         </span>
         <div className="grid gap-5 md:grid-cols-2">
           <div>
@@ -798,7 +798,7 @@ function NotifCard() {
     <section className="fo-card p-5" style={{ animationDelay: "210ms" }}>
       <span className="mb-3 flex items-center gap-2">
         <IconChip icon={Bell} />
-        <h2 className="text-base font-bold">{t("Notifications", "ማሳወቂያዎች")}</h2>
+        <h2 className="fo-card-title">{t("Notifications", "ማሳወቂያዎች")}</h2>
       </span>
       {NOTIF_ROWS.map((row) => {
         const on = prefs[row.key];

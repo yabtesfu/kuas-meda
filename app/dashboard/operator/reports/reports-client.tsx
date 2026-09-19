@@ -9,7 +9,7 @@ import {
   CheckCircle2,
   Gavel,
 } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard-shell";
+import { OpPageHeader } from "@/components/operator/op-page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,7 +17,6 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ReportStatusBadge } from "@/components/status-badges";
-import { operatorNav } from "@/lib/nav";
 import { useT } from "@/lib/i18n";
 import { formatDateTime } from "@/lib/utils";
 import type { Profile, ReportWithRelations } from "@/types/database";
@@ -46,20 +45,20 @@ export default function OperatorReportsClient({
           : t("No action", "እርምጃ የለም");
 
   return (
-    <DashboardShell
-      title={t("Escalations", "ወደ አስተዳዳሪ የቀረቡ")}
+    <>
+    <OpPageHeader
+      titleEn="Escalations"
+      titleAm="ወደ አስተዳዳሪ የቀረቡ"
       description={t(
         "Report a conflict on your pitch to an admin. You don't decide the outcome: they do.",
         "በሜዳዎ ላይ የተፈጠረን አለመግባባት ለአስተዳዳሪ ያሳውቁ። ውጤቱን የሚወስኑት እርስዎ ሳይሆኑ እነሱ ናቸው።",
       )}
-      nav={operatorNav}
-      allow={["field_operator"]}
       actions={
         <Button onClick={() => setShowForm((v) => !v)}>
           <ShieldAlert className="h-4 w-4" /> {t("Report an incident", "ክስተት ያሳውቁ")}
         </Button>
       }
-    >
+    />
       {showForm && (
         <Card className="border-pitch">
           <CardContent className="p-5">
@@ -229,6 +228,6 @@ export default function OperatorReportsClient({
           </div>
         )}
       </section>
-    </DashboardShell>
+    </>
   );
 }

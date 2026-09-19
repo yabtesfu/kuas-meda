@@ -269,7 +269,9 @@ export default function OperatorDashboard({
         </div>
       )}
 
-      <div className="fo-grid">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="grid min-w-0 gap-5">
+        <div className="grid gap-5 sm:grid-cols-2">
         {/* ---------------------------------------------------------------- */}
         {/* Waiting on you                                                   */}
         {/* ---------------------------------------------------------------- */}
@@ -279,7 +281,7 @@ export default function OperatorDashboard({
         >
           <div className="flex items-center gap-2 border-b border-[var(--pk-line)] px-5 py-4">
             <AlertCircle className="h-[17px] w-[17px] shrink-0 text-amber-600 dark:text-amber-300" />
-            <h2 className="flex-1 text-base font-bold">
+            <h2 className="fo-card-title flex-1">
               {t("Waiting on you", "እርስዎን በመጠበቅ ላይ")}
             </h2>
             {waitingCount > 0 ? (
@@ -361,7 +363,7 @@ export default function OperatorDashboard({
           <div className="flex items-center justify-between gap-2">
             <span className="flex min-w-0 items-center gap-2">
               <IconChip icon={TrendingUp} />
-              <h2 className="text-base font-bold leading-[1.35]">
+              <h2 className="fo-card-title">
                 {t("Slot fills, last 7 days", "የክፍተት ሙሌት፣ ያለፉት 7 ቀናት")}
               </h2>
             </span>
@@ -410,6 +412,46 @@ export default function OperatorDashboard({
           </div>
         </section>
 
+        </div>
+
+        {/* ---------------------------------------------------------------- */}
+        {/* Fields you manage                                                */}
+        {/* ---------------------------------------------------------------- */}
+        <section
+          id="fields"
+          className="fo-card scroll-mt-20 overflow-hidden"
+          style={{ animationDelay: "180ms" }}
+        >
+          <div className="flex items-center gap-2 border-b border-[var(--pk-line)] px-5 py-4">
+            <IconChip icon={Building2} />
+            <h2 className="fo-card-title flex-1">
+              {t("Fields you manage", "የሚያስተዳድሯቸው ሜዳዎች")}
+            </h2>
+            <Badge variant="muted">{fields.length}</Badge>
+          </div>
+          {fields.length > 0 ? (
+            <div className="divide-y divide-[var(--pk-line)]">
+              {fields.map((field) => (
+                <FieldManager key={field.id} field={field} today={today} />
+              ))}
+            </div>
+          ) : (
+            <div className="m-5 rounded-[0.8rem] border-[1.5px] border-dashed border-[var(--pk-line-2)] p-8 text-center">
+              <p className="font-semibold">
+                {t("No field assigned yet", "እስካሁን የተመደበ ሜዳ የለም")}
+              </p>
+              <p className="mx-auto mt-1 max-w-md text-sm text-[var(--pk-muted)]">
+                {t(
+                  "Fields are registered by a Kuas Meda admin and assigned to you: you don't add your own. Once a field is assigned it appears here with its controls.",
+                  "ሜዳዎች በ Kuas Meda አስተዳዳሪ ተመዝግበው ለእርስዎ ይመደባሉ፣ የራስዎን አይጨምሩም። ሜዳ ከተመደበ በኋላ ከመቆጣጠሪያዎቹ ጋር እዚህ ይታያል።",
+                )}
+              </p>
+            </div>
+          )}
+        </section>
+        </div>
+
+        <div className="grid min-w-0 gap-5">
         {/* ---------------------------------------------------------------- */}
         {/* Month calendar                                                   */}
         {/* ---------------------------------------------------------------- */}
@@ -418,10 +460,10 @@ export default function OperatorDashboard({
         {/* ---------------------------------------------------------------- */}
         {/* Dues collected                                                   */}
         {/* ---------------------------------------------------------------- */}
-        <section className="fo-card p-5" style={{ animationDelay: "240ms" }}>
+        <section className="fo-card p-5" style={{ animationDelay: "300ms" }}>
           <span className="flex min-w-0 items-center gap-2">
             <IconChip icon={Wallet} />
-            <h2 className="text-base font-bold leading-[1.35]">
+            <h2 className="fo-card-title">
               {t(`Dues collected, ${formatMonth(period)}`, `ክፍያዎች፣ ${formatMonth(period)}`)}
             </h2>
           </span>
@@ -479,56 +521,22 @@ export default function OperatorDashboard({
             <ArrowRight className="h-3 w-3" />
           </Link>
         </section>
-
-        {/* ---------------------------------------------------------------- */}
-        {/* Fields you manage                                                */}
-        {/* ---------------------------------------------------------------- */}
-        <section
-          id="fields"
-          className="fo-card fo-span2 scroll-mt-20 overflow-hidden"
-          style={{ animationDelay: "300ms" }}
-        >
-          <div className="flex items-center gap-2 border-b border-[var(--pk-line)] px-5 py-4">
-            <IconChip icon={Building2} />
-            <h2 className="flex-1 text-base font-bold">
-              {t("Fields you manage", "የሚያስተዳድሯቸው ሜዳዎች")}
-            </h2>
-            <Badge variant="muted">{fields.length}</Badge>
-          </div>
-          {fields.length > 0 ? (
-            <div className="divide-y divide-[var(--pk-line)]">
-              {fields.map((field) => (
-                <FieldManager key={field.id} field={field} today={today} />
-              ))}
-            </div>
-          ) : (
-            <div className="m-5 rounded-[0.8rem] border-[1.5px] border-dashed border-[var(--pk-line-2)] p-8 text-center">
-              <p className="font-semibold">
-                {t("No field assigned yet", "እስካሁን የተመደበ ሜዳ የለም")}
-              </p>
-              <p className="mx-auto mt-1 max-w-md text-sm text-[var(--pk-muted)]">
-                {t(
-                  "Fields are registered by a Kuas Meda admin and assigned to you: you don't add your own. Once a field is assigned it appears here with its controls.",
-                  "ሜዳዎች በ Kuas Meda አስተዳዳሪ ተመዝግበው ለእርስዎ ይመደባሉ፣ የራስዎን አይጨምሩም። ሜዳ ከተመደበ በኋላ ከመቆጣጠሪያዎቹ ጋር እዚህ ይታያል።",
-                )}
-              </p>
-            </div>
-          )}
-        </section>
+        </div>
+      </div>
 
         {/* ---------------------------------------------------------------- */}
         {/* Bookings                                                         */}
         {/* ---------------------------------------------------------------- */}
         <section
           id="bookings"
-          className="fo-card fo-full scroll-mt-20 overflow-hidden"
+          className="fo-card mt-5 scroll-mt-20 overflow-hidden"
           style={{ animationDelay: "360ms" }}
         >
           <div className="flex flex-wrap items-end justify-between gap-3 px-5 pt-5">
             <div>
               <span className="flex items-center gap-2">
                 <IconChip icon={CalendarCheck} />
-                <h2 className="text-base font-bold">{t("Bookings", "ቦታ ማስያዣዎች")}</h2>
+                <h2 className="fo-card-title">{t("Bookings", "ቦታ ማስያዣዎች")}</h2>
               </span>
               <p className="mt-1 max-w-[60ch] text-[0.78rem] text-[var(--pk-faint)] [text-wrap:pretty]">
                 {t(
@@ -555,7 +563,6 @@ export default function OperatorDashboard({
             </div>
           )}
         </section>
-      </div>
     </>
   );
 }
@@ -667,12 +674,12 @@ function MiniCalendar({
   const sel = parseKey(selected);
 
   return (
-    <section className="fo-card p-5" style={{ animationDelay: "180ms" }}>
+    <section className="fo-card p-5" style={{ animationDelay: "240ms" }}>
       <div className="mb-3 flex items-center gap-1.5">
         <IconChip icon={CalendarDays} />
-        <h2 className="flex-1 text-base font-bold">
+        <h2 className="fo-card-title flex-1">
           {monthName(view.m, lang)}{" "}
-          <span className="font-extrabold text-[var(--pk-green)]">{view.y}</span>
+          <span className="text-[var(--pk-green)]">{view.y}</span>
         </h2>
         <button
           type="button"
