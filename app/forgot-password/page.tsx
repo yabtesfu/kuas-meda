@@ -3,7 +3,15 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { AlertCircle, Loader2, MailCheck, KeyRound, ArrowLeft } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  KeyRound,
+  Loader2,
+  MailCheck,
+  ShieldAlert,
+  ShieldCheck,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,7 +21,7 @@ import { createClient } from "@/lib/supabase/client";
 import { passwordPolicyOk } from "@/lib/auth/password-policy";
 import { useT } from "@/lib/i18n";
 
-type Step = "request" | "verify";
+type Step = "request" | "verify" | "done";
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
@@ -28,6 +36,18 @@ export default function ForgotPasswordPage() {
   const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+  // Arrived from the "password changed" email, to take the account back.
+  const [securing, setSecuring] = useState(false);
+
+  // Read from location directly (not useSearchParams) so this page never
+  // needs a Suspense boundary.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    // A plus in the address decodes to a space when the link left it raw.
+    const fromLink = params.get("email")?.trim().replace(/ /g, "+");
+    if (fromLink) setEmail(fromLink);
+    setSecuring(params.get("secure") === "1");
+  }, []);
 
   // Live countdown for the resend cooldown (self-rescheduling; stops at 0).
   useEffect(() => {
@@ -218,14 +238,22 @@ export default function ForgotPasswordPage() {
       password,
     });
 
-    setLoading(false);
-
     if (updateError) {
+      setLoading(false);
       setError(updateError.message);
       return;
     }
 
-    // Signed in with the new password, so route to the right dashboard.
+    // Supabase ends the other sessions when a password changes. Asking again
+    // costs one request and makes sure whoever else was signed in is out.
+    await supabase.auth.signOut({ scope: "others" });
+
+    setLoading(false);
+    setStep("done");
+  }
+
+  // Signed in with the new password, so route to the right dashboard.
+  function finish() {
     router.replace("/dashboard");
     router.refresh();
   }
@@ -234,27 +262,45 @@ export default function ForgotPasswordPage() {
     <div className="container flex max-w-md flex-col justify-center py-16">
       <div className="mb-8 text-center">
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-pitch-100 text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light">
-          {step === "request" ? (
-            <KeyRound className="h-7 w-7" />
-          ) : (
+          {step === "done" ? (
+            <ShieldCheck className="h-7 w-7" />
+          ) : step === "verify" ? (
             <MailCheck className="h-7 w-7" />
+          ) : securing ? (
+            <ShieldAlert className="h-7 w-7" />
+          ) : (
+            <KeyRound className="h-7 w-7" />
           )}
         </span>
         <h1 className="mt-5 text-3xl font-extrabold tracking-tight">
-          {step === "request"
-            ? t("Reset your password", "የይለፍ ቃልዎን ዳግም ያስጀምሩ")
-            : t("Enter the code", "ኮዱን ያስገቡ")}
+          {step === "done"
+            ? t("Password changed", "የይለፍ ቃል ተቀይሯል")
+            : step === "verify"
+              ? t("Enter the code", "ኮዱን ያስገቡ")
+              : securing
+                ? t("Take your account back", "መለያዎን ያስመልሱ")
+                : t("Reset your password", "የይለፍ ቃልዎን ዳግም ያስጀምሩ")}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {step === "request"
+          {step === "done"
             ? t(
-                "Enter your email and we'll send you a 6-digit code to reset it.",
-                "ኢሜይልዎን ያስገቡ እና ለማስጀመር የ6 አሃዝ ኮድ እንልክልዎታለን።",
+                "You are signed in with the new password. Every other device has to sign in again.",
+                "በአዲሱ የይለፍ ቃል ገብተዋል። ሌላ ማንኛውም መሣሪያ እንደገና መግባት አለበት።",
               )
-            : t(
-                `We sent a 6-digit code to ${email}. Enter it below with your new password.`,
-                `የ6 አሃዝ ኮድ ወደ ${email} ልከናል። ከአዲስ የይለፍ ቃልዎ ጋር ከታች ያስገቡ።`,
-              )}
+            : step === "verify"
+              ? t(
+                  `We sent a 6-digit code to ${email}. Enter it below with your new password.`,
+                  `የ6 አሃዝ ኮድ ወደ ${email} ልከናል። ከአዲስ የይለፍ ቃልዎ ጋር ከታች ያስገቡ።`,
+                )
+              : securing
+                ? t(
+                    "If you did not change your password, someone else did. We send a 6 digit code to your inbox, and the new password you set signs every other device out.",
+                    "የይለፍ ቃልዎን እርስዎ ካልቀየሩት ሌላ ሰው ቀይሮታል። የ6 አሃዝ ኮድ ወደ ኢሜይልዎ እንልካለን፣ የሚያዘጋጁት አዲስ የይለፍ ቃልም ሌሎች መሣሪያዎችን ሁሉ ያስወጣል።",
+                  )
+                : t(
+                    "Enter your email and we'll send you a 6-digit code to reset it.",
+                    "ኢሜይልዎን ያስገቡ እና ለማስጀመር የ6 አሃዝ ኮድ እንልክልዎታለን።",
+                  )}
         </p>
       </div>
 
@@ -278,7 +324,11 @@ export default function ForgotPasswordPage() {
           </div>
         )}
 
-        {step === "request" ? (
+        {step === "done" ? (
+          <Button size="lg" className="w-full" onClick={finish}>
+            {t("Go to my dashboard", "ወደ ዳሽቦርዴ ሂድ")}
+          </Button>
+        ) : step === "request" ? (
           <form onSubmit={handleRequest} className="space-y-5" noValidate>
             <div>
               <Label htmlFor="email">{t("Email", "ኢሜይል")}</Label>
@@ -385,7 +435,11 @@ export default function ForgotPasswordPage() {
         )}
       </Card>
 
-      <p className="mt-6 text-center text-sm text-muted-foreground">
+      <p
+        className={
+          step === "done" ? "hidden" : "mt-6 text-center text-sm text-muted-foreground"
+        }
+      >
         {t("Remembered it?", "አስታወሱት?")}{" "}
         <Link
           href="/login"

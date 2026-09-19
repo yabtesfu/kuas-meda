@@ -98,6 +98,28 @@ body use `{{ .Token }}`. Not `{{ .ConfirmationURL }}`, which is a magic link.
 Not `{{ .TokenHash }}`, which is a hashed value for building a link yourself,
 not something anyone can type in.
 
+## The password changed notice
+
+Supabase can email an account whenever its password changes. It is **off by
+default**, and it has to be the auth server that sends it: a notice sent by the
+app would miss a password changed straight against the Supabase API with a
+stolen session, which is exactly the case it exists for.
+
+**Authentication → Emails**, the security notifications group, **Password
+changed**: enable it, set the subject to `Your Kuas Meda password was changed`,
+and paste `supabase/email-templates/password-changed.html` as the body. The
+template takes `{{ .Email }}` and `{{ .SiteURL }}` only. It goes out over the
+same SMTP settings as the rest of the Auth mail.
+
+The button in it opens `/forgot-password?secure=1&email=…`. That page sends the
+six digit code to the inbox, and the new password ends every other session, so
+whoever holds the mailbox takes the account back. Middleware lets that one link
+through even from a signed in browser, since changing the password inside the
+app asks for the current one.
+
+Confirm it like the others: a real reset to an outside address, then the notice
+should land within a minute of setting the new password.
+
 ## What was ruled out
 
 **SendGrid.** Single Sender Verification needs no DNS and reaches any recipient,

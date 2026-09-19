@@ -171,7 +171,12 @@ export async function updateSession(request: NextRequest) {
   // POSTs here are server actions (e.g. /login enrolling a passkey right
   // after signing in), and redirecting an action call swallows it, the
   // client would hang awaiting an action response that never comes.
-  if (GUEST_ONLY_PATHS.includes(path) && request.method === "GET") {
+  // One exception: the link in the "password changed" email. Whoever holds the
+  // inbox must reach the reset page even from a browser that is signed in,
+  // since changing the password in the app asks for the current one.
+  const recovering =
+    path === "/forgot-password" && request.nextUrl.searchParams.get("secure") === "1";
+  if (GUEST_ONLY_PATHS.includes(path) && request.method === "GET" && !recovering) {
     return redirectTo(home);
   }
 
