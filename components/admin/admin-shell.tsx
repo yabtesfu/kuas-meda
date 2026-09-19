@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Info, LifeBuoy, LogOut, Mail, Moon, Sun } from "lucide-react";
+import { Info, LifeBuoy, LogOut, Moon, Sun } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { Badge } from "@/components/ui/badge";
 import { LogoutButton } from "@/components/logout-button";
@@ -16,15 +16,21 @@ import { cn } from "@/lib/utils";
 import type { AdminNotification } from "@/lib/data/notifications";
 
 const PROFILE_HREF = "/dashboard/admin/profile";
+// Support and About render inside the console, so the rail stays on the way
+// there and back.
+const SUPPORT_HREF = "/dashboard/admin/support";
+const ABOUT_HREF = "/dashboard/admin/about";
 
 /**
  * Admin console chrome, on the same kit as the player console (the pk classes
  * in globals.css).
  *
- * Desktop (lg+): the logo sits on the canvas above a floating rounded rail
- * that runs the height of the page. The rail shows icons at 78px and opens to
- * 248px on hover or keyboard focus, moving the page over as it does. Open, it
- * adds the labels, the pitch card, and the contact address.
+ * Desktop (lg+): the logo sits on the canvas above a floating rounded rail,
+ * the same on every admin screen. The rail shows icons at 78px and opens to
+ * 248px on hover or keyboard focus, over the page, so nothing underneath
+ * reflows. Its contents are always laid out at the open width and opening
+ * moves only transforms and opacity, so it runs on the compositor. Open, it
+ * shows the labels, the pitch card, and the contact address.
  *
  * The controls sit bare at the top right of every admin screen: notifications,
  * language, theme, then the avatar that leads to the profile. Below lg the
@@ -49,13 +55,21 @@ export function AdminShell({
   const { user } = useSession();
   const name = user?.full_name?.trim() || "Admin";
 
+  const owns = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
+  const onSupport = owns(SUPPORT_HREF);
+  const onAbout = owns(ABOUT_HREF);
+
   // Exactly one link lights up: the LONGEST href that owns the current path
-  // (same rule as SiteHeader, so Dashboard doesn't stay lit on subpages).
-  const activeHref = adminNav.reduce<string | null>((best, item) => {
-    const owns = pathname === item.href || pathname.startsWith(`${item.href}/`);
-    if (!owns) return best;
-    return best && best.length >= item.href.length ? best : item.href;
-  }, null);
+  // (same rule as SiteHeader, so Dashboard doesn't stay lit on subpages). On
+  // Support and About the door is lit and no section is.
+  const activeHref =
+    onSupport || onAbout
+      ? null
+      : adminNav.reduce<string | null>((best, item) => {
+          if (!owns(item.href)) return best;
+          return best && best.length >= item.href.length ? best : item.href;
+        }, null);
 
   // The bottom bar holds the five console sections; Profile is the avatar in
   // the top row instead (six tabs don't fit a phone).
@@ -64,131 +78,127 @@ export function AdminShell({
   return (
     <div className="pk">
       <div className="pk-row">
-        <div className="ad-sidewrap hidden lg:flex">
-          <Link
-            href="/dashboard/admin"
-            aria-label="Kuas Meda"
-            translate="no"
-            className="ad-brand notranslate"
-          >
-            <LogoMark className="h-[30px] w-[30px] shrink-0" idPrefix="admin-rail" />
-            <span className="ad-open flex-col leading-[1.1]">
-              <span className="text-[1.05rem] font-extrabold tracking-tight">
-                Kuas<span className="text-[var(--pk-green)]">Meda</span>
+        <div className="ad-sidewrap hidden lg:block">
+          <div className="ad-rail">
+            <Link
+              href="/dashboard/admin"
+              aria-label="Kuas Meda"
+              translate="no"
+              className="ad-brand notranslate"
+            >
+              <LogoMark className="h-[30px] w-[30px] shrink-0" idPrefix="admin-rail" />
+              <span className="ad-brand__word">
+                <span className="text-[1.05rem] font-extrabold tracking-tight">
+                  Kuas<span className="text-[var(--pk-green)]">Meda</span>
+                </span>
+                <span className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-[var(--pk-faint)]">
+                  {t("Admin console", "አስተዳዳሪ ኮንሶል")}
+                </span>
               </span>
-              <span className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-[var(--pk-faint)]">
-                {t("Admin console", "አስተዳዳሪ ኮንሶል")}
-              </span>
-            </span>
-          </Link>
+            </Link>
 
-          <aside className="pk-side ad-side">
-            <nav className="pk-nav">
-              {adminNav.map((item) => {
-                const active = item.href === activeHref;
-                const Icon = item.icon;
-                const label = t(item.label, item.labelAm);
-                const showBadge =
-                  item.href === "/dashboard/admin/fields" && fieldsBadge > 0;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    title={label}
-                    aria-current={active ? "page" : undefined}
-                    className={cn("pk-nav__link", active && "is-active")}
-                  >
-                    <span className="pk-nav__icon relative">
-                      <Icon className="h-5 w-5" />
-                      {/* Collapsed, the count rides the icon; open, the
-                          pill takes over. */}
-                      {showBadge && (
-                        <span className="ad-dot absolute -right-[7px] -top-[5px] grid h-4 min-w-4 place-items-center rounded-full bg-amber-500 px-[3px] text-[0.55rem] font-bold text-white">
-                          {fieldsBadge}
-                        </span>
-                      )}
-                    </span>
-                    <span className="pk-nav__label">{label}</span>
-                    {showBadge && (
-                      <Badge variant="warning" className="ad-open ml-auto">
-                        {fieldsBadge}
-                      </Badge>
-                    )}
-                  </Link>
-                );
-              })}
-            </nav>
+            <aside className="ad-side">
+              <span className="ad-frame ad-frame--mid" aria-hidden />
+              <span className="ad-frame ad-frame--end" aria-hidden />
+              <div className="ad-clip">
+                <div className="ad-side__inner">
+                  <nav className="pk-nav">
+                    {adminNav.map((item) => {
+                      const active = item.href === activeHref;
+                      const Icon = item.icon;
+                      const showBadge =
+                        item.href === "/dashboard/admin/fields" && fieldsBadge > 0;
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          aria-current={active ? "page" : undefined}
+                          className={cn("pk-nav__link", active && "is-active")}
+                        >
+                          <span className="pk-nav__icon relative">
+                            <Icon className="h-5 w-5" />
+                            {/* Resting, the count rides the icon; open, the pill
+                                takes over. Only the pill is read out. */}
+                            {showBadge && (
+                              <span
+                                aria-hidden
+                                className="ad-dot absolute -right-[7px] -top-[5px] grid h-4 min-w-4 place-items-center rounded-full bg-amber-500 px-[3px] text-[0.55rem] font-bold text-white"
+                              >
+                                {fieldsBadge}
+                              </span>
+                            )}
+                          </span>
+                          <span className="pk-nav__label">{t(item.label, item.labelAm)}</span>
+                          {showBadge && (
+                            <Badge variant="warning" className="ml-auto">
+                              {fieldsBadge}
+                            </Badge>
+                          )}
+                        </Link>
+                      );
+                    })}
+                  </nav>
 
-            <div className="ad-pitch">
-              <svg
-                viewBox="0 0 200 260"
-                preserveAspectRatio="xMidYMid slice"
-                className="ad-pitch__lines"
-                aria-hidden
-              >
-                <g fill="none" stroke="currentColor" strokeWidth="1.2" opacity="0.38">
-                  <rect x="20" y="14" width="160" height="232" rx="6" />
-                  <line x1="20" y1="130" x2="180" y2="130" />
-                  <rect x="60" y="14" width="80" height="34" />
-                  <rect x="60" y="212" width="80" height="34" />
-                </g>
-                <circle
-                  className="ad-pitch__centre"
-                  cx="100"
-                  cy="130"
-                  r="26"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.2"
-                />
-                <circle className="ad-pitch__ball" r="4" fill="currentColor" />
-              </svg>
-              <div className="ad-pitch__caption">
-                <p className="text-[0.8rem] font-bold leading-[1.35] text-[var(--pk-muted)]">
-                  {t("Every pitch, booked fairly.", "እያንዳንዱ ሜዳ፣ በፍትሃዊነት ይያዛል።")}
-                </p>
-                <p className="mt-1 text-[0.66rem] text-[var(--pk-dim)]">
-                  {t("Kuas Meda admin console", "የኳስ ሜዳ አስተዳዳሪ ኮንሶል")}
-                </p>
+                  <div className="ad-pitch">
+                    {/* The circle and the ball are HTML, not SVG, so their
+                        animations run on the compositor. */}
+                    <div className="ad-pitch__field" aria-hidden>
+                      <svg viewBox="0 0 200 260" className="ad-pitch__lines">
+                        <g fill="none" stroke="currentColor" strokeWidth="1.2">
+                          <rect x="20" y="14" width="160" height="232" rx="6" />
+                          <line x1="20" y1="130" x2="180" y2="130" />
+                          <rect x="60" y="14" width="80" height="34" />
+                          <rect x="60" y="212" width="80" height="34" />
+                        </g>
+                      </svg>
+                      <span className="ad-pitch__centre" />
+                      <span className="ad-pitch__orbit">
+                        <span className="ad-pitch__ball" />
+                      </span>
+                    </div>
+                    <div className="ad-pitch__caption">
+                      <p className="text-[0.8rem] font-bold leading-[1.35] text-[var(--pk-muted)]">
+                        {t("Every pitch, booked fairly.", "እያንዳንዱ ሜዳ፣ በፍትሃዊነት ይያዛል።")}
+                      </p>
+                      <p className="mt-1 text-[0.66rem] text-[var(--pk-dim)]">
+                        {t("Kuas Meda admin console", "የኳስ ሜዳ አስተዳዳሪ ኮንሶል")}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="pk-side__foot">
+                    <Link
+                      href={SUPPORT_HREF}
+                      aria-current={onSupport ? "page" : undefined}
+                      className={cn("pk-nav__link", onSupport && "is-active")}
+                    >
+                      <span className="pk-nav__icon">
+                        <LifeBuoy className="h-5 w-5" />
+                      </span>
+                      <span className="pk-nav__label">{t("Support", "ድጋፍ")}</span>
+                    </Link>
+                    <Link
+                      href={ABOUT_HREF}
+                      aria-current={onAbout ? "page" : undefined}
+                      className={cn("pk-nav__link", onAbout && "is-active")}
+                    >
+                      <span className="pk-nav__icon">
+                        <Info className="h-5 w-5" />
+                      </span>
+                      <span className="pk-nav__label">{t("About us", "ስለ እኛ")}</span>
+                    </Link>
+                    <LogoutButton variant="ghost" className="pk-nav__link pk-nav__link--out">
+                      <span className="pk-nav__icon">
+                        <LogOut className="h-5 w-5" />
+                      </span>
+                      <span className="pk-nav__label">{t("Log out", "ይውጡ")}</span>
+                    </LogoutButton>
+                    <p className="pk-side__mail">{CONTACT_EMAIL}</p>
+                  </div>
+                </div>
               </div>
-            </div>
-
-            <div className="pk-side__foot">
-              <Link href="/support" title={t("Support", "ድጋፍ")} className="pk-nav__link">
-                <span className="pk-nav__icon">
-                  <LifeBuoy className="h-5 w-5" />
-                </span>
-                <span className="pk-nav__label">{t("Support", "ድጋፍ")}</span>
-              </Link>
-              <Link href="/about" title={t("About us", "ስለ እኛ")} className="pk-nav__link">
-                <span className="pk-nav__icon">
-                  <Info className="h-5 w-5" />
-                </span>
-                <span className="pk-nav__label">{t("About us", "ስለ እኛ")}</span>
-              </Link>
-              <a
-                href={`mailto:${CONTACT_EMAIL}`}
-                title={t("Contact us", "ያግኙን")}
-                className="pk-nav__link"
-              >
-                <span className="pk-nav__icon">
-                  <Mail className="h-5 w-5" />
-                </span>
-                <span className="pk-nav__label">{t("Contact us", "ያግኙን")}</span>
-              </a>
-              <LogoutButton
-                variant="ghost"
-                title={t("Log out", "ይውጡ")}
-                className="pk-nav__link pk-nav__link--out"
-              >
-                <span className="pk-nav__icon">
-                  <LogOut className="h-5 w-5" />
-                </span>
-                <span className="pk-nav__label">{t("Log out", "ይውጡ")}</span>
-              </LogoutButton>
-              <p className="pk-side__mail">{CONTACT_EMAIL}</p>
-            </div>
-          </aside>
+            </aside>
+          </div>
         </div>
 
         <main className="pk-body">
