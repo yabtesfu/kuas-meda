@@ -5,7 +5,8 @@ import { sendWelcomeEmail } from "@/lib/email/welcome";
 import type { UserRole } from "@/types/database";
 
 /**
- * Auth callback: the link in the confirmation email lands here with a `code`.
+ * Auth callback: the link in the confirmation email lands here with a `code`,
+ * and so does the way back from Google.
  *
  * 1. Exchange the code for a session (sets the auth cookies).
  * 2. Create the user's profile row explicitly (upsert, ignore-if-exists) from
@@ -39,6 +40,27 @@ export async function GET(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (!user) return loginWithError("no_user");
+
+  // Google sign in is for players. Supabase links a Google identity to any
+  // account with the same verified email, so an operator or admin could land
+  // here without their password: that session is ended and they are sent to
+  // log in the usual way. The claim comes from the verified token, not from
+  // anything the browser can set.
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const viaOAuth = (claimsData?.claims.amr ?? []).some(
+    (entry) => (typeof entry === "string" ? entry : entry.method) === "oauth",
+  );
+  if (viaOAuth) {
+    const { data: existing } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (existing && existing.role !== "player") {
+      await supabase.auth.signOut({ scope: "local" });
+      return NextResponse.redirect(`${origin}/login?reason=staff_google`);
+    }
+  }
 
   // --- Explicit profile creation ------------------------------------------
   const meta = user.user_metadata ?? {};
@@ -89,6 +111,12 @@ export async function GET(request: NextRequest) {
     // waits on the SMTP round-trip; the serverless invocation stays alive for it.
     const email = user.email;
     after(() => sendWelcomeEmail({ to: email }));
+  }
+
+  // Google hands over a name and an email only. A brand new account opens
+  // its profile editor, where the phone, username and the rest are filled in.
+  if (viaOAuth && created && created.length > 0) {
+    return NextResponse.redirect(`${origin}/profile?edit=1`);
   }
 
   // Prefer the role's real dashboard; fall back to a provided safe path.

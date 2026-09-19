@@ -177,6 +177,15 @@ templates to paste into the Supabase dashboard live in
   signature before minting a single use magic link token that `verifyOtp`
   turns into the session.
 * Password reset is an emailed OTP code flow with a live resend cooldown.
+* **Continue with Google** is for players. A new Google account gets its player
+  profile in `/auth/callback` and opens the profile editor to add a phone and a
+  username. Supabase links a Google identity to any account with the same
+  verified email, so the callback reads how the session was made from the
+  verified token and ends a Google session on an operator or admin account:
+  staff log in with their password. Setup: a Google Cloud OAuth client (Web)
+  whose redirect URI is `https://<project-ref>.supabase.co/auth/v1/callback`,
+  its ID and secret pasted into Supabase under Authentication, Providers,
+  Google, and `/auth/callback` on the site's redirect allow list.
 * Confirmed new accounts get a welcome email, sent by the app itself over the
   same Brevo SMTP (`lib/email/welcome.ts`). Leaving the Brevo vars blank skips
   it; signup still works.

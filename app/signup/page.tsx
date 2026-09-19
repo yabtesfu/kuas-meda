@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
+import { GoogleSignIn } from "@/components/google-sign-in";
 import { PasswordInput } from "@/components/password-input";
 import { createClient } from "@/lib/supabase/client";
 import { dashboardPathForRole, PUBLIC_SIGNUP_ROLE } from "@/lib/auth/roles";
@@ -284,6 +285,13 @@ export default function SignupPage() {
             </div>
           )}
 
+          <GoogleSignIn disabled={loading} onError={setError} />
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <span className="h-px flex-1 bg-border" />
+            {t("or", "ወይም")}
+            <span className="h-px flex-1 bg-border" />
+          </div>
+
           <div>
             <Label htmlFor="name">{t("Full name", "ሙሉ ስም")}</Label>
             <Input
@@ -394,6 +402,7 @@ export default function SignupPage() {
               ? t("Creating account…", "መለያ በመፍጠር ላይ…")
               : t("Create account", "መለያ ይፍጠሩ")}
           </Button>
+
         </form>
         </Card>
 
@@ -405,6 +414,18 @@ export default function SignupPage() {
           >
             {t("Log in", "ይግቡ")}
           </Link>
+        </p>
+
+        <p className="mt-3 text-center text-xs leading-5 text-muted-foreground">
+          {t("By creating an account you agree to the", "መለያ ሲፈጥሩ በዚህ ይስማማሉ፦")}{" "}
+          <Link href="/terms" className="font-semibold text-pitch hover:underline active:underline">
+            {t("Terms", "የአገልግሎት ውል")}
+          </Link>{" "}
+          {t("and the", "እና")}{" "}
+          <Link href="/privacy" className="font-semibold text-pitch hover:underline active:underline">
+            {t("Privacy policy", "የግላዊነት መመሪያ")}
+          </Link>
+          .
         </p>
 
         <p className="mt-3 text-center text-xs leading-5 text-muted-foreground">

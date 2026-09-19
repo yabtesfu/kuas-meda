@@ -19,6 +19,7 @@ import {
   passkeysSupported,
   signInWithPasskey,
 } from "@/lib/auth/passkey-client";
+import { GoogleSignIn } from "@/components/google-sign-in";
 import { useT } from "@/lib/i18n";
 import type { UserRole } from "@/types/database";
 
@@ -41,7 +42,9 @@ export default function LoginPage() {
   const [offerEnroll, setOfferEnroll] = useState<null | { role: UserRole }>(null);
   const [enrolling, setEnrolling] = useState(false);
   // Why they landed back here, when the admin session guard sent them.
-  const [sessionNotice, setSessionNotice] = useState<"idle" | "expired" | null>(null);
+  const [sessionNotice, setSessionNotice] = useState<
+    "idle" | "expired" | "staff" | null
+  >(null);
 
   useEffect(() => {
     passkeysSupported().then(setCanPasskey);
@@ -52,6 +55,7 @@ export default function LoginPage() {
     const reason = new URLSearchParams(window.location.search).get("reason");
     if (reason === "admin_idle") setSessionNotice("idle");
     if (reason === "admin_expired") setSessionNotice("expired");
+    if (reason === "staff_google") setSessionNotice("staff");
   }, []);
 
   function finishLogin(role: UserRole) {
@@ -347,15 +351,20 @@ export default function LoginPage() {
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
-                {sessionNotice === "idle"
+                {sessionNotice === "staff"
                   ? t(
-                      "You were signed out after 15 minutes of inactivity. Log in again to continue.",
-                      "ከ15 ደቂቃ እንቅስቃሴ አልባነት በኋላ ወጥተዋል። ለመቀጠል እንደገና ይግቡ።",
+                      "Operator and admin accounts log in with their password. Google sign in is for players.",
+                      "የአንቀሳቃሽ እና የአስተዳዳሪ መለያዎች በይለፍ ቃላቸው ይገባሉ። በ Google መግባት ለተጫዋቾች ነው።",
                     )
-                  : t(
-                      "Your admin session reached its time limit. Log in again to continue.",
-                      "የአስተዳዳሪ ክፍለ ጊዜዎ የጊዜ ገደቡ ደርሷል። ለመቀጠል እንደገና ይግቡ።",
-                    )}
+                  : sessionNotice === "idle"
+                    ? t(
+                        "You were signed out after 15 minutes of inactivity. Log in again to continue.",
+                        "ከ15 ደቂቃ እንቅስቃሴ አልባነት በኋላ ወጥተዋል። ለመቀጠል እንደገና ይግቡ።",
+                      )
+                    : t(
+                        "Your admin session reached its time limit. Log in again to continue.",
+                        "የአስተዳዳሪ ክፍለ ጊዜዎ የጊዜ ገደቡ ደርሷል። ለመቀጠል እንደገና ይግቡ።",
+                      )}
               </span>
             </div>
           )}
@@ -421,13 +430,15 @@ export default function LoginPage() {
             {loading ? t("Logging in…", "በመግባት ላይ…") : t("Log in", "ይግቡ")}
           </Button>
 
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <span className="h-px flex-1 bg-border" />
+            {t("or", "ወይም")}
+            <span className="h-px flex-1 bg-border" />
+          </div>
+          <GoogleSignIn disabled={loading || passkeyBusy} onError={setError} />
+
           {canPasskey && (
             <>
-              <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                <span className="h-px flex-1 bg-border" />
-                {t("or", "ወይም")}
-                <span className="h-px flex-1 bg-border" />
-              </div>
               <Button
                 type="button"
                 variant="outline"
