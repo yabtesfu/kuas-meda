@@ -126,6 +126,16 @@ export async function updateSession(request: NextRequest) {
 
   // --- Signed out ----------------------------------------------------------
   if (!user) {
+    // We only get here when auth cookies EXISTED but the auth server refused
+    // them (account deleted from the dashboard, session revoked, corrupt
+    // token). Sign out and drop the cookies, otherwise the browser keeps
+    // resurrecting a ghost session from the stale token until it expires.
+    await supabase.auth.signOut({ scope: "local" });
+    for (const c of request.cookies.getAll()) {
+      if (c.name.startsWith("sb-") && c.name.includes("-auth-token")) {
+        supabaseResponse.cookies.delete(c.name);
+      }
+    }
     supabaseResponse.cookies.delete(ROLE_COOKIE);
     if (startsWithAny(path, PROTECTED_PREFIXES)) return redirectTo("/login");
     return supabaseResponse;

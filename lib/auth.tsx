@@ -75,6 +75,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         if (!active) return;
 
+        // No profile row: either a signup still creating its row, or an
+        // account deleted mid-session (the delete cascades the profile away
+        // while the local token stays valid for up to an hour). Ask the auth
+        // server which one; a dead account signs out on the spot instead of
+        // haunting the UI as a fabricated player.
+        if (!data) {
+          const { data: check, error } = await supabase.auth.getUser();
+          if (!active) return;
+          if (error || !check.user) {
+            await supabase.auth.signOut();
+            if (active) setState({ user: null, loading: false });
+            return;
+          }
+        }
+
         setState({
           user: data
             ? {
