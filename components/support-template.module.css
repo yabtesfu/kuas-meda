@@ -30,6 +30,13 @@
 }
 .embedded .aurora {
   position: absolute;
+  /* A page tall gradient layer is heavy to keep painted; the wash only reads
+     near the top anyway. */
+  height: 150vh;
+}
+/* The console band closes the page instead. */
+.embedded .footer {
+  display: none;
 }
 .aurora {
   position: fixed;

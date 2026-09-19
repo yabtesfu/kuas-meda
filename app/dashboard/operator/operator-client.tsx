@@ -25,6 +25,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { Reveal } from "@/components/reveal";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -275,10 +276,8 @@ export default function OperatorDashboard({
         {/* ---------------------------------------------------------------- */}
         {/* Waiting on you                                                   */}
         {/* ---------------------------------------------------------------- */}
-        <section
-          className="fo-card overflow-hidden border-amber-500/40"
-          style={{ animationDelay: "60ms" }}
-        >
+        <Reveal delay={60} className="reveal-pop">
+        <section className="fo-card overflow-hidden border-amber-500/40">
           <div className="flex items-center gap-2 border-b border-[var(--pk-line)] px-5 py-4">
             <AlertCircle className="h-[17px] w-[17px] shrink-0 text-amber-600 dark:text-amber-300" />
             <h2 className="fo-card-title flex-1">
@@ -355,11 +354,13 @@ export default function OperatorDashboard({
             </Link>
           </div>
         </section>
+        </Reveal>
 
         {/* ---------------------------------------------------------------- */}
         {/* Slot fills, last 7 days                                          */}
         {/* ---------------------------------------------------------------- */}
-        <section className="fo-card p-5" style={{ animationDelay: "120ms" }}>
+        <Reveal delay={120} className="reveal-pop">
+        <section className="fo-card p-5">
           <div className="flex items-center justify-between gap-2">
             <span className="flex min-w-0 items-center gap-2">
               <IconChip icon={TrendingUp} />
@@ -411,17 +412,15 @@ export default function OperatorDashboard({
             })}
           </div>
         </section>
+        </Reveal>
 
         </div>
 
         {/* ---------------------------------------------------------------- */}
         {/* Fields you manage                                                */}
         {/* ---------------------------------------------------------------- */}
-        <section
-          id="fields"
-          className="fo-card scroll-mt-20 overflow-hidden"
-          style={{ animationDelay: "180ms" }}
-        >
+        <Reveal delay={80} className="reveal-pop">
+        <section id="fields" className="fo-card scroll-mt-20 overflow-hidden">
           <div className="flex items-center gap-2 border-b border-[var(--pk-line)] px-5 py-4">
             <IconChip icon={Building2} />
             <h2 className="fo-card-title flex-1">
@@ -449,6 +448,7 @@ export default function OperatorDashboard({
             </div>
           )}
         </section>
+        </Reveal>
         </div>
 
         <div className="grid min-w-0 gap-5">
@@ -460,7 +460,8 @@ export default function OperatorDashboard({
         {/* ---------------------------------------------------------------- */}
         {/* Dues collected                                                   */}
         {/* ---------------------------------------------------------------- */}
-        <section className="fo-card p-5" style={{ animationDelay: "300ms" }}>
+        <Reveal delay={140} className="reveal-pop">
+        <section className="fo-card p-5">
           <span className="flex min-w-0 items-center gap-2">
             <IconChip icon={Wallet} />
             <h2 className="fo-card-title">
@@ -521,17 +522,15 @@ export default function OperatorDashboard({
             <ArrowRight className="h-3 w-3" />
           </Link>
         </section>
+        </Reveal>
         </div>
       </div>
 
         {/* ---------------------------------------------------------------- */}
         {/* Bookings                                                         */}
         {/* ---------------------------------------------------------------- */}
-        <section
-          id="bookings"
-          className="fo-card mt-5 scroll-mt-20 overflow-hidden"
-          style={{ animationDelay: "360ms" }}
-        >
+        <Reveal delay={60} className="reveal-pop mt-5">
+        <section id="bookings" className="fo-card scroll-mt-20 overflow-hidden">
           <div className="flex flex-wrap items-end justify-between gap-3 px-5 pt-5">
             <div>
               <span className="flex items-center gap-2">
@@ -553,8 +552,10 @@ export default function OperatorDashboard({
           </div>
           {bookings.length > 0 ? (
             <div className="mt-3 divide-y divide-[var(--pk-line)] border-t border-[var(--pk-line)]">
-              {bookings.map((b) => (
-                <BookingRow key={b.id} booking={b} />
+              {bookings.map((b, i) => (
+                <div key={b.id} className="admin-row-in" style={{ animationDelay: `${i * 50}ms` }}>
+                  <BookingRow booking={b} />
+                </div>
               ))}
             </div>
           ) : (
@@ -563,6 +564,7 @@ export default function OperatorDashboard({
             </div>
           )}
         </section>
+        </Reveal>
     </>
   );
 }
@@ -571,7 +573,7 @@ export default function OperatorDashboard({
 
 function IconChip({ icon: Icon }: { icon: LucideIcon }) {
   return (
-    <span className="inline-grid h-[26px] w-[26px] shrink-0 place-items-center rounded-[0.55rem] bg-[rgba(34,197,94,0.12)] text-[var(--pk-green)]">
+    <span className="fo-ic inline-grid h-[26px] w-[26px] shrink-0 place-items-center rounded-[0.55rem] bg-[rgba(34,197,94,0.12)] text-[var(--pk-green)]">
       <Icon className="h-[15px] w-[15px]" />
     </span>
   );
@@ -597,7 +599,7 @@ function TaskRow({
     <Link
       href={href}
       className={cn(
-        "group flex items-center gap-3 rounded-[0.8rem] border px-3.5 py-3 transition-colors",
+        "admin-row-in group flex items-center gap-3 rounded-[0.8rem] border px-3.5 py-3 transition-colors",
         warning
           ? "border-amber-500/45 bg-amber-500/[0.06] hover:bg-amber-500/[0.12]"
           : "border-[var(--pk-line)] hover:border-amber-500/50",
@@ -674,7 +676,8 @@ function MiniCalendar({
   const sel = parseKey(selected);
 
   return (
-    <section className="fo-card p-5" style={{ animationDelay: "240ms" }}>
+    <Reveal delay={100} className="reveal-pop">
+    <section className="fo-card p-5">
       <div className="mb-3 flex items-center gap-1.5">
         <IconChip icon={CalendarDays} />
         <h2 className="fo-card-title flex-1">
@@ -823,6 +826,7 @@ function MiniCalendar({
         <ArrowRight className="h-3 w-3" />
       </Link>
     </section>
+    </Reveal>
   );
 }
 

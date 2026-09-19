@@ -16,6 +16,7 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from "lucide-react";
+import { Reveal } from "@/components/reveal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PhoneInput } from "@/components/phone-input";
@@ -166,10 +167,8 @@ export default function OperatorProfileClient({
         {/* -------------------------------------------------------------- */}
         {/* Identity card                                                  */}
         {/* -------------------------------------------------------------- */}
-        <section
-          className="fo-up relative flex flex-col items-center overflow-hidden rounded-[1.4rem] bg-[linear-gradient(165deg,#1a2a45,#0b1220_78%)] px-6 pb-5 pt-6 text-center text-white shadow-[0_18px_40px_-18px_rgba(11,18,32,0.8)]"
-          style={{ animationDelay: "60ms" }}
-        >
+        <Reveal delay={60} className="reveal-pop">
+        <section className="relative flex h-full flex-col items-center overflow-hidden rounded-[1.4rem] bg-[linear-gradient(165deg,#1a2a45,#0b1220_78%)] px-6 pb-5 pt-6 text-center text-white shadow-[0_18px_40px_-18px_rgba(11,18,32,0.8)]">
           <span
             aria-hidden
             className="absolute -left-[55px] -top-[70px] h-[180px] w-[180px] rounded-full bg-[rgba(34,197,94,0.07)]"
@@ -213,11 +212,13 @@ export default function OperatorProfileClient({
             ))}
           </div>
         </section>
+        </Reveal>
 
         {/* -------------------------------------------------------------- */}
         {/* Operations radar                                               */}
         {/* -------------------------------------------------------------- */}
-        <section className="fo-card p-5" style={{ animationDelay: "120ms" }}>
+        <Reveal delay={120} className="reveal-pop">
+        <section className="fo-card h-full p-5">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <span className="flex items-center gap-2">
               <IconChip icon={Activity} />
@@ -281,13 +282,15 @@ export default function OperatorProfileClient({
                 )}
           </div>
         </section>
+        </Reveal>
       </div>
 
       <div className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {/* -------------------------------------------------------------- */}
         {/* Recent bookings                                                */}
         {/* -------------------------------------------------------------- */}
-        <section className="fo-card p-5" style={{ animationDelay: "180ms" }}>
+        <Reveal delay={60} className="reveal-pop">
+        <section className="fo-card h-full p-5">
           <span className="mb-3 flex items-center gap-2">
             <IconChip icon={CalendarCheck} />
             <h2 className="fo-card-title">{t("Recent bookings", "የቅርብ ጊዜ ማስያዣዎች")}</h2>
@@ -337,6 +340,7 @@ export default function OperatorProfileClient({
             </p>
           )}
         </section>
+        </Reveal>
 
         {/* -------------------------------------------------------------- */}
         {/* Notification switches                                          */}
@@ -346,10 +350,8 @@ export default function OperatorProfileClient({
         {/* -------------------------------------------------------------- */}
         {/* Statistics rings                                               */}
         {/* -------------------------------------------------------------- */}
-        <section
-          className="fo-card p-5 md:col-span-2 xl:col-span-1"
-          style={{ animationDelay: "240ms" }}
-        >
+        <Reveal delay={140} className="reveal-pop md:col-span-2 xl:col-span-1">
+        <section className="fo-card h-full p-5">
           <span className="mb-4 flex items-center gap-2">
             <IconChip icon={BarChart3} />
             <h2 className="fo-card-title">
@@ -395,12 +397,14 @@ export default function OperatorProfileClient({
             />
           </div>
         </section>
+        </Reveal>
       </div>
 
       {/* ---------------------------------------------------------------- */}
       {/* Permissions                                                      */}
       {/* ---------------------------------------------------------------- */}
-      <section className="fo-card mt-6 p-5" style={{ animationDelay: "300ms" }}>
+      <Reveal delay={60} className="reveal-pop mt-6">
+      <section className="fo-card p-5">
         <span className="mb-4 flex items-center gap-2">
           <IconChip icon={ShieldCheck} />
           <h2 className="fo-card-title">{t("Your permissions", "የእርስዎ ፈቃዶች")}</h2>
@@ -462,6 +466,7 @@ export default function OperatorProfileClient({
           </Link>
         </div>
       </section>
+      </Reveal>
     </>
   );
 }
@@ -540,10 +545,8 @@ function RadarShape({
   });
   return (
     <g
-      style={{
-        transformOrigin: "110px 110px",
-        animation: `fo-radar 0.8s var(--kx-ease-out) ${delay} both`,
-      }}
+      className="fo-radar-in"
+      style={{ transformOrigin: "110px 110px", animationDelay: delay }}
     >
       <polygon
         points={points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}
@@ -795,7 +798,8 @@ function NotifCard() {
   };
 
   return (
-    <section className="fo-card p-5" style={{ animationDelay: "210ms" }}>
+    <Reveal delay={100} className="reveal-pop">
+    <section className="fo-card h-full p-5">
       <span className="mb-3 flex items-center gap-2">
         <IconChip icon={Bell} />
         <h2 className="fo-card-title">{t("Notifications", "ማሳወቂያዎች")}</h2>
@@ -838,6 +842,7 @@ function NotifCard() {
         )}
       </p>
     </section>
+    </Reveal>
   );
 }
 
@@ -861,8 +866,8 @@ function StatRing({
   const arc = Math.max(0.03, Math.min(1, pct)) * RING;
   return (
     <div
-      className="flex flex-col items-center gap-1.5"
-      style={{ animation: `fo-radar 0.7s var(--kx-ease-out) ${delay}s both` }}
+      className="fo-radar-in flex flex-col items-center gap-1.5"
+      style={{ animationDelay: `${delay}s` }}
     >
       <span className="relative inline-grid h-[86px] w-[86px] place-items-center">
         <svg viewBox="0 0 72 72" width="86" height="86" className="absolute inset-0" aria-hidden>
@@ -899,7 +904,7 @@ function StatRing({
 
 function IconChip({ icon: Icon }: { icon: typeof Bell }) {
   return (
-    <span className="inline-grid h-[26px] w-[26px] shrink-0 place-items-center rounded-[0.55rem] bg-[rgba(34,197,94,0.12)] text-[var(--pk-green)]">
+    <span className="fo-ic inline-grid h-[26px] w-[26px] shrink-0 place-items-center rounded-[0.55rem] bg-[rgba(34,197,94,0.12)] text-[var(--pk-green)]">
       <Icon className="h-[15px] w-[15px]" />
     </span>
   );
@@ -919,10 +924,10 @@ function PermRow({
   return (
     <p
       className={cn(
-        "m-0 flex gap-2 text-[0.85rem]",
+        "fo-row-in m-0 flex gap-2 text-[0.85rem]",
         strong ? "text-[var(--pk-muted)]" : "text-[var(--pk-faint)]",
       )}
-      style={{ animation: `fo-row 0.5s var(--kx-ease-out) ${delay}s both` }}
+      style={{ animationDelay: `${delay}s` }}
     >
       <span
         aria-hidden
