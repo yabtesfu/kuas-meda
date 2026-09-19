@@ -611,7 +611,7 @@ export function FieldsBrowser({
             <div>
               <h1
                 lang="tr"
-                className="km-fade-up m-0 max-w-[560px] km-display text-[clamp(48px,5.4vw,80px)] uppercase leading-[0.9] tracking-[0.004em] text-[hsl(var(--kmf-ink))] [text-wrap:balance]"
+                className="km-fade-up m-0 max-w-[560px] km-display text-[clamp(48px,5.4vw,80px)] uppercase leading-[1.05] tracking-[0.004em] text-[hsl(var(--kmf-ink))] [text-wrap:balance]"
               >
                 {copy.title}
               </h1>

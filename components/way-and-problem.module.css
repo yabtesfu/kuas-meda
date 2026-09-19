@@ -109,7 +109,7 @@
   display: grid;
   align-items: center;
   gap: clamp(1.5rem, 3vw, 2.75rem);
-  grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
 }
 .clip {
   position: relative;
@@ -153,7 +153,6 @@
   margin-top: clamp(1rem, 1.8vw, 1.6rem);
 }
 .frame :global(.kmw-item) {
-  border-top-color: rgba(255, 255, 255, 0.1);
   padding-block: clamp(0.9rem, 1.5vw, 1.25rem);
 }
 .frame :global(.kmw-item__icon) {
@@ -167,7 +166,7 @@
 }
 .frame :global(.kmw-item__body) {
   color: rgba(226, 235, 245, 0.68);
-  font-size: clamp(0.92rem, 1.1vw, 1.03rem);
+  font-size: clamp(0.98rem, 1.15vw, 1.1rem);
 }
 .frame :global(.kmw-item:hover),
 .frame :global(.kmw-item:focus-visible) {
@@ -179,9 +178,6 @@
   flex-direction: column;
   list-style: none;
   padding: 0;
-}
-.frame :global(.problem-item) {
-  border-bottom-color: rgba(255, 255, 255, 0.09);
 }
 .frame :global(.problem-item__text) {
   color: rgba(226, 235, 245, 0.72);
@@ -269,4 +265,164 @@
   .card:global(.is-visible) :global(.problem-item) {
     animation: none;
   }
+}
+
+/* --- light theme ----------------------------------------------------------
+ * Dark is the authored default above; in light mode the band sits on the same
+ * near-white canvas as the rest of the site (#f5faf6), with white cards and
+ * ink text. The footage clip and the phone keep their own hardware colors. */
+:global(html:not(.dark)) .band {
+  background-color: #f5faf6;
+  background-image: radial-gradient(
+    70rem 34rem at 62% 4%,
+    rgba(34, 197, 94, 0.07),
+    transparent 70%
+  );
+  color: #0b1220;
+}
+:global(html:not(.dark)) .card {
+  background: linear-gradient(165deg, #ffffff, #fafdfb);
+  box-shadow:
+    0 40px 80px -46px rgba(15, 23, 42, 0.28),
+    0 20px 60px -40px rgba(34, 197, 94, 0.16);
+}
+:global(html:not(.dark)) .eyebrow {
+  border-color: rgba(22, 163, 74, 0.3);
+  background: #e7f6ec;
+  color: #15803d;
+}
+:global(html:not(.dark)) .eyebrowDot {
+  background: #16a34a;
+  box-shadow: 0 0 8px rgba(22, 163, 74, 0.55);
+}
+:global(html:not(.dark)) .alert {
+  border-color: rgba(220, 38, 38, 0.25);
+  background: #fdecec;
+  color: #b91c1c;
+}
+:global(html:not(.dark)) .alert .eyebrowDot {
+  background: #dc2626;
+  box-shadow: 0 0 8px rgba(220, 38, 38, 0.45);
+}
+:global(html:not(.dark)) .title {
+  color: #0b1220;
+}
+:global(html:not(.dark)) .clip {
+  border-color: rgba(15, 23, 42, 0.1);
+}
+:global(html:not(.dark)) .phoneGlow {
+  background: radial-gradient(closest-side, rgba(34, 197, 94, 0.14), transparent);
+}
+:global(html:not(.dark)) .frame :global(.kmw-item) {
+  border-top-color: rgba(15, 23, 42, 0.08);
+}
+:global(html:not(.dark)) .frame :global(.kmw-item__icon) {
+  border-color: rgba(22, 163, 74, 0.28);
+  background: #e7f6ec;
+  color: #15803d;
+}
+:global(html:not(.dark)) .frame :global(.kmw-item__title) {
+  color: #0b1220;
+}
+:global(html:not(.dark)) .frame :global(.kmw-item__body) {
+  color: #52606f;
+}
+:global(html:not(.dark)) .frame :global(.kmw-item:hover),
+:global(html:not(.dark)) .frame :global(.kmw-item:focus-visible) {
+  background: rgba(15, 23, 42, 0.04);
+}
+:global(html:not(.dark)) .frame :global(.problem-item) {
+  border-bottom-color: rgba(15, 23, 42, 0.08);
+}
+:global(html:not(.dark)) .frame :global(.problem-item__icon) {
+  border-color: rgba(220, 38, 38, 0.2);
+  background: #fdecec;
+  color: #b91c1c;
+}
+:global(html:not(.dark)) .frame :global(.problem-item__text) {
+  color: #52606f;
+}
+:global(html:not(.dark)) .frame :global(.problem-item:hover),
+:global(html:not(.dark)) .frame :global(.problem-item:focus-visible) {
+  background: rgba(15, 23, 42, 0.04);
+}
+:global(html:not(.dark)) .frame :global(.problem-item:hover .problem-item__text),
+:global(html:not(.dark)) .frame :global(.problem-item:focus-visible .problem-item__text) {
+  color: #0b1220;
+}
+
+/* --- watermarks, the TV case, and cards that answer the hand --------------- */
+.card {
+  overflow: hidden;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s ease;
+}
+.card:hover,
+.card:active {
+  transform: translateY(-8px);
+}
+.way:hover,
+.way:active {
+  box-shadow:
+    0 50px 96px -48px rgba(0, 0, 0, 0.9),
+    0 26px 70px -34px rgba(34, 197, 94, 0.5);
+}
+.problem:hover,
+.problem:active {
+  transform: translateY(-8px) rotate(-0.35deg);
+  box-shadow:
+    0 50px 96px -48px rgba(0, 0, 0, 0.9),
+    0 26px 76px -30px rgba(248, 113, 113, 0.45);
+}
+.way {
+  padding: clamp(1.35rem, 2vw, 2.2rem);
+}
+
+.mark {
+  position: absolute;
+  right: clamp(0.5rem, 2vw, 1.5rem);
+  bottom: clamp(0.5rem, 2vw, 1.25rem);
+  width: clamp(9rem, 16vw, 13rem);
+  height: auto;
+  color: rgba(74, 222, 128, 0.1);
+  pointer-events: none;
+}
+.markProblem {
+  bottom: auto;
+  top: clamp(0.75rem, 2vw, 1.5rem);
+  right: clamp(0.75rem, 2vw, 2rem);
+  width: clamp(8rem, 14vw, 11rem);
+  color: rgba(248, 113, 113, 0.11);
+}
+:global(html:not(.dark)) .mark { color: rgba(11, 18, 32, 0.07); }
+:global(html:not(.dark)) .markProblem { color: rgba(190, 18, 60, 0.08); }
+
+/* The footage sits in a TV: bezel, glare, neck and foot. */
+.tv { position: relative; }
+.clip {
+  border: 6px solid #0b1017;
+  border-radius: 1.1rem;
+  box-shadow: 0 24px 48px -26px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+.clip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.09), transparent 34%);
+  pointer-events: none;
+}
+.tvNeck,
+.tvFoot {
+  display: block;
+  margin-inline: auto;
+  background: #0b1017;
+}
+.tvNeck { width: 12%; height: 9px; border-radius: 0 0 4px 4px; }
+.tvFoot { width: 38%; height: 7px; border-radius: 999px; margin-top: 2px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4); }
+:global(html:not(.dark)) .clip { border-color: #22303f; }
+:global(html:not(.dark)) .tvNeck,
+:global(html:not(.dark)) .tvFoot { background: #22303f; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
 }

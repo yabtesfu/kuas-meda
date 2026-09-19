@@ -32,10 +32,7 @@ export default async function HomePage() {
   const featuredFields = LANDING_FIELDS;
 
   return (
-    // The landing is its own dark canvas in both themes, the way Support is:
-    // the photography, the band and the cards are authored dark, and this
-    // class scopes every dark token and dark: rule to the page alone.
-    <div className="dark">
+    <>
       {/* Hero: sticky photo stage + payoff marquee ----------------- */}
       <LandingHero />
 
@@ -152,6 +149,6 @@ export default async function HomePage() {
           </Reveal>
         </div>
       </section>
-    </div>
+    </>
   );
 }

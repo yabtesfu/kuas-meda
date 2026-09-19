@@ -100,7 +100,7 @@ export function HeroMobile({
             // Mirror of the collage: above `lg` this carousel is hidden, so
             // ask for the smallest candidate rather than a 300px rendition.
             sizes="(max-width: 1023px) 300px, 1px"
-            quality={90}
+            quality={82}
             placeholder="blur"
             className="object-cover"
             priority
@@ -199,7 +199,7 @@ export function HeroMobile({
             aria-hidden
             fill
             sizes="(max-width: 1023px) 300px, 1px"
-            quality={90}
+            quality={82}
             placeholder="blur"
             className="object-cover"
           />

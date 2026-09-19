@@ -364,7 +364,7 @@ export function HeroCollage({
             // fetch it. The 1px branch makes it pick the smallest candidate there
             // instead of a full-viewport rendition nobody ever sees.
             sizes="(min-width: 1024px) 720px, 1px"
-            quality={90}
+            quality={82}
             placeholder="blur"
             className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.045]"
             priority
