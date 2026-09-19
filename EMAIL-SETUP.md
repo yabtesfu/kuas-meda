@@ -111,11 +111,13 @@ and paste `supabase/email-templates/password-changed.html` as the body. The
 template takes `{{ .Email }}` and `{{ .SiteURL }}` only. It goes out over the
 same SMTP settings as the rest of the Auth mail.
 
-The button in it opens `/forgot-password?secure=1&email=…`. That page sends the
-six digit code to the inbox, and the new password ends every other session, so
-whoever holds the mailbox takes the account back. Middleware lets that one link
-through even from a signed in browser, since changing the password inside the
-app asks for the current one.
+The button in it opens `/forgot-password?secure=1`. The address is left out of
+the link on purpose: a URL ends up in browser history and server logs, and the
+person clicking knows their own email. That page sends the six digit code to
+the inbox, and the new password ends every other session, so whoever holds the
+mailbox takes the account back. Middleware lets that one link through even from
+a signed in browser, since changing the password inside the app asks for the
+current one.
 
 Confirm it like the others: a real reset to an outside address, then the notice
 should land within a minute of setting the new password.

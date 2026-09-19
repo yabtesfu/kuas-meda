@@ -42,11 +42,7 @@ export default function ForgotPasswordPage() {
   // Read from location directly (not useSearchParams) so this page never
   // needs a Suspense boundary.
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    // A plus in the address decodes to a space when the link left it raw.
-    const fromLink = params.get("email")?.trim().replace(/ /g, "+");
-    if (fromLink) setEmail(fromLink);
-    setSecuring(params.get("secure") === "1");
+    setSecuring(new URLSearchParams(window.location.search).get("secure") === "1");
   }, []);
 
   // Live countdown for the resend cooldown (self-rescheduling; stops at 0).
