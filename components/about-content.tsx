@@ -30,12 +30,7 @@ export async function AboutContent({
   const Root = embedded ? "div" : "main";
 
   return (
-    <Root
-      className={cn(
-        "about-shopify-type",
-        embedded && "overflow-hidden rounded-3xl border border-border",
-      )}
-    >
+    <Root className={cn("about-shopify-type", embedded && "overflow-hidden")}>
       {/* 1. Hero: template: dark canvas, grid, glow, rings, room for overhang */}
       <section className="about-hero kx-canvas-dark">
         <div aria-hidden className="about-hero__grid" />

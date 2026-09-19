@@ -5,18 +5,22 @@ import { useActionState, useMemo, useState, useTransition } from "react";
 import {
   AlertCircle,
   ArrowRight,
+  Building2,
+  CalendarCheck,
   CalendarClock,
   CalendarDays,
   Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Loader2,
   MapPin,
   Plus,
   ShieldAlert,
   Star,
   Trash2,
+  TrendingUp,
   Wallet,
   X,
   type LucideIcon,
@@ -25,8 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { StarRating } from "@/components/rating-stars";
-import { FieldStatusBadge, OperatorStatusBadge } from "@/components/status-badges";
+import { FieldStatusBadge } from "@/components/status-badges";
 import { FIELD_STATUS_OPTIONS } from "@/lib/auth/roles";
 import { useT, useLanguage } from "@/lib/i18n";
 import {
@@ -35,7 +38,6 @@ import {
   formatDate,
   formatMonth,
   formatTimeRange,
-  initials,
 } from "@/lib/utils";
 import {
   WEEKDAYS,
@@ -357,9 +359,12 @@ export default function OperatorDashboard({
         {/* ---------------------------------------------------------------- */}
         <section className="fo-card p-5" style={{ animationDelay: "120ms" }}>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-bold leading-[1.35]">
-              {t("Slot fills, last 7 days", "የክፍተት ሙሌት፣ ያለፉት 7 ቀናት")}
-            </h2>
+            <span className="flex min-w-0 items-center gap-2">
+              <IconChip icon={TrendingUp} />
+              <h2 className="text-base font-bold leading-[1.35]">
+                {t("Slot fills, last 7 days", "የክፍተት ሙሌት፣ ያለፉት 7 ቀናት")}
+              </h2>
+            </span>
             {operator.subCity && <Badge variant="muted">{operator.subCity}</Badge>}
           </div>
           <p className="mt-3.5 text-[2.1rem] font-extrabold leading-none tracking-tight">
@@ -414,9 +419,12 @@ export default function OperatorDashboard({
         {/* Dues collected                                                   */}
         {/* ---------------------------------------------------------------- */}
         <section className="fo-card p-5" style={{ animationDelay: "240ms" }}>
-          <h2 className="text-base font-bold leading-[1.35]">
-            {t(`Dues collected, ${formatMonth(period)}`, `ክፍያዎች፣ ${formatMonth(period)}`)}
-          </h2>
+          <span className="flex min-w-0 items-center gap-2">
+            <IconChip icon={Wallet} />
+            <h2 className="text-base font-bold leading-[1.35]">
+              {t(`Dues collected, ${formatMonth(period)}`, `ክፍያዎች፣ ${formatMonth(period)}`)}
+            </h2>
+          </span>
           <p className="mt-3.5 text-[2.1rem] font-extrabold leading-none tracking-tight">
             {formatBirr(collected)}
           </p>
@@ -481,6 +489,7 @@ export default function OperatorDashboard({
           style={{ animationDelay: "300ms" }}
         >
           <div className="flex items-center gap-2 border-b border-[var(--pk-line)] px-5 py-4">
+            <IconChip icon={Building2} />
             <h2 className="flex-1 text-base font-bold">
               {t("Fields you manage", "የሚያስተዳድሯቸው ሜዳዎች")}
             </h2>
@@ -508,86 +517,19 @@ export default function OperatorDashboard({
         </section>
 
         {/* ---------------------------------------------------------------- */}
-        {/* The operator's own card                                          */}
-        {/* ---------------------------------------------------------------- */}
-        <section className="fo-card p-5 text-center" style={{ animationDelay: "360ms" }}>
-          <span className="relative mt-1 inline-grid h-[74px] w-[74px] place-items-center">
-            {/* The dashed approval ring, always slowly turning. */}
-            <svg viewBox="0 0 74 74" width="74" height="74" className="fo-ring absolute inset-0" aria-hidden>
-              <circle
-                cx="37"
-                cy="37"
-                r="34"
-                fill="none"
-                stroke="rgba(34,197,94,.45)"
-                strokeWidth="1.5"
-                strokeDasharray="6 5"
-              />
-            </svg>
-            {operator.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={operator.avatarUrl}
-                alt=""
-                className="h-[58px] w-[58px] rounded-full object-cover"
-              />
-            ) : (
-              <span className="grid h-[58px] w-[58px] place-items-center rounded-full bg-gradient-to-br from-[#3BBE74] to-[#149049] text-[1.15rem] font-extrabold text-white">
-                {initials(operator.name) || "?"}
-              </span>
-            )}
-          </span>
-          <p className="mt-2.5 text-base font-extrabold">{operator.name}</p>
-          <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5">
-            <span className="text-[0.76rem] text-[var(--pk-faint)]">
-              {t("Field operator", "የሜዳ አንቀሳቃሽ")}
-            </span>
-            <OperatorStatusBadge status={operator.status} />
-          </div>
-          {operator.subCity && (
-            <p className="mt-2 text-xs text-[var(--pk-faint)]">
-              {t(`Covers ${operator.subCity}`, `${operator.subCity}ን ይሸፍናሉ`)}
-            </p>
-          )}
-          {/* Players rate operators too. You see the same score they do. */}
-          <StarRating
-            score={operator.rating}
-            count={operator.ratingCount}
-            className="mt-2.5 justify-center"
-          />
-          <div className="mt-4 border-t border-[var(--pk-line)] pt-3.5 text-left">
-            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-              <p className="text-[0.8rem] font-bold">{t("Monthly dues", "የወር ክፍያዎች")}</p>
-              <span className="text-[0.8rem] font-extrabold text-[var(--pk-green)]">
-                {duesPct}%
-              </span>
-            </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--pk-track)]">
-              <div
-                className="h-full rounded-full bg-[var(--pk-green)]"
-                style={{ width: `${duesPct}%` }}
-              />
-            </div>
-            <p className="mt-3 text-[0.72rem] text-[var(--pk-faint)] [text-wrap:pretty]">
-              {t(
-                `Reliability ${Math.round(operator.reliability)}%. On time attendance and payments.`,
-                `አስተማማኝነት ${Math.round(operator.reliability)}%። በሰዓቱ መገኘት እና ክፍያ።`,
-              )}
-            </p>
-          </div>
-        </section>
-
-        {/* ---------------------------------------------------------------- */}
         {/* Bookings                                                         */}
         {/* ---------------------------------------------------------------- */}
         <section
           id="bookings"
           className="fo-card fo-full scroll-mt-20 overflow-hidden"
-          style={{ animationDelay: "420ms" }}
+          style={{ animationDelay: "360ms" }}
         >
           <div className="flex flex-wrap items-end justify-between gap-3 px-5 pt-5">
             <div>
-              <h2 className="text-base font-bold">{t("Bookings", "ቦታ ማስያዣዎች")}</h2>
+              <span className="flex items-center gap-2">
+                <IconChip icon={CalendarCheck} />
+                <h2 className="text-base font-bold">{t("Bookings", "ቦታ ማስያዣዎች")}</h2>
+              </span>
               <p className="mt-1 max-w-[60ch] text-[0.78rem] text-[var(--pk-faint)] [text-wrap:pretty]">
                 {t(
                   "A slot is only held once it's paid. Cancel an unpaid request to put the slot back on sale for a group that has paid.",
@@ -615,6 +557,16 @@ export default function OperatorDashboard({
         </section>
       </div>
     </>
+  );
+}
+
+// --- Card header icon chip ----------------------------------------------------
+
+function IconChip({ icon: Icon }: { icon: LucideIcon }) {
+  return (
+    <span className="inline-grid h-[26px] w-[26px] shrink-0 place-items-center rounded-[0.55rem] bg-[rgba(34,197,94,0.12)] text-[var(--pk-green)]">
+      <Icon className="h-[15px] w-[15px]" />
+    </span>
   );
 }
 
@@ -717,6 +669,7 @@ function MiniCalendar({
   return (
     <section className="fo-card p-5" style={{ animationDelay: "180ms" }}>
       <div className="mb-3 flex items-center gap-1.5">
+        <IconChip icon={CalendarDays} />
         <h2 className="flex-1 text-base font-bold">
           {monthName(view.m, lang)}{" "}
           <span className="font-extrabold text-[var(--pk-green)]">{view.y}</span>
@@ -764,19 +717,15 @@ function MiniCalendar({
               aria-pressed={isSel}
               aria-label={formatDate(key)}
               className={cn(
-                "relative grid aspect-square place-items-center rounded-full text-[0.72rem] font-semibold transition-colors",
+                "grid aspect-square place-items-center rounded-full text-[0.72rem] font-semibold transition-colors",
                 isSel
                   ? "bg-[var(--pk-green)] font-extrabold text-white"
-                  : "hover:bg-[var(--pk-hover)]",
+                  : list
+                    ? held
+                      ? "bg-emerald-500/15 font-bold text-emerald-700 hover:bg-emerald-500/25 dark:text-emerald-300"
+                      : "bg-amber-500/15 font-bold text-amber-700 hover:bg-amber-500/25 dark:text-amber-300"
+                    : "hover:bg-[var(--pk-hover)]",
                 isToday && !isSel && "shadow-[inset_0_0_0_1px_var(--pk-green)]",
-                list &&
-                  "after:absolute after:bottom-[2px] after:left-1/2 after:h-1 after:w-1 after:-translate-x-1/2 after:rounded-full after:content-['']",
-                list &&
-                  (isSel
-                    ? "after:bg-white"
-                    : held
-                      ? "after:bg-emerald-700 dark:after:bg-emerald-300"
-                      : "after:bg-amber-600 dark:after:bg-amber-300"),
               )}
             >
               {d}
@@ -785,12 +734,30 @@ function MiniCalendar({
         })}
       </div>
 
-      <p className="mt-3 border-t border-[var(--pk-line)] pt-3 text-[0.74rem] text-[var(--pk-muted)]">
-        {t(
-          `${monthName(sel.m, "en").slice(0, 3)} ${sel.d}: ${selBooked} booked · ${selOpen} open`,
-          `${monthName(sel.m, "am")} ${sel.d}፡ ${selBooked} ተይዟል · ${selOpen} ክፍት`,
-        )}
-      </p>
+      <div className="mt-3 flex items-center gap-2 border-t border-[var(--pk-line)] pt-3">
+        <span className="flex-1 text-[0.74rem] font-bold text-[var(--pk-muted)]">
+          {t(
+            `${monthName(sel.m, "en").slice(0, 3)} ${sel.d}`,
+            `${monthName(sel.m, "am")} ${sel.d}`,
+          )}
+        </span>
+        <span
+          title={t(`${selBooked} booked`, `${selBooked} ተይዟል`)}
+          className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-[2px] text-[0.7rem] font-extrabold text-emerald-700 dark:text-emerald-300"
+        >
+          <CalendarCheck className="h-3 w-3" />
+          {selBooked}
+          <span className="sr-only">{t("booked", "ተይዟል")}</span>
+        </span>
+        <span
+          title={t(`${selOpen} open`, `${selOpen} ክፍት`)}
+          className="inline-flex items-center gap-1 rounded-full bg-[rgba(34,197,94,0.12)] px-2 py-[2px] text-[0.7rem] font-extrabold text-[var(--pk-green)]"
+        >
+          <Clock className="h-3 w-3" />
+          {selOpen}
+          <span className="sr-only">{t("open", "ክፍት")}</span>
+        </span>
+      </div>
       <div className="mt-1 grid gap-2">
         {dayBookings.length > 0 ? (
           dayBookings.map((b) => {
@@ -812,9 +779,20 @@ function MiniCalendar({
                   <p className="flex-1 whitespace-nowrap text-[0.8rem] font-bold">
                     {b.slot && formatTimeRange(b.slot.start_time, b.slot.end_time)}
                   </p>
-                  <Badge variant={paid ? "success" : "warning"} className="text-[0.65rem]">
-                    {paid ? t("Paid", "ተከፍሏል") : t("Unpaid", "አልተከፈለም")}
-                  </Badge>
+                  <span
+                    title={paid ? t("Paid", "ተከፍሏል") : t("Unpaid", "አልተከፈለም")}
+                    className={cn(
+                      "grid h-6 w-6 shrink-0 place-items-center rounded-full",
+                      paid
+                        ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                        : "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+                    )}
+                  >
+                    {paid ? <Check className="h-3.5 w-3.5" /> : <Clock className="h-3.5 w-3.5" />}
+                    <span className="sr-only">
+                      {paid ? t("Paid", "ተከፍሏል") : t("Unpaid", "አልተከፈለም")}
+                    </span>
+                  </span>
                 </div>
                 <p className="mt-0.5 truncate text-[0.7rem] text-[var(--pk-faint)]">
                   {b.group?.title ?? t("Booking", "ቦታ ማስያዣ")} · {b.field?.name}

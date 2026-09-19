@@ -12,5 +12,11 @@ export const metadata = { title: "About" };
  */
 export default async function OperatorAboutPage() {
   await requireRole("field_operator");
-  return <AboutContent embedded />;
+  // Cancel the console canvas padding so the page runs edge to edge between
+  // the controls row and the footer band, like the public route does.
+  return (
+    <div className="-mx-3 -mb-10 -mt-2 sm:-mx-6 lg:-mb-12 lg:-mt-6">
+      <AboutContent embedded />
+    </div>
+  );
 }

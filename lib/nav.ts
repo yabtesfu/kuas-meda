@@ -37,7 +37,9 @@ export const operatorNav: DashboardNavItem[] = [
   { href: "/dashboard/operator/calendar", label: "Calendar", labelAm: "የቀን መቁጠሪያ", mobileLabelAm: "ቀን መቁጠሪያ", icon: CalendarDays },
   { href: "/dashboard/operator/groups", label: "Groups & dues", labelAm: "ቡድኖች እና ክፍያ", mobileLabel: "Groups", mobileLabelAm: "ቡድኖች", icon: Wallet },
   { href: "/dashboard/operator/reports", label: "Escalations", labelAm: "ሪፖርቶች", icon: ShieldAlert },
-  { href: "/profile", label: "Profile", labelAm: "መገለጫ", icon: UserRound },
+  // Inside the console, not the shared /profile route: an operator landing on
+  // /profile dropped out of the console chrome into the public site header.
+  { href: "/dashboard/operator/profile", label: "Profile", labelAm: "መገለጫ", icon: UserRound },
 ];
 
 export const adminNav: DashboardNavItem[] = [

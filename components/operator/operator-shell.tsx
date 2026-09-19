@@ -27,6 +27,7 @@ const NO_BADGES: OperatorBadges = { pendingBookings: 0, openEscalations: 0 };
 
 /** The three doors out of the console sections. They render inside the shell too. */
 const ABOUT_HREF = "/dashboard/operator/about";
+const PROFILE_HREF = "/dashboard/operator/profile";
 const SUPPORT_HREF = "/dashboard/operator/support";
 const REACH_ADMIN_HREF = "/dashboard/operator/reach-admin";
 
@@ -82,7 +83,7 @@ export function OperatorShell({
 
   const nav = locked
     ? operatorNav.filter(
-        (item) => item.href === "/dashboard/operator" || item.href === "/profile",
+        (item) => item.href === "/dashboard/operator" || item.href === PROFILE_HREF,
       )
     : operatorNav;
 
@@ -112,7 +113,8 @@ export function OperatorShell({
   return (
     <div className="pk">
       <div className="pk-row">
-        <div className="fo-sidewrap hidden lg:flex">
+        <div className="fo-sidewrap hidden lg:block">
+          <div className="fo-rail">
           <Link
             href="/dashboard/operator"
             aria-label="Kuas Meda"
@@ -126,11 +128,8 @@ export function OperatorShell({
               <span className="text-[1.2rem] font-extrabold tracking-tight">
                 Kuas<span className="text-[var(--pk-green)]">Meda</span>
               </span>
-              <span className="flex items-center gap-[0.45rem]">
-                <span aria-hidden className="fo-brand__dash" />
-                <span className="fo-brand__tag">
-                  {t("Field operator", "የሜዳ አንቀሳቃሽ")}
-                </span>
+              <span className="fo-brand__tag">
+                {t("Field operator", "የሜዳ አንቀሳቃሽ")}
               </span>
             </span>
           </Link>
@@ -234,6 +233,7 @@ export function OperatorShell({
               <p className="pk-side__mail">{CONTACT_EMAIL}</p>
             </div>
           </aside>
+          </div>
         </div>
 
         <main className="pk-body">
@@ -292,7 +292,7 @@ export function OperatorShell({
                 </span>
               </button>
               <Link
-                href="/profile"
+                href={PROFILE_HREF}
                 aria-label={t("My profile", "የእኔ መገለጫ")}
                 className="pk-chip"
               >
