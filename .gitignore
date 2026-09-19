@@ -50,8 +50,14 @@ public/Images/run.png
 public/Images/blue.png
 public/Images/avg.png
 public/Images/nice prospect.png
+# pushing.png -> pushing.webp, runningss.png -> runningss.webp, running.png unused
+public/Images/pushing.png
+public/Images/runningss.png
+public/Images/running.png
 
 Kuas Meda design system/
 template/
 reference/
 .claude/
+# A third party Claude plugin cloned here as a tool. Nothing in the app imports it.
+scroll-world/
