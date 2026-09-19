@@ -26,9 +26,9 @@ const ABOUT_HREF = "/dashboard/admin/about";
  * in globals.css).
  *
  * Desktop (lg+): the logo sits on the canvas above a floating rounded rail,
- * the same on every admin screen. The rail shows icons at 78px and opens to
- * 248px on hover or keyboard focus, over the page, so nothing underneath
- * reflows. Its contents are always laid out at the open width and opening
+ * as tall as the window, that stays in view while the page scrolls. The rail
+ * shows icons at 78px and opens to 248px on hover or keyboard focus, over the
+ * page, so nothing underneath reflows. Its contents are always laid out at the open width and opening
  * moves only transforms and opacity, so it runs on the compositor. Open, it
  * shows the labels, the pitch card, and the contact address.
  *
@@ -140,29 +140,33 @@ export function AdminShell({
                   </nav>
 
                   <div className="ad-pitch">
-                    {/* The circle and the ball are HTML, not SVG, so their
-                        animations run on the compositor. */}
-                    <div className="ad-pitch__field" aria-hidden>
-                      <svg viewBox="0 0 200 260" className="ad-pitch__lines">
-                        <g fill="none" stroke="currentColor" strokeWidth="1.2">
-                          <rect x="20" y="14" width="160" height="232" rx="6" />
-                          <line x1="20" y1="130" x2="180" y2="130" />
-                          <rect x="60" y="14" width="80" height="34" />
-                          <rect x="60" y="212" width="80" height="34" />
-                        </g>
-                      </svg>
-                      <span className="ad-pitch__centre" />
-                      <span className="ad-pitch__orbit">
-                        <span className="ad-pitch__ball" />
-                      </span>
-                    </div>
-                    <div className="ad-pitch__caption">
-                      <p className="text-[0.8rem] font-bold leading-[1.35] text-[var(--pk-muted)]">
-                        {t("Every pitch, booked fairly.", "እያንዳንዱ ሜዳ፣ በፍትሃዊነት ይያዛል።")}
-                      </p>
-                      <p className="mt-1 text-[0.66rem] text-[var(--pk-dim)]">
-                        {t("Kuas Meda admin console", "የኳስ ሜዳ አስተዳዳሪ ኮንሶል")}
-                      </p>
+                    <div className="ad-pitch__card">
+                      {/* The circle and the ball are HTML, not SVG, so their
+                          animations run on the compositor. */}
+                      <div className="ad-pitch__field" aria-hidden>
+                        <div className="ad-pitch__draw">
+                          <svg viewBox="0 0 200 260" className="ad-pitch__lines">
+                            <g fill="none" stroke="currentColor" strokeWidth="1.2">
+                              <rect x="20" y="14" width="160" height="232" rx="6" />
+                              <line x1="20" y1="130" x2="180" y2="130" />
+                              <rect x="60" y="14" width="80" height="34" />
+                              <rect x="60" y="212" width="80" height="34" />
+                            </g>
+                          </svg>
+                          <span className="ad-pitch__centre" />
+                          <span className="ad-pitch__orbit">
+                            <span className="ad-pitch__ball" />
+                          </span>
+                        </div>
+                      </div>
+                      <div className="ad-pitch__caption">
+                        <p className="text-[0.8rem] font-bold leading-[1.35] text-[var(--pk-muted)]">
+                          {t("Every pitch, booked fairly.", "እያንዳንዱ ሜዳ፣ በፍትሃዊነት ይያዛል።")}
+                        </p>
+                        <p className="mt-1 text-[0.66rem] text-[var(--pk-dim)]">
+                          {t("Kuas Meda admin console", "የኳስ ሜዳ አስተዳዳሪ ኮንሶል")}
+                        </p>
+                      </div>
                     </div>
                   </div>
 

@@ -27,7 +27,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
+import { SelectMenu } from "@/components/ui/select-menu";
 import { Textarea } from "@/components/ui/textarea";
 import { RoleBadge, AccountStatusBadge } from "@/components/status-badges";
 import { adminNav } from "@/lib/nav";
@@ -142,29 +142,27 @@ export default function AdminUsersClient({
             aria-label={t("Search users", "ተጠቃሚዎችን ይፈልጉ")}
           />
         </div>
-        <Select
+        <SelectMenu
           value={roleFilter}
-          onChange={(e) =>
-            applyFilters(e.target.value as UserRole | "all", statusFilter)
-          }
+          onChange={(v) => applyFilters(v as UserRole | "all", statusFilter)}
           aria-label={t("Filter by role", "በሚና ያጣሩ")}
-        >
-          <option value="all">{t("All roles", "ሁሉም ሚናዎች")}</option>
-          <option value="player">{t("Players", "ተጫዋቾች")}</option>
-          <option value="field_operator">{t("Field operators", "የሜዳ አንቀሳቃሾች")}</option>
-          <option value="admin">{t("Admins", "አስተዳዳሪዎች")}</option>
-        </Select>
-        <Select
+          options={[
+            { value: "all", label: t("All roles", "ሁሉም ሚናዎች") },
+            { value: "player", label: t("Players", "ተጫዋቾች") },
+            { value: "field_operator", label: t("Field operators", "የሜዳ አንቀሳቃሾች") },
+            { value: "admin", label: t("Admins", "አስተዳዳሪዎች") },
+          ]}
+        />
+        <SelectMenu
           value={statusFilter}
-          onChange={(e) =>
-            applyFilters(roleFilter, e.target.value as "all" | "active" | "banned")
-          }
+          onChange={(v) => applyFilters(roleFilter, v as "all" | "active" | "banned")}
           aria-label={t("Filter by status", "በሁኔታ ያጣሩ")}
-        >
-          <option value="all">{t("All statuses", "ሁሉም ሁኔታዎች")}</option>
-          <option value="active">{t("Active", "ንቁ")}</option>
-          <option value="banned">{t("Banned", "የታገዱ")}</option>
-        </Select>
+          options={[
+            { value: "all", label: t("All statuses", "ሁሉም ሁኔታዎች") },
+            { value: "active", label: t("Active", "ንቁ") },
+            { value: "banned", label: t("Banned", "የታገዱ") },
+          ]}
+        />
       </div>
 
       <section className="mt-6 space-y-3">

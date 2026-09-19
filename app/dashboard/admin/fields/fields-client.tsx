@@ -25,7 +25,7 @@ import { PhotoLightbox } from "@/components/admin/photo-lightbox";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
+import { SelectMenu } from "@/components/ui/select-menu";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { FieldStatusBadge } from "@/components/status-badges";
@@ -225,6 +225,23 @@ export default function AdminFieldsClient({
 
       <div>
         <p className="mb-2 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+          {t("Sort", "ቅደም ተከተል")}
+        </p>
+        <SelectMenu
+          aria-label={t("Sort fields", "ሜዳዎችን ደርድር")}
+          value={sort}
+          onChange={(v) => setSort(v as typeof sort)}
+          options={[
+            { value: "price-asc", label: t("Price: low to high", "ዋጋ፣ ከዝቅ ወደ ከፍ") },
+            { value: "price-desc", label: t("Price: high to low", "ዋጋ፣ ከከፍ ወደ ዝቅ") },
+            { value: "name", label: t("Name", "በስም") },
+          ]}
+          className="h-9 text-[0.8rem]"
+        />
+      </div>
+
+      <div>
+        <p className="mb-2 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
           {t("Sub city", "ክፍለ ከተማ")}
         </p>
         {subCityList.map((c) => (
@@ -291,18 +308,6 @@ export default function AdminFieldsClient({
           onToggle={() => setUnassignedOnly((v) => !v)}
         />
       </div>
-
-      <div className="admin-brand-card mt-auto hidden p-4 lg:block">
-        <p className="admin-brand-card__title relative z-[1] text-[0.9rem] font-bold tracking-tight">
-          {t("Every pitch, booked fairly", "እያንዳንዱ ሜዳ፣ በፍትህ የተያዘ")}
-        </p>
-        <p className="admin-brand-card__sub relative z-[1] mt-1.5 text-[0.78rem] leading-relaxed">
-          {t(
-            "Assign an operator to every field so no slot is settled by shouting.",
-            "ማንም ቦታ በጩኸት እንዳይወሰን ለእያንዳንዱ ሜዳ አንቀሳቃሽ ይመድቡ።",
-          )}
-        </p>
-      </div>
     </div>
   );
 
@@ -331,7 +336,7 @@ export default function AdminFieldsClient({
           )}
         </button>
         {sel.images.length > 1 && (
-          <div className="flex gap-1.5 overflow-x-auto pb-1">
+          <div className="flex flex-wrap gap-1.5">
             {sel.images.map((url, i) => (
               <button
                 key={url}
@@ -394,38 +399,36 @@ export default function AdminFieldsClient({
         <Label htmlFor="sel-op" className="text-[0.8rem]">
           {t("Assigned operator", "የተመደበ አንቀሳቃሽ")}
         </Label>
-        <Select
+        <SelectMenu
           id="sel-op"
           disabled={busy}
           value={operatorDraft}
-          onChange={(e) => setDraft(sel.id, { operator: e.target.value })}
-        >
-          <option value="">{t("No operator", "አንቀሳቃሽ የለም")}</option>
-          {operators.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.full_name}
-              {o.operator_sub_city ? ` · ${o.operator_sub_city}` : ""}
-            </option>
-          ))}
-        </Select>
+          onChange={(v) => setDraft(sel.id, { operator: v })}
+          options={[
+            { value: "", label: t("No operator", "አንቀሳቃሽ የለም") },
+            ...operators.map((o) => ({
+              value: o.id,
+              label: o.full_name,
+              hint: o.operator_sub_city ?? undefined,
+            })),
+          ]}
+        />
       </div>
 
       <div>
         <Label htmlFor="sel-st" className="text-[0.8rem]">
           {t("Status (admin override)", "ሁኔታ (የአስተዳዳሪ ውሳኔ)")}
         </Label>
-        <Select
+        <SelectMenu
           id="sel-st"
           disabled={busy}
           value={statusDraft}
-          onChange={(e) => setDraft(sel.id, { status: e.target.value as FieldStatus })}
-        >
-          {FIELD_STATUS_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>
-              {t(o.label, o.labelAm)}
-            </option>
-          ))}
-        </Select>
+          onChange={(v) => setDraft(sel.id, { status: v as FieldStatus })}
+          options={FIELD_STATUS_OPTIONS.map((o) => ({
+            value: o.value,
+            label: t(o.label, o.labelAm),
+          }))}
+        />
         <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
           {t(fieldStatusMeta(statusDraft).description, fieldStatusMeta(statusDraft).descriptionAm)}
         </p>
@@ -465,7 +468,7 @@ export default function AdminFieldsClient({
   );
 
   return (
-    <div className="py-4 lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[190px_minmax(0,1fr)_300px]">
+    <div className="py-4 lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[190px_minmax(0,1fr)_380px] 2xl:grid-cols-[200px_minmax(0,1fr)_420px]">
       <aside className="hidden lg:block lg:self-start lg:sticky lg:top-6">
         {filterRail}
       </aside>
@@ -498,16 +501,6 @@ export default function AdminFieldsClient({
                 </span>
               )}
             </Button>
-            <Select
-              value={sort}
-              onChange={(e) => setSort(e.target.value as typeof sort)}
-              aria-label={t("Sort fields", "ሜዳዎችን ደርድር")}
-              className="h-9 w-auto text-[0.8rem]"
-            >
-              <option value="price-asc">{t("Price: low to high", "ዋጋ፣ ከዝቅ ወደ ከፍ")}</option>
-              <option value="price-desc">{t("Price: high to low", "ዋጋ፣ ከከፍ ወደ ዝቅ")}</option>
-              <option value="name">{t("Name", "በስም")}</option>
-            </Select>
             <Button onClick={() => setShowCreate(true)}>
               <Plus className="h-4 w-4" /> {t("Register field", "ሜዳ ያስመዝግቡ")}
             </Button>
@@ -570,7 +563,7 @@ export default function AdminFieldsClient({
       {/* Desktop detail column */}
       {sel && (
         <aside className="hidden xl:block xl:self-start xl:sticky xl:top-6">
-          <div className="flex min-h-[calc(100vh-6rem)] flex-col rounded-2xl border border-border bg-card p-4">
+          <div className="ad-scroll flex max-h-[calc(100vh-3rem)] min-h-[calc(100vh-6rem)] flex-col overflow-y-auto rounded-2xl border border-border bg-card p-5">
             {detailPanel}
           </div>
         </aside>
@@ -946,29 +939,29 @@ function CreateFieldForm({
           </div>
           <div>
             <Label htmlFor="f-sub">{t("Sub city", "ክፍለ ከተማ")}</Label>
-            <Select
+            <SelectMenu
               id="f-sub"
               name="sub_city"
               value={subCity}
-              onChange={(e) => setSubCity(e.target.value)}
-            >
-              {SUB_CITIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </Select>
+              onChange={setSubCity}
+              options={SUB_CITIES.map((c) => ({ value: c, label: c }))}
+            />
           </div>
           <div>
             <Label htmlFor="f-op">{t("Operator", "አንቀሳቃሽ")}</Label>
-            <Select id="f-op" name="operator_id" defaultValue="">
-              <option value="">{t("Assign later", "፣ በኋላ ይመድቡ")}</option>
-              {operators.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.full_name}
-                </option>
-              ))}
-            </Select>
+            <SelectMenu
+              id="f-op"
+              name="operator_id"
+              defaultValue=""
+              options={[
+                { value: "", label: t("Assign later", "በኋላ ይመድቡ") },
+                ...operators.map((o) => ({
+                  value: o.id,
+                  label: o.full_name,
+                  hint: o.operator_sub_city ?? undefined,
+                })),
+              ]}
+            />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -1066,13 +1059,12 @@ function EditFieldForm({
           </div>
           <div>
             <Label htmlFor={`e-sub-${field.id}`}>{t("Sub city", "ክፍለ ከተማ")}</Label>
-            <Select id={`e-sub-${field.id}`} name="sub_city" defaultValue={field.sub_city}>
-              {SUB_CITIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </Select>
+            <SelectMenu
+              id={`e-sub-${field.id}`}
+              name="sub_city"
+              defaultValue={field.sub_city}
+              options={SUB_CITIES.map((c) => ({ value: c, label: c }))}
+            />
           </div>
           <div className="sm:col-span-2">
             <Label>{t("Type", "ዓይነት")}</Label>

@@ -21,7 +21,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
+import { SelectMenu } from "@/components/ui/select-menu";
 import { Badge } from "@/components/ui/badge";
 import { Reveal } from "@/components/reveal";
 import { Stars } from "@/components/admin/profile-media";
@@ -518,13 +518,12 @@ function CreateOperatorForm({
               </div>
               <div className="sm:col-span-2">
                 <Label htmlFor="op-sub">{t("Sub city they cover", "የሚሸፍኑት ክፍለ ከተማ")}</Label>
-                <Select id="op-sub" name="operator_sub_city" defaultValue="Bole">
-                  {SUB_CITIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </Select>
+                <SelectMenu
+                  id="op-sub"
+                  name="operator_sub_city"
+                  defaultValue="Bole"
+                  options={SUB_CITIES.map((c) => ({ value: c, label: c }))}
+                />
               </div>
               <div className="flex gap-2 sm:col-span-2">
                 <Button type="submit" disabled={creating || !adminApiReady}>
@@ -543,15 +542,19 @@ function CreateOperatorForm({
               <Label htmlFor="promote-user">
                 {t("Existing user", "ነባር ተጠቃሚ")}
               </Label>
-              <Select id="promote-user" name="user_id" required>
-                <option value="">{t("Choose a player…", "ተጫዋች ይምረጡ…")}</option>
-                {promotable.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.full_name}
-                    {p.phone_number ? ` · ${p.phone_number}` : ""}
-                  </option>
-                ))}
-              </Select>
+              <SelectMenu
+                id="promote-user"
+                name="user_id"
+                defaultValue=""
+                options={[
+                  { value: "", label: t("Choose a player…", "ተጫዋች ይምረጡ…") },
+                  ...promotable.map((p) => ({
+                    value: p.id,
+                    label: p.full_name,
+                    hint: p.phone_number ?? undefined,
+                  })),
+                ]}
+              />
               <p className="mt-1.5 text-xs text-muted-foreground">
                 {t(
                   "They keep the same login. Their role changes to field operator, pending your approval.",
@@ -563,13 +566,12 @@ function CreateOperatorForm({
               <Label htmlFor="promote-sub">
                 {t("Sub city they cover", "የሚሸፍኑት ክፍለ ከተማ")}
               </Label>
-              <Select id="promote-sub" name="operator_sub_city" defaultValue="Bole">
-                {SUB_CITIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </Select>
+              <SelectMenu
+                id="promote-sub"
+                name="operator_sub_city"
+                defaultValue="Bole"
+                options={SUB_CITIES.map((c) => ({ value: c, label: c }))}
+              />
             </div>
             <div className="flex gap-2 sm:col-span-2">
               <Button type="submit" disabled={promoting || promotable.length === 0}>

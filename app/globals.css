@@ -4907,53 +4907,6 @@ html[lang="am"] .about-final__title {
    Admin console (components/admin/*, app/dashboard/admin/*)
    =========================================================================== */
 
-/* Sidebar brand card. Light theme: soft "vintage" light-green gradient with a
-   paper-grain wash; dark theme keeps the navy panel with its green glow. */
-.admin-brand-card {
-  position: relative;
-  overflow: hidden;
-  border-radius: 1rem;
-  border: 1px solid rgba(22, 163, 74, 0.22);
-  color: #14532d;
-  background:
-    radial-gradient(120% 90% at 85% -10%, rgba(74, 222, 128, 0.55), transparent 60%),
-    radial-gradient(140% 130% at -15% 115%, rgba(22, 163, 74, 0.22), transparent 55%),
-    linear-gradient(135deg, #dcfce7 0%, #f0fdf4 52%, #d9f5e3 100%);
-}
-/* Faint grain so the light card reads vintage rather than flat. */
-.admin-brand-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.35;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
-}
-.admin-brand-card__title {
-  color: #14532d;
-}
-.admin-brand-card__sub {
-  color: rgba(20, 83, 45, 0.7);
-}
-.dark .admin-brand-card {
-  border-color: rgba(255, 255, 255, 0.06);
-  color: #e6ebf2;
-  background:
-    radial-gradient(120% 90% at 85% -10%, rgba(74, 222, 128, 0.3), transparent 60%),
-    #0b1220;
-}
-.dark .admin-brand-card::after {
-  opacity: 0.14;
-  mix-blend-mode: overlay;
-}
-.dark .admin-brand-card__title {
-  color: #ffffff;
-}
-.dark .admin-brand-card__sub {
-  color: rgba(230, 235, 242, 0.6);
-}
-
 /* Reveal variant with a springy pop (used on the console's cards). */
 .reveal.reveal-pop {
   transform: translateY(24px) scale(0.96);
@@ -5038,6 +4991,56 @@ html[lang="am"] .about-final__title {
 .reveal.is-visible .admin-bar-fill {
   animation: admin-bar-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
 }
+/* The profile's activity columns grow from the floor instead. */
+@keyframes admin-bar-up {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.admin-bar-fill--up {
+  transform: scaleY(0);
+  transform-origin: center bottom;
+}
+.reveal.is-visible .admin-bar-fill--up {
+  animation-name: admin-bar-up;
+}
+/* The attention ring draws its segments in once the card lands. */
+@keyframes admin-ring-in {
+  from {
+    stroke-dasharray: 0 999;
+  }
+}
+.reveal.is-visible .admin-ring-seg {
+  animation: admin-ring-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
+}
+/* The profile's presence dot sends out a ring while the admin is available. */
+@keyframes ad-presence {
+  from {
+    opacity: 0.55;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+.ad-presence::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+  animation: ad-presence 2.4s ease-out infinite;
+}
+/* Console lists and cards that scroll inside themselves. */
+.ad-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) transparent;
+}
 
 /* Fullscreen overlays (avatar lightbox, story viewer, idle lock). */
 @keyframes admin-overlay-in {
@@ -5075,6 +5078,8 @@ html[lang="am"] .about-final__title {
   }
   .admin-row-in,
   .admin-bar-fill,
+  .admin-ring-seg,
+  .ad-presence::after,
   .admin-overlay,
   .admin-overlay__panel {
     animation: none !important;
@@ -7213,20 +7218,26 @@ html[lang="am"] .about-final__title {
    Admin console shell (components/admin/admin-shell.tsx)
    Built on the player kit above: the .pk tokens, the nav links, the header
    controls and the footer band. What follows is what the admin rail adds. It
-   is the same height on every screen, rests at 78px showing icons, and opens
-   to 248px on hover or keyboard focus, over the page.
+   is as tall as the window and stays put while the page scrolls, rests at
+   78px showing icons, and opens to 248px on hover or keyboard focus, over the
+   page. Its spacing eases with the window height, and the pitch card takes
+   whatever height is left.
 
    Opening moves only transform and opacity, so it runs on the compositor and
    never lays out or repaints the page. The rail holds a fixed 78px column and
    its contents are always laid out at the open width.
    ========================================================================= */
 .ad-sidewrap {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 30;
   flex-shrink: 0;
   align-self: flex-start;
   width: 78px;
-  margin: 1rem 0 1.5rem 1rem;
+  height: 100vh;
+  height: 100dvh;
+  margin-left: 1rem;
+  padding-block: clamp(0.6rem, 2vh, 1rem) clamp(0.6rem, 2.4vh, 1.5rem);
 }
 /* Wider than its column on purpose. Only the visible parts take the pointer
    until the rail is open, so the page beside the resting rail stays
@@ -7234,8 +7245,9 @@ html[lang="am"] .about-final__title {
 .ad-rail {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: clamp(0.5rem, 1.6vh, 0.9rem);
   width: 248px;
+  height: 100%;
   pointer-events: none;
 }
 /* :has(:focus-visible), not :focus-within: a clicked link keeps focus after
@@ -7249,7 +7261,8 @@ html[lang="am"] .about-final__title {
   position: relative;
   align-self: flex-start;
   display: flex;
-  margin: 1.2rem 0 0 24px;
+  flex-shrink: 0;
+  margin: clamp(0.4rem, 1.6vh, 1.2rem) 0 0 24px;
   color: var(--pk-ink);
   text-decoration: none;
   pointer-events: auto;
@@ -7277,8 +7290,12 @@ html[lang="am"] .about-final__title {
 
 .ad-side {
   position: relative;
-  margin-top: 1.4rem;
-  padding-block: calc(1.25rem + 1px);
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: clamp(0rem, 1.8vh, 1.4rem);
+  padding-block: calc(clamp(0.7rem, 2.2vh, 1.25rem) + 1px);
 }
 /* The soft shadow, on the resting shape. */
 .ad-side::before {
@@ -7355,20 +7372,27 @@ html[lang="am"] .about-final__title {
 .ad-clip {
   position: relative;
   z-index: 2;
+  flex: 1 1 0;
+  min-height: 0;
   margin-inline: 1px;
   overflow: hidden;
   overflow: clip;
   transform: translateX(-183px);
 }
-/* The background keeps the text on an opaque layer, so it stays sharp. */
+/* The background keeps the text on an opaque layer, so it stays sharp. On a
+   window too short for the nav and the foot, the contents scroll. */
 .ad-side__inner {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: clamp(0.35rem, 1.2vh, 0.6rem);
+  height: 100%;
   padding-inline: 0.85rem;
+  overflow-y: auto;
+  scrollbar-width: none;
   background: var(--pk-side);
   transform: translateX(183px);
 }
+.ad-side__inner::-webkit-scrollbar { display: none; }
 .ad-clip,
 .ad-side__inner {
   will-change: transform;
@@ -7377,7 +7401,7 @@ html[lang="am"] .about-final__title {
 .ad-sidewrap:is(:hover, :has(:focus-visible)) .ad-clip,
 .ad-sidewrap:is(:hover, :has(:focus-visible)) .ad-side__inner { transform: none; }
 
-.ad-side .pk-nav { gap: 0.3rem; }
+.ad-side .pk-nav { flex-shrink: 0; gap: clamp(0.12rem, 0.6vh, 0.3rem); }
 /* The pill behind the active or hovered link: one around the icon while the
    rail rests, one the full width once it is open. They swap in one step, the
    wide one at once on the way out and the small one only after the panel has
@@ -7386,11 +7410,17 @@ html[lang="am"] .about-final__title {
 .ad-side .pk-nav__link {
   position: relative;
   isolation: isolate;
-  min-height: 3.1rem;
+  min-height: clamp(2.55rem, 6vh, 3.1rem);
+  padding-block: 0;
   pointer-events: auto;
   transition: transform 0.2s ease-out;
 }
-.ad-side .pk-side__foot .pk-nav__link { min-height: 2.9rem; }
+.ad-side .pk-side__foot {
+  flex-shrink: 0;
+  margin-top: auto;
+  padding-top: clamp(0.4rem, 1.4vh, 0.75rem);
+}
+.ad-side .pk-side__foot .pk-nav__link { min-height: clamp(2.35rem, 5.4vh, 2.9rem); }
 .ad-side .pk-nav__link,
 .ad-side .pk-nav__link:hover,
 .ad-side .pk-nav__link.is-active,
@@ -7425,19 +7455,24 @@ html[lang="am"] .about-final__title {
 }
 .ad-dot,
 .ad-side .pk-side__mail { transition: opacity 0.15s ease; }
+@media (max-height: 760px) {
+  .ad-side .pk-side__mail { display: none; }
+}
 .ad-side .pk-side__mail { opacity: 0; }
 .ad-sidewrap:is(:hover, :has(:focus-visible)) .pk-side__mail { opacity: 1; }
 .ad-sidewrap:is(:hover, :has(:focus-visible)) .ad-dot { opacity: 0; }
 
-/* The brand card, the same size on every screen. It fades in with the rail,
-   and while the rail rests it is not painted and its animations are paused. */
+/* The brand card fills the height the window leaves between the nav and the
+   foot, up to its natural size, and goes away when that is too little. It
+   fades in with the rail, and while the rail rests it is not painted and its
+   animations are paused. */
 .ad-pitch {
-  margin: 0.5rem 0.15rem;
-  overflow: hidden;
-  border-radius: 1rem;
-  border: 1px solid rgba(34, 197, 94, 0.14);
-  background: linear-gradient(165deg, rgba(34, 197, 94, 0.07), rgba(34, 197, 94, 0.02));
-  color: var(--pk-green);
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  align-content: center;
+  margin: clamp(0.15rem, 1vh, 0.5rem) 0.15rem;
+  container-type: size;
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.2s ease, visibility 0s linear 0.2s;
@@ -7447,8 +7482,45 @@ html[lang="am"] .about-final__title {
   visibility: visible;
   transition-delay: 0s;
 }
-.ad-pitch__field { position: relative; aspect-ratio: 200 / 260; }
+.ad-pitch__card {
+  display: flex;
+  flex-direction: column;
+  height: 100cqh;
+  max-height: 21.5rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid rgba(34, 197, 94, 0.14);
+  background: linear-gradient(165deg, rgba(34, 197, 94, 0.07), rgba(34, 197, 94, 0.02));
+  color: var(--pk-green);
+}
+@container (max-height: 6.5rem) {
+  .ad-pitch__card { display: none; }
+}
+@container (max-height: 12rem) {
+  .ad-pitch__caption { display: none; }
+}
+/* The drawing keeps the proportions of a pitch at any size: upright when the
+   slot is tall, lying down when it is wider than it is tall. */
+.ad-pitch__field {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.ad-pitch__draw {
+  position: relative;
+  height: min(100cqh - 1rem, 130cqw - 1.3rem);
+  aspect-ratio: 200 / 260;
+}
+@container (max-height: 13rem) {
+  .ad-pitch__draw {
+    height: min(100cqw - 1rem, 130cqh - 1.3rem);
+    transform: rotate(90deg);
+  }
+}
 .ad-pitch__lines { display: block; width: 100%; height: 100%; opacity: 0.23; }
+.ad-pitch__lines * { vector-effect: non-scaling-stroke; }
 /* Only transform and opacity move, on HTML elements, so both animations run
    on the compositor. SVG children and offset-path animate on the main thread
    and repaint the drawing every frame. */
@@ -7463,24 +7535,34 @@ html[lang="am"] .about-final__title {
   opacity: 0.24;
   animation: ad-pitch-pulse 5s ease-in-out infinite paused;
 }
-/* The ball circles midfield: one swing across and one swing down, a quarter
-   turn apart, both on a sine ease. */
+/* The ball circles midfield. The two boxes are the size of its path, so each
+   swings by half of itself: one across, one down, a quarter turn apart, both
+   on a sine ease. */
 .ad-pitch__orbit {
   position: absolute;
-  left: 50%;
-  top: 50%;
+  left: 31.5%;
+  top: 23%;
+  width: 37%;
+  height: 54%;
   animation: ad-pitch-swing-x 7s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate paused;
 }
 .ad-pitch__ball {
   position: absolute;
-  left: -4px;
-  top: -4px;
-  width: 8px;
-  height: 8px;
+  inset: 0;
+  animation: ad-pitch-swing-y 7s cubic-bezier(0.37, 0, 0.63, 1) -3.5s infinite alternate paused;
+}
+.ad-pitch__ball::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10%;
+  min-width: 5px;
+  aspect-ratio: 1;
   border-radius: 50%;
   background: currentColor;
   opacity: 0.33;
-  animation: ad-pitch-swing-y 7s cubic-bezier(0.37, 0, 0.63, 1) -3.5s infinite alternate paused;
+  transform: translate(-50%, -50%);
 }
 .ad-sidewrap:is(:hover, :has(:focus-visible)) .ad-pitch__centre,
 .ad-sidewrap:is(:hover, :has(:focus-visible)) .ad-pitch__orbit,
@@ -7490,14 +7572,15 @@ html[lang="am"] .about-final__title {
   50% { opacity: 0.42; transform: scale(1.08); }
 }
 @keyframes ad-pitch-swing-x {
-  from { transform: translateX(-39px); }
-  to { transform: translateX(39px); }
+  from { transform: translateX(-50%); }
+  to { transform: translateX(50%); }
 }
 @keyframes ad-pitch-swing-y {
-  from { transform: translateY(-74px); }
-  to { transform: translateY(74px); }
+  from { transform: translateY(-50%); }
+  to { transform: translateY(50%); }
 }
 .ad-pitch__caption {
+  flex-shrink: 0;
   padding: 0.9rem 0.95rem;
   border-top: 1px solid rgba(34, 197, 94, 0.12);
   background: rgba(34, 197, 94, 0.04);

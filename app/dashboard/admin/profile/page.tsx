@@ -1,5 +1,7 @@
 import { requireRole } from "@/lib/auth/require-role";
 import { createClient } from "@/lib/supabase/server";
+import { getAdminActivity, getAdminOverview } from "@/lib/data/admin";
+import { todayKey } from "@/lib/utils";
 import AdminProfileClient from "./admin-profile-client";
 
 export const metadata = { title: "Profile" };
@@ -7,48 +9,57 @@ export const metadata = { title: "Profile" };
 /**
  * The admin's own profile, inside the console shell.
  *
- * It lives here rather than at /profile so it inherits the console chrome, 
+ * It lives here rather than at /profile so it inherits the console chrome,
  * the shared /profile route sits outside /dashboard/admin, so an admin
  * landing there dropped back to the public site header, which read as a
  * different product mid-session.
  *
  * Nothing here is a player scoreboard: no rating, no reliability score, no
- * stories. An admin is not rated by the people they moderate.
+ * stories. An admin is not rated by the people they moderate. Every number is
+ * counted live, and the activity is read from the rows that name this admin.
  */
 export default async function AdminProfilePage() {
   const { user, profile } = await requireRole("admin");
 
-  // How much this account actually oversees. Counted live so the numbers
-  // can't drift from what the console shows.
-  let scope = { operators: 0, fields: 0, users: 0, openDisputes: 0 };
+  const [{ stats }, actions] = await Promise.all([
+    getAdminOverview(),
+    getAdminActivity(user.id),
+  ]);
+
+  // A verified factor is what makes the next level aal2.
+  let twoStep = false;
   const supabase = await createClient();
   if (supabase) {
-    const [operatorsRes, fieldsRes, usersRes, disputesRes] = await Promise.all([
-      supabase
-        .from("profiles")
-        .select("id", { count: "exact", head: true })
-        .eq("role", "field_operator"),
-      supabase.from("fields").select("id", { count: "exact", head: true }),
-      supabase.from("profiles").select("id", { count: "exact", head: true }),
-      supabase
-        .from("reports")
-        .select("id", { count: "exact", head: true })
-        .eq("status", "pending"),
-    ]);
-    scope = {
-      operators: operatorsRes.count ?? 0,
-      fields: fieldsRes.count ?? 0,
-      users: usersRes.count ?? 0,
-      openDisputes: disputesRes.count ?? 0,
-    };
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    twoStep = aal?.nextLevel === "aal2";
   }
+  const passkeys = user.app_metadata?.passkeys;
+
+  // The last seven Addis Ababa days, oldest first, with this admin's actions
+  // counted into them. Done here so server and browser agree on the days.
+  const today = new Date(`${todayKey()}T00:00:00Z`);
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const day = new Date(today);
+    day.setUTCDate(today.getUTCDate() - (6 - i));
+    const key = day.toISOString().slice(0, 10);
+    return {
+      key,
+      count: actions.filter((a) => todayKey(new Date(a.at)) === key).length,
+    };
+  });
 
   return (
     <AdminProfileClient
       profile={profile}
       email={user.email ?? ""}
       lastSignInAt={user.last_sign_in_at ?? null}
-      scope={scope}
+      stats={stats}
+      actions={actions.slice(0, 12)}
+      week={week}
+      security={{
+        twoStep,
+        passkeys: Array.isArray(passkeys) ? passkeys.length : 0,
+      }}
     />
   );
 }

@@ -214,3 +214,24 @@ export async function updateAdminPassword(
 
   return { ok: true, message: "Password changed." };
 }
+
+// ===========================================================================
+// Sessions
+// ===========================================================================
+
+/**
+ * End every session of this account except the one asking. Supabase keeps no
+ * list of devices a page could show, so this is the control there is: one
+ * switch for everything that is not this browser.
+ */
+export async function signOutOtherSessions(
+  _prev: AccountState,
+): Promise<AccountState> {
+  const ctx = await adminSelf();
+  if ("error" in ctx) return { ok: false, error: ctx.error };
+
+  const { error } = await ctx.supabase.auth.signOut({ scope: "others" });
+  if (error) return { ok: false, error: error.message };
+
+  return { ok: true, message: "Every other device has been signed out." };
+}

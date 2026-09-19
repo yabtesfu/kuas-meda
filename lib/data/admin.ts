@@ -154,6 +154,70 @@ export async function getAdminOverview(): Promise<AdminOverview> {
   };
 }
 
+/** One thing an admin did, read from the row that records who acted. */
+export interface AdminActivity {
+  kind: "field" | "report" | "ban";
+  /** The field registered, the party ruled on, or the account banned. */
+  target: string;
+  at: string;
+}
+
+/**
+ * What this admin has done, newest first. There is no audit table: this reads
+ * the three columns that name the acting admin (fields.created_by,
+ * reports.resolved_by, profiles.banned_by), so a deleted field or a lifted
+ * ban takes its entry with it.
+ */
+export async function getAdminActivity(adminId: string): Promise<AdminActivity[]> {
+  const supabase = await createClient();
+  if (!supabase) return [];
+
+  const [fieldsRes, reportsRes, bansRes] = await Promise.all([
+    supabase
+      .from("fields")
+      .select("name, created_at")
+      .eq("created_by", adminId)
+      .order("created_at", { ascending: false })
+      .limit(40),
+    supabase
+      .from("reports")
+      .select(
+        `resolved_at,
+         reported_player:profiles!reports_reported_player_id_fkey(full_name),
+         reported_operator:profiles!reports_reported_operator_id_fkey(full_name)`,
+      )
+      .eq("resolved_by", adminId)
+      .not("resolved_at", "is", null)
+      .order("resolved_at", { ascending: false })
+      .limit(40),
+    supabase
+      .from("profiles")
+      .select("full_name, banned_at")
+      .eq("banned_by", adminId)
+      .not("banned_at", "is", null)
+      .order("banned_at", { ascending: false })
+      .limit(40),
+  ]);
+
+  type Named = { full_name: string } | null;
+  const fields = (fieldsRes.data as { name: string; created_at: string }[] | null) ?? [];
+  const reports =
+    (reportsRes.data as unknown as
+      | { resolved_at: string; reported_player: Named; reported_operator: Named }[]
+      | null) ?? [];
+  const bans = (bansRes.data as { full_name: string; banned_at: string }[] | null) ?? [];
+
+  return [
+    ...fields.map((f) => ({ kind: "field" as const, target: f.name, at: f.created_at })),
+    ...reports.map((r) => ({
+      kind: "report" as const,
+      target: r.reported_player?.full_name ?? r.reported_operator?.full_name ?? "",
+      at: r.resolved_at,
+    })),
+    ...bans.map((b) => ({ kind: "ban" as const, target: b.full_name, at: b.banned_at })),
+  ].sort((a, b) => b.at.localeCompare(a.at));
+}
+
 /** Every user on the platform, for the Users screen. */
 export async function getAllProfiles(): Promise<Profile[]> {
   const supabase = await createClient();

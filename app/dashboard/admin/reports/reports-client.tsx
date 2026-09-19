@@ -16,7 +16,7 @@ import { StatCard } from "@/components/stat-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
+import { SelectMenu } from "@/components/ui/select-menu";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { ReportStatusBadge } from "@/components/status-badges";
@@ -227,21 +227,31 @@ function ReportCard({ report: r }: { report: ReportWithRelations }) {
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor={`act-${r.id}`}>{t("Action", "እርምጃ")}</Label>
-                <Select id={`act-${r.id}`} name="action_taken" defaultValue="none">
-                  <option value="none">{t("No action", "እርምጃ የለም")}</option>
-                  <option value="warning">{t("Issue a warning", "ማስጠንቀቂያ ይስጡ")}</option>
-                  {r.target_type === "operator" && (
-                    <option value="suspended_operator">
-                      {t("Suspend this operator", "ይህን አንቀሳቃሽ ያግዱ")}
-                    </option>
-                  )}
-                  <option value="banned_user">
-                    {t("Ban the reported account", "የተዘገበውን መለያ ያግዱ")}
-                  </option>
-                  <option value="dismissed">
-                    {t("Dismiss፣ no case to answer", "ውድቅ ያድርጉ፣ ጉዳይ የለም")}
-                  </option>
-                </Select>
+                <SelectMenu
+                  id={`act-${r.id}`}
+                  name="action_taken"
+                  defaultValue="none"
+                  options={[
+                    { value: "none", label: t("No action", "እርምጃ የለም") },
+                    { value: "warning", label: t("Issue a warning", "ማስጠንቀቂያ ይስጡ") },
+                    ...(r.target_type === "operator"
+                      ? [
+                          {
+                            value: "suspended_operator",
+                            label: t("Suspend this operator", "ይህን አንቀሳቃሽ ያግዱ"),
+                          },
+                        ]
+                      : []),
+                    {
+                      value: "banned_user",
+                      label: t("Ban the reported account", "የተዘገበውን መለያ ያግዱ"),
+                    },
+                    {
+                      value: "dismissed",
+                      label: t("Dismiss, no case to answer", "ውድቅ ያድርጉ፣ ጉዳይ የለም"),
+                    },
+                  ]}
+                />
                 <p className="mt-1.5 text-xs text-muted-foreground">
                   {t(
                     "The action is carried out immediately when you close the dispute.",
@@ -251,11 +261,16 @@ function ReportCard({ report: r }: { report: ReportWithRelations }) {
               </div>
               <div>
                 <Label htmlFor={`st-${r.id}`}>{t("Close as", "እንደ ይዝጉ")}</Label>
-                <Select id={`st-${r.id}`} name="status" defaultValue="resolved">
-                  <option value="resolved">{t("Resolved", "ተፈትቷል")}</option>
-                  <option value="reviewed">{t("Reviewed", "ተገምግሟል")}</option>
-                  <option value="dismissed">{t("Dismissed", "ውድቅ ተደርጓል")}</option>
-                </Select>
+                <SelectMenu
+                  id={`st-${r.id}`}
+                  name="status"
+                  defaultValue="resolved"
+                  options={[
+                    { value: "resolved", label: t("Resolved", "ተፈትቷል") },
+                    { value: "reviewed", label: t("Reviewed", "ተገምግሟል") },
+                    { value: "dismissed", label: t("Dismissed", "ውድቅ ተደርጓል") },
+                  ]}
+                />
               </div>
             </div>
 

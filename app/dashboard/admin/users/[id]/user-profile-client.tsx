@@ -33,7 +33,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
+import { SelectMenu } from "@/components/ui/select-menu";
 import { Textarea } from "@/components/ui/textarea";
 import {
   RoleBadge,
@@ -490,21 +490,15 @@ function ModerationCard({
                 <Label htmlFor="promote-sub-city">
                   {t("Which sub city will they cover?", "የትኛውን ክፍለ ከተማ ይሸፍናሉ?")}
                 </Label>
-                <Select
+                <SelectMenu
                   id="promote-sub-city"
                   name="operator_sub_city"
-                  required
                   defaultValue=""
-                >
-                  <option value="" disabled>
-                    {t("Choose a sub city", "ክፍለ ከተማ ይምረጡ")}
-                  </option>
-                  {SUB_CITIES.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </Select>
+                  options={[
+                    { value: "", label: t("Choose a sub city", "ክፍለ ከተማ ይምረጡ") },
+                    ...SUB_CITIES.map((s) => ({ value: s, label: s })),
+                  ]}
+                />
                 <p className="mt-1.5 text-xs text-muted-foreground">
                   {t(
                     "They start as pending. Approve them from Field operators.",

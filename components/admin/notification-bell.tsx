@@ -75,6 +75,8 @@ export function NotificationBell({
   // guessing would flash a dot on every page load. Render the count only
   // after mount.
   const [ready, setReady] = useState(false);
+  // Where the panel starts on a phone, measured from the bell when it opens.
+  const [panelTop, setPanelTop] = useState(0);
   const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -123,7 +125,8 @@ export function NotificationBell({
         type="button"
         variant={variant}
         size="icon"
-        onClick={() => {
+        onClick={(e) => {
+          setPanelTop(e.currentTarget.getBoundingClientRect().bottom + 8);
           setOpen((v) => {
             // Opening the panel is what counts as seeing them.
             if (!v) markAllRead();
@@ -154,7 +157,8 @@ export function NotificationBell({
         <div
           role="dialog"
           aria-label={t("Notifications", "ማሳወቂያዎች")}
-          className="admin-overlay__panel absolute right-0 top-[calc(100%+0.5rem)] z-50 w-[min(21rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-border bg-card shadow-[0_24px_60px_-24px_rgba(11,18,32,0.45)] dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)]"
+          style={{ "--bell-top": `${panelTop}px` } as React.CSSProperties}
+          className="admin-overlay__panel absolute right-0 top-[calc(100%+0.5rem)] z-50 w-[min(21rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-border bg-card shadow-[0_24px_60px_-24px_rgba(11,18,32,0.45)] max-sm:fixed max-sm:inset-x-3 max-sm:top-[var(--bell-top)] max-sm:w-auto dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)]"
         >
           <div className="flex items-center gap-2 border-b border-border px-4 py-3">
             <p className="text-sm font-bold">
@@ -176,7 +180,7 @@ export function NotificationBell({
           </div>
 
           {notifications.length > 0 ? (
-            <ul className="max-h-[min(26rem,60vh)] divide-y divide-border overflow-y-auto">
+            <ul className="ad-scroll max-h-[min(26rem,60vh)] divide-y divide-border overflow-y-auto overscroll-contain max-sm:max-h-[calc(100dvh_-_var(--bell-top)_-_9.5rem)]">
               {notifications.map((n) => {
                 const Icon = KIND_ICON[n.kind];
                 const external = n.href.startsWith("mailto:");

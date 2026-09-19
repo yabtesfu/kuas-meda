@@ -134,7 +134,7 @@ export async function promoteToOperator(
 
   const userId = String(formData.get("user_id") ?? "");
   const subCity = String(formData.get("operator_sub_city") ?? "").trim();
-  if (!userId) return { ok: false, error: "Missing user." };
+  if (!userId) return { ok: false, error: "Choose a player to promote." };
   if (userId === adminId) {
     return { ok: false, error: "You can't change your own role." };
   }
@@ -661,6 +661,18 @@ export async function createFieldAsAdmin(
   }
   if (!Number.isFinite(monthly_fee_per_player) || monthly_fee_per_player < 0) {
     return fail("Enter a valid monthly fee per player.");
+  }
+
+  // One name per sub city, whatever the capitals. ilike reads % and _ as
+  // wildcards, so they are escaped.
+  const { data: twin } = await supabase
+    .from("fields")
+    .select("id")
+    .eq("sub_city", sub_city)
+    .ilike("name", name.replace(/[\\%_]/g, "\\$&"))
+    .limit(1);
+  if (twin?.length) {
+    return fail(`Duplicate field. ${name} is already registered in ${sub_city}.`);
   }
 
   let latitude = latRaw === "" ? null : Number(latRaw);
