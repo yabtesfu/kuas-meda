@@ -120,6 +120,24 @@ app asks for the current one.
 Confirm it like the others: a real reset to an outside address, then the notice
 should land within a minute of setting the new password.
 
+## The email changed notice
+
+Same group, **Email address changed**: enable it, subject
+`Your Kuas Meda email was changed`, body
+`supabase/email-templates/email-changed.html`. Supabase sends it to the **old**
+address, and the template takes `{{ .Email }}` (the new one), `{{ .OldEmail }}`
+and `{{ .SiteURL }}`.
+
+There is no reset button in this one, on purpose. Once the address has changed,
+reset codes go to the new inbox, so the old one cannot take the account back by
+itself. The button writes to support instead, and a message from the old
+address is the proof of ownership. Putting the email back is done by hand in
+the Supabase dashboard, under **Authentication → Users**.
+
+Keep **Secure email change** on in the email provider settings. It makes both
+the old and the new address confirm a change, so a stolen session alone cannot
+move an account to another inbox.
+
 ## What was ruled out
 
 **SendGrid.** Single Sender Verification needs no DNS and reaches any recipient,
