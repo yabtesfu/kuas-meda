@@ -7141,6 +7141,21 @@ html[lang="am"] .about-final__title {
   border-top: 1px solid var(--pk-line);
   padding-top: 1rem;
 }
+/* Change email dialog: the confirmation waiting panel. */
+.pk-mailwait {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+  padding: 1rem 1.1rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  background: rgba(34, 197, 94, 0.1);
+  color: var(--pk-green, #16a34a);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  font-weight: 600;
+}
+
 .pk-danger__eyebrow {
   margin: 0 0 0.5rem;
   font-size: 0.66rem;

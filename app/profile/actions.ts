@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient as createBareClient } from "@supabase/supabase-js";
 import {
   normalizeUsername,
   usernameFormatError,
@@ -417,6 +419,96 @@ export async function changePassword(
   if (password !== confirm) return { ok: false, error: "Passwords do not match." };
 
   const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}
+
+// ===========================================================================
+// Changing the sign in email (players only)
+// ===========================================================================
+
+/**
+ * Start an email change for the signed in player, after proving it is really
+ * them: the password is checked on a throwaway client (so the live session is
+ * never touched), and an account with a verified authenticator must have
+ * stepped this session up to AAL2 first (the dialog verifies the code before
+ * calling here). Supabase then mails a confirmation link and the address
+ * switches only after it is clicked, so a typo cannot lock anyone out and a
+ * stolen session cannot quietly steal the account. The admin's email lives
+ * with the infrastructure and an operator's is managed by the admin who
+ * provisioned it, so both are refused here.
+ */
+export async function changeEmail(
+  formData: FormData,
+): Promise<{ ok: boolean; error?: string }> {
+  const ctx = await ownContext();
+  if ("error" in ctx) return { ok: false, error: ctx.error };
+  const { supabase, userId } = ctx;
+
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const password = String(formData.get("password") ?? "");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { ok: false, error: "Enter a valid email address." };
+  }
+  if (!password) {
+    return { ok: false, error: "Enter your password to confirm it is you." };
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", userId)
+    .maybeSingle();
+  if (profile?.role !== "player") {
+    return { ok: false, error: "Only players change their email here." };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user?.email) return { ok: false, error: "You are not signed in." };
+  if (user.email.toLowerCase() === email) {
+    return {
+      ok: false,
+      error: "That is already the email on this account. Enter a different one.",
+    };
+  }
+
+  // Prove the password without touching the live session's cookies.
+  const bare = createBareClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
+  const { error: pwError } = await bare.auth.signInWithPassword({
+    email: user.email,
+    password,
+  });
+  if (pwError) {
+    return { ok: false, error: "That password is not right. Try again." };
+  }
+  await bare.auth.signOut();
+
+  // An account with a verified authenticator must have entered its code this
+  // session; the dialog verifies it client side, which raises the session to
+  // AAL2, and this is the server side proof of that step.
+  const { data: factors } = await supabase.auth.mfa.listFactors();
+  const hasTotp = (factors?.totp ?? []).some((f) => f.status === "verified");
+  if (hasTotp) {
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal?.currentLevel !== "aal2") {
+      return {
+        ok: false,
+        error: "Confirm the code from your authenticator app first.",
+      };
+    }
+  }
+
+  const origin = (await headers()).get("origin");
+  const { error } = await supabase.auth.updateUser(
+    { email },
+    origin ? { emailRedirectTo: `${origin}/auth/callback` } : undefined,
+  );
   if (error) return { ok: false, error: error.message };
   return { ok: true };
 }

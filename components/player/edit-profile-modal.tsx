@@ -15,6 +15,8 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ImagePlus, Loader2, X } from "lucide-react";
 import { AvatarCropModal } from "@/components/avatar-crop";
+import { ChangeEmailModal } from "@/components/player/change-email-modal";
+import { useSession } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import { initials as toInitials } from "@/lib/utils";
 import { USERNAME_COOLDOWN_DAYS } from "@/lib/auth/username-shared";
@@ -43,12 +45,14 @@ export function EditProfileModal({
   const t = useT();
   const router = useRouter();
   const phone = splitPhone(profile.phone_number);
+  const { user: sessionUser } = useSession();
 
   const [name, setName] = useState(profile.full_name);
   const [username, setUsername] = useState(profile.username ?? "");
   const [code, setCode] = useState(phone.code);
   const [local, setLocal] = useState(phone.local);
   const [bio, setBio] = useState(profile.bio ?? "");
+  const [emailOpen, setEmailOpen] = useState(false);
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -337,6 +341,35 @@ export function EditProfileModal({
           <div className="pk-form__section">
             <p className="pk-form__eyebrow">{t("Security", "ደህንነት")}</p>
             <div>
+              <label className="pk-label" htmlFor="ed-email">
+                {t("Email", "ኢሜይል")}
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  id="ed-email"
+                  className="pk-input"
+                  style={{ flex: 1 }}
+                  value={sessionUser?.email ?? ""}
+                  disabled
+                  readOnly
+                />
+                <button
+                  type="button"
+                  onClick={() => setEmailOpen(true)}
+                  className="pk-btn pk-btn--secondary pk-btn--sm"
+                  style={{ whiteSpace: "nowrap" }}
+                >
+                  {t("Change email", "ኢሜይል ይቀይሩ")}
+                </button>
+              </div>
+              <p className="pk-help">
+                {t(
+                  "Changing it confirms your password first, then a link from the new inbox.",
+                  "መቀየር በመጀመሪያ የይለፍ ቃልዎን ያረጋግጣል፣ ከዚያ ከአዲሱ የገቢ ሳጥን አገናኝ።",
+                )}
+              </p>
+            </div>
+            <div>
               <label className="pk-label" htmlFor="ed-pw">
                 {t("New password", "አዲስ የይለፍ ቃል")}
               </label>
@@ -412,6 +445,9 @@ export function EditProfileModal({
 
       {cropFile && (
         <AvatarCropModal file={cropFile} onCancel={() => setCropFile(null)} onApply={uploadCropped} />
+      )}
+      {emailOpen && (
+        <ChangeEmailModal currentEmail={sessionUser?.email ?? ""} onClose={() => setEmailOpen(false)} />
       )}
     </div>
   );
