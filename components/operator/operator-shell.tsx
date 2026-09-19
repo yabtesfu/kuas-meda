@@ -1,8 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Globe, LifeBuoy, LogOut, Moon, ShieldAlert, ShieldCheck, Sun } from "lucide-react";
+import {
+  ChevronDown,
+  Globe,
+  LifeBuoy,
+  LogOut,
+  Moon,
+  ShieldAlert,
+  ShieldCheck,
+  Sun,
+} from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -75,6 +85,27 @@ export function OperatorShell({
   const t = useT();
   const { lang, toggle: toggleLang } = useLanguage();
   const { toggle: toggleTheme } = useTheme();
+
+  // Below lg the rail is gone, so the avatar chip opens the account menu
+  // that carries the profile, About and Support (the player console's Me
+  // menu). Closed on outside click and Escape like every other menu.
+  const [meOpen, setMeOpen] = useState(false);
+  const meRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!meOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (!meRef.current?.contains(e.target as Node)) setMeOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMeOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [meOpen]);
 
   const displayName = name?.trim() || t("Field operator", "የሜዳ አንቀሳቃሽ");
   const roleLine = subCity
@@ -291,10 +322,12 @@ export function OperatorShell({
                   <Moon className="h-[13px] w-[13px]" />
                 </span>
               </button>
+              {/* Desktop: the chip is the door to the profile; the rail
+                  holds About, Support and Reach the admin. */}
               <Link
                 href={PROFILE_HREF}
                 aria-label={t("My profile", "የእኔ መገለጫ")}
-                className="pk-chip"
+                className="pk-chip fo-chip-desktop"
               >
                 <span className="fo-chip__wrap">
                   <span className="pk-chip__avatar">
@@ -312,6 +345,88 @@ export function OperatorShell({
                   <span className="fo-hello__role">{roleLine}</span>
                 </span>
               </Link>
+
+              <div ref={meRef} className="pk-me lg:hidden">
+                <button
+                  type="button"
+                  onClick={() => setMeOpen((v) => !v)}
+                  aria-haspopup="menu"
+                  aria-expanded={meOpen}
+                  aria-label={t("Account menu", "የመለያ ምናሌ")}
+                  className={cn("pk-chip", meOpen && "pk-chip--on")}
+                >
+                  <span className="fo-chip__wrap">
+                    <span className="pk-chip__avatar">
+                      {avatarUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={avatarUrl} alt="" />
+                      ) : (
+                        initials(displayName) || "?"
+                      )}
+                    </span>
+                    <span aria-hidden className="fo-chip__presence" />
+                  </span>
+                  <ChevronDown
+                    className={cn(
+                      "h-[13px] w-[13px] text-[var(--pk-faint)] transition-transform duration-200",
+                      meOpen && "rotate-180",
+                    )}
+                  />
+                </button>
+
+                {meOpen && (
+                  <div
+                    className="pk-me__menu"
+                    role="menu"
+                    aria-label={t("Account menu", "የመለያ ምናሌ")}
+                  >
+                    <div className="pk-me__head">
+                      <span className="pk-me__avatar">
+                        {avatarUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={avatarUrl} alt="" />
+                        ) : (
+                          initials(displayName) || "?"
+                        )}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="pk-me__name">{displayName}</p>
+                        <p className="pk-me__sub">{roleLine}</p>
+                      </div>
+                    </div>
+                    <Link
+                      href={PROFILE_HREF}
+                      role="menuitem"
+                      className="pk-me__view"
+                      onClick={() => setMeOpen(false)}
+                    >
+                      {t("View profile", "መገለጫ ይመልከቱ")}
+                    </Link>
+
+                    <p className="pk-me__sect">{t("Kuas Meda", "ኳስ ሜዳ")}</p>
+                    {!locked && (
+                      <Link
+                        href={ABOUT_HREF}
+                        role="menuitem"
+                        className="pk-me__item"
+                        onClick={() => setMeOpen(false)}
+                      >
+                        <Globe />
+                        {t("About", "ስለ እኛ")}
+                      </Link>
+                    )}
+                    <Link
+                      href={SUPPORT_HREF}
+                      role="menuitem"
+                      className="pk-me__item"
+                      onClick={() => setMeOpen(false)}
+                    >
+                      <LifeBuoy />
+                      {t("Support", "ድጋፍ")}
+                    </Link>
+                  </div>
+                )}
+              </div>
               {!locked && (
                 <Button
                   asChild

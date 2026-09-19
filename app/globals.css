@@ -8691,6 +8691,12 @@ html:not(.dark) .fo-controls .pk-themeswitch__half:first-child,
   background: var(--pk-green);
   border: 2px solid var(--pk-bg);
 }
+/* The display utilities lose to .pk-chip, so the desktop only chip carries
+   its breakpoint here. Below lg the pk-me menu chip stands in for it. */
+.fo-chip-desktop { display: none; }
+@media (min-width: 1024px) {
+  .fo-chip-desktop { display: flex; }
+}
 .fo-hello { display: flex; flex-direction: column; line-height: 1.2; text-align: left; }
 .fo-hello__role {
   font-size: 0.66rem;
