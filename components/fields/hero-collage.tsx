@@ -19,13 +19,11 @@
 import {
   useEffect,
   useRef,
-  type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
 import Image from "next/image";
 import runningPhoto from "@/public/Images/runningss.webp";
-import pushingPhoto from "@/public/Images/pushing.webp";
 import dynamic from "next/dynamic";
 import type { MapField } from "./km-map";
 import { useInView } from "./use-in-view";
@@ -251,9 +249,8 @@ export function HeroCollage({
           the glassy template card: ball mark and block month, bookable chip,
           raised day tiles with a glowing selected day, icon segment pills. */}
       <div
-        className="km-orb absolute left-0 top-0 z-[6] w-[min(254px,38%)]"
+        className="km-orb absolute left-0 top-0 z-[6] w-[clamp(206px,38%,254px)] [--kmx:-14%] [--kmy:-32%] min-[1360px]:[--kmx:-55%] min-[1360px]:[--kmy:-55%]"
         data-o="1"
-        style={{ "--kmx": "-55%", "--kmy": "-55%" } as CSSProperties}
       >
         <div className="relative overflow-hidden rounded-[16px] border border-[#4ade80]/35 bg-[hsl(var(--kmf-panel))] p-[12px_13px] shadow-[0_0_34px_rgba(34,197,94,0.16),0_18px_44px_hsl(var(--kmf-shadow)/var(--kmf-shadow-a))]">
           {/* pitch corner lines, faint, top right like the template */}
@@ -325,7 +322,7 @@ export function HeroCollage({
             })}
           </div>
 
-          <div className="relative mt-[10px] flex gap-[3px] border-t border-[hsl(var(--kmf-line-soft))] pt-[10px]">
+          <div className="relative mt-[10px] flex flex-wrap gap-[3px] border-t border-[hsl(var(--kmf-line-soft))] pt-[10px]">
             {SEGMENTS.map((s) => {
               const on = s.value === segment;
               return (
@@ -375,27 +372,6 @@ export function HeroCollage({
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(300px_circle_at_var(--kgx,50%)_var(--kgy,40%),rgba(255,255,255,0.16),transparent_70%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-          />
-        </div>
-      </div>
-
-      {/* Training drill - hangs off the bottom-left corner and drifts and
-          drags like the rest of the pile. */}
-      <div
-        className="km-orb absolute bottom-0 left-0 z-[4] aspect-[4/3] w-[50%]"
-        data-o="2"
-        style={{ "--kmx": "-41%", "--kmy": "41%" } as CSSProperties}
-      >
-        <div className="absolute inset-0 overflow-hidden rounded-[16px] border-2 border-[hsl(var(--kmf-panel))] shadow-[0_22px_50px_hsl(var(--kmf-shadow)/0.55)]">
-          <Image
-            src={pushingPhoto}
-            alt=""
-            aria-hidden
-            fill
-            sizes="(min-width: 1024px) 360px, 1px"
-            quality={90}
-            placeholder="blur"
-            className="object-cover"
           />
         </div>
       </div>
@@ -494,7 +470,7 @@ export function HeroCollage({
       </div>
 
       {/* 5, 6, 7 - kit chips */}
-      <IconOrb o={5} title="Match ball" className="left-[-3%] top-[46%] h-[46px] w-[46px]">
+      <IconOrb o={5} title="Match ball" className="left-[-3%] top-[68%] h-[46px] w-[46px] min-[1360px]:top-[46%]">
         <BallIcon />
       </IconOrb>
       <IconOrb o={6} title="Referee whistle" className="right-[4%] top-[16%] h-[42px] w-[42px]">

@@ -62,9 +62,10 @@
   background: linear-gradient(
     180deg,
     rgba(7, 12, 16, 0.72) 0%,
-    rgba(7, 12, 16, 0.18) 42%,
-    rgba(7, 12, 16, 0.88) 84%,
-    #070c10 100%
+    rgba(7, 12, 16, 0.18) 40%,
+    rgba(7, 12, 16, 0.72) 70%,
+    rgba(7, 12, 16, 0.96) 86%,
+    #070c10 93%
   );
   pointer-events: none;
 }
@@ -278,82 +279,4 @@
     align-items: flex-start;
     gap: 18px;
   }
-}
-
-/* --- light theme -----------------------------------------------------------
- * Dark is the authored default above. In light mode the photography brightens,
- * the scrim becomes a white veil that melts into the light canvas below (the
- * band that follows sits on the same #f5faf6), and the copy flips to ink. The
- * very top keeps a little dark so the on photo header chrome still reads. */
-:global(html:not(.dark)) .hero {
-  background: #f5faf6;
-}
-:global(html:not(.dark)) .slide img {
-  filter: saturate(0.8) brightness(1.18) contrast(1.02);
-}
-:global(html:not(.dark)) .tint {
-  opacity: 0.35;
-}
-:global(html:not(.dark)) .scrim {
-  background: linear-gradient(
-    180deg,
-    rgba(7, 12, 16, 0.38) 0%,
-    rgba(238, 244, 240, 0.52) 30%,
-    rgba(245, 250, 246, 0.86) 62%,
-    #f5faf6 100%
-  );
-}
-:global(html:not(.dark)) .badge {
-  border-color: rgba(22, 163, 74, 0.4);
-  background: rgba(255, 255, 255, 0.68);
-  color: #15803d;
-}
-:global(html:not(.dark)) .badgeDot {
-  background: #16a34a;
-  box-shadow: 0 0 8px rgba(22, 163, 74, 0.6);
-}
-:global(html:not(.dark)) .title {
-  color: #0b1220;
-  text-shadow: 0 2px 28px rgba(245, 250, 246, 0.9);
-}
-:global(html:not(.dark)) .titleAccent {
-  color: #15803d;
-}
-:global(html:not(.dark)) .lead {
-  color: #243140;
-  text-shadow: 0 1px 18px rgba(245, 250, 246, 0.8);
-}
-:global(html:not(.dark)) .statValue {
-  color: #15803d;
-}
-:global(html:not(.dark)) .statLabel,
-:global(html:not(.dark)) .cue {
-  color: #46535f;
-}
-:global(html:not(.dark)) .dot {
-  background: rgba(11, 18, 32, 0.22);
-}
-:global(html:not(.dark)) .dotActive {
-  background: #16a34a;
-}
-:global(html:not(.dark)) .ctas :global(.km-btn-primary) {
-  border-color: transparent;
-  background: #16a34a;
-  color: #ffffff;
-}
-:global(html:not(.dark)) .ctas :global(.km-btn-primary:hover) {
-  background: #15803d;
-  color: #ffffff;
-}
-:global(html:not(.dark)) .ctas :global(.km-btn-primary:active) {
-  background: #166534;
-  color: #ffffff;
-}
-:global(html:not(.dark)) .ctas :global(.km-btn-link) {
-  border-bottom-color: rgba(11, 18, 32, 0.3);
-  color: #0b1220;
-}
-:global(html:not(.dark)) .ctas :global(.km-btn-link:hover) {
-  border-bottom-color: #15803d;
-  color: #15803d;
 }

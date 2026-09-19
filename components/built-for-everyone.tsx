@@ -227,7 +227,8 @@ export function BuiltForEveryone() {
     };
     const onDown = (e: PointerEvent) => {
       if (!wide.matches) return;
-      if ((e.target as Element | null)?.closest("a, button")) return; // let the CTAs click
+      // CTAs still click, and the heading block stays selectable + hoverable.
+      if ((e.target as Element | null)?.closest("a, button, .bfe-center")) return;
       dragAngle = angleAt(e);
       section.classList.add("bfe--dragging");
       section.setPointerCapture(e.pointerId);

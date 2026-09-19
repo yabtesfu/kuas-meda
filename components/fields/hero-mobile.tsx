@@ -91,7 +91,7 @@ export function HeroMobile({
         className="km-noscroll flex snap-x snap-mandatory gap-3 overflow-x-auto px-[clamp(16px,3vw,36px)] pb-3.5 pt-1.5"
       >
         {/* 1 - players running, with the two status chips */}
-        <article className="relative h-[400px] w-[300px] shrink-0 snap-center overflow-hidden rounded-[20px] shadow-[0_10px_26px_hsl(var(--kmf-shadow)/0.16)]">
+        <article className="relative h-[400px] w-[300px] shrink-0 snap-center overflow-hidden rounded-[20px] shadow-[0_10px_26px_hsl(var(--kmf-shadow)/0.16)] transition-transform duration-300 active:scale-[0.98]">
           <Image
             src={runningPhoto}
             alt=""
@@ -116,7 +116,7 @@ export function HeroMobile({
         </article>
 
         {/* 2 - the live calendar; same state the cards below read */}
-        <article className="flex h-[400px] w-[300px] shrink-0 snap-center flex-col gap-4 rounded-[20px] border border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-card))] p-5 shadow-[0_10px_26px_hsl(var(--kmf-shadow)/0.12)]">
+        <article className="flex h-[400px] w-[300px] shrink-0 snap-center flex-col gap-4 rounded-[20px] border border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-card))] p-5 shadow-[0_10px_26px_hsl(var(--kmf-shadow)/0.12)] transition-transform duration-300 active:scale-[0.98]">
           <div className="flex items-baseline justify-between gap-2">
             <p className="m-0 text-[17px] font-bold">{monthLabel}</p>
             <p className="m-0 whitespace-nowrap text-[11px] font-semibold text-pitch dark:text-[#4ade80]">
@@ -192,7 +192,7 @@ export function HeroMobile({
         </article>
 
         {/* 3 - a training drill, with the satellite inset */}
-        <article className="relative h-[400px] w-[300px] shrink-0 snap-center overflow-hidden rounded-[20px] shadow-[0_10px_26px_hsl(var(--kmf-shadow)/0.16)]">
+        <article className="relative h-[400px] w-[300px] shrink-0 snap-center overflow-hidden rounded-[20px] shadow-[0_10px_26px_hsl(var(--kmf-shadow)/0.16)] transition-transform duration-300 active:scale-[0.98]">
           <Image
             src={pushingPhoto}
             alt=""

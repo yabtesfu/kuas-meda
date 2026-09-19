@@ -32,7 +32,10 @@ export default async function HomePage() {
   const featuredFields = LANDING_FIELDS;
 
   return (
-    <>
+    // The landing is its own dark canvas in both themes, the way Support is:
+    // the photography, the band and the cards are authored dark, and this
+    // class scopes every dark token and dark: rule to the page alone.
+    <div className="dark">
       {/* Hero: sticky photo stage + payoff marquee ----------------- */}
       <LandingHero />
 
@@ -49,7 +52,7 @@ export default async function HomePage() {
       <section className="kx-section kx-canvas-light">
         <div className="container">
           <Reveal className="mx-auto max-w-2xl text-center">
-            <h2 className="kx-h2">{t("Fields", "ሜዳዎች")}</h2>
+            <DisplayTitle text={t("Fields", "ሜዳዎች")} />
           </Reveal>
 
           <div className="ff-grid mt-12">
@@ -149,6 +152,6 @@ export default async function HomePage() {
           </Reveal>
         </div>
       </section>
-    </>
+    </div>
   );
 }
