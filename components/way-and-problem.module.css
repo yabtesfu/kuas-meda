@@ -109,7 +109,7 @@
   display: grid;
   align-items: center;
   gap: clamp(1.5rem, 3vw, 2.75rem);
-  grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
 }
 .clip {
   position: relative;
@@ -209,8 +209,8 @@
   .problemBody {
     grid-template-columns: minmax(0, 1fr);
   }
-  .clip {
-    max-width: 22rem;
+  .tv {
+    max-width: 26rem;
     margin-inline: auto;
     width: 100%;
   }
@@ -354,24 +354,48 @@
 /* --- watermarks, the TV case, and cards that answer the hand --------------- */
 .card {
   overflow: hidden;
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s ease;
+  translate: 0 0;
+  scale: 1;
+  rotate: 0deg;
+  /* Standalone translate/scale/rotate: the Reveal animation owns transform,
+     which was swallowing a transform based hover outright. */
+  transition:
+    translate 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    scale 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    rotate 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.45s ease;
 }
-.card:hover,
+.card:hover {
+  translate: 0 -8px;
+  scale: 1.008;
+}
 .card:active {
-  transform: translateY(-8px);
+  translate: 0 -2px;
+  scale: 0.988;
+  transition-duration: 0.15s;
 }
-.way:hover,
+.way:hover {
+  box-shadow:
+    0 50px 96px -48px rgba(0, 0, 0, 0.9),
+    0 26px 70px -30px rgba(34, 197, 94, 0.55);
+}
 .way:active {
   box-shadow:
-    0 50px 96px -48px rgba(0, 0, 0, 0.9),
-    0 26px 70px -34px rgba(34, 197, 94, 0.5);
+    0 30px 70px -40px rgba(0, 0, 0, 0.9),
+    0 0 0 3px rgba(74, 222, 128, 0.35),
+    0 0 60px rgba(34, 197, 94, 0.4);
 }
-.problem:hover,
-.problem:active {
-  transform: translateY(-8px) rotate(-0.35deg);
+.problem:hover {
+  rotate: -0.35deg;
   box-shadow:
     0 50px 96px -48px rgba(0, 0, 0, 0.9),
-    0 26px 76px -30px rgba(248, 113, 113, 0.45);
+    0 26px 76px -26px rgba(248, 113, 113, 0.5);
+}
+.problem:active {
+  box-shadow:
+    0 30px 70px -40px rgba(0, 0, 0, 0.9),
+    0 0 0 3px rgba(248, 113, 113, 0.35),
+    0 0 60px rgba(248, 113, 113, 0.38);
 }
 .way {
   padding: clamp(1.35rem, 2vw, 2.2rem);
@@ -399,9 +423,11 @@
 /* The footage sits in a TV: bezel, glare, neck and foot. */
 .tv { position: relative; }
 .clip {
-  border: 6px solid #0b1017;
-  border-radius: 1.1rem;
-  box-shadow: 0 24px 48px -26px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  /* Graphite, not black: the case must read on the dark card too. */
+  border: 8px solid #26334a;
+  outline: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 1.2rem;
+  box-shadow: 0 24px 48px -26px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 .clip::after {
   content: "";
@@ -415,14 +441,17 @@
 .tvFoot {
   display: block;
   margin-inline: auto;
-  background: #0b1017;
+  background: #26334a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
-.tvNeck { width: 12%; height: 9px; border-radius: 0 0 4px 4px; }
-.tvFoot { width: 38%; height: 7px; border-radius: 999px; margin-top: 2px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4); }
-:global(html:not(.dark)) .clip { border-color: #22303f; }
+.tvNeck { width: 12%; height: 11px; border-radius: 0 0 4px 4px; }
+.tvFoot { width: 40%; height: 8px; border-radius: 999px; margin-top: 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 14px rgba(0, 0, 0, 0.4); }
+:global(html:not(.dark)) .clip { border-color: #1f2937; outline-color: rgba(255, 255, 255, 0.1); }
 :global(html:not(.dark)) .tvNeck,
-:global(html:not(.dark)) .tvFoot { background: #22303f; }
+:global(html:not(.dark)) .tvFoot { background: #1f2937; }
 
 @media (prefers-reduced-motion: reduce) {
   .card { transition: none; }
+  .card:hover,
+  .card:active { translate: 0 0; scale: 1; rotate: 0deg; }
 }
