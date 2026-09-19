@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Info, LifeBuoy, LogOut, Moon, Sun } from "lucide-react";
+import { Info, LogOut, Moon, Sun } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { Badge } from "@/components/ui/badge";
 import { LogoutButton } from "@/components/logout-button";
@@ -16,9 +16,8 @@ import { cn } from "@/lib/utils";
 import type { AdminNotification } from "@/lib/data/notifications";
 
 const PROFILE_HREF = "/dashboard/admin/profile";
-// Support and About render inside the console, so the rail stays on the way
-// there and back.
-const SUPPORT_HREF = "/dashboard/admin/support";
+// About renders inside the console, so the rail stays on the way there and
+// back.
 const ABOUT_HREF = "/dashboard/admin/about";
 
 /**
@@ -57,19 +56,17 @@ export function AdminShell({
 
   const owns = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`);
-  const onSupport = owns(SUPPORT_HREF);
   const onAbout = owns(ABOUT_HREF);
 
   // Exactly one link lights up: the LONGEST href that owns the current path
   // (same rule as SiteHeader, so Dashboard doesn't stay lit on subpages). On
-  // Support and About the door is lit and no section is.
-  const activeHref =
-    onSupport || onAbout
-      ? null
-      : adminNav.reduce<string | null>((best, item) => {
-          if (!owns(item.href)) return best;
-          return best && best.length >= item.href.length ? best : item.href;
-        }, null);
+  // About the door is lit and no section is.
+  const activeHref = onAbout
+    ? null
+    : adminNav.reduce<string | null>((best, item) => {
+        if (!owns(item.href)) return best;
+        return best && best.length >= item.href.length ? best : item.href;
+      }, null);
 
   // The bottom bar holds the five console sections; Profile is the avatar in
   // the top row instead (six tabs don't fit a phone).
@@ -171,16 +168,6 @@ export function AdminShell({
                   </div>
 
                   <div className="pk-side__foot">
-                    <Link
-                      href={SUPPORT_HREF}
-                      aria-current={onSupport ? "page" : undefined}
-                      className={cn("pk-nav__link", onSupport && "is-active")}
-                    >
-                      <span className="pk-nav__icon">
-                        <LifeBuoy className="h-5 w-5" />
-                      </span>
-                      <span className="pk-nav__label">{t("Support", "ድጋፍ")}</span>
-                    </Link>
                     <Link
                       href={ABOUT_HREF}
                       aria-current={onAbout ? "page" : undefined}

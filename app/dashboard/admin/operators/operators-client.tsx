@@ -84,6 +84,7 @@ export default function OperatorsClient({
   return (
     <DashboardShell
       title={t("Field operators", "የሜዳ አንቀሳቃሾች")}
+      editorial
       description={t(
         "Operators never sign up: you create their login here, approve them, then assign their fields.",
         "አንቀሳቃሾች ራሳቸው አይመዘገቡም፣ መለያቸውን እዚህ ይፈጥራሉ፣ ያጸድቃሉ፣ ከዚያም ሜዳዎቻቸውን ይመድባሉ።",

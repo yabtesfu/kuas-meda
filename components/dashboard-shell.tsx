@@ -1,7 +1,9 @@
 "use client";
 
 import type { LucideIcon } from "lucide-react";
+import { DisplayTitle } from "@/components/display-title";
 import type { UserRole } from "@/types/database";
+import { cn } from "@/lib/utils";
 
 export interface DashboardNavItem {
   href: string;
@@ -23,6 +25,7 @@ export interface DashboardNavItem {
  */
 export function DashboardShell({
   title,
+  editorial = false,
   description,
   nav: _nav,
   allow: _allow,
@@ -30,6 +33,8 @@ export function DashboardShell({
   children,
 }: {
   title: string;
+  /** Set the title in the Anton editorial tier, as the admin sections do. */
+  editorial?: boolean;
   description?: string;
   nav?: DashboardNavItem[];
   allow?: UserRole[];
@@ -40,9 +45,19 @@ export function DashboardShell({
     <div className="container py-8">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
+          {editorial ? (
+            <DisplayTitle
+              as="h1"
+              text={title}
+              className="text-[length:clamp(2.1rem,3.2vw,2.8rem)] leading-[1.1]"
+            />
+          ) : (
+            <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
+          )}
           {description && (
-            <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+            <p className={cn("text-sm text-muted-foreground", editorial ? "mt-2" : "mt-1")}>
+              {description}
+            </p>
           )}
         </div>
         {actions}

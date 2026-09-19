@@ -104,6 +104,7 @@ export default function AdminUsersClient({
   return (
     <DashboardShell
       title={t("Users", "ተጠቃሚዎች")}
+      editorial
       description={t(
         "Everyone registered on Kuas Meda: players, operators, and admins.",
         "በ Kuas Meda የተመዘገቡ ሁሉም፣ ተጫዋቾች፣ አንቀሳቃሾች እና አስተዳዳሪዎች።",

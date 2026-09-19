@@ -43,6 +43,7 @@ export default function AdminReportsClient({
   return (
     <DashboardShell
       title={t("Disputes", "አለመግባባቶች")}
+      editorial
       description={t(
         "Conflicts escalated to you: between players, or between a group and a field operator.",
         "ወደ እርስዎ የቀረቡ አለመግባባቶች፣ በተጫዋቾች መካከል፣ ወይም በቡድን እና በሜዳ አንቀሳቃሽ መካከል።",

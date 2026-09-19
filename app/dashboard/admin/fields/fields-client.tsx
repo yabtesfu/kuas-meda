@@ -19,6 +19,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { DisplayTitle } from "@/components/display-title";
 import { MapLinkInput } from "@/components/map-link-input";
 import { FieldPhotosInput } from "@/components/field-photos-input";
 import { PhotoLightbox } from "@/components/admin/photo-lightbox";
@@ -476,10 +477,12 @@ export default function AdminFieldsClient({
       <main className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight">
-              {t("Fields", "ሜዳዎች")}
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <DisplayTitle
+              as="h1"
+              text={t("Fields", "ሜዳዎች")}
+              className="text-[length:clamp(2.1rem,3.2vw,2.8rem)] leading-[1.1]"
+            />
+            <p className="mt-2 text-sm text-muted-foreground">
               {t(
                 `${fields.length} fields · ${available} available · ${unassigned} unassigned`,
                 `${fields.length} ሜዳዎች · ${available} ክፍት · ${unassigned} ያልተመደቡ`,
