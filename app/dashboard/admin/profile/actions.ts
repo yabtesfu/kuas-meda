@@ -123,46 +123,6 @@ export async function updateAdminProfile(
 }
 
 // ===========================================================================
-// Sign-in email
-// ===========================================================================
-
-/**
- * Change the address this admin signs in with.
- *
- * Supabase does NOT swap the address on the spot: it emails a confirmation
- * link to the new one, and the change only lands when that link is opened.
- * We say so plainly, because an admin who thinks their login changed but it
- * hasn't is one failed sign-in away from being locked out.
- */
-export async function updateAdminEmail(
-  _prev: AccountState,
-  formData: FormData,
-): Promise<AccountState> {
-  const ctx = await adminSelf();
-  if ("error" in ctx) return { ok: false, error: ctx.error };
-  const { supabase, user } = ctx;
-
-  const email = String(formData.get("email") ?? "")
-    .trim()
-    .toLowerCase();
-  if (!email) return { ok: false, error: "Email is required." };
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { ok: false, error: "That does not look like an email address." };
-  }
-  if (email === (user.email ?? "").toLowerCase()) {
-    return { ok: false, error: "That is already your sign in email." };
-  }
-
-  const { error } = await supabase.auth.updateUser({ email });
-  if (error) return { ok: false, error: error.message };
-
-  return {
-    ok: true,
-    message: `Confirm the change from the link we sent to ${email}. Until you do, keep signing in with your current address.`,
-  };
-}
-
-// ===========================================================================
 // Password
 // ===========================================================================
 

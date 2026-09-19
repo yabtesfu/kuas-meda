@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Star,
@@ -22,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { useSession } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import { navForRole } from "@/lib/nav";
 import { OperatorStatusBadge } from "@/components/status-badges";
@@ -41,6 +43,7 @@ export function ProfileForm({
   stories: Story[];
 }) {
   const t = useT();
+  const { user: sessionUser } = useSession();
   const router = useRouter();
   const role = profile.role;
   const nav = navForRole(role);
@@ -235,6 +238,24 @@ export function ProfileForm({
                   <Label htmlFor="phone">{t("Phone number", "ስልክ ቁጥር")}</Label>
                   <PhoneInput id="phone" defaultValue={profile.phone_number} />
                 </div>
+              </div>
+
+              <div>
+                <Label htmlFor="op-email">{t("Sign in email", "የመግቢያ ኢሜይል")}</Label>
+                <Input id="op-email" value={sessionUser?.email ?? ""} disabled readOnly />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t(
+                    "Managed by the admin who registered you. Ask for a change from",
+                    "ያስመዘገበዎት አስተዳዳሪ ያስተዳድረዋል። ለውጥ ለመጠየቅ",
+                  )}{" "}
+                  <Link
+                    href="/dashboard/operator/reach-admin"
+                    className="font-semibold text-pitch hover:underline"
+                  >
+                    {t("Reach admin", "አስተዳዳሪውን ያግኙ")}
+                  </Link>
+                  .
+                </p>
               </div>
 
               <div>

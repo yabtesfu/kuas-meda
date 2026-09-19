@@ -21,6 +21,7 @@ import {
 import { Reveal } from "@/components/reveal";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { AvatarLightbox, Stars } from "@/components/admin/profile-media";
 import {
@@ -30,7 +31,7 @@ import {
 import { useT } from "@/lib/i18n";
 import { cn, formatShortDate, initials } from "@/lib/utils";
 import type { OperatorDetail } from "@/lib/data/admin";
-import { setOperatorStatus, demoteOperator } from "../../actions";
+import { changeOperatorEmail, setOperatorStatus, demoteOperator } from "../../actions";
 
 export default function OperatorProfileClient({
   detail,
@@ -230,7 +231,7 @@ export default function OperatorProfileClient({
           </Reveal>
 
           <Reveal delay={110} className="reveal-pop">
-            <ModerationCard profile={detail.profile} />
+            <ModerationCard profile={detail.profile} email={detail.email} />
           </Reveal>
         </div>
 
@@ -407,11 +408,29 @@ export default function OperatorProfileClient({
 
 function ModerationCard({
   profile,
+  email,
 }: {
   profile: OperatorDetail["profile"];
+  email: string | null;
 }) {
   const t = useT();
   const [busy, startTransition] = useTransition();
+  const [draftEmail, setDraftEmail] = useState(email ?? "");
+  const [emailNote, setEmailNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const emailUnchanged =
+    draftEmail.trim().toLowerCase() === (email ?? "").toLowerCase() || !draftEmail.trim();
+
+  const saveEmail = () => {
+    setEmailNote(null);
+    startTransition(async () => {
+      const res = await changeOperatorEmail(profile.id, draftEmail);
+      setEmailNote(
+        res.ok
+          ? { ok: true, text: t("Email updated. It signs in with the new address now.", "ኢሜይል ዘምኗል። አሁን በአዲሱ አድራሻ ይገባል።") }
+          : { ok: false, text: res.error ?? t("Could not update the email.", "ኢሜይሉን ማዘመን አልተቻለም።") },
+      );
+    });
+  };
 
   return (
     <Card className="admin-card overflow-hidden">
@@ -423,6 +442,43 @@ function ModerationCard({
         {busy && <Loader2 className="ml-auto h-4 w-4 animate-spin" />}
       </div>
       <div className="grid gap-2 px-4 pb-4 pt-3.5 sm:px-5">
+        <div className="mb-1.5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            {t("Sign in email", "የመግቢያ ኢሜይል")}
+          </p>
+          <div className="mt-1.5 flex gap-2">
+            <Input
+              type="email"
+              value={draftEmail}
+              onChange={(e) => setDraftEmail(e.target.value)}
+              placeholder={email ?? t("No service role key", "የአገልግሎት ቁልፍ የለም")}
+              disabled={busy || email === null}
+            />
+            <Button
+              variant="outline"
+              disabled={busy || emailUnchanged || email === null}
+              onClick={saveEmail}
+            >
+              {t("Update", "አዘምን")}
+            </Button>
+          </div>
+          {emailNote && (
+            <p
+              className={cn(
+                "mt-1.5 text-xs font-semibold",
+                emailNote.ok ? "text-pitch" : "text-red-500",
+              )}
+            >
+              {emailNote.text}
+            </p>
+          )}
+          <p className="mt-1 text-xs text-muted-foreground">
+            {t(
+              "Changes immediately, no confirmation link. Tell the operator before switching it.",
+              "ወዲያውኑ ይቀየራል፣ የማረጋገጫ አገናኝ የለም። ከመቀየርዎ በፊት ለአንቀሳቃሹ ይንገሩ።",
+            )}
+          </p>
+        </div>
         {profile.operator_status !== "approved" && (
           <Button
             disabled={busy}

@@ -13,8 +13,15 @@ import type {
 } from "@/types/database";
 import { FIELD_TYPES, SUB_CITIES } from "@/types/database";
 import { parseMapCoords } from "@/lib/map-link";
+import {
+  sendOperatorLoginEmail,
+  sendOperatorPromotedEmail,
+} from "@/lib/email/operator";
 
 export type ActionState = { ok: boolean; error?: string; message?: string };
+
+/** Adding an operator also reports where their email went, and whether it did. */
+export type OperatorAddedState = ActionState & { email?: string; emailed?: boolean };
 
 const FIELD_STATUSES: FieldStatus[] = [
   "available",
@@ -55,12 +62,14 @@ function revalidateAdmin() {
  * auth user with the service-role key (email pre-confirmed, so they can log in
  * straight away with the temporary password), then write the profile row
  * through the ADMIN'S session so the profiles_enforce_role trigger sees an
- * admin and honours role = 'field_operator'.
+ * admin and honours role = 'field_operator'. Last, the login is emailed to
+ * them. A failed email does not undo the account: `emailed` comes back false
+ * and the admin passes the password on themselves.
  */
 export async function createOperator(
   _prev: ActionState,
   formData: FormData,
-): Promise<ActionState> {
+): Promise<OperatorAddedState> {
   const { supabase } = await adminContext();
 
   const fullName = String(formData.get("full_name") ?? "").trim();
@@ -118,18 +127,22 @@ export async function createOperator(
     return { ok: false, error: profileError.message };
   }
 
+  const emailed = await sendOperatorLoginEmail({
+    to: email,
+    name: fullName,
+    password,
+    subCity,
+  });
+
   revalidateAdmin();
-  return {
-    ok: true,
-    message: `${fullName} can now log in with ${email}. Share the temporary password with them and ask them to change it.`,
-  };
+  return { ok: true, email, emailed };
 }
 
 /** Promote an existing signed-up user to field operator (still needs approval). */
 export async function promoteToOperator(
   _prev: ActionState,
   formData: FormData,
-): Promise<ActionState> {
+): Promise<OperatorAddedState> {
   const { supabase, adminId } = await adminContext();
 
   const userId = String(formData.get("user_id") ?? "");
@@ -146,7 +159,7 @@ export async function promoteToOperator(
   // their admin role) and never a banned account.
   const { data: target } = await supabase
     .from("profiles")
-    .select("role, account_status")
+    .select("role, account_status, full_name")
     .eq("id", userId)
     .maybeSingle();
   if (!target) return { ok: false, error: "That user no longer exists." };
@@ -171,8 +184,20 @@ export async function promoteToOperator(
 
   if (error) return { ok: false, error: error.message };
 
+  // Their address lives in auth.users, which only the service role can read.
+  const { data: account } =
+    (await createAdminClient()?.auth.admin.getUserById(userId)) ?? {};
+  const email = account?.user?.email;
+  const emailed = email
+    ? await sendOperatorPromotedEmail({
+        to: email,
+        name: target.full_name,
+        subCity,
+      })
+    : false;
+
   revalidateAdmin();
-  return { ok: true, message: "Promoted. Approve them to unlock their fields." };
+  return { ok: true, email, emailed };
 }
 
 /** Approve / reject / suspend / re-approve an operator. */
@@ -222,6 +247,46 @@ export async function demoteOperator(operatorId: string): Promise<void> {
 // ===========================================================================
 
 /** Ban a user. They keep their login but every write is refused. */
+/**
+ * Move a field operator's sign in email. Admin only, and immediate: the
+ * operator asked the admin (Reach admin) and the admin is the confirmation,
+ * so no link round trip. Applies through the service role; Supabase refuses
+ * an address that is already taken.
+ */
+export async function changeOperatorEmail(
+  operatorId: string,
+  email: string,
+): Promise<ActionState> {
+  const { supabase } = await adminContext();
+
+  const next = email.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next)) {
+    return { ok: false, error: "Enter a valid email address." };
+  }
+
+  const { data: target } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", operatorId)
+    .maybeSingle();
+  if (target?.role !== "field_operator") {
+    return { ok: false, error: "That account is not a field operator." };
+  }
+
+  const admin = createAdminClient();
+  if (!admin) {
+    return { ok: false, error: "The service role key is not configured." };
+  }
+  const { error } = await admin.auth.admin.updateUserById(operatorId, {
+    email: next,
+    email_confirm: true,
+  });
+  if (error) return { ok: false, error: error.message };
+
+  revalidatePath(`/dashboard/admin/operators/${operatorId}`);
+  return { ok: true };
+}
+
 export async function banUser(
   _prev: ActionState,
   formData: FormData,

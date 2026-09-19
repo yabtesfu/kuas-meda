@@ -2,6 +2,7 @@ import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { todayKey } from "@/lib/utils";
 import type {
   BookingWithRelations,
   Field,
@@ -592,6 +593,8 @@ export interface OperatorDetail {
   reviews: OperatorReview[];
   /** Pending disputes filed against them. */
   openReports: number;
+  /** Their sign in email, read with the service role; null without the key. */
+  email: string | null;
 }
 
 /**
@@ -618,9 +621,10 @@ export async function getOperatorDetail(
   const supabase = await createClient();
   if (!supabase) return null;
 
-  const postsClient = createAdminClient() ?? supabase;
+  const svc = createAdminClient();
+  const postsClient = svc ?? supabase;
 
-  const [profileRes, fieldsRes, postsRes, reviewsRes, reportsRes, slotsRes] =
+  const [profileRes, fieldsRes, postsRes, reviewsRes, reportsRes, slotsRes, emailRes] =
     await Promise.all([
       supabase.from("profiles").select("*").eq("id", operatorId).maybeSingle(),
       supabase
@@ -646,6 +650,7 @@ export async function getOperatorDetail(
         .eq("reported_operator_id", operatorId)
         .eq("status", "pending"),
       supabase.from("field_slots").select("field_id, status"),
+      svc ? svc.auth.admin.getUserById(operatorId) : Promise.resolve(null),
     ]);
 
   const profile = (profileRes.data as Profile | null) ?? null;
@@ -671,5 +676,47 @@ export async function getOperatorDetail(
     posts: (postsRes.data as Story[] | null) ?? [],
     reviews: (reviewsRes.data as unknown as OperatorReview[] | null) ?? [],
     openReports: ((reportsRes.data as { id: string }[] | null) ?? []).length,
+    email: emailRes?.data?.user?.email ?? null,
   };
+}
+
+/** How many fields have an operator, for the coverage card on Field operators. */
+export interface FieldCoverage {
+  operated: number;
+  unassigned: number;
+  /** Operated fields registered this calendar month, Addis Ababa time. */
+  operatedThisMonth: number;
+}
+
+export async function getFieldCoverage(): Promise<FieldCoverage> {
+  const supabase = await createClient();
+  const { data } = (await supabase
+    ?.from("fields")
+    .select("operator_id, created_at")) ?? { data: null };
+  const fields =
+    (data as { operator_id: string | null; created_at: string }[] | null) ?? [];
+
+  const month = todayKey().slice(0, 7);
+  const operated = fields.filter((f) => f.operator_id);
+  return {
+    operated: operated.length,
+    unassigned: fields.length - operated.length,
+    operatedThisMonth: operated.filter(
+      (f) => todayKey(new Date(f.created_at)).slice(0, 7) === month,
+    ).length,
+  };
+}
+
+/**
+ * Sign in emails by user id. They live in auth.users, which only the service
+ * role can read, so this is empty without the key.
+ */
+export async function getUserEmails(): Promise<Record<string, string>> {
+  const { data } =
+    (await createAdminClient()?.auth.admin.listUsers({ page: 1, perPage: 1000 })) ?? {};
+  const emails: Record<string, string> = {};
+  for (const user of data?.users ?? []) {
+    if (user.email) emails[user.id] = user.email;
+  }
+  return emails;
 }

@@ -46,7 +46,6 @@ import type { AvailabilityStatus, Profile } from "@/types/database";
 import {
   signOutOtherSessions,
   updateAdminProfile,
-  updateAdminEmail,
   updateAdminPassword,
   type AccountState,
 } from "./actions";
@@ -67,7 +66,7 @@ const WEEKDAYS: [string, string][] = [
 ];
 
 type View = "overview" | "activity" | "permissions" | "security";
-type EditTab = "details" | "email" | "password";
+type EditTab = "details" | "password";
 
 export default function AdminProfileClient({
   profile,
@@ -359,7 +358,6 @@ export default function AdminProfileClient({
       {editing && (
         <EditProfileDialog
           profile={profile}
-          email={email}
           initialTab={editing}
           onClose={() => setEditing(null)}
         />
@@ -955,14 +953,12 @@ function SecurityView({
           <Button size="sm" className="w-full" onClick={() => onEdit("password")}>
             {t("Change password", "የይለፍ ቃል ይቀይሩ")}
           </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            className="w-full"
-            onClick={() => onEdit("email")}
-          >
-            {t("Change sign in email", "የመግቢያ ኢሜይል ይቀይሩ")}
-          </Button>
+          <p className="rounded-lg border border-border bg-muted/50 px-3 py-2.5 text-[0.75rem] text-muted-foreground [text-wrap:pretty]">
+            {t(
+              "Your sign in email is managed at the infrastructure level on purpose: changing it takes the Supabase dashboard, never a signed in session. That keeps a hijacked admin browser from walking off with the account.",
+              "የመግቢያ ኢሜይልዎ ሆን ተብሎ በመሠረተ ልማት ደረጃ ይተዳደራል፤ መቀየር የ Supabase ዳሽቦርድን ይጠይቃል፣ የገባ ክፍለ ጊዜ በጭራሽ በቂ አይደለም። ይህ የተጠለፈ የአስተዳዳሪ አሳሽ መለያውን እንዳይወስድ ይጠብቃል።",
+            )}
+          </p>
           <form action={signOutOthers}>
             <Button
               type="submit"
@@ -993,12 +989,10 @@ function SecurityView({
 
 function EditProfileDialog({
   profile,
-  email,
   initialTab,
   onClose,
 }: {
   profile: Profile;
-  email: string;
   initialTab: EditTab;
   onClose: () => void;
 }) {
@@ -1015,7 +1009,6 @@ function EditProfileDialog({
 
   const tabs: { key: EditTab; label: string; icon: typeof AtSign }[] = [
     { key: "details", label: t("Details", "ዝርዝሮች"), icon: AtSign },
-    { key: "email", label: t("Email", "ኢሜይል"), icon: Mail },
     { key: "password", label: t("Password", "የይለፍ ቃል"), icon: KeyRound },
   ];
 
@@ -1071,7 +1064,6 @@ function EditProfileDialog({
 
         <div className="max-h-[70vh] overflow-y-auto px-5 py-5">
           {tab === "details" && <DetailsTab profile={profile} />}
-          {tab === "email" && <EmailTab email={email} />}
           {tab === "password" && <PasswordTab />}
         </div>
       </div>
@@ -1272,39 +1264,6 @@ function DetailsTab({ profile }: { profile: Profile }) {
           onApply={applyCrop}
         />
       )}
-    </form>
-  );
-}
-
-function EmailTab({ email }: { email: string }) {
-  const t = useT();
-  const [state, formAction, pending] = useActionState(updateAdminEmail, INITIAL);
-
-  return (
-    <form action={formAction} className="grid gap-4">
-      <StateNote state={state} />
-
-      <div>
-        <Label htmlFor="ap-email">{t("Sign in email", "የመግቢያ ኢሜይል")}</Label>
-        <Input
-          id="ap-email"
-          name="email"
-          type="email"
-          defaultValue={email}
-          required
-        />
-        <p className="mt-1 text-xs text-muted-foreground">
-          {t(
-            "We email a confirmation link to the new address. The change only takes effect once you open it, so keep using your current address until then.",
-            "ወደ አዲሱ አድራሻ የማረጋገጫ ማገናኛ እንልካለን። ለውጡ የሚሰራው ሲከፍቱት ብቻ ነው፣ እስከዚያ ድረስ አሁን ያለውን አድራሻ ይጠቀሙ።",
-          )}
-        </p>
-      </div>
-
-      <Button type="submit" disabled={pending}>
-        {pending ? <Loader2 className="animate-spin" /> : <Mail />}
-        {t("Send confirmation", "ማረጋገጫ ላክ")}
-      </Button>
     </form>
   );
 }
