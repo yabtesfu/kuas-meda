@@ -280,35 +280,3 @@
     gap: 18px;
   }
 }
-
-/* --- light theme -----------------------------------------------------------
- * The photography and the copy stay dark, the hero did not suit a light wash,
- * but the bottom of the scrim melts into the light canvas (#f5faf6) so the
- * band below continues without a stair, and the stats row flips to ink to
- * stay readable on that landing. */
-:global(html:not(.dark)) .hero {
-  background: #f5faf6;
-}
-:global(html:not(.dark)) .scrim {
-  background: linear-gradient(
-    180deg,
-    rgba(7, 12, 16, 0.72) 0%,
-    rgba(7, 12, 16, 0.2) 40%,
-    rgba(7, 12, 16, 0.5) 62%,
-    rgba(233, 240, 236, 0.82) 86%,
-    #f5faf6 94%
-  );
-}
-:global(html:not(.dark)) .statValue {
-  color: #15803d;
-}
-:global(html:not(.dark)) .statLabel,
-:global(html:not(.dark)) .cue {
-  color: #46535f;
-}
-:global(html:not(.dark)) .dot {
-  background: rgba(11, 18, 32, 0.22);
-}
-:global(html:not(.dark)) .dotActive {
-  background: #16a34a;
-}

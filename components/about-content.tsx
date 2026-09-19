@@ -239,8 +239,9 @@ export async function AboutContent({
                 "ተጫዋቾች ሜዳዎችን እንዲያገኙ፣ ቡድኖችን እንዲቀላቀሉ፣ የሰዓት ክፍተቶችን እንዲይዙ እና የዕለት ተዕለት እግር ኳስን ወደ በተሻለ የተደራጀ የማህበረሰብ ተሞክሮ እንዲቀይሩ ብልጥ መንገድ እየገነባን ነው",
               )}
             </p>
-            <Link href="/fields" className="about-final__btn">
+            <Link href="/fields" className="km-btn km-btn-split about-final__cta">
               {t("Explore fields", "ሜዳዎችን ይመልከቱ")}
+              <span className="km-chip" aria-hidden>→</span>
             </Link>
           </div>
         </Reveal>

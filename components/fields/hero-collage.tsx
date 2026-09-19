@@ -186,11 +186,34 @@ export function HeroCollage({
 
     const start = performance.now();
     let raf = 0;
+
+    // The orb list and each orb's static corner offset are read once (and on
+    // resize, where the responsive offsets change). Per frame the loop writes
+    // one inline transform per orb: no querySelectorAll, no custom property
+    // invalidation, and quantized values so unchanged orbs write nothing.
+    type Orb = { el: HTMLElement; s: OrbState; baseX: string; baseY: string; lastT: string };
+    let orbs: Orb[] = [];
+    const collectOrbs = () => {
+      orbs = Array.from(stage.querySelectorAll<HTMLElement>(".km-orb")).map((el) => {
+        el.style.transform = "";
+        const cs = getComputedStyle(el);
+        return {
+          el,
+          s: stateFor(el),
+          baseX: cs.getPropertyValue("--kmx").trim() || "0px",
+          baseY: cs.getPropertyValue("--kmy").trim() || "0px",
+          lastT: "",
+        };
+      });
+    };
+    collectOrbs();
+    window.addEventListener("resize", collectOrbs);
+
     const step = (now: number) => {
       raf = requestAnimationFrame(step);
       const t = (now - start) / 1000;
-      for (const el of Array.from(stage.querySelectorAll(".km-orb"))) {
-        const s = stateFor(el);
+      for (const o of orbs) {
+        const { el, s } = o;
         // Where this piece wants to be right now, on its own slow orbit.
         // Amplitudes are deliberately small - this should read as barely-there
         // drift, not a bob. Raise DRIFT_X / DRIFT_Y to make it livelier.
@@ -217,16 +240,21 @@ export function HeroCollage({
 
         const sway = Math.sin(t * (0.33 + s.o * 0.035) + s.o) * (s.o > 4 ? 0.55 : 0.22);
         const lean = Math.max(-13, Math.min(13, s.vx * 0.55));
-        const style = (el as HTMLElement).style;
-        style.setProperty("--kdx", `${s.x.toFixed(2)}px`);
-        style.setProperty("--kdy", `${s.y.toFixed(2)}px`);
-        style.setProperty("--kdr", `${(sway + lean).toFixed(2)}deg`);
+        const x = Math.round(s.x * 10) / 10;
+        const y = Math.round(s.y * 10) / 10;
+        const r = Math.round((sway + lean) * 10) / 10;
+        const tr = `translate(${o.baseX}, ${o.baseY}) translate(${x}px, ${y}px) rotate(${r}deg)`;
+        if (tr !== o.lastT) {
+          o.lastT = tr;
+          el.style.transform = tr;
+        }
       }
     };
     raf = requestAnimationFrame(step);
 
     return () => {
       cancelAnimationFrame(raf);
+      window.removeEventListener("resize", collectOrbs);
       window.removeEventListener("pointerdown", onDown, true);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);

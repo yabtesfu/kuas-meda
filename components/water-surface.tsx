@@ -292,7 +292,7 @@ export function WaterSurface() {
         if (b.state === "fly") {
           b.age += dt;
           b.vy += GRAVITY * dt;
-          b.vx *= 0.992;
+          b.vx *= Math.pow(0.62, dt);
           b.x += b.vx * dt;
           b.y += b.vy * dt;
           if (b.x < -30 || b.x > w + 30 || b.y > h + 40) {
@@ -334,7 +334,7 @@ export function WaterSurface() {
 
         // slide
         b.vy += SLIDE_GRAVITY * dt;
-        b.vy *= 0.985;
+        b.vy *= Math.pow(0.4, dt);
         b.y += b.vy * dt;
         b.x += Math.sin(b.y * 0.05) * 8 * dt; // wander around imperfections
         if (Math.random() < dt * 7) trails.push({ x: b.x, y: b.y, r: b.r * rand(0.2, 0.4), a: 0.5 });
@@ -358,8 +358,10 @@ export function WaterSurface() {
       for (let i = ripples.length - 1; i >= 0; i--) {
         const p = ripples[i];
         p.r += p.speed * dt;
-        p.speed *= 0.965;
-        if (p.r >= p.max) ripples.splice(i, 1);
+        // Time based decay: a per frame factor left slow rings alive forever
+        // on high refresh displays, a splash that never disappeared.
+        p.speed *= Math.pow(0.12, dt);
+        if (p.r >= p.max || p.speed < 6) ripples.splice(i, 1);
       }
 
       // Keep the surface populated as beads slide off or are flung away.
