@@ -179,6 +179,14 @@ export function SiteFooter() {
             <span>{t("All rights reserved.", "መብቱ በህግ የተጠበቀ ነው።")}</span>
             <span aria-hidden>·</span>
             <span>{t("Built for Addis Ababa.", "ለአዲስ አበባ የተሰራ።")}</span>
+            <span aria-hidden>·</span>
+            <Link href="/privacy" className="site-footer-link">
+              {t("Privacy", "ግላዊነት")}
+            </Link>
+            <span aria-hidden>·</span>
+            <Link href="/terms" className="site-footer-link">
+              {t("Terms", "ውሎች")}
+            </Link>
           </p>
           <div className="site-footer-social">
             <a href="mailto:ethiookuasmeda@gmail.com">
