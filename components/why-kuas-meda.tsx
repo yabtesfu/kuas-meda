@@ -7,13 +7,11 @@ import { useT } from "@/lib/i18n";
 
 /**
  * "Why Kuas Meda": three columns whose icons bounce once and flip in the
- * pointer's travel direction, and a green underline that glides WITH the cursor
- * (and auto-cycles between columns when idle).
+ * pointer's travel direction (scroll direction on touch screens).
  */
 export function WhyKuasMeda() {
   const t = useT();
   const gridRef = useRef<HTMLDivElement>(null);
-  const lineRef = useRef<HTMLDivElement>(null);
 
   const cols = [
     {
@@ -43,70 +41,23 @@ export function WhyKuasMeda() {
   ];
 
   useEffect(() => {
-    const CYCLE_MS = 4200;
-    const GAP = 64;
     const grid = gridRef.current;
-    const line = lineRef.current;
-    if (!grid || !line) return;
+    if (!grid) return;
 
     const colEls = Array.from(grid.querySelectorAll<HTMLElement>(".wkm-col"));
     const iconEls = Array.from(grid.querySelectorAll<HTMLElement>(".wkm-icon"));
-    let active = 0;
     let hovering = false;
     let hoverIdx: number | null = null;
     let dir = 1;
     let lastX: number | undefined;
 
-    const colWidth = () => (grid.getBoundingClientRect().width - GAP * 2) / 3;
-    // The pointer moves a TARGET; the line itself eases after it in the rAF
-    // below, and the distance it is still chasing feeds the glow (capped),
-    // which the CSS grows upward through --wkm-energy.
-    let targetX = 0;
-    let curX = 0;
-    let energy = 0;
-    // Idle: park the underline under a column.
-    const setLineCol = (i: number) => {
-      active = i;
-      targetX = i * (colWidth() + GAP);
-    };
-    // Hovering: the target rides with the cursor.
-    const follow = (clientX: number) => {
-      const rect = grid.getBoundingClientRect();
-      const cw = colWidth();
-      targetX = Math.max(0, Math.min(rect.width - cw, clientX - rect.left - cw / 2));
-    };
-
-    let lraf = 0;
-    let lastT = performance.now();
-    let lineVisible = false;
-    const ltick = (now: number) => {
-      lraf = 0;
-      if (!lineVisible) return;
-      lraf = requestAnimationFrame(ltick);
-      const dt = Math.min(0.05, (now - lastT) / 1000);
-      lastT = now;
-      const d = targetX - curX;
-      curX += d * Math.min(1, dt * 3.4);
-      energy = Math.min(1, energy * Math.pow(0.25, dt) + Math.abs(d) * dt * 0.012);
-      line.style.transform = `translateX(${curX.toFixed(1)}px)`;
-      line.style.setProperty("--wkm-energy", energy.toFixed(3));
-    };
-    const lio = new IntersectionObserver(([entry]) => {
-      lineVisible = entry.isIntersecting;
-      if (lineVisible && !lraf) {
-        lastT = performance.now();
-        lraf = requestAnimationFrame(ltick);
-      }
-    });
-    lio.observe(grid);
     const setFlip = (i: number) => {
       iconEls[i].style.transform = `scaleX(${dir > 0 ? -1 : 1})`;
     };
 
-    const enterHandlers = colEls.map((_, i) => (e: Event) => {
+    const enterHandlers = colEls.map((_, i) => () => {
       hovering = true;
       hoverIdx = i;
-      follow((e as MouseEvent).clientX);
       setFlip(i);
     });
     colEls.forEach((col, i) => col.addEventListener("mouseenter", enterHandlers[i]));
@@ -118,18 +69,11 @@ export function WhyKuasMeda() {
     const onMove = (e: MouseEvent) => {
       if (lastX !== undefined && e.clientX !== lastX) dir = e.clientX > lastX ? 1 : -1;
       lastX = e.clientX;
-      if (hovering) {
-        follow(e.clientX);
-        if (hoverIdx != null) setFlip(hoverIdx);
-      }
+      if (hovering && hoverIdx != null) setFlip(hoverIdx);
     };
     grid.addEventListener("mouseleave", onLeave);
     grid.addEventListener("mousemove", onMove);
 
-    setLineCol(0);
-    const interval = window.setInterval(() => {
-      if (!hovering) setLineCol((active + 1) % colEls.length);
-    }, CYCLE_MS);
 
     // Touch screens have no hover: drive everything from scroll instead. The
     // column nearest mid-screen is "lit" - its icon bounces and flips in the
@@ -197,9 +141,6 @@ export function WhyKuasMeda() {
       colEls.forEach((col, i) => col.removeEventListener("mouseenter", enterHandlers[i]));
       grid.removeEventListener("mouseleave", onLeave);
       grid.removeEventListener("mousemove", onMove);
-      window.clearInterval(interval);
-      cancelAnimationFrame(lraf);
-      lio.disconnect();
       cancelAnimationFrame(mraf);
       cleanupScroll?.();
     };
@@ -235,11 +176,6 @@ export function WhyKuasMeda() {
         ))}
       </div>
 
-      <div className="wkm-track">
-        <div id="wkm-line" ref={lineRef} className="wkm-line">
-          <div className="wkm-line__glow" />
-        </div>
-      </div>
     </section>
   );
 }

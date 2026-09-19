@@ -1808,29 +1808,29 @@ html:not(.dark) .sm-art { color: #16a34a; }
    run while the card is hovered, or on screen on touch devices. */
 .sm-card:hover [class*="sm-a-"],
 .sm-card[data-play="1"] [class*="sm-a-"] { animation-play-state: running; }
-.sm-a-dash { animation: smDash 1.4s linear infinite paused; }
-.sm-a-bob { animation: smBob 2.2s ease-in-out infinite paused; }
-.sm-a-late { animation-delay: 0.55s; }
-.sm-a-pulse { animation: smPulse 1.8s ease-in-out infinite paused; }
-.sm-a-arrow { animation: smArrow 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite paused; }
-.sm-a-shield { animation: smShield 2.4s ease-in-out infinite paused; }
-.sm-a-draw { animation: smDraw 2.6s ease-in-out infinite paused; }
-.sm-a-min { transform-origin: 100px 100px; animation: smSpin 4s linear infinite paused; }
-.sm-a-hour { transform-origin: 100px 100px; animation: smSpin 30s linear infinite paused; }
+.sm-a-dash { animation: smDash 1s linear infinite paused; }
+.sm-a-bob { animation: smBob 1.7s ease-in-out infinite paused; }
+.sm-a-late { animation-delay: 0.4s; }
+.sm-a-pulse { animation: smPulse 1.4s ease-in-out infinite paused; }
+.sm-a-arrow { animation: smArrow 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite paused; }
+.sm-a-shield { animation: smShield 1.8s ease-in-out infinite paused; }
+.sm-a-draw { animation: smDraw 1.9s ease-in-out infinite paused; }
+.sm-a-min { transform-origin: 100px 100px; animation: smSpin 2.6s linear infinite paused; }
+.sm-a-hour { transform-origin: 100px 100px; animation: smSpin 14s linear infinite paused; }
 @keyframes smDash { to { stroke-dashoffset: -52; } }
 @keyframes smBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 @keyframes smPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 @keyframes smArrow {
-  0%, 55% { transform: translate(0, 0); }
-  70% { transform: translate(26px, -26px); }
-  84% { transform: translate(-4px, 4px); }
-  100% { transform: translate(0, 0); }
+  0% { transform: translate(0, 0); }
+  14% { transform: translate(26px, -26px); }
+  28% { transform: translate(-4px, 4px); }
+  38%, 100% { transform: translate(0, 0); }
 }
 @keyframes smShield { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: 0.5; } }
 @keyframes smDraw {
-  0%, 20% { stroke-dashoffset: 0; }
-  32% { stroke-dashoffset: 62; }
-  64%, 100% { stroke-dashoffset: 0; }
+  0%, 10% { stroke-dashoffset: 0; }
+  24% { stroke-dashoffset: 62; }
+  52%, 100% { stroke-dashoffset: 0; }
 }
 @keyframes smSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
@@ -1887,40 +1887,8 @@ html:not(.dark) .sm-art { color: #16a34a; }
 .dark .wkm-desc {
   color: #93a0b4;
 }
-.wkm-track {
-  position: relative;
-  margin-top: 96px;
-  margin-bottom: 96px;
-  height: 2px;
-  background: rgba(15, 23, 42, 0.1);
-}
-.dark .wkm-track {
-  background: rgba(255, 255, 255, 0.08);
-}
-.wkm-line {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 2px;
-  width: calc((100% - 128px) / 3);
-  background: #4ade80;
-  transform: translateX(0);
-  overflow: visible;
-}
-.wkm-line__glow {
-  position: absolute;
-  left: 50%;
-  bottom: -6px;
-  transform: translateX(-50%);
-  width: 72%;
-  /* --wkm-energy (0..1, from the follow loop) grows the light upward while
-     the line is chasing the pointer, and lets it settle once it rests. */
-  height: calc(30px + var(--wkm-energy, 0) * 64px);
-  opacity: calc(0.4 + var(--wkm-energy, 0) * 0.6);
-  background: radial-gradient(closest-side at 50% 100%, rgba(74, 222, 128, 0.55), rgba(74, 222, 128, 0));
-  filter: blur(14px);
-  pointer-events: none;
-}
+/* The grid closes the section itself; the old cursor underline is gone. */
+.wkm-grid { padding-bottom: 96px; }
 @media (max-width: 900px) {
   .wkm-section {
     padding: 72px 6vw 0;

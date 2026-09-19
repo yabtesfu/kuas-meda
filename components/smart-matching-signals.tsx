@@ -67,12 +67,12 @@ function SignalCard({ signal, index }: { signal: Signal; index: number }) {
   const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // No hover on touch screens: play whenever the card is actually on screen.
+    // Play whenever the card is on screen; off screen the loops cost nothing.
     const card = cardRef.current;
-    if (!card || !window.matchMedia("(hover: none)").matches) return;
+    if (!card) return;
     const io = new IntersectionObserver(
       ([entry]) => setPlaying(entry.isIntersecting),
-      { threshold: 0.35 },
+      { threshold: 0.25 },
     );
     io.observe(card);
     return () => io.disconnect();
@@ -84,8 +84,6 @@ function SignalCard({ signal, index }: { signal: Signal; index: number }) {
         ref={cardRef}
         data-play={playing ? "1" : undefined}
         className="sm-card flex min-h-[26rem] flex-col items-center p-8 text-center"
-        onPointerEnter={(e) => e.pointerType !== "touch" && setPlaying(true)}
-        onPointerLeave={(e) => e.pointerType !== "touch" && setPlaying(false)}
       >
         <div className="flex flex-1 items-center justify-center">
           <SignalArt kind={signal.kind} />
