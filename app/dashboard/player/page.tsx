@@ -1,21 +1,37 @@
 import { requireRole } from "@/lib/auth/require-role";
-import { getFeaturedGroup, getPlayerStats } from "@/lib/data/player";
+import { getBookingsForPlayer } from "@/lib/data/bookings";
+import { getFieldsForBrowse } from "@/lib/data/fields";
+import { getApplicationsForPlayer, getOpenGroups } from "@/lib/data/groups";
+import { getPlayerStats } from "@/lib/data/player";
 import { getOwnStories } from "@/lib/data/stories";
 import PlayerDashboard from "./player-client";
 
 export const metadata = { title: "Home" };
 
 /**
- * Player overview. Server-side gate: only players get in. Every number on the
- * page comes from getPlayerStats, computed from the player's own rows; the
- * featured card is the one open group worth pointing them at right now.
+ * Player overview. The server gate lets only players in. Every number on the
+ * page comes from the player's own rows; the open groups and the browse
+ * directory feed the picks and the nearby fields.
  */
 export default async function PlayerDashboardPage() {
   const { user, profile } = await requireRole("player");
-  const [stats, featured, stories] = await Promise.all([
+  const [stats, stories, applications, bookings, fields, openGroups] = await Promise.all([
     getPlayerStats(user.id, profile.created_at),
-    getFeaturedGroup(user.id),
     getOwnStories(user.id),
+    getApplicationsForPlayer(user.id),
+    getBookingsForPlayer(user.id),
+    getFieldsForBrowse(),
+    getOpenGroups(),
   ]);
-  return <PlayerDashboard profile={profile} stats={stats} featured={featured} stories={stories} />;
+  return (
+    <PlayerDashboard
+      profile={profile}
+      stats={stats}
+      stories={stories}
+      applications={applications}
+      bookings={bookings}
+      fields={fields}
+      openGroups={openGroups}
+    />
+  );
 }

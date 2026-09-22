@@ -49,6 +49,7 @@ export function PlayerShell({
   chip = "hello",
   themeControl = "switch",
   settings = true,
+  wide = false,
   children,
 }: {
   profile: Profile;
@@ -66,6 +67,8 @@ export function PlayerShell({
   themeControl?: "icon" | "switch";
   /** The gear, which opens the profile with the edit dialog already up. */
   settings?: boolean;
+  /** Widens the content band; the home's rail layout needs the extra room. */
+  wide?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -363,7 +366,10 @@ export function PlayerShell({
           </div>
         </header>
 
-        <main className="pk-main" aria-label={title ? t(title, titleAm ?? title) : undefined}>
+        <main
+          className={cn("pk-main", wide && "pk-main--wide")}
+          aria-label={title ? t(title, titleAm ?? title) : undefined}
+        >
           {children}
         </main>
       </div>
