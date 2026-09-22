@@ -1,7 +1,6 @@
 import "server-only";
 
-import { randomUUID } from "node:crypto";
-import nodemailer from "nodemailer";
+import { sendEmail } from "./smtp";
 
 /**
  * One-time "welcome" email, sent app-side the first time a profile is created
@@ -13,31 +12,6 @@ import nodemailer from "nodemailer";
  * anything fails, we log and return, signup must never break because a
  * courtesy email couldn't be sent.
  */
-
-type SmtpConfig = {
-  host: string;
-  port: number;
-  user: string;
-  pass: string;
-  from: string;
-  fromName: string;
-};
-
-/** Reads Brevo SMTP config from env; null (skip) if the essentials are absent. */
-function readSmtpConfig(): SmtpConfig | null {
-  const user = process.env.BREVO_SMTP_USER;
-  const pass = process.env.BREVO_SMTP_KEY;
-  const from = process.env.EMAIL_FROM;
-  if (!user || !pass || !from) return null;
-  return {
-    host: process.env.BREVO_SMTP_HOST || "smtp-relay.brevo.com",
-    port: Number(process.env.BREVO_SMTP_PORT || 587),
-    user,
-    pass,
-    from,
-    fromName: process.env.EMAIL_FROM_NAME || "Kuas Meda",
-  };
-}
 
 // The designed HTML lives in /public/email/welcome-email.html (single source of
 // truth, also used for previews). Fetch it over HTTP so this works the same in
@@ -74,45 +48,17 @@ const PLAIN_TEXT =
 export async function sendWelcomeEmail({ to }: { to: string }): Promise<void> {
   if (!to) return;
 
-  const cfg = readSmtpConfig();
-  if (!cfg) {
-    console.warn("[welcome-email] SMTP env not set; skipping welcome email");
-    return;
-  }
-
   const html = await loadTemplate();
   if (!html) {
     console.warn("[welcome-email] template not reachable; skipping");
     return;
   }
 
-  try {
-    const transporter = nodemailer.createTransport({
-      host: cfg.host,
-      port: cfg.port,
-      secure: cfg.port === 465, // 465 = implicit TLS; 587/2525 = STARTTLS
-      auth: { user: cfg.user, pass: cfg.pass },
-      // Never let a slow/unreachable relay hang the confirmation redirect.
-      connectionTimeout: 8000,
-      greetingTimeout: 8000,
-      socketTimeout: 10000,
-    });
-
-    await transporter.sendMail({
-      from: `"${cfg.fromName}" <${cfg.from}>`,
-      to,
-      replyTo: process.env.EMAIL_REPLY_TO || cfg.from,
-      subject: "Welcome to Kuas Meda",
-      html,
-      text: PLAIN_TEXT,
-      headers: {
-        // Nudge Gmail to treat this as a 1:1 transactional message (Primary tab)
-        // rather than bucket it with bulk/Promotions mail. Not a guarantee, 
-        // sender-domain auth (DKIM/DMARC) and lighter content matter far more.
-        "X-Entity-Ref-ID": randomUUID(),
-      },
-    });
-  } catch (error) {
-    console.error("[welcome-email] send failed:", error);
-  }
+  await sendEmail({
+    tag: "welcome-email",
+    to,
+    subject: "Welcome to Kuas Meda",
+    html,
+    text: PLAIN_TEXT,
+  });
 }

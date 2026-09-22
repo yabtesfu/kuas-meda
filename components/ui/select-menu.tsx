@@ -37,6 +37,8 @@ export function SelectMenu({
   onChange,
   disabled,
   className,
+  hintInTrigger = true,
+  menuMinWidth = 176,
   "aria-label": ariaLabel,
 }: {
   id?: string;
@@ -47,6 +49,10 @@ export function SelectMenu({
   onChange?: (value: string) => void;
   disabled?: boolean;
   className?: string;
+  /** False keeps a narrow trigger to the label alone, such as a dial code. */
+  hintInTrigger?: boolean;
+  /** The list is at least this wide, and never narrower than the trigger. */
+  menuMinWidth?: number;
   "aria-label"?: string;
 }) {
   const [inner, setInner] = useState(defaultValue ?? options[0]?.value ?? "");
@@ -78,14 +84,14 @@ export function SelectMenu({
     const below = window.innerHeight - r.bottom - 12;
     const above = r.top - 12;
     const up = below < 200 && above > below;
-    const width = Math.max(r.width, 176);
+    const width = Math.max(r.width, menuMinWidth);
     setPlace({
       left: Math.max(12, Math.min(r.left, window.innerWidth - width - 12)),
       width,
       maxHeight: Math.min(288, up ? above : below),
       ...(up ? { bottom: window.innerHeight - r.top + 6 } : { top: r.bottom + 6 }),
     });
-  }, [open]);
+  }, [open, menuMinWidth]);
 
   // Focus lands on the chosen option, scrolled into view.
   useEffect(() => {
@@ -169,7 +175,7 @@ export function SelectMenu({
       >
         <span className="min-w-0 truncate">
           {selected?.label}
-          {selected?.hint && (
+          {hintInTrigger && selected?.hint && (
             <span className="text-muted-foreground"> · {selected.hint}</span>
           )}
         </span>

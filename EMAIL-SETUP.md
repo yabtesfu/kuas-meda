@@ -4,7 +4,8 @@ How Kuas Meda sends mail, and why it is wired this way.
 
 Signup confirmations and password reset codes go out through **custom SMTP on
 Brevo**, using one verified sender and no purchased domain. Supabase Auth sends
-them; the app sends only the welcome email, over the same credentials.
+them; the app sends the welcome email and the field operator emails (a new
+operator's login, and a note to a promoted player) over the same credentials.
 
 ## Why the built in Supabase mailer is not enough
 

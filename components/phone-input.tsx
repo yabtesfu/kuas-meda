@@ -11,16 +11,19 @@
 
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import { SelectMenu } from "@/components/ui/select-menu";
 import { useT } from "@/lib/i18n";
 import { PHONE_COUNTRIES, normalizeLocalNumber, splitPhone } from "@/lib/phone-codes";
 
 export function PhoneInput({
   id,
   defaultValue,
+  onChange,
 }: {
   id: string;
   defaultValue: string | null;
+  /** The normalized number as it changes, for a parent that outlives the input. */
+  onChange?: (full: string) => void;
 }) {
   const t = useT();
   const initial = splitPhone(defaultValue);
@@ -29,27 +32,34 @@ export function PhoneInput({
 
   const full = local ? `+${code}${local}` : "";
 
+  function update(nextCode: string, nextLocal: string) {
+    setCode(nextCode);
+    setLocal(nextLocal);
+    onChange?.(nextLocal ? `+${nextCode}${nextLocal}` : "");
+  }
+
   return (
     <div>
       <div className="flex gap-2">
-        <Select
+        <SelectMenu
           aria-label={t("Country code", "የአገር ኮድ")}
           value={code}
-          onChange={(e) => setCode(e.target.value)}
-          className="w-[7.5rem] shrink-0"
-        >
-          {PHONE_COUNTRIES.map((c) => (
-            <option key={`${c.code}-${c.name}`} value={c.code}>
-              {c.flag} +{c.code}
-            </option>
-          ))}
-        </Select>
+          onChange={(next) => update(next, local)}
+          options={PHONE_COUNTRIES.map((c) => ({
+            value: c.code,
+            label: `+${c.code}`,
+            hint: c.name,
+          }))}
+          hintInTrigger={false}
+          menuMinWidth={236}
+          className="w-[6.25rem] shrink-0"
+        />
         <Input
           id={id}
           type="tel"
           inputMode="numeric"
           value={local}
-          onChange={(e) => setLocal(normalizeLocalNumber(e.target.value))}
+          onChange={(e) => update(code, normalizeLocalNumber(e.target.value))}
           placeholder="966331110"
           autoComplete="tel-national"
         />
