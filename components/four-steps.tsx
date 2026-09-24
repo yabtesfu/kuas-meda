@@ -190,7 +190,7 @@ export function FourSteps() {
   return (
     <section className="kx-section kx-canvas-dark border-t border-slate-200 dark:border-white/5">
       <div className="container">
-        <div className="flex flex-col items-center text-center">
+        <div className="kx-sd-rise flex flex-col items-center text-center">
           <svg width={180} height={46} viewBox="0 0 180 46" fill="#4ade80" aria-hidden>
             {feet.map((f) => (
               <g
@@ -216,12 +216,12 @@ export function FourSteps() {
 
         <div
           ref={gridRef}
-          className="mt-16 grid grid-cols-1 sm:grid-cols-2 lg:mt-24 lg:grid-cols-4"
+          className="kx-sd-stagger mt-16 grid grid-cols-1 sm:grid-cols-2 lg:mt-24 lg:grid-cols-4"
         >
           {steps.map((step) => (
             <div
               key={step.n}
-              className="fs-step relative flex min-h-[28rem] flex-col border-t border-slate-200 px-6 py-10 dark:border-white/10 sm:border-l"
+              className="fs-step kx-sd-rise relative flex min-h-[28rem] flex-col border-t border-slate-200 px-6 py-10 dark:border-white/10 sm:border-l"
             >
               <div className="fs-num text-[3.25rem] font-light leading-none">
                 {step.n}

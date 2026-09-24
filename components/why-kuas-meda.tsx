@@ -148,7 +148,7 @@ export function WhyKuasMeda() {
 
   return (
     <section className="kx-canvas-dark wkm-section">
-      <div className="wkm-headwrap">
+      <div className="wkm-headwrap kx-sd-rise">
         <DisplayTitle
           className="wkm-title-lg"
           text={t("Why", "ለምን")}
@@ -162,9 +162,9 @@ export function WhyKuasMeda() {
         </p>
       </div>
 
-      <div id="wkm-grid" ref={gridRef} className="wkm-grid">
+      <div id="wkm-grid" ref={gridRef} className="wkm-grid kx-sd-stagger">
         {cols.map((col) => (
-          <div className="wkm-col" key={col.title}>
+          <div className="wkm-col kx-sd-pop" key={col.title}>
             <span className="wkm-icon">
               <span className="wkm-icon-inner">
                 <col.icon size={60} color="#4ade80" strokeWidth={2} />

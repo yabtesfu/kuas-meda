@@ -35,8 +35,8 @@ export async function AboutContent({
       <section className="about-hero kx-canvas-dark">
         <div aria-hidden className="about-hero__grid" />
         <div aria-hidden className="about-hero__glow" />
-        <div aria-hidden className="about-hero__ring" />
-        <div aria-hidden className="about-hero__ring about-hero__ring--dashed" />
+        <div aria-hidden className="about-hero__ring kx-sd-drift" />
+        <div aria-hidden className="about-hero__ring about-hero__ring--dashed kx-sd-drift" />
         <WaterSurface />
         <Reveal className="relative mx-auto flex max-w-4xl flex-col items-center text-center">
           <span className="kx-eyebrow about-eyebrow-glow dark:border-white/15 dark:bg-white/10 dark:text-pitch-light">
@@ -73,7 +73,7 @@ export async function AboutContent({
         <div className="about-matchboard__inner">
         <div className="about-matchboard__panel">
         <ScaleField />
-        <Reveal className="about-matchboard__intro">
+        <Reveal className="about-matchboard__intro kx-sd-left">
           <span className="kx-eyebrow about-eyebrow-glow">
             {t("The city matchboard", "የከተማው የጨዋታ ሰሌዳ")}
           </span>
@@ -91,7 +91,7 @@ export async function AboutContent({
           </p>
         </Reveal>
 
-        <div className="about-matchboard__card">
+        <div className="about-matchboard__card kx-sd-right">
           <TiltCard className="about-console-tilt" max={4.5} rest={-0.45} lift={7} scale={1.012}>
           <div className="about-console">
             <div className="about-console__header">
@@ -124,32 +124,44 @@ export async function AboutContent({
               {[
                 {
                   icon: Search,
+                  // One hue per step, so the four read as a route rather than
+                  // four copies of the same row. Pitch green lands on the last
+                  // one, the step that is the product's promise.
+                  hue: "56 189 248",
                   title: t("Find the nearest pitch", "ቅርብ ሜዳውን ያግኙ"),
                   meta: t("Bole · 1.8 km away", "ቦሌ · 1.8 ኪ.ሜ ርቀት"),
                 },
                 {
                   icon: CalendarClock,
+                  hue: "245 158 11",
                   title: t("Pick a clear time slot", "ክፍት ሰዓት ይምረጡ"),
                   meta: t("18:30 · 7v7 pitch", "18:30 · 7v7 ሜዳ"),
                 },
                 {
                   icon: UserPlus,
+                  hue: "167 139 250",
                   title: t("Join the right group", "ተስማሚውን ቡድን ይቀላቀሉ"),
                   meta: t("2 places still open", "2 ቦታዎች ክፍት ናቸው"),
                 },
                 {
                   icon: Ticket,
+                  hue: "34 197 94",
                   title: t("Book and play", "ያስይዙ እና ይጫወቱ"),
                   meta: t("Booking confirmed", "ማስያዣ ተረጋግጧል"),
                 },
               ].map((row, index) => (
-                <div className="about-console__row" data-glow key={row.title}>
+                <div
+                  className="about-console__row"
+                  data-glow
+                  key={row.title}
+                  style={{ "--row-hue": row.hue } as React.CSSProperties}
+                >
                   <span className="about-console__row-icon">
                     <row.icon className="h-4 w-4" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-base font-semibold">{row.title}</p>
-                    <p className="truncate text-xs opacity-60">{row.meta}</p>
+                    <p className="about-console__row-title">{row.title}</p>
+                    <p className="about-console__row-meta">{row.meta}</p>
                   </div>
                   <span aria-hidden className="about-console__row-number">
                     0{index + 1}
@@ -176,7 +188,7 @@ export async function AboutContent({
       {/* 5. Smart matching: white in light theme, dark in dark theme */}
       <section className="kx-section bg-white dark:bg-navy">
         <div className="container">
-          <Reveal className="flex flex-col items-center text-center">
+          <Reveal className="kx-sd-rise flex flex-col items-center text-center">
             <div className="flex flex-wrap items-center justify-center gap-2">
               <DisplayTitle
                 className="max-w-[16ch] text-slate-900 dark:text-white"
@@ -216,7 +228,7 @@ export async function AboutContent({
 
       {/* 6. Closing CTA: dark card with the pitch artwork overhanging the top */}
       <section id="about-final" className="about-final">
-        <Reveal className="about-final__card">
+        <Reveal className="about-final__card kx-sd-pop">
           <Image
             src="/landing-page-assets/about-icon.png"
             alt=""

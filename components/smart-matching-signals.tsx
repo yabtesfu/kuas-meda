@@ -54,7 +54,7 @@ export function SmartMatchingSignals() {
   ];
 
   return (
-    <div className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="kx-sd-stagger mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {signals.map((signal, index) => (
         <SignalCard key={signal.kind} signal={signal} index={index} />
       ))}
@@ -79,7 +79,7 @@ function SignalCard({ signal, index }: { signal: Signal; index: number }) {
   }, []);
 
   return (
-    <Reveal delay={index * 90}>
+    <Reveal delay={index * 90} className="kx-sd-pop">
       <div
         ref={cardRef}
         data-play={playing ? "1" : undefined}
