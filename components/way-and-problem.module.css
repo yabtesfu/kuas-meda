@@ -1,417 +1,602 @@
 /* ---------------------------------------------------------------------------
- * "The Kuas Meda way" + "The problem": one frame, two staggered cards.
+ * "The problem" and "The Kuas Meda way", per the Landing Way Section template.
  *
- * The way card sits left; the problem card sits right and lower, so the pair
- * reads as a diagonal. The gap at the top right holds the app phone.
- *
- * A CSS Module, so nothing here can collide with globals.css. The card
- * internals keep their existing global classes (.kmw-*, .problem-*) and are
- * only re-tuned locally through :global() overrides scoped to .frame.
+ * A CSS Module, so nothing here can collide with globals.css. Both halves rise
+ * once on the way in (.isIn), and every hover effect sits behind a hover
+ * capable pointer: touch scrolling fires hover and active, which used to light
+ * rows up under the finger.
  * ------------------------------------------------------------------------ */
 
 .band {
   position: relative;
-  background-color: #070c10;
-  background-image: radial-gradient(
-    70rem 34rem at 62% 4%,
-    rgba(34, 197, 94, 0.09),
-    transparent 70%
-  );
-  color: #e9f0f2;
-  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  overflow: hidden;
+  padding: clamp(3.5rem, 7vw, 6rem) clamp(1.1rem, 4vw, 2.5rem);
+  isolation: isolate;
+  background:
+    radial-gradient(55% 45% at 12% 0%, rgba(34, 197, 94, 0.14), transparent 60%),
+    radial-gradient(45% 40% at 92% 100%, rgba(34, 197, 94, 0.1), transparent 60%),
+    #0b1220;
+  color: #f4f8fc;
 }
-
-.frame {
-  display: grid;
-  max-width: 1320px;
-  margin-inline: auto;
-  padding-inline: 28px;
-  gap: clamp(1.25rem, 2vw, 2rem);
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-}
-
-/* --- the two cards -------------------------------------------------------- */
-.card {
+.inner {
   position: relative;
-  border-radius: clamp(1rem, 1.4vw, 1.4rem);
-  padding: clamp(1rem, 1.5vw, 1.5rem);
-  background: linear-gradient(165deg, rgba(17, 27, 46, 0.9), rgba(10, 18, 32, 0.9));
-  box-shadow:
-    0 40px 80px -46px rgba(0, 0, 0, 0.9),
-    0 20px 60px -40px rgba(34, 197, 94, 0.35);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+/* The handover from the hero: a green horizon that lifts and brightens as the
+   band arrives. Scroll driven, so it tracks the scroll instead of a timer. */
+.horizon {
+  position: absolute;
+  inset: -20% 0 auto;
+  height: 60%;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(60% 100% at 50% 0%, rgba(34, 197, 94, 0.22), transparent 70%);
+  opacity: 0;
+  translate: 0 -40px;
+}
+@supports (animation-timeline: view()) {
+  .horizon {
+    animation: horizon linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 90%;
+  }
+  .clip {
+    animation: drift linear both;
+    animation-timeline: view();
+    animation-range: entry 0% exit 100%;
+  }
+}
+@keyframes horizon {
+  from { opacity: 0; translate: 0 -40px; }
+  to { opacity: 1; translate: 0 0; }
+}
+/* The footage drifts against the scroll, so the card has depth on the way past. */
+@keyframes drift {
+  from { scale: 1.12; translate: 0 -2%; }
+  to { scale: 1.12; translate: 0 2%; }
 }
 
-.way {
-  grid-column: 1 / span 7;
-  grid-row: 1;
-  align-self: start;
-}
-.problem {
-  grid-column: 3 / span 10;
-  grid-row: 2;
-  margin-top: clamp(-4rem, -4vw, -1rem);
-}
-.slot {
-  position: relative;
-  grid-column: 8 / span 5;
-  grid-row: 1;
-  justify-self: center;
-  align-self: center;
-  width: min(100%, 14.5rem);
-  aspect-ratio: 340 / 700;
-}
-
-/* --- headings ------------------------------------------------------------- */
+/* --- shared type ---------------------------------------------------------- */
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  border: 1px solid rgba(61, 220, 126, 0.35);
+  gap: 0.55rem;
+  padding: 0.45rem 1rem;
   border-radius: 999px;
-  padding: 5px 11px;
-  background: rgba(34, 197, 94, 0.1);
-  color: #3ddc7e;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.16em;
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  background: rgba(34, 197, 94, 0.12);
+  color: #4ade80;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
-.eyebrowDot {
+.eyebrowAlert {
+  padding: 0.35rem 0.8rem;
+  border-color: rgba(248, 113, 113, 0.4);
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+  font-size: 0.68rem;
+}
+.title {
+  margin: 1rem 0 0;
+  max-width: 15ch;
+  font-size: clamp(1.9rem, 4vw, 3.2rem);
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+}
+.accentAlert {
+  color: #f87171;
+}
+.lead {
+  margin: 0;
+  max-width: 36ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.78);
+  text-wrap: pretty;
+}
+.dot {
   width: 7px;
   height: 7px;
-  flex: none;
   border-radius: 999px;
-  background: #2fd66f;
-  box-shadow: 0 0 10px #2fd66f;
+  background: #4ade80;
+  box-shadow: 0 0 10px #4ade80;
 }
-.alert {
-  border-color: rgba(248, 113, 113, 0.3);
-  background: rgba(248, 113, 113, 0.12);
-  color: #fca5a5;
-}
-.alert .eyebrowDot {
-  background: #f87171;
-  box-shadow: 0 0 10px #f87171;
-}
-/* The Anton editorial tier (dotted İ) at a size that carries a whole card. */
-.title {
-  margin: clamp(0.7rem, 1vw, 0.95rem) 0 clamp(0.7rem, 1vw, 0.9rem);
-  color: #f4f8fc;
-  font-size: clamp(1.1rem, 1.7vw, 1.65rem);
-  /* Looser than the 0.92 default: at this size the İ dots of the Turkish
-   * uppercase need headroom, or the line above shaves them off. */
-  line-height: 1.02;
-  max-width: 15ch;
-}
-
-/* --- the problem card's own two columns ---------------------------------- */
-.problemBody {
-  display: grid;
-  align-items: center;
-  gap: clamp(1rem, 2vw, 1.75rem);
-  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
-}
-.clip {
+/* A live pulse: one ring expanding out from under a solid core. */
+.ping {
   position: relative;
-  overflow: hidden;
-  /* The clip's own 756x396 frame. Anything else crops the play out of shot. */
-  aspect-ratio: 756 / 396;
-  border: 1px solid rgba(94, 234, 138, 0.14);
-  border-radius: clamp(1rem, 1.6vw, 1.4rem);
-  background: #0a1220;
-  box-shadow: 0 30px 60px -32px rgba(0, 0, 0, 0.85);
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
 }
-
-/* --- the phone ------------------------------------------------------------ */
-.phone {
+.ping > span {
   position: absolute;
   inset: 0;
+  border-radius: 999px;
+  background: currentColor;
+}
+.ping > span:first-child {
+  animation: ping 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes ping {
+  from { transform: scale(1); opacity: 0.7; }
+  to { transform: scale(2.6); opacity: 0; }
+}
+
+.icon13 { width: 13px; height: 13px; flex-shrink: 0; }
+.icon14 { width: 14px; height: 14px; }
+.icon16 { width: 16px; height: 16px; }
+.icon18 { width: 18px; height: 18px; }
+
+/* --- the reveal ----------------------------------------------------------- */
+.problem,
+.divider,
+.way {
+  opacity: 0;
+  translate: 0 22px;
+  scale: 0.985;
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    translate 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    scale 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.isIn {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+
+/* --- the problem card ----------------------------------------------------- */
+.problem {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+/* The match footage is the card's own backdrop; the scrim above it is what
+   makes the type legible while it plays. */
+.clip,
+.clipScrim {
+  position: absolute;
+  inset: 0;
+}
+.clip video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.3) contrast(1.05);
+}
+/* Dark enough for the type, open enough that the match still plays through. */
+.clipScrim {
+  background: linear-gradient(180deg, rgba(11, 18, 32, 0.62), rgba(11, 18, 32, 0.88) 62%);
+}
+.problemBody {
+  position: relative;
+  padding: clamp(1.75rem, 4vw, 3rem);
+}
+.problemHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+}
+
+.pains {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 1rem;
+  margin: clamp(1.75rem, 3.5vw, 2.5rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pain {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition:
+    border-color 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    translate 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.painOn {
+  border-color: rgba(74, 222, 128, 0.5);
+  background: rgba(34, 197, 94, 0.12);
+  translate: 0 -4px;
+}
+.painTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.painChip {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 999px;
+  background: rgba(var(--tint), 0.16);
+  color: rgb(var(--tint));
+  transition: background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.35s;
+}
+.painOn .painChip {
+  background: rgba(74, 222, 128, 0.2);
+  color: #4ade80;
+}
+.painNum {
+  font-family: var(--font-anton), var(--font-ethiopic), system-ui, sans-serif;
+  font-size: 1.5rem;
+  color: rgba(255, 255, 255, 0.18);
+  transition: color 0.35s;
+}
+.painOn .painNum {
+  color: rgba(74, 222, 128, 0.55);
+}
+.painText {
+  flex: 1 1 auto;
+  margin: 1rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.88);
+  text-wrap: pretty;
+}
+.painTag {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+  transition: color 0.35s;
+}
+.painOn .painTag {
+  color: #4ade80;
+}
+
+/* --- the handover --------------------------------------------------------- */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: clamp(2.5rem, 5vw, 3.75rem) 0;
+  transition-delay: 0.1s;
+}
+.rule {
+  flex: 1 1 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(74, 222, 128, 0.5));
+  scale: 0 1;
+  transform-origin: right;
+  transition: scale 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s;
+}
+.ruleEnd {
+  background: linear-gradient(270deg, transparent, rgba(74, 222, 128, 0.5));
+  transform-origin: left;
+}
+.isIn .rule {
+  scale: 1 1;
+}
+.nudge {
+  animation: nudge 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes nudge {
+  0%, 100% { translate: 0 0; opacity: 0.55; }
+  50% { translate: 0 5px; opacity: 1; }
+}
+
+/* --- the way -------------------------------------------------------------- */
+.way {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+  align-items: center;
+  transition-delay: 0.15s;
+}
+.stage {
+  --phone-w: min(268px, 72vw);
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 1rem 0;
+}
+.glow {
+  position: absolute;
+  width: min(420px, 90%);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(34, 197, 94, 0.28), transparent 65%);
+  filter: blur(10px);
+}
+.phone {
+  position: relative;
+  width: var(--phone-w);
   animation: float 7s ease-in-out infinite;
 }
-.phoneGlow {
-  position: absolute;
-  top: 8%;
-  left: 8%;
-  width: 84%;
-  height: 84%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(34, 197, 94, 0.22), transparent);
-  pointer-events: none;
-}
 @keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
 }
-
-/* --- local re-tuning of the shared card internals ------------------------- */
-.frame :global(.kmw-list) {
-  margin-top: clamp(0.6rem, 1vw, 0.9rem);
-}
-.frame :global(.kmw-item) {
-  padding-block: clamp(0.5rem, 0.8vw, 0.7rem);
-}
-.frame :global(.kmw-item__icon) {
-  border-color: rgba(61, 220, 126, 0.28);
-  background: rgba(34, 197, 94, 0.12);
-  color: #3ddc7e;
-}
-.frame :global(.kmw-item__title) {
-  color: #f4f8fc;
-  font-size: clamp(0.8rem, 0.95vw, 0.88rem);
-}
-.frame :global(.kmw-item__body) {
-  color: rgba(226, 235, 245, 0.68);
-  font-size: clamp(0.8rem, 0.92vw, 0.88rem);
-}
-.frame :global(.kmw-item:hover),
-.frame :global(.kmw-item:focus-visible) {
-  background: rgba(255, 255, 255, 0.05);
-}
-.frame :global(.problem-list) {
+.floatChip {
+  position: absolute;
+  right: max(0px, calc(50% - var(--phone-w) / 2 - 92px));
+  top: 7%;
   display: flex;
-  min-width: 0;
-  flex-direction: column;
-  list-style: none;
-  padding: 0;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  background: rgba(16, 28, 46, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 16px 36px -16px rgba(0, 0, 0, 0.7);
+  color: #4ade80;
+  font-size: 0.72rem;
+  font-weight: 700;
+  animation: chipFloat 5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
-.frame :global(.problem-item__text) {
-  color: rgba(226, 235, 245, 0.72);
+@keyframes chipFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -8px; }
 }
-.frame :global(.problem-visual__media) {
-  display: block;
-  height: 100%;
+
+.features {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1.75rem;
+}
+.feature {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
   width: 100%;
-  object-fit: cover;
+  padding: 1.05rem 1.15rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+  overflow: hidden;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    translate 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.featureOn {
+  border-color: rgba(74, 222, 128, 0.42);
+  background: rgba(34, 197, 94, 0.1);
+  translate: 4px 0;
+}
+.feature:focus-visible {
+  outline: 2px solid var(--kx-pitch-light, #4ade80);
+  outline-offset: 2px;
+}
+.featureChip {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #4ade80;
+  transition:
+    background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.35s,
+    scale 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.featureOn .featureChip {
+  background: #22c55e;
+  color: #0b1220;
+  scale: 1.06;
+}
+.featureBody {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.featureTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.featureTitle {
+  font-family: var(--font-heavy), var(--font-ethiopic), system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 0.88rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.featureTag {
+  flex-shrink: 0;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+  transition: color 0.35s;
+}
+.featureOn .featureTag {
+  color: #4ade80;
+}
+.featureText {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.72);
+}
+/* The clock: when it finishes drawing, the next feature takes over. */
+.fill {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, #22c55e, #4ade80);
+  transform-origin: left;
+  animation-name: fill;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@keyframes fill {
+  from { scale: 0 1; }
+  to { scale: 1 1; }
 }
 
-/* --- responsive ----------------------------------------------------------- */
-@media (max-width: 1023.98px) {
-  .frame {
-    grid-template-columns: minmax(0, 1fr);
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: 1.75rem;
+}
+.ctaGhost {
+  font-family: var(--font-heavy), var(--font-ethiopic), system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  color: #f4f8fc;
+  text-decoration: none;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+  padding-bottom: 3px;
+  transition: color 0.25s, border-color 0.25s;
+}
+
+/* --- pointer only: touch scrolling fires hover, which read as jank -------- */
+@media (hover: hover) and (pointer: fine) {
+  .pain:hover {
+    border-color: rgba(74, 222, 128, 0.5);
   }
-  .way,
-  .problem,
-  .slot {
-    grid-column: 1;
-    grid-row: auto;
-    margin-top: 0;
+  .feature:hover {
+    border-color: rgba(74, 222, 128, 0.42);
   }
-  .slot {
-    order: -1;
-    width: min(100%, 15rem);
-    justify-self: center;
-  }
-  .problemBody {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .tv {
-    max-width: 17rem;
-    margin-inline: auto;
-    width: 100%;
+  .ctaGhost:hover {
+    color: #4ade80;
+    border-bottom-color: #4ade80;
   }
 }
+
 @media (max-width: 640px) {
-  .frame {
-    padding-inline: 20px;
+  .title {
+    font-size: clamp(1.7rem, 8vw, 2.2rem);
+  }
+  .floatChip {
+    right: 0;
+    top: 4%;
   }
 }
-
 
 @media (prefers-reduced-motion: reduce) {
-  .phone {
+  .problem,
+  .divider,
+  .way,
+  .rule {
+    transition: none;
+  }
+  .horizon,
+  .clip {
     animation: none;
+  }
+  .phone,
+  .floatChip,
+  .nudge,
+  .ping > span:first-child {
+    animation: none;
+  }
+  .fill {
+    animation-duration: 1ms;
   }
 }
 
 /* --- light theme ----------------------------------------------------------
- * Dark is the authored default above; in light mode the band sits on the same
- * near-white canvas as the rest of the site (#f5faf6), with white cards and
- * ink text. The footage clip and the phone keep their own hardware colors. */
+ * The band follows the toggle: the canvas goes near white, the copy takes ink
+ * and the glass turns solid. The problem card is the exception, it sits on
+ * match footage, so its inside stays dark like any type over photography. */
 :global(html:not(.dark)) .band {
-  background-color: #f5faf6;
-  background-image: radial-gradient(
-    70rem 34rem at 62% 4%,
-    rgba(34, 197, 94, 0.07),
-    transparent 70%
-  );
+  background:
+    radial-gradient(55% 45% at 12% 0%, rgba(34, 197, 94, 0.1), transparent 60%),
+    radial-gradient(45% 40% at 92% 100%, rgba(34, 197, 94, 0.08), transparent 60%),
+    #f5faf6;
   color: #0b1220;
-}
-:global(html:not(.dark)) .card {
-  background: linear-gradient(165deg, #ffffff, #fafdfb);
-  box-shadow:
-    0 40px 80px -46px rgba(15, 23, 42, 0.28),
-    0 20px 60px -40px rgba(34, 197, 94, 0.16);
 }
 :global(html:not(.dark)) .eyebrow {
-  border-color: rgba(22, 163, 74, 0.3);
-  background: #e7f6ec;
+  border-color: rgba(22, 163, 74, 0.35);
+  background: rgba(34, 197, 94, 0.1);
   color: #15803d;
 }
-:global(html:not(.dark)) .eyebrowDot {
+:global(html:not(.dark)) .dot {
   background: #16a34a;
-  box-shadow: 0 0 8px rgba(22, 163, 74, 0.55);
+  box-shadow: 0 0 10px rgba(22, 163, 74, 0.6);
 }
-:global(html:not(.dark)) .alert {
-  border-color: rgba(220, 38, 38, 0.25);
-  background: #fdecec;
-  color: #b91c1c;
+:global(html:not(.dark)) .rule {
+  background: linear-gradient(90deg, transparent, rgba(22, 163, 74, 0.45));
 }
-:global(html:not(.dark)) .alert .eyebrowDot {
-  background: #dc2626;
-  box-shadow: 0 0 8px rgba(220, 38, 38, 0.45);
+:global(html:not(.dark)) .ruleEnd {
+  background: linear-gradient(270deg, transparent, rgba(22, 163, 74, 0.45));
 }
-:global(html:not(.dark)) .title {
+/* The way half only: the problem card keeps its own dark interior. */
+:global(html:not(.dark)) .way .title {
   color: #0b1220;
 }
-:global(html:not(.dark)) .clip {
-  border-color: rgba(15, 23, 42, 0.1);
-}
-:global(html:not(.dark)) .phoneGlow {
-  background: radial-gradient(closest-side, rgba(34, 197, 94, 0.14), transparent);
-}
-:global(html:not(.dark)) .frame :global(.kmw-item) {
-  border-top-color: rgba(15, 23, 42, 0.08);
-}
-:global(html:not(.dark)) .frame :global(.kmw-item__icon) {
-  border-color: rgba(22, 163, 74, 0.28);
-  background: #e7f6ec;
+:global(html:not(.dark)) .way .title :global(.kx-editorial__accent) {
   color: #15803d;
 }
-:global(html:not(.dark)) .frame :global(.kmw-item__title) {
-  color: #0b1220;
-}
-:global(html:not(.dark)) .frame :global(.kmw-item__body) {
+:global(html:not(.dark)) .way .lead {
   color: #52606f;
 }
-:global(html:not(.dark)) .frame :global(.kmw-item:hover),
-:global(html:not(.dark)) .frame :global(.kmw-item:focus-visible) {
-  background: rgba(15, 23, 42, 0.04);
+:global(html:not(.dark)) .feature {
+  border-color: rgba(15, 23, 42, 0.1);
+  background: #ffffff;
+  box-shadow: 0 18px 40px -32px rgba(15, 23, 42, 0.45);
 }
-:global(html:not(.dark)) .frame :global(.problem-item) {
-  border-bottom-color: rgba(15, 23, 42, 0.08);
+:global(html:not(.dark)) .featureOn {
+  border-color: rgba(22, 163, 74, 0.45);
+  background: #f1fbf4;
 }
-:global(html:not(.dark)) .frame :global(.problem-item__icon) {
-  border-color: rgba(220, 38, 38, 0.2);
-  background: #fdecec;
-  color: #b91c1c;
+:global(html:not(.dark)) .featureChip {
+  background: rgba(15, 23, 42, 0.06);
+  color: #15803d;
 }
-:global(html:not(.dark)) .frame :global(.problem-item__text) {
+:global(html:not(.dark)) .featureOn .featureChip {
+  background: #16a34a;
+  color: #ffffff;
+}
+:global(html:not(.dark)) .featureTag {
+  color: rgba(15, 23, 42, 0.45);
+}
+:global(html:not(.dark)) .featureOn .featureTag {
+  color: #15803d;
+}
+:global(html:not(.dark)) .featureText {
   color: #52606f;
 }
-:global(html:not(.dark)) .frame :global(.problem-item:hover),
-:global(html:not(.dark)) .frame :global(.problem-item:focus-visible) {
-  background: rgba(15, 23, 42, 0.04);
+:global(html:not(.dark)) .glow {
+  background: radial-gradient(circle, rgba(34, 197, 94, 0.2), transparent 65%);
 }
-:global(html:not(.dark)) .frame :global(.problem-item:hover .problem-item__text),
-:global(html:not(.dark)) .frame :global(.problem-item:focus-visible .problem-item__text) {
+:global(html:not(.dark)) .ctaGhost {
   color: #0b1220;
-}
-
-/* --- watermarks, the TV case, and cards that answer the hand --------------- */
-.card {
-  overflow: hidden;
-  translate: 0 0;
-  scale: 1;
-  rotate: 0deg;
-  /* Standalone translate/scale/rotate: the Reveal animation owns transform,
-     which was swallowing a transform based hover outright. */
-  transition:
-    translate 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-    scale 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-    rotate 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.45s ease;
+  border-bottom-color: rgba(11, 18, 32, 0.25);
 }
 @media (hover: hover) and (pointer: fine) {
-  .card:hover {
-    translate: 0 -8px;
-    scale: 1.008;
+  :global(html:not(.dark)) .ctaGhost:hover {
+    color: #15803d;
+    border-bottom-color: #15803d;
   }
-  .card:active {
-    translate: 0 -2px;
-    scale: 0.988;
-    transition-duration: 0.15s;
-  }
-  .way:hover {
-    box-shadow:
-      0 50px 96px -48px rgba(0, 0, 0, 0.9),
-      0 26px 70px -30px rgba(34, 197, 94, 0.55);
-  }
-  .way:active {
-    box-shadow:
-      0 30px 70px -40px rgba(0, 0, 0, 0.9),
-      0 0 0 3px rgba(74, 222, 128, 0.35),
-      0 0 60px rgba(34, 197, 94, 0.4);
-  }
-  .problem:hover {
-    rotate: -0.35deg;
-    box-shadow:
-      0 50px 96px -48px rgba(0, 0, 0, 0.9),
-      0 26px 76px -26px rgba(248, 113, 113, 0.5);
-  }
-  .problem:active {
-    box-shadow:
-      0 30px 70px -40px rgba(0, 0, 0, 0.9),
-      0 0 0 3px rgba(248, 113, 113, 0.35),
-      0 0 60px rgba(248, 113, 113, 0.38);
-  }
-}
-
-.mark {
-  position: absolute;
-  right: clamp(0.5rem, 2vw, 1.5rem);
-  bottom: clamp(0.5rem, 2vw, 1.25rem);
-  width: clamp(6rem, 10vw, 8.5rem);
-  height: auto;
-  color: rgba(74, 222, 128, 0.1);
-  pointer-events: none;
-}
-.markProblem {
-  bottom: auto;
-  top: clamp(0.75rem, 2vw, 1.5rem);
-  right: clamp(0.75rem, 2vw, 2rem);
-  width: clamp(5.5rem, 9vw, 7.5rem);
-  color: rgba(248, 113, 113, 0.11);
-}
-:global(html:not(.dark)) .mark { color: rgba(11, 18, 32, 0.07); }
-:global(html:not(.dark)) .markProblem { color: rgba(190, 18, 60, 0.08); }
-
-/* The footage sits in a TV: bezel, glare, neck and foot. */
-.tv { position: relative; }
-.clip {
-  /* Graphite, not black: the case must read on the dark card too. */
-  border: 8px solid #26334a;
-  outline: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 1.2rem;
-  box-shadow: 0 24px 48px -26px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-}
-.clip::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(115deg, rgba(255, 255, 255, 0.09), transparent 34%);
-  pointer-events: none;
-}
-.tvNeck,
-.tvFoot {
-  display: block;
-  margin-inline: auto;
-  background: #26334a;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
-.tvNeck { width: 12%; height: 11px; border-radius: 0 0 4px 4px; }
-.tvFoot { width: 40%; height: 8px; border-radius: 999px; margin-top: 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 14px rgba(0, 0, 0, 0.4); }
-:global(html:not(.dark)) .clip { border-color: #1f2937; outline-color: rgba(255, 255, 255, 0.1); }
-:global(html:not(.dark)) .tvNeck,
-:global(html:not(.dark)) .tvFoot { background: #1f2937; }
-
-@media (prefers-reduced-motion: reduce) {
-  .card { transition: none; }
-  .card:hover,
-  .card:active { translate: 0 0; scale: 1; rotate: 0deg; }
 }

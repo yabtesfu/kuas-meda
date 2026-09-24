@@ -145,303 +145,6 @@
 
 }
 
-/* ---- Landing problem: media card beside the copy (two separate blocks,
- * no wrapper card, so the band reads like the rest of the dark sections) ---- */
-.problem-band {
-  background:
-    radial-gradient(70rem 32rem at 50% 0%, rgba(34, 197, 94, 0.08), transparent 70%),
-    #0b1220;
-}
-.problem-showcase {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(2.25rem, 4.5vw, 4.5rem);
-  min-width: 0;
-  max-width: 68rem;
-  margin-inline: auto;
-  font-family: var(--font-sans), var(--font-ethiopic), system-ui, sans-serif;
-}
-/* The media block: its own small card. The ratio matches the clip's cropped
- * frame (378x198) exactly, so `cover` never has to trim anything, and the
- * box stays under the 756px-wide encode for a crisp 2x on retina. */
-.problem-visual {
-  position: relative;
-  width: 100%;
-  max-width: 23rem;
-  aspect-ratio: 21 / 11;
-  overflow: hidden;
-  border: 1px solid rgba(94, 234, 138, 0.14);
-  border-radius: clamp(1.1rem, 1.8vw, 1.5rem);
-  background: #0a1220;
-  box-shadow:
-    0 30px 60px -32px rgba(0, 0, 0, 0.85),
-    0 18px 55px -34px rgba(34, 197, 94, 0.5);
-  transition: box-shadow 0.5s ease, border-color 0.5s ease;
-}
-/* No transforms or filters on the clip itself, anything animating above it
- * forces a re-raster every frame, which is what made playback stutter. */
-.problem-visual__media {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  background: #0a1220;
-}
-.problem-copy {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  justify-content: center;
-}
-.problem-alert {
-  position: relative;
-  display: inline-flex;
-  width: fit-content;
-  align-items: center;
-  gap: 0.55rem;
-  border: 1px solid rgba(248, 113, 113, 0.28);
-  border-radius: 999px;
-  padding: 0.5rem 1rem;
-  background: rgba(248, 113, 113, 0.1);
-  color: #fca5a5;
-  cursor: default;
-  font-size: clamp(0.65rem, 0.85vw, 0.73rem);
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  line-height: 1;
-  text-transform: uppercase;
-  outline: none;
-  transition:
-    color 0.25s ease,
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.25s ease,
-    transform 0.25s ease;
-}
-.problem-alert__dot {
-  width: 0.42rem;
-  height: 0.42rem;
-  flex: none;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
-}
-.problem-alert:hover,
-.problem-alert:focus-visible {
-  border-color: rgba(248, 113, 113, 0.85);
-  background: #b42318;
-  color: #fff7f5;
-  transform: translateY(-2px);
-  animation: problem-alert-glow 1.15s ease-in-out infinite alternate;
-}
-.problem-alert:hover .problem-alert__dot,
-.problem-alert:focus-visible .problem-alert__dot {
-  animation: problem-alert-dot 1.15s ease-out infinite;
-}
-.problem-title {
-  max-width: 18ch;
-  margin: var(--kx-s-4) 0 var(--kx-s-3);
-  color: #f4f8fc;
-  font-size: var(--kx-t-h2);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-  text-wrap: balance;
-}
-.problem-list {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-}
-.problem-item {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(0.6rem, 1vw, 0.8rem);
-  min-width: 0;
-  padding: clamp(0.45rem, 0.7vw, 0.6rem) 0;
-  border-radius: 0.65rem;
-  cursor: default;
-  outline: none;
-  translate: 0 0;
-  transition: opacity 0.25s ease, translate 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.problem-item::before {
-  content: "";
-  position: absolute;
-  inset: -1px -0.7rem;
-  z-index: -1;
-  border-radius: 0.65rem;
-  background: rgba(248, 113, 113, 0.08);
-  box-shadow: 0 15px 36px -28px rgba(2, 6, 23, 0.55);
-  opacity: 0;
-  transition: opacity 0.22s ease;
-}
-@media (hover: hover) and (pointer: fine) {
-  .problem-item:hover::before,
-  .problem-item:focus-visible::before { opacity: 1; }
-}
-html:not(.dark) .problem-item::before { background: rgba(190, 18, 60, 0.06); }
-.problem-item__icon {
-  display: grid;
-  width: calc(var(--kx-icon-badge) - 10px);
-  height: calc(var(--kx-icon-badge) - 10px);
-  flex: none;
-  place-items: center;
-  border: 1px solid rgba(248, 113, 113, 0.18);
-  border-radius: 50%;
-  background: rgba(248, 113, 113, 0.1);
-  color: #fca5a5;
-  transition:
-    color 0.38s ease,
-    background-color 0.38s ease,
-    border-color 0.38s ease,
-    box-shadow 0.38s ease,
-    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.problem-item__icon svg {
-  width: calc(var(--kx-icon-sm) - 3px);
-  height: calc(var(--kx-icon-sm) - 3px);
-  stroke-width: 2.1;
-}
-.problem-item__text {
-  color: rgba(226, 235, 245, 0.72);
-  font-size: clamp(0.8rem, 0.92vw, 0.88rem);
-  font-weight: 500;
-  line-height: 1.5;
-  text-wrap: pretty;
-  transition: color 0.3s ease;
-}
-@media (hover: hover) and (pointer: fine) {
-  .problem-list:has(.problem-item:hover) .problem-item:not(:hover),
-  .problem-list:has(.problem-item:focus-visible) .problem-item:not(:focus-visible) {
-    opacity: 0.45;
-  }
-}
-@media (hover: hover) and (pointer: fine) {
-  .problem-item:hover,
-  .problem-item:focus-visible {
-    z-index: 1;
-    translate: 0.4rem 0;
-  }
-}
-/* Warm family tints per row, matching solid fills on hover. */
-.problem-item:nth-child(2) .problem-item__icon { border-color: rgba(251, 146, 60, 0.28); background: rgba(251, 146, 60, 0.12); color: #fb923c; }
-.problem-item:nth-child(3) .problem-item__icon { border-color: rgba(251, 191, 36, 0.28); background: rgba(251, 191, 36, 0.12); color: #fbbf24; }
-.problem-item:nth-child(4) .problem-item__icon { border-color: rgba(251, 113, 133, 0.3); background: rgba(251, 113, 133, 0.12); color: #fb7185; }
-html:not(.dark) .problem-item:nth-child(2) .problem-item__icon { color: #c2410c; }
-html:not(.dark) .problem-item:nth-child(3) .problem-item__icon { color: #b45309; }
-html:not(.dark) .problem-item:nth-child(4) .problem-item__icon { color: #be123c; }
-@media (hover: hover) and (pointer: fine) {
-  .problem-item:nth-child(2):hover .problem-item__icon,
-  .problem-item:nth-child(2):focus-visible .problem-item__icon { border-color: #c2410c; background: #c2410c; box-shadow: 0 0 0 0.3rem rgba(194, 65, 12, 0.15), 0 0 1.4rem rgba(194, 65, 12, 0.32); }
-}
-@media (hover: hover) and (pointer: fine) {
-  .problem-item:nth-child(3):hover .problem-item__icon,
-  .problem-item:nth-child(3):focus-visible .problem-item__icon { border-color: #b45309; background: #b45309; box-shadow: 0 0 0 0.3rem rgba(180, 83, 9, 0.15), 0 0 1.4rem rgba(180, 83, 9, 0.32); }
-}
-@media (hover: hover) and (pointer: fine) {
-  .problem-item:nth-child(4):hover .problem-item__icon,
-  .problem-item:nth-child(4):focus-visible .problem-item__icon { border-color: #be123c; background: #be123c; box-shadow: 0 0 0 0.3rem rgba(190, 18, 60, 0.15), 0 0 1.4rem rgba(190, 18, 60, 0.32); }
-}
-/* The problem card is white on the light canvas; the copy takes ink there. */
-html:not(.dark) .problem-item__text { color: rgba(30, 41, 59, 0.78); }
-@media (hover: hover) and (pointer: fine) {
-  html:not(.dark) .problem-item:hover .problem-item__text,
-  html:not(.dark) .problem-item:focus-visible .problem-item__text { color: #0b1220; }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .problem-item:hover .problem-item__icon,
-  .problem-item:focus-visible .problem-item__icon {
-    border-color: #b42318;
-    background: #b42318;
-    color: #fff7f5;
-    box-shadow:
-      0 0 0 0.3rem rgba(180, 35, 24, 0.15),
-      0 0 1.4rem rgba(220, 38, 38, 0.3);
-    transform: scale(1.08) rotate(-5deg);
-  }
-}
-@media (hover: hover) and (pointer: fine) {
-  .problem-item:hover .problem-item__text,
-  .problem-item:focus-visible .problem-item__text {
-    color: #f4f8fc;
-  }
-}
-/* Hovering a problem answers on the media card via its frame only, the video
- * pixels are never touched, so the clip keeps playing at full frame rate. */
-.problem-showcase:has(.problem-item:is(:hover, :focus-visible)) .problem-visual {
-  border-color: rgba(248, 113, 113, 0.45);
-  box-shadow:
-    0 30px 60px -32px rgba(0, 0, 0, 0.85),
-    0 0 0 1px rgba(248, 113, 113, 0.22),
-    0 18px 55px -30px rgba(220, 38, 38, 0.55);
-}
-
-@keyframes problem-alert-glow {
-  from {
-    box-shadow:
-      0 0 0 1px rgba(248, 113, 113, 0.46),
-      0 0 1rem rgba(220, 38, 38, 0.45);
-  }
-  to {
-    box-shadow:
-      0 0 0 3px rgba(248, 113, 113, 0.2),
-      0 0 2rem rgba(239, 68, 68, 0.82);
-  }
-}
-@keyframes problem-alert-dot {
-  0% { box-shadow: 0 0 0 0 rgba(254, 202, 202, 0.75); }
-  75%, 100% { box-shadow: 0 0 0 0.55rem rgba(254, 202, 202, 0); }
-}
-
-@media (max-width: 899.98px) {
-  .problem-showcase {
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(1.75rem, 5vw, 2.5rem);
-  }
-  .problem-visual {
-    max-width: 26rem;
-    margin-inline: auto;
-  }
-  .problem-title { max-width: 16ch; }
-}
-
-@media (max-width: 520px) {
-  .problem-visual { max-width: 100%; }
-  .problem-item:hover,
-  .problem-item:focus-visible {
-    padding-inline: 0.4rem;
-    transform: translateX(0.15rem);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .problem-alert,
-  .problem-alert__dot,
-  .problem-item,
-  .problem-item__icon,
-  .problem-item__text,
-  .problem-visual {
-    animation: none !important;
-    transition: none !important;
-  }
-  .problem-alert:hover,
-  .problem-alert:focus-visible,
-  .problem-item:hover,
-  .problem-item:focus-visible,
-  .problem-item:hover .problem-item__icon,
-  .problem-item:focus-visible .problem-item__icon,
-  .problem-item:hover .problem-item__text,
-  .problem-item:focus-visible .problem-item__text {
-    transform: none !important;
-  }
-}
-
 /* ---- Landing "How it works": scroll-driven alternating timeline ---- */
 .hiw-font {
   font-family: var(--font-sans), var(--font-ethiopic), system-ui, sans-serif;
@@ -1142,240 +845,6 @@ html:not(.dark) .bfe-cta:hover {
   background: #e7f6ec;
   box-shadow: 0 0 20px rgba(22, 163, 74, 0.18);
   color: #15803d;
-}
-
-/* ---- Landing "The Kuas Meda way": open points + floating phone ---- */
-.kmw-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(1.75rem, 4vw, 2.5rem);
-  max-width: 66rem;
-  margin-inline: auto;
-  font-family: var(--font-sans), var(--font-ethiopic), system-ui, sans-serif;
-}
-@media (min-width: 900px) {
-  .kmw-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 21rem);
-    gap: clamp(1.5rem, 3vw, 3rem);
-  }
-}
-/* No card, the copy sits directly on the section, close to the phone. */
-.kmw-copy {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  justify-content: center;
-}
-.kmw-title {
-  margin-top: var(--kx-s-4);
-  max-width: 16ch;
-  font-size: var(--kx-t-h2);
-  line-height: 1.06;
-  letter-spacing: -0.02em;
-  font-weight: 800;
-  color: hsl(var(--foreground));
-  text-wrap: balance;
-}
-.kmw-list {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  margin-top: clamp(1.25rem, 2.2vw, 1.9rem);
-  list-style: none;
-  padding: 0;
-}
-.kmw-item {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: flex-start;
-  gap: clamp(0.6rem, 1vw, 0.8rem);
-  min-width: 0;
-  padding: clamp(0.5rem, 0.8vw, 0.7rem) 0;
-  border-radius: 0.65rem;
-  cursor: default;
-  outline: none;
-  translate: 0 0;
-  transition: opacity 0.25s ease, translate 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-/* The hover pill is a fading pseudo element: animating padding reflowed the
-   whole list and read as jank. */
-.kmw-item::before {
-  content: "";
-  position: absolute;
-  inset: -1px -0.7rem;
-  z-index: -1;
-  border-radius: 0.65rem;
-  background: rgba(34, 197, 94, 0.08);
-  box-shadow: 0 15px 36px -28px rgba(2, 6, 23, 0.55);
-  opacity: 0;
-  transition: opacity 0.22s ease;
-}
-@media (hover: hover) and (pointer: fine) {
-  .kmw-item:hover::before,
-  .kmw-item:focus-visible::before { opacity: 1; }
-}
-.kmw-item:first-child {
-  border-top: 0;
-  padding-top: 0;
-}
-.kmw-item__icon {
-  display: grid;
-  place-items: center;
-  width: calc(var(--kx-icon-badge) - 10px);
-  height: calc(var(--kx-icon-badge) - 10px);
-  flex: none;
-  border: 1px solid rgba(34, 197, 94, 0.22);
-  border-radius: 0.85rem;
-  background: rgba(34, 197, 94, 0.12);
-  color: #22c55e;
-  transition:
-    color 0.38s ease,
-    background-color 0.38s ease,
-    border-color 0.38s ease,
-    box-shadow 0.38s ease,
-    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.kmw-item__icon svg {
-  width: calc(var(--kx-icon-sm) - 3px);
-  height: calc(var(--kx-icon-sm) - 3px);
-  stroke-width: 2;
-}
-.kmw-item__title {
-  font-family: var(--font-archivo), var(--font-ethiopic), system-ui, sans-serif;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  font-size: clamp(0.8rem, 0.95vw, 0.88rem);
-  color: hsl(var(--foreground));
-  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.kmw-item__body {
-  margin-top: 0.2rem;
-  font-size: clamp(0.8rem, 0.92vw, 0.88rem);
-  line-height: 1.55;
-  /* On the cardless light canvas the muted token dips just under WCAG AA, so
-     use the foreground at reduced alpha, muted-looking but AA-clear both themes. */
-  color: hsl(var(--foreground) / 0.66);
-  text-wrap: pretty;
-  transition: color 0.3s ease;
-}
-/* Same interaction as the problem list: focus/hover one, dim the rest. */
-@media (hover: hover) and (pointer: fine) {
-  .kmw-list:has(.kmw-item:hover) .kmw-item:not(:hover),
-  .kmw-list:has(.kmw-item:focus-visible) .kmw-item:not(:focus-visible) {
-    opacity: 0.45;
-  }
-}
-@media (hover: hover) and (pointer: fine) {
-  .kmw-item:hover,
-  .kmw-item:focus-visible {
-    z-index: 1;
-    translate: 0.4rem 0;
-  }
-}
-@media (hover: hover) and (pointer: fine) {
-  .kmw-item:hover .kmw-item__icon,
-  .kmw-item:focus-visible .kmw-item__icon {
-    border-color: #16a34a;
-    background: #16a34a;
-    color: #ffffff;
-    box-shadow:
-      0 0 0 0.3rem rgba(34, 197, 94, 0.15),
-      0 0 1.4rem rgba(34, 197, 94, 0.35);
-    transform: scale(1.08) rotate(-5deg);
-  }
-}
-@media (hover: hover) and (pointer: fine) {
-  .kmw-item:hover .kmw-item__body,
-  .kmw-item:focus-visible .kmw-item__body {
-    color: hsl(var(--foreground));
-  }
-}
-/* Each row keeps its own tint, filled solid on hover. */
-.kmw-item:nth-child(2) .kmw-item__icon { border-color: rgba(56, 189, 248, 0.3); background: rgba(56, 189, 248, 0.12); color: #38bdf8; }
-.kmw-item:nth-child(3) .kmw-item__icon { border-color: rgba(251, 191, 36, 0.3); background: rgba(251, 191, 36, 0.12); color: #fbbf24; }
-.kmw-item:nth-child(4) .kmw-item__icon { border-color: rgba(167, 139, 250, 0.32); background: rgba(167, 139, 250, 0.14); color: #a78bfa; }
-html:not(.dark) .kmw-item:nth-child(2) .kmw-item__icon { color: #0284c7; }
-html:not(.dark) .kmw-item:nth-child(3) .kmw-item__icon { color: #b45309; }
-html:not(.dark) .kmw-item:nth-child(4) .kmw-item__icon { color: #7c3aed; }
-@media (hover: hover) and (pointer: fine) {
-  .kmw-item:nth-child(2):hover .kmw-item__icon,
-  .kmw-item:nth-child(2):focus-visible .kmw-item__icon { border-color: #0ea5e9; background: #0ea5e9; color: #ffffff; box-shadow: 0 0 0 0.3rem rgba(14, 165, 233, 0.15), 0 0 1.4rem rgba(14, 165, 233, 0.35); }
-}
-@media (hover: hover) and (pointer: fine) {
-  .kmw-item:nth-child(3):hover .kmw-item__icon,
-  .kmw-item:nth-child(3):focus-visible .kmw-item__icon { border-color: #d97706; background: #d97706; color: #ffffff; box-shadow: 0 0 0 0.3rem rgba(217, 119, 6, 0.15), 0 0 1.4rem rgba(217, 119, 6, 0.35); }
-}
-@media (hover: hover) and (pointer: fine) {
-  .kmw-item:nth-child(4):hover .kmw-item__icon,
-  .kmw-item:nth-child(4):focus-visible .kmw-item__icon { border-color: #7c3aed; background: #7c3aed; color: #ffffff; box-shadow: 0 0 0 0.3rem rgba(124, 58, 237, 0.15), 0 0 1.4rem rgba(124, 58, 237, 0.35); }
-}
-.kmw-visual {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.kmw-visual__glow {
-  position: absolute;
-  width: 78%;
-  height: 78%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(34, 197, 94, 0.2), transparent);
-  opacity: 0.85;
-  pointer-events: none;
-  transition: opacity 0.4s ease;
-}
-/* A static, soft shadow disc, cheap depth without a per-frame drop-shadow. */
-.kmw-visual__shadow {
-  position: absolute;
-  bottom: 4%;
-  width: 56%;
-  height: 9%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(2, 6, 23, 0.42), transparent);
-  filter: blur(7px);
-  pointer-events: none;
-}
-.kmw-grid:has(.kmw-item:is(:hover, :focus-visible)) .kmw-visual__glow {
-  opacity: 1;
-}
-.kmw-phone {
-  position: relative;
-  height: auto;
-  width: 100%;
-  max-width: 320px;
-  /* No filter/box-shadow here: this is an animated image, so any filter would
-     re-raster every frame and stutter. Depth comes from the discs behind it. */
-  animation: kmw-float 7s ease-in-out infinite;
-  will-change: transform;
-}
-@keyframes kmw-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .kmw-phone {
-    animation: none;
-  }
-  .kmw-item,
-  .kmw-item__icon,
-  .kmw-item__title,
-  .kmw-item__body {
-    transition: none !important;
-  }
-  .kmw-item:hover,
-  .kmw-item:focus-visible,
-  .kmw-item:hover .kmw-item__icon,
-  .kmw-item:focus-visible .kmw-item__icon,
-  .kmw-item:hover .kmw-item__title,
-  .kmw-item:focus-visible .kmw-item__title,
-  .kmw-item:hover .kmw-item__body,
-  .kmw-item:focus-visible .kmw-item__body {
-    transform: none !important;
-  }
 }
 
 /* ---- Landing final CTA: campaign photography + Anton lockup ----
@@ -3580,10 +3049,11 @@ html:not(.dark) .about-hero__ring--dashed {
   letter-spacing: -0.035em;
 }
 .about-console__count {
+  font-family: var(--font-archivo), system-ui, sans-serif;
   font-size: 2rem;
-  font-weight: 850;
-  letter-spacing: -0.06em;
-  opacity: 0.11;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  opacity: 0.13;
 }
 .about-console__rows {
   position: relative;
@@ -3593,7 +3063,16 @@ html:not(.dark) .about-hero__ring--dashed {
   gap: 0.7rem;
   grid-auto-rows: minmax(4rem, 1fr);
 }
+/* Each row carries its own --row-hue (set in about-content.tsx), and
+   everything tinted inside it reads from that, so the four steps are one
+   route in four colors. The hover runs on the house ease and no longer
+   scales the row: a spring under the cursor let the pointer re-enter mid
+   bounce, and the scale re-rasterized the text on every frame. */
 .about-console__row {
+  --row-hue: var(--km-row-glow);
+  /* On the pale card the raw hue is too light to read at label size, so the
+     text and the icon take a darkened mix of it. */
+  --row-ink: color-mix(in srgb, rgb(var(--row-hue)) 72%, #0b1220);
   position: relative;
   display: flex;
   min-height: 3.3rem;
@@ -3604,24 +3083,56 @@ html:not(.dark) .about-hero__ring--dashed {
   border-radius: 0.9rem;
   padding: 0.55rem 0.65rem;
   background: rgba(255, 255, 255, 0.62);
-  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.12s ease, background-color 0.12s ease;
+  will-change: transform;
+  transition:
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.28s ease,
+    background-color 0.28s ease;
 }
 .about-console__row:hover,
-.about-console__row:active {
+.about-console__row:focus-within {
   z-index: 2;
-  border-color: rgba(22, 163, 74, 0.28);
-  background: rgba(240, 253, 244, 0.88);
-  transform: translateX(6px) scale(1.015);
+  border-color: rgba(var(--row-hue), 0.4);
+  background: rgba(var(--row-hue), 0.07);
+  transform: translateX(4px);
 }
+.about-console__row:active { transform: translateX(4px) scale(0.98); }
 .dark .about-console__row {
+  --row-ink: rgb(var(--row-hue));
   border-color: rgba(255, 255, 255, 0.09);
   background: rgba(255, 255, 255, 0.035);
 }
 .dark .about-console__row:hover,
-.dark .about-console__row:active {
-  border-color: rgba(74, 222, 128, 0.25);
-  background: rgba(34, 197, 94, 0.065);
+.dark .about-console__row:focus-within {
+  border-color: rgba(var(--row-hue), 0.38);
+  background: rgba(var(--row-hue), 0.09);
 }
+/* The title keeps the running face; the line under it becomes a micro label
+   in the house Archivo, tinted by the row. */
+.about-console__row-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+}
+.about-console__row-meta {
+  margin-top: 0.15rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-archivo), var(--font-ethiopic), system-ui, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  /* No uppercase: it would print the pitch size as 7V7. */
+  letter-spacing: 0.055em;
+  color: var(--row-ink);
+  opacity: 0.82;
+  transition: opacity 0.28s ease;
+}
+.about-console__row:hover .about-console__row-meta,
+.about-console__row:focus-within .about-console__row-meta { opacity: 1; }
 .about-console__row-icon,
 .about-console__check {
   display: grid;
@@ -3632,36 +3143,44 @@ html:not(.dark) .about-hero__ring--dashed {
 .about-console__row-icon {
   width: 2rem;
   height: 2rem;
-  color: #15803d;
-  background: rgba(22, 163, 74, 0.1);
-  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  color: var(--row-ink);
+  background: rgba(var(--row-hue), 0.12);
+  transition:
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.28s ease;
 }
-.dark .about-console__row-icon { color: #4ade80; }
 .about-console__row:hover .about-console__row-icon,
-.about-console__row:active .about-console__row-icon {
-  transform: scale(1.14) rotate(-4deg);
+.about-console__row:focus-within .about-console__row-icon {
+  transform: scale(1.08);
+  background: rgba(var(--row-hue), 0.2);
 }
+/* The tick is the one status mark in the card, so it is emerald. */
 .about-console__check {
   width: 1.8rem;
   height: 1.8rem;
-  color: #15803d;
-  background: rgba(22, 163, 74, 0.1);
+  color: #047857;
+  background: rgba(16, 185, 129, 0.12);
 }
-.dark .about-console__check { color: #4ade80; }
+.dark .about-console__check { color: #34d399; }
 .about-console__row-number {
   position: absolute;
   right: 3.4rem;
   bottom: -0.45rem;
+  /* Space Grotesk stops at 700, so the ghost numeral takes Archivo, which
+     really carries the weight. */
+  font-family: var(--font-archivo), system-ui, sans-serif;
   font-size: 2.2rem;
-  font-weight: 900;
-  letter-spacing: -0.08em;
-  opacity: 0.04;
-  transition: color 0.14s ease, opacity 0.14s ease,
-    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  opacity: 0.05;
+  transition:
+    color 0.28s ease,
+    opacity 0.28s ease,
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .about-console__row:hover .about-console__row-number,
-.about-console__row:active .about-console__row-number {
-  transform: translateY(-3px);
+.about-console__row:focus-within .about-console__row-number {
+  transform: translateY(-2px);
 }
 
 /* Pointer-tracked spotlight. <PointerGlow> writes --mx / --my onto whichever
@@ -3676,13 +3195,13 @@ html:not(.dark) .about-hero__ring--dashed {
   transition: opacity 0.15s ease;
   background: radial-gradient(
     150px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(var(--km-row-glow), 0.2),
-    rgba(var(--km-row-glow), 0.055) 55%,
-    rgba(var(--km-row-glow), 0.03) 100%
+    rgba(var(--row-hue), 0.2),
+    rgba(var(--row-hue), 0.055) 55%,
+    rgba(var(--row-hue), 0.03) 100%
   );
 }
 .about-console__row:hover::before,
-.about-console__row:active::before {
+.about-console__row:focus-within::before {
   opacity: 1;
 }
 /* Keep the content above the spotlight (the number stays absolutely placed). */
@@ -3694,20 +3213,23 @@ html:not(.dark) .about-hero__ring--dashed {
   position: absolute;
 }
 .about-console__row:hover .about-console__row-number,
-.about-console__row:active .about-console__row-number {
-  color: rgb(var(--km-row-glow));
-  opacity: 0.2;
+.about-console__row:focus-within .about-console__row-number {
+  color: var(--row-ink);
+  opacity: 0.22;
 }
 .about-console__check {
-  transition: color 0.14s ease, background-color 0.14s ease,
-    box-shadow 0.14s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition:
+    color 0.28s ease,
+    background-color 0.28s ease,
+    box-shadow 0.28s ease,
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .about-console__row:hover .about-console__check,
-.about-console__row:active .about-console__check {
-  color: #06130c;
-  background: rgb(var(--km-row-glow));
-  box-shadow: 0 0 16px -2px rgba(var(--km-row-glow), 0.6);
-  transform: scale(1.12);
+.about-console__row:focus-within .about-console__check {
+  color: #04120b;
+  background: #10b981;
+  box-shadow: 0 0 16px -2px rgba(16, 185, 129, 0.55);
+  transform: scale(1.06);
 }
 
 .about-principle {
@@ -4804,6 +4326,95 @@ html[lang="am"] .about-final__title {
     animation: kmMapIn 1ms linear both;
     animation-timeline: view();
     animation-range: entry 0% entry 42%;
+  }
+}
+
+/* =========================================================================
+   Scroll linked entrances (.kx-sd-*), used down the about page.
+
+   These are tied to scroll POSITION, not to a timer, so a block plays as it
+   comes up the screen and plays backwards when you scroll back up, every
+   time, rather than once on first sight like .reveal. The work is opacity and
+   transform only, so it runs on the compositor.
+
+   Nothing hides outside the @supports block: a browser without scroll
+   timelines (Firefox today) simply shows the page, and the .reveal wrappers
+   that are already there still carry their one time entrance.
+   ========================================================================= */
+@keyframes kx-sd-rise {
+  from { opacity: 0; transform: translate3d(0, 44px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes kx-sd-pop {
+  from { opacity: 0; transform: translate3d(0, 30px, 0) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes kx-sd-left {
+  from { opacity: 0; transform: translate3d(-52px, 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes kx-sd-right {
+  from { opacity: 0; transform: translate3d(52px, 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+/* A whole section drifts a little slower than the page it sits on. */
+@keyframes kx-sd-drift {
+  from { transform: translate3d(0, 26px, 0); }
+  to { transform: translate3d(0, -26px, 0); }
+}
+@supports (animation-timeline: view()) {
+  .kx-sd-rise,
+  .kx-sd-pop,
+  .kx-sd-left,
+  .kx-sd-right {
+    animation: kx-sd-rise 1ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-timeline: view();
+    /* Settled by the time the block is a third of the way up the screen. */
+    animation-range: entry 4% entry 46%;
+  }
+  .kx-sd-pop { animation-name: kx-sd-pop; }
+  .kx-sd-left { animation-name: kx-sd-left; }
+  .kx-sd-right { animation-name: kx-sd-right; }
+  .kx-sd-drift {
+    animation: kx-sd-drift 1ms linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+  /* The matchboard panel clips its texture, which makes it a scrollport of
+     its own: view() inside it would measure the panel, not the page. The
+     section publishes its own timeline and the two halves read that. */
+  .about-matchboard {
+    view-timeline: --about-matchboard block;
+    timeline-scope: --about-matchboard;
+  }
+  .about-matchboard .kx-sd-left,
+  .about-matchboard .kx-sd-right {
+    animation-timeline: --about-matchboard;
+    animation-range: entry 30% entry 90%;
+  }
+
+  /* Same story in the hero, which clips its own glow: the section hands its
+     rings a timeline so they drift against the page as it scrolls. */
+  .about-hero {
+    view-timeline: --about-hero block;
+    timeline-scope: --about-hero;
+  }
+  .about-hero .kx-sd-drift { animation-timeline: --about-hero; }
+
+  /* Children of a stagger parent start a little later than the one above, so
+     a row of cards arrives in order as the section climbs. */
+  .kx-sd-stagger > *:nth-child(2) { animation-range: entry 10% entry 52%; }
+  .kx-sd-stagger > *:nth-child(3) { animation-range: entry 16% entry 58%; }
+  .kx-sd-stagger > *:nth-child(4) { animation-range: entry 22% entry 64%; }
+  .kx-sd-stagger > *:nth-child(5) { animation-range: entry 28% entry 70%; }
+  @media (prefers-reduced-motion: reduce) {
+    .kx-sd-rise,
+    .kx-sd-pop,
+    .kx-sd-left,
+    .kx-sd-right,
+    .kx-sd-drift {
+      animation: none;
+    }
   }
 }
 

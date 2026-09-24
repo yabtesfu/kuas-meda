@@ -32,7 +32,6 @@ export function ProblemClip({
     // eslint-disable-next-line jsx-a11y/media-has-caption
     <video
       ref={ref}
-      className="problem-visual__media"
       poster="/landing-page-assets/dagnaw-clip-poster.webp"
       aria-label={ariaLabel}
       autoPlay

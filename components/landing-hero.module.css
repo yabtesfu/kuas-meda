@@ -141,37 +141,17 @@
   gap: 26px;
 }
 
-/* --- bottom row: stats · dots · scroll cue -------------------------------- */
+/* --- bottom row: the slide picker ---------------------------------------- */
 .bottom {
   position: relative;
   z-index: 4;
   display: flex;
   width: 100%;
   max-width: 1320px;
-  flex-wrap: wrap;
   align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
+  justify-content: center;
   margin: 0 auto;
   padding: 0 28px 30px;
-}
-.stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 40px;
-}
-.statValue {
-  color: #3ddc7e;
-  font-family: var(--font-anton), var(--font-ethiopic), system-ui, sans-serif;
-  font-size: 30px;
-  line-height: 1.1;
-}
-.statLabel {
-  color: #c7d3d8;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 .dots {
   display: flex;
@@ -191,28 +171,6 @@
 .dotActive {
   width: 34px;
   background: #2fd66f;
-}
-.cue {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #c7d3d8;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-}
-.cueArrow {
-  display: inline-block;
-  animation: cueBob 1.6s ease-in-out infinite;
-}
-@keyframes cueBob {
-  0%,
-  100% {
-    transform: translateY(-2px);
-  }
-  50% {
-    transform: translateY(3px);
-  }
 }
 
 @media (max-width: 640px) {

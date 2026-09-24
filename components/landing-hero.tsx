@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { LANDING_STATS } from "@/lib/landing-content";
 import { useT } from "@/lib/i18n";
 import styles from "./landing-hero.module.css";
 
@@ -20,7 +19,7 @@ const SLIDES = [
 
 /**
  * The landing hero: a full-bleed photo slideshow that Ken-Burns-drifts between
- * frames, one screen tall, with the copy, stats and scroll cue over it. The
+ * frames, one screen tall, with the copy over it. The
  * band below follows in normal flow.
  */
 export function LandingHero() {
@@ -29,7 +28,6 @@ export function LandingHero() {
   const rootRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | null>(null);
 
-  const stats = LANDING_STATS;
 
   // Auto-advance. Restarted on every manual pick so a tap gives a full dwell.
   const schedule = useCallback(() => {
@@ -138,19 +136,6 @@ export function LandingHero() {
           </div>
 
           <div className={styles.bottom}>
-            <dl className={styles.stats}>
-              {[
-                { label: t("Fields", "ሜዳዎች"), value: `${stats.fields}+` },
-                { label: t("Open groups", "ክፍት ቡድኖች"), value: `${stats.openGroups}` },
-                { label: t("Sub-cities", "ክፍለ ከተሞች"), value: "6" },
-              ].map((stat) => (
-                <div key={stat.label}>
-                  <dt className={styles.statValue}>{stat.value}</dt>
-                  <dd className={styles.statLabel}>{stat.label}</dd>
-                </div>
-              ))}
-            </dl>
-
             <div className={styles.dots}>
               {SLIDES.map((slide, index) => (
                 <button
@@ -162,13 +147,6 @@ export function LandingHero() {
                   className={`${styles.dot} ${index === active ? styles.dotActive : ""}`}
                 />
               ))}
-            </div>
-
-            <div className={styles.cue}>
-              <span aria-hidden className={styles.cueArrow}>
-                ↓
-              </span>
-              {t("SCROLL", "ወደታች")}
             </div>
           </div>
         </div>
