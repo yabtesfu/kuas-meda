@@ -3,14 +3,17 @@
 // ---------------------------------------------------------------------------
 // "The problem" then "The Kuas Meda way", from the Landing Sections v2
 // template: the chaos stated in two columns, the footage under the copy and
-// the four pains listed beside it, then a divider that hands over to the
+// the four pains as rows beside it, then a divider that hands over to the
 // answer with the app phone.
 //
 // The feature rows below advance on their own; the fill bar under the active
-// row is the clock, and a pointer anywhere in the block pauses it.
+// row is the clock, and a pointer anywhere in the block pauses it. The pain
+// row with the same index lights up with it, so the two lists read as one
+// conversation. Every block plays on the scroll itself (see the stylesheet),
+// forwards on the way down and back on the way up.
 // ---------------------------------------------------------------------------
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   CalendarClock,
   ChevronDown,
@@ -29,23 +32,20 @@ import styles from "./way-and-problem.module.css";
 /** Seconds each feature holds before the fill bar hands over to the next. */
 const CYCLE_SECONDS = 5;
 
-type Pain = { icon: LucideIcon; tint: string; text: string };
-type Feature = { icon: LucideIcon; title: string; body: string };
+type Row = { icon: LucideIcon; title: string; body: string };
+type Pain = Row & { tint: string };
 
 export function WayAndProblem() {
   const t = useT();
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [seenProblem, setSeenProblem] = useState(false);
-  const [seenWay, setSeenWay] = useState(false);
-  const problemRef = useRef<HTMLDivElement>(null);
-  const wayRef = useRef<HTMLDivElement>(null);
 
   const pains: Pain[] = [
     {
       icon: MapPin,
       tint: "185, 28, 28",
-      text: t(
+      title: t("Nearest field, taken", "ቅርብ ሜዳ፣ ተይዟል"),
+      body: t(
         "You show up to the nearest field and it's already taken by other groups.",
         "ወደ ቅርብ ሜዳ ትሄዳለህ፣ ግን ቀድሞውኑ በሌሎች ቡድኖች ተይዟል።",
       ),
@@ -53,7 +53,8 @@ export function WayAndProblem() {
     {
       icon: CalendarClock,
       tint: "194, 65, 12",
-      text: t(
+      title: t("Time by shout", "ሰዓት በጩኸት"),
+      body: t(
         "There's no digital schedule, so time is handed out first come, first shout.",
         "ዲጂታል መርሃ ግብር የለም፣ ስለዚህ ሰዓት ቀድሞ የመጣ፣ ቀድሞ የጮኸ በሚል ይሰጣል።",
       ),
@@ -61,7 +62,8 @@ export function WayAndProblem() {
     {
       icon: Users,
       tint: "159, 18, 57",
-      text: t(
+      title: t("No full team", "ሙሉ ቡድን የለም"),
+      body: t(
         "If you don't have a full team, there's no easy way to find one.",
         "ሙሉ ቡድን ከሌለዎት፣ አንድ ለማግኘት ቀላል መንገድ የለም።",
       ),
@@ -69,14 +71,15 @@ export function WayAndProblem() {
     {
       icon: Megaphone,
       tint: "180, 83, 9",
-      text: t(
+      title: t("Loudest group plays", "ጮክ ያለው ይጫወታል"),
+      body: t(
         "No fair queue means the loudest group plays, not the one who waited.",
         "ፍትሃዊ ወረፋ አለመኖሩ የጠበቀው ሳይሆን ጮክ ብሎ የተናገረው ቡድን እንዲጫወት ያደርጋል።",
       ),
     },
   ];
 
-  const features: Feature[] = [
+  const features: Row[] = [
     {
       icon: MapPin,
       title: t("Nearby fields", "በአቅራቢያ ያሉ ሜዳዎች"),
@@ -111,36 +114,12 @@ export function WayAndProblem() {
     },
   ];
 
-  // Each half rises once, the first time it comes into view.
-  useEffect(() => {
-    const blocks: [HTMLDivElement | null, (seen: boolean) => void][] = [
-      [problemRef.current, setSeenProblem],
-      [wayRef.current, setSeenWay],
-    ];
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const match = blocks.find(([el]) => el === entry.target);
-          match?.[1](true);
-          io.unobserve(entry.target);
-        }
-      },
-      { threshold: 0.05 },
-    );
-    for (const [el] of blocks) if (el) io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
   return (
     <section className={styles.band}>
       <div className={styles.inner}>
         {/* ---- the problem ---- */}
-        <div
-          ref={problemRef}
-          className={`${styles.problem} ${seenProblem ? styles.isIn : ""}`}
-        >
-          <div>
+        <div className={styles.problem}>
+          <div className={styles.sdLeft}>
             <span className={styles.eyebrow}>
               <span aria-hidden className={styles.ping}>
                 <span />
@@ -161,7 +140,7 @@ export function WayAndProblem() {
               )}
             </p>
 
-            <div className={styles.clip}>
+            <div className={`${styles.clip} ${styles.sdRise}`}>
               <ProblemClip
                 rate={1.6}
                 ariaLabel={t(
@@ -169,38 +148,31 @@ export function WayAndProblem() {
                   "በብርሃን በተሞላ ሜዳ ላይ የሁለቱም ቡድን ተጫዋቾች በአንድ ላይ አንድን ኳስ ሲያሳድዱ",
                 )}
               />
-              <span aria-hidden className={styles.clipScrim} />
-              <div className={styles.clipFoot}>
-                <span className={styles.clipChip}>
-                  <span aria-hidden className={styles.clipDot} />
-                  {t("18:00 · 3 groups, 1 pitch", "18:00 · 3 ቡድኖች፣ 1 ሜዳ")}
-                </span>
-                <span className={styles.clipCaption}>
-                  {t("Every evening in Bole", "በየምሽቱ በቦሌ")}
-                </span>
-              </div>
             </div>
           </div>
 
           <ul className={styles.pains}>
             {pains.map((pain, i) => {
+              const on = i === active;
               const Icon = pain.icon;
               return (
                 <li
-                  key={pain.text}
-                  style={
-                    {
-                      "--tint": pain.tint,
-                      transitionDelay: seenProblem ? "0s" : `${0.2 + i * 0.08}s`,
-                    } as React.CSSProperties
-                  }
-                  className={styles.pain}
+                  key={pain.title}
+                  style={{ "--tint": pain.tint } as React.CSSProperties}
+                  className={`${styles.pain} ${styles.sdRight} ${on ? styles.painOn : ""}`}
                 >
-                  <span className={styles.painNum}>0{i + 1}</span>
                   <span className={styles.painChip}>
                     <Icon className={styles.icon18} />
                   </span>
-                  <span className={styles.painText}>{pain.text}</span>
+                  <span className={styles.rowBody}>
+                    <span className={styles.rowTop}>
+                      <span className={styles.rowTitle}>{pain.title}</span>
+                      <span className={styles.painTag}>
+                        {t("Pain ", "ችግር ")}0{i + 1}
+                      </span>
+                    </span>
+                    <span className={styles.rowText}>{pain.body}</span>
+                  </span>
                 </li>
               );
             })}
@@ -208,9 +180,9 @@ export function WayAndProblem() {
         </div>
 
         {/* ---- the handover ---- */}
-        <div className={`${styles.divider} ${seenWay ? styles.isIn : ""}`}>
+        <div className={styles.divider}>
           <span aria-hidden className={styles.rule} />
-          <span className={`${styles.eyebrow} ${styles.eyebrowWay}`}>
+          <span className={`${styles.eyebrow} ${styles.eyebrowWay} ${styles.sdPop}`}>
             <span aria-hidden className={styles.dot} />
             {t("The Kuas Meda way", "የኳስ ሜዳ መንገድ")}
             <ChevronDown aria-hidden className={`${styles.icon14} ${styles.nudge}`} />
@@ -219,22 +191,16 @@ export function WayAndProblem() {
         </div>
 
         {/* ---- the way ---- */}
-        <div ref={wayRef} className={`${styles.way} ${seenWay ? styles.isIn : ""}`}>
-          <div className={styles.stage}>
+        <div className={styles.way}>
+          <div className={`${styles.stage} ${styles.sdLeft}`}>
             <span aria-hidden className={styles.glow} />
             <div className={styles.phone}>
               <PhoneMock playing />
             </div>
-            <span className={styles.floatChip}>
-              <span aria-hidden className={styles.ping}>
-                <span />
-                <span />
-              </span>
-              {t("Fair queue · Live", "ፍትሃዊ ወረፋ · ቀጥታ")}
-            </span>
           </div>
 
           <div
+            className={styles.sdRise}
             onPointerEnter={() => setPaused(true)}
             onPointerLeave={() => setPaused(false)}
           >
@@ -261,19 +227,19 @@ export function WayAndProblem() {
                     onPointerEnter={() => setActive(i)}
                     onFocus={() => setActive(i)}
                     onClick={() => setActive(i)}
-                    className={`${styles.feature} ${on ? styles.featureOn : ""}`}
+                    className={`${styles.feature} ${styles.sdRight} ${on ? styles.featureOn : ""}`}
                   >
                     <span className={styles.featureChip}>
                       <Icon className={styles.icon18} />
                     </span>
-                    <span className={styles.featureBody}>
-                      <span className={styles.featureTop}>
-                        <span className={styles.featureTitle}>{feature.title}</span>
+                    <span className={styles.rowBody}>
+                      <span className={styles.rowTop}>
+                        <span className={styles.rowTitle}>{feature.title}</span>
                         <span className={styles.featureTag}>
                           {t("Fixes ", "ይፈታል ")}0{i + 1}
                         </span>
                       </span>
-                      <span className={styles.featureText}>{feature.body}</span>
+                      <span className={styles.rowText}>{feature.body}</span>
                     </span>
                     {on && (
                       <span

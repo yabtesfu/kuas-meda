@@ -2,7 +2,9 @@
  * "The problem" and "The Kuas Meda way", per the Landing Sections v2 template.
  *
  * The band sits on the page's own background token, so the landing reads as
- * one surface from the hero down instead of a stack of coloured slabs. Every
+ * one surface from the hero down instead of a stack of coloured slabs. The
+ * pains and the features share one row shape, a chip, a heavy title with a
+ * numbered tag, a line of body, so the two lists answer each other. Every
  * hover effect sits behind a hover capable pointer: touch scrolling fires
  * hover and active, which used to light rows up under the finger.
  * ------------------------------------------------------------------------ */
@@ -90,21 +92,6 @@
 .icon14 { width: 14px; height: 14px; }
 .icon18 { width: 18px; height: 18px; }
 
-/* --- the reveal ----------------------------------------------------------- */
-.problem,
-.divider,
-.way {
-  opacity: 0;
-  translate: 0 22px;
-  transition:
-    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-    translate 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.isIn {
-  opacity: 1;
-  translate: 0 0;
-}
-
 /* --- the problem: copy and footage beside the list ------------------------ */
 .problem {
   display: grid;
@@ -129,206 +116,22 @@
   object-fit: cover;
   filter: grayscale(0.35) contrast(1.05);
 }
-.clipScrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 40%, rgba(8, 13, 24, 0.8));
-}
-.clipFoot {
-  position: absolute;
-  left: 1rem;
-  right: 1rem;
-  bottom: 1rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-}
-.clipChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.45rem 0.8rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(8, 13, 24, 0.65);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: #ffffff;
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-.clipDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: #ef4444;
-}
-.clipCaption {
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 0.72rem;
-  font-weight: 600;
-}
 
-.pains {
-  display: grid;
-  margin: 0;
-  padding: 0.6rem;
-  list-style: none;
-  border-radius: 1.25rem;
-  border: 1px solid hsl(var(--border));
-  background: hsl(var(--card));
-  box-shadow: var(--kx-shadow-card);
-}
-.pain {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  padding: 1.15rem 1.1rem;
-  border-radius: 0.9rem;
-  opacity: 0;
-  transition:
-    opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-    translate 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.isIn .pain {
-  opacity: 1;
-}
-.painNum {
-  width: 2rem;
-  flex-shrink: 0;
-  font-family: var(--font-anton), var(--font-ethiopic), system-ui, sans-serif;
-  font-size: 1.35rem;
-  line-height: 1;
-  color: hsl(var(--muted-foreground));
-  opacity: 0.5;
-}
-.painChip {
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  flex-shrink: 0;
-  border-radius: 999px;
-  background: rgba(var(--tint), 0.12);
-  color: rgb(var(--tint));
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-:global(.dark) .painChip {
-  background: rgba(var(--tint), 0.2);
-  filter: brightness(1.45);
-}
-.painText {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: 0.98rem;
-  font-weight: 600;
-  line-height: 1.5;
-  color: hsl(var(--foreground));
-  text-wrap: pretty;
-}
-
-/* --- the handover --------------------------------------------------------- */
-.divider {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin: clamp(2.5rem, 5vw, 3.75rem) 0;
-  transition-delay: 0.1s;
-}
-.rule {
-  flex: 1 1 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, hsl(var(--border)));
-  scale: 0 1;
-  transform-origin: right;
-  transition: scale 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s;
-}
-.ruleEnd {
-  background: linear-gradient(270deg, transparent, hsl(var(--border)));
-  transform-origin: left;
-}
-.isIn .rule {
-  scale: 1 1;
-}
-.nudge {
-  animation: nudge 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-}
-@keyframes nudge {
-  0%, 100% { translate: 0 0; opacity: 0.55; }
-  50% { translate: 0 5px; opacity: 1; }
-}
-
-/* --- the way -------------------------------------------------------------- */
-.way {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
-  gap: clamp(2.5rem, 5vw, 4.5rem);
-  align-items: center;
-  transition-delay: 0.15s;
-}
-.stage {
-  --phone-w: min(268px, 72vw);
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding: 1rem 0;
-}
-.glow {
-  position: absolute;
-  width: min(420px, 90%);
-  aspect-ratio: 1;
-  border-radius: 999px;
-  background: radial-gradient(circle, rgba(34, 197, 94, 0.22), transparent 65%);
-  filter: blur(10px);
-}
-.phone {
-  position: relative;
-  width: var(--phone-w);
-  animation: float 7s ease-in-out infinite;
-}
-@keyframes float {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -10px; }
-}
-.floatChip {
-  position: absolute;
-  right: max(0px, calc(50% - var(--phone-w) / 2 - 92px));
-  top: 7%;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.55rem 0.85rem;
-  border-radius: 0.9rem;
-  border: 1px solid hsl(var(--border));
-  background: hsl(var(--card));
-  box-shadow: var(--kx-shadow-card);
-  color: #15803d;
-  font-size: 0.72rem;
-  font-weight: 700;
-  animation: chipFloat 5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
-.floatChip .ping {
-  color: #16a34a;
-}
-:global(.dark) .floatChip {
-  color: #4ade80;
-}
-:global(.dark) .floatChip .ping {
-  color: #4ade80;
-}
-@keyframes chipFloat {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -8px; }
-}
-
+/* --- one row shape for both lists ----------------------------------------- */
+.pains,
 .features {
   display: grid;
   gap: 0.6rem;
+}
+.pains {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.features {
   margin-top: 1.75rem;
 }
+.pain,
 .feature {
   position: relative;
   display: flex;
@@ -340,24 +143,22 @@
   border: 1px solid hsl(var(--border));
   background: hsl(var(--card));
   overflow: hidden;
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
   transition:
     border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
     background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
     translate 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.featureOn {
-  border-color: rgba(22, 163, 74, 0.45);
-  background: rgba(34, 197, 94, 0.08);
-  translate: 4px 0;
+.feature {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 .feature:focus-visible {
   outline: 2px solid #16a34a;
   outline-offset: 2px;
 }
+.painChip,
 .featureChip {
   display: grid;
   place-items: center;
@@ -365,15 +166,87 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 999px;
-  background: hsl(var(--muted));
-  color: #15803d;
   transition:
     background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
     color 0.35s,
-    scale 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    scale 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rowBody {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.rowTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.rowTitle {
+  font-family: var(--font-heavy), var(--font-ethiopic), system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 0.88rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: hsl(var(--foreground));
+}
+.painTag,
+.featureTag {
+  flex-shrink: 0;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+  transition: color 0.35s;
+}
+.rowText {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+}
+
+/* The pains keep their own tint each, warm reds through amber. */
+.painChip {
+  background: rgba(var(--tint), 0.12);
+  color: rgb(var(--tint));
+}
+:global(.dark) .painChip {
+  background: rgba(var(--tint), 0.2);
+  filter: brightness(1.45);
+}
+/* The pain whose index the active feature answers lights up with it. */
+.painOn {
+  border-color: rgba(var(--tint), 0.45);
+  background: rgba(var(--tint), 0.06);
+  translate: 4px 0;
+}
+.painOn .painChip {
+  background: rgb(var(--tint));
+  color: #ffffff;
+  scale: 1.06;
+}
+.painOn .painTag {
+  color: rgb(var(--tint));
+}
+:global(.dark) .painOn .painTag {
+  filter: brightness(1.6);
+}
+
+/* The features carry the accent. */
+.featureChip {
+  background: hsl(var(--muted));
+  color: #15803d;
 }
 :global(.dark) .featureChip {
   color: #4ade80;
+}
+.featureOn {
+  border-color: rgba(22, 163, 74, 0.45);
+  background: rgba(34, 197, 94, 0.08);
+  translate: 4px 0;
 }
 .featureOn .featureChip {
   background: #16a34a;
@@ -384,45 +257,11 @@
   color: #0b1220;
   background: #22c55e;
 }
-.featureBody {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.featureTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-.featureTitle {
-  font-family: var(--font-heavy), var(--font-ethiopic), system-ui, sans-serif;
-  font-weight: 900;
-  font-size: 0.88rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: hsl(var(--foreground));
-}
-.featureTag {
-  flex-shrink: 0;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: hsl(var(--muted-foreground));
-  transition: color 0.35s;
-}
 .featureOn .featureTag {
   color: #15803d;
 }
 :global(.dark) .featureOn .featureTag {
   color: #4ade80;
-}
-.featureText {
-  display: block;
-  margin-top: 0.3rem;
-  font-size: 0.86rem;
-  line-height: 1.5;
-  color: hsl(var(--muted-foreground));
 }
 /* The clock: when it finishes drawing, the next feature takes over. */
 .fill {
@@ -442,11 +281,118 @@
   to { scale: 1 1; }
 }
 
+/* --- the handover --------------------------------------------------------- */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: clamp(2.5rem, 5vw, 3.75rem) 0;
+}
+.rule {
+  flex: 1 1 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, hsl(var(--border)));
+  transform-origin: right;
+}
+.ruleEnd {
+  background: linear-gradient(270deg, transparent, hsl(var(--border)));
+  transform-origin: left;
+}
+.nudge {
+  animation: nudge 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes nudge {
+  0%, 100% { translate: 0 0; opacity: 0.55; }
+  50% { translate: 0 5px; opacity: 1; }
+}
+
+/* --- the way -------------------------------------------------------------- */
+.way {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+  align-items: center;
+}
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 1rem 0;
+}
+.glow {
+  position: absolute;
+  width: min(420px, 90%);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(34, 197, 94, 0.22), transparent 65%);
+  filter: blur(10px);
+}
+.phone {
+  position: relative;
+  width: min(268px, 72vw);
+  animation: float 7s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
+
+/* --- scroll linked entrances ---------------------------------------------
+ * Tied to scroll position, not a timer: a block plays as it climbs the
+ * screen and plays backwards on the way down, every time. Opacity and
+ * transform only, so the compositor does the work. The rows are short, so
+ * they read the cover range (their whole trip up the screen) rather than the
+ * entry range, which for a row would be a few dozen pixels. Nothing hides in
+ * a browser without scroll timelines: outside @supports the page just shows.
+ * ------------------------------------------------------------------------ */
+@keyframes rise {
+  from { opacity: 0; transform: translate3d(0, 44px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop {
+  from { opacity: 0; transform: translate3d(0, 24px, 0) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fromLeft {
+  from { opacity: 0; transform: translate3d(-52px, 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fromRight {
+  from { opacity: 0; transform: translate3d(52px, 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes draw {
+  from { transform: scaleX(0); }
+  to { transform: none; }
+}
+@supports (animation-timeline: view()) {
+  .sdRise,
+  .sdPop,
+  .sdLeft,
+  .sdRight {
+    animation: rise 1ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 30%;
+  }
+  .sdPop { animation-name: pop; }
+  .sdLeft { animation-name: fromLeft; }
+  .sdRight { animation-name: fromRight; }
+  /* Rows land one after another, each a beat behind the one above. */
+  .sdRight:nth-child(2) { animation-range: cover 5% cover 35%; }
+  .sdRight:nth-child(3) { animation-range: cover 10% cover 40%; }
+  .sdRight:nth-child(4) { animation-range: cover 15% cover 45%; }
+  /* The hairlines draw outward from the pill as the divider climbs. */
+  .rule {
+    animation: draw 1ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 36%;
+  }
+}
+
 /* --- pointer only: touch scrolling fires hover, which read as jank -------- */
 @media (hover: hover) and (pointer: fine) {
   .pain:hover {
-    background: hsl(var(--muted));
-    translate: 6px 0;
+    border-color: rgba(var(--tint), 0.45);
   }
   .pain:hover .painChip {
     transform: scale(1.1) rotate(-6deg);
@@ -460,31 +406,28 @@
   .title {
     font-size: clamp(1.8rem, 8vw, 2.3rem);
   }
-  .floatChip {
-    right: 0;
-    top: 4%;
-  }
-  .pains {
-    padding: 0.35rem;
-  }
-  .pain {
+  .pain,
+  .feature {
     gap: 0.8rem;
-    padding: 0.95rem 0.8rem;
+    padding: 0.95rem 0.9rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .problem,
-  .divider,
-  .way,
-  .rule,
-  .pain {
+  .pain,
+  .feature,
+  .painChip,
+  .featureChip {
     transition: none;
   }
   .phone,
-  .floatChip,
   .nudge,
-  .ping > span:first-child {
+  .ping > span:first-child,
+  .sdRise,
+  .sdPop,
+  .sdLeft,
+  .sdRight,
+  .rule {
     animation: none;
   }
   .fill {

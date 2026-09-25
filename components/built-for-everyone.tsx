@@ -3,12 +3,12 @@
 // ---------------------------------------------------------------------------
 // "Built for everyone on the pitch", from the Landing Sections v2 template:
 // three role cards, each a photo of a real Addis pitch with the role pill on
-// it, then what that role gets and the way in.
+// it, then what that role gets and the way in. The head and the cards play
+// on the scroll itself (see the stylesheet), so they come and go with it.
 // ---------------------------------------------------------------------------
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   CalendarClock,
@@ -47,23 +47,6 @@ type Role = {
 
 export function BuiltForEveryone() {
   const t = useT();
-  const [seen, setSeen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        setSeen(true);
-        io.disconnect();
-      },
-      { threshold: 0.05 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   const roles: Role[] = [
     {
@@ -124,8 +107,8 @@ export function BuiltForEveryone() {
 
   return (
     <section className={styles.band} id="built-for-everyone">
-      <div ref={ref} className={styles.inner}>
-        <div className={`${styles.head} ${seen ? styles.isIn : ""}`}>
+      <div className={styles.inner}>
+        <div className={`${styles.head} ${styles.sdRise}`}>
           <span className={styles.eyebrow}>
             <span aria-hidden className={styles.dot} />
             {t("For everyone", "ለሁሉም")}
@@ -145,13 +128,12 @@ export function BuiltForEveryone() {
         </div>
 
         <div className={styles.grid}>
-          {roles.map((role, i) => {
+          {roles.map((role) => {
             const Icon = role.icon;
             return (
               <article
                 key={role.key}
-                style={{ transitionDelay: seen ? "0s" : `${0.15 + i * 0.1}s` }}
-                className={`${styles.card} ${styles[role.key]} ${seen ? styles.isIn : ""}`}
+                className={`${styles.card} ${styles[role.key]} ${styles.sdPop}`}
               >
                 <div className={styles.media}>
                   <Image
