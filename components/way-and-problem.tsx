@@ -8,9 +8,10 @@
 //
 // The feature rows below advance on their own; the fill bar under the active
 // row is the clock, and a pointer anywhere in the block pauses it. The pain
-// row with the same index lights up with it, so the two lists read as one
-// conversation. Every block plays on the scroll itself (see the stylesheet),
-// forwards on the way down and back on the way up.
+// rows share the shape but not the clock: one is lit, and it only moves when
+// a pointer, a tap or focus asks it to. Every block plays on the scroll
+// itself (see the stylesheet), forwards on the way down and back on the way
+// up.
 // ---------------------------------------------------------------------------
 
 import { useState } from "react";
@@ -38,6 +39,7 @@ type Pain = Row & { tint: string };
 export function WayAndProblem() {
   const t = useT();
   const [active, setActive] = useState(0);
+  const [activePain, setActivePain] = useState(0);
   const [paused, setPaused] = useState(false);
 
   const pains: Pain[] = [
@@ -151,13 +153,17 @@ export function WayAndProblem() {
             </div>
           </div>
 
-          <ul className={styles.pains}>
+          <div className={styles.pains}>
             {pains.map((pain, i) => {
-              const on = i === active;
+              const on = i === activePain;
               const Icon = pain.icon;
               return (
-                <li
+                <button
                   key={pain.title}
+                  type="button"
+                  onPointerEnter={() => setActivePain(i)}
+                  onFocus={() => setActivePain(i)}
+                  onClick={() => setActivePain(i)}
                   style={{ "--tint": pain.tint } as React.CSSProperties}
                   className={`${styles.pain} ${styles.sdRight} ${on ? styles.painOn : ""}`}
                 >
@@ -173,10 +179,10 @@ export function WayAndProblem() {
                     </span>
                     <span className={styles.rowText}>{pain.body}</span>
                   </span>
-                </li>
+                </button>
               );
             })}
-          </ul>
+          </div>
         </div>
 
         {/* ---- the handover ---- */}

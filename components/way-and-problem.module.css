@@ -115,6 +115,16 @@
   height: 100%;
   object-fit: cover;
   filter: grayscale(0.35) contrast(1.05);
+  pointer-events: none;
+}
+/* A phone that declines to autoplay paints its own play button over the
+   frame. This is a gif, not a player: no overlay, ever. */
+.clip video::-webkit-media-controls,
+.clip video::-webkit-media-controls-start-playback-button,
+.clip video::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+  -webkit-appearance: none;
+  opacity: 0;
 }
 
 /* --- one row shape for both lists ----------------------------------------- */
@@ -122,11 +132,6 @@
 .features {
   display: grid;
   gap: 0.6rem;
-}
-.pains {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .features {
   margin-top: 1.75rem;
@@ -143,17 +148,16 @@
   border: 1px solid hsl(var(--border));
   background: hsl(var(--card));
   overflow: hidden;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
   transition:
     border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
     background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
     translate 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.feature {
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
+.pain:focus-visible,
 .feature:focus-visible {
   outline: 2px solid #16a34a;
   outline-offset: 2px;
@@ -217,7 +221,7 @@
   background: rgba(var(--tint), 0.2);
   filter: brightness(1.45);
 }
-/* The pain whose index the active feature answers lights up with it. */
+/* The lit pain: it moves only under a pointer, a tap or focus, no clock. */
 .painOn {
   border-color: rgba(var(--tint), 0.45);
   background: rgba(var(--tint), 0.06);
