@@ -2,6 +2,7 @@ import { NextResponse, after, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { dashboardPathForRole } from "@/lib/auth/roles";
+import { usernameFromName } from "@/lib/auth/username-shared";
 import { sendWelcomeEmail } from "@/lib/email/welcome";
 import type { UserRole } from "@/types/database";
 
@@ -33,6 +34,16 @@ export async function GET(request: NextRequest) {
 
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
+
+  // Supabase reports a failure on its side (Google refused, a database error
+  // on the new user) as query params instead of a code.
+  const providerError = searchParams.get("error_description");
+  if (providerError) {
+    console.error("[auth/callback]", providerError);
+    return NextResponse.redirect(
+      `${origin}/login?error=provider&detail=${encodeURIComponent(providerError)}`,
+    );
+  }
   if (!code && !(tokenHash && type)) return loginWithError("missing_code");
 
   const supabase = await createClient();
@@ -84,7 +95,11 @@ export async function GET(request: NextRequest) {
     role,
     skill_level: (meta.skill_level as string) ?? "intermediate",
   };
-  const username = (meta.username as string | undefined)?.trim().toLowerCase();
+  // Google brings no handle, so one is made from the name; the finish step
+  // lets the person change it.
+  const username =
+    (meta.username as string | undefined)?.trim().toLowerCase() ||
+    (viaOAuth ? usernameFromName(baseRow.full_name) || "player" : undefined);
   type ProfileRow = typeof baseRow & { username?: string };
   const firstRow: ProfileRow = username ? { ...baseRow, username } : baseRow;
 
@@ -124,10 +139,10 @@ export async function GET(request: NextRequest) {
     after(() => sendWelcomeEmail({ to: email }));
   }
 
-  // Google hands over a name and an email only. A brand new account opens
-  // its profile editor, where the phone, username and the rest are filled in.
+  // Google hands over a name and an email only. A brand new account checks
+  // its name and picks its handle before anything else.
   if (viaOAuth && created && created.length > 0) {
-    return NextResponse.redirect(`${origin}/profile?edit=1`);
+    return NextResponse.redirect(`${origin}/signup/finish`);
   }
 
   // Prefer the role's real dashboard; fall back to a provided safe path.

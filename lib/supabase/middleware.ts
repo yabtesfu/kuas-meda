@@ -41,11 +41,22 @@ const ROLE_COOKIE_MAX_AGE = 300;
 const ROLES = ["player", "field_operator", "admin"] as const;
 const STATUSES = ["active", "banned"] as const;
 
-/** @supabase/ssr keeps the session in sb-<ref>-auth-token (sometimes chunked). */
+/**
+ * @supabase/ssr keeps the session in sb-<ref>-auth-token (sometimes chunked).
+ * The PKCE verifier lives beside it in sb-<ref>-auth-token-code-verifier and
+ * must not count: a guest mid way through Google or an email confirmation has
+ * only that cookie, and getUser() on a client with no session wipes the
+ * verifier, which then fails the exchange in /auth/callback one step later.
+ */
 function hasAuthCookie(request: NextRequest) {
   return request.cookies
     .getAll()
-    .some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
+    .some(
+      (c) =>
+        c.name.startsWith("sb-") &&
+        c.name.includes("-auth-token") &&
+        !c.name.endsWith("-code-verifier"),
+    );
 }
 
 /**

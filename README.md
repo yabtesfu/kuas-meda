@@ -178,8 +178,8 @@ templates to paste into the Supabase dashboard live in
   turns into the session.
 * Password reset is an emailed OTP code flow with a live resend cooldown.
 * **Continue with Google** is for players. A new Google account gets its player
-  profile in `/auth/callback` and opens the profile editor to add a phone and a
-  username. Supabase links a Google identity to any account with the same
+  profile in `/auth/callback`, with a handle made from the Google name, and
+  lands on `/signup/finish` to check the name and pick the handle. Supabase links a Google identity to any account with the same
   verified email, so the callback reads how the session was made from the
   verified token and ends a Google session on an operator or admin account:
   staff log in with their password. Setup: a Google Cloud OAuth client (Web)

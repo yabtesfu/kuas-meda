@@ -16,6 +16,25 @@ export function normalizeUsername(raw: string): string {
   return raw.trim().toLowerCase();
 }
 
+/**
+ * A handle suggested from a display name: "Abel Tesfaye" becomes abel.tesfaye.
+ * Empty when the name has too few Latin letters or digits to make one, as an
+ * Amharic name will, and the caller falls back.
+ */
+export function usernameFromName(name: string): string {
+  const handle = name
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .join(".")
+    .slice(0, USERNAME_MAX)
+    .replace(/\.$/, "");
+  return usernameFormatError(handle) ? "" : handle;
+}
+
 export function usernameFormatError(raw: string): string | null {
   const u = normalizeUsername(raw);
   if (u.length < USERNAME_MIN) return "too_short";

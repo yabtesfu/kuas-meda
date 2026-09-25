@@ -52,13 +52,21 @@ export default function LoginPage() {
     if (hint) setIdentifier(hint);
     // Read from location directly (not useSearchParams) so this page never
     // needs a Suspense boundary.
-    const reason = new URLSearchParams(window.location.search).get("reason");
+    const params = new URLSearchParams(window.location.search);
+    const reason = params.get("reason");
     if (reason === "admin_idle") setSessionNotice("idle");
     if (reason === "admin_expired") setSessionNotice("expired");
     if (reason === "staff_google") setSessionNotice("staff");
     // What /auth/callback could not finish.
-    const failed = new URLSearchParams(window.location.search).get("error");
-    if (failed === "link_expired") {
+    const failed = params.get("error");
+    if (failed === "provider") {
+      setError(
+        t(
+          `Google sign in did not finish: ${params.get("detail") ?? ""}`,
+          `በ Google መግባት አልተጠናቀቀም፦ ${params.get("detail") ?? ""}`,
+        ),
+      );
+    } else if (failed === "link_expired") {
       setError(
         t(
           "That confirmation link has expired or was already used. Log in with your email and password, or sign up again.",
