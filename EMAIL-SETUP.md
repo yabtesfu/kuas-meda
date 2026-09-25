@@ -99,6 +99,17 @@ body use `{{ .Token }}`. Not `{{ .ConfirmationURL }}`, which is a magic link.
 Not `{{ .TokenHash }}`, which is a hashed value for building a link yourself,
 not something anyone can type in.
 
+## The confirmation links carry `{{ .TokenHash }}`
+
+**Confirm signup** and **Change email address** link to
+`/auth/callback?token_hash={{ .TokenHash }}&type=email` (and `type=email_change`
+for the second), never `{{ .ConfirmationURL }}`. That URL finishes as a PKCE
+code, and a code can only be exchanged by the browser that started the signup:
+opening the email on a phone, in another window, or in a private window ends
+on `/login?error=exchange_failed`. A token hash is verified by the server in
+whatever browser opens it. Paste the two bodies from `supabase/email-templates/`
+again after any change; Supabase sends its own copy, not the file.
+
 ## The password changed notice
 
 Supabase can email an account whenever its password changes. It is **off by

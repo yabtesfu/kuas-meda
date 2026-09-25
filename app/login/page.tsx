@@ -56,6 +56,23 @@ export default function LoginPage() {
     if (reason === "admin_idle") setSessionNotice("idle");
     if (reason === "admin_expired") setSessionNotice("expired");
     if (reason === "staff_google") setSessionNotice("staff");
+    // What /auth/callback could not finish.
+    const failed = new URLSearchParams(window.location.search).get("error");
+    if (failed === "link_expired") {
+      setError(
+        t(
+          "That confirmation link has expired or was already used. Log in with your email and password, or sign up again.",
+          "ያ የማረጋገጫ አገናኝ ጊዜው አልፎበታል ወይም አስቀድሞ ተጠቅመውበታል። በኢሜይልዎ እና በይለፍ ቃልዎ ይግቡ፣ ወይም እንደገና ይመዝገቡ።",
+        ),
+      );
+    } else if (failed) {
+      setError(
+        t(
+          "We could not finish signing you in. Try again, or log in with your email and password.",
+          "መግባትዎን መጨረስ አልቻልንም። እንደገና ይሞክሩ፣ ወይም በኢሜይልዎ እና በይለፍ ቃልዎ ይግቡ።",
+        ),
+      );
+    }
   }, []);
 
   function finishLogin(role: UserRole) {

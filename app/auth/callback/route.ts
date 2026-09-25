@@ -1,14 +1,18 @@
 import { NextResponse, after, type NextRequest } from "next/server";
+import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { dashboardPathForRole } from "@/lib/auth/roles";
 import { sendWelcomeEmail } from "@/lib/email/welcome";
 import type { UserRole } from "@/types/database";
 
 /**
- * Auth callback: the link in the confirmation email lands here with a `code`,
- * and so does the way back from Google.
+ * Auth callback: the link in a confirmation email lands here with a
+ * `token_hash`, and the way back from Google lands here with a `code`.
  *
- * 1. Exchange the code for a session (sets the auth cookies).
+ * 1. Turn whichever one arrived into a session (sets the auth cookies). The
+ *    email links carry a token hash rather than a PKCE code on purpose: a
+ *    code can only be exchanged by the browser that started the signup, and
+ *    people open their email on a phone or in another window all the time.
  * 2. Create the user's profile row explicitly (upsert, ignore-if-exists) from
  *    the metadata captured at signup, the DB trigger was removed on purpose.
  * 3. Redirect to the role's dashboard (or a safe `next` path).
@@ -27,13 +31,20 @@ export async function GET(request: NextRequest) {
   const loginWithError = (reason: string) =>
     NextResponse.redirect(`${origin}/login?error=${reason}`);
 
-  if (!code) return loginWithError("missing_code");
+  const tokenHash = searchParams.get("token_hash");
+  const type = searchParams.get("type") as EmailOtpType | null;
+  if (!code && !(tokenHash && type)) return loginWithError("missing_code");
 
   const supabase = await createClient();
   if (!supabase) return loginWithError("auth_unconfigured");
 
-  const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
-  if (exchangeError) return loginWithError("exchange_failed");
+  const { error: sessionError } = code
+    ? await supabase.auth.exchangeCodeForSession(code)
+    : await supabase.auth.verifyOtp({ type: type!, token_hash: tokenHash! });
+  if (sessionError) {
+    console.error("[auth/callback]", sessionError.message);
+    return loginWithError(code ? "exchange_failed" : "link_expired");
+  }
 
   const {
     data: { user },
