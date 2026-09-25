@@ -8,14 +8,6 @@ type Kind = "distance" | "skill" | "reliability" | "time";
 
 type Signal = { kind: Kind; label: string; desc: string };
 
-/** One hue per signal, the same set the matchboard rows use. */
-const HUE: Record<Kind, string> = {
-  distance: "56, 189, 248",
-  skill: "167, 139, 250",
-  reliability: "34, 197, 94",
-  time: "245, 158, 11",
-};
-
 /**
  * The four matching signals. Each icon is an inline SVG animated with CSS
  * (styles: .sm-art / .sm-a-* in globals.css), nothing to download and nothing
@@ -62,7 +54,7 @@ export function SmartMatchingSignals() {
   ];
 
   return (
-    <div className="kx-sd-stagger mt-10 grid gap-4 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4">
+    <div className="kx-sd-stagger mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {signals.map((signal, index) => (
         <SignalCard key={signal.kind} signal={signal} index={index} />
       ))}
@@ -91,17 +83,15 @@ function SignalCard({ signal, index }: { signal: Signal; index: number }) {
       <div
         ref={cardRef}
         data-play={playing ? "1" : undefined}
-        style={{ "--sm-hue": HUE[signal.kind] } as React.CSSProperties}
-        className="sm-card flex h-full flex-col p-6"
+        className="sm-card flex min-h-[26rem] flex-col items-center p-8 text-center"
       >
-        <span className="sm-card__chip">
+        <div className="flex flex-1 items-center justify-center">
           <SignalArt kind={signal.kind} />
-        </span>
-        <span className="sm-card__index">0{index + 1}</span>
-        <div className="mt-6 text-[0.98rem] font-semibold uppercase tracking-[0.06em] text-slate-900 dark:text-white">
+        </div>
+        <div className="text-[1.35rem] font-medium uppercase tracking-[0.05em] text-slate-900 dark:text-white">
           {signal.label}
         </div>
-        <p className="mt-2.5 text-[0.9rem] leading-relaxed text-slate-600 dark:text-white/60">
+        <p className="mt-3.5 text-[0.95rem] leading-relaxed text-slate-600 dark:text-white/60">
           {signal.desc}
         </p>
       </div>
@@ -118,7 +108,7 @@ const art = {
 };
 
 function SignalArt({ kind }: { kind: Kind }) {
-  const cls = "sm-art h-11 w-11";
+  const cls = "sm-art h-[12.5rem] w-[12.5rem]";
   if (kind === "distance") {
     return (
       <svg viewBox="0 0 200 200" className={cls} {...art} aria-hidden>

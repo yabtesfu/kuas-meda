@@ -185,21 +185,14 @@ export async function AboutContent({
       {/* 4. The 4 Steps: DARK: cycling line draw icons */}
       <FourSteps />
 
-      {/* 5. Smart matching: white in light theme, dark in dark theme. No
-          headline here on purpose: the eyebrow labels the grid and the four
-          signals speak for themselves. */}
+      {/* 5. Smart matching: white in light theme, dark in dark theme. The
+          kicker alone labels the grid; there is no headline here. */}
       <section className="kx-section bg-white dark:bg-navy">
         <div className="container">
-          <Reveal className="kx-sd-rise sm-head">
-            <span className="kx-eyebrow about-eyebrow-glow">
+          <Reveal className="kx-sd-rise flex flex-col items-center text-center">
+            <div className="text-[0.68rem] font-semibold uppercase tracking-[0.3em] text-pitch dark:text-pitch-light">
               {t("Transparent matching", "ግልጽ ማዛመድ")}
-            </span>
-            <p className="sm-head__lead">
-              {t(
-                "Four signals decide which games a player sees first.",
-                "አንድ ተጫዋች መጀመሪያ የሚያያቸውን ጨዋታዎች አራት ምልክቶች ይወስናሉ።",
-              )}
-            </p>
+            </div>
           </Reveal>
 
           <SmartMatchingSignals />
@@ -208,30 +201,34 @@ export async function AboutContent({
 
       {/* 6. Closing CTA: dark card with the pitch artwork overhanging the top */}
       <section id="about-final" className="about-final">
-        <Reveal className="about-final__card kx-sd-pop">
-          <Image
-            src="/landing-page-assets/about-icon.png"
-            alt=""
-            aria-hidden
-            width={1536}
-            height={1024}
-            priority={false}
-            className="about-final__art"
-          />
+        <Reveal className="about-final__card about-final__in">
+          {/* The wrapper takes the scroll entrance; the artwork inside keeps
+              its own float and hover transforms. */}
+          <span className="about-final__artwrap about-final__in">
+            <Image
+              src="/landing-page-assets/about-icon.png"
+              alt=""
+              aria-hidden
+              width={1536}
+              height={1024}
+              priority={false}
+              className="about-final__art"
+            />
+          </span>
           <div aria-hidden className="about-final__glow" />
           <div className="about-final__inner">
             <DisplayTitle
-              className="about-final__title"
+              className="about-final__title about-final__in"
               text={t("Built for better", "ለተሻለ የተደራጁ")}
               accent={t("organized matches", "ጨዋታዎች የተሰራ")}
             />
-            <p className="about-final__sub">
+            <p className="about-final__sub about-final__in">
               {t(
                 "We are building a smarter way for players to find fields, join groups, reserve time slots, and turn everyday football into a better organized community experience.",
                 "ተጫዋቾች ሜዳዎችን እንዲያገኙ፣ ቡድኖችን እንዲቀላቀሉ፣ የሰዓት ክፍተቶችን እንዲይዙ እና የዕለት ተዕለት እግር ኳስን ወደ በተሻለ የተደራጀ የማህበረሰብ ተሞክሮ እንዲቀይሩ ብልጥ መንገድ እየገነባን ነው",
               )}
             </p>
-            <Link href="/fields" className="km-btn km-btn-split about-final__cta">
+            <Link href="/fields" className="km-btn km-btn-split about-final__cta about-final__in">
               {t("Explore fields", "ሜዳዎችን ይመልከቱ")}
               <span className="km-chip" aria-hidden>→</span>
             </Link>
