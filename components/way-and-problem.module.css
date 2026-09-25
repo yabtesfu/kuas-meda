@@ -221,7 +221,7 @@
   background: rgba(var(--tint), 0.2);
   filter: brightness(1.45);
 }
-/* The lit pain: it moves only under a pointer, a tap or focus, no clock. */
+/* The lit pain: only under the mouse, after a tap or on focus, never on a clock. */
 .painOn {
   border-color: rgba(var(--tint), 0.45);
   background: rgba(var(--tint), 0.06);

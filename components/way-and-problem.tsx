@@ -8,8 +8,9 @@
 //
 // The feature rows below advance on their own; the fill bar under the active
 // row is the clock, and a pointer anywhere in the block pauses it. The pain
-// rows share the shape but not the clock: one is lit, and it only moves when
-// a pointer, a tap or focus asks it to. Every block plays on the scroll
+// rows share the shape but not the clock: none is lit until the mouse is over
+// one, a finger taps one or focus lands on one, and the mouse leaving clears
+// it again. Every block plays on the scroll
 // itself (see the stylesheet), forwards on the way down and back on the way
 // up.
 // ---------------------------------------------------------------------------
@@ -39,7 +40,7 @@ type Pain = Row & { tint: string };
 export function WayAndProblem() {
   const t = useT();
   const [active, setActive] = useState(0);
-  const [activePain, setActivePain] = useState(0);
+  const [activePain, setActivePain] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
 
   const pains: Pain[] = [
@@ -161,9 +162,15 @@ export function WayAndProblem() {
                 <button
                   key={pain.title}
                   type="button"
-                  onPointerEnter={() => setActivePain(i)}
-                  onFocus={() => setActivePain(i)}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType === "mouse") setActivePain(i);
+                  }}
+                  onPointerLeave={(e) => {
+                    if (e.pointerType === "mouse") setActivePain((v) => (v === i ? null : v));
+                  }}
                   onClick={() => setActivePain(i)}
+                  onFocus={() => setActivePain(i)}
+                  onBlur={() => setActivePain((v) => (v === i ? null : v))}
                   style={{ "--tint": pain.tint } as React.CSSProperties}
                   className={`${styles.pain} ${styles.sdRight} ${on ? styles.painOn : ""}`}
                 >
