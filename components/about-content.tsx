@@ -127,25 +127,25 @@ export async function AboutContent({
                   // One hue per step, so the four read as a route rather than
                   // four copies of the same row. Pitch green lands on the last
                   // one, the step that is the product's promise.
-                  hue: "56 189 248",
+                  hue: "56, 189, 248",
                   title: t("Find the nearest pitch", "ቅርብ ሜዳውን ያግኙ"),
                   meta: t("Bole · 1.8 km away", "ቦሌ · 1.8 ኪ.ሜ ርቀት"),
                 },
                 {
                   icon: CalendarClock,
-                  hue: "245 158 11",
+                  hue: "245, 158, 11",
                   title: t("Pick a clear time slot", "ክፍት ሰዓት ይምረጡ"),
                   meta: t("18:30 · 7v7 pitch", "18:30 · 7v7 ሜዳ"),
                 },
                 {
                   icon: UserPlus,
-                  hue: "167 139 250",
+                  hue: "167, 139, 250",
                   title: t("Join the right group", "ተስማሚውን ቡድን ይቀላቀሉ"),
                   meta: t("2 places still open", "2 ቦታዎች ክፍት ናቸው"),
                 },
                 {
                   icon: Ticket,
-                  hue: "34 197 94",
+                  hue: "34, 197, 94",
                   title: t("Book and play", "ያስይዙ እና ይጫወቱ"),
                   meta: t("Booking confirmed", "ማስያዣ ተረጋግጧል"),
                 },
@@ -185,41 +185,21 @@ export async function AboutContent({
       {/* 4. The 4 Steps: DARK: cycling line draw icons */}
       <FourSteps />
 
-      {/* 5. Smart matching: white in light theme, dark in dark theme */}
+      {/* 5. Smart matching: white in light theme, dark in dark theme. No
+          headline here on purpose: the eyebrow labels the grid and the four
+          signals speak for themselves. */}
       <section className="kx-section bg-white dark:bg-navy">
         <div className="container">
-          <Reveal className="kx-sd-rise flex flex-col items-center text-center">
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <DisplayTitle
-                className="max-w-[16ch] text-slate-900 dark:text-white"
-                text={t("The Smart", "ብልጥ የማዛመድ")}
-                accent={t("Matching Idea", "ሀሳብ")}
-                accentClassName="text-pitch dark:text-pitch-light"
-              />
-              <span aria-hidden className="inline-block align-middle">
-                <svg
-                  width={32}
-                  height={32}
-                  viewBox="0 0 48 48"
-                  fill="none"
-                  stroke="#4ade80"
-                  strokeWidth={3}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M24 14 a10 10 0 0 1 6 18 c-1.5 1.2 -2 2.5 -2 4 h-8 c0 -1.5 -.5 -2.8 -2 -4 a10 10 0 0 1 6 -18 z" />
-                  <line x1={20} y1={41} x2={28} y2={41} />
-                  <line x1={24} y1={2} x2={24} y2={8} className="km-bulb-ray" />
-                  <line x1={10} y1={7} x2={14} y2={11} className="km-bulb-ray" style={{ animationDelay: "0.2s" }} />
-                  <line x1={38} y1={7} x2={34} y2={11} className="km-bulb-ray" style={{ animationDelay: "0.4s" }} />
-                  <line x1={2} y1={22} x2={8} y2={22} className="km-bulb-ray" style={{ animationDelay: "0.6s" }} />
-                  <line x1={46} y1={22} x2={40} y2={22} className="km-bulb-ray" style={{ animationDelay: "0.8s" }} />
-                </svg>
-              </span>
-            </div>
-            <div className="mt-5 text-[0.68rem] font-semibold uppercase tracking-[0.3em] text-pitch dark:text-pitch-light">
+          <Reveal className="kx-sd-rise sm-head">
+            <span className="kx-eyebrow about-eyebrow-glow">
               {t("Transparent matching", "ግልጽ ማዛመድ")}
-            </div>
+            </span>
+            <p className="sm-head__lead">
+              {t(
+                "Four signals decide which games a player sees first.",
+                "አንድ ተጫዋች መጀመሪያ የሚያያቸውን ጨዋታዎች አራት ምልክቶች ይወስናሉ።",
+              )}
+            </p>
           </Reveal>
 
           <SmartMatchingSignals />
