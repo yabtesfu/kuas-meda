@@ -1041,6 +1041,16 @@ html:not(.dark) .sm-art { color: #16a34a; }
   .sm-card [class*="sm-a-"] { animation: none; }
 }
 
+/* Pulsing rays on the "Smart Matching Idea" lightbulb. */
+.km-bulb-ray { animation: kmBulbRay 1.6s infinite; }
+@keyframes kmBulbRay {
+  0%, 100% { opacity: 0.12; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .km-bulb-ray { animation: none; opacity: 1; }
+}
+
 .wkm-title {
   position: relative;
   color: #0f172a;

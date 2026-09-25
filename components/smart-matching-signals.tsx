@@ -12,8 +12,8 @@ type Signal = { kind: Kind; label: string; desc: string };
  * The four matching signals. Each icon is an inline SVG animated with CSS
  * (styles: .sm-art / .sm-a-* in globals.css), nothing to download and nothing
  * to decode, so the cards cost no bandwidth and animate on the compositor.
- * The animations are paused until the card is hovered (or, on touch screens,
- * on screen), and honor prefers-reduced-motion.
+ * The animations are paused until the card is hovered, or touched on a touch
+ * screen, and honor prefers-reduced-motion.
  */
 export function SmartMatchingSignals() {
   const t = useT();
@@ -63,35 +63,33 @@ export function SmartMatchingSignals() {
 }
 
 function SignalCard({ signal, index }: { signal: Signal; index: number }) {
+  // A finger has no hover, so a touch plays the icon for a few seconds.
   const [playing, setPlaying] = useState(false);
-  const cardRef = useRef<HTMLDivElement>(null);
+  const timer = useRef<number>(0);
 
-  useEffect(() => {
-    // Play whenever the card is on screen; off screen the loops cost nothing.
-    const card = cardRef.current;
-    if (!card) return;
-    const io = new IntersectionObserver(
-      ([entry]) => setPlaying(entry.isIntersecting),
-      { threshold: 0.25 },
-    );
-    io.observe(card);
-    return () => io.disconnect();
-  }, []);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  function touch(e: React.PointerEvent) {
+    if (e.pointerType !== "touch") return;
+    setPlaying(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setPlaying(false), 4000);
+  }
 
   return (
     <Reveal delay={index * 90} className="kx-sd-pop">
       <div
-        ref={cardRef}
+        onPointerDown={touch}
         data-play={playing ? "1" : undefined}
-        className="sm-card flex min-h-[26rem] flex-col items-center p-8 text-center"
+        className="sm-card kx-sd-stagger flex min-h-[26rem] flex-col items-center p-8 text-center"
       >
-        <div className="flex flex-1 items-center justify-center">
+        <div className="kx-sd-pop flex flex-1 items-center justify-center">
           <SignalArt kind={signal.kind} />
         </div>
-        <div className="text-[1.35rem] font-medium uppercase tracking-[0.05em] text-slate-900 dark:text-white">
+        <div className="kx-sd-rise text-[1.35rem] font-medium uppercase tracking-[0.05em] text-slate-900 dark:text-white">
           {signal.label}
         </div>
-        <p className="mt-3.5 text-[0.95rem] leading-relaxed text-slate-600 dark:text-white/60">
+        <p className="kx-sd-rise mt-3.5 text-[0.95rem] leading-relaxed text-slate-600 dark:text-white/60">
           {signal.desc}
         </p>
       </div>

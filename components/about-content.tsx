@@ -185,12 +185,39 @@ export async function AboutContent({
       {/* 4. The 4 Steps: DARK: cycling line draw icons */}
       <FourSteps />
 
-      {/* 5. Smart matching: white in light theme, dark in dark theme. The
-          kicker alone labels the grid; there is no headline here. */}
+      {/* 5. Smart matching: white in light theme, dark in dark theme */}
       <section className="kx-section bg-white dark:bg-navy">
         <div className="container">
-          <Reveal className="kx-sd-rise flex flex-col items-center text-center">
-            <div className="text-[0.68rem] font-semibold uppercase tracking-[0.3em] text-pitch dark:text-pitch-light">
+          <Reveal className="kx-sd-stagger flex flex-col items-center text-center">
+            <div className="kx-sd-pop flex flex-wrap items-center justify-center gap-2">
+              <DisplayTitle
+                className="max-w-[16ch] text-slate-900 dark:text-white"
+                text={t("The Smart", "ብልጥ የማዛመድ")}
+                accent={t("Matching Idea", "ሀሳብ")}
+                accentClassName="text-pitch dark:text-pitch-light"
+              />
+              <span aria-hidden className="inline-block align-middle">
+                <svg
+                  width={32}
+                  height={32}
+                  viewBox="0 0 48 48"
+                  fill="none"
+                  stroke="#4ade80"
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M24 14 a10 10 0 0 1 6 18 c-1.5 1.2 -2 2.5 -2 4 h-8 c0 -1.5 -.5 -2.8 -2 -4 a10 10 0 0 1 6 -18 z" />
+                  <line x1={20} y1={41} x2={28} y2={41} />
+                  <line x1={24} y1={2} x2={24} y2={8} className="km-bulb-ray" />
+                  <line x1={10} y1={7} x2={14} y2={11} className="km-bulb-ray" style={{ animationDelay: "0.2s" }} />
+                  <line x1={38} y1={7} x2={34} y2={11} className="km-bulb-ray" style={{ animationDelay: "0.4s" }} />
+                  <line x1={2} y1={22} x2={8} y2={22} className="km-bulb-ray" style={{ animationDelay: "0.6s" }} />
+                  <line x1={46} y1={22} x2={40} y2={22} className="km-bulb-ray" style={{ animationDelay: "0.8s" }} />
+                </svg>
+              </span>
+            </div>
+            <div className="kx-sd-rise mt-5 text-[0.68rem] font-semibold uppercase tracking-[0.3em] text-pitch dark:text-pitch-light">
               {t("Transparent matching", "ግልጽ ማዛመድ")}
             </div>
           </Reveal>
