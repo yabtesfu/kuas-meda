@@ -46,7 +46,7 @@ export default async function HomePage() {
       <HowItWorks />
 
       {/* Fields: expanding album gallery ----------------------------- */}
-      <section className="kx-section kx-canvas-light">
+      <section className="kx-section kx-landing-surface">
         <div className="container">
           <Reveal className="mx-auto max-w-2xl text-center">
             <DisplayTitle text={t("Fields", "ሜዳዎች")} />
@@ -114,7 +114,7 @@ export default async function HomePage() {
       {/* Final CTA: globe + bold heading ----------------------------- */}
       {/* flow-root keeps the CTA card's top margin inside the section, so the
           canvas runs unbroken from the fields grid to the footer. */}
-      <section className="kx-canvas-light flow-root pb-24">
+      <section className="kx-landing-surface flow-root pb-24">
         <div className="container">
           <Reveal className="rf-cta reveal-zoom">
             {/* eslint-disable-next-line @next/next/no-img-element */}

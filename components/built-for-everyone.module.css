@@ -1,0 +1,301 @@
+/* ---------------------------------------------------------------------------
+ * "Built for everyone on the pitch", per the Landing Sections v2 template.
+ *
+ * Three role cards on the page surface, so the landing stays one sheet from
+ * the problem down to the footer. Each role carries its own accent
+ * through the pill, the point icons and the button glow.
+ * ------------------------------------------------------------------------ */
+
+.band {
+  padding: clamp(3.5rem, 7vw, 6rem) clamp(1.1rem, 4vw, 2.5rem);
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+.inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* --- head ----------------------------------------------------------------- */
+.head {
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: center;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #16a34a;
+}
+.title {
+  margin: 1.1rem 0 0;
+  font-size: clamp(2.1rem, 4.4vw, 3.5rem);
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  color: hsl(var(--foreground));
+}
+.accent {
+  color: #16a34a;
+}
+:global(.dark) .accent {
+  color: #4ade80;
+}
+.lead {
+  margin: 1rem auto 0;
+  max-width: 44ch;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+
+/* --- the reveal ----------------------------------------------------------- */
+.head,
+.card {
+  opacity: 0;
+  translate: 0 24px;
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    translate 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s;
+}
+.isIn {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* --- the cards ------------------------------------------------------------ */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 1.5rem;
+  margin-top: clamp(2.25rem, 4.5vw, 3.25rem);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  box-shadow: var(--kx-shadow-card);
+}
+/* Each role owns an accent; the card reads it through these two variables. */
+.players { --accent: #16a34a; --glow: 74, 222, 128; }
+.organizers { --accent: #0284c7; --glow: 56, 189, 248; }
+.operators { --accent: #d97706; --glow: 251, 191, 36; }
+
+.media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #101c2e;
+}
+.photo {
+  object-fit: cover;
+  transition: scale 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mediaScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 13, 24, 0.15), transparent 35%, rgba(8, 13, 24, 0.72));
+}
+.pill {
+  position: absolute;
+  left: 1rem;
+  top: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.8rem 0.38rem 0.45rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 8px 20px -10px rgba(8, 13, 24, 0.6);
+}
+.pillIcon {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+}
+.liveChip {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(8, 13, 24, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  transition: translate 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.liveDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #4ade80;
+}
+
+.body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  padding: 1.4rem 1.4rem 1.5rem;
+}
+.cardTitle {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: hsl(var(--foreground));
+}
+.cardSub {
+  margin: 0.45rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+.points {
+  display: grid;
+  gap: 0.85rem;
+  margin: 1.25rem 0 1.6rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid hsl(var(--border));
+}
+.point {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+}
+.pointIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+:global(.dark) .pointIcon {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  filter: brightness(1.4);
+}
+.pointText {
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: hsl(var(--foreground));
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: auto;
+  width: 100%;
+  height: 3rem;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--glow), 0.55);
+  background: #0b1220;
+  color: rgb(var(--glow));
+  box-shadow: 0 0 0 1px rgba(var(--glow), 0.15);
+  font-family: var(--font-anton), var(--font-ethiopic), system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    translate 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ctaArrow {
+  width: 17px;
+  height: 17px;
+  transition: translate 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cta:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.icon12 { width: 12px; height: 12px; }
+.icon15 { width: 15px; height: 15px; }
+
+/* --- pointer only: touch scrolling fires hover ---------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    translate: 0 -6px;
+    border-color: rgba(var(--glow), 0.45);
+    box-shadow: 0 22px 44px -18px rgba(11, 18, 32, 0.35);
+  }
+  .card:hover .photo {
+    scale: 1.06;
+  }
+  .card:hover .liveChip {
+    translate: 0 -4px;
+  }
+  .cta:hover {
+    translate: 0 -2px;
+    box-shadow:
+      0 0 0 1px rgba(var(--glow), 0.35),
+      0 12px 28px -10px rgba(var(--glow), 0.55);
+  }
+  .cta:hover .ctaArrow {
+    translate: 4px 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .title {
+    font-size: clamp(1.8rem, 8vw, 2.3rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .head,
+  .card,
+  .photo,
+  .liveChip,
+  .cta,
+  .ctaArrow {
+    transition: none;
+  }
+  .card:hover {
+    translate: 0 0;
+  }
+  .card:hover .photo {
+    scale: 1;
+  }
+}

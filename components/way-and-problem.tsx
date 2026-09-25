@@ -1,23 +1,18 @@
 "use client";
 
 // ---------------------------------------------------------------------------
-// "The problem" then "The Kuas Meda way", from the Landing Way Section
-// template: the chaos card on top, a divider that hands over, and the answer
-// below with the app phone beside it.
+// "The problem" then "The Kuas Meda way", from the Landing Sections v2
+// template: the chaos stated in two columns, the footage under the copy and
+// the four pains listed beside it, then a divider that hands over to the
+// answer with the app phone.
 //
-// The two halves are wired together. One index is active at a time: it lights
-// a feature row on the right and flips the matching pain card above it from
-// "the old way" to "solved", so the section argues with itself. The index
-// advances on its own (the fill bar under the active row is the clock) and
-// pauses while a pointer is inside either block.
+// The feature rows below advance on their own; the fill bar under the active
+// row is the clock, and a pointer anywhere in the block pauses it.
 // ---------------------------------------------------------------------------
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowUpRight,
   CalendarClock,
-  Check,
   ChevronDown,
   MapPin,
   Megaphone,
@@ -49,7 +44,7 @@ export function WayAndProblem() {
   const pains: Pain[] = [
     {
       icon: MapPin,
-      tint: "248, 113, 113",
+      tint: "185, 28, 28",
       text: t(
         "You show up to the nearest field and it's already taken by other groups.",
         "ወደ ቅርብ ሜዳ ትሄዳለህ፣ ግን ቀድሞውኑ በሌሎች ቡድኖች ተይዟል።",
@@ -57,7 +52,7 @@ export function WayAndProblem() {
     },
     {
       icon: CalendarClock,
-      tint: "251, 146, 60",
+      tint: "194, 65, 12",
       text: t(
         "There's no digital schedule, so time is handed out first come, first shout.",
         "ዲጂታል መርሃ ግብር የለም፣ ስለዚህ ሰዓት ቀድሞ የመጣ፣ ቀድሞ የጮኸ በሚል ይሰጣል።",
@@ -65,7 +60,7 @@ export function WayAndProblem() {
     },
     {
       icon: Users,
-      tint: "251, 113, 133",
+      tint: "159, 18, 57",
       text: t(
         "If you don't have a full team, there's no easy way to find one.",
         "ሙሉ ቡድን ከሌለዎት፣ አንድ ለማግኘት ቀላል መንገድ የለም።",
@@ -73,7 +68,7 @@ export function WayAndProblem() {
     },
     {
       icon: Megaphone,
-      tint: "251, 191, 36",
+      tint: "180, 83, 9",
       text: t(
         "No fair queue means the loudest group plays, not the one who waited.",
         "ፍትሃዊ ወረፋ አለመኖሩ የጠበቀው ሳይሆን ጮክ ብሎ የተናገረው ቡድን እንዲጫወት ያደርጋል።",
@@ -131,100 +126,91 @@ export function WayAndProblem() {
           io.unobserve(entry.target);
         }
       },
-      { threshold: 0.12 },
+      { threshold: 0.05 },
     );
     for (const [el] of blocks) if (el) io.observe(el);
     return () => io.disconnect();
   }, []);
 
-  const hold = { onPointerEnter: () => setPaused(true), onPointerLeave: () => setPaused(false) };
-
   return (
     <section className={styles.band}>
       <div className={styles.inner}>
-        <span aria-hidden className={styles.horizon} />
         {/* ---- the problem ---- */}
         <div
           ref={problemRef}
-          {...hold}
           className={`${styles.problem} ${seenProblem ? styles.isIn : ""}`}
         >
-          <div className={styles.clip}>
-            <ProblemClip
-              rate={1.6}
-              ariaLabel={t(
-                "A crowd of players from both teams all chasing the same loose ball on a floodlit pitch",
-                "በብርሃን በተሞላ ሜዳ ላይ የሁለቱም ቡድን ተጫዋቾች በአንድ ላይ አንድን ኳስ ሲያሳድዱ",
-              )}
+          <div>
+            <span className={styles.eyebrow}>
+              <span aria-hidden className={styles.ping}>
+                <span />
+                <span />
+              </span>
+              {t("The problem", "ችግሩ")}
+            </span>
+            <DisplayTitle
+              className={styles.title}
+              text={t("Great new pitches,", "ጥሩ አዳዲስ ሜዳዎች፣")}
+              accent={t("chaotic old system", "የተመሰቃቀለ የቆየ ስርዓት")}
+              accentClassName={styles.accentAlert}
             />
-          </div>
-          <span aria-hidden className={styles.clipScrim} />
+            <p className={styles.lead}>
+              {t(
+                "Addis Ababa is building pitches fast. Booking them still runs on whoever arrives or shouts first.",
+                "አዲስ አበባ ሜዳዎችን በፍጥነት እየገነባች ነው። ማስያዝ ግን አሁንም ቀድሞ በደረሰ ወይም በጮኸ ላይ የተመሰረተ ነው።",
+              )}
+            </p>
 
-          <div className={styles.problemBody}>
-            <div className={styles.problemHead}>
-              <div>
-                <span className={`${styles.eyebrow} ${styles.eyebrowAlert}`}>
-                  <span aria-hidden className={styles.ping}>
-                    <span />
-                    <span />
-                  </span>
-                  {t("The problem", "ችግሩ")}
-                </span>
-                <DisplayTitle
-                  className={styles.title}
-                  text={t("Great new pitches,", "ጥሩ አዳዲስ ሜዳዎች፣")}
-                  accent={t("chaotic old system", "የተመሰቃቀለ የቆየ ስርዓት")}
-                  accentClassName={styles.accentAlert}
-                />
-              </div>
-              <p className={styles.lead}>
-                {t(
-                  "Addis Ababa is building pitches fast. Booking them still runs on whoever arrives or shouts first.",
-                  "አዲስ አበባ ሜዳዎችን በፍጥነት እየገነባች ነው። ማስያዝ ግን አሁንም ቀድሞ በደረሰ ወይም በጮኸ ላይ የተመሰረተ ነው።",
+            <div className={styles.clip}>
+              <ProblemClip
+                rate={1.6}
+                ariaLabel={t(
+                  "A crowd of players from both teams all chasing the same loose ball on a floodlit pitch",
+                  "በብርሃን በተሞላ ሜዳ ላይ የሁለቱም ቡድን ተጫዋቾች በአንድ ላይ አንድን ኳስ ሲያሳድዱ",
                 )}
-              </p>
+              />
+              <span aria-hidden className={styles.clipScrim} />
+              <div className={styles.clipFoot}>
+                <span className={styles.clipChip}>
+                  <span aria-hidden className={styles.clipDot} />
+                  {t("18:00 · 3 groups, 1 pitch", "18:00 · 3 ቡድኖች፣ 1 ሜዳ")}
+                </span>
+                <span className={styles.clipCaption}>
+                  {t("Every evening in Bole", "በየምሽቱ በቦሌ")}
+                </span>
+              </div>
             </div>
-
-            <ul className={styles.pains}>
-              {pains.map((pain, i) => {
-                const on = i === active;
-                const Icon = on ? Check : pain.icon;
-                return (
-                  <li
-                    key={pain.text}
-                    onPointerEnter={() => setActive(i)}
-                    style={
-                      {
-                        "--tint": pain.tint,
-                        transitionDelay: seenProblem ? "0s" : `${0.15 + i * 0.08}s`,
-                      } as React.CSSProperties
-                    }
-                    className={`${styles.pain} ${on ? styles.painOn : ""}`}
-                  >
-                    <span className={styles.painTop}>
-                      <span className={styles.painChip}>
-                        <Icon className={styles.icon18} />
-                      </span>
-                      <span className={styles.painNum}>0{i + 1}</span>
-                    </span>
-                    <p className={styles.painText}>{pain.text}</p>
-                    <span className={styles.painTag}>
-                      {on && <Check className={styles.icon13} />}
-                      {on
-                        ? `${t("Solved: ", "ተፈቷል፦ ")}${features[i].title}`
-                        : t("The old way", "የቆየው መንገድ")}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
           </div>
+
+          <ul className={styles.pains}>
+            {pains.map((pain, i) => {
+              const Icon = pain.icon;
+              return (
+                <li
+                  key={pain.text}
+                  style={
+                    {
+                      "--tint": pain.tint,
+                      transitionDelay: seenProblem ? "0s" : `${0.2 + i * 0.08}s`,
+                    } as React.CSSProperties
+                  }
+                  className={styles.pain}
+                >
+                  <span className={styles.painNum}>0{i + 1}</span>
+                  <span className={styles.painChip}>
+                    <Icon className={styles.icon18} />
+                  </span>
+                  <span className={styles.painText}>{pain.text}</span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
 
         {/* ---- the handover ---- */}
         <div className={`${styles.divider} ${seenWay ? styles.isIn : ""}`}>
           <span aria-hidden className={styles.rule} />
-          <span className={styles.eyebrow}>
+          <span className={`${styles.eyebrow} ${styles.eyebrowWay}`}>
             <span aria-hidden className={styles.dot} />
             {t("The Kuas Meda way", "የኳስ ሜዳ መንገድ")}
             <ChevronDown aria-hidden className={`${styles.icon14} ${styles.nudge}`} />
@@ -248,7 +234,10 @@ export function WayAndProblem() {
             </span>
           </div>
 
-          <div {...hold}>
+          <div
+            onPointerEnter={() => setPaused(true)}
+            onPointerLeave={() => setPaused(false)}
+          >
             <DisplayTitle
               className={styles.title}
               text={t("One app for slots, teams, and", "ለሰዓቶች፣ ለቡድኖች እና")}
@@ -300,18 +289,6 @@ export function WayAndProblem() {
                   </button>
                 );
               })}
-            </div>
-
-            <div className={styles.ctas}>
-              <Link href="/fields" className="km-btn km-btn-split">
-                {t("Browse fields", "ሜዳዎችን ይመልከቱ")}
-                <span className="km-chip" aria-hidden>
-                  <ArrowUpRight className={styles.icon16} />
-                </span>
-              </Link>
-              <Link href="#how-it-works" className={styles.ctaGhost}>
-                {t("See how it works", "እንዴት እንደሚሰራ ይመልከቱ")}
-              </Link>
             </div>
           </div>
         </div>
