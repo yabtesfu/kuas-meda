@@ -8387,6 +8387,8 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-auth-l
   height: auto;
   max-height: 30%;
 }
+/* Capped below the desk's band (0.5rem offset plus 30% max height), so the
+   drawing shrinks with the window instead of climbing into the desk. */
 .fo-scene__pitches {
   position: absolute;
   left: 0;
@@ -8395,7 +8397,7 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-auth-l
   width: 100%;
   aspect-ratio: 100 / 400;
   height: auto;
-  max-height: 100%;
+  max-height: 62%;
 }
 
 /* The serious matters door: the one loud thing in the rail. */
