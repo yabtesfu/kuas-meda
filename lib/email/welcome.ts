@@ -20,7 +20,7 @@ import { sendEmail } from "./brevo";
 // would otherwise let a forged Host swap in attacker-controlled email content.
 const TEMPLATE_BASE =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
-  "https://kuas-meda.vercel.app";
+  "https://kuas-meda.yabtesfu.workers.dev";
 
 let cachedHtml: string | null = null;
 async function loadTemplate(): Promise<string | null> {
@@ -43,7 +43,7 @@ async function loadTemplate(): Promise<string | null> {
 const PLAIN_TEXT =
   "Welcome to Kuas Meda. You're in. Find a field in Addis Ababa, gather your " +
   "squad, and play. Book a pitch, join open games, and rally your crew at " +
-  "https://kuas-meda.vercel.app";
+  "https://kuas-meda.yabtesfu.workers.dev";
 
 export async function sendWelcomeEmail({ to }: { to: string }): Promise<void> {
   if (!to) return;

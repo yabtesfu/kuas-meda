@@ -13,7 +13,7 @@ import { sendEmail } from "./brevo";
 // A trusted base, never the request's origin (see lib/email/welcome.ts).
 const SITE =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
-  "https://kuas-meda.vercel.app";
+  "https://kuas-meda.yabtesfu.workers.dev";
 
 const FONT =
   "font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;";

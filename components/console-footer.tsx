@@ -41,7 +41,7 @@ export function ConsoleFooter({ href }: { href: string }) {
             <MapPin className="h-[18px] w-[18px]" />
           </a>
           <a
-            href="https://www.google.com/search?q=Kuas+Meda+site%3Akuas-meda.vercel.app"
+            href="https://www.google.com/search?q=Kuas+Meda+site%3Akuas-meda.yabtesfu.workers.dev"
             target="_blank"
             rel="noopener"
             aria-label={t("Kuas Meda on Google", "Kuas Meda በጉግል ላይ")}
