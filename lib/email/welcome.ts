@@ -1,6 +1,6 @@
 import "server-only";
 
-import { sendEmail } from "./smtp";
+import { sendEmail } from "./brevo";
 
 /**
  * One-time "welcome" email, sent app-side the first time a profile is created

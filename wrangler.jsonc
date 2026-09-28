@@ -1,0 +1,18 @@
+// Cloudflare Workers, through the OpenNext adapter. `npm run deploy` builds
+// and uploads; Workers Builds runs the same from GitHub. The Worker name in
+// the Cloudflare dashboard has to match `name` here.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kuas-meda",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "kuas-meda" }],
+  "images": { "binding": "IMAGES" },
+  // console.error from the app shows up under the Worker's Logs tab.
+  "observability": { "enabled": true }
+}

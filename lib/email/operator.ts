@@ -1,6 +1,6 @@
 import "server-only";
 
-import { sendEmail } from "./smtp";
+import { sendEmail } from "./brevo";
 
 /**
  * The two emails an admin's "Add a field operator" form sends: the login for a

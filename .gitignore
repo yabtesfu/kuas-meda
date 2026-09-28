@@ -5,6 +5,10 @@ build
 .DS_Store
 *.pem
 npm-debug.log*
+# Cloudflare build output and local worker state
+.open-next
+.wrangler
+.dev.vars
 .env
 .env*.local
 .vercel

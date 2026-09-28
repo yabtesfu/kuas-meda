@@ -5,7 +5,9 @@ How Kuas Meda sends mail, and why it is wired this way.
 Signup confirmations and password reset codes go out through **custom SMTP on
 Brevo**, using one verified sender and no purchased domain. Supabase Auth sends
 them; the app sends the welcome email and the field operator emails (a new
-operator's login, and a note to a promoted player) over the same credentials.
+operator's login, and a note to a promoted player) through the same Brevo
+account's HTTP API, with `BREVO_API_KEY`, because the Cloudflare Worker it runs
+on cannot open an SMTP connection.
 
 ## Why the built in Supabase mailer is not enough
 
@@ -249,7 +251,7 @@ Then:
 2. Supabase → **Authentication → Emails → SMTP settings**, set **Sender email**
    to that address.
 3. `EMAIL_FROM`, the welcome email variable, to the same address, in
-   `.env.local` and in Vercel.
+   `.env.local` and in the Worker's variables.
 
 A fresh signup and a password reset should now come from
 `no-reply@kuasmeda.com`, load their images without a prompt, and land in

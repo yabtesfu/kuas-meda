@@ -141,9 +141,8 @@ SUPABASE_SERVICE_ROLE_KEY=<service_role_key>
 # set this only to upgrade to the official Maps Embed API.
 NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
 
-# Optional. Welcome email over Brevo SMTP; leave blank to skip it.
-BREVO_SMTP_USER=
-BREVO_SMTP_KEY=
+# Optional. App emails through the Brevo API; leave blank to skip them.
+BREVO_API_KEY=
 EMAIL_FROM=
 EMAIL_FROM_NAME=Kuas Meda
 EMAIL_REPLY_TO=
@@ -282,11 +281,24 @@ background, the numbered files are the gallery). Prices and monthly fees in the
 seed are **placeholders**; set the real ones from *Admin → Fields → Edit*.
 Their demo availability comes from `seed-slots.sql`.
 
-## Deploy to Vercel
+## Deploy to Cloudflare Workers
 
-Push to GitHub and import the repo in Vercel. Add the same env vars in the
-Vercel project settings, including `SUPABASE_SERVICE_ROLE_KEY` (mark it as a
-server side secret). No other config needed.
+The app runs on Cloudflare Workers through the OpenNext adapter:
+`wrangler.jsonc` names the Worker and turns on `nodejs_compat`,
+`open-next.config.ts` is the adapter config, and `npm run deploy` builds and
+uploads. Production deploys from GitHub through Workers Builds, so anyone with
+push access to the repo can ship: connect the repo under the Worker's
+**Settings → Builds** with build command `npx opennextjs-cloudflare build` and
+deploy command `npx opennextjs-cloudflare deploy`, and put the env vars above
+under both **Variables and Secrets** (for the running Worker) and **Build
+variables** (the `NEXT_PUBLIC_` ones are baked in at build time). Set
+`NEXT_PUBLIC_SITE_URL` to the site's public address; the app emails link to it.
+Every other branch gets a preview URL on its pull request.
+
+Two things the Worker runtime changes: the app mails through Brevo's HTTP API
+rather than SMTP, since a Worker cannot open an SMTP socket, and `next/image`
+resizes through the `IMAGES` binding, which is Cloudflare Images and billed
+past its free allowance. `npm run preview` runs the built Worker locally.
 
 > Deliberately not included yet: Chapa or other payment integration (the dues
 > ledger records status, it does not move money), push notifications, and AI
