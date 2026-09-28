@@ -13,6 +13,9 @@
   },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "kuas-meda" }],
   "images": { "binding": "IMAGES" },
+  // Variables are set in the dashboard. Without this, every deploy would
+  // delete the ones that are not secrets.
+  "keep_vars": true,
   // console.error from the app shows up under the Worker's Logs tab.
   "observability": { "enabled": true }
 }
