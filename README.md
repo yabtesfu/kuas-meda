@@ -20,9 +20,9 @@ security boundary.
 * **Supabase** for Auth, Postgres, and RLS
 * **WebAuthn passkeys** for quick sign in, built with zero new dependencies
 * **Leaflet** for the field maps, loaded behind a client boundary
-* **Nodemailer** over Brevo SMTP for the welcome email
+* **Brevo** HTTP API for the app's own emails
 * Bilingual throughout (English / አማርኛ)
-* Ready to deploy on **Vercel**
+* Deployed on **Cloudflare Workers** through the OpenNext adapter
 
 ## 1. The three roles
 

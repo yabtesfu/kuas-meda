@@ -204,8 +204,8 @@ images without asking, and files transactional mail in Primary.
 
 ### Prerequisite
 
-A domain whose DNS is editable. **A `*.vercel.app` subdomain will not do**, since
-vercel.app's DNS is not ours to edit. A cheap domain runs about $10 a year at
+A domain whose DNS is editable. **A `*.workers.dev` subdomain will not do**, since
+workers.dev's DNS is not ours to edit. A cheap domain runs about $10 a year at
 Cloudflare, Namecheap or Porkbun. `kuasmeda.com` stands in for the real one
 everywhere below.
 

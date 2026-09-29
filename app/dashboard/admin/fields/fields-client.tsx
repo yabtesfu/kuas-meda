@@ -871,7 +871,7 @@ function CreateFieldForm({
           setUploadProgress(i + 1);
         }
 
-        // Only these short paths pass through Vercel. The photo bytes have
+        // Only these short paths pass through the app. The photo bytes have
         // already travelled directly from the browser to Supabase Storage.
         formData.set("photo_paths", JSON.stringify(uploadedPaths));
       }

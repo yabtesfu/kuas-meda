@@ -605,7 +605,8 @@ function validatePhotoMetadata(files: FieldPhotoMetadata[]): string | null {
 
 /**
  * Mint one-use Supabase upload tokens. The browser sends the photo bytes
- * straight to Storage, avoiding Vercel's fixed 4.5MB Function body limit.
+ * straight to Storage, so they never count against the host's request body
+ * limit.
  */
 export async function prepareFieldPhotoUploads(
   files: FieldPhotoMetadata[],

@@ -23,7 +23,7 @@ export default async function PrivacyPage() {
     <LegalPage
       eyebrow={t("Legal", "ህጋዊ")}
       title={t("Privacy policy", "የግላዊነት መመሪያ")}
-      updated={t("Last updated 19 September 2026", "ለመጨረሻ ጊዜ የተሻሻለው መስከረም 9 ቀን 2019 ዓ.ም.")}
+      updated={t("Last updated 30 September 2026", "ለመጨረሻ ጊዜ የተሻሻለው መስከረም 20 ቀን 2019 ዓ.ም.")}
       intro={t(
         "Kuas Meda is a football field booking and player matching platform for Addis Ababa. This page says what we collect, why, who sees it, and how you remove it.",
         "Kuas Meda ለአዲስ አበባ የተሰራ የእግር ኳስ ሜዳ ማስያዣ እና የተጫዋች ማገናኛ መድረክ ነው። ይህ ገጽ ምን እንደምንሰበስብ፣ ለምን፣ ማን እንደሚያየው እና እንዴት እንደሚያስወግዱት ይገልጻል።",
@@ -115,8 +115,8 @@ export default async function PrivacyPage() {
               </ul>
               <p>
                 {t(
-                  "We do not sell personal data. The services that process it for us are Supabase (database, sign in and file storage), Vercel (hosting), Brevo (email delivery), Google (sign in and map embeds) and OpenStreetMap (the place lookup above).",
-                  "የግል መረጃ አንሸጥም። መረጃውን ለእኛ የሚያስኬዱ አገልግሎቶች Supabase (ዳታቤዝ፣ መግቢያ እና የፋይል ማከማቻ)፣ Vercel (ማስተናገጃ)፣ Brevo (ኢሜይል ማድረሻ)፣ Google (መግቢያ እና የካርታ ማሳያዎች) እና OpenStreetMap (ከላይ ያለው የቦታ ፍለጋ) ናቸው።",
+                  "We do not sell personal data. The services that process it for us are Supabase (database, sign in and file storage), Cloudflare (hosting and image resizing), Brevo (email delivery), Google (sign in and map embeds) and OpenStreetMap (the place lookup above).",
+                  "የግል መረጃ አንሸጥም። መረጃውን ለእኛ የሚያስኬዱ አገልግሎቶች Supabase (ዳታቤዝ፣ መግቢያ እና የፋይል ማከማቻ)፣ Cloudflare (ማስተናገጃ እና የምስል መጠን ማስተካከያ)፣ Brevo (ኢሜይል ማድረሻ)፣ Google (መግቢያ እና የካርታ ማሳያዎች) እና OpenStreetMap (ከላይ ያለው የቦታ ፍለጋ) ናቸው።",
                 )}
               </p>
             </>
