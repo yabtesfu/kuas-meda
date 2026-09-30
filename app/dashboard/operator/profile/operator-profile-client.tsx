@@ -59,6 +59,7 @@ export default function OperatorProfileClient({
   groupsLastMonth,
   period,
   lastPeriod,
+  openEditor = false,
 }: {
   profile: Profile;
   email: string;
@@ -69,10 +70,12 @@ export default function OperatorProfileClient({
   /** Billing months, as `yyyy-mm-01`. */
   period: string;
   lastPeriod: string;
+  /** Land with the edit dialog already up, from the Settings menu item. */
+  openEditor?: boolean;
 }) {
   const t = useT();
   const { lang } = useLanguage();
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(openEditor);
 
   const subCity = profile.operator_sub_city;
   const reliability = Math.round(profile.reliability_score);

@@ -76,6 +76,7 @@ export default function AdminProfileClient({
   actions,
   week,
   security,
+  openEditor = false,
 }: {
   profile: Profile;
   email: string;
@@ -86,10 +87,12 @@ export default function AdminProfileClient({
   /** The last seven days, oldest first, with this admin's action count. */
   week: { key: string; count: number }[];
   security: { twoStep: boolean; passkeys: number };
+  /** Land with the edit dialog already up, from the Settings menu item. */
+  openEditor?: boolean;
 }) {
   const t = useT();
   const [view, setView] = useState<View>("overview");
-  const [editing, setEditing] = useState<EditTab | null>(null);
+  const [editing, setEditing] = useState<EditTab | null>(openEditor ? "details" : null);
   const [avatarOpen, setAvatarOpen] = useState(false);
 
   const availability = profile.availability ?? "available";

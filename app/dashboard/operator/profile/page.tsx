@@ -17,8 +17,13 @@ export const metadata = { title: "Profile" };
  * Uses requireRole, not requireApprovedOperator: an operator who is still
  * waiting for approval can look after their own account.
  */
-export default async function OperatorProfilePage() {
+export default async function OperatorProfilePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ edit?: string }>;
+}) {
   const { user, profile } = await requireRole("field_operator");
+  const openEditor = (await searchParams).edit === "1";
 
   const now = new Date();
   const period = monthKey(now);
@@ -41,6 +46,7 @@ export default async function OperatorProfilePage() {
       groupsLastMonth={lastMonth.groups}
       period={period}
       lastPeriod={lastPeriod}
+      openEditor={openEditor}
     />
   );
 }

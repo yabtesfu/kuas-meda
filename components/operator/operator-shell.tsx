@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import {
-  ChevronDown,
   Globe,
   LifeBuoy,
   LogOut,
   Moon,
+  Settings,
   ShieldAlert,
   ShieldCheck,
   Sun,
@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { LogoutButton } from "@/components/logout-button";
 import { NotificationBell } from "@/components/admin/notification-bell";
 import { ConsoleFooter, CONTACT_EMAIL } from "@/components/console-footer";
+import { ConsoleMenu } from "@/components/console-menu";
 import { operatorNav } from "@/lib/nav";
 import { useT, useLanguage } from "@/lib/i18n";
 import { useTheme } from "@/components/theme-provider";
@@ -86,28 +87,14 @@ export function OperatorShell({
   const { lang, toggle: toggleLang } = useLanguage();
   const { toggle: toggleTheme } = useTheme();
 
-  // Below lg the rail is gone, so the avatar chip opens the account menu
-  // that carries the profile, About and Support (the player console's Me
-  // menu). Closed on outside click and Escape like every other menu.
-  const [meOpen, setMeOpen] = useState(false);
-  const meRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!meOpen) return;
-    const onDown = (e: MouseEvent) => {
-      if (!meRef.current?.contains(e.target as Node)) setMeOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMeOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [meOpen]);
 
   const displayName = name?.trim() || t("Field operator", "የሜዳ አንቀሳቃሽ");
+  const avatarNode = avatarUrl ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={avatarUrl} alt="" />
+  ) : (
+    initials(displayName) || "?"
+  );
   const roleLine = subCity
     ? t(`Field operator · ${subCity}`, `የሜዳ አንቀሳቃሽ · ${subCity}`)
     : t("Field operator", "የሜዳ አንቀሳቃሽ");
@@ -322,132 +309,33 @@ export function OperatorShell({
                   <Moon className="h-[13px] w-[13px]" />
                 </span>
               </button>
-              {/* Desktop: the chip is the door to the profile; the rail
-                  holds About, Support and Reach the admin. */}
-              <Link
-                href={PROFILE_HREF}
-                aria-label={t("My profile", "የእኔ መገለጫ")}
-                className="pk-chip fo-chip-desktop"
-              >
-                <span className="fo-chip__wrap">
-                  <span className="pk-chip__avatar">
-                    {avatarUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={avatarUrl} alt="" />
-                    ) : (
-                      initials(displayName) || "?"
-                    )}
-                  </span>
-                  <span aria-hidden className="fo-chip__presence" />
-                </span>
-                <span className="fo-hello">
-                  <span className="pk-chip__name">{displayName}</span>
-                  <span className="fo-hello__role">{roleLine}</span>
-                </span>
-              </Link>
-
-              <div ref={meRef} className="pk-me lg:hidden">
-                <button
-                  type="button"
-                  onClick={() => setMeOpen((v) => !v)}
-                  aria-haspopup="menu"
-                  aria-expanded={meOpen}
-                  aria-label={t("Account menu", "የመለያ ምናሌ")}
-                  className={cn("pk-chip", meOpen && "pk-chip--on")}
-                >
-                  <span className="fo-chip__wrap">
-                    <span className="pk-chip__avatar">
-                      {avatarUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={avatarUrl} alt="" />
-                      ) : (
-                        initials(displayName) || "?"
-                      )}
+              <ConsoleMenu
+                active={pathname.startsWith(PROFILE_HREF)}
+                chip={
+                  <>
+                    <span className="fo-chip__wrap">
+                      <span className="pk-chip__avatar">{avatarNode}</span>
+                      <span aria-hidden className="fo-chip__presence" />
                     </span>
-                    <span aria-hidden className="fo-chip__presence" />
-                  </span>
-                  <ChevronDown
-                    className={cn(
-                      "h-[13px] w-[13px] text-[var(--pk-faint)] transition-transform duration-200",
-                      meOpen && "rotate-180",
-                    )}
-                  />
-                </button>
-
-                {meOpen && (
-                  <div
-                    className="pk-me__menu"
-                    role="menu"
-                    aria-label={t("Account menu", "የመለያ ምናሌ")}
-                  >
-                    <div className="pk-me__head">
-                      <span className="pk-me__avatar">
-                        {avatarUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={avatarUrl} alt="" />
-                        ) : (
-                          initials(displayName) || "?"
-                        )}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="pk-me__name">{displayName}</p>
-                        <p className="pk-me__sub">{roleLine}</p>
-                      </div>
-                    </div>
-                    <Link
-                      href={PROFILE_HREF}
-                      role="menuitem"
-                      className="pk-me__view"
-                      onClick={() => setMeOpen(false)}
-                    >
-                      {t("View profile", "መገለጫ ይመልከቱ")}
-                    </Link>
-
-                    <p className="pk-me__sect">{t("Kuas Meda", "ኳስ ሜዳ")}</p>
-                    {!locked && (
-                      <Link
-                        href={ABOUT_HREF}
-                        role="menuitem"
-                        className="pk-me__item"
-                        onClick={() => setMeOpen(false)}
-                      >
-                        <Globe />
-                        {t("About", "ስለ እኛ")}
-                      </Link>
-                    )}
-                    <Link
-                      href={SUPPORT_HREF}
-                      role="menuitem"
-                      className="pk-me__item"
-                      onClick={() => setMeOpen(false)}
-                    >
-                      <LifeBuoy />
-                      {t("Support", "ድጋፍ")}
-                    </Link>
-                  </div>
-                )}
-              </div>
-              {!locked && (
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="icon"
-                  className="h-9 w-9 text-[var(--pk-muted)] lg:hidden"
-                  aria-label={t("Reach the admin", "አስተዳዳሪ ያግኙ")}
-                >
-                  <Link href={REACH_ADMIN_HREF}>
-                    <ShieldAlert />
-                  </Link>
-                </Button>
-              )}
-              <LogoutButton
-                variant="ghost"
-                size="icon"
-                className="h-9 w-9 text-[var(--pk-muted)] lg:hidden"
-                aria-label={t("Log out", "ይውጡ")}
-              >
-                <LogOut />
-              </LogoutButton>
+                    <span className="fo-hello">
+                      <span className="pk-chip__name">{displayName}</span>
+                      <span className="fo-hello__role">{roleLine}</span>
+                    </span>
+                  </>
+                }
+                avatar={avatarNode}
+                name={displayName}
+                roleLine={roleLine}
+                viewHref={PROFILE_HREF}
+                items={[
+                  { href: `${PROFILE_HREF}?edit=1`, icon: Settings, label: t("Settings", "ቅንብሮች") },
+                  ...(locked ? [] : [{ href: ABOUT_HREF, icon: Globe, label: t("About", "ስለ እኛ") }]),
+                  { href: SUPPORT_HREF, icon: LifeBuoy, label: t("Support", "ድጋፍ") },
+                  ...(locked
+                    ? []
+                    : [{ href: REACH_ADMIN_HREF, icon: ShieldAlert, label: t("Reach the admin", "አስተዳዳሪ ያግኙ") }]),
+                ]}
+              />
             </div>
           </div>
 

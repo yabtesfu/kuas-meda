@@ -18,8 +18,13 @@ export const metadata = { title: "Profile" };
  * stories. An admin is not rated by the people they moderate. Every number is
  * counted live, and the activity is read from the rows that name this admin.
  */
-export default async function AdminProfilePage() {
+export default async function AdminProfilePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ edit?: string }>;
+}) {
   const { user, profile } = await requireRole("admin");
+  const openEditor = (await searchParams).edit === "1";
 
   const [{ stats }, actions] = await Promise.all([
     getAdminOverview(),
@@ -56,6 +61,7 @@ export default async function AdminProfilePage() {
       stats={stats}
       actions={actions.slice(0, 12)}
       week={week}
+      openEditor={openEditor}
       security={{
         twoStep,
         passkeys: Array.isArray(passkeys) ? passkeys.length : 0,

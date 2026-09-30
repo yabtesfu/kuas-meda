@@ -14,14 +14,12 @@
 // ---------------------------------------------------------------------------
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Archive,
   Bell,
-  ChevronDown,
   Info,
-  Languages,
   LifeBuoy,
   LogOut,
   Moon,
@@ -32,6 +30,7 @@ import {
 import { LogoMark } from "@/components/logo";
 import { LogoutButton } from "@/components/logout-button";
 import { ConsoleFooter, CONTACT_EMAIL } from "@/components/console-footer";
+import { ConsoleMenu } from "@/components/console-menu";
 import { playerNav } from "@/lib/nav";
 import { useLanguage } from "@/lib/i18n";
 import { useTheme } from "@/components/theme-provider";
@@ -77,25 +76,6 @@ export function PlayerShell({
   const { theme, toggle: toggleTheme } = useTheme();
   const [query, setQuery] = useState("");
 
-  // The "Me" menu on the account chip, LinkedIn style.
-  const [meOpen, setMeOpen] = useState(false);
-  const meRef = useRef<HTMLDivElement>(null);
-  useEffect(() => setMeOpen(false), [pathname]);
-  useEffect(() => {
-    if (!meOpen) return;
-    const onDown = (e: MouseEvent) => {
-      if (meRef.current && !meRef.current.contains(e.target as Node)) setMeOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMeOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [meOpen]);
 
   // Longest matching href wins, so Home doesn't glow on every subpage.
   const activeHref = playerNav.reduce<string | null>((best, item) => {
@@ -107,6 +87,12 @@ export function PlayerShell({
   const handle = profile.username ? `@${profile.username}` : profile.full_name;
   const firstName = profile.full_name.trim().split(/\s+/)[0];
   const initials = toInitials(profile.full_name);
+  const avatarNode = profile.avatar_url ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={profile.avatar_url} alt="" />
+  ) : (
+    initials
+  );
   const onProfile = pathname.startsWith("/profile");
   const bottomNav = playerNav.filter(
     (n) => !["/applications", "/dashboard/player/payments"].includes(n.href),
@@ -259,110 +245,27 @@ export function PlayerShell({
               {notifCount > 0 && <span className="pk-iconbtn__badge">{notifCount}</span>}
             </Link>
 
-            <div ref={meRef} className="pk-me">
-              <button
-                type="button"
-                onClick={() => setMeOpen((v) => !v)}
-                aria-haspopup="menu"
-                aria-expanded={meOpen}
-                className={cn(
-                  "pk-chip",
-                  chip === "hello" && "pk-chip--hello",
-                  (onProfile || meOpen) && "pk-chip--on",
-                )}
-              >
-                <span className="pk-chip__avatar">
-                  {profile.avatar_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={profile.avatar_url} alt="" />
-                  ) : (
-                    initials
-                  )}
-                </span>
-                <span className="pk-chip__name">
-                  {chip === "hello" ? t(`Hello, ${firstName}`, `ሰላም፣ ${firstName}`) : t("Me", "እኔ")}
-                </span>
-                <ChevronDown
-                  className={cn(
-                    "h-[13px] w-[13px] text-[var(--pk-faint)] transition-transform duration-200",
-                    meOpen && "rotate-180",
-                  )}
-                />
-              </button>
-
-              {meOpen && (
-                <div className="pk-me__menu" role="menu" aria-label={t("Account menu", "የመለያ ምናሌ")}>
-                  <div className="pk-me__head">
-                    <span className="pk-me__avatar">
-                      {profile.avatar_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={profile.avatar_url} alt="" />
-                      ) : (
-                        initials
-                      )}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="pk-me__name">{profile.full_name}</p>
-                      <p className="pk-me__sub">
-                        {t("Player", "ተጫዋች")} · {handle}
-                      </p>
-                    </div>
-                  </div>
-                  <Link
-                    href="/profile"
-                    role="menuitem"
-                    className="pk-me__view"
-                    onClick={() => setMeOpen(false)}
-                  >
-                    {t("View profile", "መገለጫ ይመልከቱ")}
-                  </Link>
-
-                  <p className="pk-me__sect">{t("Account", "መለያ")}</p>
-                  <Link
-                    href="/profile?edit=1"
-                    role="menuitem"
-                    className="pk-me__item"
-                    onClick={() => setMeOpen(false)}
-                  >
-                    <Settings />
-                    {t("Settings", "ቅንብሮች")}
-                  </Link>
-                  <Link
-                    href="/profile/archive"
-                    role="menuitem"
-                    className="pk-me__item"
-                    onClick={() => setMeOpen(false)}
-                  >
-                    <Archive />
-                    {t("Archive", "ማህደር")}
-                  </Link>
-                  <Link
-                    href="/support"
-                    role="menuitem"
-                    className="pk-me__item"
-                    onClick={() => setMeOpen(false)}
-                  >
-                    <LifeBuoy />
-                    {t("Support", "ድጋፍ")}
-                  </Link>
-                  <button type="button" role="menuitem" className="pk-me__item" onClick={toggleLang}>
-                    <Languages />
-                    {t("Language", "ቋንቋ")}
-                    <span className="pk-me__langtag">{lang === "am" ? "አማ" : "EN"}</span>
-                  </button>
-
-                  <div className="pk-me__rule" />
-                  <LogoutButton
-                    variant="ghost"
-                    className="pk-me__item pk-me__item--out"
-                    onLoggedOut={() => setMeOpen(false)}
-                  >
-                    <LogOut />
-                    {t("Sign out", "ዘግተው ይውጡ")}
-                  </LogoutButton>
-                </div>
-              )}
-            </div>
+            <ConsoleMenu
+              chipClassName={chip === "hello" ? "pk-chip--hello" : undefined}
+              active={onProfile}
+              chip={
+                <>
+                  <span className="pk-chip__avatar">{avatarNode}</span>
+                  <span className="pk-chip__name">
+                    {chip === "hello" ? t(`Hello, ${firstName}`, `ሰላም፣ ${firstName}`) : t("Me", "እኔ")}
+                  </span>
+                </>
+              }
+              avatar={avatarNode}
+              name={profile.full_name}
+              roleLine={`${t("Player", "ተጫዋች")} · ${handle}`}
+              viewHref="/profile"
+              items={[
+                { href: "/profile?edit=1", icon: Settings, label: t("Settings", "ቅንብሮች") },
+                { href: "/profile/archive", icon: Archive, label: t("Archive", "ማህደር") },
+                { href: "/support", icon: LifeBuoy, label: t("Support", "ድጋፍ") },
+              ]}
+            />
           </div>
         </header>
 

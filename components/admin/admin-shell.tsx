@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Info, LogOut, Moon, Sun } from "lucide-react";
+import { Info, LogOut, Moon, Settings, Sun } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { Badge } from "@/components/ui/badge";
 import { LogoutButton } from "@/components/logout-button";
 import { NotificationBell } from "@/components/admin/notification-bell";
 import { ConsoleFooter, CONTACT_EMAIL } from "@/components/console-footer";
+import { ConsoleMenu } from "@/components/console-menu";
 import { adminNav } from "@/lib/nav";
 import { useT, useLanguage } from "@/lib/i18n";
 import { useTheme } from "@/components/theme-provider";
@@ -32,9 +33,9 @@ const ABOUT_HREF = "/dashboard/admin/about";
  * shows the labels, the pitch card, and the contact address.
  *
  * The controls sit bare at the top right of every admin screen: notifications,
- * language, theme, then the avatar that leads to the profile. Below lg the
- * rail hides, the logo and log out join that row, and a fixed bottom tab bar
- * holds the five sections. The footer band closes every screen.
+ * language, theme, then the avatar chip that opens the account menu. Below lg
+ * the rail hides, the logo joins that row, and a fixed bottom tab bar holds
+ * the five sections. The footer band closes every screen.
  */
 export function AdminShell({
   fieldsBadge = 0,
@@ -68,8 +69,8 @@ export function AdminShell({
         return best && best.length >= item.href.length ? best : item.href;
       }, null);
 
-  // The bottom bar holds the five console sections; Profile is the avatar in
-  // the top row instead (six tabs don't fit a phone).
+  // The bottom bar holds the five console sections; Profile is in the avatar
+  // menu in the top row instead (six tabs don't fit a phone).
   const bottomNav = adminNav.filter((item) => item.href !== PROFILE_HREF);
 
   return (
@@ -243,22 +244,23 @@ export function AdminShell({
                   <Moon className="h-[13px] w-[13px]" />
                 </span>
               </button>
-              <Link
-                href={PROFILE_HREF}
-                aria-label={t("My profile", "የእኔ መገለጫ")}
-                className="pk-chip pk-chip--hello"
-              >
-                <span className="pk-chip__avatar">{name.charAt(0).toUpperCase()}</span>
-                <span className="pk-chip__name">{name}</span>
-              </Link>
-              <LogoutButton
-                variant="ghost"
-                size="icon"
-                className="h-9 w-9 text-[var(--pk-muted)] lg:hidden"
-                aria-label={t("Log out", "ይውጡ")}
-              >
-                <LogOut />
-              </LogoutButton>
+              <ConsoleMenu
+                chipClassName="pk-chip--hello"
+                active={pathname.startsWith(PROFILE_HREF)}
+                chip={
+                  <>
+                    <span className="pk-chip__avatar">{name.charAt(0).toUpperCase()}</span>
+                    <span className="pk-chip__name">{name}</span>
+                  </>
+                }
+                avatar={name.charAt(0).toUpperCase()}
+                name={name}
+                roleLine={t("Admin", "አስተዳዳሪ")}
+                viewHref={PROFILE_HREF}
+                items={[
+                  { href: `${PROFILE_HREF}?edit=1`, icon: Settings, label: t("Settings", "ቅንብሮች") },
+                ]}
+              />
             </div>
           </div>
 
