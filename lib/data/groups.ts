@@ -59,6 +59,9 @@ export async function getGroupDetail(
   const supabase = await createClient();
   if (!supabase) return null;
 
+  // Pending rows for played matches turn expired before the organizer sees them.
+  await supabase.rpc("expire_stale_applications");
+
   const { data } = await supabase
     .from("groups")
     .select(
@@ -81,6 +84,9 @@ export async function getApplicationsForPlayer(
 ): Promise<ApplicationWithRelations[]> {
   const supabase = await createClient();
   if (!supabase) return [];
+
+  // Pending rows for played matches turn expired before the player sees them.
+  await supabase.rpc("expire_stale_applications");
 
   const { data } = await supabase
     .from("group_applications")

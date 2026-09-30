@@ -148,10 +148,15 @@ export async function respondToApplication(
 
   const groupId = application.group_id as string;
 
-  await supabase
+  // The database refuses to accept anyone for a match already played.
+  const { error } = await supabase
     .from("group_applications")
     .update({ status: decision })
     .eq("id", applicationId);
+  if (error) {
+    revalidatePath(`/groups/${groupId}`);
+    return;
+  }
 
   if (decision === "accepted") {
     // Seat the player (RLS: "members: creator adds to own group").

@@ -2,6 +2,7 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { UserRole, AccountStatus } from "@/types/database";
 import { canRoleAccess, dashboardPathForRole } from "@/lib/auth/roles";
+import { sessionExpired } from "@/lib/auth/session-limits";
 
 /**
  * Runs on every matched request and does three things:
@@ -135,12 +136,8 @@ export async function updateSession(request: NextRequest) {
     return response;
   };
 
-  // --- Signed out ----------------------------------------------------------
-  if (!user) {
-    // We only get here when auth cookies EXISTED but the auth server refused
-    // them (account deleted from the dashboard, session revoked, corrupt
-    // token). Sign out and drop the cookies, otherwise the browser keeps
-    // resurrecting a ghost session from the stale token until it expires.
+  /** Drops the session and its cookies, so no stale token resurrects it. */
+  const signOut = async () => {
     await supabase.auth.signOut({ scope: "local" });
     for (const c of request.cookies.getAll()) {
       if (c.name.startsWith("sb-") && c.name.includes("-auth-token")) {
@@ -148,6 +145,15 @@ export async function updateSession(request: NextRequest) {
       }
     }
     supabaseResponse.cookies.delete(ROLE_COOKIE);
+  };
+
+  // --- Signed out ----------------------------------------------------------
+  if (!user) {
+    // We only get here when auth cookies EXISTED but the auth server refused
+    // them (account deleted from the dashboard, session revoked, corrupt
+    // token). Sign out and drop the cookies, otherwise the browser keeps
+    // resurrecting a ghost session from the stale token until it expires.
+    await signOut();
     if (startsWithAny(path, PROTECTED_PREFIXES)) return redirectTo("/login");
     return supabaseResponse;
   }
@@ -176,6 +182,17 @@ export async function updateSession(request: NextRequest) {
       path: "/",
       maxAge: ROLE_COOKIE_MAX_AGE,
     });
+  }
+
+  // A session past its role's age limit ends here, whatever the page.
+  if (sessionExpired(role, user.last_sign_in_at)) {
+    await signOut();
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.search = role === "admin" ? "?reason=admin_expired" : "?reason=session_expired";
+    const response = NextResponse.redirect(url);
+    supabaseResponse.cookies.getAll().forEach((cookie) => response.cookies.set(cookie));
+    return response;
   }
 
   // Banned accounts keep their session but only get the explainer page.

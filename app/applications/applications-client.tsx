@@ -52,6 +52,7 @@ export function ApplicationsList({
     accepted: { cls: "pk-badge pk-badge--success", label: t("Accepted", "ተቀባይነት አግኝቷል") },
     rejected: { cls: "pk-badge pk-badge--danger", label: t("Not accepted", "ተቀባይነት አላገኘም") },
     pending: { cls: "pk-badge pk-badge--warning", label: t("Waiting", "በመጠባበቅ ላይ") },
+    expired: { cls: "pk-badge pk-badge--muted", label: t("Expired", "ጊዜው አልፎበታል") },
   };
 
   const withdraw = (id: string) => {

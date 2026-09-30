@@ -43,7 +43,7 @@ export default function LoginPage() {
   const [enrolling, setEnrolling] = useState(false);
   // Why they landed back here, when the admin session guard sent them.
   const [sessionNotice, setSessionNotice] = useState<
-    "idle" | "expired" | "staff" | null
+    "idle" | "expired" | "timed_out" | "staff" | null
   >(null);
 
   useEffect(() => {
@@ -56,6 +56,7 @@ export default function LoginPage() {
     const reason = params.get("reason");
     if (reason === "admin_idle") setSessionNotice("idle");
     if (reason === "admin_expired") setSessionNotice("expired");
+    if (reason === "session_expired") setSessionNotice("timed_out");
     if (reason === "staff_google") setSessionNotice("staff");
     // What /auth/callback could not finish.
     const failed = params.get("error");
@@ -386,10 +387,15 @@ export default function LoginPage() {
                         "You were signed out after 15 minutes of inactivity. Log in again to continue.",
                         "ከ15 ደቂቃ እንቅስቃሴ አልባነት በኋላ ወጥተዋል። ለመቀጠል እንደገና ይግቡ።",
                       )
-                    : t(
-                        "Your admin session reached its time limit. Log in again to continue.",
-                        "የአስተዳዳሪ ክፍለ ጊዜዎ የጊዜ ገደቡ ደርሷል። ለመቀጠል እንደገና ይግቡ።",
-                      )}
+                    : sessionNotice === "timed_out"
+                      ? t(
+                          "You were signed out because your session reached its time limit. Log in again to continue.",
+                          "ክፍለ ጊዜዎ የጊዜ ገደቡ ስለደረሰ ወጥተዋል። ለመቀጠል እንደገና ይግቡ።",
+                        )
+                      : t(
+                          "Your admin session reached its time limit. Log in again to continue.",
+                          "የአስተዳዳሪ ክፍለ ጊዜዎ የጊዜ ገደቡ ደርሷል። ለመቀጠል እንደገና ይግቡ።",
+                        )}
               </span>
             </div>
           )}

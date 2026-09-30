@@ -6,6 +6,7 @@ import { Loader2, TimerReset } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/lib/i18n";
+import { MAX_SESSION_MS } from "@/lib/auth/session-limits";
 
 /**
  * The admin console's session UX layer:
@@ -27,7 +28,6 @@ import { useT } from "@/lib/i18n";
 
 const IDLE_LIMIT_MS = 15 * 60 * 1000;
 const WARN_BEFORE_MS = 60 * 1000;
-const MAX_SESSION_MS = 8 * 60 * 60 * 1000;
 const CHECK_EVERY_MS = 1000;
 
 export function AdminSessionGuard() {
@@ -89,7 +89,7 @@ export function AdminSessionGuard() {
       const now = Date.now();
 
       const signInAt = signInAtRef.current;
-      if (signInAt !== null && now - signInAt >= MAX_SESSION_MS) {
+      if (signInAt !== null && now - signInAt >= MAX_SESSION_MS.admin) {
         void signOutTo("expired");
         return;
       }

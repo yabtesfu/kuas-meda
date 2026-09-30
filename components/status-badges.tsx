@@ -95,7 +95,9 @@ export function ApplicationStatusBadge({
       ? { tone: "success" as const, label: t("Accepted", "ተቀባይነት አግኝቷል") }
       : status === "rejected"
         ? { tone: "danger" as const, label: t("Rejected", "ተቀባይነት አላገኘም") }
-        : { tone: "warning" as const, label: t("Pending", "በመጠባበቅ ላይ") };
+        : status === "expired"
+          ? { tone: "muted" as const, label: t("Expired", "ጊዜው አልፎበታል") }
+          : { tone: "warning" as const, label: t("Pending", "በመጠባበቅ ላይ") };
   if (embedded) {
     return <span className={`pk-badge pk-badge--${meta.tone}`}>{meta.label}</span>;
   }
