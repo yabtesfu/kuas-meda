@@ -165,15 +165,12 @@ export function PlayerProfile({
     >
       {/* ---- the cover and the head over its foot ---- */}
       <section className="pk-pf__cover">
-        {coverUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={coverUrl} alt="" className="pk-pf__photo" />
-        ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src="/player-home/picks.webp" alt="" className="pk-pf__photo" />
-        )}
-        <span aria-hidden className="pk-pf__tint" />
-        <span aria-hidden className="pk-pf__scrim" />
+        <span aria-hidden className="pk-pf__media">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={coverUrl ?? "/player-home/picks.webp"} alt="" className="pk-pf__photo" />
+          <span className="pk-pf__tint" />
+          <span className="pk-pf__scrim" />
+        </span>
         <div className="pk-pf__top">
           <h2 lang="tr" className="pk-pf__title">
             {t("My profile", "የእኔ መገለጫ")}

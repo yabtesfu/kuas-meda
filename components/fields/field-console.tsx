@@ -86,10 +86,12 @@ export async function FieldConsole({
   return (
     <div className="pk-fd">
       <section className="pk-fd__hero">
-        {cover ? (
-          <Image src={cover} alt="" fill priority sizes="(max-width: 1060px) 100vw, 1120px" className="pk-fd__photo object-cover" />
-        ) : null}
-        <span aria-hidden className="pk-fd__scrim" />
+        <span aria-hidden className="pk-fd__media">
+          {cover ? (
+            <Image src={cover} alt="" fill priority sizes="(max-width: 1060px) 100vw, 1120px" className="pk-fd__photo object-cover" />
+          ) : null}
+          <span className="pk-fd__scrim" />
+        </span>
         <div className="pk-fd__herobar">
           <Link href="/fields" className="pk-fd__glass" aria-label={t("All fields", "ሁሉም ሜዳዎች")}>
             <ArrowLeft className="h-[18px] w-[18px]" />

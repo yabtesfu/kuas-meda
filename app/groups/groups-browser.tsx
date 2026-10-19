@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { FilterSheet } from "@/components/fields/fields-browser";
 import { segmentOf, shortTime } from "@/lib/fields/availability";
 import { useLanguage } from "@/lib/i18n";
 import { formatBirr, initials } from "@/lib/utils";
@@ -34,7 +35,9 @@ export function GroupsBrowser({
   const [query, setQuery] = useState("");
   const [skill, setSkill] = useState<SkillLevel | "all">("all");
   const [availability, setAvailability] = useState("all");
-  const [chip, setChip] = useState("all");
+  const [size, setSize] = useState("all");
+  const [when, setWhen] = useState("all");
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   const filtered = groups.filter((g) => {
     const q = query.toLowerCase();
@@ -74,41 +77,67 @@ export function GroupsBrowser({
     const sizes = [...new Set(groups.map((g) => g.field?.field_type).filter((x) => x != null))].sort();
     const rows = groups.filter((g) => {
       if (q && !g.title.toLowerCase().includes(q) && !g.field?.name.toLowerCase().includes(q) && !g.field?.sub_city.toLowerCase().includes(q)) return false;
-      if (chip === "all") return true;
-      if (chip === "open") return g.max_players - g.current_players > 0 && g.status === "open";
-      if (chip === "evening") return Boolean(g.slot && segmentOf(g.slot.start_time) === "evening");
-      if (chip === "weekend") return Boolean(g.slot && [0, 6].includes(new Date(`${g.slot.date}T12:00:00Z`).getUTCDay()));
-      return g.field?.field_type === chip;
+      if (size !== "all" && g.field?.field_type !== size) return false;
+      if (when === "evening" && !(g.slot && segmentOf(g.slot.start_time) === "evening")) return false;
+      if (when === "weekend" && !(g.slot && [0, 6].includes(new Date(`${g.slot.date}T12:00:00Z`).getUTCDay()))) return false;
+      if (skill !== "all" && g.skill_level !== skill) return false;
+      if (availability === "open" && !(g.max_players - g.current_players > 0 && g.status === "open")) return false;
+      return true;
     });
+    const filtering = size !== "all" || when !== "all" || skill !== "all" || availability !== "all";
+    const reset = () => {
+      setSize("all");
+      setWhen("all");
+      setSkill("all");
+      setAvailability("all");
+    };
+    // The desktop chips and the phone sheet drive the same four filters.
+    const chips: [string, boolean, () => void][] = [
+      [t("All", "ሁሉም"), !filtering, reset],
+      ...sizes.map((sz) => [sz, size === sz, () => setSize(size === sz ? "all" : sz)] as [string, boolean, () => void]),
+      [t("Evening", "ማታ"), when === "evening", () => setWhen(when === "evening" ? "all" : "evening")],
+      [t("Weekend", "ቅዳሜና እሁድ"), when === "weekend", () => setWhen(when === "weekend" ? "all" : "weekend")],
+      [t("Has spots", "ክፍት ቦታ ያለው"), availability === "open", () => setAvailability(availability === "open" ? "all" : "open")],
+    ];
+    const sheetMenus = [
+      { id: "size", title: t("Field size", "የሜዳ መጠን"), value: size, onPick: setSize, options: [{ value: "all", label: t("Any size", "ማንኛውም መጠን") }, ...sizes.map((sz) => ({ value: sz, label: sz }))] },
+      { id: "when", title: t("When", "መቼ"), value: when, onPick: setWhen, options: [{ value: "all", label: t("Any time", "ማንኛውም ሰዓት") }, { value: "evening", label: t("Evening", "ማታ") }, { value: "weekend", label: t("Weekend", "ቅዳሜና እሁድ") }] },
+      { id: "skill", title: t("Skill level", "የክህሎት ደረጃ"), value: skill, onPick: (v: string) => setSkill(v as SkillLevel | "all"), options: [{ value: "all", label: t("Any skill level", "ማንኛውም የክህሎት ደረጃ") }, ...Object.entries(SKILL_LABEL).map(([k, v]) => ({ value: k, label: t(...v) }))] },
+      { id: "spots", title: t("Availability", "ተገኝነት"), value: availability, onPick: setAvailability, options: [{ value: "all", label: t("All groups", "ሁሉም ቡድኖች") }, { value: "open", label: t("Has open spots", "ክፍት ቦታ ያለው") }] },
+    ];
     const [lead, ...rest] = rows;
     const day = (iso: string, opts: Intl.DateTimeFormatOptions) =>
       new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === "am" ? "am-ET" : "en-US", { ...opts, timeZone: "UTC" });
     const level = (g: GroupWithRelations) => (SKILL_LABEL[g.skill_level] ? t(...SKILL_LABEL[g.skill_level]) : g.skill_level);
     const names = (g: GroupWithRelations) =>
       (g.members ?? []).filter((m) => m.status === "active" && m.player?.full_name).map((m) => m.player!.full_name);
-    const chips: [string, string][] = [
-      ["all", t("All", "ሁሉም")],
-      ...sizes.map((sz) => [sz, sz] as [string, string]),
-      ["evening", t("Evening", "ማታ")],
-      ["weekend", t("Weekend", "ቅዳሜና እሁድ")],
-      ["open", t("Has spots", "ክፍት ቦታ ያለው")],
-    ];
 
     return (
       <div className="pk-gb">
-        <label className="pk-fb__input">
-          <Search className="h-4 w-4 flex-shrink-0" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("Search groups, fields or areas", "ቡድን፣ ሜዳ ወይም አካባቢ ይፈልጉ")}
-            aria-label={t("Search groups", "ቡድኖችን ይፈልጉ")}
+        <div className="pk-fb__search">
+          <label className="pk-fb__input">
+            <Search className="h-4 w-4 flex-shrink-0" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("Search groups, fields or areas", "ቡድን፣ ሜዳ ወይም አካባቢ ይፈልጉ")}
+              aria-label={t("Search groups", "ቡድኖችን ይፈልጉ")}
+            />
+          </label>
+          <FilterSheet
+            menus={sheetMenus}
+            open={sheetOpen}
+            active={filtering}
+            onToggle={() => setSheetOpen((v) => !v)}
+            onClear={reset}
+            label={t("Clear filters", "ማጣሪያዎችን ያጽዱ")}
+            embedded
           />
-        </label>
+        </div>
         <div className="pk-fb__chips pk-gb__chips">
-          {chips.map(([k, label]) => (
-            <button key={k} type="button" onClick={() => setChip(k)} aria-pressed={chip === k} className={`pk-fb__chip ${chip === k ? "is-on" : ""}`}>
+          {chips.map(([label, on, pick]) => (
+            <button key={label} type="button" onClick={pick} aria-pressed={on} className={`pk-fb__chip ${on ? "is-on" : ""}`}>
               {label}
             </button>
           ))}
@@ -216,13 +245,13 @@ export function GroupsBrowser({
           <div className="pk-empty">
             <p className="pk-empty__title">{t("No groups match your filters yet.", "እስካሁን ከማጣሪያዎችዎ ጋር የሚዛመድ ቡድን የለም")}</p>
             <p className="pk-empty__sub">
-              {query || chip !== "all"
+              {query || filtering
                 ? t("Widen the search, or start the game yourself.", "ፍለጋውን ያስፉ፣ ወይም ጨዋታውን እራስዎ ይጀምሩ።")
                 : t("Nothing is open right now. New groups go up daily.", "አሁን ክፍት የለም። አዲስ ቡድኖች በየቀኑ ይወጣሉ።")}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2">
-              {(query || chip !== "all") && (
-                <button type="button" onClick={() => { setQuery(""); setChip("all"); }} className="pk-btn pk-btn--secondary pk-btn--sm">
+              {(query || filtering) && (
+                <button type="button" onClick={() => { setQuery(""); reset(); }} className="pk-btn pk-btn--secondary pk-btn--sm">
                   <RotateCcw className="h-3.5 w-3.5" />
                   {t("Clear filters", "ማጣሪያዎችን ያጽዱ")}
                 </button>

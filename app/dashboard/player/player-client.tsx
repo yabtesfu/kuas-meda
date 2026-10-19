@@ -8,8 +8,8 @@
 // directory; the three nearest fields as photo tiles; Picked for you beside
 // Payments; and a rail of three photo cards, My applications, Upcoming and
 // My bookings. A phone opens on the avatar greeting row instead, then the
-// location, three counters, the fields as a swiped strip, the pick and the
-// upcoming rows.
+// location, the search and filter, the fields as a swiped strip, the pick
+// and the upcoming rows.
 //
 // Every number is real. The page asks for the player's position on load and
 // names it by reverse geocoding the tightest fix; distances appear once there
@@ -34,11 +34,8 @@ import {
   Plus,
   Search,
   Share2,
-  ShieldCheck,
   SlidersHorizontal,
   Star,
-  Trophy,
-  Wallet,
   X,
 } from "lucide-react";
 import { ChromeBell, ChromeMenu, PlayerShell } from "@/components/player/player-shell";
@@ -512,8 +509,6 @@ export default function PlayerDashboard({
 
   const photo = (name: string) =>
     ({ "--pk-photo": `url(/player-home/${name}.webp)` }) as React.CSSProperties;
-  const monthStart = `${todayIso.slice(0, 7)}-01`;
-  const thisMonth = stats.history.filter((h) => h.status === "attended" && h.date >= monthStart).length;
   const latestApp = applications[0];
   const heldBookings = bookings.filter((b) => b.slot && b.slot.date >= todayIso);
   const nextHeld = heldBookings[0];
@@ -606,46 +601,6 @@ export default function PlayerDashboard({
               </button>
               {geoNote && <span className={`pk-geo__note ${geoTone}`}>{geoNote}</span>}
             </div>
-      </div>
-
-      {/* ---- the phone's three counters ---- */}
-      <div className="pk-hm-tiles">
-        <Link href="/dashboard/player/matches" className="pk-hm-tile">
-          <span className="pk-hm-tile__icon">
-            <Trophy className="h-4 w-4" />
-          </span>
-          <span>
-            <span className="pk-hm-tile__label">{t("Matches", "ጨዋታዎች")}</span>
-            <span className="pk-hm-tile__value">{stats.matchesPlayed}</span>
-            <span className="pk-hm-tile__sub">{t(`${thisMonth} this month`, `${thisMonth} በዚህ ወር`)}</span>
-          </span>
-        </Link>
-        <Link href="/dashboard/player/payments" className="pk-hm-tile">
-          <span className="pk-hm-tile__icon">
-            <Wallet className="h-4 w-4" />
-          </span>
-          <span>
-            <span className="pk-hm-tile__label">{t("Dues", "ክፍያ")}</span>
-            <span className="pk-hm-tile__value">{formatBirr(dueTotal)}</span>
-            <span className="pk-hm-tile__sub">
-              {dueTotal > 0
-                ? t(`${stats.unpaidCount + unpaidBookings.length} unpaid`, `${stats.unpaidCount + unpaidBookings.length} ያልተከፈለ`)
-                : t("nothing owed", "ምንም ዕዳ የለም")}
-            </span>
-          </span>
-        </Link>
-        <Link href="/profile" className="pk-hm-tile">
-          <span className="pk-hm-tile__icon">
-            <ShieldCheck className="h-4 w-4" />
-          </span>
-          <span>
-            <span className="pk-hm-tile__label">{t("On time", "በሰዓቱ")}</span>
-            <span className="pk-hm-tile__value">{stats.attendancePct}%</span>
-            <span className="pk-hm-tile__sub">
-              {t(`${stats.matchesPlayed} game${stats.matchesPlayed === 1 ? "" : "s"}`, `${stats.matchesPlayed} ጨዋታዎች`)}
-            </span>
-          </span>
-        </Link>
       </div>
 
       <div className="pk-homerow">

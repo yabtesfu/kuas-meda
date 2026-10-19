@@ -386,8 +386,16 @@ export function FieldsBrowser({
       ? `${shortTime(tonight.reduce((m, x) => (x.slot.start_time < m ? x.slot.start_time : m), tonight[0].slot.start_time))} ${t("to", "እስከ")} ${shortTime(tonight.reduce((m, x) => (x.slot.end_time > m ? x.slot.end_time : m), tonight[0].slot.end_time))}`
       : "";
     const tonightPhoto = tonight.find((x) => x.field.image_url)?.field.image_url;
-    const areaMenu = menus.find((m) => m.id === "area")!;
     const consoleMenus = menus.filter((m) => m.id !== "rating");
+    // The phone's sheet holds the time of day too, since its chip row is gone.
+    const sheetMenus = [
+      {
+        id: "time", title: t("Time of day", "የቀን ሰዓት"), value: segment,
+        onPick: (v: string) => setSegment(v as Segment),
+        options: SEGMENT_OPTIONS.map((o) => ({ value: o.value, label: t(o.label, o.am) })),
+      },
+      ...consoleMenus,
+    ];
 
     return (
       <div className="pk-fb">
@@ -424,17 +432,6 @@ export function FieldsBrowser({
                 {t(seg.label, seg.am)}
               </button>
             ))}
-            {FIELD_TYPES.map((ty) => (
-              <button
-                key={ty}
-                type="button"
-                onClick={() => setSize(size === ty ? "all" : ty)}
-                aria-pressed={size === ty}
-                className={`pk-fb__chip pk-fb__chip--phone ${size === ty ? "is-on" : ""}`}
-              >
-                {ty}
-              </button>
-            ))}
           </div>
         </div>
 
@@ -461,13 +458,15 @@ export function FieldsBrowser({
             ))}
           </div>
           <FilterSheet
-            menus={consoleMenus}
+            menus={sheetMenus}
             open={sheetOpen}
-            active={filtersActive}
+            active={filtersActive || segment !== "any"}
             onToggle={() => setSheetOpen((v) => !v)}
-            onClear={clearFilters}
+            onClear={() => {
+              clearFilters();
+              setSegment("any");
+            }}
             label={copy.clearFilters}
-            trigger={areaMenu.options.find((o) => o.value === area)?.label}
             embedded
           />
         </div>
@@ -770,8 +769,8 @@ export function FieldsBrowser({
  * Phones: one Filters button beside the search that opens every menu as rows
  * of chips, so the filters take no room until they are wanted.
  */
-function FilterSheet({
-  menus, open, active, onToggle, onClear, label, trigger, embedded = false,
+export function FilterSheet({
+  menus, open, active, onToggle, onClear, label, embedded = false,
 }: {
   menus: { id: string; title: string; value: string; options: { value: string; label: string }[]; onPick: (value: string) => void }[];
   open: boolean;
@@ -779,8 +778,6 @@ function FilterSheet({
   onToggle: () => void;
   onClear: () => void;
   label: string;
-  /** Text on the button instead of the sliders icon. */
-  trigger?: string;
   embedded?: boolean;
 }) {
   const on = embedded ? PK_CHIP_TINT : "border-pitch/50 bg-pitch/10 text-pitch dark:text-[#4ade80]";
@@ -791,17 +788,16 @@ function FilterSheet({
     ? PK_CHIP
     : "flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[12px] font-semibold transition-colors";
   return (
-    <div className="relative sm:hidden" onClick={(e) => e.stopPropagation()}>
+    <div className={embedded ? "relative pk-fb__sheet" : "relative sm:hidden"} onClick={(e) => e.stopPropagation()}>
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
         aria-label={label}
-        className={`${chip} ${active || open ? on : off} ${trigger ? "" : "h-9 !px-3"}`}
+        className={`${chip} ${active || open ? on : off} ${embedded ? "!h-[46px] !w-[46px] !justify-center !px-0" : "h-9 !px-3"}`}
       >
-        {trigger ?? <SlidersIcon className="h-3.5 w-3.5" />}
-        {trigger ? <ChevronDownIcon className="h-3.5 w-3.5" /> : null}
-        {active && !trigger ? <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-current" /> : null}
+        <SlidersIcon className={embedded ? "h-[18px] w-[18px]" : "h-3.5 w-3.5"} />
+        {active ? <span aria-hidden className={embedded ? "absolute right-2 top-2 h-2 w-2 rounded-full bg-[var(--pk-green)]" : "h-1.5 w-1.5 rounded-full bg-current"} /> : null}
       </button>
       {open ? (
         <div
