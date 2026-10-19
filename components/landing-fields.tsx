@@ -104,7 +104,7 @@ export function LandingFields() {
           <DisplayTitle text={t("Fields", "ሜዳዎች")} />
         </Reveal>
 
-        <div ref={stageRef} className={styles.stage}>
+        <div ref={stageRef} className={`${styles.stage} ${styles.fanLight}`}>
           <Reveal className={`${styles.slot} ${styles.slotLeft}`}>
             <div ref={leftRef} className={styles.fan}>
               {scatter(SCATTER_LEFT)}

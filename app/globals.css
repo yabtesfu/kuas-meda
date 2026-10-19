@@ -442,9 +442,10 @@
   container-type: inline-size;
   display: grid;
   place-items: center;
-  width: min(100%, 72rem);
-  margin-inline: auto;
-  /* A half ellipse: round on top, flat where it meets the footer. */
+  /* A low dome the full width of the screen, flat where it meets the footer.
+     It steps out of the container so its feet reach the viewport edges. */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
   border-radius: 50% 50% 0 0 / 100% 100% 0 0;
   /* Transparent at rest (hover still lights it green); the shadow and the
      photo carry the edge, so the card sits on the canvas without an outline. */
@@ -461,7 +462,7 @@
   background-position: center 42%;
   /* Globe overhangs the crest, so the arch needs clearance above it. */
   margin-top: clamp(4rem, 9vw, 7rem);
-  padding: clamp(5.5rem, 11cqw, 8rem) clamp(1rem, 10cqw, 8rem) clamp(2rem, 4cqw, 3rem);
+  padding: clamp(5.5rem, 9cqw, 8rem) clamp(1.25rem, 14cqw, 12rem) clamp(2rem, 3.5cqw, 3rem);
   text-align: center;
   transition: border-color 0.5s ease, box-shadow 0.5s ease;
 }
@@ -567,6 +568,35 @@
 .rf-cta__btns .km-btn {
   font-size: clamp(0.72rem, 1.6cqw, 0.95rem);
   padding: 1.05em 1.7em;
+}
+/* On a phone the dome flattens further, the globe shrinks to a crest and the
+   buttons stack to one width, so the shape stays wider than it is tall. */
+@media (max-width: 640px) {
+  .rf-cta {
+    border-radius: 50% 50% 0 0 / 38% 38% 0 0;
+    padding: 4.6rem 1.5rem 2.2rem;
+  }
+  .rf-cta__globe {
+    width: 6.5rem;
+    transform: translate(-50%, -42%);
+  }
+  .rf-cta__title {
+    font-size: 2.1rem;
+  }
+  .rf-cta__sub {
+    max-width: 24rem;
+    font-size: 0.9rem;
+  }
+  .rf-cta__btns {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .rf-cta__btns .km-btn {
+    width: min(100%, 17rem);
+    justify-content: center;
+    font-size: 0.78rem;
+  }
 }
 
 /* Hover: the whole card lights up together, globe grows, copy lifts and
