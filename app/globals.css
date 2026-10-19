@@ -407,11 +407,20 @@
  * DESIGN-nike.md's campaign-tile pattern: the headline is burned into the
  * photograph, the chrome underneath stays neutral, and the only colour is the
  * green accent clause and the primary pill. */
+/* A circle sized to its content: everything inside is measured in cqw of the
+   circle, so the copy keeps the same fit at every width. The photo and the
+   scrim follow the round edge on their own; nothing clips, so the globe can
+   sit whole on the crest. */
 .rf-cta {
   position: relative;
   isolation: isolate;
-  overflow: hidden;               /* the photo is clipped to the card radius */
-  border-radius: var(--kx-r-card);
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  width: min(100%, 36rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: 50%;
   /* Transparent at rest (hover still lights it green); the shadow and the
      photo carry the edge, so the card sits on the canvas without an outline. */
   border: 1px solid transparent;
@@ -425,9 +434,8 @@
   );
   background-size: cover;
   background-position: center 42%;
-  /* Globe overhangs the top edge, so the headline needs clearance beneath it. */
-  margin-top: clamp(2.5rem, 7vw, 6.5rem);
-  padding: clamp(5rem, 10vw, 8rem) var(--kx-s-5) clamp(2.5rem, 4.5vw, 3.5rem);
+  /* Globe overhangs the crest, so the circle needs clearance above it. */
+  margin-top: clamp(4rem, 9vw, 7rem);
   text-align: center;
   transition: border-color 0.5s ease, box-shadow 0.5s ease;
 }
@@ -438,6 +446,7 @@
   position: absolute;
   inset: 0;
   z-index: 0;
+  border-radius: inherit;
   pointer-events: none;
   background:
     linear-gradient(180deg,
@@ -453,8 +462,8 @@
   position: absolute;
   top: 0;
   left: 50%;
-  /* ~0.55x of the previous size, a crest above the card, not the whole show. */
-  width: clamp(9rem, 22vw, 17rem);
+  /* A third of the circle, a crest above it, not the whole show. */
+  width: 34cqw;
   height: auto;
   transform: translate(-50%, -46%);
   pointer-events: auto;
@@ -494,10 +503,12 @@
 .rf-cta__inner {
   position: relative;
   z-index: 2;
+  width: 76%;
+  padding-top: 6cqw;
 }
 .rf-cta__title {
-  max-width: 15ch;
   margin: 0 auto;
+  font-size: clamp(1.9rem, 9.4cqw, 4.2rem);
   color: #ffffff;
   text-shadow: 0 2px 30px rgba(0, 0, 0, 0.6);
   transition:
@@ -510,9 +521,9 @@
 }
 .rf-cta__sub {
   font-family: var(--font-sans), var(--font-ethiopic), system-ui, sans-serif;
-  margin: var(--kx-s-4) auto 0;
-  max-width: 30rem;
-  font-size: var(--kx-t-lead);
+  margin: 3cqw auto 0;
+  max-width: 62cqw;
+  font-size: clamp(0.8rem, 3cqw, 1.1rem);
   line-height: 1.6;
   color: rgba(255, 255, 255, 0.82);
   text-shadow: 0 1px 16px rgba(0, 0, 0, 0.55);
@@ -521,12 +532,16 @@
     color 0.5s ease;
 }
 .rf-cta__btns {
-  margin-top: var(--kx-s-6);
+  margin-top: 4.5cqw;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--kx-s-3);
+  gap: 2.2cqw;
   transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rf-cta__btns .km-btn {
+  font-size: clamp(0.7rem, 2.5cqw, 0.95rem);
+  padding: 1.05em 1.7em;
 }
 
 /* Hover: the whole card lights up together, globe grows, copy lifts and

@@ -20,6 +20,7 @@
 /* --- the decks ------------------------------------------------------------ */
 .slot {
   position: relative;
+  z-index: 1;
   width: clamp(11rem, 20vw, 18rem);
   aspect-ratio: 3 / 4;
 }
@@ -106,7 +107,10 @@
 }
 
 /* --- the card ------------------------------------------------------------- */
+/* Above both decks, whose photos tuck in behind it. */
 .boardSlot {
+  position: relative;
+  z-index: 2;
   width: clamp(18rem, 26vw, 23rem);
 }
 .board {

@@ -24,21 +24,21 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Hero: sticky photo stage + payoff marquee ----------------- */}
+      {/* Hero: framed photo stage, copy centred over it -------------- */}
       <LandingHero />
 
       {/* The Kuas Meda way: the app phone beside the features ------- */}
       <KuasMedaWay />
 
-      {/* Built for everyone: the three role cards -------------------- */}
-      <BuiltForEveryone />
-
       {/* Fields: the hourly card between two photo decks --------- */}
       <LandingFields />
 
-      {/* Final CTA: globe + bold heading ----------------------------- */}
+      {/* Built for everyone: the three role cards -------------------- */}
+      <BuiltForEveryone />
+
+      {/* Final CTA: the round card with the globe on its crest ------- */}
       {/* flow-root keeps the CTA card's top margin inside the section, so the
-          canvas runs unbroken from the fields grid to the footer. */}
+          canvas runs unbroken from the role cards to the footer. */}
       <section className="kx-landing-surface flow-root pb-24">
         <div className="container">
           <Reveal className="rf-cta reveal-zoom">

@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 // Landing "Fields": the fields by the hour card between two fanned decks of
 // pitch photos. Each deck's front card opens a real field; the photos behind
-// it drift against the card as the section passes the middle of the screen.
+// it fan in toward the card and drift as the section passes mid screen.
 // ---------------------------------------------------------------------------
 
 import Image from "next/image";
@@ -22,19 +22,22 @@ import styles from "./landing-fields.module.css";
 /** Photos behind a front card: src, rotation (deg), x and y (%), scale, brightness. Deepest first. */
 type Scatter = [string, number, number, number, number, number];
 
+// Each deck fans inward, toward the card in the middle: the photos behind the
+// left front card sit to its right and lean right, the ones behind the right
+// front card sit to its left and lean left, each against its front card's tilt.
 const SCATTER_LEFT: Scatter[] = [
-  ["/field-photos/cmc-football-pitch/3.webp", -34, -78, -46, 0.62, 0.5],
-  ["/field-photos/friends-football-arena/3.webp", 22, -62, 44, 0.66, 0.55],
-  ["/field-photos/cmc-football-pitch/4.webp", -24, -52, -18, 0.74, 0.62],
-  ["/field-photos/japan-bole-football-court/2.webp", 14, -40, 26, 0.8, 0.7],
-  ["/field-photos/cmc-football-pitch/2.webp", -15, -22, -6, 0.9, 0.8],
+  ["/field-photos/cmc-football-pitch/3.webp", 30, 46, -30, 0.7, 0.5],
+  ["/field-photos/friends-football-arena/3.webp", 24, 44, 30, 0.72, 0.55],
+  ["/field-photos/cmc-football-pitch/4.webp", 18, 34, -14, 0.78, 0.62],
+  ["/field-photos/japan-bole-football-court/2.webp", 12, 28, 16, 0.84, 0.7],
+  ["/field-photos/cmc-football-pitch/2.webp", 7, 16, -4, 0.92, 0.8],
 ];
 const SCATTER_RIGHT: Scatter[] = [
-  ["/field-photos/friends-football-arena/4.webp", 32, 78, -44, 0.62, 0.5],
-  ["/field-photos/japan-bole-football-court/1.webp", -20, 62, 46, 0.66, 0.55],
-  ["/field-photos/friends-football-arena/2.webp", 26, 52, -16, 0.74, 0.62],
-  ["/field-photos/cmc-football-pitch/1.webp", -12, 40, 28, 0.8, 0.7],
-  ["/field-photos/friends-football-arena/3.webp", 13, 22, -4, 0.9, 0.8],
+  ["/field-photos/friends-football-arena/4.webp", -30, -46, -30, 0.7, 0.5],
+  ["/field-photos/japan-bole-football-court/1.webp", -24, -44, 30, 0.72, 0.55],
+  ["/field-photos/friends-football-arena/2.webp", -18, -34, -14, 0.78, 0.62],
+  ["/field-photos/cmc-football-pitch/1.webp", -12, -28, 16, 0.84, 0.7],
+  ["/field-photos/friends-football-arena/3.webp", -7, -16, -4, 0.92, 0.8],
 ];
 
 export function LandingFields() {
