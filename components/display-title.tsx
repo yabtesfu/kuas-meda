@@ -1,4 +1,4 @@
-import type { ElementType } from "react";
+import { Fragment, type ElementType } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -22,6 +22,7 @@ export function DisplayTitle({
   className,
   accentClassName,
   id,
+  split = false,
 }: {
   /** Sentence-case source. Uppercasing is done in CSS, not here. */
   text: string;
@@ -31,18 +32,30 @@ export function DisplayTitle({
   className?: string;
   accentClassName?: string;
   id?: string;
+  /** Wrap each word as `.kx-word > span`, numbered by `--w`, for a word by word entrance. */
+  split?: boolean;
 }) {
   const spoken = accent ? `${text} ${accent}` : text;
+
+  const words = (source: string, offset: number) =>
+    source.split(" ").map((word, i) => (
+      <Fragment key={i}>
+        {i > 0 ? " " : null}
+        <span className="kx-word" style={{ ["--w" as string]: offset + i }}>
+          <span>{word}</span>
+        </span>
+      </Fragment>
+    ));
 
   return (
     <Tag id={id} className={cn("kx-editorial", className)}>
       <span aria-hidden lang="tr">
-        {text}
+        {split ? words(text, 0) : text}
         {accent ? (
           <>
             {" "}
             <span className={cn("kx-editorial__accent", accentClassName)}>
-              {accent}
+              {split ? words(accent, text.split(" ").length) : accent}
             </span>
           </>
         ) : null}

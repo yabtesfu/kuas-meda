@@ -2,7 +2,9 @@
  * "Built for everyone on the pitch", per the Landing Sections v2 template.
  *
  * The head sits on the page surface; the three role cards are dark in both
- * themes, each over its own washed night photograph.
+ * themes, each over its own washed night photograph. All entrance motion is
+ * opacity and transform, plays once when Reveal marks a block visible, and
+ * stays still under reduced motion; hover effects need a real pointer.
  * ------------------------------------------------------------------------ */
 
 .band {
@@ -49,10 +51,36 @@
   color: hsl(var(--foreground));
 }
 .accent {
+  position: relative;
+  display: inline-block;
   color: #16a34a;
 }
 :global(.dark) .accent {
   color: #4ade80;
+}
+/* The underline the accent draws once it has landed. */
+.accent::after {
+  content: "";
+  position: absolute;
+  left: 0.04em;
+  right: 0.04em;
+  bottom: -0.02em;
+  height: 0.07em;
+  border-radius: 999px;
+  background: currentColor;
+  transform-origin: left;
+}
+/* Each word rises out of its own line: the wrapper clips, the inner span
+   moves. The clip box reaches above the cap height so the dot of İ survives. */
+.title :global(.kx-word) {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-block: 0.16em 0.06em;
+  margin-block: -0.16em -0.06em;
+}
+.title :global(.kx-word) > span {
+  display: inline-block;
 }
 .lead {
   margin: 1rem auto 0;
@@ -70,6 +98,9 @@
   gap: 1.25rem;
   margin-top: clamp(2.25rem, 4.5vw, 3rem);
 }
+.tilt {
+  height: 100%;
+}
 .card {
   position: relative;
   display: flex;
@@ -82,7 +113,28 @@
   background: #0a1017;
   color: #ffffff;
   box-shadow: 0 40px 80px -40px rgba(11, 18, 32, 0.9);
+  transition:
+    border-color 0.35s ease,
+    box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
+/* One hue per role, read by the kicker, chips, pattern, button and glows:
+   pitch green to play, sky blue to organize, floodlight amber to run a field. */
+.players {
+  --hue: 74, 222, 128;
+  --solid: #16a34a;
+  --on-solid: #ffffff;
+}
+.organizers {
+  --hue: 56, 189, 248;
+  --solid: #0284c7;
+  --on-solid: #ffffff;
+}
+.operators {
+  --hue: 251, 191, 36;
+  --solid: #f59e0b;
+  --on-solid: #0b1220;
+}
+
 .photo {
   object-fit: cover;
   filter: saturate(0.72) brightness(0.8) contrast(1.08);
@@ -113,18 +165,18 @@
 /* Pitch markings: the centre circle and the halfway line. */
 .players .pattern {
   background:
-    radial-gradient(circle at 50% 38%, transparent 21.5%, rgba(74, 222, 128, 0.32) 22%, rgba(74, 222, 128, 0.32) 22.8%, transparent 23.3%),
-    linear-gradient(rgba(74, 222, 128, 0.26), rgba(74, 222, 128, 0.26)) 50% 0 / 1px 100% no-repeat;
+    radial-gradient(circle at 50% 38%, transparent 21.5%, rgba(var(--hue), 0.32) 22%, rgba(var(--hue), 0.32) 22.8%, transparent 23.3%),
+    linear-gradient(rgba(var(--hue), 0.26), rgba(var(--hue), 0.26)) 50% 0 / 1px 100% no-repeat;
   mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 70%);
 }
 .organizers .pattern {
-  background: radial-gradient(rgba(255, 255, 255, 0.26) 1px, transparent 1.4px) 0 0 / 1.15rem 1.15rem;
+  background: radial-gradient(rgba(var(--hue), 0.34) 1px, transparent 1.4px) 0 0 / 1.15rem 1.15rem;
   mask-image: linear-gradient(180deg, #000 0%, transparent 62%);
 }
 .operators .pattern {
   background:
-    linear-gradient(rgba(74, 222, 128, 0.16) 1px, transparent 1px) 0 0 / 100% 2.6rem,
-    linear-gradient(90deg, rgba(74, 222, 128, 0.16) 1px, transparent 1px) 0 0 / 2.6rem 100%;
+    linear-gradient(rgba(var(--hue), 0.16) 1px, transparent 1px) 0 0 / 100% 2.6rem,
+    linear-gradient(90deg, rgba(var(--hue), 0.16) 1px, transparent 1px) 0 0 / 2.6rem 100%;
   mask-image: linear-gradient(180deg, #000 0%, transparent 58%);
 }
 
@@ -154,6 +206,7 @@
   font-weight: 600;
 }
 .liveDot {
+  position: relative;
   width: 0.42rem;
   height: 0.42rem;
   border-radius: 50%;
@@ -186,7 +239,7 @@
   font-family: var(--font-anton), var(--font-ethiopic), system-ui, sans-serif;
   font-size: 0.8rem;
   letter-spacing: 0.18em;
-  color: #4ade80;
+  color: rgb(var(--hue));
 }
 .players .cardTitle {
   font-family: var(--font-anton), var(--font-ethiopic), system-ui, sans-serif;
@@ -200,7 +253,7 @@
   font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.2em;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(var(--hue), 0.9);
 }
 .organizers .cardTitle {
   font-size: 1.6rem;
@@ -212,7 +265,7 @@
   font-family: var(--font-anton), var(--font-ethiopic), system-ui, sans-serif;
   font-size: 0.78rem;
   letter-spacing: 0.22em;
-  color: rgba(74, 222, 128, 0.85);
+  color: rgba(var(--hue), 0.9);
 }
 .operators .cardTitle {
   font-size: 1.2rem;
@@ -241,40 +294,43 @@
   flex: none;
   width: 2.1rem;
   height: 2.1rem;
+  color: rgb(var(--hue));
 }
 .players .chip {
   border-radius: 50%;
-  border: 1px solid rgba(74, 222, 128, 0.4);
-  background: rgba(22, 163, 74, 0.22);
-  color: #4ade80;
-  box-shadow: 0 0 14px rgba(74, 222, 128, 0.28);
+  border: 1px solid rgba(var(--hue), 0.4);
+  background: rgba(var(--hue), 0.16);
+  box-shadow: 0 0 14px rgba(var(--hue), 0.28);
 }
 .organizers .chip {
   border-radius: 0.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  border: 1px solid rgba(var(--hue), 0.38);
+  background: rgba(var(--hue), 0.12);
 }
 .operators .chip {
   border-radius: 0.35rem;
-  border: 1px solid rgba(74, 222, 128, 0.6);
+  border: 1px solid rgba(var(--hue), 0.6);
   background: rgba(7, 12, 16, 0.45);
-  color: #4ade80;
 }
 
-/* Block letters on every button; each role dresses it differently. */
+/* Block letters on every button, each in its role's colour. */
 .ctaWrap {
   padding: 0 1.25rem 1.25rem;
 }
 .cta {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   width: 100%;
   height: 2.5rem;
+  overflow: hidden;
   border-radius: 999px;
-  border: 1px solid transparent;
+  border: 1px solid rgba(var(--hue), 0.55);
+  background: var(--solid);
+  color: var(--on-solid);
+  box-shadow: 0 12px 30px -12px rgba(var(--hue), 0.7);
   font-family: var(--font-heavy), var(--font-ethiopic), system-ui, sans-serif;
   font-weight: 900;
   font-size: 0.78rem;
@@ -284,7 +340,18 @@
   transition:
     translate 0.25s cubic-bezier(0.16, 1, 0.3, 1),
     scale 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 0.25s ease;
+    box-shadow 0.35s ease;
+}
+/* A band of light: crosses once as the button lands (::before) and again on
+   every hover (::after). */
+.cta::before,
+.cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.42) 50%, transparent 65%);
+  transform: translateX(-120%);
+  pointer-events: none;
 }
 .cta:active {
   scale: 0.98;
@@ -293,34 +360,154 @@
   outline: 2px solid #16a34a;
   outline-offset: 3px;
 }
-.players .cta {
-  background: #16a34a;
-  color: #ffffff;
-  box-shadow: 0 12px 30px -12px rgba(22, 163, 74, 0.8);
-}
-.organizers .cta {
-  background: #ffffff;
-  border-color: #ffffff;
-  color: #0b1220;
-}
-.operators .cta {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(74, 222, 128, 0.6);
-  color: #ffffff;
-  box-shadow:
-    inset 0 0 0 1px rgba(74, 222, 128, 0.12),
-    0 12px 30px -14px rgba(22, 163, 74, 0.6);
-}
 
 .icon15 { width: 15px; height: 15px; }
 
+/* --- entrances --------------------------------------------------------------
+ * The title rises word by word and the accent lands last with a spring before
+ * drawing its underline. Each card is dealt in on a tilt (Reveal adds the
+ * delay per card), its photo settles from a slow zoom, the pattern fades up,
+ * then the badges, the copy, the rows one by one and the button follow. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes wordRise {
+  from { transform: translateY(108%); }
+  to { transform: none; }
+}
+@keyframes wordLand {
+  0% { transform: translateY(108%) scale(0.9); }
+  70% { transform: translateY(-6%) scale(1.04); }
+  100% { transform: none; }
+}
+@keyframes draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes sheen {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(120%); }
+}
+@keyframes ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  80%, 100% { transform: scale(2.6); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The head itself stays put; its parts carry the motion. */
+  .head {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+  }
+  .head:not(:global(.is-visible)) .eyebrow,
+  .head:not(:global(.is-visible)) .lead {
+    opacity: 0;
+  }
+  .head:not(:global(.is-visible)) :global(.kx-word) > span {
+    transform: translateY(108%);
+  }
+  .head:not(:global(.is-visible)) .accent::after {
+    transform: scaleX(0);
+  }
+  .head:global(.is-visible) .eyebrow {
+    animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .head:global(.is-visible) :global(.kx-word) > span {
+    animation: wordRise 0.95s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(0.12s + var(--w) * 0.075s);
+  }
+  .head:global(.is-visible) .accent :global(.kx-word) > span {
+    animation-name: wordLand;
+    animation-duration: 1.1s;
+    animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation-delay: calc(0.28s + var(--w) * 0.075s);
+  }
+  .head:global(.is-visible) .accent::after {
+    animation: draw 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1.15s both;
+  }
+  .head:global(.is-visible) .lead {
+    animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.75s both;
+  }
+
+  .deal {
+    transform: perspective(1400px) translateY(80px) rotateX(16deg) scale(0.95);
+    transform-origin: 50% 100%;
+    transition:
+      opacity 0.8s ease,
+      transform 1.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .deal:global(.is-visible) {
+    transform: none;
+  }
+  .photo {
+    transition:
+      transform 2.4s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 0.11s),
+      scale 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .deal:not(:global(.is-visible)) .photo {
+    transform: scale(1.22);
+  }
+  .deal:not(:global(.is-visible)) :is(.pattern, .top, .intro > *, .point, .ctaWrap) {
+    opacity: 0;
+  }
+  .deal:global(.is-visible) .pattern {
+    animation: rise 1.2s ease calc(var(--i) * 0.11s + 0.35s) both;
+  }
+  .deal:global(.is-visible) .top {
+    animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 0.11s + 0.3s) both;
+  }
+  .deal:global(.is-visible) .intro > * {
+    animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .deal:global(.is-visible) .intro > :nth-child(1) { animation-delay: calc(var(--i) * 0.11s + 0.4s); }
+  .deal:global(.is-visible) .intro > :nth-child(2) { animation-delay: calc(var(--i) * 0.11s + 0.48s); }
+  .deal:global(.is-visible) .intro > :nth-child(3) { animation-delay: calc(var(--i) * 0.11s + 0.56s); }
+  .deal:global(.is-visible) .point {
+    animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .deal:global(.is-visible) .point:nth-child(1) { animation-delay: calc(var(--i) * 0.11s + 0.62s); }
+  .deal:global(.is-visible) .point:nth-child(2) { animation-delay: calc(var(--i) * 0.11s + 0.69s); }
+  .deal:global(.is-visible) .point:nth-child(3) { animation-delay: calc(var(--i) * 0.11s + 0.76s); }
+  .deal:global(.is-visible) .point:nth-child(4) { animation-delay: calc(var(--i) * 0.11s + 0.83s); }
+  .deal:global(.is-visible) .ctaWrap {
+    animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 0.11s + 0.92s) both;
+  }
+  .deal:global(.is-visible) .cta::before {
+    animation: sheen 1.1s ease calc(var(--i) * 0.11s + 1.45s) both;
+  }
+  .liveDot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: inherit;
+    animation: ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+}
+
 /* --- pointer only: touch scrolling fires hover ---------------------------- */
 @media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: rgba(var(--hue), 0.5);
+    box-shadow:
+      0 40px 80px -40px rgba(11, 18, 32, 0.9),
+      0 0 0 1px rgba(var(--hue), 0.18),
+      0 28px 70px -30px rgba(var(--hue), 0.55);
+  }
+  .card:hover .photo {
+    scale: 1.06;
+  }
   .cta:hover {
     translate: 0 -2px;
+    box-shadow:
+      0 0 0 1px rgba(var(--hue), 0.6),
+      0 0 24px rgba(var(--hue), 0.6),
+      0 16px 36px -12px rgba(var(--hue), 0.85);
   }
-  .players .cta:hover {
-    background: #15803d;
+  .cta:hover::after {
+    animation: sheen 0.9s ease;
   }
 }
 
@@ -331,6 +518,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .card,
   .cta {
     transition: none;
   }
