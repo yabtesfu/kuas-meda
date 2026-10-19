@@ -11,11 +11,17 @@
 // Row-level security only ever hands a player `available` slots, so a day with
 // no rows means nothing is open - not that the operator published nothing.
 // The copy is worded accordingly.
+//
+// Inside the console the panel takes the Field detail template's shape: a day
+// strip, the day's slots as rows with a fill ring (a group's seats taken, or
+// full once booked), the picked row in pitch green and one Request button.
 // ---------------------------------------------------------------------------
 
 import { useActionState, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { bookSlot } from "@/app/fields/actions";
+import { useLanguage } from "@/lib/i18n";
 import type { FieldSlot } from "@/types/database";
 import {
   bookableWeek,
@@ -33,6 +39,10 @@ type BookingPanelProps = {
   /** False for guests and for non-players; they get a login prompt instead. */
   canBook: boolean;
   loginHref: string;
+  /** The console skin. */
+  console?: boolean;
+  /** Open groups on this field, so a slot row can show whose game it is. */
+  groups?: { slotId: string; title: string; current: number; max: number }[];
 };
 
 const MONTHS = [
@@ -47,8 +57,13 @@ export function BookingPanel({
   bookable,
   canBook,
   loginHref,
+  console: inConsole = false,
+  groups = [],
 }: BookingPanelProps) {
+  const { lang, t } = useLanguage();
   const [dayIndex, setDayIndex] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [state, formAction, pending] = useActionState(bookSlot, { ok: false });
 
   const week = useMemo(() => bookableWeek(todayIso), [todayIso]);
   const selected = week[dayIndex] ?? week[0];
@@ -86,6 +101,112 @@ export function BookingPanel({
 
   const [y, m] = todayIso.split("-").map(Number);
   const daySlots = byDay.get(selected.iso) ?? [];
+
+  if (inConsole) {
+    const open = daySlots.filter((sl) => sl.status === "available");
+    const current = daySlots.find((sl) => sl.id === picked) ?? open[0] ?? null;
+    const groupOn = (slotId: string) => groups.find((g) => g.slotId === slotId);
+    const dayLabel = new Date(`${selected.iso}T12:00:00Z`).toLocaleDateString(
+      lang === "am" ? "am-ET" : "en-US",
+      { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" },
+    );
+    return (
+      <div className="pk-fd__slots">
+        <div className="pk-fb__days pk-fd__days">
+          {week.map((d, i) => (
+            <button
+              key={d.iso}
+              type="button"
+              onClick={() => {
+                setDayIndex(i);
+                setPicked(null);
+              }}
+              aria-pressed={i === dayIndex}
+              title={`${d.label} · ${openCount.get(d.iso) ?? 0} ${t("open", "ክፍት")}`}
+              className={`pk-fb__day ${i === dayIndex ? "is-on" : ""}`}
+            >
+              <small>{i === 0 ? t("Today", "ዛሬ") : d.short}</small>
+              <b>{d.dayOfMonth}</b>
+            </button>
+          ))}
+        </div>
+        <div className="pk-sec__head">
+          <h2 className="pk-fd__h2">{dayIndex === 0 ? t("Slots today", "የዛሬ ቦታዎች") : t(`Slots on ${selected.short}`, `የ${selected.short} ቦታዎች`)}</h2>
+          <span className="pk-fb__date">{dayLabel}</span>
+        </div>
+        <div className="pk-fd__rows">
+          {!bookable ? (
+            <p className="pk-railempty">{t("This pitch is not accepting bookings right now.", "ይህ ሜዳ አሁን ቦታ ማስያዝ አይቀበልም።")}</p>
+          ) : daySlots.length === 0 ? (
+            <p className="pk-railempty">{t("No open slots for this day.", "ለዚህ ቀን ክፍት ቦታ የለም።")}</p>
+          ) : (
+            daySlots.map((sl) => {
+              const taken = sl.status !== "available";
+              const g = groupOn(sl.id);
+              const pct = taken ? 100 : g ? Math.round((g.current / g.max) * 100) : 0;
+              const on = current?.id === sl.id;
+              return (
+                <button
+                  key={sl.id}
+                  type="button"
+                  disabled={taken}
+                  onClick={() => setPicked(sl.id)}
+                  aria-pressed={on}
+                  className={`pk-fd__slot ${on ? "is-on" : ""} ${taken ? "is-taken" : ""}`}
+                >
+                  <span>
+                    <b>
+                      {shortTime(sl.start_time)} {t("to", "እስከ")} {shortTime(sl.end_time)}
+                    </b>
+                    <small>
+                      {taken
+                        ? t("Booked", "ተይዟል")
+                        : g
+                          ? `${g.title} · ${t(`${g.current} of ${g.max} joined`, `${g.current} ከ${g.max} ተቀላቅለዋል`)}`
+                          : `${t("Open", "ክፍት")} · ${formatBirr(sl.price)} · ${t("request now", "አሁን ይጠይቁ")}`}
+                    </small>
+                  </span>
+                  <span className="pk-ring" aria-hidden>
+                    <svg viewBox="0 0 46 46">
+                      <circle className="pk-ring__track" cx="23" cy="23" r="19" />
+                      <circle className="pk-ring__fill" cx="23" cy="23" r="19" style={{ strokeDasharray: `${((pct / 100) * 119.4).toFixed(1)} 119.4` }} />
+                    </svg>
+                    <small>{pct}%</small>
+                  </span>
+                </button>
+              );
+            })
+          )}
+        </div>
+        {bookable && current && (
+          canBook ? (
+            <form action={formAction} className="pk-fd__request">
+              <input type="hidden" name="slot_id" value={current.id} />
+              <button type="submit" disabled={pending || state.ok} className="pk-btn pk-btn--primary pk-btn--block">
+                {state.ok
+                  ? t("Requested", "ተጠይቋል")
+                  : pending
+                    ? t("Sending", "በመላክ ላይ")
+                    : t(`Request ${shortTime(current.start_time)} to ${shortTime(current.end_time)}`, `${shortTime(current.start_time)} እስከ ${shortTime(current.end_time)} ይጠይቁ`)}
+                {!state.ok && <ArrowRight className="h-4 w-4" />}
+              </button>
+              {state.error ? <p className="pk-fd__error">{state.error}</p> : null}
+            </form>
+          ) : (
+            <Link href={loginHref} className="pk-btn pk-btn--primary pk-btn--block pk-fd__request">
+              {t("Log in to book", "ለማስያዝ ይግቡ")}
+            </Link>
+          )
+        )}
+        <p className="pk-fd__hint">
+          {t(
+            "Requests go to the operator. The slot is held for you once they approve.",
+            "ጥያቄዎች ወደ አንቀሳቃሹ ይሄዳሉ። ሲያጸድቁ ቦታው ለእርስዎ ይያዛል።",
+          )}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-[20px] border border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-card))] p-[17px]">

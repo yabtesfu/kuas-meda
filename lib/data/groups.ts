@@ -31,14 +31,20 @@ export async function getOpenGroupsForField(
   return (data as GroupWithRelations[] | null) ?? [];
 }
 
-/** All open groups for the browse page, field + slot embedded for the cards. */
+/**
+ * All open groups for the browse page and the home's pick: field and slot for
+ * the cards, the organizer for the featured card, the active members' names
+ * for the stacked initials.
+ */
 export async function getOpenGroups(): Promise<GroupWithRelations[]> {
   const supabase = await createClient();
   if (!supabase) return [];
 
   const { data } = await supabase
     .from("groups")
-    .select("*, field:fields(*), slot:field_slots(*)")
+    .select(
+      "*, field:fields(*), slot:field_slots(*), organizer:profiles!groups_created_by_fkey(id, full_name, reliability_score), members:group_members(id, status, player:profiles!group_members_player_id_fkey(id, full_name))",
+    )
     .eq("status", "open")
     .order("created_at", { ascending: false });
 

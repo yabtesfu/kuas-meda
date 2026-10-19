@@ -2,7 +2,7 @@
 // Instant loading frames. Next streams these the moment a link is clicked,
 // before any data query runs, which is what makes navigation feel immediate.
 //
-// ConsoleSkeleton draws the player console's own bones (rail, header, tiles)
+// ConsoleSkeleton draws the player console's own bones (rail, title row, tiles)
 // for routes only a player can reach. PageGhost is the neutral version for
 // URLs guests share, where guessing at chrome would flash the wrong one.
 // ---------------------------------------------------------------------------
@@ -26,35 +26,32 @@ export function ConsoleSkeleton() {
     <div className="pk pk-skel" aria-busy="true">
       <div className="pk-sidewrap">
         <div className="pk-brand">
-          <Ghost w="96px" h="96px" r="50%" />
-          <Ghost w="150px" h="26px" r="0.5rem" />
+          <Ghost w="34px" h="34px" r="50%" />
+          <Ghost w="120px" h="22px" r="0.5rem" />
         </div>
         <aside className="pk-side">
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
             {Array.from({ length: 7 }).map((_, i) => (
-              <Ghost key={i} w="100%" h="40px" r="0.8rem" />
+              <Ghost key={i} w="100%" h="46px" r="14px" />
             ))}
           </div>
-          <div className="pk-side__foot" style={{ gap: "0.5rem" }}>
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Ghost key={i} w="100%" h="36px" r="0.8rem" />
+          <div className="pk-side__foot" style={{ gap: "0.25rem" }}>
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Ghost key={i} w="100%" h="46px" r="14px" />
             ))}
           </div>
         </aside>
       </div>
       <div className="pk-body">
-        <header className="pk-header pk-header--wide">
-          <Ghost w="min(480px, 50%)" h="40px" r="999px" />
-          <div className="pk-header__end">
-            <Ghost w="62px" h="34px" r="999px" />
-            <Ghost w="70px" h="34px" r="999px" />
-            <Ghost w="38px" h="38px" r="50%" />
-            <Ghost w="38px" h="38px" r="50%" />
-            <Ghost w="140px" h="34px" r="999px" />
-          </div>
-        </header>
         <main className="pk-main">
-          <Ghost w="min(420px, 60%)" h="44px" r="0.6rem" />
+          <div className="pk-pagehead">
+            <Ghost w="min(420px, 60%)" h="54px" r="0.6rem" />
+            <div className="pk-pagehead__actions">
+              <Ghost w="150px" h="48px" r="999px" />
+              <Ghost w="48px" h="48px" r="50%" />
+              <Ghost w="48px" h="48px" r="50%" />
+            </div>
+          </div>
           <div className="pk-tiles">
             {Array.from({ length: 4 }).map((_, i) => (
               <Ghost key={i} w="100%" h="146px" r="1.25rem" />

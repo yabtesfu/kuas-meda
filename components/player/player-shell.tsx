@@ -1,31 +1,43 @@
 "use client";
 
 // ---------------------------------------------------------------------------
-// PlayerShell - the player console chrome from the "Player Overview" artboard.
+// PlayerShell - the player console chrome from the player desktop template.
 //
-// Left: the logo sits on the canvas, always visible, and under it a rounded
-// panel that fits its own content: the seven sections, then Support, About
-// us and Log out. Top: a search box, notifications and the "Hello, name"
-// chip, whose menu holds Settings, the theme and the language, so none of
-// them is drawn twice. Below 1060px the rail hides, the logo moves into the
-// header and a bottom tab bar takes over.
-//
-// The page title is not drawn. The Anton headline inside the page carries the
-// name, so the header stays the same band on every route.
+// Left: the logo lockup, then one rounded card holding the seven sections, a
+// rule, Support, About us, Log out and the account email. There is no
+// header band: every page opens with PlayerPageHead, an eyebrow and an Anton
+// title on the left and the page's own actions, the bell and the account
+// chip on the right. The shell hands the bell and the chip down through a
+// context so a page can draw its own top row (the home's greeting) and still
+// carry them. Below 1060px the rail hides and a bottom tab bar takes over;
+// the bell and the chip then show only where a page asks for them.
 // ---------------------------------------------------------------------------
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import { Archive, Bell, Info, LifeBuoy, LogOut, Search, Settings } from "lucide-react";
+import { createContext, useContext, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { Archive, Bell, Info, LifeBuoy, LogOut, Settings } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { LogoutButton } from "@/components/logout-button";
 import { ConsoleFooter, CONTACT_EMAIL } from "@/components/console-footer";
 import { ConsoleMenu } from "@/components/console-menu";
 import { playerNav } from "@/lib/nav";
 import { useLanguage } from "@/lib/i18n";
-import { cn, formatBirr, initials as toInitials } from "@/lib/utils";
+import { cn, initials as toInitials } from "@/lib/utils";
 import type { Profile } from "@/types/database";
+
+const ChromeContext = createContext<{ bell: ReactNode; menu: ReactNode }>({
+  bell: null,
+  menu: null,
+});
+
+/** The bell and the account chip, for a page that draws its own top row. */
+export function ChromeBell() {
+  return useContext(ChromeContext).bell;
+}
+export function ChromeMenu() {
+  return useContext(ChromeContext).menu;
+}
 
 export function PlayerShell({
   profile,
@@ -33,32 +45,18 @@ export function PlayerShell({
   notifCount,
   title,
   titleAm,
-  search = true,
-  dues = false,
-  chip = "hello",
-  wide = false,
   children,
 }: {
   profile: Profile;
   duesOwed: number;
   notifCount: number;
-  /** Names the page for assistive tech only; nothing in the header draws it. */
+  /** Names the page for assistive tech only; nothing in the chrome draws it. */
   title?: string;
   titleAm?: string;
-  search?: boolean;
-  /** The dues pill with "Pay dues". Off by default: dues live on their own page. */
-  dues?: boolean;
-  /** "hello" greets by first name, "handle" shows @username. */
-  chip?: "handle" | "hello";
-  /** Widens the content band; the home's rail layout needs the extra room. */
-  wide?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
   const { t } = useLanguage();
-  const [query, setQuery] = useState("");
-
 
   // Longest matching href wins, so Home doesn't glow on every subpage.
   const activeHref = playerNav.reduce<string | null>((best, item) => {
@@ -68,185 +66,135 @@ export function PlayerShell({
   }, null);
 
   const handle = profile.username ? `@${profile.username}` : profile.full_name;
-  const firstName = profile.full_name.trim().split(/\s+/)[0];
-  const initials = toInitials(profile.full_name);
   const avatarNode = profile.avatar_url ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={profile.avatar_url} alt="" />
   ) : (
-    initials
+    toInitials(profile.full_name)
   );
-  const onProfile = pathname.startsWith("/profile");
   const bottomNav = playerNav.filter(
     (n) => !["/applications", "/dashboard/player/payments"].includes(n.href),
   );
 
+  const bell = (
+    <Link
+      href={duesOwed > 0 ? "/dashboard/player/payments" : "/applications"}
+      className="pk-bell"
+      aria-label={
+        notifCount > 0
+          ? t(`Notifications, ${notifCount} waiting`, `ማሳወቂያዎች፣ ${notifCount} በመጠበቅ ላይ`)
+          : t("Notifications", "ማሳወቂያዎች")
+      }
+    >
+      <Bell className="h-[18px] w-[18px]" />
+      {notifCount > 0 && <span aria-hidden className="pk-bell__dot" />}
+    </Link>
+  );
+  const menu = (
+    <ConsoleMenu
+      chipClassName="pk-chip--avatar"
+      active={pathname.startsWith("/profile")}
+      chip={<span className="pk-chip__avatar">{avatarNode}</span>}
+      avatar={avatarNode}
+      name={profile.full_name}
+      roleLine={`${t("Player", "ተጫዋች")} · ${handle}`}
+      viewHref="/profile"
+      theme
+      items={[
+        { href: "/profile?edit=1", icon: Settings, label: t("Settings", "ቅንብሮች") },
+        { href: "/profile/archive", icon: Archive, label: t("Archive", "ማህደር") },
+        { href: "/support", icon: LifeBuoy, label: t("Support", "ድጋፍ") },
+      ]}
+    />
+  );
+
   return (
-    <div className="pk">
-      <div className="pk-row">
-      <div className="pk-sidewrap">
-        <Link href="/dashboard/player" className="pk-brand notranslate" translate="no">
-          <LogoMark className="pk-brand__mark" idPrefix="pk-rail" />
-          <span className="pk-brand__word">
-            Kuas<span className="text-[var(--kx-pitch-light)]">Meda</span>
-          </span>
-        </Link>
+    <ChromeContext.Provider value={{ bell, menu }}>
+      <div className="pk">
+        <div className="pk-row">
+          <div className="pk-sidewrap">
+            <Link href="/dashboard/player" className="pk-brand notranslate" translate="no">
+              <LogoMark className="pk-brand__mark" idPrefix="pk-rail" />
+              <span className="pk-brand__word">
+                Kuas<span className="text-[var(--kx-pitch-glow)]">Meda</span>
+              </span>
+            </Link>
 
-        <aside className="pk-side">
-          <nav className="pk-nav">
-            {playerNav.map((item) => {
-              const Icon = item.icon;
-              const active = item.href === activeHref;
-              const label = t(item.label, item.labelAm);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  title={label}
-                  aria-current={active ? "page" : undefined}
-                  className={cn("pk-nav__link", active && "is-active")}
-                >
+            <aside className="pk-side">
+              <nav className="pk-nav">
+                {playerNav.map((item) => {
+                  const Icon = item.icon;
+                  const active = item.href === activeHref;
+                  const label = t(item.label, item.labelAm);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      title={label}
+                      aria-current={active ? "page" : undefined}
+                      className={cn("pk-nav__link", active && "is-active")}
+                    >
+                      <span className="pk-nav__icon">
+                        <Icon className="h-[18px] w-[18px]" />
+                      </span>
+                      <span className="pk-nav__label">{label}</span>
+                    </Link>
+                  );
+                })}
+              </nav>
+
+              <div className="pk-side__foot">
+                <Link href="/support" title={t("Support", "ድጋፍ")} className="pk-nav__link">
                   <span className="pk-nav__icon">
-                    <Icon className="h-5 w-5" />
+                    <LifeBuoy className="h-[18px] w-[18px]" />
                   </span>
-                  <span className="pk-nav__label">{label}</span>
+                  <span className="pk-nav__label">{t("Support", "ድጋፍ")}</span>
                 </Link>
-              );
-            })}
-          </nav>
-
-          <div className="pk-side__foot">
-            <Link href="/support" title={t("Support", "ድጋፍ")} className="pk-nav__link">
-              <span className="pk-nav__icon">
-                <LifeBuoy className="h-5 w-5" />
-              </span>
-              <span className="pk-nav__label">{t("Support", "ድጋፍ")}</span>
-            </Link>
-            <Link href="/about" title={t("About us", "ስለ እኛ")} className="pk-nav__link">
-              <span className="pk-nav__icon">
-                <Info className="h-5 w-5" />
-              </span>
-              <span className="pk-nav__label">{t("About us", "ስለ እኛ")}</span>
-            </Link>
-            <LogoutButton variant="ghost" className="pk-nav__link pk-nav__link--out">
-              <span className="pk-nav__icon">
-                <LogOut className="h-5 w-5" />
-              </span>
-              <span className="pk-nav__label">{t("Log out", "ይውጡ")}</span>
-            </LogoutButton>
-            <p className="pk-side__mail">{CONTACT_EMAIL}</p>
-          </div>
-        </aside>
-      </div>
-
-      <div className="pk-body">
-        <header className={cn("pk-header", search && "pk-header--wide")}>
-          <Link
-            href="/dashboard/player"
-            className="pk-header__brand notranslate"
-            translate="no"
-            aria-label="Kuas Meda"
-          >
-            <LogoMark className="pk-header__mark" idPrefix="pk-head" />
-            <span>
-              Kuas<span className="text-[var(--kx-pitch-light)]">Meda</span>
-            </span>
-          </Link>
-          {search && (
-            <form
-              role="search"
-              className="pk-search"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const q = query.trim();
-                router.push(q ? `/fields?q=${encodeURIComponent(q)}` : "/fields");
-              }}
-            >
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t("Search fields, groups", "ሜዳዎች፣ ቡድኖች ይፈልጉ")}
-                aria-label={t("Search fields, groups", "ሜዳዎች፣ ቡድኖች ይፈልጉ")}
-              />
-              <button type="submit" aria-label={t("Search", "ይፈልጉ")}>
-                <Search className="h-[15px] w-[15px]" strokeWidth={2.5} />
-              </button>
-            </form>
-          )}
-
-          <div className="pk-header__end">
-            {dues && (
-              <div className="pk-dues">
-                <span className="pk-dues__value">{formatBirr(duesOwed)}</span>
-                <Link href="/dashboard/player/payments" className="pk-btn pk-btn--primary pk-btn--sm">
-                  {t("Pay dues", "ክፍያ ይክፈሉ")}
+                <Link href="/about" title={t("About us", "ስለ እኛ")} className="pk-nav__link">
+                  <span className="pk-nav__icon">
+                    <Info className="h-[18px] w-[18px]" />
+                  </span>
+                  <span className="pk-nav__label">{t("About us", "ስለ እኛ")}</span>
                 </Link>
+                <LogoutButton variant="ghost" className="pk-nav__link pk-nav__link--out">
+                  <span className="pk-nav__icon">
+                    <LogOut className="h-[18px] w-[18px]" />
+                  </span>
+                  <span className="pk-nav__label">{t("Log out", "ይውጡ")}</span>
+                </LogoutButton>
+                <p className="pk-side__mail">{CONTACT_EMAIL}</p>
               </div>
-            )}
-
-            <Link
-              href={duesOwed > 0 ? "/dashboard/player/payments" : "/applications"}
-              className="pk-iconbtn"
-              aria-label={t("Notifications", "ማሳወቂያዎች")}
-            >
-              <Bell className="h-4 w-4" />
-              {notifCount > 0 && <span className="pk-iconbtn__badge">{notifCount}</span>}
-            </Link>
-
-            <ConsoleMenu
-              chipClassName={chip === "hello" ? "pk-chip--hello" : undefined}
-              active={onProfile}
-              chip={
-                <>
-                  <span className="pk-chip__avatar">{avatarNode}</span>
-                  <span className="pk-chip__name">
-                    {chip === "hello" ? t(`Hello, ${firstName}`, `ሰላም፣ ${firstName}`) : t("Me", "እኔ")}
-                  </span>
-                </>
-              }
-              avatar={avatarNode}
-              name={profile.full_name}
-              roleLine={`${t("Player", "ተጫዋች")} · ${handle}`}
-              viewHref="/profile"
-              theme
-              items={[
-                { href: "/profile?edit=1", icon: Settings, label: t("Settings", "ቅንብሮች") },
-                { href: "/profile/archive", icon: Archive, label: t("Archive", "ማህደር") },
-                { href: "/support", icon: LifeBuoy, label: t("Support", "ድጋፍ") },
-              ]}
-            />
+            </aside>
           </div>
-        </header>
 
-        <main
-          className={cn("pk-main", wide && "pk-main--wide")}
-          aria-label={title ? t(title, titleAm ?? title) : undefined}
-        >
-          {children}
-        </main>
+          <div className="pk-body">
+            <main className="pk-main" aria-label={title ? t(title, titleAm ?? title) : undefined}>
+              {children}
+            </main>
+          </div>
+        </div>
+
+        <ConsoleFooter href="/dashboard/player" />
+
+        <nav aria-label={t("Player sections", "የተጫዋች ክፍሎች")} className="pk-bottomnav">
+          {bottomNav.map((item) => {
+            const Icon = item.icon;
+            const active = item.href === activeHref;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn("pk-bottomnav__link", active && "is-active")}
+              >
+                <Icon className="h-5 w-5" />
+                <span>{t(item.mobileLabel ?? item.label, item.mobileLabelAm ?? item.labelAm)}</span>
+              </Link>
+            );
+          })}
+        </nav>
       </div>
-      </div>
-
-      <ConsoleFooter href="/dashboard/player" />
-
-      <nav aria-label={t("Player sections", "የተጫዋች ክፍሎች")} className="pk-bottomnav">
-        {bottomNav.map((item) => {
-          const Icon = item.icon;
-          const active = item.href === activeHref;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={cn("pk-bottomnav__link", active && "is-active")}
-            >
-              <Icon className="h-5 w-5" />
-              <span>{t(item.mobileLabel ?? item.label, item.mobileLabelAm ?? item.labelAm)}</span>
-            </Link>
-          );
-        })}
-      </nav>
-    </div>
+    </ChromeContext.Provider>
   );
 }
 
@@ -280,23 +228,39 @@ export function HeroSparks() {
 }
 
 /**
- * The Anton headline that opens every player page, with room on the right for
- * the page's own controls. Uppercase editorial is the brand's only Anton tier,
- * and lang="tr" is what gives Turkish shaping rules the dotted capital I.
+ * The row that opens every player page: an eyebrow and the Anton title on the
+ * left, the page's own actions, the bell and the account chip on the right.
+ * Uppercase editorial is the brand's only Anton tier, and lang="tr" is what
+ * gives Turkish shaping rules the dotted capital I. On a phone the bell and
+ * the chip stand down unless the page asks for them.
  */
 export function PlayerPageHead({
+  eyebrow,
   title,
   actions,
+  phoneAccount = false,
 }: {
+  eyebrow?: ReactNode;
   title: string;
   actions?: ReactNode;
+  /** Keep the bell and the chip on a phone, where most pages drop them. */
+  phoneAccount?: boolean;
 }) {
   return (
     <div className="pk-pagehead">
-      <h2 lang="tr" className="pk-pagehead__title">
-        {title}
-      </h2>
-      {actions && <div className="pk-pagehead__actions">{actions}</div>}
+      <div className="min-w-0">
+        {eyebrow && <p className="pk-pagehead__eyebrow">{eyebrow}</p>}
+        <h2 lang="tr" className="pk-pagehead__title">
+          {title}
+        </h2>
+      </div>
+      <div className="pk-pagehead__actions">
+        {actions}
+        <span className={cn("pk-pagehead__account", phoneAccount && "is-phone")}>
+          <ChromeBell />
+          <ChromeMenu />
+        </span>
+      </div>
     </div>
   );
 }

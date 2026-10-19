@@ -1,20 +1,20 @@
 "use client";
 
 // ---------------------------------------------------------------------------
-// Player profile, from the Player Profile artboard.
+// Player profile, from the Profile template.
 //
-// One hero card: the cover, the avatar wearing the rating, name, handle, bio,
-// the five stats and Edit profile. Under it a pill of six tabs. Overview holds
-// the stories, the football record beside the top achievements, and the match
-// history; Games, Stats, Friends, Awards and Clubs each take the space below
-// the tabs on their own.
+// The washed cover carries the Anton title and the glass buttons; the ringed
+// avatar wearing the rating, the name line and Edit profile sit over its foot,
+// then four stat tiles and a row of tab chips. Overview holds the stories,
+// the Consistency card beside the top achievements, and the match history;
+// Games, Stats, Friends, Awards and Clubs each take the space below the tabs
+// on their own.
 // ---------------------------------------------------------------------------
 
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Archive,
   CalendarDays,
   Check,
   ChevronRight,
@@ -31,10 +31,11 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { PlayerShell, PlayerPageHead } from "@/components/player/player-shell";
+import { ChromeBell, ChromeMenu, PlayerShell } from "@/components/player/player-shell";
 import { HighlightsRow } from "@/components/player/player-stories";
 import { EditProfileModal } from "@/components/player/edit-profile-modal";
-import { MatchHistoryTable, matchDateLabel } from "@/components/player/match-history";
+import { matchDateLabel, MatchRows } from "@/components/player/match-history";
+import { SKILL_LABEL } from "@/components/group-card";
 import { CoverStudio } from "@/components/player/cover-editor";
 import {
   achievementsFor,
@@ -119,6 +120,9 @@ export function PlayerProfile({
     { month: "short", year: "numeric" },
   );
   const achievements = achievementsFor(profile, stats);
+  const skillLabel = SKILL_LABEL[profile.skill_level] ? t(...SKILL_LABEL[profile.skill_level]) : profile.skill_level;
+  const weekend = stats.history.filter((m) => m.status === "attended" && weekdayOf(m.date) >= 5).length;
+  const weekendPct = pct(weekend, stats.matchesPlayed);
 
   const uploadCover = (file: File | undefined) => {
     if (!file) return;
@@ -158,114 +162,96 @@ export function PlayerProfile({
       notifCount={stats.notifCount}
       title="My profile"
       titleAm="የእኔ መገለጫ"
-      search={false}
-      dues
-      chip="handle"
     >
-      <PlayerPageHead
-        title={t("My profile", "የእኔ መገለጫ")}
-        actions={
-          <Link href="/profile/archive" className="pk-ghostbtn">
-            <Archive className="h-3.5 w-3.5" />
-            {t("Story archive", "የታሪክ ማህደር")}
-          </Link>
-        }
-      />
-
-      {/* ---- hero card ---- */}
-      <section className="pk-li pk-li--v2">
-        <div className="pk-li__cover">
-          {coverUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={coverUrl} alt="" />
-          )}
-          <div className="pk-li__shade" />
-          <input
-            ref={coverInput}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => {
-              uploadCover(e.target.files?.[0]);
-              e.target.value = "";
-            }}
-          />
-          <button
-            type="button"
-            className="pk-li__coverbtn"
-            onClick={() => setStudio(true)}
-            aria-label={t("Edit cover photo", "የሽፋን ፎቶ አርትዕ")}
-          >
-            {coverBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Pencil className="h-[15px] w-[15px]" />}
-          </button>
-        </div>
-
-        <div className="pk-li__body">
-          <div className="pk-avatar pk-avatar--lg pk-li__avatar">
-            <div className="pk-avatar__ring">
-              <div className="pk-avatar__inner">
-                {profile.avatar_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={profile.avatar_url} alt="" />
-                ) : (
-                  initials
-                )}
-              </div>
-            </div>
-            <span className="pk-avatar__badge">
-              <Star className="h-2.5 w-2.5 fill-[#fbbf24] text-[#fbbf24]" />
-              {profile.rating.toFixed(1)}
-            </span>
-          </div>
-
-          <div className="pk-li__inforow">
-            <div className="pk-li__who">
-              <div className="pk-li__namerow">
-                <h2 className="pk-li__name">{profile.full_name}</h2>
-                {/* The player mark, one drawing per theme. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/player-mark-light.png" alt="" className="pk-li__mark dark:hidden" />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/player-mark-dark.png" alt="" className="pk-li__mark hidden dark:block" />
-              </div>
-              <p className="pk-li__handle">{handle}</p>
-              {profile.bio?.trim() && <p className="pk-li__bio">{profile.bio.trim()}</p>}
-              {coverError && <p className="pk-help pk-help--error">{coverError}</p>}
-            </div>
-
-            <div className="pk-li__stats">
-              <div className="pk-stat">
-                <p className="pk-stat__label">{t("Rating", "ደረጃ")}</p>
-                <p className="pk-stat__value">
-                  <Star className="h-[12px] w-[12px] fill-[#fbbf24] text-[#fbbf24]" />
-                  {profile.rating.toFixed(1)}
-                </p>
-              </div>
-              <div className="pk-stat">
-                <p className="pk-stat__label">{t("Reliability", "ታማኝነት")}</p>
-                <p className="pk-stat__value pk-stat__value--green">{profile.reliability_score}%</p>
-              </div>
-              <div className="pk-stat">
-                <p className="pk-stat__label">{t("Matches", "ጨዋታዎች")}</p>
-                <p className="pk-stat__value">{stats.matchesPlayed}</p>
-              </div>
-              <div className="pk-stat">
-                <p className="pk-stat__label">{t("Groups", "ቡድኖች")}</p>
-                <p className="pk-stat__value">{stats.groupsJoined}</p>
-              </div>
-              <div className="pk-stat">
-                <p className="pk-stat__label">{t("Member since", "አባል ከሆኑበት")}</p>
-                <p className="pk-stat__value">{memberSince}</p>
-              </div>
-            </div>
-
-            <button type="button" onClick={() => setEditing(true)} className="pk-btn pk-btn--primary pk-li__edit">
-              <Pencil className="h-3.5 w-3.5" />
-              {t("Edit profile", "መገለጫ ያርትዑ")}
+      {/* ---- the cover and the head over its foot ---- */}
+      <section className="pk-pf__cover">
+        {coverUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={coverUrl} alt="" className="pk-pf__photo" />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src="/player-home/picks.webp" alt="" className="pk-pf__photo" />
+        )}
+        <span aria-hidden className="pk-pf__tint" />
+        <span aria-hidden className="pk-pf__scrim" />
+        <div className="pk-pf__top">
+          <h2 lang="tr" className="pk-pf__title">
+            {t("My profile", "የእኔ መገለጫ")}
+          </h2>
+          <span className="pk-pf__tools">
+            <input
+              ref={coverInput}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                uploadCover(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            <button
+              type="button"
+              className="pk-fd__glass"
+              onClick={() => setStudio(true)}
+              aria-label={t("Edit cover photo", "የሽፋን ፎቶ አርትዕ")}
+            >
+              {coverBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Pencil className="h-[16px] w-[16px]" />}
             </button>
-          </div>
+            <span className="pk-pf__chrome">
+              <ChromeBell />
+            </span>
+            <ChromeMenu />
+          </span>
         </div>
       </section>
+
+      <div className="pk-pf__head">
+        <div className="pk-pf__who">
+          <span className="pk-pf__avatar">
+            {profile.avatar_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={profile.avatar_url} alt="" />
+            ) : (
+              initials
+            )}
+            <span className="pk-pf__rating">
+              <Star className="h-[11px] w-[11px] fill-current" />
+              {profile.rating.toFixed(1)}
+            </span>
+          </span>
+          <div className="min-w-0 pb-1.5">
+            <p className="pk-pf__name">{profile.full_name}</p>
+            <p className="pk-pf__line">
+              {handle}
+              {stats.location && ` · ${stats.location}`} · {skillLabel}
+            </p>
+            {profile.bio?.trim() && <p className="pk-pf__bio">{profile.bio.trim()}</p>}
+            {coverError && <p className="pk-help pk-help--error">{coverError}</p>}
+          </div>
+        </div>
+        <button type="button" onClick={() => setEditing(true)} className="pk-btn pk-btn--primary pk-pf__edit">
+          {t("Edit profile", "መገለጫ ያርትዑ")}
+        </button>
+      </div>
+
+      <div className="pk-pf__tiles">
+        <div className="pk-pf__tile">
+          <b>{stats.matchesPlayed}</b>
+          <small>{t("Matches", "ጨዋታዎች")}</small>
+        </div>
+        <div className="pk-pf__tile">
+          <b className="is-green">{stats.attendancePct}%</b>
+          <small>{t("On time", "በሰዓቱ")}</small>
+        </div>
+        <div className="pk-pf__tile">
+          <b>{stats.fieldsVisited}</b>
+          <small>{t("Fields", "ሜዳዎች")}</small>
+        </div>
+        <div className="pk-pf__tile">
+          <b>{memberSince}</b>
+          <small>{t("Joined", "የተቀላቀሉበት")}</small>
+        </div>
+      </div>
 
       {studio && (
         <CoverStudio
@@ -279,12 +265,12 @@ export function PlayerProfile({
       )}
 
       {/* ---- the six tabs ---- */}
-      <nav aria-label={t("Profile sections", "የመገለጫ ክፍሎች")} className="pk-tabs">
+      <nav aria-label={t("Profile sections", "የመገለጫ ክፍሎች")} className="pk-fb__chips pk-pf__tabs">
         {TABS.map(([key, en, am]) => (
           <button
             key={key}
             type="button"
-            className={cn(tab === key && "is-on")}
+            className={cn("pk-fb__chip", tab === key && "is-on")}
             aria-pressed={tab === key}
             onClick={() => setTab(key)}
           >
@@ -296,23 +282,64 @@ export function PlayerProfile({
       {tab === "overview" && (
         <>
           <HighlightsRow stories={stories} archive={archive} />
-          <div className="pk-grid pk-grid--record">
-            <RecordCard stats={stats} />
-            <AchievementsCard list={achievements} onSeeAll={() => setTab("awards")} />
-          </div>
-          <section className="pk-card">
-            <div className="pk-card__head" style={{ marginBottom: "0.75rem" }}>
-              <span className="pk-card__icon">
-                <CalendarDays className="h-3.5 w-3.5" />
-              </span>
-              <div>
-                <h2 className="pk-card__title">{t("Match history", "የጨዋታ ታሪክ")}</h2>
-                <p className="pk-card__desc">
-                  {t("Your recent games and how each one went.", "የቅርብ ጊዜ ጨዋታዎችዎ እና እያንዳንዱ እንዴት እንደሄደ።")}
-                </p>
+          <div className="pk-pf__grid">
+            <section className="pk-card pk-photo pk-pf__cons" style={{ "--pk-photo": "url(/player-home/chart.webp)" } as React.CSSProperties}>
+              <div className="pk-pf__cons-head">
+                <span className="pk-pf__cons-icon">
+                  <Zap className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="pk-pf__cons-title">{t("Consistency", "ቋሚነት")}</p>
+                  <p className="pk-pf__cons-sub">{t("What organizers see before they approve you", "አዘጋጆች ከማጽደቃቸው በፊት የሚያዩት")}</p>
+                </div>
               </div>
-            </div>
-            <MatchHistoryTable rows={stats.history.slice(0, 6)} />
+              {(
+                [
+                  [<Clock3 key="a" className="h-4 w-4" />, t("Attendance on time", "በሰዓቱ መገኘት"), stats.attendancePct],
+                  [<Check key="b" className="h-4 w-4" />, t("Dues paid on time", "በሰዓቱ የተከፈለ ክፍያ"), stats.paymentsPct],
+                  [<CalendarDays key="c" className="h-4 w-4" />, t("Weekend games", "የቅዳሜና እሁድ ጨዋታዎች"), weekendPct],
+                ] as [ReactNode, string, number][]
+              ).map(([icon, label, value]) => (
+                <div key={label} className="pk-pf__bar">
+                  <span className="pk-pf__bar-icon">{icon}</span>
+                  <span className="min-w-0">
+                    <span className="pk-pf__track">
+                      <span style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
+                    </span>
+                    <span className="pk-pf__bar-label">{label}</span>
+                  </span>
+                  <b>{value}%</b>
+                </div>
+              ))}
+            </section>
+
+            <section className="pk-pf__ach">
+              <div className="pk-sec__head">
+                <h3 className="pk-fd__h2">{t("Achievements", "ስኬቶች")}</h3>
+                <button type="button" onClick={() => setTab("awards")} className="pk-pf__achlink">
+                  {t(`${achievements.filter(isDone).length} of ${achievements.length} unlocked`, `ከ${achievements.length} ${achievements.filter(isDone).length} ተከፍተዋል`)}
+                </button>
+              </div>
+              <div className="pk-pf__medals">
+                {[...achievements].sort((x, y) => progress(y) - progress(x)).slice(0, 3).map((a) => (
+                  <div key={a.key} className={cn("pk-pf__medal", isDone(a) && "is-done")}>
+                    <span className="pk-pf__medal-ring">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={a.image} alt="" />
+                    </span>
+                    <span className="pk-pf__medal-title">{lang === "am" ? a.title[1] : a.title[0]}</span>
+                    <span className="pk-pf__track pk-pf__track--thin">
+                      <span style={{ width: `${Math.round(progress(a) * 100)}%` }} />
+                    </span>
+                    <small>{a.count ?? `${a.current} ${t("of", "ከ")} ${a.target}`}</small>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+          <section className="pk-card pk-mt-hist">
+            <h3 className="pk-mt-hist__title">{t("Match history", "የጨዋታ ታሪክ")}</h3>
+            <MatchRows rows={stats.history.slice(0, 6)} />
           </section>
         </>
       )}
@@ -327,6 +354,7 @@ export function PlayerProfile({
 
       {tab === "stats" && (
         <div className="pk-grid pk-grid--stats">
+          <RecordCard stats={stats} />
           <PaymentsCard dues={stats.dues} />
           <ConsistencyCard stats={stats} />
         </div>
@@ -580,37 +608,6 @@ function BadgeTile({ a, big = false, delay }: { a: Achievement; big?: boolean; d
         </div>
       )}
     </div>
-  );
-}
-
-function AchievementsCard({ list, onSeeAll }: { list: Achievement[]; onSeeAll: () => void }) {
-  const { t } = useLanguage();
-  const done = list.filter(isDone).length;
-  const top = [...list].sort((a, b) => progress(b) - progress(a)).slice(0, 3);
-  return (
-    <section className="pk-card">
-      <div className="pk-ach-head">
-        <div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={TROPHY_IMAGE} alt="" />
-          <div>
-            <h2>{t("Achievements", "ስኬቶች")}</h2>
-            <p>{t("Your top achievements.", "ከፍተኛ ስኬቶችዎ።")}</p>
-          </div>
-        </div>
-        <div>
-          <span className="pk-badge pk-badge--muted">{t(`${done} of ${list.length}`, `ከ${list.length} ${done}`)}</span>
-          <button type="button" className="pk-chipbtn" onClick={onSeeAll} aria-label={t("See all", "ሁሉንም ይመልከቱ")}>
-            <ChevronRight className="h-[15px] w-[15px]" />
-          </button>
-        </div>
-      </div>
-      <div className="pk-badges">
-        {top.map((a, i) => (
-          <BadgeTile key={a.key} a={a} delay={i * 0.06} />
-        ))}
-      </div>
-    </section>
   );
 }
 

@@ -1,15 +1,15 @@
 "use client";
 
 // ---------------------------------------------------------------------------
-// Player home, built from the "Kuas Meda Home" artboard.
+// Player home, built from the player desktop and mobile templates.
 //
-// Reading down the main column: the Anton greeting with the location pill,
-// the day's controls and the story rings; a search box and a filter over the
-// fields directory; the fields near the player as a snapping strip; the
-// season chart beside the payments card; then the upcoming activity board.
-// The right rail carries the picks, the player's applications and their
-// bookings, each on its own photograph. The rail goes full width under
-// 1200px and the whole page flattens to a divided list on a phone.
+// Desktop: the eyebrow and Anton greeting with the location pill, the bell,
+// the account chip and Add story; a search box and a filter over the fields
+// directory; the three nearest fields as photo tiles; Picked for you beside
+// Payments; and a rail of three photo cards, My applications, Upcoming and
+// My bookings. A phone opens on the avatar greeting row instead, then the
+// location, three counters, the fields as a swiped strip, the pick and the
+// upcoming rows.
 //
 // Every number is real. The page asks for the player's position on load and
 // names it by reverse geocoding the tightest fix; distances appear once there
@@ -19,41 +19,35 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   Banknote,
   Briefcase,
-  CalendarDays,
   ChevronDown,
-  ChevronLeft,
   ChevronRight,
-  Clock,
-  Compass,
   House,
   LocateFixed,
   MapPin,
   Navigation,
   Plus,
-  RefreshCw,
   Search,
   Share2,
+  ShieldCheck,
   SlidersHorizontal,
   Star,
   Trophy,
-  Users,
+  Wallet,
   X,
 } from "lucide-react";
-import {
-  PlayerShell,
-  PlayerPageHead,
-} from "@/components/player/player-shell";
+import { ChromeBell, ChromeMenu, PlayerShell } from "@/components/player/player-shell";
 import { StoryRail } from "@/components/player/player-stories";
 import { useLanguage } from "@/lib/i18n";
-import { formatBirr } from "@/lib/utils";
+import { formatBirr, initials } from "@/lib/utils";
 import { addDays, todayInAddis } from "@/lib/fields/availability";
 import { nearestSubCity } from "@/lib/map-link";
+import { computeMatchScore } from "@/lib/match-score";
 import type { FieldWithWeek } from "@/lib/data/fields";
 import type { PlayerStats } from "@/lib/data/player";
 import type {
@@ -112,8 +106,6 @@ export default function PlayerDashboard({
   openGroups: GroupWithRelations[];
 }) {
   const { lang, t } = useLanguage();
-  const router = useRouter();
-  const [refreshing, setRefreshing] = useState(false);
 
   const firstName = profile.full_name.trim().split(/\s+/)[0];
   const hour = new Date().getHours();
@@ -123,12 +115,6 @@ export default function PlayerDashboard({
       : hour < 18
         ? t("Good afternoon", "እንደምን ዋሉ")
         : t("Good evening", "እንደምን አመሹ");
-
-  const refresh = () => {
-    setRefreshing(true);
-    router.refresh();
-    window.setTimeout(() => setRefreshing(false), 700);
-  };
 
   const locale = lang === "am" ? "am-ET" : "en-US";
   const day = (iso: string, opts: Intl.DateTimeFormatOptions) =>
@@ -246,12 +232,12 @@ export default function PlayerDashboard({
   const geoNote =
     geo === "found" && live
       ? rough
-        ? t(`Rough fix, within ${fmtM(live.accuracy)}`, `ግምታዊ፣ በ${fmtM(live.accuracy)} ውስጥ`)
-        : t(`Within ${fmtM(live.accuracy)}, nearest fields first`, `በ${fmtM(live.accuracy)} ውስጥ፣ ቅርብ ሜዳዎች መጀመሪያ`)
+        ? t(`Rough, within ${fmtM(live.accuracy)}`, `ግምታዊ፣ በ${fmtM(live.accuracy)} ውስጥ`)
+        : t(`Within ${fmtM(live.accuracy)}`, `በ${fmtM(live.accuracy)} ውስጥ`)
       : geo === "denied"
-        ? t("Location blocked. Pick an area instead.", "አካባቢ ታግዷል። አካባቢ ይምረጡ።")
+        ? t("Location blocked", "አካባቢ ታግዷል")
         : geo === "failed"
-          ? t("Could not find you. Pick an area instead.", "አካባቢዎን ማግኘት አልተቻለም። አካባቢ ይምረጡ።")
+          ? t("Could not find you", "አካባቢዎን ማግኘት አልተቻለም")
           : "";
   const geoTone = geo === "denied" || geo === "failed" ? "is-bad" : rough ? "is-warn" : geo === "idle" ? "is-muted" : "";
 
@@ -386,10 +372,6 @@ export default function PlayerDashboard({
   useEffect(() => {
     stripRef.current?.scrollTo({ left: 0, behavior: "instant" });
   }, [order]);
-  const scrollStrip = (dir: 1 | -1) => {
-    const el = stripRef.current;
-    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
-  };
 
   // ---- payments ------------------------------------------------------------
   const unpaidBookings = bookings.filter((b) => b.payment_status !== "paid" && b.slot);
@@ -450,10 +432,10 @@ export default function PlayerDashboard({
       key: `m-${m.id}`,
       kind: "match",
       href: `/groups/${m.id}`,
-      title: t(`Match with ${m.title}`, `ከ${m.title} ጋር ጨዋታ`),
+      title: m.title,
       field: m.fieldName,
       time: `${hm(m.start)} ${t("to", "እስከ")} ${hm(m.end)}`,
-      dow: day(m.date, { weekday: "short" }),
+      dow: day(m.date, { month: "short" }),
       dayNum: day(m.date, { day: "numeric" }),
     });
   }
@@ -488,15 +470,16 @@ export default function PlayerDashboard({
     ...stats.memberships.map((m) => m.groupId),
     ...applications.map((a) => a.group_id),
   ]);
-  const groupRecs = openGroups
+  // The best scoring open group the player is not already part of.
+  const pick = openGroups
     .filter((g) => g.field && g.slot && !takenIds.has(g.id))
     .filter((g) => g.slot!.date >= todayIso && g.current_players < g.max_players)
-    .sort(
-      (a, b) =>
-        a.slot!.date.localeCompare(b.slot!.date) ||
-        a.slot!.start_time.localeCompare(b.slot!.start_time),
-    )
-    .slice(0, 2);
+    .map((g) => ({ group: g, score: computeMatchScore(profile, g) }))
+    .sort((a, b) => b.score - a.score)[0];
+  const pickNames = (pick?.group.members ?? [])
+    .filter((m) => m.status === "active" && m.player?.full_name)
+    .map((m) => m.player!.full_name);
+  const pickExtra = pick ? Math.max(0, pick.group.current_players - Math.min(2, pickNames.length)) : 0;
   const fieldRec = fields
     .filter((f) => f.open_slots > 0)
     .sort(
@@ -529,6 +512,13 @@ export default function PlayerDashboard({
 
   const photo = (name: string) =>
     ({ "--pk-photo": `url(/player-home/${name}.webp)` }) as React.CSSProperties;
+  const monthStart = `${todayIso.slice(0, 7)}-01`;
+  const thisMonth = stats.history.filter((h) => h.status === "attended" && h.date >= monthStart).length;
+  const latestApp = applications[0];
+  const heldBookings = bookings.filter((b) => b.slot && b.slot.date >= todayIso);
+  const nextHeld = heldBookings[0];
+  const paidByGroup = new Map(bookings.map((b) => [b.group_id, b.payment_status]));
+  const todayLabel = day(todayIso, { weekday: "long", month: "short", day: "numeric" });
 
   return (
     <PlayerShell
@@ -537,13 +527,18 @@ export default function PlayerDashboard({
       notifCount={stats.notifCount}
       title="Home"
       titleAm="መነሻ"
-      search={false}
-      wide
     >
-      <PlayerPageHead
-        title={`${greetWord}, ${firstName}!`}
-        actions={
-          <>
+      {/* ---- the top row: a greeting and the controls, two shapes ---- */}
+      <div className="pk-pagehead pk-hm-head">
+        <div className="min-w-0">
+          <p className="pk-pagehead__eyebrow">
+            {todayLabel} · {live && address?.district ? address.district : area}
+          </p>
+          <h2 lang="tr" className="pk-pagehead__title">
+            {greetWord}, {firstName}!
+          </h2>
+        </div>
+        <div className="pk-pagehead__actions">
             <div className="pk-geo">
               <button type="button" onClick={openLoc} className="pk-geo__btn">
                 <span className={`pk-geo__icon ${finding ? "is-busy" : ""}`}>
@@ -553,44 +548,105 @@ export default function PlayerDashboard({
                     <MapPin className="h-3.5 w-3.5" strokeWidth={2.5} />
                   )}
                 </span>
-                <span className="pk-geo__text">
-                  <span className="pk-geo__kicker">
-                    {live || geo === "locating"
-                      ? t("Your location", "አካባቢዎ")
+                <span className="pk-geo__name">
+                  {finding
+                    ? t("Finding you", "እያገኘንዎት ነው")
+                    : live && address
+                      ? join(address.spot, address.district)
                       : savedHere
-                        ? t("Saved place", "የተቀመጠ ቦታ")
-                        : t("Sub city", "ክፍለ ከተማ")}
-                  </span>
-                  <span className="pk-geo__name">
-                    {finding
-                      ? t("Finding you", "እያገኘንዎት ነው")
-                      : live && address
-                        ? join(address.spot, address.district)
-                        : `${locName}, ${city}`}
-                  </span>
+                        ? `${savedHere.name}, ${area}`
+                        : `${area}, ${t("Addis Ababa", "አዲስ አበባ")}`}
                 </span>
                 <ChevronDown className="h-3.5 w-3.5 opacity-60" />
               </button>
-              {geoNote && <p className={`pk-geo__note ${geoTone}`}>{geoNote}</p>}
+              {geoNote && <span className={`pk-geo__note ${geoTone}`}>{geoNote}</span>}
             </div>
-            <button
-              type="button"
-              onClick={refresh}
-              className="pk-roundbtn pk-homeact"
-              aria-label={t("Refresh", "አድስ")}
-            >
-              <RefreshCw className={`h-[15px] w-[15px] ${refreshing ? "pk-spin" : ""}`} />
-            </button>
-            <Link href="/dashboard/player/matches" className="pk-ghostbtn pk-homeact">
-              <CalendarDays className="h-3.5 w-3.5" />
-              {t("Today", "ዛሬ")}
-            </Link>
-            <div className="pk-headstories">
-              <StoryRail stories={stories} />
+          <ChromeBell />
+          <ChromeMenu />
+          <div className="pk-headstories">
+            <StoryRail stories={stories} />
+          </div>
+        </div>
+      </div>
+      <div className="pk-hm-phonehead">
+        <div className="pk-hm-phonehead__who">
+          <ChromeMenu />
+          <div className="min-w-0">
+            <p className="pk-hm-phonehead__hi">{greetWord},</p>
+            <p className="pk-hm-phonehead__name">{profile.full_name}</p>
+          </div>
+        </div>
+        <div className="pk-hm-phonehead__end">
+          <ChromeBell />
+          <div className="pk-headstories">
+            <StoryRail stories={stories} />
+          </div>
+        </div>
+      </div>
+      <div className="pk-hm-phonegeo">
+            <div className="pk-geo">
+              <button type="button" onClick={openLoc} className="pk-geo__btn">
+                <span className={`pk-geo__icon ${finding ? "is-busy" : ""}`}>
+                  {live ? (
+                    <LocateFixed className="h-3.5 w-3.5" strokeWidth={2.5} />
+                  ) : (
+                    <MapPin className="h-3.5 w-3.5" strokeWidth={2.5} />
+                  )}
+                </span>
+                <span className="pk-geo__name">
+                  {finding
+                    ? t("Finding you", "እያገኘንዎት ነው")
+                    : live && address
+                      ? join(address.spot, address.district)
+                      : savedHere
+                        ? `${savedHere.name}, ${area}`
+                        : `${area}, ${t("Addis Ababa", "አዲስ አበባ")}`}
+                </span>
+                <ChevronDown className="h-3.5 w-3.5 opacity-60" />
+              </button>
+              {geoNote && <span className={`pk-geo__note ${geoTone}`}>{geoNote}</span>}
             </div>
-          </>
-        }
-      />
+      </div>
+
+      {/* ---- the phone's three counters ---- */}
+      <div className="pk-hm-tiles">
+        <Link href="/dashboard/player/matches" className="pk-hm-tile">
+          <span className="pk-hm-tile__icon">
+            <Trophy className="h-4 w-4" />
+          </span>
+          <span>
+            <span className="pk-hm-tile__label">{t("Matches", "ጨዋታዎች")}</span>
+            <span className="pk-hm-tile__value">{stats.matchesPlayed}</span>
+            <span className="pk-hm-tile__sub">{t(`${thisMonth} this month`, `${thisMonth} በዚህ ወር`)}</span>
+          </span>
+        </Link>
+        <Link href="/dashboard/player/payments" className="pk-hm-tile">
+          <span className="pk-hm-tile__icon">
+            <Wallet className="h-4 w-4" />
+          </span>
+          <span>
+            <span className="pk-hm-tile__label">{t("Dues", "ክፍያ")}</span>
+            <span className="pk-hm-tile__value">{formatBirr(dueTotal)}</span>
+            <span className="pk-hm-tile__sub">
+              {dueTotal > 0
+                ? t(`${stats.unpaidCount + unpaidBookings.length} unpaid`, `${stats.unpaidCount + unpaidBookings.length} ያልተከፈለ`)
+                : t("nothing owed", "ምንም ዕዳ የለም")}
+            </span>
+          </span>
+        </Link>
+        <Link href="/profile" className="pk-hm-tile">
+          <span className="pk-hm-tile__icon">
+            <ShieldCheck className="h-4 w-4" />
+          </span>
+          <span>
+            <span className="pk-hm-tile__label">{t("On time", "በሰዓቱ")}</span>
+            <span className="pk-hm-tile__value">{stats.attendancePct}%</span>
+            <span className="pk-hm-tile__sub">
+              {t(`${stats.matchesPlayed} game${stats.matchesPlayed === 1 ? "" : "s"}`, `${stats.matchesPlayed} ጨዋታዎች`)}
+            </span>
+          </span>
+        </Link>
+      </div>
 
       <div className="pk-homerow">
         <div className="pk-homecol">
@@ -660,11 +716,11 @@ export default function PlayerDashboard({
                   onClick={() => setFilterOpen((v) => !v)}
                   className={`pk-filter__btn ${filterOpen || filterCount ? "is-on" : ""}`}
                   aria-expanded={filterOpen}
-                  aria-label={t("Filter", "ማጣሪያ")}
                 >
                   <SlidersHorizontal className="h-4 w-4" />
-                  <span className="pk-filter__word">{t("Filter", "ማጣሪያ")}</span>
+                  {t("Filter", "ማጣሪያ")}
                   {filterCount > 0 && <span className="pk-filter__count">{filterCount}</span>}
+                  <ChevronDown className="h-3.5 w-3.5 opacity-60" />
                 </button>
                 {filterOpen && (
                   <div className="pk-filter__pop">
@@ -745,67 +801,46 @@ export default function PlayerDashboard({
               </div>
             </div>
 
-            <div className="pk-near__head">
-              <h3 className="pk-hometitle">{t("Fields near you", "በአቅራቢያዎ ያሉ ሜዳዎች")}</h3>
-              <div className="pk-near__nav">
-                <span className="pk-near__count">
-                  {t(`${near.length} field${near.length === 1 ? "" : "s"}`, `${near.length} ሜዳዎች`)} · {sortLabel[sortKey]}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => scrollStrip(-1)}
-                  className="pk-roundbtn pk-roundbtn--sm"
-                  aria-label={t("Previous", "ቀዳሚ")}
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollStrip(1)}
-                  className="pk-roundbtn pk-roundbtn--sm"
-                  aria-label={t("Next", "ቀጣይ")}
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
+            <div className="pk-sec__head">
+              <h3 className="pk-sec__title">{t("Fields near you", "በአቅራቢያዎ ያሉ ሜዳዎች")}</h3>
+              <span className="pk-sec__note">
+                {t(`${near.length} field${near.length === 1 ? "" : "s"}`, `${near.length} ሜዳዎች`)} · {sortLabel[sortKey]}
+              </span>
+              <Link href="/fields" className="pk-sec__link">
+                {t("See all", "ሁሉንም ይመልከቱ")} <span aria-hidden>→</span>
+              </Link>
             </div>
             {near.length > 0 ? (
-              <div ref={stripRef} className="pk-strip">
-                {near.map(({ field, km }) => (
-                  <div key={field.id} className="pk-nearcard">
+              <div ref={stripRef} className="pk-ftiles">
+                {near.slice(0, 6).map(({ field, km }) => (
+                  <Link key={field.id} href={`/fields/${field.id}`} className="pk-ftile">
                     {field.image_url && (
                       <span
                         role="img"
                         aria-label={field.name}
-                        className="pk-nearcard__img"
+                        className="pk-ftile__img"
                         style={{ backgroundImage: `url(${field.image_url})` }}
                       />
                     )}
-                    <span aria-hidden className="pk-nearcard__scrim" />
-                    <span className="pk-nearcard__badges">
-                      <span className="pk-nearcard__badge">
-                        {km != null ? `${fmtKm(km)} · ${field.sub_city}` : field.sub_city}
-                      </span>
-                      {field.rating_count > 0 && (
-                        <span className="pk-nearcard__rating">
-                          <Star className="h-3 w-3" fill="currentColor" />
-                          {field.rating.toFixed(1)}
-                        </span>
-                      )}
+                    <span aria-hidden className="pk-ftile__scrim" />
+                    <span className="pk-ftile__chip">
+                      {km != null ? `${fmtKm(km)} · ${field.sub_city}` : field.sub_city}
                     </span>
-                    <span className="pk-nearcard__foot">
+                    <span className="pk-ftile__foot">
                       <span className="min-w-0">
-                        <span className="pk-nearcard__name">{field.name}</span>
-                        <span className="pk-nearcard__meta">
+                        <span className="pk-ftile__name">{field.name}</span>
+                        <span className="pk-ftile__meta">
                           {formatBirr(field.price_per_hour)}
-                          {t("/hr", "/ሰዓት")} · <b>{slotsLabel(field.open_slots)}</b>
+                          {t("/hr", "/ሰዓት")} ·{" "}
+                          <b className={field.open_slots > 0 ? "" : "is-full"}>{slotsLabel(field.open_slots)}</b>
                         </span>
                       </span>
-                      <Link href={`/fields/${field.id}`} className="pk-btn pk-btn--primary pk-nearcard__book">
-                        {t("Book", "ያስይዙ")}
-                      </Link>
+                      <span className="pk-ftile__go" aria-hidden>
+                        <ArrowUpRight className="h-[18px] w-[18px]" />
+                      </span>
+                      <span className="pk-ftile__book">{t("Book", "ያስይዙ")}</span>
                     </span>
-                  </div>
+                  </Link>
                 ))}
               </div>
             ) : (
@@ -813,17 +848,97 @@ export default function PlayerDashboard({
             )}
           </section>
 
-          {/* ---- season chart + payments ---- */}
+          {/* ---- picked for you beside payments ---- */}
           <div className="pk-midgrid">
-            <SeasonChart matches={stats.seasonMatches} spend={stats.seasonSpend} />
+            <section
+              className="pk-card pk-photo pk-pick"
+              style={pick?.group.field?.image_url ? ({ "--pk-photo": `url(${pick.group.field.image_url})` } as React.CSSProperties) : photo("picks")}
+            >
+              <div className="pk-pick__top">
+                <h3 lang="tr" className="pk-card__anton">
+                  {t("Picked for you", "ለእርስዎ የተመረጡ")}
+                </h3>
+                {pick && (
+                  <span className="pk-pick__score">
+                    {t(`${pick.score}% match`, `${pick.score}% ተዛማጅ`)}
+                  </span>
+                )}
+              </div>
+              {pick ? (
+                <>
+                  <div className="pk-pick__body">
+                    <p className="pk-pick__title">{pick.group.title}</p>
+                    <p className="pk-pick__meta">
+                      {day(pick.group.slot!.date, { weekday: "short" })} · {hm(pick.group.slot!.start_time)}{" "}
+                      {t("to", "እስከ")} {hm(pick.group.slot!.end_time)} · {pick.group.field!.name} ·{" "}
+                      {formatBirr(pick.group.price_per_player)} {t("per player", "ለአንድ ተጫዋች")}
+                    </p>
+                    <p className="pk-pick__why">
+                      {t(
+                        "Based on your area, usual time, and reliability.",
+                        "በአካባቢዎ፣ በተለመደ ሰዓትዎ እና በታማኝነትዎ መሰረት።",
+                      )}{" "}
+                      {t(
+                        `${pick.group.current_players} of ${pick.group.max_players} already joined.`,
+                        `${pick.group.current_players} ከ${pick.group.max_players} ተቀላቅለዋል።`,
+                      )}
+                    </p>
+                  </div>
+                  <div className="pk-pick__foot">
+                    <span className="pk-stack" aria-hidden>
+                      {pickNames.slice(0, 2).map((n, i) => (
+                        <span key={i} className="pk-stack__i">
+                          {initials(n)}
+                        </span>
+                      ))}
+                      {pickExtra > 0 && <span className="pk-stack__i pk-stack__i--more">+{pickExtra}</span>}
+                    </span>
+                    <Link href={`/groups/${pick.group.id}`} className="pk-btn pk-btn--primary pk-btn--sm">
+                      {t("View and apply", "ይመልከቱ እና ያመልክቱ")}
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </div>
+                  <Link href={`/groups/${pick.group.id}`} className="pk-pick__go" aria-label={t("View and apply", "ይመልከቱ እና ያመልክቱ")}>
+                    <ArrowUpRight className="h-5 w-5" />
+                  </Link>
+                </>
+              ) : fieldRec ? (
+                <>
+                  <div className="pk-pick__body">
+                    <p className="pk-pick__title">{fieldRec.name}</p>
+                    <p className="pk-pick__meta">
+                      {fieldRec.sub_city} ·{" "}
+                      {t(
+                        `${fieldRec.open_slots} slot${fieldRec.open_slots === 1 ? "" : "s"} open this week`,
+                        `${fieldRec.open_slots} ክፍት ቦታ በዚህ ሳምንት`,
+                      )}
+                    </p>
+                    <p className="pk-pick__why">
+                      {t("No open group fits you yet, so here is a field with room.", "እስካሁን የሚስማማ ክፍት ቡድን የለም፣ ስለዚህ ክፍት ቦታ ያለው ሜዳ ይኸውና።")}
+                    </p>
+                  </div>
+                  <div className="pk-pick__foot">
+                    <span />
+                    <Link href={`/fields/${fieldRec.id}`} className="pk-btn pk-btn--primary pk-btn--sm">
+                      {t("Book", "ያስይዙ")}
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </div>
+                  <Link href={`/fields/${fieldRec.id}`} className="pk-pick__go" aria-label={t("Book", "ያስይዙ")}>
+                    <ArrowUpRight className="h-5 w-5" />
+                  </Link>
+                </>
+              ) : (
+                <p className="pk-pick__why">
+                  {t("Nothing to pick right now. New groups open daily.", "አሁን የሚመረጥ የለም። አዲስ ቡድኖች በየቀኑ ይከፈታሉ።")}
+                </p>
+              )}
+            </section>
 
             <section className="pk-card pk-photo pk-pay" style={photo("payments")}>
-              <div className="pk-railsec__head">
-                <h3 className="pk-hometitle">{t("Payments", "ክፍያዎች")}</h3>
-                <Link href="/dashboard/player/payments" className="pk-railsec__link pk-railsec__link--reveal">
-                  {t("See full payments", "ሁሉንም ክፍያዎች ይመልከቱ")}
-                </Link>
-              </div>
+              <h3 lang="tr" className="pk-card__anton">
+                {t("Payments", "ክፍያዎች")}
+              </h3>
               <div className="pk-pay__due">
                 <span>
                   <span className="pk-pay__label">{t("Due now", "አሁን የሚከፈል")}</span>
@@ -836,251 +951,114 @@ export default function PlayerDashboard({
                   {t("Pay now", "አሁን ይክፈሉ")}
                 </Link>
               </div>
-              <p className="pk-pay__recent">{t("Recent transactions", "የቅርብ ግብይቶች")}</p>
+              <p className="pk-pay__label">{t("Recent transactions", "የቅርብ ግብይቶች")}</p>
               {transactions.length > 0 ? (
                 transactions.map((tx) => (
-                  <div key={tx.key} className="pk-tx">
-                    <span className={`pk-tx__icon pk-tx__icon--${tx.tone}`}>
-                      {tx.kind === "due" ? <Banknote className="h-4 w-4" /> : <CalendarDays className="h-4 w-4" />}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="pk-railrow__title">{tx.title}</span>
-                      <span className="pk-railrow__meta">{day(tx.date, { weekday: "short", month: "short", day: "numeric" })}</span>
-                    </span>
-                    <span className="pk-tx__end">
-                      <span className="pk-tx__amount">{formatBirr(tx.amount)}</span>
-                      <span className={`pk-tx__status pk-tx__status--${tx.tone}`}>{tx.status}</span>
-                    </span>
-                  </div>
+                  <p key={tx.key} className="pk-pay__line">
+                    {day(tx.date, { month: "short", day: "numeric" })} · {tx.title} · {formatBirr(tx.amount)} ·{" "}
+                    <b className={`is-${tx.tone}`}>{tx.status}</b>
+                  </p>
                 ))
               ) : (
-                <p className="pk-railempty">{t("Nothing owed, nothing paid yet.", "ምንም ዕዳ የለም፣ እስካሁን ምንም አልተከፈለም።")}</p>
+                <p className="pk-pay__line">{t("Nothing owed, nothing paid yet.", "ምንም ዕዳ የለም፣ እስካሁን ምንም አልተከፈለም።")}</p>
               )}
             </section>
           </div>
-
-          {/* ---- upcoming activity ---- */}
-          <section className="pk-card pk-photo pk-up" style={photo("upcoming")}>
-            <div className="pk-up__head">
-              <h3 className="pk-up__title">
-                <span>{t("Upcoming", "መጪ")}</span>
-                <span className="pk-up__word">{t("activity", "እንቅስቃሴ")}</span>
-                <span className="pk-up__count">{upShown.length}</span>
-              </h3>
-              <p className="pk-up__sub">
-                {t(
-                  "Your next matches, payments, and key reminders in one place.",
-                  "ቀጣይ ጨዋታዎችዎ፣ ክፍያዎችዎ እና ዋና ማስታወሻዎች በአንድ ቦታ።",
-                )}
-              </p>
-            </div>
-            {upShown.length > 0 ? (
-              <div className="pk-up__grid">
-                {upShown.map((row) => (
-                  <Link key={row.key} href={row.href} className={`pk-uprow pk-uprow--${row.kind}`}>
-                    <span className="pk-uprow__disc">
-                      {row.kind === "match" ? (
-                        <Trophy className="h-[18px] w-[18px]" />
-                      ) : row.kind === "due" ? (
-                        <Banknote className="h-[18px] w-[18px]" />
-                      ) : (
-                        <Star className="h-[18px] w-[18px]" />
-                      )}
-                    </span>
-                    <span className="pk-uprow__date">
-                      <span>{row.dow}</span>
-                      {row.dayNum && <b>{row.dayNum}</b>}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="pk-uprow__title">{row.title}</span>
-                      <span className="pk-uprow__meta">
-                        {row.field && (
-                          <span className="pk-uprow__field">
-                            <MapPin className="h-3 w-3" />
-                            {row.field}
-                          </span>
-                        )}
-                        {row.time && (
-                          <span>
-                            <Clock className="h-3 w-3" />
-                            {row.time}
-                          </span>
-                        )}
-                        {row.note && <span>{row.note}</span>}
-                      </span>
-                    </span>
-                    {row.amount != null && (
-                      <span className="pk-uprow__amount">
-                        <small>Br</small>
-                        {row.amount.toLocaleString("en-US")}
-                      </span>
-                    )}
-                    {row.kind === "rate" && (
-                      <span className="pk-uprow__rate">{t("Rate now", "አሁን ይመዝኑ")}</span>
-                    )}
-                    {row.kind === "match" && <ChevronRight className="pk-uprow__chev h-4 w-4" />}
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <p className="pk-railempty pk-up__empty">
-                {t(
-                  "Nothing on the board. Join a group to line up a match.",
-                  "ምንም የለም። ጨዋታ ለማግኘት ቡድን ይቀላቀሉ።",
-                )}
-              </p>
-            )}
-            <div className="pk-up__foot">
-              <Link href="/dashboard/player/matches" className="pk-btn pk-btn--primary pk-btn--sm">
-                {t("See full activities", "ሁሉንም እንቅስቃሴዎች ይመልከቱ")}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              {nextMatch && (
-                <Link href={`/groups/${nextMatch.id}`} className="pk-btn pk-btn--glass pk-btn--sm">
-                  {t("View next match", "ቀጣዩን ጨዋታ ይመልከቱ")}
-                </Link>
-              )}
-            </div>
-          </section>
         </div>
 
         {/* ---- the rail ---- */}
         <aside className="pk-homerail">
-          <section className="pk-card pk-photo pk-railsec" style={photo("picks")}>
-            <h3 className="pk-hometitle">{t("Picked for you", "ለእርስዎ የተመረጡ")}</h3>
-            <p className="pk-railsub">
-              {t(
-                "Based on your area, usual time, and reliability.",
-                "በአካባቢዎ፣ በተለመደ ሰዓትዎ እና በታማኝነትዎ መሰረት።",
+          <section className="pk-card pk-photo pk-rcard" style={photo("applications")}>
+            <h3 lang="tr" className="pk-card__anton">
+              {t("My applications", "ማመልከቻዎቼ")}
+            </h3>
+            <p className="pk-rcard__text">
+              {latestApp ? (
+                <>
+                  {latestApp.group?.title} · <b className={`is-${appTone[latestApp.status]}`}>{appLabel[latestApp.status]}</b>,{" "}
+                  {appMeta(latestApp).toLowerCase()}.{" "}
+                  {applications.length > 1 && (
+                    <Link href="/applications">
+                      {t(`All ${applications.length}`, `ሁሉም ${applications.length}`)}
+                    </Link>
+                  )}
+                  {applications.length === 1 && <Link href="/groups">{t("Find a group", "ቡድን ያግኙ")}</Link>}
+                </>
+              ) : (
+                <>
+                  {t("No applications yet.", "እስካሁን ማመልከቻ የለም።")} <Link href="/groups">{t("Find a group", "ቡድን ያግኙ")}</Link>
+                </>
               )}
             </p>
-            {groupRecs.length === 0 && !fieldRec ? (
-              <p className="pk-railempty">
-                {t("Nothing to pick right now. New groups open daily.", "አሁን የሚመረጥ የለም። አዲስ ቡድኖች በየቀኑ ይከፈታሉ።")}
-              </p>
-            ) : (
-              <>
-                {groupRecs.map((g) => (
-                  <Link key={g.id} href={`/groups/${g.id}`} className="pk-rec">
-                    <span className="pk-rec__chip">
-                      <Users className="h-[17px] w-[17px]" />
+          </section>
+
+          <section className="pk-card pk-photo pk-rcard pk-up" style={photo("upcoming")}>
+            <div className="pk-up__head">
+              <h3 lang="tr" className="pk-card__anton">
+                {t("Upcoming", "መጪ")}
+              </h3>
+              <span className="pk-sec__note">{t("Matches, payments, reminders", "ጨዋታዎች፣ ክፍያዎች፣ ማስታወሻዎች")}</span>
+            </div>
+            {upShown.length > 0 ? (
+              <div className="pk-up__rows">
+                {upShown.map((row) => (
+                  <Link key={row.key} href={row.href} className={`pk-uprow pk-uprow--${row.kind}`}>
+                    <span className="pk-dblock">
+                      <span>{row.dow}</span>
+                      {row.dayNum ? (
+                        <b>{row.dayNum}</b>
+                      ) : row.kind === "due" ? (
+                        <Banknote className="h-5 w-5" />
+                      ) : (
+                        <Star className="h-5 w-5" />
+                      )}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="pk-rec__title">{g.title}</span>
-                      <span className="pk-rec__meta">
-                        {g.field!.sub_city} · {day(g.slot!.date, { weekday: "short" })}{" "}
-                        {hm(g.slot!.start_time)}
+                      <span className="pk-uprow__title">{row.title}</span>
+                      <span className="pk-uprow__meta">
+                        {[row.field, row.time, row.note].filter(Boolean).join(" · ")}
                       </span>
                     </span>
-                    <ArrowRight className="h-[13px] w-[13px] flex-shrink-0 text-[var(--pk-green)]" />
+                    {row.kind === "match" && paidByGroup.has(row.key.slice(2)) && (
+                      <span className={`pk-pill pk-pill--${payTone[paidByGroup.get(row.key.slice(2))!]}`}>
+                        {payLabel[paidByGroup.get(row.key.slice(2))!]}
+                      </span>
+                    )}
+                    {row.kind === "match" && !paidByGroup.has(row.key.slice(2)) && (
+                      <ChevronRight className="h-4 w-4 opacity-60" />
+                    )}
+                    {row.amount != null && <span className="pk-uprow__amount">{formatBirr(row.amount)}</span>}
+                    {row.kind === "rate" && <span className="pk-uprow__rate">{t("Rate", "ይመዝኑ")}</span>}
                   </Link>
                 ))}
-                {fieldRec && (
-                  <Link href={`/fields/${fieldRec.id}`} className="pk-rec">
-                    {fieldRec.image_url ? (
-                      <span
-                        className="pk-rec__img"
-                        style={{ backgroundImage: `url(${fieldRec.image_url})` }}
-                      />
-                    ) : (
-                      <span className="pk-rec__chip">
-                        <Compass className="h-[17px] w-[17px]" />
-                      </span>
-                    )}
-                    <span className="min-w-0 flex-1">
-                      <span className="pk-rec__title">{fieldRec.name}</span>
-                      <span className="pk-rec__meta">
-                        {fieldRec.sub_city} ·{" "}
-                        {t(
-                          `${fieldRec.open_slots} slot${fieldRec.open_slots === 1 ? "" : "s"} open this week`,
-                          `${fieldRec.open_slots} ክፍት ቦታ በዚህ ሳምንት`,
-                        )}
-                      </span>
-                    </span>
-                    <ArrowRight className="h-[13px] w-[13px] flex-shrink-0 text-[var(--pk-green)]" />
-                  </Link>
-                )}
-              </>
-            )}
-          </section>
-
-          <section className="pk-card pk-photo pk-railsec" style={photo("applications")}>
-            <div className="pk-railsec__head">
-              <h3 className="pk-hometitle">{t("My applications", "ማመልከቻዎቼ")}</h3>
-              <Link href="/groups" className="pk-railsec__link pk-railsec__link--reveal">
-                {t("Join a group", "ቡድን ይቀላቀሉ")}
-              </Link>
-            </div>
-            {applications.length > 0 ? (
-              applications.slice(0, 3).map((ap) => (
-                <Link key={ap.id} href={`/groups/${ap.group_id}`} className="pk-railrow pk-railrow--link">
-                  <span className={`pk-railrow__chip pk-railrow__chip--${ap.status}`}>
-                    <Users className="h-[17px] w-[17px]" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="pk-railrow__title">{ap.group?.title}</span>
-                    <span className="pk-railrow__meta">{appMeta(ap)}</span>
-                  </span>
-                  <span className={`pk-pill pk-pill--${appTone[ap.status]}`}>{appLabel[ap.status]}</span>
-                </Link>
-              ))
+              </div>
             ) : (
-              <p className="pk-railempty">
-                {t("No applications yet.", "እስካሁን ማመልከቻ የለም።")}{" "}
-                <Link href="/groups">{t("Find a group", "ቡድን ያግኙ")}</Link>
+              <p className="pk-rcard__text">
+                {t("Nothing on the board.", "ምንም የለም።")} <Link href="/groups">{t("Join a group", "ቡድን ይቀላቀሉ")}</Link>
               </p>
             )}
           </section>
 
-          <section className="pk-card pk-photo pk-railsec" style={photo("bookings")}>
-            <div className="pk-railsec__head">
-              <h3 className="pk-hometitle">{t("My bookings", "ማስያዣዎቼ")}</h3>
-              <Link href="/dashboard/player/matches" className="pk-railsec__link pk-railsec__link--reveal">
-                {t("See full calendar", "ሙሉ የቀን መቁጠሪያ ይመልከቱ")}
-              </Link>
-            </div>
-            {bookings.length > 0 ? (
-              bookings.slice(0, 3).map((bk) => (
-                <div key={bk.id} className="pk-bkrow">
-                  <span className={`pk-bkrow__date pk-bkrow__date--${payTone[bk.payment_status]}`}>
-                    <span>{bk.slot ? day(bk.slot.date, { month: "short" }) : ""}</span>
-                    <b>{bk.slot ? day(bk.slot.date, { day: "numeric" }) : ""}</b>
-                    <small>{bk.slot ? day(bk.slot.date, { weekday: "short" }) : ""}</small>
-                  </span>
-                  <span className="pk-bkrow__body">
-                    <Link href={bk.field ? `/fields/${bk.field.id}` : "/fields"} className="pk-bkrow__field">
-                      {bk.field?.name}
-                    </Link>
-                    {bk.slot && (
-                      <span className="pk-bkrow__time">
-                        <Clock className="h-3 w-3" />
-                        {hm(bk.slot.start_time)} {t("to", "እስከ")} {hm(bk.slot.end_time)}
-                      </span>
-                    )}
-                    {bk.group && (
-                      <span className="pk-bkrow__group">
-                        <Users className="h-3 w-3" />
-                        {bk.group.title}
-                      </span>
-                    )}
-                  </span>
-                  <span className="pk-bkrow__end">
-                    {bk.slot && (
-                      <span className="pk-bkrow__amount">
-                        <small>Br</small>
-                        {Number(bk.slot.price).toLocaleString("en-US")}
-                      </span>
-                    )}
-                    <span className={`pk-pill pk-pill--${payTone[bk.payment_status]}`}>{payLabel[bk.payment_status]}</span>
-                  </span>
-                </div>
-              ))
-            ) : (
-              <p className="pk-railempty">
-                {t("No bookings yet.", "እስካሁን ማስያዣ የለም።")}{" "}
-                <Link href="/fields">{t("Browse fields", "ሜዳዎችን ይመልከቱ")}</Link>
-              </p>
-            )}
+          <section className="pk-card pk-photo pk-rcard" style={photo("bookings")}>
+            <h3 lang="tr" className="pk-card__anton">
+              {t("My bookings", "ማስያዣዎቼ")}
+            </h3>
+            <p className="pk-rcard__text">
+              {nextHeld ? (
+                <>
+                  {t(
+                    `${heldBookings.length} slot${heldBookings.length === 1 ? "" : "s"} held`,
+                    `${heldBookings.length} ቦታ ተይዟል`,
+                  )}{" "}
+                  · {nextHeld.field?.name} · {day(nextHeld.slot!.date, { weekday: "short" })} {hm(nextHeld.slot!.start_time)}.{" "}
+                  <Link href="/dashboard/player/matches">{t("See the calendar", "የቀን መቁጠሪያውን ይመልከቱ")}</Link>
+                </>
+              ) : (
+                <>
+                  {t("No bookings yet.", "እስካሁን ማስያዣ የለም።")} <Link href="/fields">{t("Browse fields", "ሜዳዎችን ይመልከቱ")}</Link>
+                </>
+              )}
+            </p>
           </section>
         </aside>
       </div>
@@ -1347,115 +1325,5 @@ export default function PlayerDashboard({
         </div>
       )}
     </PlayerShell>
-  );
-}
-
-/**
- * Season activity. Matches ride the filled line against the left scale;
- * spending rides the thin amber line, scaled to its own peak so a quiet
- * money week never flattens the match line.
- */
-function SeasonChart({ matches, spend }: { matches: number[]; spend: number[] }) {
-  const { t } = useLanguage();
-
-  const X0 = 48;
-  const X1 = 598;
-  const Y0 = 195;
-  const YT = 21;
-  const last = matches.length - 1;
-  const xs = matches.map((_, i) => X0 + (i * (X1 - X0)) / Math.max(1, last));
-
-  const mMax = Math.max(...matches, 3);
-  const sMax = Math.max(...spend, 1);
-  const yM = (v: number) => Y0 - (v / mMax) * (Y0 - YT);
-  const yS = (v: number) => Y0 - (v / sMax) * (Y0 - YT) * 0.92;
-
-  const matchLine = matches.map((v, i) => `${xs[i].toFixed(1)},${yM(v).toFixed(1)}`).join(" ");
-  const matchArea = `${X0},${Y0} ${matchLine} ${X1},${Y0}`;
-  const spendLine = spend.map((v, i) => `${xs[i].toFixed(1)},${yS(v).toFixed(1)}`).join(" ");
-
-  // Three labelled gridlines: the top of the match scale, and its halves.
-  const ticks = [mMax, mMax / 2, 0];
-
-  return (
-    <section
-      className="pk-card pk-photo pk-season"
-      style={{ "--pk-photo": "url(/player-home/chart.webp)" } as React.CSSProperties}
-    >
-      <div className="pk-season__head">
-        <h3 className="pk-hometitle">{t("Season activity", "የወቅቱ እንቅስቃሴ")}</h3>
-        <div className="pk-season__legend">
-          <span className="pk-legend">
-            <i style={{ background: "var(--kx-pitch-light)" }} />
-            {t("Matches", "ጨዋታዎች")}
-          </span>
-          <span className="pk-legend">
-            <i style={{ background: "#fbbf24" }} />
-            {t("Spending", "ወጪ")}
-          </span>
-          <span className="pk-season__range">
-            {t(`Last ${matches.length} weeks`, `ባለፉት ${matches.length} ሳምንታት`)}
-          </span>
-        </div>
-      </div>
-
-      <svg viewBox="0 0 620 230" className="pk-season__svg" role="img" aria-label={t("Season activity", "የወቅቱ እንቅስቃሴ")}>
-        <line x1={X0 - 8} y1={YT - 1} x2={X0 - 8} y2={Y0} stroke="var(--pk-line-2)" strokeWidth={1} />
-        <line x1={X0 - 8} y1={Y0} x2={X1 + 7} y2={Y0} stroke="var(--pk-line-2)" strokeWidth={1} />
-        {ticks.map((tick, i) => {
-          const y = yM(tick);
-          return (
-            <g key={i}>
-              {tick > 0 && (
-                <line
-                  x1={X0 - 8}
-                  y1={y}
-                  x2={X1 + 7}
-                  y2={y}
-                  stroke="var(--pk-line-2)"
-                  strokeWidth={1}
-                  strokeDasharray="3 5"
-                />
-              )}
-              <text x={X0 - 18} y={y + 4} textAnchor="end" className="pk-season__tick">
-                {Math.round(tick)}
-              </text>
-            </g>
-          );
-        })}
-
-        <polygon points={matchArea} fill="rgba(34,197,94,.12)" />
-        <polyline
-          points={matchLine}
-          fill="none"
-          stroke="var(--kx-pitch-light)"
-          strokeWidth={3}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <polyline
-          points={spendLine}
-          fill="none"
-          stroke="#fbbf24"
-          strokeWidth={2.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          opacity={0.9}
-        />
-        <circle
-          cx={xs[last]}
-          cy={yM(matches[last])}
-          r={5}
-          fill="var(--kx-pitch-light)"
-          stroke="#0b1220"
-          strokeWidth={3}
-        />
-        {xs.map((x, i) => (
-          <text key={i} x={x} y={215} textAnchor="middle" className="pk-season__tick">
-            {i + 1}
-          </text>
-        ))}
-      </svg>
-    </section>
   );
 }

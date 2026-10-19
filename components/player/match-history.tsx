@@ -18,72 +18,33 @@ export function matchDateLabel(row: MatchRow, lang: string): string {
   return `${day} · ${hm(row.start)} ${lang === "am" ? "እስከ" : "to"} ${hm(row.end)}`;
 }
 
-export function MatchHistoryTable({
-  rows,
-  quiet = false,
-}: {
-  rows: MatchRow[];
-  /** Render nothing at all when there are no rows (the profile's choice). */
-  quiet?: boolean;
-}) {
+/** The history as rows: a date block, the group and field, the outcome pill. */
+export function MatchRows({ rows }: { rows: MatchRow[] }) {
   const { lang, t } = useLanguage();
-
-  if (rows.length === 0 && quiet) return null;
+  const day = (iso: string, opts: Intl.DateTimeFormatOptions) =>
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === "am" ? "am-ET" : "en-US", { ...opts, timeZone: "UTC" });
   if (rows.length === 0) {
-    return (
-      <div className="pk-empty">
-        <p className="pk-empty__title">{t("No matches yet", "ገና ጨዋታ የለም")}</p>
-        <p className="pk-empty__sub">
-          {t("Join an open group and your games will show up here.", "ክፍት ቡድን ይቀላቀሉ፤ ጨዋታዎችዎ እዚህ ይታያሉ።")}
-        </p>
-        <Link href="/groups" className="pk-btn pk-btn--primary pk-btn--sm">
-          {t("Find a game", "ጨዋታ ያግኙ")}
-        </Link>
-      </div>
-    );
+    return <p className="pk-railempty">{t("No games on record yet.", "እስካሁን ምንም ጨዋታ የለም።")}</p>;
   }
-
-  const badge = (status: MatchRow["status"]) => {
-    switch (status) {
-      case "attended":
-        return <span className="pk-badge pk-badge--success">{t("Attended", "ተገኝተዋል")}</span>;
-      case "upcoming":
-        return <span className="pk-badge pk-badge--info">{t("Upcoming", "መጪ")}</span>;
-      default:
-        return <span className="pk-badge pk-badge--danger">{t("Removed", "ተወግደዋል")}</span>;
-    }
-  };
-
   return (
-    <div>
-      <div className="pk-table__head">
-        <span>{t("Group", "ቡድን")}</span>
-        <span>{t("Field", "ሜዳ")}</span>
-        <span>{t("Date", "ቀን")}</span>
-        <span>{t("Status", "ሁኔታ")}</span>
-        <span className="text-right">{t("Paid", "ክፍያ")}</span>
-      </div>
-      {rows.map((m) => (
-        <div key={`${m.id}-${m.date}`} className="pk-table__row">
-          <span>
-            <Link href={`/groups/${m.id}`} className="no-underline hover:text-[var(--pk-green)]">
-              {m.title}
-            </Link>
+    <>
+      {rows.map((r) => (
+        <Link key={`${r.id}-${r.date}`} href={`/groups/${r.id}`} className="pk-mt-hist__row">
+          <span className="pk-dblock pk-dblock--muted">
+            <span>{day(r.date, { month: "short" })}</span>
+            <b>{day(r.date, { day: "2-digit" })}</b>
           </span>
-          <span>
-            <Link
-              href={`/fields/${m.fieldId}`}
-              className="text-[var(--pk-muted)] no-underline hover:text-[var(--pk-green)]"
-            >
-              {m.fieldName}
-            </Link>{" "}
-            · {m.subCity}
+          <span className="min-w-0 flex-1">
+            <span className="pk-mt-hist__name">{r.title}</span>
+            <span className="pk-mt-hist__meta">
+              {r.fieldName} · {r.subCity} · {formatBirr(r.price)}
+            </span>
           </span>
-          <span className="pk-table__date">{matchDateLabel(m, lang)}</span>
-          <span>{badge(m.status)}</span>
-          <span className="pk-table__paid">{formatBirr(m.price)}</span>
-        </div>
+          <span className={`pk-pill ${r.status === "attended" ? "pk-pill--ok" : r.status === "upcoming" ? "pk-pill--warn" : "pk-pill--muted"}`}>
+            {r.status === "attended" ? t("Played", "ተጫውተዋል") : r.status === "upcoming" ? t("Upcoming", "መጪ") : t("Removed", "ተወግደዋል")}
+          </span>
+        </Link>
       ))}
-    </div>
+    </>
   );
 }

@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ChevronDown, Plus, RotateCcw, Search, Sparkles } from "lucide-react";
+import Image from "next/image";
+import { ChevronRight, Plus, RotateCcw, Search, Sparkles, Users } from "lucide-react";
 import { GroupCard, SKILL_LABEL } from "@/components/group-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { useT } from "@/lib/i18n";
+import { segmentOf, shortTime } from "@/lib/fields/availability";
+import { useLanguage } from "@/lib/i18n";
+import { formatBirr, initials } from "@/lib/utils";
 import type { GroupWithRelations, SkillLevel } from "@/types/database";
 
 export function GroupsBrowser({
@@ -21,16 +24,17 @@ export function GroupsBrowser({
   playerName: string;
   playerSkill: SkillLevel;
   /**
-   * Rendered inside the player console. The rail and PlayerPageHead carry the
-   * chrome, so the hero band and the two full bleed canvases come off and the
-   * filters move onto a console card.
+   * Rendered inside the player console, from the Find groups template: a
+   * search pill and a chip row, the best match as the organizer's card and
+   * the rest as compact rows.
    */
   embedded?: boolean;
 }) {
-  const t = useT();
+  const { lang, t } = useLanguage();
   const [query, setQuery] = useState("");
   const [skill, setSkill] = useState<SkillLevel | "all">("all");
   const [availability, setAvailability] = useState("all");
+  const [chip, setChip] = useState("all");
 
   const filtered = groups.filter((g) => {
     const q = query.toLowerCase();
@@ -66,118 +70,159 @@ export function GroupsBrowser({
   );
 
   if (embedded) {
-    const filtering = query !== "" || skill !== "all" || availability !== "all";
-    const reset = () => {
-      setQuery("");
-      setSkill("all");
-      setAvailability("all");
-    };
-    const skillLabel = SKILL_LABEL[playerSkill]
-      ? t(...SKILL_LABEL[playerSkill])
-      : playerSkill;
+    const q = query.toLowerCase();
+    const sizes = [...new Set(groups.map((g) => g.field?.field_type).filter((x) => x != null))].sort();
+    const rows = groups.filter((g) => {
+      if (q && !g.title.toLowerCase().includes(q) && !g.field?.name.toLowerCase().includes(q) && !g.field?.sub_city.toLowerCase().includes(q)) return false;
+      if (chip === "all") return true;
+      if (chip === "open") return g.max_players - g.current_players > 0 && g.status === "open";
+      if (chip === "evening") return Boolean(g.slot && segmentOf(g.slot.start_time) === "evening");
+      if (chip === "weekend") return Boolean(g.slot && [0, 6].includes(new Date(`${g.slot.date}T12:00:00Z`).getUTCDay()));
+      return g.field?.field_type === chip;
+    });
+    const [lead, ...rest] = rows;
+    const day = (iso: string, opts: Intl.DateTimeFormatOptions) =>
+      new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === "am" ? "am-ET" : "en-US", { ...opts, timeZone: "UTC" });
+    const level = (g: GroupWithRelations) => (SKILL_LABEL[g.skill_level] ? t(...SKILL_LABEL[g.skill_level]) : g.skill_level);
+    const names = (g: GroupWithRelations) =>
+      (g.members ?? []).filter((m) => m.status === "active" && m.player?.full_name).map((m) => m.player!.full_name);
+    const chips: [string, string][] = [
+      ["all", t("All", "ሁሉም")],
+      ...sizes.map((sz) => [sz, sz] as [string, string]),
+      ["evening", t("Evening", "ማታ")],
+      ["weekend", t("Weekend", "ቅዳሜና እሁድ")],
+      ["open", t("Has spots", "ክፍት ቦታ ያለው")],
+    ];
 
     return (
-      <div className="grid gap-5">
-        <section className="pk-card">
-          <div className="pk-card__head pk-card__head--between">
-            <div>
-              <span className="pk-card__icon">
-                <Sparkles className="h-4 w-4" />
-              </span>
-              <div>
-                <h2 className="pk-card__title">
-                  {t("Sorted by best match", "በተሻለ ተዛማጅነት የተደረደረ")}
-                </h2>
-                <p className="pk-card__desc">
-                  {t(
-                    `For ${playerName} · ${skillLabel} level`,
-                    `ለ${playerName} · ${skillLabel} ደረጃ`,
-                  )}
-                </p>
+      <div className="pk-gb">
+        <label className="pk-fb__input">
+          <Search className="h-4 w-4 flex-shrink-0" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t("Search groups, fields or areas", "ቡድን፣ ሜዳ ወይም አካባቢ ይፈልጉ")}
+            aria-label={t("Search groups", "ቡድኖችን ይፈልጉ")}
+          />
+        </label>
+        <div className="pk-fb__chips pk-gb__chips">
+          {chips.map(([k, label]) => (
+            <button key={k} type="button" onClick={() => setChip(k)} aria-pressed={chip === k} className={`pk-fb__chip ${chip === k ? "is-on" : ""}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {lead ? (
+          <div className="pk-gb__grid">
+            <article className="pk-gb__lead">
+              <div className="pk-gb__org">
+                <div className="pk-gb__who">
+                  <span className="pk-gb__avatar">{initials(lead.organizer?.full_name ?? lead.title)}</span>
+                  <div className="min-w-0">
+                    <p className="pk-gb__name">{lead.organizer?.full_name ?? t("Organizer", "አዘጋጅ")}</p>
+                    <p className="pk-gb__sub">
+                      {t("Organizer", "አዘጋጅ")}
+                      {lead.organizer ? ` · ${t(`${lead.organizer.reliability_score}% reliable`, `${lead.organizer.reliability_score}% ታማኝ`)}` : ""}
+                      {" · "}
+                      {level(lead)}
+                    </p>
+                  </div>
+                </div>
+                <Link href={`/groups/${lead.id}`} className="pk-btn pk-btn--primary pk-gb__apply">
+                  {t("Apply", "ያመልክቱ")}
+                </Link>
               </div>
-            </div>
-            <span className="pk-badge pk-badge--success">
-              {t(`${filtered.length} groups`, `${filtered.length} ቡድኖች`)}
-            </span>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-[1fr_190px_190px]">
-            <label className="relative block">
-              <span className="sr-only">{t("Search groups", "ቡድኖችን ይፈልጉ")}</span>
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--pk-faint)]" />
-              <input
-                type="search"
-                className="pk-input !pl-10"
-                placeholder={t(
-                  "Search groups, fields or areas…",
-                  "ቡድን፣ ሜዳ ወይም አካባቢ ይፈልጉ…",
+              <Link href={`/groups/${lead.id}`} className="pk-gb__photo">
+                {lead.field?.image_url ? (
+                  <Image src={lead.field.image_url} alt="" fill sizes="(max-width: 820px) 100vw, 560px" className="pk-fbt__img object-cover" />
+                ) : null}
+                <span aria-hidden className="pk-gb__scrim" />
+                {lead.slot && (
+                  <span className="pk-gb__when">
+                    {day(lead.slot.date, { weekday: "short" })} · {shortTime(lead.slot.start_time)} {t("to", "እስከ")} {shortTime(lead.slot.end_time)}
+                  </span>
                 )}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </label>
-            <label className="relative block">
-              <span className="sr-only">{t("Skill level", "የክህሎት ደረጃ")}</span>
-              <select
-                className="pk-input appearance-none !pr-9"
-                value={skill}
-                onChange={(e) => setSkill(e.target.value as SkillLevel | "all")}
-              >
-                {skillOptions}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--pk-faint)]" />
-            </label>
-            <label className="relative block">
-              <span className="sr-only">{t("Availability", "ተገኝነት")}</span>
-              <select
-                className="pk-input appearance-none !pr-9"
-                value={availability}
-                onChange={(e) => setAvailability(e.target.value)}
-              >
-                {availabilityOptions}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--pk-faint)]" />
-            </label>
-          </div>
-        </section>
+                <span className="pk-gb__caption">
+                  <b>{lead.title}</b>
+                  <small>
+                    {lead.field?.name} · {lead.field?.sub_city} · {formatBirr(lead.price_per_player)} {t("per player", "ለአንድ ተጫዋች")}
+                  </small>
+                </span>
+              </Link>
+              <div className="pk-gb__foot">
+                <div className="pk-gb__joined">
+                  {names(lead).length > 0 && (
+                    <span className="pk-stack pk-stack--sm" aria-hidden>
+                      {names(lead).slice(0, 2).map((n, i) => (
+                        <span key={i} className="pk-stack__i">{initials(n)}</span>
+                      ))}
+                      {lead.current_players > 2 && <span className="pk-stack__i pk-stack__i--more">+{lead.current_players - 2}</span>}
+                    </span>
+                  )}
+                  <span>
+                    {t(`${lead.current_players} of ${lead.max_players} joined`, `${lead.current_players} ከ${lead.max_players} ተቀላቅለዋል`)} ·{" "}
+                    <b>{t(`${lead.max_players - lead.current_players} spot${lead.max_players - lead.current_players === 1 ? "" : "s"} left`, `${lead.max_players - lead.current_players} ቦታ ቀርቷል`)}</b>
+                  </span>
+                </div>
+                <span className="pk-ring" title={t("Match score", "የተዛማጅነት ውጤት")}>
+                  <svg viewBox="0 0 46 46" aria-hidden>
+                    <circle className="pk-ring__track" cx="23" cy="23" r="19" />
+                    <circle className="pk-ring__fill" cx="23" cy="23" r="19" style={{ strokeDasharray: `${(((lead.match_score ?? 0) / 100) * 119.4).toFixed(1)} 119.4` }} />
+                  </svg>
+                  <small>{lead.match_score ?? 0}%</small>
+                </span>
+              </div>
+            </article>
 
-        {filtered.length > 0 ? (
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {filtered.map((group) => (
-              <GroupCard
-                key={group.id}
-                group={group}
-                matchScore={group.match_score}
-                embedded
-              />
-            ))}
+            {rest.length > 0 && (
+              <div className="pk-gb__rows">
+                {rest.map((g) => {
+                  const spots = g.max_players - g.current_players;
+                  return (
+                    <Link key={g.id} href={`/groups/${g.id}`} className="pk-gb__row">
+                      <span className={`pk-dblock pk-dblock--tint ${spots > 0 ? "" : "is-muted"}`}>
+                        {g.slot ? (
+                          <>
+                            <span>{day(g.slot.date, { weekday: "short" })}</span>
+                            <b>{day(g.slot.date, { day: "numeric" })}</b>
+                          </>
+                        ) : (
+                          <Users className="h-5 w-5" />
+                        )}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="pk-gb__title">{g.title}</span>
+                        <span className="pk-gb__meta">
+                          {g.field?.name}
+                          {g.slot && ` · ${shortTime(g.slot.start_time)} ${t("to", "እስከ")} ${shortTime(g.slot.end_time)}`} · {formatBirr(g.price_per_player)}
+                        </span>
+                        <span className="pk-gb__line">
+                          <b>{t(`${g.match_score ?? 0}% match`, `${g.match_score ?? 0}% ተዛማጅ`)}</b> · {level(g)} ·{" "}
+                          {t(`${g.current_players} of ${g.max_players}`, `${g.current_players} ከ${g.max_players}`)}
+                        </span>
+                      </span>
+                      <span className="pk-gb__go" aria-hidden>
+                        <ChevronRight className="h-[18px] w-[18px]" />
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
           </div>
         ) : (
           <div className="pk-empty">
-            <p className="pk-empty__title">
-              {t(
-                "No groups match your filters yet.",
-                "እስካሁን ከማጣሪያዎችዎ ጋር የሚዛመድ ቡድን የለም",
-              )}
-            </p>
+            <p className="pk-empty__title">{t("No groups match your filters yet.", "እስካሁን ከማጣሪያዎችዎ ጋር የሚዛመድ ቡድን የለም")}</p>
             <p className="pk-empty__sub">
-              {filtering
-                ? t(
-                    "Widen the search, or start the game yourself.",
-                    "ፍለጋውን ያስፉ፣ ወይም ጨዋታውን እራስዎ ይጀምሩ።",
-                  )
-                : t(
-                    "Nothing is open right now. New groups go up daily.",
-                    "አሁን ክፍት የለም። አዲስ ቡድኖች በየቀኑ ይወጣሉ።",
-                  )}
+              {query || chip !== "all"
+                ? t("Widen the search, or start the game yourself.", "ፍለጋውን ያስፉ፣ ወይም ጨዋታውን እራስዎ ይጀምሩ።")
+                : t("Nothing is open right now. New groups go up daily.", "አሁን ክፍት የለም። አዲስ ቡድኖች በየቀኑ ይወጣሉ።")}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2">
-              {filtering && (
-                <button
-                  type="button"
-                  onClick={reset}
-                  className="pk-btn pk-btn--secondary pk-btn--sm"
-                >
+              {(query || chip !== "all") && (
+                <button type="button" onClick={() => { setQuery(""); setChip("all"); }} className="pk-btn pk-btn--secondary pk-btn--sm">
                   <RotateCcw className="h-3.5 w-3.5" />
                   {t("Clear filters", "ማጣሪያዎችን ያጽዱ")}
                 </button>

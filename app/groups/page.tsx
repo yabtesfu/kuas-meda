@@ -10,6 +10,7 @@ import {
   PlayerShell,
   PlayerPageHead,
 } from "@/components/player/player-shell";
+import { SKILL_LABEL } from "@/components/group-card";
 import { GroupsBrowser } from "./groups-browser";
 
 export const metadata = { title: "Find groups" };
@@ -71,11 +72,12 @@ export default async function GroupsPage() {
         titleAm="ቡድኖች ያግኙ"
       >
         <PlayerPageHead
+          eyebrow={`${t("Sorted by best match", "በተሻለ ተዛማጅነት የተደረደረ")} · ${SKILL_LABEL[profile.skill_level] ? t(...SKILL_LABEL[profile.skill_level]) : profile.skill_level}`}
           title={t("Find groups", "ቡድኖች ያግኙ")}
           actions={
-            <Link href="/groups/create" className="pk-ghostbtn">
-              <Plus className="h-3.5 w-3.5" />
-              {t("Create a group", "ቡድን ይፍጠሩ")}
+            <Link href="/groups/create" className="pk-btn pk-btn--primary pk-pagehead__cta pk-pagehead__cta--icon">
+              <Plus className="h-5 w-5" />
+              <span>{t("Create a group", "ቡድን ይፍጠሩ")}</span>
             </Link>
           }
         />
