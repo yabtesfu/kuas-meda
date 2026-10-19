@@ -7,6 +7,7 @@ import { ScaleField } from "@/components/scale-field";
 import { PointerGlow } from "@/components/pointer-glow";
 import { Reveal } from "@/components/reveal";
 import { DisplayTitle } from "@/components/display-title";
+import { HowItWorks } from "@/components/how-it-works";
 import { WhyKuasMeda } from "@/components/why-kuas-meda";
 import { WaterSurface } from "@/components/water-surface";
 import { getServerT } from "@/lib/i18n-server";
@@ -177,10 +178,13 @@ export async function AboutContent({
         </div>
       </section>
 
-      {/* 3. Why Kuas Meda: DARK: ported animated section */}
+      {/* 3. How it works: the scroll lit timeline */}
+      <HowItWorks />
+
+      {/* 4. Why Kuas Meda: DARK: ported animated section over a dimmed photo */}
       <WhyKuasMeda />
 
-      {/* 4. Closing CTA: dark card with the pitch artwork overhanging the top */}
+      {/* 5. Closing CTA: dark card with the pitch artwork overhanging the top */}
       <section id="about-final" className="about-final">
         <Reveal className="about-final__card about-final__in">
           {/* The wrapper takes the scroll entrance; the artwork inside keeps

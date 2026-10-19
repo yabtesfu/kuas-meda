@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { Target, Users, ShieldCheck } from "lucide-react";
 import { DisplayTitle } from "@/components/display-title";
@@ -148,6 +149,9 @@ export function WhyKuasMeda() {
 
   return (
     <section className="kx-canvas-dark wkm-section">
+      <div aria-hidden className="wkm-bg">
+        <Image src="/landing-page-assets/why-kuas-meda.webp" alt="" fill sizes="100vw" />
+      </div>
       <div className="wkm-headwrap kx-sd-rise">
         <DisplayTitle
           className="wkm-title-lg"

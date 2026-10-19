@@ -1,9 +1,8 @@
 /* ---------------------------------------------------------------------------
  * "Built for everyone on the pitch", per the Landing Sections v2 template.
  *
- * Three role cards on the page surface, so the landing stays one sheet from
- * the problem down to the footer. Each role carries its own accent
- * through the pill, the point icons and the button glow.
+ * The head sits on the page surface; the three role cards are dark in both
+ * themes, each over its own washed night photograph.
  * ------------------------------------------------------------------------ */
 
 .band {
@@ -67,202 +66,261 @@
 /* --- the cards ------------------------------------------------------------ */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  gap: 1.5rem;
-  margin-top: clamp(2.25rem, 4.5vw, 3.25rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.25rem;
+  margin-top: clamp(2.25rem, 4.5vw, 3rem);
 }
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-height: 36rem;
   overflow: hidden;
   border-radius: 1.25rem;
-  border: 1px solid hsl(var(--border));
-  background: hsl(var(--card));
-  box-shadow: var(--kx-shadow-card);
-  transition:
-    translate 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.35s;
-}
-/* Each role owns an accent; the card reads it through these two variables. */
-.players { --accent: #16a34a; --glow: 74, 222, 128; }
-.organizers { --accent: #0284c7; --glow: 56, 189, 248; }
-.operators { --accent: #d97706; --glow: 251, 191, 36; }
-
-.media {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background: #101c2e;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0a1017;
+  color: #ffffff;
+  box-shadow: 0 40px 80px -40px rgba(11, 18, 32, 0.9);
 }
 .photo {
   object-fit: cover;
-  transition: scale 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  filter: saturate(0.72) brightness(0.8) contrast(1.08);
 }
-.mediaScrim {
+.tint {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(8, 13, 24, 0.15), transparent 35%, rgba(8, 13, 24, 0.72));
+  background: #1c7a44;
+  mix-blend-mode: soft-light;
+  opacity: 0.4;
 }
-.pill {
+.scrim {
   position: absolute;
-  left: 1rem;
-  top: 1rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.38rem 0.8rem 0.38rem 0.45rem;
-  border-radius: 999px;
-  background: var(--accent);
-  color: #ffffff;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  box-shadow: 0 8px 20px -10px rgba(8, 13, 24, 0.6);
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(7, 12, 16, 0.55) 0%,
+    rgba(7, 12, 16, 0.25) 30%,
+    rgba(7, 12, 16, 0.82) 62%,
+    rgba(7, 12, 16, 0.96) 100%
+  );
 }
-.pillIcon {
-  display: grid;
-  place-items: center;
-  width: 1.4rem;
-  height: 1.4rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
-}
-.liveChip {
+.pattern {
   position: absolute;
-  left: 1rem;
-  bottom: 1rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.4rem 0.75rem;
-  border-radius: 0.7rem;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(8, 13, 24, 0.62);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: #ffffff;
-  font-size: 0.75rem;
-  font-weight: 700;
-  transition: translate 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  inset: 0;
+  pointer-events: none;
 }
-.liveDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: #4ade80;
+/* Pitch markings: the centre circle and the halfway line. */
+.players .pattern {
+  background:
+    radial-gradient(circle at 50% 38%, transparent 21.5%, rgba(74, 222, 128, 0.32) 22%, rgba(74, 222, 128, 0.32) 22.8%, transparent 23.3%),
+    linear-gradient(rgba(74, 222, 128, 0.26), rgba(74, 222, 128, 0.26)) 50% 0 / 1px 100% no-repeat;
+  mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 70%);
+}
+.organizers .pattern {
+  background: radial-gradient(rgba(255, 255, 255, 0.26) 1px, transparent 1.4px) 0 0 / 1.15rem 1.15rem;
+  mask-image: linear-gradient(180deg, #000 0%, transparent 62%);
+}
+.operators .pattern {
+  background:
+    linear-gradient(rgba(74, 222, 128, 0.16) 1px, transparent 1px) 0 0 / 100% 2.6rem,
+    linear-gradient(90deg, rgba(74, 222, 128, 0.16) 1px, transparent 1px) 0 0 / 2.6rem 100%;
+  mask-image: linear-gradient(180deg, #000 0%, transparent 58%);
 }
 
-.body {
+.top,
+.intro,
+.points,
+.ctaWrap {
+  position: relative;
+  z-index: 1;
+}
+.top {
   display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  padding: 1.4rem 1.4rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(11, 18, 32, 0.72);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.liveDot {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.8);
+}
+
+.intro {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding: 7rem 1.25rem 0;
+}
+.kicker {
+  text-transform: uppercase;
 }
 .cardTitle {
   margin: 0;
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  color: hsl(var(--foreground));
+  color: #ffffff;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.6);
 }
 .cardSub {
-  margin: 0.45rem 0 0;
-  font-size: 0.95rem;
+  margin: 0;
+  font-size: 0.9rem;
   line-height: 1.55;
-  color: hsl(var(--muted-foreground));
-  text-wrap: pretty;
+  color: rgba(255, 255, 255, 0.82);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6);
 }
+.players .kicker {
+  font-family: var(--font-anton), var(--font-ethiopic), system-ui, sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  color: #4ade80;
+}
+.players .cardTitle {
+  font-family: var(--font-anton), var(--font-ethiopic), system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 2.3rem;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.organizers .kicker {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.62);
+}
+.organizers .cardTitle {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.operators .kicker {
+  font-family: var(--font-anton), var(--font-ethiopic), system-ui, sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  color: rgba(74, 222, 128, 0.85);
+}
+.operators .cardTitle {
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .points {
   display: grid;
-  gap: 0.85rem;
-  margin: 1.25rem 0 1.6rem;
-  padding-top: 1.15rem;
-  border-top: 1px solid hsl(var(--border));
+  gap: 0.6rem;
+  margin-top: 1rem;
+  padding: 1rem 1.25rem 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 .point {
   display: flex;
-  gap: 0.8rem;
   align-items: center;
+  gap: 0.7rem;
+  font-size: 0.9rem;
 }
-.pointIcon {
+.chip {
   display: grid;
   place-items: center;
-  flex-shrink: 0;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.6rem;
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--accent);
+  flex: none;
+  width: 2.1rem;
+  height: 2.1rem;
 }
-:global(.dark) .pointIcon {
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
-  filter: brightness(1.4);
+.players .chip {
+  border-radius: 50%;
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  background: rgba(22, 163, 74, 0.22);
+  color: #4ade80;
+  box-shadow: 0 0 14px rgba(74, 222, 128, 0.28);
 }
-.pointText {
-  font-size: 0.95rem;
-  line-height: 1.45;
-  color: hsl(var(--foreground));
+.organizers .chip {
+  border-radius: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+.operators .chip {
+  border-radius: 0.35rem;
+  border: 1px solid rgba(74, 222, 128, 0.6);
+  background: rgba(7, 12, 16, 0.45);
+  color: #4ade80;
+}
+
+/* Block letters on every button; each role dresses it differently. */
+.ctaWrap {
+  padding: 0 1.25rem 1.25rem;
 }
 .cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
-  margin-top: auto;
+  gap: 0.5rem;
   width: 100%;
-  height: 3rem;
+  height: 2.5rem;
   border-radius: 999px;
-  border: 1px solid rgba(var(--glow), 0.55);
-  background: #0b1220;
-  color: rgb(var(--glow));
-  box-shadow: 0 0 0 1px rgba(var(--glow), 0.15);
-  font-family: var(--font-anton), var(--font-ethiopic), system-ui, sans-serif;
-  font-weight: 400;
-  font-size: 1rem;
-  letter-spacing: 0.06em;
+  border: 1px solid transparent;
+  font-family: var(--font-heavy), var(--font-ethiopic), system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   text-decoration: none;
   transition:
     translate 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    scale 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.25s ease;
 }
-.ctaArrow {
-  width: 17px;
-  height: 17px;
-  transition: translate 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+.cta:active {
+  scale: 0.98;
 }
 .cta:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid #16a34a;
   outline-offset: 3px;
 }
+.players .cta {
+  background: #16a34a;
+  color: #ffffff;
+  box-shadow: 0 12px 30px -12px rgba(22, 163, 74, 0.8);
+}
+.organizers .cta {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0b1220;
+}
+.operators .cta {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(74, 222, 128, 0.6);
+  color: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px rgba(74, 222, 128, 0.12),
+    0 12px 30px -14px rgba(22, 163, 74, 0.6);
+}
 
-.icon12 { width: 12px; height: 12px; }
 .icon15 { width: 15px; height: 15px; }
 
 /* --- pointer only: touch scrolling fires hover ---------------------------- */
 @media (hover: hover) and (pointer: fine) {
-  .card:hover {
-    translate: 0 -6px;
-    border-color: rgba(var(--glow), 0.45);
-    box-shadow: 0 22px 44px -18px rgba(11, 18, 32, 0.35);
-  }
-  .card:hover .photo {
-    scale: 1.06;
-  }
-  .card:hover .liveChip {
-    translate: 0 -4px;
-  }
   .cta:hover {
     translate: 0 -2px;
-    box-shadow:
-      0 0 0 1px rgba(var(--glow), 0.35),
-      0 12px 28px -10px rgba(var(--glow), 0.55);
   }
-  .cta:hover .ctaArrow {
-    translate: 4px 0;
+  .players .cta:hover {
+    background: #15803d;
   }
 }
 
@@ -273,17 +331,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card,
-  .photo,
-  .liveChip,
-  .cta,
-  .ctaArrow {
+  .cta {
     transition: none;
-  }
-  .card:hover {
-    translate: 0 0;
-  }
-  .card:hover .photo {
-    scale: 1;
   }
 }

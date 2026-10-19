@@ -20,6 +20,12 @@
 }
 
 /* --- background slideshow ------------------------------------------------ */
+/* Moved as one layer by the scroll parallax in landing-hero.tsx. */
+.photos {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
 .slide {
   position: absolute;
   inset: 0;
@@ -176,12 +182,18 @@
   }
 }
 
-/* --- load in: badge, title, lead, CTAs, then the bottom row ---------------- */
+/* --- load in: badge, title, lead, CTAs, then the bottom row ----------------
+ * Backwards fill only: once the entrance ends it lets go of opacity, which the
+ * scroll parallax drives on the title from then on. */
 .badge,
 .title,
 .lead,
 .ctas {
-  animation: heroIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: heroIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.badge,
+.title {
+  will-change: translate, opacity;
 }
 .title {
   animation-delay: 0.1s;

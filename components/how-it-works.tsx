@@ -217,7 +217,7 @@ export function HowItWorks() {
   };
 
   return (
-    <section className="kx-section kx-landing-surface hiw-font" id="how-it-works">
+    <section className="kx-section kx-canvas-light hiw-font" id="how-it-works">
       <div className="container">
         <Reveal className="mx-auto max-w-2xl text-center">
           <span className="kx-eyebrow">{t("Step by step", "ደረጃ በደረጃ")}</span>

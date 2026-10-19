@@ -153,7 +153,7 @@
   color: hsl(var(--foreground));
 }
 
-/* ---- Landing "How it works": scroll-driven alternating timeline ---- */
+/* ---- About "How it works": scroll-driven alternating timeline ---- */
 .hiw-font {
   font-family: var(--font-sans), var(--font-ethiopic), system-ui, sans-serif;
 }
@@ -403,148 +403,6 @@
   .hiw-card { opacity: 1; transform: none; transition: none; }
 }
 
-/* ---- Landing "Fields": card grid (feature card + photo cards) ---- */
-.ff-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-}
-@media (min-width: 640px) {
-  .ff-grid { grid-template-columns: 1fr 1fr; }
-}
-@media (min-width: 1024px) {
-  .ff-grid { grid-template-columns: repeat(4, 1fr); }
-}
-.ff-card {
-  position: relative;
-  aspect-ratio: 3 / 4;
-  border-radius: 1.25rem;
-  overflow: hidden;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-}
-.dark .ff-card { border-color: rgba(255, 255, 255, 0.08); }
-.ff-feature {
-  display: flex;
-  flex-direction: column;
-  padding: 1.5rem 1.4rem;
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.1);
-  background:
-    radial-gradient(120% 80% at 100% 0%, rgba(34, 197, 94, 0.18), transparent 60%),
-    linear-gradient(160deg, #0e1a12, #0a1017);
-}
-.ff-feature__title {
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 0.95rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #4ade80;
-}
-.ff-feature__list {
-  flex: 1;
-  margin-top: 0.5rem;
-  display: flex;
-  flex-direction: column;
-}
-.ff-feature__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.6rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-  font-size: 0.82rem;
-  color: rgba(255, 255, 255, 0.85);
-}
-.ff-feature__row span:last-child {
-  color: #4ade80;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.ff-feature__note {
-  margin: 0.85rem 0;
-  font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.5);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.ff-feature__note:hover { color: #4ade80; }
-.ff-photo { display: block; }
-.ff-photo__img {
-  object-fit: cover;
-  transition: transform 0.6s ease;
-}
-.ff-photo:hover .ff-photo__img { transform: scale(1.07); }
-.ff-photo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(4, 8, 12, 0.85),
-    rgba(4, 8, 12, 0.1) 55%,
-    transparent
-  );
-}
-.ff-badge {
-  position: absolute;
-  top: 0.85rem;
-  right: 0.85rem;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.28rem 0.65rem;
-  border-radius: 9999px;
-  background: rgba(11, 18, 32, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #fff;
-  font-size: 0.68rem;
-  font-weight: 600;
-}
-.ff-badge__dot {
-  width: 0.42rem;
-  height: 0.42rem;
-  border-radius: 50%;
-  background: #4ade80;
-  box-shadow: 0 0 8px rgba(74, 222, 128, 0.8);
-}
-.ff-photo__foot {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  z-index: 2;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 1.1rem 1.15rem;
-}
-.ff-photo__title {
-  color: #fff;
-  font-weight: 800;
-  font-size: 0.92rem;
-  line-height: 1.2;
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
-}
-.ff-photo__arrow {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  border-radius: 50%;
-  color: #fff;
-  transition: background-color 0.3s ease, transform 0.3s ease;
-}
-.ff-photo:hover .ff-photo__arrow {
-  background: rgba(34, 197, 94, 0.9);
-  transform: translate(2px, -2px);
-}
-
 /* ---- Landing final CTA: campaign photography + Anton lockup ----
  * DESIGN-nike.md's campaign-tile pattern: the headline is burned into the
  * photograph, the chrome underneath stays neutral, and the only colour is the
@@ -751,6 +609,8 @@
 
 /* ---- "Why Kuas Meda" section (ported from the standalone HTML) ---- */
 .wkm-section {
+  position: relative;
+  isolation: isolate;
   padding: 80px 7vw 0;
   min-height: 520px;
   display: flex;
@@ -759,6 +619,31 @@
   /* This section was ported from standalone HTML and carried its own stack , 
      pinned to the site face so it can't drift back out of the system. */
   font-family: var(--font-sans), var(--font-ethiopic), system-ui, sans-serif;
+}
+/* The photograph sits under the copy at low strength and fades out top and
+   bottom, so the section has no edge against its neighbours. */
+.wkm-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.34;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 26%, #000 74%, transparent 100%);
+}
+.wkm-bg img {
+  object-fit: cover;
+  object-position: center 55%;
+}
+html:not(.dark) .wkm-bg {
+  opacity: 0.2;
+}
+/* The base runs from the colour of How it works above into the closing band
+   below, so neither edge of the section shows a seam. */
+.wkm-section {
+  background: linear-gradient(180deg, #f5faf6, #f1f1f1);
+}
+.dark .wkm-section {
+  background: linear-gradient(180deg, hsl(var(--background)), #0b1220);
 }
 .wkm-eyebrow {
   display: inline-flex;
@@ -6455,6 +6340,7 @@ html[lang="am"] .about-final__title {
   box-shadow: 0 10px 22px -12px rgba(22, 163, 74, 0.6);
 }
 .pk-geo__icon {
+  position: relative;
   width: 24px;
   height: 24px;
   border-radius: 50%;
@@ -6476,6 +6362,22 @@ html[lang="am"] .about-final__title {
 .pk-geo__note { margin: 0; font-size: 0.68rem; font-weight: 600; color: var(--pk-green); }
 .pk-geo__note.is-bad { color: #dc2626; }
 .dark .pk-geo__note.is-bad { color: #f87171; }
+.pk-geo__note.is-warn { color: #b45309; }
+.dark .pk-geo__note.is-warn { color: #fbbf24; }
+.pk-geo__btn:focus-visible,
+.pk-loc button:focus-visible { outline: 2px solid var(--kx-pitch); outline-offset: 2px; }
+/* A ring goes out from the pin while the browser is still finding the player. */
+.pk-geo__icon.is-busy::after,
+.pk-loc__fixicon.is-busy::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+  animation: ad-presence 1.6s ease-out infinite;
+}
+.pk-loc__fixicon.is-busy::after { inset: 0; }
 
 /* ---- the five counters (the profile page draws these) ---- */
 .pk-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
@@ -7147,6 +7049,45 @@ html[lang="am"] .about-final__title {
 .pk-loc__pin > i { width: 3px; height: 26px; background: #0b1220; border-radius: 2px; }
 .pk-loc__name { margin: 1rem 0 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; color: var(--pk-ink-2); }
 .pk-loc__city { margin: 0.15rem 0 0; font-size: 0.95rem; color: var(--pk-faint); }
+.pk-loc__acc {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgba(34, 197, 94, 0.16);
+  border: 1.5px solid rgba(22, 163, 74, 0.75);
+  pointer-events: none;
+}
+.dark .pk-loc__acc { background: rgba(74, 222, 128, 0.14); border-color: rgba(74, 222, 128, 0.6); }
+.pk-loc__fix {
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  border: 1px solid var(--pk-line);
+}
+.pk-loc__fixicon {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: rgba(34, 197, 94, 0.14);
+  color: var(--pk-green);
+}
+.pk-loc__fix.is-warn .pk-loc__fixicon { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+.pk-loc__fix.is-bad .pk-loc__fixicon { background: rgba(220, 38, 38, 0.12); color: #dc2626; }
+.pk-loc__fix.is-muted .pk-loc__fixicon { background: var(--pk-line); color: var(--pk-faint); }
+.dark .pk-loc__fix.is-warn .pk-loc__fixicon { color: #fbbf24; }
+.dark .pk-loc__fix.is-bad .pk-loc__fixicon { color: #f87171; }
+.pk-loc__fixtext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.pk-loc__fixtext b { font-size: 0.88rem; font-weight: 700; color: var(--pk-ink-2); }
+.pk-loc__fixtext small { font-size: 0.74rem; line-height: 1.35; color: var(--pk-faint); }
 .pk-loc__row {
   display: flex;
   align-items: center;
@@ -7327,7 +7268,7 @@ html[lang="am"] .about-final__title {
 @media (prefers-reduced-motion: reduce) {
   .pk-stat, .pk-act, .pk-nearcard, .pk-areachip, .pk-geo__btn, .pk-uprow, .pk-rec, .pk-railrow--link, .pk-bkrow,
   .pk-uprow__disc, .pk-uprow__date, .pk-uprow__chev, .pk-bkrow__date, .pk-railsec__link--reveal { transition: none !important; }
-  .pk-hsearch__drop, .pk-filter__pop, .pk-loc__panel { animation: none; }
+  .pk-hsearch__drop, .pk-filter__pop, .pk-loc__panel, .pk-geo__icon::after, .pk-loc__fixicon::after { animation: none; }
   .pk-uprow:hover, .pk-rec:hover, .pk-railrow--link:hover, .pk-bkrow:hover { transform: none; }
 }
 

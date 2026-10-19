@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
+import { useEasedScroll } from "@/lib/use-eased-scroll";
 import styles from "./landing-hero.module.css";
 
 const SLIDE_SECONDS = 6;
@@ -32,6 +33,26 @@ export function LandingHero() {
   const rootRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | null>(null);
   const onScreenRef = useRef(true);
+  const photosRef = useRef<HTMLDivElement>(null);
+  const badgeRef = useRef<HTMLSpanElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+
+  // Scroll parallax: the title lifts away and fades, the badge drifts up and
+  // left, and the photography sinks and grows a little behind them. The zoom
+  // always covers the sink, so the stage never shows an edge.
+  useEasedScroll(rootRef, (y) => {
+    const photos = photosRef.current;
+    const badge = badgeRef.current;
+    const title = titleRef.current;
+    if (!photos || !badge || !title) return;
+    const hy = Math.min(y, 1200);
+    title.style.translate = `0 ${(-hy * 0.18).toFixed(1)}px`;
+    title.style.opacity = String(Math.max(0, 1 - hy / 620));
+    badge.style.translate = `${(-hy * 0.1).toFixed(1)}px ${(-hy * 0.06).toFixed(1)}px`;
+    const scale = 1 + Math.min(hy, 900) / 3600;
+    const sink = Math.min(hy * 0.08, ((scale - 1) * window.innerHeight) / 2);
+    photos.style.transform = `translate3d(0, ${sink.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+  });
 
   // Auto-advance while the stage is on screen. Restarted on every manual pick
   // so a tap gives a full dwell.
@@ -96,32 +117,34 @@ export function LandingHero() {
     <div ref={rootRef}>
       <section data-hero-stage className={styles.hero} aria-label={t("Kuas Meda", "ኳስ ሜዳ")}>
         <div className={styles.stage}>
-          {SLIDES.map((slide, index) => (
-            <div
-              key={slide.src}
-              className={`${styles.slide} ${index === active ? styles.kenburns : ""}`}
-              style={{ opacity: index === active ? 1 : 0 }}
-              aria-hidden={index !== active}
-            >
-              <Image
-                src={slide.src}
-                alt={t(slide.en, slide.am)}
-                fill
-                priority={index === 0}
-                sizes="100vw"
-                quality={82}
-              />
-            </div>
-          ))}
+          <div ref={photosRef} className={styles.photos}>
+            {SLIDES.map((slide, index) => (
+              <div
+                key={slide.src}
+                className={`${styles.slide} ${index === active ? styles.kenburns : ""}`}
+                style={{ opacity: index === active ? 1 : 0 }}
+                aria-hidden={index !== active}
+              >
+                <Image
+                  src={slide.src}
+                  alt={t(slide.en, slide.am)}
+                  fill
+                  priority={index === 0}
+                  sizes="100vw"
+                  quality={82}
+                />
+              </div>
+            ))}
+          </div>
           <div aria-hidden className={styles.scrim} />
 
           <div className={styles.content}>
             <div className={styles.copy}>
-              <span className={styles.badge}>
+              <span ref={badgeRef} className={styles.badge}>
                 <span aria-hidden className={styles.badgeDot} />
                 {t("LIVE IN ADDIS ABABA", "አሁን በአዲስ አበባ")}
               </span>
-              <h1 className={styles.title}>
+              <h1 ref={titleRef} className={styles.title}>
                 {t("Your next game", "ቀጣዩ ጨዋታዎ")}
                 <br />
                 <span className={styles.titleAccent}>

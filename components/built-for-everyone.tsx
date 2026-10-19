@@ -1,16 +1,18 @@
 "use client";
 
 // ---------------------------------------------------------------------------
-// "Built for everyone on the pitch", from the Landing Sections v2 template:
-// three role cards, each a photo of a real Addis pitch with the role pill on
-// it, then what that role gets and the way in. The head and the cards play
-// their entrance once, the first time they come into view.
+// "Built for everyone on the pitch": three role cards, each a dark card over
+// its own night photograph, then what that role gets and the way in. Every
+// role keeps its own identity inside the palette: players are kinetic (Anton
+// title, round glowing chips, pitch markings, green button), organizers are
+// structured (tight title, square chips, dot grid, white button), operators
+// are operational (tracked caps title, outlined chips, slot grid, glass
+// button). The head and the cards play their entrance once.
 // ---------------------------------------------------------------------------
 
 import Link from "next/link";
 import Image from "next/image";
 import {
-  ArrowRight,
   CalendarClock,
   CalendarDays,
   ClipboardList,
@@ -22,27 +24,30 @@ import {
   Search,
   ShieldCheck,
   Trophy,
-  UserRound,
   Users,
   Zap,
   type LucideIcon,
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { DisplayTitle } from "@/components/display-title";
 import { Reveal } from "@/components/reveal";
 import { useT } from "@/lib/i18n";
 import styles from "./built-for-everyone.module.css";
 
 type Role = {
-  key: string;
-  icon: LucideIcon;
+  key: "players" | "organizers" | "operators";
   img: string;
+  position: string;
   alt: string;
+  badge: "default" | "navy" | "outline";
   pill: string;
   live: string;
+  kicker: string;
   title: string;
   sub: string;
   points: { icon: LucideIcon; text: string }[];
   cta: string;
+  ctaIcon: LucideIcon;
   href: string;
 };
 
@@ -52,11 +57,13 @@ export function BuiltForEveryone() {
   const roles: Role[] = [
     {
       key: "players",
-      icon: UserRound,
-      img: "/landing-page-assets/role-players.webp",
-      alt: t("Players waiting beside a floodlit pitch", "በብርሃን የበራ ሜዳ አጠገብ የሚጠብቁ ተጫዋቾች"),
+      img: "/landing-page-assets/role-bg-players.jpeg",
+      position: "center 72%",
+      alt: t("Players running under a single floodlight at night", "በሌሊት በአንድ የመብራት ምሰሶ ስር የሚሮጡ ተጫዋቾች"),
+      badge: "default",
       pill: t("Players", "ተጫዋቾች"),
       live: t("Sat 8:00 · 2 spots left", "ቅዳሜ 8:00 · 2 ቦታ ቀርቷል"),
+      kicker: t("01 · Play", "01 · ይጫወቱ"),
       title: t("Just want to play?", "መጫወት ብቻ ይፈልጋሉ?"),
       sub: t("Find a game near you without calling around.", "ሳይደውሉ በአቅራቢያዎ ጨዋታ ያግኙ።"),
       points: [
@@ -66,15 +73,18 @@ export function BuiltForEveryone() {
         { icon: CalendarDays, text: t("Track your upcoming matches", "መጪ ጨዋታዎችዎን ይከታተሉ") },
       ],
       cta: t("Find a game", "ጨዋታ ያግኙ"),
+      ctaIcon: Zap,
       href: "/groups",
     },
     {
       key: "organizers",
-      icon: Users,
-      img: "/landing-page-assets/role-organizers.webp",
-      alt: t("A group huddled on the pitch", "ሜዳ ላይ የተሰበሰበ ቡድን"),
+      img: "/landing-page-assets/role-bg-organizers.jpeg",
+      position: "center 45%",
+      alt: t("Boots and a helmet in the locker room before kickoff", "ከጨዋታ በፊት በመልበሻ ክፍል ውስጥ ጫማዎች እና የራስ ቁር"),
+      badge: "navy",
       pill: t("Organizers", "አደራጆች"),
       live: t("3 new join requests", "3 አዲስ የመቀላቀል ጥያቄዎች"),
+      kicker: t("02 · Organize", "02 · ያደራጁ"),
       title: t("Manage your group?", "ቡድንዎን ያስተዳድራሉ?"),
       sub: t("Keep your squad full and every match on schedule.", "ቡድንዎን ሙሉ እና እያንዳንዱን ጨዋታ በሰዓቱ ያቆዩ።"),
       points: [
@@ -84,15 +94,18 @@ export function BuiltForEveryone() {
         { icon: Megaphone, text: t("Share updates with members", "ለአባላት ዝማኔዎችን ያጋሩ") },
       ],
       cta: t("Manage groups", "ቡድኖችን ያስተዳድሩ"),
+      ctaIcon: Users,
       href: "/groups/create",
     },
     {
       key: "operators",
-      icon: MapPin,
-      img: "/landing-page-assets/role-operators.webp",
-      alt: t("A pitch seen from above in the city", "ከከተማው በላይ የሚታይ ሜዳ"),
+      img: "/landing-page-assets/role-bg-operators.jpeg",
+      position: "center 60%",
+      alt: t("A ball on a rain soaked pitch under stadium lights", "በስታዲየም መብራቶች ስር በዝናብ በራሰ ሜዳ ላይ ያለ ኳስ"),
+      badge: "outline",
       pill: t("Operators", "አንቀሳቃሾች"),
       live: t("4 slots open today", "ዛሬ 4 ክፍት ሰዓቶች"),
+      kicker: t("03 · Operate", "03 · ያስተዳድሩ"),
       title: t("Manage a field?", "ሜዳ ያስተዳድራሉ?"),
       sub: t("Fill your pitch fairly and see who paid at a glance.", "ሜዳዎን በፍትሃዊነት ይሙሉ፣ ማን እንደከፈለ በቅጽበት ይመልከቱ።"),
       points: [
@@ -102,6 +115,7 @@ export function BuiltForEveryone() {
         { icon: Globe, text: t("Reach more nearby players", "ብዙ በአቅራቢያ ያሉ ተጫዋቾችን ይድረሱ") },
       ],
       cta: t("List your field", "ሜዳዎን ይዘርዝሩ"),
+      ctaIcon: ClipboardList,
       href: "/support",
     },
   ];
@@ -130,50 +144,58 @@ export function BuiltForEveryone() {
 
         <div className={styles.grid}>
           {roles.map((role, i) => {
-            const Icon = role.icon;
+            const CtaIcon = role.ctaIcon;
             return (
-              <Reveal key={role.key} className="reveal-zoom" delay={i * 90}>
-                <article className={`${styles.card} ${styles[role.key]}`}>
-                  <div className={styles.media}>
-                    <Image
-                      src={role.img}
-                      alt={role.alt}
-                      fill
-                      sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 380px"
-                      className={styles.photo}
-                    />
-                    <span aria-hidden className={styles.mediaScrim} />
-                    <span className={styles.pill}>
-                      <span className={styles.pillIcon}>
-                        <Icon className={styles.icon12} />
-                      </span>
-                      {role.pill}
-                    </span>
-                    <span className={styles.liveChip}>
+              <Reveal key={role.key} delay={i * 90}>
+                {/* Always dark: `dark` scopes the theme tokens to the card. */}
+                <article className={`dark ${styles.card} ${styles[role.key]}`}>
+                  <Image
+                    src={role.img}
+                    alt={role.alt}
+                    fill
+                    sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 430px"
+                    className={styles.photo}
+                    style={{ objectPosition: role.position }}
+                  />
+                  <span aria-hidden className={styles.tint} />
+                  <span aria-hidden className={styles.scrim} />
+                  <span aria-hidden className={styles.pattern} />
+
+                  <div className={styles.top}>
+                    <Badge variant={role.badge}>{role.pill}</Badge>
+                    <span className={styles.live}>
                       <span aria-hidden className={styles.liveDot} />
                       {role.live}
                     </span>
                   </div>
 
-                  <div className={styles.body}>
-                    <h3 className={styles.cardTitle}>{role.title}</h3>
+                  <div className={styles.intro}>
+                    <span className={styles.kicker}>{role.kicker}</span>
+                    <h3 className={styles.cardTitle}>
+                      <span aria-hidden lang="tr">{role.title}</span>
+                      <span className="sr-only">{role.title}</span>
+                    </h3>
                     <p className={styles.cardSub}>{role.sub}</p>
-                    <div className={styles.points}>
-                      {role.points.map((point) => {
-                        const PointIcon = point.icon;
-                        return (
-                          <div key={point.text} className={styles.point}>
-                            <span className={styles.pointIcon}>
-                              <PointIcon className={styles.icon15} />
-                            </span>
-                            <span className={styles.pointText}>{point.text}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
+                  </div>
+
+                  <div className={styles.points}>
+                    {role.points.map((point) => {
+                      const PointIcon = point.icon;
+                      return (
+                        <span key={point.text} className={styles.point}>
+                          <span className={styles.chip}>
+                            <PointIcon className={styles.icon15} />
+                          </span>
+                          {point.text}
+                        </span>
+                      );
+                    })}
+                  </div>
+
+                  <div className={styles.ctaWrap}>
                     <Link href={role.href} className={styles.cta}>
                       {role.cta}
-                      <ArrowRight aria-hidden className={styles.ctaArrow} />
+                      <CtaIcon aria-hidden className={styles.icon15} />
                     </Link>
                   </div>
                 </article>
