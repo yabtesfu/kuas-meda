@@ -11,7 +11,7 @@ import { DisplayTitle } from "@/components/display-title";
 import { HowItWorks } from "@/components/how-it-works";
 import { BuiltForEveryone } from "@/components/built-for-everyone";
 import { LandingHero } from "@/components/landing-hero";
-import { WayAndProblem } from "@/components/way-and-problem";
+import { KuasMedaWay } from "@/components/kuas-meda-way";
 import { LANDING_FIELDS } from "@/lib/landing-content";
 import { getServerT } from "@/lib/i18n-server";
 import { getUserWithProfile } from "@/lib/auth/get-user";
@@ -36,8 +36,8 @@ export default async function HomePage() {
       {/* Hero: sticky photo stage + payoff marquee ----------------- */}
       <LandingHero />
 
-      {/* The Kuas Meda way + the problem: one frame, phone flies in --- */}
-      <WayAndProblem />
+      {/* The Kuas Meda way: the app phone beside the features ------- */}
+      <KuasMedaWay />
 
       {/* Built for everyone: draggable rotating cards ---------------- */}
       <BuiltForEveryone />

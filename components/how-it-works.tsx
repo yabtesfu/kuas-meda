@@ -52,8 +52,8 @@ function Boot() {
 
 /**
  * "How it works": a vertical timeline whose centre line fills green and a
- * glowing light trails your scroll down it, cards fade in every time they enter
- * view, dots light up as the light reaches them, and a boot kicks a green ball
+ * glowing light trails your scroll down it, cards fade in the first time they
+ * enter view, dots light up as the light reaches them, and a boot kicks a green ball
  * into a burst of balls when tapped.
  */
 export function HowItWorks() {
@@ -109,43 +109,82 @@ export function HowItWorks() {
     const stepEls = Array.from(root.querySelectorAll<HTMLElement>(".hiw-step"));
     const dotEls = stepEls.map((s) => s.querySelector<HTMLElement>(".hiw-dot"));
 
-    // Cards fade in EVERY time they enter the viewport (toggle, not add-once).
+    // Cards fade in once, the first time they enter the viewport.
     const io = new IntersectionObserver(
       (entries) =>
-        entries.forEach((e) =>
-          e.target.classList.toggle("hiw-in", e.isIntersecting),
-        ),
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.add("hiw-in");
+          io.unobserve(e.target);
+        }),
       { threshold: 0.32, rootMargin: "0px 0px -8% 0px" },
     );
     stepEls.forEach((el) => io.observe(el));
 
+    // Dot centres from the top of the timeline, measured on resize so the frame
+    // loop never reads layout after its own style writes.
+    let dotYs: number[] = [];
+    const measure = () => {
+      const top = root.getBoundingClientRect().top;
+      dotYs = dotEls.map((dot) => {
+        if (!dot) return Infinity;
+        const r = dot.getBoundingClientRect();
+        return r.top + r.height / 2 - top;
+      });
+    };
+    measure();
+    const resize = new ResizeObserver(measure);
+    resize.observe(root);
+
     // The light trails the scroll (eased), the fill follows it, and each dot
-    // lights up once the light has reached it.
+    // lights up once the light has reached it. The loop runs only while the
+    // timeline is on screen and the light is still catching up; the easing is
+    // scaled by frame time, so a slow device trails no further behind.
     let raf = 0;
     let cur = 0;
-    const tick = () => {
+    let last = 0;
+    const tick = (now: number) => {
       const rect = root.getBoundingClientRect();
       const h = rect.height || 1;
       const target = Math.max(0, Math.min(h, window.innerHeight * 0.5 - rect.top));
-      cur += (target - cur) * 0.06; // low factor = slow, trailing "follow"
+      const dt = last ? Math.min(now - last, 100) : 16.7;
+      last = now;
+      cur += (target - cur) * (1 - Math.pow(0.88, dt / 16.7));
+      if (Math.abs(target - cur) < 0.5) cur = target;
       const p = cur / h;
       fill.style.transform = `translateX(-50%) scaleY(${p})`;
       light.style.transform = `translate(-50%, ${cur}px)`;
-      const inView = rect.top < window.innerHeight && rect.bottom > 0;
-      light.style.opacity = inView && p > 0.003 && p < 0.997 ? "1" : "0";
-      stepEls.forEach((s, i) => {
-        const dot = dotEls[i];
-        if (!dot) return;
-        const dy = dot.getBoundingClientRect().top + dot.offsetHeight / 2 - rect.top;
-        s.classList.toggle("hiw-lit", cur >= dy - 4);
-      });
+      light.style.opacity = p > 0.003 && p < 0.997 ? "1" : "0";
+      stepEls.forEach((s, i) => s.classList.toggle("hiw-lit", cur >= dotYs[i] - 4));
+      raf = cur === target ? 0 : requestAnimationFrame(tick);
+    };
+    const start = () => {
+      if (raf) return;
+      last = 0;
       raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+
+    const view = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        window.addEventListener("scroll", start, { passive: true });
+        start();
+      } else {
+        window.removeEventListener("scroll", start);
+        stop();
+      }
+    });
+    view.observe(root);
 
     return () => {
       io.disconnect();
-      cancelAnimationFrame(raf);
+      resize.disconnect();
+      view.disconnect();
+      window.removeEventListener("scroll", start);
+      stop();
     };
   }, []);
 

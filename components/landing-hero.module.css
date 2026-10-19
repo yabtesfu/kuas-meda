@@ -30,7 +30,6 @@
   height: 100%;
   width: 100%;
   object-fit: cover;
-  filter: saturate(0.72) brightness(0.8) contrast(1.08);
 }
 /* Ken Burns: the class is added only while a slide is showing, so React
  * re-adding it on the next turn restarts the drift from the top. */
@@ -47,14 +46,6 @@
   }
 }
 
-.tint {
-  position: absolute;
-  inset: 0;
-  background: #1c7a44;
-  mix-blend-mode: soft-light;
-  opacity: 0.5;
-  pointer-events: none;
-}
 .scrim {
   position: absolute;
   inset: 0;

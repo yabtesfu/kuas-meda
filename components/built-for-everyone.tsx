@@ -4,7 +4,7 @@
 // "Built for everyone on the pitch", from the Landing Sections v2 template:
 // three role cards, each a photo of a real Addis pitch with the role pill on
 // it, then what that role gets and the way in. The head and the cards play
-// on the scroll itself (see the stylesheet), so they come and go with it.
+// their entrance once, the first time they come into view.
 // ---------------------------------------------------------------------------
 
 import Link from "next/link";
@@ -28,6 +28,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { DisplayTitle } from "@/components/display-title";
+import { Reveal } from "@/components/reveal";
 import { useT } from "@/lib/i18n";
 import styles from "./built-for-everyone.module.css";
 
@@ -108,7 +109,7 @@ export function BuiltForEveryone() {
   return (
     <section className={styles.band} id="built-for-everyone">
       <div className={styles.inner}>
-        <div className={`${styles.head} ${styles.sdRise}`}>
+        <Reveal className={styles.head}>
           <span className={styles.eyebrow}>
             <span aria-hidden className={styles.dot} />
             {t("For everyone", "ለሁሉም")}
@@ -125,59 +126,58 @@ export function BuiltForEveryone() {
               "ቢጫወቱ፣ ቢያደራጁ ወይም ሜዳ ቢያስተዳድሩ፣ ኳስ ሜዳ ቦታ አለው።",
             )}
           </p>
-        </div>
+        </Reveal>
 
         <div className={styles.grid}>
-          {roles.map((role) => {
+          {roles.map((role, i) => {
             const Icon = role.icon;
             return (
-              <article
-                key={role.key}
-                className={`${styles.card} ${styles[role.key]} ${styles.sdPop}`}
-              >
-                <div className={styles.media}>
-                  <Image
-                    src={role.img}
-                    alt={role.alt}
-                    fill
-                    sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 380px"
-                    className={styles.photo}
-                  />
-                  <span aria-hidden className={styles.mediaScrim} />
-                  <span className={styles.pill}>
-                    <span className={styles.pillIcon}>
-                      <Icon className={styles.icon12} />
+              <Reveal key={role.key} className="reveal-zoom" delay={i * 90}>
+                <article className={`${styles.card} ${styles[role.key]}`}>
+                  <div className={styles.media}>
+                    <Image
+                      src={role.img}
+                      alt={role.alt}
+                      fill
+                      sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 380px"
+                      className={styles.photo}
+                    />
+                    <span aria-hidden className={styles.mediaScrim} />
+                    <span className={styles.pill}>
+                      <span className={styles.pillIcon}>
+                        <Icon className={styles.icon12} />
+                      </span>
+                      {role.pill}
                     </span>
-                    {role.pill}
-                  </span>
-                  <span className={styles.liveChip}>
-                    <span aria-hidden className={styles.liveDot} />
-                    {role.live}
-                  </span>
-                </div>
-
-                <div className={styles.body}>
-                  <h3 className={styles.cardTitle}>{role.title}</h3>
-                  <p className={styles.cardSub}>{role.sub}</p>
-                  <div className={styles.points}>
-                    {role.points.map((point) => {
-                      const PointIcon = point.icon;
-                      return (
-                        <div key={point.text} className={styles.point}>
-                          <span className={styles.pointIcon}>
-                            <PointIcon className={styles.icon15} />
-                          </span>
-                          <span className={styles.pointText}>{point.text}</span>
-                        </div>
-                      );
-                    })}
+                    <span className={styles.liveChip}>
+                      <span aria-hidden className={styles.liveDot} />
+                      {role.live}
+                    </span>
                   </div>
-                  <Link href={role.href} className={styles.cta}>
-                    {role.cta}
-                    <ArrowRight aria-hidden className={styles.ctaArrow} />
-                  </Link>
-                </div>
-              </article>
+
+                  <div className={styles.body}>
+                    <h3 className={styles.cardTitle}>{role.title}</h3>
+                    <p className={styles.cardSub}>{role.sub}</p>
+                    <div className={styles.points}>
+                      {role.points.map((point) => {
+                        const PointIcon = point.icon;
+                        return (
+                          <div key={point.text} className={styles.point}>
+                            <span className={styles.pointIcon}>
+                              <PointIcon className={styles.icon15} />
+                            </span>
+                            <span className={styles.pointText}>{point.text}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <Link href={role.href} className={styles.cta}>
+                      {role.cta}
+                      <ArrowRight aria-hidden className={styles.ctaArrow} />
+                    </Link>
+                  </div>
+                </article>
+              </Reveal>
             );
           })}
         </div>

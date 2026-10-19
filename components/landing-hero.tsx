@@ -8,13 +8,17 @@ import styles from "./landing-hero.module.css";
 
 const SLIDE_SECONDS = 6;
 
+// The photos carry the house wash in their pixels: saturate(0.72)
+// brightness(0.8) contrast(1.08) plus a #1c7a44 soft light layer at 0.5, baked
+// from the originals in public/Images. It stays out of CSS because a live
+// filter and blend redraw the whole screen on every frame of the drift.
 const SLIDES = [
-  { src: "/Images/team1.jpg", en: "Night training session", am: "የሌሊት ልምምድ" },
-  { src: "/Images/white.png", en: "Match on an overcast day", am: "በደመናማ ቀን ጨዋታ" },
-  { src: "/Images/tegbared.png", en: "Team circle at night", am: "በሌሊት የቡድን ክብ" },
-  { src: "/Images/team2.png", en: "Squad warming up", am: "ቡድኑ እያሟሟቀ" },
-  { src: "/Images/friendship.png", en: "Caged pitch at golden hour", am: "በወርቃማው ሰዓት የታጠረ ሜዳ" },
-  { src: "/Images/couch.png", en: "Coach talk on the pitch", am: "በሜዳ ላይ የአሰልጣኝ ንግግር" },
+  { src: "/Images/hero/team1.webp", en: "Night training session", am: "የሌሊት ልምምድ" },
+  { src: "/Images/hero/white.webp", en: "Match on an overcast day", am: "በደመናማ ቀን ጨዋታ" },
+  { src: "/Images/hero/tegbared.webp", en: "Team circle at night", am: "በሌሊት የቡድን ክብ" },
+  { src: "/Images/hero/team2.webp", en: "Squad warming up", am: "ቡድኑ እያሟሟቀ" },
+  { src: "/Images/hero/friendship.webp", en: "Caged pitch at golden hour", am: "በወርቃማው ሰዓት የታጠረ ሜዳ" },
+  { src: "/Images/hero/couch.webp", en: "Coach talk on the pitch", am: "በሜዳ ላይ የአሰልጣኝ ንግግር" },
 ];
 
 /**
@@ -27,14 +31,15 @@ export function LandingHero() {
   const [active, setActive] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | null>(null);
+  const onScreenRef = useRef(true);
 
-
-  // Auto-advance. Restarted on every manual pick so a tap gives a full dwell.
+  // Auto-advance while the stage is on screen. Restarted on every manual pick
+  // so a tap gives a full dwell.
   const schedule = useCallback(() => {
     if (timerRef.current !== null) window.clearInterval(timerRef.current);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     timerRef.current = window.setInterval(() => {
-      setActive((index) => (index + 1) % SLIDES.length);
+      if (onScreenRef.current) setActive((index) => (index + 1) % SLIDES.length);
     }, SLIDE_SECONDS * 1000);
   }, []);
 
@@ -51,25 +56,31 @@ export function LandingHero() {
   // out from under the header and the chrome sits on the theme's own surface.
   useEffect(() => {
     const body = document.body;
-    let released: boolean | null = null;
+    const hero = rootRef.current?.firstElementChild;
+    if (!hero) return;
+    let observer: IntersectionObserver | null = null;
 
-    const sync = () => {
-      const hero = rootRef.current?.firstElementChild;
+    // The observer's top edge sits at the header's bottom, so it reports the
+    // moment the stage has fully passed under the header.
+    const watch = () => {
+      observer?.disconnect();
       const header = document.querySelector(".site-header");
-      const headerBottom = header ? header.getBoundingClientRect().bottom : 96;
-      const next = hero ? hero.getBoundingClientRect().bottom <= headerBottom : true;
-      if (next !== released) {
-        released = next;
-        body.toggleAttribute("data-chrome-released", next);
-      }
+      const headerBottom = header ? Math.round(header.getBoundingClientRect().bottom) : 96;
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          onScreenRef.current = entry.isIntersecting;
+          body.toggleAttribute("data-chrome-released", !entry.isIntersecting);
+        },
+        { rootMargin: `-${headerBottom}px 0px 0px 0px` },
+      );
+      observer.observe(hero);
     };
 
-    sync();
-    window.addEventListener("scroll", sync, { passive: true });
-    window.addEventListener("resize", sync);
+    watch();
+    window.addEventListener("resize", watch);
     return () => {
-      window.removeEventListener("scroll", sync);
-      window.removeEventListener("resize", sync);
+      observer?.disconnect();
+      window.removeEventListener("resize", watch);
       // Leaving the landing page takes the hero with it, so the attribute has to
       // go too, or the next route keeps chrome that is waiting on a stage.
       body.removeAttribute("data-chrome-released");
@@ -102,7 +113,6 @@ export function LandingHero() {
               />
             </div>
           ))}
-          <div aria-hidden className={styles.tint} />
           <div aria-hidden className={styles.scrim} />
 
           <div className={styles.content}>

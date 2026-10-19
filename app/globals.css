@@ -864,52 +864,6 @@
   .kx-pop-super { animation: none; }
 }
 
-/* "The 4 Steps": cycling line-draw icons that light up green when active,
-   plus a walking-footprints motif above the heading. */
-@keyframes fs-draw {
-  from { stroke-dashoffset: 100; }
-  to { stroke-dashoffset: 0; }
-}
-@keyframes fs-foot {
-  0% { opacity: 0; }
-  12%, 60% { opacity: 1; }
-  85%, 100% { opacity: 0; }
-}
-.fs-foot-print {
-  opacity: 0;
-  animation: fs-foot 3s linear infinite;
-}
-.fs-num {
-  color: rgba(15, 23, 42, 0.16);
-  transition: color 0.3s;
-}
-.fs-step-icon {
-  color: rgba(15, 23, 42, 0.16);
-  transition: color 0.3s;
-}
-.dark .fs-num,
-.dark .fs-step-icon {
-  color: rgba(255, 255, 255, 0.18);
-}
-.fs-step.fs-active .fs-num,
-.fs-step.fs-active .fs-step-icon {
-  color: #16a34a;
-}
-.dark .fs-step.fs-active .fs-num,
-.dark .fs-step.fs-active .fs-step-icon {
-  color: #4ade80;
-}
-.fs-step-icon[data-fs-active="true"] svg path,
-.fs-step-icon[data-fs-active="true"] svg circle,
-.fs-step-icon[data-fs-active="true"] svg rect,
-.fs-step-icon[data-fs-active="true"] svg line {
-  animation: fs-draw 0.6s cubic-bezier(0.55, 0, 0.3, 1) both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .fs-foot-print { animation: none; opacity: 1; }
-  .fs-step-icon[data-fs-active="true"] svg * { animation: none; }
-}
-
 /* About page: use the DESIGN-shopify display stack everywhere (Neue Haas
    Grotesk Display; falls back to Helvetica / Arial where it isn't installed).
    var(--font-ethiopic) keeps Amharic glyphs on Balderas. */
@@ -972,83 +926,6 @@
 @media (prefers-reduced-motion: reduce) {
   .cta-card:hover { animation: none; }
   .cta-card:hover .cta-shine { animation: none; opacity: 0; }
-}
-
-/* Smart matching cards: green tinted animated icons (via filter + screen blend)
-   on dark panels that lift on hover. */
-.sm-card {
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: #0e1728;
-  border-radius: 12px;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.35s ease, box-shadow 0.35s ease;
-}
-.sm-card:hover {
-  transform: translateY(-6px);
-  border-color: rgba(74, 222, 128, 0.4);
-  box-shadow: 0 24px 60px -28px rgba(34, 197, 94, 0.55);
-}
-/* Light theme: white cards with a soft green crown; the icons deepen. */
-html:not(.dark) .sm-card {
-  border-color: rgba(15, 23, 42, 0.08);
-  background: linear-gradient(180deg, #f4fbf6, #ffffff 42%);
-  box-shadow: 0 20px 44px -34px rgba(15, 23, 42, 0.4);
-}
-html:not(.dark) .sm-card:hover {
-  border-color: rgba(22, 163, 74, 0.45);
-  box-shadow: 0 24px 60px -30px rgba(22, 163, 74, 0.4);
-}
-.sm-art {
-  color: #4ade80;
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-html:not(.dark) .sm-art { color: #16a34a; }
-.sm-card:hover .sm-art { transform: scale(1.06); }
-
-/* The icon animations idle paused (each holds a complete first frame) and
-   run while the card is hovered, or on screen on touch devices. */
-.sm-card:hover [class*="sm-a-"],
-.sm-card[data-play="1"] [class*="sm-a-"] { animation-play-state: running; }
-.sm-a-dash { animation: smDash 1s linear infinite paused; }
-.sm-a-bob { animation: smBob 1.7s ease-in-out infinite paused; }
-.sm-a-late { animation-delay: 0.4s; }
-.sm-a-pulse { animation: smPulse 1.4s ease-in-out infinite paused; }
-.sm-a-arrow { animation: smArrow 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite paused; }
-.sm-a-shield { animation: smShield 1.8s ease-in-out infinite paused; }
-.sm-a-draw { animation: smDraw 1.9s ease-in-out infinite paused; }
-.sm-a-min { transform-origin: 100px 100px; animation: smSpin 2.6s linear infinite paused; }
-.sm-a-hour { transform-origin: 100px 100px; animation: smSpin 14s linear infinite paused; }
-@keyframes smDash { to { stroke-dashoffset: -52; } }
-@keyframes smBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-@keyframes smPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-@keyframes smArrow {
-  0% { transform: translate(0, 0); }
-  14% { transform: translate(26px, -26px); }
-  28% { transform: translate(-4px, 4px); }
-  38%, 100% { transform: translate(0, 0); }
-}
-@keyframes smShield { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: 0.5; } }
-@keyframes smDraw {
-  0%, 10% { stroke-dashoffset: 0; }
-  24% { stroke-dashoffset: 62; }
-  52%, 100% { stroke-dashoffset: 0; }
-}
-@keyframes smSpin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) {
-  .sm-card,
-  .sm-card:hover,
-  .sm-card:hover .sm-art { transform: none; }
-  .sm-card [class*="sm-a-"] { animation: none; }
-}
-
-/* Pulsing rays on the "Smart Matching Idea" lightbulb. */
-.km-bulb-ray { animation: kmBulbRay 1.6s infinite; }
-@keyframes kmBulbRay {
-  0%, 100% { opacity: 0.12; }
-  50% { opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .km-bulb-ray { animation: none; opacity: 1; }
 }
 
 .wkm-title {
