@@ -71,9 +71,9 @@ const PLACE = {
     boots: "bottom-[-4%] left-[54%] h-[42px] w-[42px]",
   },
   phone: {
-    stage: "pb-[10%] pt-[16%]",
+    stage: "pb-[7%] pt-[12%]",
     photo: "aspect-[4/5]",
-    calendar: "left-0 top-0 w-[68%] [--kmx:-4%] [--kmy:-12%]",
+    calendar: "left-0 top-0 w-[54%] [--kmx:-4%] [--kmy:-10%]",
     map: "bottom-[3%] right-[-2%] w-[48%]",
     clock: "right-[-4%] top-[34%] h-[76px] w-[76px]",
     shield: "right-[10%] top-[-10%] h-[92px] w-[80px]",

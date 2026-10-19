@@ -142,9 +142,20 @@ export default async function FieldDetailPage({
             <h1 className="m-0 mt-2.5 text-[clamp(26px,3vw,34px)] font-bold leading-[1.1] tracking-[-0.02em]">
               {field.name}
             </h1>
-            <p className="m-0 mt-2 flex items-center gap-1.5 text-[14px] text-[hsl(var(--kmf-muted))]">
-              <PinIcon className="h-3.5 w-3.5" />
-              {field.location_name}, {field.sub_city}, {field.city}
+            <p className="m-0 mt-2 text-[14px] text-[hsl(var(--kmf-muted))]">
+              <a
+                href={
+                  hasCoords
+                    ? `https://maps.google.com/?q=${field.latitude},${field.longitude}`
+                    : `https://maps.google.com/?q=${encodeURIComponent(`${field.location_name}, ${field.sub_city}, ${field.city}`)}`
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 underline decoration-[hsl(var(--kmf-line))] underline-offset-4 hover:text-pitch dark:hover:text-[#4ade80]"
+              >
+                <PinIcon className="h-3.5 w-3.5" />
+                {field.location_name}, {field.sub_city}, {field.city}
+              </a>
             </p>
 
             {field.description ? (
@@ -171,6 +182,12 @@ export default async function FieldDetailPage({
 
           {/* ---- booking rail ---- */}
           <aside className="min-w-0 lg:sticky lg:top-[76px] lg:col-start-2 lg:row-span-2">
+            {!canBook && bookable ? (
+              <Link href="/login" className="km-btn km-btn-split mb-3 w-full justify-between">
+                {t("Login to book", "ለማስያዝ ይግቡ")}
+                <span className="km-chip" aria-hidden>→</span>
+              </Link>
+            ) : null}
             <BookingPanel
               slots={weekSlots}
               todayIso={todayIso}

@@ -51,6 +51,8 @@ export type BrowserCopy = {
   title: string;
   lead: string;
   ctaBook: string;
+  /** The phone's shorter label for the same button. */
+  ctaBookShort: string;
   ctaBrowse: string;
   ctaSeeOpen: string;
   allFields: string;
@@ -627,7 +629,7 @@ export function FieldsBrowser({
               </p>
               {/* Phones get the same collage, arranged around a portrait photo,
                   between the lead and the buttons; the desktop one is hidden. */}
-              <div className="mx-auto mt-5 max-w-[420px] lg:hidden">
+              <div className="mx-auto mt-3 max-w-[420px] lg:hidden">
                 <HeroCollage
                   dayIndex={dayIndex}
                   segment={segment}
@@ -642,20 +644,21 @@ export function FieldsBrowser({
 
               {/* The split pill pair from the about hero (.km-btn-split). */}
               <div
-                className="km-fade-up km-fields-ctas mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3"
+                className="km-fade-up km-fields-ctas mt-3 flex gap-2.5 sm:mt-6 sm:flex-wrap sm:items-center sm:gap-3"
                 style={{ animationDelay: "0.22s" }}
               >
                 <Link
                   href="/login"
-                  className="km-btn km-btn-split w-full justify-between sm:w-auto sm:justify-start"
+                  className="km-btn km-btn-split justify-between sm:w-auto sm:justify-start"
                 >
-                  {copy.ctaBook}
+                  <span className="sm:hidden">{copy.ctaBookShort}</span>
+                  <span className="hidden sm:inline">{copy.ctaBook}</span>
                   <span className="km-chip" aria-hidden>→</span>
                 </Link>
                 <button
                   type="button"
                   onClick={scrollToResults}
-                  className="km-btn km-btn-split km-btn-split-ghost w-full justify-between sm:w-auto sm:justify-start"
+                  className="km-btn km-btn-split km-btn-split-ghost justify-between sm:w-auto sm:justify-start"
                 >
                   {copy.ctaBrowse}
                   <span className="km-chip" aria-hidden>→</span>

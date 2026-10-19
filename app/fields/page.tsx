@@ -57,6 +57,7 @@ export default async function FieldsPage({
       "በአዲስ አበባ የሚያዙ ሜዳዎች በሙሉ በአንድ ቦታ።",
     ),
     ctaBook: t("Login to book your field", "ለማስያዝ ይግቡ"),
+    ctaBookShort: t("Login to book", "ለማስያዝ ይግቡ"),
     ctaBrowse: t("Browse fields", "ሜዳዎችን ይመልከቱ"),
     ctaSeeOpen: t("See open pitches", "ክፍት ሜዳዎችን ይመልከቱ"),
     allFields: t("All fields", "ሁሉም ሜዳዎች"),

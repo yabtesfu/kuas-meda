@@ -327,14 +327,6 @@ export function BookingPanel({
         )}
       </div>
 
-      {/* Guests get the same split pill the fields hero wears. */}
-      {!canBook && bookable && (
-        <Link href={loginHref} className="km-btn km-btn-split mt-3 w-full justify-between">
-          Login to book
-          <span className="km-chip" aria-hidden>→</span>
-        </Link>
-      )}
-
       <p className="m-0 mt-3 rounded-[10px] bg-[hsl(var(--kmf-inner))] px-3 py-2.5 text-[11.5px] leading-[1.5] text-[hsl(var(--kmf-faint))]">
         Pay on time. An unpaid slot can be released to another group.
       </p>
