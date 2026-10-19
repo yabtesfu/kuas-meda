@@ -220,8 +220,8 @@ export function HowItWorks() {
     <section className="kx-section kx-canvas-light hiw-font" id="how-it-works">
       <div className="container">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <span className="kx-eyebrow">{t("Step by step", "ደረጃ በደረጃ")}</span>
-          <DisplayTitle className="mt-4" text={t("How it works", "እንዴት እንደሚሰራ")} />
+          <DisplayTitle text={t("How it works", "እንዴት እንደሚሰራ")} />
+          <p className="hiw-sub">{t("Step by step", "ደረጃ በደረጃ")}</p>
         </Reveal>
 
         <div ref={rootRef} className="hiw-timeline">

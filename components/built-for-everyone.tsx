@@ -34,7 +34,6 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { DisplayTitle } from "@/components/display-title";
 import { Reveal } from "@/components/reveal";
 import { TiltCard } from "@/components/tilt-card";
@@ -46,9 +45,6 @@ type Role = {
   img: string;
   position: string;
   alt: string;
-  badge: "default" | "navy" | "outline";
-  pill: string;
-  live: string;
   kicker: string;
   title: string;
   sub: string;
@@ -67,9 +63,6 @@ export function BuiltForEveryone() {
       img: "/landing-page-assets/role-bg-players.jpeg",
       position: "center 72%",
       alt: t("Players running under a single floodlight at night", "በሌሊት በአንድ የመብራት ምሰሶ ስር የሚሮጡ ተጫዋቾች"),
-      badge: "default",
-      pill: t("Players", "ተጫዋቾች"),
-      live: t("Sat 8:00 · 2 spots left", "ቅዳሜ 8:00 · 2 ቦታ ቀርቷል"),
       kicker: t("01 · Play", "01 · ይጫወቱ"),
       title: t("Just want to play?", "መጫወት ብቻ ይፈልጋሉ?"),
       sub: t("Find a game near you without calling around.", "ሳይደውሉ በአቅራቢያዎ ጨዋታ ያግኙ።"),
@@ -88,9 +81,6 @@ export function BuiltForEveryone() {
       img: "/landing-page-assets/role-bg-organizers.jpeg",
       position: "center 45%",
       alt: t("Boots and a helmet in the locker room before kickoff", "ከጨዋታ በፊት በመልበሻ ክፍል ውስጥ ጫማዎች እና የራስ ቁር"),
-      badge: "navy",
-      pill: t("Organizers", "አደራጆች"),
-      live: t("3 new join requests", "3 አዲስ የመቀላቀል ጥያቄዎች"),
       kicker: t("02 · Organize", "02 · ያደራጁ"),
       title: t("Manage your group?", "ቡድንዎን ያስተዳድራሉ?"),
       sub: t("Keep your squad full and every match on schedule.", "ቡድንዎን ሙሉ እና እያንዳንዱን ጨዋታ በሰዓቱ ያቆዩ።"),
@@ -109,9 +99,6 @@ export function BuiltForEveryone() {
       img: "/landing-page-assets/role-bg-operators.jpeg",
       position: "center 60%",
       alt: t("A ball on a rain soaked pitch under stadium lights", "በስታዲየም መብራቶች ስር በዝናብ በራሰ ሜዳ ላይ ያለ ኳስ"),
-      badge: "outline",
-      pill: t("Operators", "አንቀሳቃሾች"),
-      live: t("4 slots open today", "ዛሬ 4 ክፍት ሰዓቶች"),
       kicker: t("03 · Operate", "03 · ያስተዳድሩ"),
       title: t("Manage a field?", "ሜዳ ያስተዳድራሉ?"),
       sub: t("Fill your pitch fairly and see who paid at a glance.", "ሜዳዎን በፍትሃዊነት ይሙሉ፣ ማን እንደከፈለ በቅጽበት ይመልከቱ።"),
@@ -131,10 +118,6 @@ export function BuiltForEveryone() {
     <section className={styles.band} id="built-for-everyone">
       <div className={styles.inner}>
         <Reveal className={styles.head}>
-          <span className={styles.eyebrow}>
-            <span aria-hidden className={styles.dot} />
-            {t("For everyone", "ለሁሉም")}
-          </span>
           <DisplayTitle
             className={styles.title}
             text={t("Built for everyone on the", "በሜዳው ላይ ላለ")}
@@ -167,19 +150,12 @@ export function BuiltForEveryone() {
                       fill
                       sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 430px"
                       className={styles.photo}
+                      loading="eager"
                       style={{ objectPosition: role.position }}
                     />
                     <span aria-hidden className={styles.tint} />
                     <span aria-hidden className={styles.scrim} />
                     <span aria-hidden className={styles.pattern} />
-
-                    <div className={styles.top}>
-                      <Badge variant={role.badge}>{role.pill}</Badge>
-                      <span className={styles.live}>
-                        <span aria-hidden className={styles.liveDot} />
-                        {role.live}
-                      </span>
-                    </div>
 
                     <div className={styles.intro}>
                       <span className={styles.kicker}>{role.kicker}</span>

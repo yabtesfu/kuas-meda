@@ -11,7 +11,6 @@
 import { useState } from "react";
 import {
   CalendarClock,
-  ChevronDown,
   MapPin,
   ShieldCheck,
   Users,
@@ -71,16 +70,6 @@ export function KuasMedaWay() {
   return (
     <section className={styles.band}>
       <div className={styles.inner}>
-        <Reveal className={styles.divider}>
-          <span aria-hidden className={styles.rule} />
-          <span className={`${styles.eyebrow} ${styles.eyebrowWay}`}>
-            <span aria-hidden className={styles.dot} />
-            {t("The Kuas Meda way", "የኳስ ሜዳ መንገድ")}
-            <ChevronDown aria-hidden className={`${styles.icon14} ${styles.nudge}`} />
-          </span>
-          <span aria-hidden className={`${styles.rule} ${styles.ruleEnd}`} />
-        </Reveal>
-
         <div className={styles.way}>
           <Reveal className={`${styles.stage} reveal-left`}>
             <span aria-hidden className={styles.glow} />

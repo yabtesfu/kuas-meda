@@ -36,10 +36,10 @@ export default async function HomePage() {
       {/* Built for everyone: the three role cards -------------------- */}
       <BuiltForEveryone />
 
-      {/* Final CTA: the round card with the globe on its crest ------- */}
-      {/* flow-root keeps the CTA card's top margin inside the section, so the
+      {/* Final CTA: the arch on the footer, the globe on its crest ---- */}
+      {/* flow-root keeps the arch's top margin inside the section, so the
           canvas runs unbroken from the role cards to the footer. */}
-      <section className="kx-landing-surface flow-root pb-24">
+      <section className="kx-landing-surface flow-root">
         <div className="container">
           <Reveal className="rf-cta reveal-zoom">
             {/* eslint-disable-next-line @next/next/no-img-element */}

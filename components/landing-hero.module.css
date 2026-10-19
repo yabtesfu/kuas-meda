@@ -1,27 +1,44 @@
 /* ---------------------------------------------------------------------------
- * Landing hero: one screen, the photo stage set inside a rounded frame on the
- * dark ground, with the copy centred over it. The next band follows in normal
- * flow. Scoped as a CSS module so this file never collides with globals.css.
+ * Landing hero: one screen of full bleed photography, the copy centred over
+ * it, the buttons and social links on the floor. The next band follows in
+ * normal flow. Scoped as a CSS module so this file never collides with
+ * globals.css.
+ *
+ * The photographs stay dark in both themes, but the type and the buttons
+ * read the theme: white into cool grey on the dark theme, ink on the light
+ * one, with green the one accent either way.
  * ------------------------------------------------------------------------ */
 
 .hero {
-  --inset: clamp(0.5rem, 1.1vw, 1.1rem);
+  --ink: #0b1220;
+  --ink-soft: rgba(11, 18, 32, 0.78);
+  --grad-from: #0f172a;
+  --grad-to: #3b4a5c;
+  --green: #16a34a;
+  --green-glow: #22c55e;
+  --dot: rgba(11, 18, 32, 0.28);
   position: relative;
-  padding: var(--inset);
   background: #070c10;
-  /* Tuck under the sticky site header so the frame runs to the very top. */
+  /* Tuck under the sticky site header so the photo runs to the very top. */
   margin-top: -5.3rem;
+}
+:global(.dark) .hero {
+  --ink: #f4f8fc;
+  --ink-soft: rgba(233, 240, 242, 0.76);
+  --grad-from: #fbfcfd;
+  --grad-to: #c2d0d5;
+  --green: #22c55e;
+  --green-glow: #4ade80;
+  --dot: rgba(255, 255, 255, 0.25);
 }
 
 .stage {
   position: relative;
   display: flex;
-  height: calc(100vh - 2 * var(--inset));
-  height: calc(100svh - 2 * var(--inset));
+  height: 100vh;
+  height: 100svh;
   flex-direction: column;
   overflow: hidden;
-  border-radius: clamp(1.1rem, 2vw, 1.75rem);
-  border: 1px solid rgba(255, 255, 255, 0.08);
   background: #0c1512;
 }
 
@@ -58,11 +75,23 @@
   }
 }
 
-/* Darker at the top for the chrome and at the foot for the buttons, with a
-   soft pool behind the title. */
+/* The dark theme deepens the photo under the type; the light theme lifts it
+   toward the canvas so ink stays legible on it. */
 .scrim {
   position: absolute;
   inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 42% at 50% 44%, rgba(245, 250, 246, 0.5), transparent 72%),
+    linear-gradient(
+      180deg,
+      rgba(245, 250, 246, 0.72) 0%,
+      rgba(245, 250, 246, 0.42) 34%,
+      rgba(245, 250, 246, 0.46) 62%,
+      rgba(245, 250, 246, 0.8) 100%
+    );
+}
+:global(.dark) .scrim {
   background:
     radial-gradient(60% 42% at 50% 44%, rgba(7, 12, 16, 0.38), transparent 72%),
     linear-gradient(
@@ -72,7 +101,6 @@
       rgba(7, 12, 16, 0.36) 62%,
       rgba(7, 12, 16, 0.78) 100%
     );
-  pointer-events: none;
 }
 
 /* --- hero copy ----------------------------------------------------------- */
@@ -84,33 +112,11 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(1rem, 2.2vh, 1.6rem);
+  gap: clamp(1rem, 2.4vh, 1.8rem);
   width: 100%;
   margin: 0 auto;
   padding: 5.3rem clamp(1rem, 4vw, 3rem) 0;
   text-align: center;
-}
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid rgba(61, 220, 126, 0.4);
-  border-radius: 999px;
-  padding: 7px 14px;
-  background: rgba(7, 18, 12, 0.55);
-  backdrop-filter: blur(8px);
-  color: #3ddc7e;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-}
-.badgeDot {
-  width: 7px;
-  height: 7px;
-  flex: none;
-  border-radius: 999px;
-  background: #2fd66f;
-  box-shadow: 0 0 10px #2fd66f;
 }
 .title {
   margin: 0;
@@ -125,20 +131,20 @@
 .titleAccent {
   display: block;
 }
-/* White into a cool grey down the letters. */
+/* Ink into grey down the letters (white into cool grey on the dark theme). */
 .titleTop {
-  background: linear-gradient(180deg, #fbfcfd 28%, #c2d0d5 100%);
+  background: linear-gradient(180deg, var(--grad-from) 28%, var(--grad-to) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .titleAccent {
-  color: #22c55e;
+  color: var(--green);
 }
 .lead {
   margin: 0;
   max-width: 62ch;
-  color: rgba(233, 240, 242, 0.74);
+  color: var(--ink-soft);
   font-size: clamp(0.8rem, 1.05vw, 1rem);
   font-weight: 500;
   letter-spacing: 0.14em;
@@ -146,15 +152,28 @@
   text-transform: uppercase;
   text-wrap: balance;
 }
+
+/* --- the floor: buttons, social row, slide picker --------------------------- */
+.floor {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1rem, 2.4vh, 1.6rem);
+  width: 100%;
+  padding: 0 clamp(1rem, 4vw, 3rem) clamp(1.4rem, 3.6vh, 2.4rem);
+}
 .ctas {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 14px;
-  margin-top: 0.4rem;
 }
-/* Doubled class so these win over the shared .km-btn whatever the bundle order. */
+/* The pair matches the title: the first wears the title's gradient, the
+   second its outline, and both light up green. Doubled class so these win
+   over the shared .km-btn whatever the bundle order. */
 .ctas .ctaSolid,
 .ctas .ctaOutline {
   padding: 16px 30px;
@@ -167,38 +186,54 @@
     translate 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .ctas .ctaSolid {
-  border: 1px solid #ffffff;
-  background: #ffffff;
+  border: 1px solid transparent;
+  background: linear-gradient(180deg, var(--grad-from), var(--grad-to));
+  color: #f5faf6;
+}
+:global(.dark) .ctas .ctaSolid {
   color: #0b1220;
 }
 .ctas .ctaOutline {
-  border: 1px solid rgba(255, 255, 255, 0.42);
-  background: rgba(7, 12, 16, 0.25);
-  color: #f4f8fc;
+  border: 1px solid var(--ink-soft);
+  background: transparent;
+  color: var(--ink);
 }
 .ctas .ctaSolid:active,
 .ctas .ctaOutline:active {
   scale: 0.98;
 }
-.stats {
-  margin: 0.6rem 0 0;
-  color: rgba(233, 240, 242, 0.55);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+
+.social {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.socialLink {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--dot);
+  color: var(--ink);
+  transition:
+    border-color 0.25s ease,
+    color 0.25s ease,
+    background-color 0.25s ease,
+    translate 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.socialLink:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+.socialIcon {
+  width: 17px;
+  height: 17px;
 }
 
-/* --- bottom row: the slide picker ---------------------------------------- */
-.bottom {
-  position: relative;
-  z-index: 4;
-  display: flex;
-  width: 100%;
-  align-items: flex-end;
-  justify-content: center;
-  padding: clamp(1.2rem, 3vh, 2rem) 20px clamp(1.2rem, 3vh, 2rem);
-}
 .dots {
   display: flex;
   align-items: center;
@@ -210,57 +245,58 @@
   border: none;
   border-radius: 999px;
   padding: 0;
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--dot);
   cursor: pointer;
   transition: background-color 0.4s ease, width 0.4s ease;
 }
 .dotActive {
   width: 34px;
-  background: #22c55e;
+  background: var(--green);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .ctas .ctaSolid:hover {
     translate: 0 -2px;
-    background: #e9f0f2;
-    box-shadow: 0 14px 34px -14px rgba(255, 255, 255, 0.55);
+    background: var(--green);
+    color: #ffffff;
+    box-shadow: 0 14px 34px -14px rgba(34, 197, 94, 0.7);
   }
   .ctas .ctaOutline:hover {
     translate: 0 -2px;
-    border-color: #22c55e;
-    color: #4ade80;
+    border-color: var(--green);
+    color: var(--green-glow);
     box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.25), 0 14px 34px -16px rgba(34, 197, 94, 0.6);
+  }
+  .socialLink:hover {
+    translate: 0 -2px;
+    border-color: var(--green);
+    background: rgba(34, 197, 94, 0.12);
+    color: var(--green-glow);
   }
 }
 
-/* --- load in: badge, title, lead, CTAs, stats, then the bottom row ----------
+/* --- load in: title, lead, then the floor ----------------------------------
  * Backwards fill only: once the entrance ends it lets go of opacity, which the
  * scroll parallax drives on the title from then on. */
-.badge,
 .title,
 .lead,
-.ctas,
-.stats {
+.floor > * {
   animation: heroIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
-.badge,
 .title {
   will-change: translate, opacity;
 }
-.title {
-  animation-delay: 0.1s;
-}
 .lead {
-  animation-delay: 0.22s;
+  animation-delay: 0.14s;
 }
-.ctas {
-  animation-delay: 0.34s;
+.floor > :nth-child(1) {
+  animation-delay: 0.3s;
 }
-.stats {
-  animation-delay: 0.44s;
+.floor > :nth-child(2) {
+  animation-delay: 0.42s;
 }
-.bottom > * {
-  animation: heroIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.52s both;
+.floor > :nth-child(3) {
+  animation-delay: 0.52s;
 }
 @keyframes heroIn {
   from {
@@ -276,16 +312,14 @@
 @media (prefers-reduced-motion: reduce) {
   .slide,
   .ctas .ctaSolid,
-  .ctas .ctaOutline {
+  .ctas .ctaOutline,
+  .socialLink {
     transition: none;
   }
   .kenburns img,
-  .badge,
   .title,
   .lead,
-  .ctas,
-  .stats,
-  .bottom > * {
+  .floor > * {
     animation: none;
   }
 }
@@ -308,8 +342,5 @@
   }
   .lead {
     letter-spacing: 0.1em;
-  }
-  .stats {
-    letter-spacing: 0.16em;
   }
 }

@@ -9,8 +9,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowUpRight } from "lucide-react";
 import { DisplayTitle } from "@/components/display-title";
 import { Reveal } from "@/components/reveal";
 import { LANDING_FIELDS, type ShowcaseField } from "@/lib/landing-content";
@@ -114,7 +113,7 @@ export function LandingFields() {
           </Reveal>
 
           <Reveal className={styles.boardSlot} delay={100}>
-            <div className={`dark ${styles.board}`}>
+            <div className={styles.board}>
               <h3 className={styles.boardTitle}>{t("Fields by the hour", "ሜዳዎች በሰዓት")}</h3>
               {board && (
                 <div className={styles.boardPhoto}>
@@ -148,15 +147,12 @@ export function LandingFields() {
                   <span>{t("More fields listed weekly", "በየሳምንቱ አዳዲስ ሜዳዎች ይጨመራሉ")}</span>
                 </div>
               </div>
-              <Link href="/support" className={styles.note}>
+              <Link href="/about#how-it-works" className={styles.note}>
                 {t("How does booking work?", "ማስያዝ እንዴት ይሰራል?")}
               </Link>
-              <Button asChild className={styles.boardCta}>
-                <Link href="/fields">
-                  {t("Find More Fields", "ተጨማሪ ሜዳዎች")}
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
+              <Link href="/fields" className={`km-btn km-btn-primary ${styles.boardCta}`}>
+                {t("Find more fields", "ተጨማሪ ሜዳዎች")} <span aria-hidden>→</span>
+              </Link>
             </div>
           </Reveal>
 

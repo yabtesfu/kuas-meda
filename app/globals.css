@@ -157,6 +157,19 @@
 .hiw-font {
   font-family: var(--font-sans), var(--font-ethiopic), system-ui, sans-serif;
 }
+.hiw-sub {
+  margin: 0.9rem 0 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #15803d;
+}
+.dark .hiw-sub {
+  color: #4ade80;
+}
+/* Under 1024px the line runs down the middle and the cards zigzag across it,
+   each one leaning a touch the way it sits; above, they alternate sides. */
 .hiw-timeline {
   position: relative;
   margin-top: clamp(3rem, 6vw, 5rem);
@@ -168,7 +181,7 @@
   top: 0;
   bottom: 0;
   width: 2px;
-  left: 1.5rem;
+  left: 50%;
 }
 .hiw-line {
   transform: translateX(-50%);
@@ -195,7 +208,7 @@
 .hiw-light {
   position: absolute;
   top: 0;
-  left: 1.5rem;
+  left: 50%;
   width: 18px;
   height: 18px;
   border-radius: 50%;
@@ -213,13 +226,22 @@
   position: relative;
   display: grid;
   grid-template-columns: 1fr;
-  padding-left: 3.5rem;
   margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+.hiw-step--right .hiw-card {
+  width: 88%;
+  margin-left: auto;
+  rotate: 1.2deg;
+}
+.hiw-step--left .hiw-card {
+  width: 88%;
+  margin-right: auto;
+  rotate: -1.2deg;
 }
 .hiw-dot {
   position: absolute;
   top: 1.6rem;
-  left: 1.5rem;
+  left: 50%;
   width: 15px;
   height: 15px;
   border-radius: 50%;
@@ -379,19 +401,22 @@
   }
   .hiw-step {
     grid-template-columns: 1fr 1fr;
-    padding-left: 0;
     align-items: center;
   }
   .hiw-dot { top: 50%; }
   .hiw-step--right .hiw-card {
     grid-column: 2;
+    width: auto;
     margin-left: 3.5rem;
+    rotate: 0deg;
     transform: translate(32px, 0);
   }
   .hiw-step--left .hiw-card {
     grid-column: 1;
+    width: auto;
     margin-left: auto;
     margin-right: 3.5rem;
+    rotate: 0deg;
     transform: translate(-32px, 0);
   }
   .hiw-step--right.hiw-in .hiw-card,
@@ -417,10 +442,10 @@
   container-type: inline-size;
   display: grid;
   place-items: center;
-  width: min(100%, 36rem);
-  aspect-ratio: 1;
+  width: min(100%, 64rem);
   margin-inline: auto;
-  border-radius: 50%;
+  /* An arch: round on top, flat where it meets the footer. */
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
   /* Transparent at rest (hover still lights it green); the shadow and the
      photo carry the edge, so the card sits on the canvas without an outline. */
   border: 1px solid transparent;
@@ -434,8 +459,9 @@
   );
   background-size: cover;
   background-position: center 42%;
-  /* Globe overhangs the crest, so the circle needs clearance above it. */
+  /* Globe overhangs the crest, so the arch needs clearance above it. */
   margin-top: clamp(4rem, 9vw, 7rem);
+  padding: 16cqw clamp(1rem, 6cqw, 4rem) clamp(2rem, 6cqw, 4rem);
   text-align: center;
   transition: border-color 0.5s ease, box-shadow 0.5s ease;
 }
@@ -462,8 +488,8 @@
   position: absolute;
   top: 0;
   left: 50%;
-  /* A third of the circle, a crest above it, not the whole show. */
-  width: 34cqw;
+  /* A crest above the arch, not the whole show. */
+  width: clamp(8rem, 22cqw, 15rem);
   height: auto;
   transform: translate(-50%, -46%);
   pointer-events: auto;
@@ -503,12 +529,11 @@
 .rf-cta__inner {
   position: relative;
   z-index: 2;
-  width: 76%;
-  padding-top: 6cqw;
+  width: min(100%, 44rem);
 }
 .rf-cta__title {
   margin: 0 auto;
-  font-size: clamp(1.9rem, 9.4cqw, 4.2rem);
+  font-size: clamp(1.9rem, 6.4cqw, 4.2rem);
   color: #ffffff;
   text-shadow: 0 2px 30px rgba(0, 0, 0, 0.6);
   transition:
@@ -521,9 +546,9 @@
 }
 .rf-cta__sub {
   font-family: var(--font-sans), var(--font-ethiopic), system-ui, sans-serif;
-  margin: 3cqw auto 0;
-  max-width: 62cqw;
-  font-size: clamp(0.8rem, 3cqw, 1.1rem);
+  margin: 1.2rem auto 0;
+  max-width: 34rem;
+  font-size: clamp(0.85rem, 1.8cqw, 1.05rem);
   line-height: 1.6;
   color: rgba(255, 255, 255, 0.82);
   text-shadow: 0 1px 16px rgba(0, 0, 0, 0.55);
@@ -532,15 +557,15 @@
     color 0.5s ease;
 }
 .rf-cta__btns {
-  margin-top: 4.5cqw;
+  margin-top: 1.8rem;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 2.2cqw;
+  gap: 0.9rem;
   transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .rf-cta__btns .km-btn {
-  font-size: clamp(0.7rem, 2.5cqw, 0.95rem);
+  font-size: clamp(0.72rem, 1.6cqw, 0.95rem);
   padding: 1.05em 1.7em;
 }
 
@@ -879,14 +904,54 @@ html:not(.dark) .wkm-bg {
   }
   .wkm-grid {
     grid-template-columns: 1fr;
-    gap: 40px;
-    margin-top: 56px;
+    gap: 28px;
+    margin-top: 48px;
+  }
+  .wkm-col {
+    display: grid;
+    grid-template-columns: 3.6rem minmax(0, 1fr);
+    column-gap: 1rem;
+    align-items: start;
+  }
+  .wkm-col:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr) 3.6rem;
+    text-align: right;
+  }
+  .wkm-col:nth-child(even) .wkm-icon {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    justify-self: end;
+  }
+  .wkm-col:nth-child(even) .wkm-title,
+  .wkm-col:nth-child(even) .wkm-desc {
+    grid-column: 1;
+  }
+  .wkm-col:nth-child(even) .wkm-title::after {
+    left: auto;
+    right: 0;
+    transform-origin: right;
+  }
+  .wkm-icon {
+    grid-row: 1 / span 2;
+    display: grid;
+    place-items: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    border-radius: 50%;
+    border: 1px solid rgba(74, 222, 128, 0.35);
+    background: rgba(74, 222, 128, 0.1);
+  }
+  .wkm-icon svg {
+    width: 30px;
+    height: 30px;
   }
   .wkm-title {
+    margin: 0.35rem 0 0.5rem;
     font-size: 18px;
   }
   .wkm-desc {
     font-size: 15px;
+    max-width: none;
   }
   /* The sliding underline is a desktop flourish; hide it when stacked. */
   .wkm-track {
@@ -1346,25 +1411,18 @@ html:not(.km-intro-pending) .km-intro { display: none; }
   backdrop-filter: blur(10px);
 }
 /* ---- chrome over the hero's photography -----------------------------------
- * The header above colours itself from the theme, but what it actually sits on
- * is a surface, and on the landing page that surface is dark football
- * photography in BOTH themes: the stage keeps its cinematic wash either way
- * (see landing-hero.module.css). Keyed to the theme, light mode laid a 92%
- * white sheet across the top of the photograph, and it could not simply be
- * dropped, because the nav ink underneath it is near black and the sheet was
- * the only thing making it legible.
- *
- * So while the chrome is over the stage it wears the on-dark treatment in both
- * themes. Every colour it needs already exists: the rules below are the ones
- * `.dark` uses, given a second selector rather than a copy of their values, so
- * the two can never drift apart.
+ * The header colours itself from the theme, and the hero stage follows the
+ * theme too: the light theme lifts the photograph toward the canvas, so the
+ * theme's own light chrome reads on it. The dark theme keeps the cinematic
+ * wash, and there the chrome drops the theme's top sheet while it is over the
+ * stage, since the photograph is already its own scrim.
  *
  * [data-hero-stage] sits on the hero section, so this is already right in the
  * server rendered HTML, with no script and no flash. landing-hero.tsx then puts
  * [data-chrome-released] on <body> once the stage has whited out underneath,
  * which is where the handoff back to the theme hides.
  * -------------------------------------------------------------------------- */
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-header {
+.dark body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-header {
   /* The photograph is already its own scrim. This only stops the very top edge
    * competing with the nav, at a third the weight of the theme's sheet. */
   background: linear-gradient(180deg, rgba(7, 12, 16, 0.55), rgba(7, 12, 16, 0));
@@ -1424,7 +1482,7 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-header {
   animation: km-nav-settle 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .dark .site-nav-shell,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-shell {
+.dark body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-shell {
   border-color: rgba(255, 255, 255, 0.1);
   color: #f1f5f9;
   background: rgba(9, 13, 18, 0.62);
@@ -1515,12 +1573,12 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-shell 
 }
 .dark .site-nav-link:hover,
 .dark .site-nav-link:focus-visible,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-link:hover,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-link:focus-visible {
+.dark body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-link:hover,
+.dark body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-link:focus-visible {
   background: rgba(255, 255, 255, 0.09);
 }
 .dark .site-nav-link[data-active="true"],
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-link[data-active="true"] {
+.dark body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-link[data-active="true"] {
   color: #4ade80;
   background: rgba(34, 197, 94, 0.16);
   box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.22);
@@ -1558,13 +1616,13 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-link[d
   width: 2.55rem;
 }
 .dark .site-nav-control.site-nav-control,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-control.site-nav-control {
+.dark body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-control.site-nav-control {
   border-color: rgba(255, 255, 255, 0.11);
   color: #f8fafc;
   background: rgba(255, 255, 255, 0.06);
 }
 .dark .site-nav-control.site-nav-control:hover,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-control.site-nav-control:hover {
+.dark body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-control.site-nav-control:hover {
   background: rgba(255, 255, 255, 0.12);
 }
 .site-nav-divider {
@@ -1582,7 +1640,7 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-contro
   background: rgba(255, 255, 255, 0.48);
 }
 .dark .site-nav-auth-link.site-nav-auth-link:hover,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-auth-link.site-nav-auth-link:hover {
+.dark body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-auth-link.site-nav-auth-link:hover {
   background: rgba(255, 255, 255, 0.08);
 }
 
@@ -1602,7 +1660,7 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-auth-l
   background: rgba(15, 23, 42, 0.035);
 }
 .dark .gnav,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav {
+.dark body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav {
   border-color: rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.04);
 }
@@ -1634,8 +1692,8 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav {
 }
 .dark .gnav-link:hover,
 .dark .gnav-link:focus-visible,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link:hover,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link:focus-visible {
+.dark body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link:hover,
+.dark body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link:focus-visible {
   color: #4ade80;
   background: rgba(34, 197, 94, 0.12);
 }
@@ -1645,7 +1703,7 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link:focus
   box-shadow: inset 0 0 0 1px rgba(22, 163, 74, 0.45);
 }
 .dark .gnav-link[data-active],
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link[data-active] {
+.dark body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link[data-active] {
   color: #4ade80;
   background: rgba(34, 197, 94, 0.16);
   box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.5);
@@ -1697,12 +1755,12 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link[data-
 .site-nav-menu-button:active { transform: scale(0.9) rotate(-5deg); }
 .site-nav-menu-button:focus-visible { outline: 2px solid #16a34a; outline-offset: 2px; }
 .dark .site-nav-menu-button,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-menu-button {
+.dark body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-menu-button {
   border-color: rgba(255, 255, 255, 0.11);
   background: rgba(255, 255, 255, 0.06);
 }
 .dark .site-nav-menu-button:hover,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-menu-button:hover { background: rgba(255, 255, 255, 0.12); }
+.dark body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-menu-button:hover { background: rgba(255, 255, 255, 0.12); }
 .site-nav-mobile {
   max-height: 0;
   margin-top: 0;
@@ -8726,15 +8784,15 @@ html:not(.dark) .km-fields-ctas .km-btn-split-ghost:hover { border-color: rgba(1
   margin-right: 2px;
 }
 .dark .gnav-link.gnav-link[data-active],
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link.gnav-link[data-active] {
+.dark body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link.gnav-link[data-active] {
   color: var(--km-green);
   background: rgba(58, 233, 109, 0.1);
   border-color: rgba(58, 233, 109, 0.45);
 }
 .dark .gnav-link.gnav-link:hover,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link.gnav-link:hover { color: var(--km-text); background: rgba(255, 255, 255, 0.05); }
+.dark body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link.gnav-link:hover { color: var(--km-text); background: rgba(255, 255, 255, 0.05); }
 .dark .gnav-link.gnav-link[data-active]:hover,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link.gnav-link[data-active]:hover { color: var(--km-green); background: rgba(58, 233, 109, 0.1); }
+.dark body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link.gnav-link[data-active]:hover { color: var(--km-green); background: rgba(58, 233, 109, 0.1); }
 
 .site-nav-gothic.site-nav-gothic {
   font-family: var(--font-archivo), var(--font-ethiopic), system-ui, sans-serif;
@@ -8757,9 +8815,9 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link.gnav-
 .site-nav-auth-link.site-nav-auth-link svg { display: none; }
 .site-nav-auth-link.site-nav-auth-link:hover { background: transparent; color: #15803d; border-bottom-color: #15803d; transform: none; }
 .dark .site-nav-auth-link.site-nav-auth-link,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-auth-link.site-nav-auth-link { border-bottom-color: rgba(255, 255, 255, 0.3); }
+.dark body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-auth-link.site-nav-auth-link { border-bottom-color: rgba(255, 255, 255, 0.3); }
 .dark .site-nav-auth-link.site-nav-auth-link:hover,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-auth-link.site-nav-auth-link:hover { background: transparent; color: var(--km-green); border-bottom-color: var(--km-green); }
+.dark body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-auth-link.site-nav-auth-link:hover { background: transparent; color: var(--km-green); border-bottom-color: var(--km-green); }
 
 .site-nav-cta.site-nav-cta {
   height: auto;

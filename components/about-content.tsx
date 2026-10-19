@@ -38,12 +38,9 @@ export async function AboutContent({
         <div aria-hidden className="about-hero__ring about-hero__ring--dashed kx-sd-drift" />
         <WaterSurface />
         <Reveal className="relative mx-auto flex max-w-4xl flex-col items-center text-center">
-          <span className="kx-eyebrow about-eyebrow-glow dark:border-white/15 dark:bg-white/10 dark:text-pitch-light">
-            {t("About Kuas Meda", "ስለ Kuas Meda")}
-          </span>
           <DisplayTitle
             as="h1"
-            className="about-hero__title mt-9 text-slate-900 dark:text-white"
+            className="about-hero__title text-slate-900 dark:text-white"
             text={t("Fair football for a", "ለፈጣን እድገት ላለ ከተማ")}
             accent={t("fast growing city", "ፍትሃዊ እግር ኳስ")}
             accentClassName="text-pitch dark:text-pitch-light"
@@ -73,11 +70,8 @@ export async function AboutContent({
         <div className="about-matchboard__panel">
         <ScaleField />
         <Reveal className="about-matchboard__intro kx-sd-left">
-          <span className="kx-eyebrow about-eyebrow-glow">
-            {t("The city matchboard", "የከተማው የጨዋታ ሰሌዳ")}
-          </span>
           <DisplayTitle
-            className="about-matchboard__title mt-6"
+            className="about-matchboard__title"
             text={t("One live view for", "ለእያንዳንዱ ጨዋታ")}
             accent={t("every game", "አንድ ቀጥታ እይታ")}
             accentClassName="text-pitch dark:text-pitch-light"

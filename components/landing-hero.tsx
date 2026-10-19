@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { LANDING_FIELDS } from "@/lib/landing-content";
+import { Mail } from "lucide-react";
+import { SocialIcon, SOCIAL_LINKS } from "@/components/social-links";
 import { useT } from "@/lib/i18n";
 import { useEasedScroll } from "@/lib/use-eased-scroll";
 import styles from "./landing-hero.module.css";
@@ -24,9 +25,9 @@ const SLIDES = [
 ];
 
 /**
- * The landing hero: a framed photo slideshow that Ken Burns drifts between
- * frames, one screen tall, with the copy centred over it. The band below
- * follows in normal flow.
+ * The landing hero: a full bleed photo slideshow that Ken Burns drifts between
+ * frames, one screen tall, with the copy centred over it and the buttons and
+ * social links on the floor. The band below follows in normal flow.
  */
 export function LandingHero() {
   const t = useT();
@@ -35,23 +36,22 @@ export function LandingHero() {
   const timerRef = useRef<number | null>(null);
   const onScreenRef = useRef(true);
   const photosRef = useRef<HTMLDivElement>(null);
-  const badgeRef = useRef<HTMLSpanElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
-  // Scroll parallax: the title lifts away and fades, the badge drifts up, and
-  // the photography sinks and grows a little behind them. The zoom
-  // always covers the sink, so the stage never shows an edge.
+  // Scroll parallax: the title lifts away and fades while the photography
+  // sinks and grows a little behind it. Everything is scaled to the viewport
+  // height, so a phone screen plays the same arc over its own height instead
+  // of the desktop's pixel counts, and the zoom always covers the sink.
   useEasedScroll(rootRef, (y) => {
     const photos = photosRef.current;
-    const badge = badgeRef.current;
     const title = titleRef.current;
-    if (!photos || !badge || !title) return;
-    const hy = Math.min(y, 1200);
-    title.style.translate = `0 ${(-hy * 0.18).toFixed(1)}px`;
-    title.style.opacity = String(Math.max(0, 1 - hy / 620));
-    badge.style.translate = `0 ${(-hy * 0.1).toFixed(1)}px`;
-    const scale = 1 + Math.min(hy, 900) / 3600;
-    const sink = Math.min(hy * 0.08, ((scale - 1) * window.innerHeight) / 2);
+    if (!photos || !title) return;
+    const vh = window.innerHeight;
+    const p = Math.min(y / vh, 1);
+    title.style.translate = `0 ${(-p * vh * 0.16).toFixed(1)}px`;
+    title.style.opacity = String(Math.max(0, 1 - p / 0.7));
+    const scale = 1 + p * 0.22;
+    const sink = Math.min(p * vh * 0.07, ((scale - 1) * vh) / 2);
     photos.style.transform = `translate3d(0, ${sink.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
   });
 
@@ -109,9 +109,6 @@ export function LandingHero() {
     };
   }, []);
 
-  const fieldCount = LANDING_FIELDS.length;
-  const subCityCount = new Set(LANDING_FIELDS.map((field) => field.sub_city)).size;
-
   const pick = (index: number) => {
     setActive(index);
     schedule();
@@ -143,10 +140,6 @@ export function LandingHero() {
           <div aria-hidden className={styles.scrim} />
 
           <div className={styles.content}>
-            <span ref={badgeRef} className={styles.badge}>
-              <span aria-hidden className={styles.badgeDot} />
-              {t("LIVE IN ADDIS ABABA", "አሁን በአዲስ አበባ")}
-            </span>
             {/* lang="tr" uppercases i to İ (RİGHT); the sr-only twin is what a
                 screen reader hears. */}
             <h1 ref={titleRef} className={styles.title}>
@@ -164,6 +157,10 @@ export function LandingHero() {
                 "ሜዳ ያግኙ፣ ቡድን ይቀላቀሉ፣ በሰዓቱ ይጫወቱ። በመላው አዲስ አበባ በፍትሃዊነት ይያዛል።",
               )}
             </p>
+          </div>
+
+          {/* The floor: buttons, then the social row and the slide picker. */}
+          <div className={styles.floor}>
             <div className={styles.ctas}>
               <Link href="/fields" className={`km-btn ${styles.ctaSolid}`}>
                 {t("Browse fields", "ሜዳዎችን ይመልከቱ")} <span aria-hidden>↗</span>
@@ -172,15 +169,22 @@ export function LandingHero() {
                 {t("Find an open group", "ክፍት ቡድን ያግኙ")} <span aria-hidden>→</span>
               </Link>
             </div>
-            <p className={styles.stats}>
-              {t(
-                `${fieldCount} fields · ${subCityCount} sub cities · 2 languages`,
-                `${fieldCount} ሜዳዎች · ${subCityCount} ክፍለ ከተሞች · 2 ቋንቋዎች`,
-              )}
-            </p>
-          </div>
-
-          <div className={styles.bottom}>
+            <ul className={styles.social} aria-label={t("Kuas Meda on social media", "ኳስ ሜዳ በማህበራዊ ሚዲያ")}>
+              {SOCIAL_LINKS.map((link) => (
+                <li key={link.key}>
+                  <a
+                    href={link.href}
+                    target={link.key === "email" ? undefined : "_blank"}
+                    rel={link.key === "email" ? undefined : "noopener noreferrer"}
+                    aria-label={link.label}
+                    title={link.label}
+                    className={styles.socialLink}
+                  >
+                    {link.key === "email" ? <Mail className={styles.socialIcon} /> : <SocialIcon name={link.key} className={styles.socialIcon} />}
+                  </a>
+                </li>
+              ))}
+            </ul>
             <div className={styles.dots}>
               {SLIDES.map((slide, index) => (
                 <button
