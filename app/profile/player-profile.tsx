@@ -161,8 +161,6 @@ export function PlayerProfile({
       search={false}
       dues
       chip="handle"
-      themeControl="icon"
-      settings={false}
     >
       <PlayerPageHead
         title={t("My profile", "የእኔ መገለጫ")}

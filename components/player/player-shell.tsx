@@ -5,9 +5,10 @@
 //
 // Left: the logo sits on the canvas, always visible, and under it a rounded
 // panel that fits its own content: the seven sections, then Support, About
-// us and Log out. Top: a search box, the sun and moon switch, the
-// language toggle, the settings gear, notifications and the "Hello, name"
-// chip. Below 1060px the rail hides and a bottom tab bar takes over.
+// us and Log out. Top: a search box, notifications and the "Hello, name"
+// chip, whose menu holds Settings, the theme and the language, so none of
+// them is drawn twice. Below 1060px the rail hides, the logo moves into the
+// header and a bottom tab bar takes over.
 //
 // The page title is not drawn. The Anton headline inside the page carries the
 // name, so the header stays the same band on every route.
@@ -16,24 +17,13 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  Archive,
-  Bell,
-  Info,
-  LifeBuoy,
-  LogOut,
-  Moon,
-  Search,
-  Settings,
-  Sun,
-} from "lucide-react";
+import { Archive, Bell, Info, LifeBuoy, LogOut, Search, Settings } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { LogoutButton } from "@/components/logout-button";
 import { ConsoleFooter, CONTACT_EMAIL } from "@/components/console-footer";
 import { ConsoleMenu } from "@/components/console-menu";
 import { playerNav } from "@/lib/nav";
 import { useLanguage } from "@/lib/i18n";
-import { useTheme } from "@/components/theme-provider";
 import { cn, formatBirr, initials as toInitials } from "@/lib/utils";
 import type { Profile } from "@/types/database";
 
@@ -46,8 +36,6 @@ export function PlayerShell({
   search = true,
   dues = false,
   chip = "hello",
-  themeControl = "switch",
-  settings = true,
   wide = false,
   children,
 }: {
@@ -62,18 +50,13 @@ export function PlayerShell({
   dues?: boolean;
   /** "hello" greets by first name, "handle" shows @username. */
   chip?: "handle" | "hello";
-  /** "switch" is the sun and moon pair from the artboard. */
-  themeControl?: "icon" | "switch";
-  /** The gear, which opens the profile with the edit dialog already up. */
-  settings?: boolean;
   /** Widens the content band; the home's rail layout needs the extra room. */
   wide?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { lang, toggle: toggleLang, t } = useLanguage();
-  const { theme, toggle: toggleTheme } = useTheme();
+  const { t } = useLanguage();
   const [query, setQuery] = useState("");
 
 
@@ -158,6 +141,17 @@ export function PlayerShell({
 
       <div className="pk-body">
         <header className={cn("pk-header", search && "pk-header--wide")}>
+          <Link
+            href="/dashboard/player"
+            className="pk-header__brand notranslate"
+            translate="no"
+            aria-label="Kuas Meda"
+          >
+            <LogoMark className="pk-header__mark" idPrefix="pk-head" />
+            <span>
+              Kuas<span className="text-[var(--kx-pitch-light)]">Meda</span>
+            </span>
+          </Link>
           {search && (
             <form
               role="search"
@@ -190,55 +184,9 @@ export function PlayerShell({
               </div>
             )}
 
-            {themeControl === "switch" ? (
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="pk-themeswitch"
-                aria-label={t("Toggle light or dark theme", "ብርሃን ወይም ጨለማ ገጽታ ቀይር")}
-              >
-                <span className={cn("pk-themeswitch__half", theme === "light" && "is-on")}>
-                  <Sun className="h-[13px] w-[13px]" />
-                </span>
-                <span className={cn("pk-themeswitch__half", theme === "dark" && "is-on")}>
-                  <Moon className="h-[13px] w-[13px]" />
-                </span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="pk-iconbtn"
-                aria-label={t("Toggle light or dark theme", "ብርሃን ወይም ጨለማ ገጽታ ቀይር")}
-              >
-                <Sun className="hidden h-4 w-4 dark:block" />
-                <Moon className="h-4 w-4 dark:hidden" />
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={toggleLang}
-              translate="no"
-              className="pk-pill-btn notranslate"
-              aria-label={lang === "am" ? "Switch to English" : "ወደ አማርኛ ቀይር"}
-            >
-              EN / አማ
-            </button>
-
-            {settings && (
-              <Link
-                href="/profile?edit=1"
-                className="pk-iconbtn pk-iconbtn--bare"
-                aria-label={t("Account settings", "የመለያ ቅንብሮች")}
-              >
-                <Settings className="h-[18px] w-[18px]" />
-              </Link>
-            )}
-
             <Link
               href={duesOwed > 0 ? "/dashboard/player/payments" : "/applications"}
-              className={cn("pk-iconbtn", settings && "pk-iconbtn--bare")}
+              className="pk-iconbtn"
               aria-label={t("Notifications", "ማሳወቂያዎች")}
             >
               <Bell className="h-4 w-4" />
@@ -260,6 +208,7 @@ export function PlayerShell({
               name={profile.full_name}
               roleLine={`${t("Player", "ተጫዋች")} · ${handle}`}
               viewHref="/profile"
+              theme
               items={[
                 { href: "/profile?edit=1", icon: Settings, label: t("Settings", "ቅንብሮች") },
                 { href: "/profile/archive", icon: Archive, label: t("Archive", "ማህደር") },

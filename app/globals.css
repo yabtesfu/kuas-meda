@@ -4710,6 +4710,19 @@ html[lang="am"] .about-final__title {
   width: 100%;
 }
 .pk-header__end { display: flex; align-items: center; gap: 0.6rem; margin-left: auto; }
+.pk-header__brand {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  color: var(--pk-ink);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.pk-header__mark { width: 30px; height: 30px; flex-shrink: 0; }
 .pk-dues {
   display: flex;
   align-items: center;
@@ -4893,6 +4906,35 @@ html[lang="am"] .about-final__title {
 .pk-me__item svg { width: 16px; height: 16px; color: var(--pk-faint); transition: color 0.15s; }
 .pk-me__item:hover svg { color: var(--pk-green); }
 .pk-me__langtag { margin-left: auto; font-size: 0.7rem; font-weight: 800; color: var(--pk-green); }
+.pk-me__switch {
+  position: relative;
+  margin-left: auto;
+  width: 32px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--pk-line-2);
+}
+.pk-me__switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.pk-me__switch.is-on { background: var(--kx-pitch); }
+.pk-me__switch.is-on::after { translate: 14px 0; }
+.pk-header__brand:focus-visible,
+.pk-iconbtn:focus-visible,
+.pk-me .pk-chip:focus-visible,
+.pk-me__view:focus-visible,
+.pk-me__item:focus-visible,
+.pk-filter__btn:focus-visible,
+.pk-homeact:focus-visible { outline: 2px solid var(--kx-pitch); outline-offset: 2px; }
 .pk-me__rule { height: 1px; background: var(--pk-line); margin: 0.6rem 0 0.4rem; }
 .pk-me__item--out.pk-me__item--out { color: #f87171; }
 .pk-me__item--out.pk-me__item--out:hover { background: rgba(239, 68, 68, 0.1); color: #f87171; }
@@ -4970,9 +5012,13 @@ html[lang="am"] .about-final__title {
   padding: 2.5px;
   background: var(--pk-line-2);
 }
+/* Below 1200px the greeting takes its own line and the controls one row
+   under it, the stories at its far end. */
 @media (max-width: 1200px) {
-  .pk-headstories { margin-left: 0; width: 100%; }
-  .pk-storycol { max-width: 100%; padding-bottom: 0.3rem; }
+  .pk-pagehead:has(.pk-headstories) { flex-direction: column; align-items: stretch; }
+  .pk-pagehead__actions:has(.pk-headstories) { flex-wrap: nowrap; }
+  .pk-headstories { margin-left: auto; min-width: 0; }
+  .pk-storycol { max-width: 100%; }
 }
 
 /* ---- the story editor ---- */
@@ -5990,8 +6036,6 @@ html[lang="am"] .about-final__title {
   transition: all 0.2s;
 }
 .pk-themeswitch__half.is-on { background: var(--kx-pitch); color: #fff; }
-.pk-iconbtn--bare { border-color: transparent; background: transparent; }
-.pk-iconbtn--bare:hover { border-color: transparent; }
 .pk-chip--hello { border-color: transparent; padding-right: 0.35rem; }
 .pk-chip--hello .pk-chip__avatar { width: 34px; height: 34px; font-size: 0.72rem; }
 .pk-chip--hello .pk-chip__name { font-size: 0.875rem; font-weight: 700; }
@@ -7211,31 +7255,46 @@ html[lang="am"] .about-final__title {
   .pk-stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 }
 @media (max-width: 820px) {
-  .pk-toolbar { flex-wrap: wrap; }
-  .pk-filter { margin-left: auto; }
-  .pk-geo__name { max-width: 46vw; overflow: hidden; text-overflow: ellipsis; }
-  /* The counters and actions become thumb strips. */
-  .pk-stats { display: flex; overflow-x: auto; gap: 0.7rem; padding-bottom: 0.2rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .pk-stats::-webkit-scrollbar { display: none; }
-  .pk-stat { flex: 0 0 150px; }
-  .pk-acts { display: flex; overflow-x: auto; gap: 0.6rem; scrollbar-width: none; }
-  .pk-acts::-webkit-scrollbar { display: none; }
-  .pk-act { flex: 0 0 auto; }
-  .pk-nearcard { flex: 0 0 76%; min-width: 230px; }
-  /* Cards flatten into one divided list; the photographs stand down. */
-  .pk-homecol { gap: 0; }
-  .pk-homerail { gap: 0; border-top: 1px solid var(--pk-line); }
-  .pk-homecol .pk-card,
-  .pk-homerail .pk-card {
-    background: transparent;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    padding: 1.1rem 0;
-    border-bottom: 1px solid var(--pk-line);
-    text-shadow: none;
-    overflow: visible;
+  /* Refresh and Today repeat the browser and the Matches tab. */
+  .pk-homeact { display: none; }
+  /* The greeting row: the location beside Add story and any live stories. */
+  .pk-pagehead__actions:has(> .pk-geo) {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
   }
+  .pk-geo, .pk-geo__text { min-width: 0; max-width: 100%; }
+  .pk-geo__btn { max-width: 100%; }
+  .pk-geo__name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .pk-headstories { width: auto; max-width: 46vw; }
+  .pk-storycol { gap: 0.6rem; padding-bottom: 0; }
+  .pk-storycol .pk-story { width: 52px; }
+  .pk-storycol .pk-story__add,
+  .pk-storycol .pk-story__ring { width: 52px; height: 52px; }
+  .pk-storycol .pk-story__add {
+    border: 0;
+    background: linear-gradient(150deg, #22c55e, #15803d);
+    color: #fff;
+    box-shadow: 0 10px 22px -12px rgba(22, 163, 74, 0.8);
+  }
+  .pk-storycol .pk-story__label { max-width: 52px; font-size: 0.62rem; }
+  /* Search and an icon-only filter share one row. */
+  .pk-filter__word { display: none; }
+  .pk-filter__btn { position: relative; width: 46px; height: 46px; padding: 0; justify-content: center; }
+  .pk-filter__count { position: absolute; top: -3px; right: -3px; }
+  /* The strip runs to the screen edges and is swiped, not stepped. */
+  .pk-near__nav .pk-roundbtn { display: none; }
+  .pk-strip { margin: 0.8rem -1rem 0; padding: 0 1rem 0.3rem; scroll-padding-inline: 1rem; gap: 0.8rem; }
+  .pk-nearcard { flex: 0 0 86%; aspect-ratio: 4 / 3.3; }
+  .pk-nearcard__name { font-size: 1.15rem; }
+  .pk-nearcard__meta { font-size: 0.78rem; }
+  .pk-nearcard__book { font-size: 0.8rem; padding: 0.55rem 1.2rem; }
+  .pk-homerow, .pk-homecol, .pk-homerail, .pk-midgrid { gap: 0.9rem; }
+  .pk-homecol .pk-card,
+  .pk-homerail .pk-card { padding: 1.1rem; }
+  /* The photographs stand down; the cards keep the console's own surface. */
   .pk-photo::before, .pk-photo::after { display: none; }
   .pk-photo {
     --pk-ink-2: inherit;
@@ -7246,17 +7305,44 @@ html[lang="am"] .about-final__title {
     --pk-hover: inherit;
     --pk-green: inherit;
     color: inherit;
+    background: var(--pk-card);
+    border-color: var(--pk-line);
+    box-shadow: none;
+    text-shadow: none;
   }
   .pk-up__title, .pk-uprow, .pk-uprow__date b { color: var(--pk-ink-2); }
   .pk-uprow { background: var(--pk-hover); backdrop-filter: none; }
   .pk-uprow__meta, .pk-up__sub { color: var(--pk-faint); }
   .pk-uprow__disc { box-shadow: none; }
   .pk-uprow__rate { color: var(--pk-green); }
+  .pk-up__head { align-items: flex-start; text-align: left; }
+  .pk-up__title { font-size: 0.95rem; font-weight: 800; letter-spacing: 0.08em; gap: 0.4rem; }
+  .pk-up__count { font-size: 0.72rem; padding: 0.1rem 0.5rem; letter-spacing: 0; }
+  .pk-uprow__chev { color: var(--pk-faint); }
+  /* Both buttons repeat a row above and the Matches tab. */
+  .pk-up__foot { display: none; }
+  .pk-photo .pk-season__tick { fill: var(--pk-dim); }
+  .pk-photo .pk-railsec__link { color: var(--pk-green); }
+  .pk-railsec__link--reveal { padding: 0; border: 0; background: none; font-size: 0.8rem; letter-spacing: 0; text-transform: none; }
+  .pk-railsec__link--reveal:hover { background: none; text-decoration: underline; }
+  /* The row hues were picked for the dark photographs; on a light card they
+     take the light theme's deeper tones. */
+  html:not(.dark) .pk-photo .pk-pill--ok { background: rgba(16, 185, 129, 0.14); color: #047857; }
+  html:not(.dark) .pk-photo .pk-pill--warn { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+  html:not(.dark) .pk-photo .pk-pill--bad { background: rgba(239, 68, 68, 0.14); color: #dc2626; }
+  html:not(.dark) .pk-photo .pk-pill--muted { background: rgba(148, 163, 184, 0.16); color: #64748b; }
+  html:not(.dark) .pk-uprow { --hue-fg: #15803d; }
+  html:not(.dark) .pk-uprow--due { --hue-fg: #b45309; }
+  html:not(.dark) .pk-uprow--rate { --hue-fg: #6d28d9; }
+  html:not(.dark) .pk-uprow__disc { color: #fff; }
+  html:not(.dark) .pk-uprow__amount { color: #b45309; }
+  html:not(.dark) .pk-uprow__rate { color: #15803d; }
+  html:not(.dark) .pk-tx__icon--ok, html:not(.dark) .pk-tx__status--ok, html:not(.dark) .pk-railrow__chip { color: #047857; }
+  html:not(.dark) .pk-tx__icon--warn, html:not(.dark) .pk-tx__status--warn, html:not(.dark) .pk-railrow__chip--pending { color: #b45309; }
+  html:not(.dark) .pk-tx__icon--bad, html:not(.dark) .pk-tx__status--bad, html:not(.dark) .pk-railrow__chip--rejected { color: #dc2626; }
+  html:not(.dark) .pk-railrow__chip--expired { color: #64748b; }
   .pk-btn--glass { background: transparent; backdrop-filter: none; border-color: var(--pk-line-2); color: var(--pk-ink-2); }
   .pk-pay__due { background: rgba(11, 18, 32, 0.9); }
-  .pk-stats, .pk-acts { padding-top: 0.9rem; padding-bottom: 0.9rem; }
-  .pk-near { padding: 0.9rem 0 1.1rem; border-bottom: 1px solid var(--pk-line); }
-  .pk-midgrid { gap: 0; }
   .pk-hometitle { font-size: 0.95rem; letter-spacing: 0.08em; }
 }
 @media (max-width: 640px) {
@@ -7264,6 +7350,8 @@ html[lang="am"] .about-final__title {
   .pk-loc__panel { max-width: none; max-height: 88vh; border-radius: 1.5rem 1.5rem 0 0; }
   .pk-uprow { grid-template-columns: auto minmax(0, 1fr) auto; }
   .pk-uprow__date { display: none; }
+  .pk-uprow__meta > span { white-space: normal; }
+  .pk-uprow__rate { padding: 0.4rem 0.75rem; font-size: 0.68rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pk-stat, .pk-act, .pk-nearcard, .pk-areachip, .pk-geo__btn, .pk-uprow, .pk-rec, .pk-railrow--link, .pk-bkrow,
@@ -7373,6 +7461,7 @@ html[lang="am"] .about-final__title {
 }
 @media (max-width: 1060px) {
   .pk-sidewrap { display: none; }
+  .pk-header__brand { display: inline-flex; }
   .pk-ringrow { grid-template-columns: 1fr 1fr; }
   .pk-li__inforow { grid-template-columns: 1fr auto; }
   .pk-li__stats { grid-column: 1 / -1; justify-content: flex-start; }

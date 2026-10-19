@@ -380,6 +380,12 @@ export default function PlayerDashboard({
       : t("fully booked", "ሙሉ በሙሉ ተይዟል");
 
   const stripRef = useRef<HTMLDivElement>(null);
+  // A snapping strip keeps its snapped card in view when the cards reorder,
+  // so a new sort would open partway along. Start it over instead.
+  const order = near.map((x) => x.field.id).join();
+  useEffect(() => {
+    stripRef.current?.scrollTo({ left: 0, behavior: "instant" });
+  }, [order]);
   const scrollStrip = (dir: 1 | -1) => {
     const el = stripRef.current;
     if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
@@ -570,12 +576,12 @@ export default function PlayerDashboard({
             <button
               type="button"
               onClick={refresh}
-              className="pk-roundbtn"
+              className="pk-roundbtn pk-homeact"
               aria-label={t("Refresh", "አድስ")}
             >
               <RefreshCw className={`h-[15px] w-[15px] ${refreshing ? "pk-spin" : ""}`} />
             </button>
-            <Link href="/dashboard/player/matches" className="pk-ghostbtn">
+            <Link href="/dashboard/player/matches" className="pk-ghostbtn pk-homeact">
               <CalendarDays className="h-3.5 w-3.5" />
               {t("Today", "ዛሬ")}
             </Link>
@@ -654,9 +660,10 @@ export default function PlayerDashboard({
                   onClick={() => setFilterOpen((v) => !v)}
                   className={`pk-filter__btn ${filterOpen || filterCount ? "is-on" : ""}`}
                   aria-expanded={filterOpen}
+                  aria-label={t("Filter", "ማጣሪያ")}
                 >
                   <SlidersHorizontal className="h-4 w-4" />
-                  {t("Filter", "ማጣሪያ")}
+                  <span className="pk-filter__word">{t("Filter", "ማጣሪያ")}</span>
                   {filterCount > 0 && <span className="pk-filter__count">{filterCount}</span>}
                 </button>
                 {filterOpen && (

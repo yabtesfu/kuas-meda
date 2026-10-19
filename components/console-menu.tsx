@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, Languages, LogOut, type LucideIcon } from "lucide-react";
+import { ChevronDown, Languages, LogOut, Moon, Sun, type LucideIcon } from "lucide-react";
 import { LogoutButton } from "@/components/logout-button";
+import { useTheme } from "@/components/theme-provider";
 import { useLanguage } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -16,9 +17,10 @@ export interface ConsoleMenuItem {
 
 /**
  * The account menu behind a console's avatar chip: who is signed in, View
- * profile, the console's own doors, the language switch and Sign out. Each
- * console passes its chip face and its doors. Closes on a route change, an
- * outside click and Escape, like every other menu.
+ * profile, the console's own doors, the theme switch for a console whose
+ * header has none, the language switch and Sign out. Each console passes its
+ * chip face and its doors. Closes on a route change, an outside click and
+ * Escape, like every other menu.
  */
 export function ConsoleMenu({
   chip,
@@ -29,6 +31,7 @@ export function ConsoleMenu({
   roleLine,
   viewHref,
   items,
+  theme = false,
 }: {
   /** What the chip shows: avatar, name, whatever the console wants. */
   chip: ReactNode;
@@ -41,9 +44,12 @@ export function ConsoleMenu({
   roleLine: string;
   viewHref: string;
   items: ConsoleMenuItem[];
+  /** Adds the dark mode switch. */
+  theme?: boolean;
 }) {
   const pathname = usePathname();
   const { lang, toggle: toggleLang, t } = useLanguage();
+  const { theme: mode, toggle: toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -114,6 +120,19 @@ export function ConsoleMenu({
               {item.label}
             </Link>
           ))}
+          {theme && (
+            <button
+              type="button"
+              role="menuitemcheckbox"
+              aria-checked={mode === "dark"}
+              className="pk-me__item"
+              onClick={toggleTheme}
+            >
+              {mode === "dark" ? <Moon /> : <Sun />}
+              {t("Dark mode", "ጨለማ ገጽታ")}
+              <span aria-hidden className={cn("pk-me__switch", mode === "dark" && "is-on")} />
+            </button>
+          )}
           <button type="button" role="menuitem" className="pk-me__item" onClick={toggleLang}>
             <Languages />
             {t("Language", "ቋንቋ")}
