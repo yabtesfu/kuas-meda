@@ -36,6 +36,7 @@ export const PLAYER_ONLY_PREFIXES = [
   "/fields",
   "/groups",
   "/applications",
+  "/messages",
   "/dashboard/player",
 ];
 

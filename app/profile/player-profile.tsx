@@ -36,6 +36,8 @@ import { HighlightsRow } from "@/components/player/player-stories";
 import { EditProfileModal } from "@/components/player/edit-profile-modal";
 import { matchDateLabel, MatchRows } from "@/components/player/match-history";
 import { SKILL_LABEL } from "@/components/group-card";
+import { FriendButton, MessageButton } from "@/components/player/chat-buttons";
+import type { FriendRows } from "@/lib/data/messages";
 import { CoverStudio } from "@/components/player/cover-editor";
 import {
   achievementsFor,
@@ -91,6 +93,7 @@ export function PlayerProfile({
   stories,
   archive,
   stats,
+  friends = { friends: [], incoming: [], outgoing: [] },
   openEditor = false,
 }: {
   profile: Profile;
@@ -98,6 +101,7 @@ export function PlayerProfile({
   /** Everything ever posted, for the highlight picker. */
   archive: Story[];
   stats: PlayerStats;
+  friends?: FriendRows;
   /** Arrive with the edit dialog already open (the console's settings gear). */
   openEditor?: boolean;
 }) {
@@ -359,18 +363,47 @@ export function PlayerProfile({
 
       {tab === "friends" && (
         <section className="pk-card">
-          <div className="pk-empty pk-empty--roomy">
-            <span className="pk-empty__icon">
-              <Users className="h-5 w-5" />
-            </span>
-            <p className="pk-empty__title">{t("No friends yet", "ገና ጓደኛ የለም")}</p>
-            <p className="pk-empty__sub">
-              {t("Players you join games with will show up here.", "አብረው የሚጫወቷቸው ተጫዋቾች እዚህ ይታያሉ።")}
-            </p>
-            <Link href="/groups" className="pk-btn pk-btn--primary pk-btn--sm">
-              {t("Find groups", "ቡድኖች ያግኙ")}
-            </Link>
-          </div>
+          {friends.incoming.length > 0 && (
+            <>
+              <h2 className="pk-subtitle">{t("Friend requests", "የጓደኝነት ጥያቄዎች")}</h2>
+              <div className="pk-friends">
+                {friends.incoming.map(({ friendship, player }) => (
+                  <FriendRow key={friendship.id} player={player}>
+                    <FriendButton otherId={player.id} state="incoming" friendshipId={friendship.id} />
+                  </FriendRow>
+                ))}
+              </div>
+            </>
+          )}
+          <h2 className="pk-subtitle">{t("Friends", "ጓደኞች")}</h2>
+          {friends.friends.length === 0 && friends.outgoing.length === 0 ? (
+            <div className="pk-empty pk-empty--roomy">
+              <span className="pk-empty__icon">
+                <Users className="h-5 w-5" />
+              </span>
+              <p className="pk-empty__title">{t("No friends yet", "ገና ጓደኛ የለም")}</p>
+              <p className="pk-empty__sub">
+                {t("Add the players you join games with from any squad list.", "አብረው የሚጫወቷቸውን ተጫዋቾች ከማንኛውም የቡድን ዝርዝር ይጨምሩ።")}
+              </p>
+              <Link href="/groups" className="pk-btn pk-btn--primary pk-btn--sm">
+                {t("Find groups", "ቡድኖች ያግኙ")}
+              </Link>
+            </div>
+          ) : (
+            <div className="pk-friends">
+              {friends.friends.map(({ friendship, player }) => (
+                <FriendRow key={friendship.id} player={player}>
+                  <MessageButton otherId={player.id} className="pk-btn pk-btn--primary pk-btn--sm" />
+                  <FriendButton otherId={player.id} state="friends" friendshipId={friendship.id} />
+                </FriendRow>
+              ))}
+              {friends.outgoing.map(({ friendship, player }) => (
+                <FriendRow key={friendship.id} player={player}>
+                  <FriendButton otherId={player.id} state="requested" friendshipId={friendship.id} />
+                </FriendRow>
+              ))}
+            </div>
+          )}
         </section>
       )}
 
@@ -378,6 +411,31 @@ export function PlayerProfile({
 
       {editing && <EditProfileModal profile={profile} onClose={() => setEditing(false)} />}
     </PlayerShell>
+  );
+}
+
+/** A friend or a request: avatar, name and handle, the actions on the right. */
+function FriendRow({ player, children }: { player: Profile; children: ReactNode }) {
+  const { t } = useLanguage();
+  return (
+    <div className="pk-friend">
+      <span className="pk-friend__avatar">
+        {player.avatar_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={player.avatar_url} alt="" />
+        ) : (
+          toInitials(player.full_name)
+        )}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="pk-friend__name">{player.full_name}</span>
+        <span className="pk-friend__meta">
+          {player.username ? `@${player.username} · ` : ""}
+          {t(`${player.reliability_score}% reliable`, `${player.reliability_score}% ታማኝ`)}
+        </span>
+      </span>
+      <span className="flex flex-wrap items-center justify-end gap-1.5">{children}</span>
+    </div>
   );
 }
 

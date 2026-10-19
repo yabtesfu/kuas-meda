@@ -29,6 +29,8 @@ import {
   getRatingsAboutPlayers,
 } from "@/lib/data/groups";
 import { getUserWithProfile } from "@/lib/auth/get-user";
+import { getFriendStates } from "@/lib/data/messages";
+import { GroupChatButton, MessageButton } from "@/components/player/chat-buttons";
 import { getConsoleCounts } from "@/lib/data/player";
 import {
   PlayerShell,
@@ -92,6 +94,7 @@ export default async function GroupDetailPage({
   const isMember = members.some(
     (m) => m.player_id === profile.id && m.status === "active",
   );
+  const myApplication = (group.applications ?? []).find((a) => a.player_id === profile.id);
   const score = computeMatchScore(player, group);
   const breakdown = computeMatchBreakdown(player, group);
   const spotsLeft = group.max_players - group.current_players;
@@ -109,6 +112,10 @@ export default async function GroupDetailPage({
       : Promise.resolve([]),
   ]);
   const myRatings = groupRatings.filter((r) => r.rated_by === profile.id);
+  const friendStates = await getFriendStates(
+    profile.id,
+    [...members.map((m) => m.player_id), ...pendingApplicants.map((a) => a.player_id), group.created_by].filter((id) => id !== profile.id),
+  );
 
   const breakdownRows = [
     { label: t("Distance", "ርቀት"), value: breakdown.distance },
@@ -487,6 +494,7 @@ export default async function GroupDetailPage({
               isCaptain={isOrganizer}
               isMember={isMember}
               myRatings={myRatings}
+              friends={friendStates}
               embedded
             />
 
@@ -586,6 +594,9 @@ export default async function GroupDetailPage({
                           {a.status === "pending" && (
                             <ApplicantActions applicationId={a.id} embedded />
                           )}
+                          {(a.status === "pending" || a.status === "accepted") && (
+                            <MessageButton otherId={a.player_id} />
+                          )}
                         </div>
                       </div>
                     );
@@ -671,9 +682,12 @@ export default async function GroupDetailPage({
                       "ተቀባይነት ያገኙ አመልካቾች እሺ እንዳሉ ወዲያውኑ ቦታ ይይዛሉ።",
                     )}
                   </p>
-                  <Link href="/dashboard/player/matches" className="pk-btn pk-btn--secondary pk-btn--sm">
-                    {t("My matches", "የእኔ ጨዋታዎች")}
-                  </Link>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <GroupChatButton groupId={group.id} />
+                    <Link href="/dashboard/player/matches" className="pk-btn pk-btn--secondary pk-btn--sm">
+                      {t("My matches", "የእኔ ጨዋታዎች")}
+                    </Link>
+                  </div>
                 </div>
               ) : isMember ? (
                 <div className="pk-empty">
@@ -685,12 +699,20 @@ export default async function GroupDetailPage({
                       "ጨዋታው ከክፍያው ጋር በእኔ ጨዋታዎች ስር ይገኛል።",
                     )}
                   </p>
-                  <Link href="/dashboard/player/matches" className="pk-btn pk-btn--primary pk-btn--sm">
-                    {t("My matches", "የእኔ ጨዋታዎች")}
-                  </Link>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <GroupChatButton groupId={group.id} />
+                    <MessageButton otherId={group.created_by} label={t("Message organizer", "አዘጋጁን መልዕክት")} />
+                  </div>
                 </div>
               ) : (
-                <ApplyToGroup groupId={group.id} full={isFull} embedded />
+                <>
+                  <ApplyToGroup groupId={group.id} full={isFull} embedded />
+                  {myApplication && myApplication.status !== "rejected" && (
+                    <div className="mt-3 flex justify-center">
+                      <MessageButton otherId={group.created_by} label={t("Message organizer", "አዘጋጁን መልዕክት")} />
+                    </div>
+                  )}
+                </>
               )}
             </section>
           </aside>

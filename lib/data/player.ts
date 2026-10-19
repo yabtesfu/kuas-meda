@@ -2,6 +2,7 @@ import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
 import { todayInAddis } from "@/lib/fields/availability";
+import { getUnreadMessageCount } from "@/lib/data/messages";
 import type { GroupDue, GroupRole, GroupStatus, GroupWithRelations } from "@/types/database";
 
 /**
@@ -441,6 +442,7 @@ export async function getFeaturedGroup(userId: string): Promise<FeaturedGroup | 
 export interface ConsoleCounts {
   duesOwed: number;
   notifCount: number;
+  unreadMessages: number;
 }
 
 /**
@@ -452,20 +454,22 @@ export interface ConsoleCounts {
  */
 export async function getConsoleCounts(userId: string): Promise<ConsoleCounts> {
   const supabase = await createClient();
-  if (!supabase) return { duesOwed: 0, notifCount: 0 };
+  if (!supabase) return { duesOwed: 0, notifCount: 0, unreadMessages: 0 };
 
-  const [duesRes, appsRes] = await Promise.all([
+  const [duesRes, appsRes, unreadMessages] = await Promise.all([
     supabase.from("group_dues").select("amount").eq("player_id", userId).eq("status", "unpaid"),
     supabase
       .from("group_applications")
       .select("id", { count: "exact", head: true })
       .eq("player_id", userId)
       .eq("status", "pending"),
+    getUnreadMessageCount(userId),
   ]);
 
   const unpaid = (duesRes.data as { amount: number }[] | null) ?? [];
   return {
     duesOwed: unpaid.reduce((sum, d) => sum + Number(d.amount), 0),
-    notifCount: (appsRes.count ?? 0) + unpaid.length,
+    notifCount: (appsRes.count ?? 0) + unpaid.length + unreadMessages,
+    unreadMessages,
   };
 }

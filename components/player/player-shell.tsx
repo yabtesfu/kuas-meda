@@ -16,7 +16,7 @@
 import Link from "next/link";
 import { createContext, useContext, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { Archive, Bell, Info, LifeBuoy, LogOut, Settings } from "lucide-react";
+import { Archive, Bell, Info, LifeBuoy, LogOut, MessageCircle, Settings } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { LogoutButton } from "@/components/logout-button";
 import { ConsoleFooter, CONTACT_EMAIL } from "@/components/console-footer";
@@ -43,6 +43,7 @@ export function PlayerShell({
   profile,
   duesOwed,
   notifCount,
+  unreadMessages = 0,
   title,
   titleAm,
   children,
@@ -50,6 +51,8 @@ export function PlayerShell({
   profile: Profile;
   duesOwed: number;
   notifCount: number;
+  /** Badges the Messages door in the rail and the phone menu. */
+  unreadMessages?: number;
   /** Names the page for assistive tech only; nothing in the chrome draws it. */
   title?: string;
   titleAm?: string;
@@ -73,7 +76,7 @@ export function PlayerShell({
     toInitials(profile.full_name)
   );
   const bottomNav = playerNav.filter(
-    (n) => !["/applications", "/dashboard/player/payments"].includes(n.href),
+    (n) => !["/applications", "/messages", "/dashboard/player/payments"].includes(n.href),
   );
 
   const bell = (
@@ -101,6 +104,7 @@ export function PlayerShell({
       viewHref="/profile"
       theme
       items={[
+        { href: "/messages", icon: MessageCircle, label: t("Messages", "መልዕክቶች"), phoneOnly: true, badge: unreadMessages },
         { href: "/profile?edit=1", icon: Settings, label: t("Settings", "ቅንብሮች") },
         { href: "/profile/archive", icon: Archive, label: t("Archive", "ማህደር") },
         { href: "/support", icon: LifeBuoy, label: t("Support", "ድጋፍ") },
@@ -138,6 +142,9 @@ export function PlayerShell({
                         <Icon className="h-[18px] w-[18px]" />
                       </span>
                       <span className="pk-nav__label">{label}</span>
+                      {item.href === "/messages" && unreadMessages > 0 && (
+                        <span className="pk-nav__badge">{unreadMessages}</span>
+                      )}
                     </Link>
                   );
                 })}

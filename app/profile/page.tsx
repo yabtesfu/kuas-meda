@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/require-role";
 import { getOwnStories, getStoryArchive } from "@/lib/data/stories";
 import { getPlayerStats } from "@/lib/data/player";
+import { getFriendships } from "@/lib/data/messages";
 import { ProfileForm } from "./profile-form";
 import { PlayerProfile } from "./player-profile";
 
@@ -34,13 +35,17 @@ export default async function ProfilePage({
   // Players get the console profile (banner, stats, stories, history);
   // operators keep the plain form.
   if (profile.role === "player") {
-    const stats = await getPlayerStats(user.id, profile.created_at);
+    const [stats, friends] = await Promise.all([
+      getPlayerStats(user.id, profile.created_at),
+      getFriendships(user.id),
+    ]);
     return (
       <PlayerProfile
         profile={profile}
         stories={stories}
         archive={archive}
         stats={stats}
+        friends={friends}
         openEditor={openEditor}
       />
     );

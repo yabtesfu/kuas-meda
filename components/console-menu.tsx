@@ -13,6 +13,9 @@ export interface ConsoleMenuItem {
   href: string;
   icon: LucideIcon;
   label: string;
+  /** Only where the rail is hidden, so a rail door is never drawn twice. */
+  phoneOnly?: boolean;
+  badge?: number;
 }
 
 /**
@@ -113,11 +116,12 @@ export function ConsoleMenu({
               key={item.href}
               href={item.href}
               role="menuitem"
-              className="pk-me__item"
+              className={cn("pk-me__item", item.phoneOnly && "pk-me__item--phone")}
               onClick={() => setOpen(false)}
             >
               <item.icon />
               {item.label}
+              {item.badge ? <span className="pk-me__badge">{item.badge}</span> : null}
             </Link>
           ))}
           {theme && (

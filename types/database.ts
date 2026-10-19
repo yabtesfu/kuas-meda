@@ -345,3 +345,41 @@ export interface SupportRequest {
   user_id: string | null;
   created_at: string;
 }
+
+/** A friend request from `requester_id` to `addressee_id`; accepted rows are friendships. */
+export interface Friendship {
+  id: string;
+  requester_id: string;
+  addressee_id: string;
+  status: "pending" | "accepted";
+  created_at: string;
+  responded_at: string | null;
+  requester?: Profile | null;
+  addressee?: Profile | null;
+}
+
+/** A direct chat between two players, or a squad chat tied to a group. */
+export interface Conversation {
+  id: string;
+  kind: "direct" | "group";
+  group_id: string | null;
+  created_by: string | null;
+  created_at: string;
+  last_message_at: string;
+}
+
+export interface ConversationMember {
+  conversation_id: string;
+  player_id: string;
+  joined_at: string;
+  last_read_at: string;
+  player?: Profile | null;
+}
+
+export interface Message {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  body: string;
+  created_at: string;
+}

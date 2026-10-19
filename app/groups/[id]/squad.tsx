@@ -20,6 +20,8 @@ import { Badge } from "@/components/ui/badge";
 import { StarInput } from "@/components/rating-stars";
 import { useT } from "@/lib/i18n";
 import { cn, initials } from "@/lib/utils";
+import { FriendButton, MessageButton } from "@/components/player/chat-buttons";
+import type { FriendState } from "@/lib/data/messages";
 import type { GroupMember, Profile, Rating } from "@/types/database";
 import {
   removeMemberAsCaptain,
@@ -50,6 +52,7 @@ export function Squad({
   isCaptain,
   isMember,
   myRatings,
+  friends,
   embedded = false,
 }: {
   groupId: string;
@@ -58,6 +61,8 @@ export function Squad({
   isCaptain: boolean;
   isMember: boolean;
   myRatings: Rating[];
+  /** Where the viewer stands with each member, for the friend pill. */
+  friends?: Record<string, { state: FriendState; id: string | null }>;
   embedded?: boolean;
 }) {
   const t = useT();
@@ -76,6 +81,7 @@ export function Squad({
       isMember={isMember}
       alreadyRated={ratedIds.has(m.player_id)}
       myRating={myRatings.find((r) => r.rated_player_id === m.player_id) ?? null}
+      friend={friends?.[m.player_id]}
       embedded={embedded}
     />
   ));
@@ -222,6 +228,7 @@ function MemberCard({
   isMember,
   alreadyRated,
   myRating,
+  friend,
   embedded,
 }: {
   groupId: string;
@@ -231,6 +238,7 @@ function MemberCard({
   isMember: boolean;
   alreadyRated: boolean;
   myRating: Rating | null;
+  friend?: { state: FriendState; id: string | null };
   embedded: boolean;
 }) {
   const t = useT();
@@ -239,14 +247,20 @@ function MemberCard({
   const isSelf = member.player_id === viewerId;
   const canRate = isMember && !isSelf;
   const canRemove = isCaptain && !isSelf;
+  // Squad mates can message each other; anyone signed in can ask to be friends.
+  const canChat = (isMember || isCaptain) && !isSelf;
 
-  const actions = (canRate || canRemove) && (
+  const actions = (canRate || canRemove || (embedded && !isSelf)) && (
     <div
       className={cn(
         "mt-3 flex flex-wrap gap-1.5 pt-3",
         embedded ? "border-t border-[var(--pk-line)]" : "border-t border-border",
       )}
     >
+      {embedded && !isSelf && friend && (
+        <FriendButton otherId={member.player_id} state={friend.state} friendshipId={friend.id} />
+      )}
+      {embedded && canChat && <MessageButton otherId={member.player_id} />}
       {canRate && (
         <>
           <Pill

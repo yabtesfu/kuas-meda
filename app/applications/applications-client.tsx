@@ -30,6 +30,7 @@ import type {
   Profile,
 } from "@/types/database";
 import { withdrawApplication } from "@/app/groups/actions";
+import { MessageButton } from "@/components/player/chat-buttons";
 
 export function ApplicationsList({
   profile,
@@ -197,17 +198,22 @@ export function ApplicationsList({
                 )}
               </div>
 
-              {a.status === "pending" && (
-                <button
-                  type="button"
-                  className="pk-btn pk-btn--secondary pk-btn--sm shrink-0"
-                  disabled={pending}
-                  onClick={() => withdraw(a.id)}
-                >
-                  {withdrawing === a.id && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  {t("Withdraw", "አንሳ")}
-                </button>
-              )}
+              <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                {(a.status === "pending" || a.status === "accepted") && a.group && (
+                  <MessageButton otherId={a.group.created_by} label={t("Message organizer", "አዘጋጁን መልዕክት")} />
+                )}
+                {a.status === "pending" && (
+                  <button
+                    type="button"
+                    className="pk-btn pk-btn--secondary pk-btn--sm"
+                    disabled={pending}
+                    onClick={() => withdraw(a.id)}
+                  >
+                    {withdrawing === a.id && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                    {t("Withdraw", "አንሳ")}
+                  </button>
+                )}
+              </div>
             </div>
           ))
         )}

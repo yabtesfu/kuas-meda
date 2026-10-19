@@ -26,6 +26,7 @@ const isSupabaseEnabled =
 const PROTECTED_PREFIXES = [
   "/dashboard",
   "/applications",
+  "/messages",
   "/profile",
   "/groups/create",
 ];
