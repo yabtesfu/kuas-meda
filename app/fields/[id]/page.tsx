@@ -133,9 +133,11 @@ export default async function FieldDetailPage({
           {t("All fields", "ሁሉም ሜዳዎች")}
         </Link>
 
-        <div className="mt-3.5 flex flex-wrap items-start gap-[26px]">
-          {/* ---- content column ---- */}
-          <div className="min-w-[min(480px,100%)] flex-[1.65]">
+        {/* A grid, so on a phone the booking rail follows the field's facts and
+            comes before the map, the reviews and the groups. */}
+        <div className="mt-3.5 grid items-start gap-[26px] lg:grid-cols-[minmax(0,1.65fr)_minmax(340px,1fr)]">
+          {/* ---- the field ---- */}
+          <div className="min-w-0">
             <FieldGallery
               name={field.name}
               cover={field.image_url}
@@ -192,9 +194,72 @@ export default async function FieldDetailPage({
               <Stat label={t("Open this week", "በዚህ ሳምንት ክፍት")} value={`${weekOpen} ${t("slots", "ሰዓቶች")}`} />
             </div>
 
+          </div>
+
+          {/* ---- booking rail ---- */}
+          <aside className="min-w-0 lg:sticky lg:top-[76px] lg:col-start-2 lg:row-span-2">
+            <BookingPanel
+              slots={weekSlots}
+              todayIso={todayIso}
+              bookable={bookable}
+              canBook={canBook}
+              loginHref="/login"
+            />
+
+            <div className="mt-3.5 rounded-[20px] border border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-card))] p-[17px]">
+              <h2 lang="tr" className="m-0 text-[13px] font-bold uppercase tracking-[0.03em]">
+                {t("Managed by", "የሚተዳደረው በ")}
+              </h2>
+              {operator ? (
+                <>
+                  <div className="mt-[11px] flex items-center gap-[11px]">
+                    <span className="grid h-[42px] w-[42px] place-items-center rounded-full border border-[hsl(var(--kmf-line))] bg-navy text-[14px] font-bold text-white">
+                      {initials(operator.full_name)}
+                    </span>
+                    <div>
+                      <p className="m-0 text-[14px] font-bold">{operator.full_name}</p>
+                      <p className="m-0 mt-px text-[12px] text-[hsl(var(--kmf-faint))]">
+                        {t("Field operator", "የሜዳ አስተዳዳሪ")}
+                      </p>
+                    </div>
+                  </div>
+                  {operator.rating_count > 0 ? (
+                    <div className="mt-2.5 flex items-center gap-1.5">
+                      <Stars score={operator.rating} size={12} />
+                      <span className="text-[12.5px] font-semibold text-[hsl(var(--kmf-muted))]">
+                        {operator.rating.toFixed(1)} ({operator.rating_count})
+                      </span>
+                    </div>
+                  ) : null}
+                  {operator.phone_number ? (
+                    <p className="m-0 mt-[11px] flex items-center gap-[7px] text-[13px] text-[hsl(var(--kmf-muted))]">
+                      <PhoneIcon className="h-[13px] w-[13px]" />
+                      {operator.phone_number}
+                    </p>
+                  ) : null}
+                  <OperatorFeedback
+                    operator={operator}
+                    fieldId={field.id}
+                    canReview={Boolean(isPlayer && user)}
+                    myReview={myOperatorReview}
+                  />
+                </>
+              ) : (
+                <p className="m-0 mt-[11px] text-[13px] text-[hsl(var(--kmf-faint))]">
+                  {t(
+                    "No operator has been assigned to this pitch yet.",
+                    "ለዚህ ሜዳ እስካሁን አስተዳዳሪ አልተመደበም",
+                  )}
+                </p>
+              )}
+            </div>
+          </aside>
+
+          {/* ---- map, reviews and groups ---- */}
+          <div className="min-w-0 lg:col-start-1">
             {hasCoords ? (
               <>
-                <h2 lang="tr" className="m-0 mt-[30px] flex items-center gap-2 text-[16px] font-bold uppercase tracking-[0.03em]">
+                <h2 lang="tr" className="m-0 flex items-center gap-2 text-[16px] font-bold uppercase tracking-[0.03em]">
                   <PinIcon className="h-[17px] w-[17px] text-pitch-light" />
                   {t("Location", "አካባቢ")}
                 </h2>
@@ -283,65 +348,6 @@ export default async function FieldDetailPage({
               </>
             ) : null}
           </div>
-
-          {/* ---- booking rail ---- */}
-          <aside className="sticky top-[76px] min-w-[min(340px,100%)] flex-1">
-            <BookingPanel
-              slots={weekSlots}
-              todayIso={todayIso}
-              bookable={bookable}
-              canBook={canBook}
-              loginHref="/login"
-            />
-
-            <div className="mt-3.5 rounded-[20px] border border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-card))] p-[17px]">
-              <h2 lang="tr" className="m-0 text-[13px] font-bold uppercase tracking-[0.03em]">
-                {t("Managed by", "የሚተዳደረው በ")}
-              </h2>
-              {operator ? (
-                <>
-                  <div className="mt-[11px] flex items-center gap-[11px]">
-                    <span className="grid h-[42px] w-[42px] place-items-center rounded-full border border-[hsl(var(--kmf-line))] bg-navy text-[14px] font-bold text-white">
-                      {initials(operator.full_name)}
-                    </span>
-                    <div>
-                      <p className="m-0 text-[14px] font-bold">{operator.full_name}</p>
-                      <p className="m-0 mt-px text-[12px] text-[hsl(var(--kmf-faint))]">
-                        {t("Field operator", "የሜዳ አስተዳዳሪ")}
-                      </p>
-                    </div>
-                  </div>
-                  {operator.rating_count > 0 ? (
-                    <div className="mt-2.5 flex items-center gap-1.5">
-                      <Stars score={operator.rating} size={12} />
-                      <span className="text-[12.5px] font-semibold text-[hsl(var(--kmf-muted))]">
-                        {operator.rating.toFixed(1)} ({operator.rating_count})
-                      </span>
-                    </div>
-                  ) : null}
-                  {operator.phone_number ? (
-                    <p className="m-0 mt-[11px] flex items-center gap-[7px] text-[13px] text-[hsl(var(--kmf-muted))]">
-                      <PhoneIcon className="h-[13px] w-[13px]" />
-                      {operator.phone_number}
-                    </p>
-                  ) : null}
-                  <OperatorFeedback
-                    operator={operator}
-                    fieldId={field.id}
-                    canReview={Boolean(isPlayer && user)}
-                    myReview={myOperatorReview}
-                  />
-                </>
-              ) : (
-                <p className="m-0 mt-[11px] text-[13px] text-[hsl(var(--kmf-faint))]">
-                  {t(
-                    "No operator has been assigned to this pitch yet.",
-                    "ለዚህ ሜዳ እስካሁን አስተዳዳሪ አልተመደበም",
-                  )}
-                </p>
-              )}
-            </div>
-          </aside>
         </div>
       </section>
     </div>

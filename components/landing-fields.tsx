@@ -65,6 +65,7 @@ export function LandingFields() {
         src={field.image_url ?? "/field-photos/cmc-football-pitch/card.webp"}
         alt=""
         fill
+        draggable={false}
         sizes="(max-width: 900px) 42vw, 18rem"
         className={styles.cover}
       />
@@ -88,6 +89,7 @@ export function LandingFields() {
         alt=""
         aria-hidden
         fill
+        draggable={false}
         sizes="14rem"
         className={styles.scatter}
         style={{

@@ -8,7 +8,8 @@
 // structured (tight title, square chips, dot grid, sky blue), operators are
 // operational (tracked caps title, outlined chips, slot grid, floodlight
 // amber). The role hue runs through the kicker, the chips, the pattern, the
-// button and its hover glow.
+// button and its hover glow. The cards read the theme: on the light canvas the
+// photograph fades under a pale wash and the type turns to ink.
 //
 // Motion: the title rises word by word and the cards are dealt in one after
 // another, each settling its photo, then its copy, rows and button (the
@@ -110,7 +111,7 @@ export function BuiltForEveryone() {
       ],
       cta: t("List your field", "ሜዳዎን ይዘርዝሩ"),
       ctaIcon: ClipboardList,
-      href: "/support",
+      href: "/login",
     },
   ];
 
@@ -150,6 +151,7 @@ export function BuiltForEveryone() {
                       fill
                       sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 430px"
                       className={styles.photo}
+                      draggable={false}
                       loading="eager"
                       style={{ objectPosition: role.position }}
                     />

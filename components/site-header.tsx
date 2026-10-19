@@ -8,7 +8,6 @@ import {
   Home,
   Info,
   LifeBuoy,
-  LogIn,
   MapPin,
   Menu,
   X,
@@ -206,20 +205,12 @@ export function SiteHeader() {
           {user ? (
             <LogoutButton size="sm" className="site-nav-cta" />
           ) : (
-            <>
-              <Button asChild variant="ghost" size="sm" className="site-nav-auth-link site-nav-gothic">
-                <Link href="/login">
-                  <LogIn className="h-4 w-4" />
-                  {t("Log in", "ይግቡ")}
-                </Link>
-              </Button>
-              <Button asChild size="sm" className="site-nav-cta site-nav-gothic site-nav-gothic--plain">
-                <Link href="/signup">
-                  {t("Get started", "ይጀምሩ")}
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-            </>
+            <Button asChild size="sm" className="site-nav-cta site-nav-gothic site-nav-gothic--plain">
+              <Link href="/join">
+                {t("Join now", "አሁን ይቀላቀሉ")}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
           )}
         </div>
 
@@ -268,7 +259,7 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="mt-3 grid gap-2 border-t border-current/10 pt-3 sm:grid-cols-2">
+        <div className="mt-3 grid gap-2 border-t border-current/10 pt-3">
           {user ? (
             <LogoutButton
               tabIndex={open ? 0 : -1}
@@ -276,20 +267,12 @@ export function SiteHeader() {
               onLoggedOut={() => setOpen(false)}
             />
           ) : (
-            <>
-              <Button asChild variant="outline" tabIndex={open ? 0 : -1} className="rounded-full site-nav-gothic">
-                <Link href="/login" onClick={() => setOpen(false)}>
-                  <LogIn className="h-4 w-4" />
-                  {t("Log in", "ይግቡ")}
-                </Link>
-              </Button>
-              <Button asChild tabIndex={open ? 0 : -1} className="rounded-full site-nav-gothic site-nav-gothic--plain">
-                <Link href="/signup" onClick={() => setOpen(false)}>
-                  {t("Get started", "ይጀምሩ")}
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-            </>
+            <Button asChild tabIndex={open ? 0 : -1} className="rounded-full site-nav-gothic site-nav-gothic--plain">
+              <Link href="/join" onClick={() => setOpen(false)}>
+                {t("Join now", "አሁን ይቀላቀሉ")}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
           )}
         </div>
       </div>

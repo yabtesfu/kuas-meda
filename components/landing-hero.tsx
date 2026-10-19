@@ -130,6 +130,7 @@ export function LandingHero() {
                   src={slide.src}
                   alt={t(slide.en, slide.am)}
                   fill
+                  draggable={false}
                   priority={index === 0}
                   sizes="100vw"
                   quality={82}

@@ -53,7 +53,35 @@ type HeroCollageProps = {
   onPickDay: (index: number) => void;
   onPickSegment: (segment: Segment) => void;
   pin: MapField | null;
+  /** "phone" stacks the same pieces around a portrait photo for narrow screens. */
+  layout?: "desktop" | "phone";
 };
+
+/* Where each piece hangs off the photo, per layout. */
+const PLACE = {
+  desktop: {
+    stage: "pb-[13%] pt-[14%]",
+    photo: "aspect-[16/9]",
+    calendar: "left-0 top-0 w-[clamp(206px,38%,254px)] [--kmx:-14%] [--kmy:-32%] min-[1360px]:[--kmx:-55%] min-[1360px]:[--kmy:-55%]",
+    map: "bottom-[2%] right-[2%] w-[36%]",
+    clock: "right-[-4%] top-[24%] h-[94px] w-[94px]",
+    shield: "left-[38%] top-[-11%] h-[110px] w-[94px]",
+    ball: "left-[-3%] top-[68%] h-[46px] w-[46px] min-[1360px]:top-[46%]",
+    whistle: "right-[4%] top-[16%] h-[42px] w-[42px]",
+    boots: "bottom-[-4%] left-[54%] h-[42px] w-[42px]",
+  },
+  phone: {
+    stage: "pb-[10%] pt-[16%]",
+    photo: "aspect-[4/5]",
+    calendar: "left-0 top-0 w-[68%] [--kmx:-4%] [--kmy:-12%]",
+    map: "bottom-[3%] right-[-2%] w-[48%]",
+    clock: "right-[-4%] top-[34%] h-[76px] w-[76px]",
+    shield: "right-[10%] top-[-10%] h-[92px] w-[80px]",
+    ball: "left-[-3%] top-[64%] h-[42px] w-[42px]",
+    whistle: "right-[6%] top-[62%] h-[38px] w-[38px]",
+    boots: "bottom-[-4%] left-[26%] h-[38px] w-[38px]",
+  },
+} as const;
 
 const SEGMENTS: { value: Segment; label: string; Icon: (() => ReactNode) | null }[] = [
   { value: "any", label: "Any", Icon: null },
@@ -77,8 +105,10 @@ export function HeroCollage({
   onPickDay,
   onPickSegment,
   pin,
+  layout = "desktop",
 }: HeroCollageProps) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const at = PLACE[layout];
   // Below `lg` the carousel is the visible hero and this collage is
   // display:none - which never intersects, so the loop below never starts.
   const inView = useInView(stageRef);
@@ -266,20 +296,18 @@ export function HeroCollage({
   return (
     <div
       ref={stageRef}
-      className="km-stage km-fade-up relative w-full pb-[13%] pt-[14%]"
+      className={`km-stage km-fade-up relative w-full ${at.stage}`}
       style={{ animationDelay: "0.18s" }}
     >
       {/* The big photo defines the frame; everything else is positioned
           against its corners. 16/9 is the file's native ratio (1672x941), so
-          object-cover has nothing to crop. */}
-      <div className="relative aspect-[16/9] w-full">
+          object-cover has nothing to crop on desktop; the phone crops it to a
+          portrait so the pieces have room around it. */}
+      <div className={`relative w-full ${at.photo}`}>
       {/* 1 - the availability calendar; drives the whole directory. Styled to
           the glassy template card: ball mark and block month, bookable chip,
           raised day tiles with a glowing selected day, icon segment pills. */}
-      <div
-        className="km-orb absolute left-0 top-0 z-[6] w-[clamp(206px,38%,254px)] [--kmx:-14%] [--kmy:-32%] min-[1360px]:[--kmx:-55%] min-[1360px]:[--kmy:-55%]"
-        data-o="1"
-      >
+      <div className={`km-orb absolute z-[6] ${at.calendar}`} data-o="1">
         <div className="relative overflow-hidden rounded-[16px] border border-[#4ade80]/35 bg-[hsl(var(--kmf-panel))] p-[12px_13px] shadow-[0_0_34px_rgba(34,197,94,0.16),0_18px_44px_hsl(var(--kmf-shadow)/var(--kmf-shadow-a))]">
           {/* pitch corner lines, faint, top right like the template */}
           <svg
@@ -391,9 +419,10 @@ export function HeroCollage({
             // Below `lg` this collage is display:none but the browser would still
             // fetch it. The 1px branch makes it pick the smallest candidate there
             // instead of a full-viewport rendition nobody ever sees.
-            sizes="(min-width: 1024px) 720px, 1px"
+            sizes={layout === "phone" ? "(max-width: 1023px) 92vw, 1px" : "(min-width: 1024px) 720px, 1px"}
             quality={82}
             placeholder="blur"
+            draggable={false}
             className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.045]"
             priority
           />
@@ -406,7 +435,7 @@ export function HeroCollage({
 
       {/* 4 - the field's location: a tilted satellite slab, read like a map
           laid on a table, with a standing pin bobbing over the spot */}
-      <div className="km-orb absolute bottom-[2%] right-[2%] z-[4] w-[36%]" data-o="4">
+      <div className={`km-orb absolute z-[4] ${at.map}`} data-o="4">
         <div className="[perspective:640px]">
           <div className="relative aspect-[16/10] overflow-hidden rounded-[14px] border border-[hsl(var(--kmf-line))] shadow-[0_26px_44px_hsl(var(--kmf-shadow)/0.55)] [transform:rotateX(48deg)_rotateZ(-8deg)]">
             {pin ? <KmMap fields={[pin]} single mini ariaLabel="" /> : null}
@@ -421,7 +450,7 @@ export function HeroCollage({
 
       {/* Status badges - block letters inside the shape of what they say:
           a ticking clock face and a shield. Same drift and grab as the rest. */}
-      <div className="km-orb absolute right-[-4%] top-[24%] z-[7] h-[94px] w-[94px]" data-o="8">
+      <div className={`km-orb absolute z-[7] ${at.clock}`} data-o="8">
         <div
           className={`relative grid h-full w-full place-items-center rounded-full border-2 border-white/70 ${GLOSS_GREEN} text-white shadow-[0_0_28px_rgba(34,197,94,.45),0_14px_30px_hsl(var(--kmf-shadow)/0.45),inset_0_1px_0_rgba(255,255,255,.4)]`}
         >
@@ -464,7 +493,7 @@ export function HeroCollage({
           </span>
         </div>
       </div>
-      <div className="km-orb absolute left-[38%] top-[-11%] z-[7] h-[110px] w-[94px]" data-o="9">
+      <div className={`km-orb absolute z-[7] ${at.shield}`} data-o="9">
         <svg
           viewBox="0 0 96 112"
           aria-hidden
@@ -498,13 +527,13 @@ export function HeroCollage({
       </div>
 
       {/* 5, 6, 7 - kit chips */}
-      <IconOrb o={5} title="Match ball" className="left-[-3%] top-[68%] h-[46px] w-[46px] min-[1360px]:top-[46%]">
+      <IconOrb o={5} title="Match ball" className={at.ball}>
         <BallIcon />
       </IconOrb>
-      <IconOrb o={6} title="Referee whistle" className="right-[4%] top-[16%] h-[42px] w-[42px]">
+      <IconOrb o={6} title="Referee whistle" className={at.whistle}>
         <WhistleIcon />
       </IconOrb>
-      <IconOrb o={7} title="Boots" className="bottom-[-4%] left-[54%] h-[42px] w-[42px]">
+      <IconOrb o={7} title="Boots" className={at.boots}>
         <BootsIcon />
       </IconOrb>
       </div>

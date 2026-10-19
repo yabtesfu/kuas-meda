@@ -201,12 +201,6 @@ export async function AboutContent({
               text={t("Built for better", "ለተሻለ የተደራጁ")}
               accent={t("organized matches", "ጨዋታዎች የተሰራ")}
             />
-            <p className="about-final__sub about-final__in">
-              {t(
-                "We are building a smarter way for players to find fields, join groups, reserve time slots, and turn everyday football into a better organized community experience.",
-                "ተጫዋቾች ሜዳዎችን እንዲያገኙ፣ ቡድኖችን እንዲቀላቀሉ፣ የሰዓት ክፍተቶችን እንዲይዙ እና የዕለት ተዕለት እግር ኳስን ወደ በተሻለ የተደራጀ የማህበረሰብ ተሞክሮ እንዲቀይሩ ብልጥ መንገድ እየገነባን ነው",
-              )}
-            </p>
             <Link href="/fields" className="km-btn km-btn-split about-final__cta about-final__in">
               {t("Explore fields", "ሜዳዎችን ይመልከቱ")}
               <span className="km-chip" aria-hidden>→</span>

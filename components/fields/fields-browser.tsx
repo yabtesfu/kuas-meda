@@ -9,8 +9,10 @@
 //
 // Two skins share this state. Guests get the marketing directory on the kmf
 // tokens; a signed in player gets the same directory inside the console on
-// the pk tokens, where the filter bar is a card, the day and time picks are
-// pill chips and every field is a card with a Book pill.
+// the pk tokens, from the player templates: a week strip beside the time
+// chips, a search pill with the filter menus, then every field as a photo
+// tile with a Tonight tile up front, a four column grid on desktop and a two
+// column bento on a phone.
 //
 // Copy arrives already translated from the server component, which is where
 // getServerT lives. The console skin translates its own chrome, because that
@@ -21,17 +23,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
-  CalendarDays,
+  ArrowUpRight,
   Check,
   ChevronDown as ChevronDownIcon,
-  Clock,
-  MapPin,
-  RotateCcw,
   Search,
-  Star,
 } from "lucide-react";
 import { HeroCollage } from "./hero-collage";
-import { HeroMobile } from "./hero-mobile";
 import type { MapField } from "./km-map";
 import type { FieldWithWeek } from "@/lib/data/fields";
 import {
@@ -39,6 +36,7 @@ import {
   byDate,
   describeDay,
   inSegment,
+  segmentOf,
   shortTime,
   type DayCell,
   type Segment,
@@ -119,12 +117,11 @@ const PAUSED_LINE_CONSOLE: Record<string, string> = {
 const priceLabel = (price: number) =>
   price >= 1000 ? `${Math.round(price / 100) / 10}k` : String(price);
 
-/* ---- console chip styles ---- */
+/* ---- console chip styles: the template's 44px pills ---- */
 const PK_CHIP =
-  "inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[0.78rem] font-bold transition-colors";
+  "inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 text-[0.82rem] font-semibold transition-colors";
 const PK_CHIP_OFF =
-  "border-[var(--pk-line-2)] bg-[var(--pk-input)] text-[var(--pk-muted)] hover:border-[rgba(34,197,94,0.4)] hover:text-[var(--pk-green)]";
-const PK_CHIP_SOLID = "border-[var(--pk-green)] bg-[var(--pk-green)] text-white";
+  "border-[var(--pk-line-2)] bg-[var(--pk-card)] text-[var(--pk-ink)] hover:border-[rgba(34,197,94,0.4)]";
 const PK_CHIP_TINT = "border-[var(--pk-green)] bg-[var(--pk-active)] text-[var(--pk-green)]";
 
 export function FieldsBrowser({
@@ -147,6 +144,7 @@ export function FieldsBrowser({
   const [dayIndex, setDayIndex] = useState(0);
   const [segment, setSegment] = useState<Segment>("any");
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
 
   // The console's header search lands on this same route with a new ?q=, and
@@ -156,25 +154,16 @@ export function FieldsBrowser({
     setQuery(initialQuery);
   }, [initialQuery]);
 
-  // Scroll position drives the collage parallax (see .km-orb inline translate).
-  // The console has no collage, so it leaves the document alone.
+  // One click anywhere outside closes any open dropdown or the filter sheet.
   useEffect(() => {
-    if (embedded) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const onScroll = () =>
-      document.documentElement.style.setProperty("--ksy", String(window.scrollY));
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [embedded]);
-
-  // One click anywhere outside closes any open dropdown.
-  useEffect(() => {
-    if (!openMenu) return;
-    const close = () => setOpenMenu(null);
+    if (!openMenu && !sheetOpen) return;
+    const close = () => {
+      setOpenMenu(null);
+      setSheetOpen(false);
+    };
     document.addEventListener("click", close);
     return () => document.removeEventListener("click", close);
-  }, [openMenu]);
+  }, [openMenu, sheetOpen]);
 
   const week = useMemo(() => bookableWeek(todayIso), [todayIso]);
   const selectedDay = week[dayIndex] ?? week[0];
@@ -377,104 +366,89 @@ export function FieldsBrowser({
   /* console skin                                                            */
   /* ====================================================================== */
   if (embedded) {
-    const segmentLabel = SEGMENT_OPTIONS.find((s) => s.value === segment);
-    const countLine = t(
-      `${results.length} ${results.length === 1 ? "field" : "fields"}`,
-      `${results.length} ${results.length === 1 ? "ሜዳ" : "ሜዳዎች"}`,
-    );
     const whenLine =
       dayIndex === 0
         ? t("today", "ዛሬ")
         : t(`on ${selectedDay.short}`, `በ${AM_DAYS[selectedDay.weekday]}`);
-    const openLine = t(
-      `${openToday} with open slots ${whenLine}`,
-      `${openToday} ${whenLine} ክፍት ሰዓት ያላቸው`,
+    const dateLine = new Date(`${selectedDay.iso}T12:00:00Z`).toLocaleDateString(
+      lang === "am" ? "am-ET" : "en-US",
+      { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" },
     );
-    const onlyLine =
-      segment !== "any" && segmentLabel
-        ? ` · ${t(`${segmentLabel.label.toLowerCase()} only`, `${segmentLabel.am} ብቻ`)}`
-        : "";
+    // Tonight: every slot still open this evening across the directory.
+    const tonight = fields.flatMap((f) =>
+      f.week_slots
+        .filter((sl) => sl.date === todayIso && sl.status === "available" && segmentOf(sl.start_time) === "evening")
+        .map((sl) => ({ field: f, slot: sl })),
+    );
+    const tonightRange = tonight.length
+      ? `${shortTime(tonight.reduce((m, x) => (x.slot.start_time < m ? x.slot.start_time : m), tonight[0].slot.start_time))} ${t("to", "እስከ")} ${shortTime(tonight.reduce((m, x) => (x.slot.end_time > m ? x.slot.end_time : m), tonight[0].slot.end_time))}`
+      : "";
+    const tonightPhoto = tonight.find((x) => x.field.image_url)?.field.image_url;
+    const areaMenu = menus.find((m) => m.id === "area")!;
+    const consoleMenus = menus.filter((m) => m.id !== "rating");
 
     return (
-      <div className="flex flex-col gap-5">
-        {/* ---- day, time and filters ---- */}
-        <section className="pk-card">
-          <div className="pk-card__head pk-card__head--between">
-            <div>
-              <span className="pk-card__icon">
-                <CalendarDays className="h-4 w-4" />
-              </span>
-              <div>
-                <h2 className="pk-card__title">{t("Pick a day", "ቀን ይምረጡ")}</h2>
-                <p className="pk-card__desc">
-                  {t(
-                    "Open slots follow the day and time you pick.",
-                    "ክፍት ሰዓቶች በመረጡት ቀን እና ሰዓት ይለወጣሉ።",
-                  )}
-                </p>
-              </div>
-            </div>
-            {filtersActive && (
-              <button type="button" onClick={clearFilters} className="pk-ghostbtn">
-                <RotateCcw className="h-3.5 w-3.5" />
-                {copy.clearFilters}
-              </button>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
+      <div className="pk-fb">
+        {/* ---- the week beside the time of day ---- */}
+        <div className="pk-fb__bar">
+          <div className="pk-fb__days">
             {week.map((d, i) => {
               const on = i === dayIndex;
+              const weekend = d.weekday === 0 || d.weekday === 6;
               return (
                 <button
                   key={d.iso}
                   type="button"
                   onClick={() => setDayIndex(i)}
                   aria-pressed={on}
-                  title={d.label}
-                  className={`${PK_CHIP} ${on ? PK_CHIP_SOLID : PK_CHIP_OFF}`}
+                  title={`${d.label} · ${openByDay[i]} ${t("open", "ክፍት")}`}
+                  className={`pk-fb__day ${on ? "is-on" : ""} ${weekend ? "is-weekend" : ""}`}
                 >
-                  {dayName(d, i)}
-                  <span
-                    className={[
-                      "rounded-full px-1.5 text-[0.62rem] font-bold leading-4",
-                      on ? "bg-white/20 text-white" : "bg-[var(--pk-active)] text-[var(--pk-green)]",
-                    ].join(" ")}
-                  >
-                    {openByDay[i]}
-                  </span>
-                </button>
-              );
-            })}
-            <span aria-hidden className="mx-1 h-6 w-px bg-[var(--pk-line-2)]" />
-            {SEGMENT_OPTIONS.map((seg) => {
-              const on = segment === seg.value;
-              return (
-                <button
-                  key={seg.value}
-                  type="button"
-                  onClick={() => setSegment(seg.value)}
-                  aria-pressed={on}
-                  className={`${PK_CHIP} ${on ? PK_CHIP_TINT : PK_CHIP_OFF}`}
-                >
-                  {t(seg.label, seg.am)}
+                  <small>{dayName(d, i)}</small>
+                  <b>{d.dayOfMonth}</b>
                 </button>
               );
             })}
           </div>
+          <div className="pk-fb__chips">
+            {SEGMENT_OPTIONS.map((seg) => (
+              <button
+                key={seg.value}
+                type="button"
+                onClick={() => setSegment(seg.value)}
+                aria-pressed={segment === seg.value}
+                className={`pk-fb__chip ${segment === seg.value ? "is-on" : ""}`}
+              >
+                {t(seg.label, seg.am)}
+              </button>
+            ))}
+            {FIELD_TYPES.map((ty) => (
+              <button
+                key={ty}
+                type="button"
+                onClick={() => setSize(size === ty ? "all" : ty)}
+                aria-pressed={size === ty}
+                className={`pk-fb__chip pk-fb__chip--phone ${size === ty ? "is-on" : ""}`}
+              >
+                {ty}
+              </button>
+            ))}
+          </div>
+        </div>
 
-          <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-[var(--pk-line)] pt-3.5">
-            <label className="relative min-w-[200px] flex-1 sm:w-[240px] sm:flex-none">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--pk-faint)]" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={copy.searchPlaceholder}
-                aria-label={copy.searchPlaceholder}
-                className="h-9 w-full rounded-full border border-[var(--pk-line-2)] bg-[var(--pk-input)] pl-9 pr-3.5 text-[0.8rem] font-medium text-[var(--pk-ink)] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[var(--pk-faint)] focus:border-[rgba(34,197,94,0.6)] focus:shadow-[0_0_0_3px_rgba(34,197,94,0.15)]"
-              />
-            </label>
-            {menus.map((menu) => (
+        {/* ---- search and the filter menus ---- */}
+        <div className="pk-fb__search">
+          <label className="pk-fb__input">
+            <Search className="h-4 w-4 flex-shrink-0" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={copy.searchPlaceholder}
+              aria-label={copy.searchPlaceholder}
+            />
+          </label>
+          <div className="pk-fb__menus">
+            {consoleMenus.map((menu) => (
               <FilterMenu
                 key={menu.id}
                 {...menu}
@@ -484,34 +458,64 @@ export function FieldsBrowser({
               />
             ))}
           </div>
-        </section>
+          <FilterSheet
+            menus={consoleMenus}
+            open={sheetOpen}
+            active={filtersActive}
+            onToggle={() => setSheetOpen((v) => !v)}
+            onClear={clearFilters}
+            label={copy.clearFilters}
+            trigger={areaMenu.options.find((o) => o.value === area)?.label}
+            embedded
+          />
+        </div>
 
-        {/* ---- results ---- */}
-        <div ref={resultsRef} className="flex flex-wrap items-center justify-between gap-2 px-1 scroll-mt-20">
-          <p className="m-0 text-[0.8rem] font-semibold text-[var(--pk-muted)]">
-            {countLine} ·{" "}
-            <span className="text-[var(--pk-green)]">{openLine}</span>
-            {onlyLine}
-          </p>
-          <p className="pk-card__meta m-0">
-            {new Date(`${selectedDay.iso}T12:00:00Z`).toLocaleDateString(
-              lang === "am" ? "am-ET" : "en-US",
-              { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" },
-            )}
-          </p>
+        {/* ---- the count, then the tiles ---- */}
+        <div ref={resultsRef} className="pk-fb__count scroll-mt-20">
+          <span>
+            {t(`${results.length} field${results.length === 1 ? "" : "s"}`, `${results.length} ሜዳዎች`)} ·{" "}
+            <b>{t(`${openToday} open ${whenLine}`, `${openToday} ${whenLine} ክፍት`)}</b>
+            {segment !== "any" && ` · ${t(`${SEGMENT_OPTIONS.find((o) => o.value === segment)!.label.toLowerCase()} only`, `${SEGMENT_OPTIONS.find((o) => o.value === segment)!.am} ብቻ`)}`}
+          </span>
+          <span className="pk-fb__date">{dateLine}</span>
         </div>
 
         {results.length > 0 ? (
-          <div className="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(280px,1fr))]">
-            {results.map(({ field, todaySlots, next }) => (
-              <FieldCard
+          <div className="pk-fb__grid">
+            {tonight.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDayIndex(0);
+                  setSegment("evening");
+                  setSize("all");
+                }}
+                className="pk-ftile pk-fbt pk-fbt--tonight"
+                style={tonightPhoto ? ({ "--pk-photo": `url(${tonightPhoto})` } as React.CSSProperties) : undefined}
+              >
+                <span className="pk-fbt__top">
+                  <span className="pk-fbt__eyebrow">{t("Tonight", "ዛሬ ማታ")}</span>
+                  <span className="pk-fbt__go pk-fbt__go--deep" aria-hidden>
+                    <ArrowUpRight className="h-[18px] w-[18px]" />
+                  </span>
+                </span>
+                <span>
+                  <span className="pk-fbt__big">{tonight.length}</span>
+                  <span className="pk-fbt__bigword">{t(`open slot${tonight.length === 1 ? "" : "s"}`, "ክፍት ቦታ")}</span>
+                  <span className="pk-fbt__range">
+                    {tonightRange} · {t(`${new Set(tonight.map((x) => x.field.id)).size} field${new Set(tonight.map((x) => x.field.id)).size === 1 ? "" : "s"}`, `${new Set(tonight.map((x) => x.field.id)).size} ሜዳዎች`)}
+                  </span>
+                </span>
+              </button>
+            )}
+            {results.map(({ field, todaySlots, next }, i) => (
+              <FieldTile
                 key={field.id}
                 field={field}
-                slots={todaySlots}
-                next={next}
-                onJumpDay={setDayIndex}
-                embedded
+                slots={todaySlots.length}
+                next={next ? `${dayName(week[next.index], next.index)} ${next.time}` : null}
                 say={say}
+                eager={i < 4}
               />
             ))}
           </div>
@@ -621,19 +625,18 @@ export function FieldsBrowser({
               >
                 {copy.lead}
               </p>
-              {/* Phones get the swipe carousel here, between the lead and the
-                  buttons; the collage in the next column is hidden for them. */}
-              <div className="mt-6 lg:hidden">
-                <HeroMobile
-                  week={week}
+              {/* Phones get the same collage, arranged around a portrait photo,
+                  between the lead and the buttons; the desktop one is hidden. */}
+              <div className="mx-auto mt-5 max-w-[420px] lg:hidden">
+                <HeroCollage
                   dayIndex={dayIndex}
                   segment={segment}
                   monthLabel={monthLabel}
+                  monthCells={monthCells}
                   onPickDay={setDayIndex}
                   onPickSegment={setSegment}
-                  onBrowse={scrollToResults}
                   pin={heroPin}
-                  ctaLabel={copy.ctaSeeOpen}
+                  layout="phone"
                 />
               </div>
 
@@ -692,34 +695,44 @@ export function FieldsBrowser({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <div className="relative min-w-0 flex-1 sm:flex-none">
               <SearchIcon className="pointer-events-none absolute left-[13px] top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[hsl(var(--kmf-faint))]" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={copy.searchPlaceholder}
                 aria-label={copy.searchPlaceholder}
-                className="h-9 w-[200px] rounded-full border border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-card))] pl-[34px] pr-3.5 text-[12.5px] font-medium text-[hsl(var(--kmf-ink))] transition-all placeholder:text-[hsl(var(--kmf-faint))] focus:w-[248px] focus:border-pitch-light focus:shadow-[0_0_0_3px_rgba(34,197,94,.15)] focus:outline-none"
+                className="h-9 w-full rounded-full border border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-card))] pl-[34px] pr-3.5 text-[12.5px] font-medium text-[hsl(var(--kmf-ink))] transition-all placeholder:text-[hsl(var(--kmf-faint))] focus:border-pitch-light focus:shadow-[0_0_0_3px_rgba(34,197,94,.15)] focus:outline-none sm:w-[200px] sm:focus:w-[248px]"
               />
             </div>
 
-            {menus.map((menu) => (
-              <FilterMenu
-                key={menu.id}
-                {...menu}
-                open={openMenu === menu.id}
-                onToggle={() => setOpenMenu(openMenu === menu.id ? null : menu.id)}
-              />
-            ))}
+            <div className="hidden flex-wrap items-center gap-2 sm:flex">
+              {menus.map((menu) => (
+                <FilterMenu
+                  key={menu.id}
+                  {...menu}
+                  open={openMenu === menu.id}
+                  onToggle={() => setOpenMenu(openMenu === menu.id ? null : menu.id)}
+                />
+              ))}
+            </div>
+            <FilterSheet
+              menus={menus}
+              open={sheetOpen}
+              active={filtersActive}
+              onToggle={() => setSheetOpen((v) => !v)}
+              onClear={clearFilters}
+              label={copy.clearFilters}
+            />
           </div>
         </div>
 
         <div className="mb-[18px] mt-4 h-px bg-[hsl(var(--kmf-line-soft))]" />
 
         {results.length > 0 ? (
-          <div className="grid gap-x-7 gap-y-[34px] [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]">
-            {results.map(({ field, todaySlots, next }) => (
+          <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-7 sm:gap-y-[34px] sm:[grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]">
+            {results.map(({ field, todaySlots, next }, i) => (
               <FieldCard
                 key={field.id}
                 field={field}
@@ -727,6 +740,7 @@ export function FieldsBrowser({
                 next={next}
                 onJumpDay={setDayIndex}
                 say={say}
+                eager={i < 4}
               />
             ))}
           </div>
@@ -748,6 +762,87 @@ export function FieldsBrowser({
 }
 
 /* -------------------------------------------------------------------------- */
+
+/**
+ * Phones: one Filters button beside the search that opens every menu as rows
+ * of chips, so the filters take no room until they are wanted.
+ */
+function FilterSheet({
+  menus, open, active, onToggle, onClear, label, trigger, embedded = false,
+}: {
+  menus: { id: string; title: string; value: string; options: { value: string; label: string }[]; onPick: (value: string) => void }[];
+  open: boolean;
+  active: boolean;
+  onToggle: () => void;
+  onClear: () => void;
+  label: string;
+  /** Text on the button instead of the sliders icon. */
+  trigger?: string;
+  embedded?: boolean;
+}) {
+  const on = embedded ? PK_CHIP_TINT : "border-pitch/50 bg-pitch/10 text-pitch dark:text-[#4ade80]";
+  const off = embedded
+    ? PK_CHIP_OFF
+    : "border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-card))] text-[hsl(var(--kmf-muted))]";
+  const chip = embedded
+    ? PK_CHIP
+    : "flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[12px] font-semibold transition-colors";
+  return (
+    <div className="relative sm:hidden" onClick={(e) => e.stopPropagation()}>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-label={label}
+        className={`${chip} ${active || open ? on : off} ${trigger ? "" : "h-9 !px-3"}`}
+      >
+        {trigger ?? <SlidersIcon className="h-3.5 w-3.5" />}
+        {trigger ? <ChevronDownIcon className="h-3.5 w-3.5" /> : null}
+        {active && !trigger ? <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-current" /> : null}
+      </button>
+      {open ? (
+        <div
+          className={[
+            "km-menu-pop absolute right-0 top-[calc(100%+8px)] z-[90] grid w-[min(92vw,22rem)] gap-3.5 rounded-2xl border p-3.5",
+            embedded
+              ? "border-[var(--pk-line-2)] bg-[var(--pk-card)] shadow-[0_24px_54px_rgba(2,6,23,0.28)]"
+              : "border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-card))] shadow-[0_24px_54px_hsl(var(--kmf-shadow)/0.55)]",
+          ].join(" ")}
+        >
+          {menus.map((menu) => (
+            <div key={menu.id}>
+              <p className={embedded ? "pk-card__meta m-0 mb-1.5" : "m-0 mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[hsl(var(--kmf-faint))]"}>
+                {menu.title}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {menu.options.map((o) => (
+                  <button
+                    key={`${menu.id}-${o.value}`}
+                    type="button"
+                    aria-pressed={o.value === menu.value}
+                    onClick={() => menu.onPick(o.value)}
+                    className={`${chip} ${o.value === menu.value ? on : off}`}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          <div className="flex items-center justify-between gap-2 border-t border-current/10 pt-3">
+            <button type="button" onClick={onClear} className={`${chip} ${off}`}>
+              {label}
+            </button>
+            <button type="button" onClick={onToggle} className={`${chip} ${on}`}>
+              <CheckIcon className="h-3.5 w-3.5" />
+              Done
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 function FilterMenu({
   id, title, value, options, open, onToggle, onPick, embedded = false,
@@ -867,127 +962,76 @@ function FilterMenu({
 
 /* -------------------------------------------------------------------------- */
 
+/** The console's photo tile: size chip, name, area and price, status and an arrow. */
+function FieldTile({
+  field, slots, next, say, eager = false,
+}: {
+  field: FieldWithWeek;
+  /** Open slots on the picked day. */
+  slots: number;
+  /** "Wed 18:00", the next open slot later in the week, when today has none. */
+  next: string | null;
+  say: Say;
+  eager?: boolean;
+}) {
+  const paused = field.status !== "available" ? PAUSED_LABEL[field.status] : null;
+  const bookable = !paused && slots > 0;
+  return (
+    <Link href={`/fields/${field.id}`} className="pk-ftile pk-fbt">
+      {field.image_url ? (
+        <Image
+          src={field.image_url}
+          alt=""
+          aria-hidden
+          fill
+          draggable={false}
+          loading={eager ? "eager" : undefined}
+          sizes="(max-width: 820px) 50vw, 280px"
+          className="pk-fbt__img object-cover"
+        />
+      ) : null}
+      <span aria-hidden className="pk-fbt__scrim" />
+      <span className="pk-fbt__chip">{field.field_type}</span>
+      <span className="pk-fbt__foot">
+        <span className="pk-fbt__name">{field.name}</span>
+        <span className="pk-fbt__meta">
+          {field.sub_city} · {formatBirr(field.price_per_hour)}
+          {say("/hr", "/ሰዓት")}
+        </span>
+        <span className="pk-fbt__row">
+          {paused ? (
+            <span className="pk-fbt__status is-full">{say(paused[0], paused[1])}</span>
+          ) : slots > 0 ? (
+            <span className="pk-fbt__status">{say(`${slots} open slot${slots === 1 ? "" : "s"}`, `${slots} ክፍት ቦታ`)}</span>
+          ) : next ? (
+            <span className="pk-fbt__status is-next">{say(`Next ${next}`, `ቀጣይ ${next}`)}</span>
+          ) : (
+            <span className="pk-fbt__status is-full">{say("Fully booked", "ሙሉ በሙሉ ተይዟል")}</span>
+          )}
+          <span className={`pk-fbt__go ${bookable ? "" : "is-dim"}`} aria-hidden>
+            <ArrowUpRight className="h-[18px] w-[18px]" />
+          </span>
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 function FieldCard({
-  field, slots, next, onJumpDay, say, embedded = false,
+  field, slots, next, onJumpDay, say, eager = false,
 }: {
   field: FieldWithWeek;
   slots: { id: string; start_time: string }[];
   next: { index: number; time: string } | null;
   onJumpDay: (index: number) => void;
   say: Say;
-  embedded?: boolean;
+  /** The first screen's cards fetch their photo with the page. */
+  eager?: boolean;
 }) {
   const paused = field.status !== "available" ? PAUSED_LABEL[field.status] : null;
   const pausedLine = field.status !== "available" ? PAUSED_LINE[field.status] : null;
   const chips = slots.slice(0, 3);
   const extra = slots.length - chips.length;
-
-  if (embedded) {
-    const bookable = !pausedLine && chips.length > 0;
-    return (
-      <article className="pk-card group flex min-w-0 flex-col overflow-hidden !p-0 transition-colors duration-200 hover:border-[rgba(34,197,94,0.4)]">
-        <Link href={`/fields/${field.id}`} className="block no-underline">
-          <div className="relative aspect-[16/10] overflow-hidden bg-[var(--pk-input)]">
-            {field.image_url ? (
-              <Image
-                src={field.image_url}
-                alt=""
-                aria-hidden
-                fill
-                sizes="(max-width: 768px) 100vw, 340px"
-                className="object-cover transition-transform duration-[650ms] ease-[cubic-bezier(.2,.7,.3,1)] group-hover:scale-[1.06]"
-              />
-            ) : null}
-            <span className="absolute left-3 top-3 rounded-full bg-[rgba(11,18,32,0.82)] px-2.5 py-1 text-[0.68rem] font-bold text-white">
-              {field.field_type}
-            </span>
-            {paused ? (
-              <span className="pk-badge pk-badge--warning absolute right-3 top-3 !bg-[var(--pk-card)]">
-                {say(paused[0], paused[1])}
-              </span>
-            ) : null}
-          </div>
-
-          <div className="px-4 pt-3.5">
-            <div className="flex items-center gap-2.5 text-[0.74rem] text-[var(--pk-faint)]">
-              <span className="flex min-w-0 items-center gap-1">
-                <MapPin className="h-3 w-3 shrink-0" />
-                <span className="truncate">{field.sub_city} · {field.location_name}</span>
-              </span>
-              {field.rating_count > 0 ? (
-                <span className="flex shrink-0 items-center gap-[3px] whitespace-nowrap">
-                  <Star className="h-3 w-3 fill-current text-[#f59e0b]" />
-                  {field.rating.toFixed(1)} ({field.rating_count})
-                </span>
-              ) : (
-                <span className="shrink-0 font-semibold text-[var(--pk-green)]">{say("New", "አዲስ")}</span>
-              )}
-            </div>
-
-            <div className="mt-1.5 flex items-baseline justify-between gap-3">
-              <h3 className="m-0 text-[1.02rem] font-bold leading-[1.3] text-[var(--pk-ink-2)]">
-                {field.name}
-              </h3>
-              <span className="whitespace-nowrap text-[0.9rem] font-bold text-[var(--pk-green)]">
-                {formatBirr(field.price_per_hour)}
-                <span className="text-[0.68rem] font-medium text-[var(--pk-faint)]">{say("/hr", "/ሰዓት")}</span>
-              </span>
-            </div>
-          </div>
-        </Link>
-
-        {/* Chips sit outside the Link so they can act without navigating. */}
-        <div className="mt-auto flex items-center justify-between gap-3 px-4 pb-4 pt-3">
-          <div className="flex min-h-[28px] min-w-0 flex-wrap items-center gap-1.5">
-            {pausedLine ? (
-              <span className="text-[0.75rem] font-semibold text-[#b45309] dark:text-[#fbbf24]">
-                {say(PAUSED_LINE_CONSOLE[field.status] ?? pausedLine[0], pausedLine[1])}
-              </span>
-            ) : chips.length > 0 ? (
-              <>
-                {chips.map((s) => (
-                  <Link
-                    key={s.id}
-                    href={`/fields/${field.id}`}
-                    className="rounded-full border border-[rgba(34,197,94,0.35)] bg-[var(--pk-active)] px-2.5 py-1 text-[0.72rem] font-bold text-[var(--pk-green)] no-underline transition-colors hover:border-[var(--pk-green)]"
-                  >
-                    {shortTime(s.start_time)}
-                  </Link>
-                ))}
-                {extra > 0 ? (
-                  <span className="text-[0.7rem] font-semibold text-[var(--pk-faint)]">
-                    {say(`+${extra} more`, `+${extra} ተጨማሪ`)}
-                  </span>
-                ) : null}
-              </>
-            ) : next ? (
-              <button
-                type="button"
-                onClick={() => onJumpDay(next.index)}
-                className={`${PK_CHIP} ${PK_CHIP_OFF} !h-8 !px-3 !text-[0.72rem]`}
-              >
-                <Clock className="h-3 w-3" />
-                {say("Next open", "ቀጣይ ክፍት")} · {next.time}
-              </button>
-            ) : (
-              <span className="text-[0.75rem] text-[var(--pk-faint)]">
-                {say("No open slots this week", "በዚህ ሳምንት ክፍት ሰዓት የለም")}
-              </span>
-            )}
-          </div>
-          {bookable ? (
-            <Link href={`/fields/${field.id}`} className="pk-btn pk-btn--primary pk-btn--sm shrink-0">
-              {say("Book", "ያስይዙ")}
-            </Link>
-          ) : (
-            <Link href={`/fields/${field.id}`} className="pk-ghostbtn shrink-0 !px-3.5 !py-[0.45rem] !text-[0.78rem]">
-              {say("View", "ይመልከቱ")}
-            </Link>
-          )}
-        </div>
-      </article>
-    );
-  }
 
   return (
     <article className="km-card-in group min-w-0 transition-transform duration-200 hover:-translate-y-1">
@@ -999,7 +1043,9 @@ function FieldCard({
               alt=""
               aria-hidden
               fill
-              sizes="(max-width: 768px) 100vw, 340px"
+              draggable={false}
+              loading={eager ? "eager" : undefined}
+              sizes="(max-width: 640px) 50vw, 340px"
               className="object-cover transition-transform duration-[650ms] ease-[cubic-bezier(.2,.7,.3,1)] group-hover:scale-[1.08]"
             />
           ) : null}
@@ -1029,11 +1075,11 @@ function FieldCard({
             )}
           </div>
 
-          <div className="mt-[7px] flex items-baseline justify-between gap-3">
-            <h3 className="m-0 text-[17.5px] font-bold leading-[1.3] text-[hsl(var(--kmf-ink))]">
+          <div className="mt-[7px] flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
+            <h3 className="m-0 text-[14px] font-bold leading-[1.3] text-[hsl(var(--kmf-ink))] sm:text-[17.5px]">
               {field.name}
             </h3>
-            <span className="whitespace-nowrap text-[14px] font-bold text-pitch-light">
+            <span className="whitespace-nowrap text-[12px] font-bold text-pitch-light sm:text-[14px]">
               {field.price_per_hour.toLocaleString("en-US")} Br
               <span className="text-[11px] font-medium text-[hsl(var(--kmf-faint))]">/hr</span>
             </span>
@@ -1082,6 +1128,9 @@ function FieldCard({
 /* ---- icons ---- */
 const s2 = { fill: "none", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 
+function SlidersIcon({ className }: { className?: string }) {
+  return <svg viewBox="0 0 24 24" className={className} stroke="currentColor" {...s2} aria-hidden><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0" /><circle cx="16" cy="6" r="2" /><circle cx="8" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>;
+}
 function SearchIcon({ className }: { className?: string }) {
   return <svg viewBox="0 0 24 24" className={className} stroke="currentColor" {...s2} aria-hidden><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>;
 }
