@@ -206,7 +206,7 @@ export function SiteHeader() {
             <LogoutButton size="sm" className="site-nav-cta" />
           ) : (
             <Button asChild size="sm" className="site-nav-cta site-nav-gothic site-nav-gothic--plain">
-              <Link href="/join">
+              <Link href="/login">
                 {t("Join now", "አሁን ይቀላቀሉ")}
                 <ArrowRight className="h-4 w-4" />
               </Link>
@@ -268,7 +268,7 @@ export function SiteHeader() {
             />
           ) : (
             <Button asChild tabIndex={open ? 0 : -1} className="rounded-full site-nav-gothic site-nav-gothic--plain">
-              <Link href="/join" onClick={() => setOpen(false)}>
+              <Link href="/login" onClick={() => setOpen(false)}>
                 {t("Join now", "አሁን ይቀላቀሉ")}
                 <ArrowRight className="h-4 w-4" />
               </Link>

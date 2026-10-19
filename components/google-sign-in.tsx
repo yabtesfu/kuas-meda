@@ -18,11 +18,14 @@ export function GoogleSignIn({
   next,
   disabled,
   onError,
+  compact = false,
 }: {
   /** Same origin path to land on afterwards. */
   next?: string;
   disabled?: boolean;
   onError: (message: string) => void;
+  /** Icon only, for a row of sign in choices. */
+  compact?: boolean;
 }) {
   const t = useT();
   const [busy, setBusy] = useState(false);
@@ -61,6 +64,8 @@ export function GoogleSignIn({
       className="w-full"
       onClick={start}
       disabled={disabled || busy}
+      aria-label={compact ? t("Continue with Google", "በ Google ይቀጥሉ") : undefined}
+      title={compact ? t("Continue with Google", "በ Google ይቀጥሉ") : undefined}
     >
       {busy ? (
         <Loader2 className="h-4 w-4 animate-spin" />
@@ -84,7 +89,7 @@ export function GoogleSignIn({
           />
         </svg>
       )}
-      {t("Continue with Google", "በ Google ይቀጥሉ")}
+      {!compact && t("Continue with Google", "በ Google ይቀጥሉ")}
     </Button>
   );
 }

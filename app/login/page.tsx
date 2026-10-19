@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { AlertCircle, Fingerprint, Loader2, ShieldCheck } from "lucide-react";
+import { AlertCircle, AtSign, Fingerprint, Loader2, Lock, LogIn, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card } from "@/components/ui/card";
+import { AuthStage } from "@/components/auth-stage";
 import { PasswordInput } from "@/components/password-input";
 import { createClient } from "@/lib/supabase/client";
 import { ensureProfileForCurrentUser } from "@/lib/auth/profile-actions";
@@ -310,16 +310,12 @@ export default function LoginPage() {
   // The one-time "enable quick sign-in" offer after a successful password login.
   if (offerEnroll) {
     return (
-      <div className="kx-canvas-light">
-        <div className="container flex min-h-[72vh] max-w-md flex-col justify-center py-16 sm:py-24">
-          <div className="mb-8 text-center">
-            <span className="kx-eyebrow">{t("Quick sign-in", "ፈጣን መግባት")}</span>
-            <h1 className="kx-display mt-5">{t("One tap next time", "በሚቀጥለው በአንድ ንክኪ")}</h1>
-          </div>
-          <Card className="p-6 text-center sm:p-8">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-pitch-100 text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light">
-              <Fingerprint className="h-7 w-7" />
-            </span>
+      <AuthStage>
+        <div className="auth-card text-center">
+          <span className="auth-card__icon">
+            <Fingerprint className="h-6 w-6" />
+          </span>
+          <h1 className="auth-card__title">{t("One tap next time", "በሚቀጥለው በአንድ ንክኪ")}</h1>
             <p className="mt-5 text-sm leading-6 text-muted-foreground">
               {t(
                 "Add a passkey so this device signs you in with your fingerprint, face, or screen lock. No password to type, nothing to forget.",
@@ -346,30 +342,28 @@ export default function LoginPage() {
                 {t("Not now", "አሁን አይደለም")}
               </Button>
             </div>
-          </Card>
         </div>
-      </div>
+      </AuthStage>
     );
   }
 
   return (
-    <div className="kx-canvas-light">
-      <div className="container flex min-h-[72vh] max-w-md flex-col justify-center py-16 sm:py-24">
-        <div className="mb-8 text-center">
-          <span className="kx-eyebrow">{t("Members", "አባላት")}</span>
-          <h1 className="kx-display mt-5">
-            {t("Welcome back", "እንኳን ደህና መጡ")}
-          </h1>
-          <p className="kx-lead mx-auto mt-4 max-w-sm">
+    <AuthStage>
+      <div className="auth-card">
+        <div className="text-center">
+          <span className="auth-card__icon">
+            <LogIn className="h-6 w-6" />
+          </span>
+          <h1 className="auth-card__title">{t("Log in to Kuas Meda", "ወደ ኳስ ሜዳ ይግቡ")}</h1>
+          <p className="auth-card__sub">
             {t(
-              "Log in to find games, manage your fields, or run the platform.",
-              "ጨዋታዎችን ለማግኘት፣ ሜዳዎችዎን ለማስተዳደር ወይም መድረኩን ለማንቀሳቀስ ይግቡ።",
+              "Find games, manage your fields, or run the platform.",
+              "ጨዋታዎችን ያግኙ፣ ሜዳዎችዎን ያስተዳድሩ ወይም መድረኩን ያንቀሳቅሱ።",
             )}
           </p>
         </div>
 
-        <Card className="p-6 sm:p-8">
-          <form onSubmit={handleLogin} className="space-y-5" noValidate>
+          <form onSubmit={handleLogin} className="mt-6 space-y-4" noValidate>
           {sessionNotice && !error && (
             <div
               role="status"
@@ -424,19 +418,23 @@ export default function LoginPage() {
           )}
 
           <div>
-            <Label htmlFor="identifier">
+            <Label htmlFor="identifier" className="sr-only">
               {t("Email or username", "ኢሜይል ወይም የተጠቃሚ ስም")}
             </Label>
-            <Input
-              id="identifier"
-              name="username"
-              autoComplete="username"
-              autoCapitalize="none"
-              required
-              value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
-              placeholder={t("you@example.com or your handle", "you@example.com ወይም መለያ ስምዎ")}
-            />
+            <div className="relative">
+              <AtSign className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                id="identifier"
+                name="username"
+                autoComplete="username"
+                autoCapitalize="none"
+                required
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                placeholder={t("Email or username", "ኢሜይል ወይም የተጠቃሚ ስም")}
+                className="pl-10"
+              />
+            </div>
           </div>
 
           <PasswordInput
@@ -445,31 +443,31 @@ export default function LoginPage() {
             value={password}
             onChange={setPassword}
             autoComplete="current-password"
-            placeholder="••••••••"
+            placeholder={t("Password", "የይለፍ ቃል")}
+            icon={<Lock className="h-4 w-4" />}
             labelEnd={
               <Link
                 href="/forgot-password"
-                className="text-sm font-medium text-pitch hover:underline active:underline"
+                className="text-sm font-medium text-pitch hover:underline active:underline dark:text-pitch-light"
               >
                 {t("Forgot password?", "የይለፍ ቃል ረሱ?")}
               </Link>
             }
           />
 
-          <Button type="submit" size="lg" className="w-full kx-btn-mint" disabled={loading || passkeyBusy}>
+          <Button type="submit" size="lg" className="auth-card__submit w-full" disabled={loading || passkeyBusy}>
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             {loading ? t("Logging in…", "በመግባት ላይ…") : t("Log in", "ይግቡ")}
           </Button>
 
-          <div className="flex items-center gap-3 text-xs text-muted-foreground">
-            <span className="h-px flex-1 bg-border" />
-            {t("or", "ወይም")}
-            <span className="h-px flex-1 bg-border" />
+          <div className="auth-card__or">
+            <span aria-hidden />
+            {t("Or sign in with", "ወይም በዚህ ይግቡ")}
+            <span aria-hidden />
           </div>
-          <GoogleSignIn disabled={loading || passkeyBusy} onError={setError} />
-
-          {canPasskey && (
-            <>
+          <div className="auth-card__social">
+            <GoogleSignIn compact disabled={loading || passkeyBusy} onError={setError} />
+            {canPasskey && (
               <Button
                 type="button"
                 variant="outline"
@@ -477,31 +475,29 @@ export default function LoginPage() {
                 className="w-full"
                 onClick={handlePasskeyLogin}
                 disabled={loading || passkeyBusy}
+                aria-label={t("Sign in with a passkey", "በቁልፍ ይግቡ")}
+                title={t("Sign in with a passkey", "በቁልፍ ይግቡ")}
               >
                 {passkeyBusy ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <Fingerprint className="h-4 w-4" />
                 )}
-                {passkeyBusy
-                  ? t("Waiting for your device…", "መሣሪያዎን በመጠበቅ ላይ…")
-                  : t("Sign in with a passkey", "በቁልፍ ይግቡ")}
               </Button>
-            </>
-          )}
+            )}
+          </div>
         </form>
-        </Card>
 
-        <p className="mt-6 text-center text-sm text-muted-foreground">
+        <p className="mt-5 text-center text-sm text-muted-foreground">
           {t("Don't have an account?", "መለያ የለዎትም?")}{" "}
           <Link
             href="/signup"
-            className="font-semibold text-pitch hover:underline active:underline"
+            className="font-semibold text-pitch hover:underline active:underline dark:text-pitch-light"
           >
-            {t("Sign up", "ይመዝገቡ")}
+            {t("Get started", "ይጀምሩ")}
           </Link>
         </p>
       </div>
-    </div>
+    </AuthStage>
   );
 }

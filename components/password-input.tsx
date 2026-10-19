@@ -27,6 +27,7 @@ export function PasswordInput({
   showPolicy = false,
   className,
   labelEnd,
+  icon,
 }: {
   id: string;
   label: string;
@@ -39,6 +40,8 @@ export function PasswordInput({
   className?: string;
   /** Optional extra element on the right of the label bar (e.g. "Forgot?"). */
   labelEnd?: React.ReactNode;
+  /** Optional icon drawn inside the field, on the left. */
+  icon?: React.ReactNode;
 }) {
   const t = useT();
   const [visible, setVisible] = useState(false);
@@ -67,17 +70,24 @@ export function PasswordInput({
         </span>
         {labelEnd}
       </div>
-      <Input
-        id={id}
-        name={id}
-        type={visible ? "text" : "password"}
-        autoComplete={autoComplete}
-        required
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        className={className}
-      />
+      <div className="relative">
+        {icon && (
+          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground">
+            {icon}
+          </span>
+        )}
+        <Input
+          id={id}
+          name={id}
+          type={visible ? "text" : "password"}
+          autoComplete={autoComplete}
+          required
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          className={cn(icon && "pl-10", className)}
+        />
+      </div>
       {showPolicy && (
         <ul className="mt-2 grid gap-1 sm:grid-cols-2" aria-live="polite">
           {PASSWORD_RULES.map((rule) => {
