@@ -2,7 +2,7 @@
 // Instant loading frames. Next streams these the moment a link is clicked,
 // before any data query runs, which is what makes navigation feel immediate.
 //
-// ConsoleSkeleton draws the player console's own bones (rail, title row, tiles)
+// ConsoleSkeleton draws the player console's own bones (icon rail, title row, tiles)
 // for routes only a player can reach. PageGhost is the neutral version for
 // URLs guests share, where guessing at chrome would flash the wrong one.
 // ---------------------------------------------------------------------------
@@ -25,31 +25,27 @@ export function ConsoleSkeleton() {
   return (
     <div className="pk pk-skel" aria-busy="true">
       <div className="pk-sidewrap">
-        <div className="pk-brand">
-          <Ghost w="34px" h="34px" r="50%" />
-          <Ghost w="120px" h="22px" r="0.5rem" />
+        <div className="pk-rail" style={{ alignItems: "center", gap: "10px" }}>
+          <Ghost w="40px" h="40px" r="50%" />
+          <span style={{ height: "14px" }} />
+          {Array.from({ length: 8 }).map((_, i) => (
+            <Ghost key={i} w="44px" h="44px" r="14px" />
+          ))}
+          <span style={{ flex: 1 }} />
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Ghost key={i} w="44px" h="44px" r="14px" />
+          ))}
+          <Ghost w="40px" h="40px" r="50%" />
         </div>
-        <aside className="pk-side">
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-            {Array.from({ length: 7 }).map((_, i) => (
-              <Ghost key={i} w="100%" h="46px" r="14px" />
-            ))}
-          </div>
-          <div className="pk-side__foot" style={{ gap: "0.25rem" }}>
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Ghost key={i} w="100%" h="46px" r="14px" />
-            ))}
-          </div>
-        </aside>
       </div>
       <div className="pk-body">
         <main className="pk-main">
           <div className="pk-pagehead">
             <Ghost w="min(420px, 60%)" h="54px" r="0.6rem" />
             <div className="pk-pagehead__actions">
-              <Ghost w="150px" h="48px" r="999px" />
+              <Ghost w="200px" h="48px" r="999px" />
               <Ghost w="48px" h="48px" r="50%" />
-              <Ghost w="48px" h="48px" r="50%" />
+              <Ghost w="140px" h="48px" r="999px" />
             </div>
           </div>
           <div className="pk-tiles">

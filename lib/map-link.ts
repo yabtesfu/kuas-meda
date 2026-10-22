@@ -143,7 +143,7 @@ export function looksLikeMapUrl(text: string): boolean {
  * form's sub city from a pinned location. A suggestion, not a boundary: the
  * admin can still pick another one.
  */
-const SUB_CITY_CENTERS: [SubCity, number, number][] = [
+export const SUB_CITY_CENTERS: [SubCity, number, number][] = [
   ["Addis Ketema", 9.033, 38.733],
   ["Akaky Kaliti", 8.905, 38.772],
   ["Arada", 9.037, 38.755],

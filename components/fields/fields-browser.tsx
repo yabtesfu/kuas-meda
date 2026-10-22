@@ -42,6 +42,7 @@ import {
   type Segment,
 } from "@/lib/fields/availability";
 import { useLanguage } from "@/lib/i18n";
+import { usePlayerLocation } from "@/components/player/player-location";
 import { formatBirr } from "@/lib/utils";
 import { FIELD_TYPES, SUB_CITIES } from "@/types/database";
 
@@ -136,6 +137,7 @@ export function FieldsBrowser({
 }: FieldsBrowserProps) {
   const { t, lang } = useLanguage();
   const say: Say = (en, am) => (embedded ? t(en, am) : en);
+  const here = usePlayerLocation()?.point ?? null;
 
   const [query, setQuery] = useState(initialQuery);
   const [area, setArea] = useState("all");
@@ -252,10 +254,12 @@ export function FieldsBrowser({
       return true;
     });
 
+    // Inside the console, from the player's own location when it is known.
+    const from = here ?? CITY_CENTRE;
     const distance = (f: FieldWithWeek) => {
       if (f.latitude == null || f.longitude == null) return Number.POSITIVE_INFINITY;
-      const dx = f.latitude - CITY_CENTRE.lat;
-      const dy = f.longitude - CITY_CENTRE.lng;
+      const dx = f.latitude - from.lat;
+      const dy = f.longitude - from.lng;
       return dx * dx + dy * dy;
     };
 
@@ -277,7 +281,7 @@ export function FieldsBrowser({
       }
     });
     return sorted;
-  }, [enriched, query, area, size, band, minRating, sort]);
+  }, [enriched, query, area, size, band, minRating, sort, here]);
 
   const openToday = results.filter((r) => r.todaySlots.length > 0).length;
 
@@ -355,7 +359,7 @@ export function FieldsBrowser({
       id: "sort", title: say("Sort by", "ደርድር"), value: sort, onPick: (v: string) => setSort(v as SortKey),
       options: [
         { value: "rec", label: say("Recommended", "የሚመከር") },
-        { value: "near", label: say("Closest to centre", "ወደ መሃል ቅርብ") },
+        { value: "near", label: here ? say("Nearest to you", "ለእርስዎ ቅርብ") : say("Closest to centre", "ወደ መሃል ቅርብ") },
         { value: "open", label: say("Most open slots", "ብዙ ክፍት ሰዓት") },
         { value: "cheap", label: say("Cheap to expensive", "ከርካሽ ወደ ውድ") },
         { value: "dear", label: say("Expensive to cheap", "ከውድ ወደ ርካሽ") },

@@ -20,30 +20,22 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Banknote,
-  Briefcase,
   ChevronDown,
   ChevronRight,
-  House,
-  LocateFixed,
-  MapPin,
-  Navigation,
-  Plus,
   Search,
-  Share2,
   SlidersHorizontal,
   Star,
   X,
 } from "lucide-react";
 import { ChromeBell, ChromeMenu, PlayerShell } from "@/components/player/player-shell";
+import { fmtKm, kmTo, LocationPill, usePlayerLocation } from "@/components/player/player-location";
 import { StoryRail } from "@/components/player/player-stories";
 import { useLanguage } from "@/lib/i18n";
 import { formatBirr, initials } from "@/lib/utils";
 import { addDays, todayInAddis } from "@/lib/fields/availability";
-import { nearestSubCity } from "@/lib/map-link";
 import { computeMatchScore } from "@/lib/match-score";
 import type { FieldWithWeek } from "@/lib/data/fields";
 import type { PlayerStats } from "@/lib/data/player";
@@ -55,45 +47,10 @@ import type {
   Story,
 } from "@/types/database";
 
-type GeoState = "idle" | "locating" | "found" | "denied" | "failed";
-type Fix = { lat: number; lng: number; accuracy: number };
-type Address = { spot: string; district: string; line: string };
 type SortKey = "nearest" | "cheapest" | "rating" | "slots";
 type Avail = "all" | "open" | "booked";
-type PlaceTag = "home" | "work" | "new";
-type SavedPlace = { name: string; tag: PlaceTag; area: string };
 
-/** The place the player saved from the location sheet, this browser only. */
-const PLACE_KEY = "km-place";
-
-/** Distance in km between the player and a field, by the haversine formula. */
-function kmTo(
-  from: { lat: number; lng: number },
-  lat: number,
-  lng: number,
-): number {
-  const rad = (d: number) => (d * Math.PI) / 180;
-  const dLat = rad(lat - from.lat);
-  const dLng = rad(lng - from.lng);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(rad(from.lat)) * Math.cos(rad(lat)) * Math.sin(dLng / 2) ** 2;
-  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-const fmtKm = (km: number) => `${km >= 10 ? km.toFixed(0) : km.toFixed(1)} km`;
-const fmtM = (m: number) => (m < 1000 ? `${Math.round(m)} m` : fmtKm(m / 1000));
-const join = (...parts: (string | undefined)[]) => [...new Set(parts.filter(Boolean))].join(", ");
-
-export default function PlayerDashboard({
-  profile,
-  stats,
-  stories,
-  applications,
-  bookings,
-  fields,
-  openGroups,
-}: {
+type HomeProps = {
   profile: Profile;
   stats: PlayerStats;
   stories: Story[];
@@ -101,7 +58,24 @@ export default function PlayerDashboard({
   bookings: BookingWithRelations[];
   fields: FieldWithWeek[];
   openGroups: GroupWithRelations[];
-}) {
+};
+
+export default function PlayerDashboard(props: HomeProps) {
+  return (
+    <PlayerShell
+      profile={props.profile}
+      duesOwed={props.stats.duesOwed}
+      notifCount={props.stats.notifCount}
+      title="Home"
+      titleAm="መነሻ"
+    >
+      <Home {...props} />
+    </PlayerShell>
+  );
+}
+
+/** The page itself, inside the shell so it can read the player's location. */
+function Home({ profile, stats, stories, applications, bookings, fields, openGroups }: HomeProps) {
   const { lang, t } = useLanguage();
 
   const firstName = profile.full_name.trim().split(/\s+/)[0];
@@ -121,190 +95,10 @@ export default function PlayerDashboard({
   const todayIso = todayInAddis();
 
   // ---- location ------------------------------------------------------------
-  const [geo, setGeo] = useState<GeoState>("locating");
-  const [fix, setFix] = useState<Fix | null>(null);
-  const [address, setAddress] = useState<Address | null>(null);
-  const watch = useRef({ id: -1, timer: 0 });
+  const loc = usePlayerLocation();
+  const point = loc?.point ?? null;
   const areas = [...new Set(fields.map((f) => f.sub_city))].sort();
-  const [area, setArea] = useState(() =>
-    stats.location && areas.includes(stats.location) ? stats.location : areas[0] ?? "",
-  );
-  const [place, setPlace] = useState<SavedPlace | null>(null);
-
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(PLACE_KEY);
-      if (!raw) return;
-      const saved = JSON.parse(raw) as SavedPlace;
-      setPlace(saved);
-      if (areas.includes(saved.area)) setArea(saved.area);
-    } catch {
-      // A blocked or cleared storage just means no saved place.
-    }
-    // Once, on mount: the saved place seeds the area and never chases it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const stopWatch = () => {
-    navigator.geolocation?.clearWatch(watch.current.id);
-    window.clearTimeout(watch.current.timer);
-    watch.current = { id: -1, timer: 0 };
-  };
-  // Phones answer from Wi-Fi first and GPS a few seconds later, so the watch
-  // keeps the tightest fix until it is within 25 m or 20 seconds have passed.
-  const locate = () => {
-    if (!navigator.geolocation) {
-      setGeo("failed");
-      return;
-    }
-    stopWatch();
-    setGeo("locating");
-    const hadFix = fix != null;
-    let best: Fix | null = null;
-    watch.current.id = navigator.geolocation.watchPosition(
-      ({ coords: c }) => {
-        if (best && c.accuracy >= best.accuracy) return;
-        best = { lat: c.latitude, lng: c.longitude, accuracy: c.accuracy };
-        setFix(best);
-        setGeo("found");
-        if (best.accuracy <= 25) stopWatch();
-        else if (!watch.current.timer) watch.current.timer = window.setTimeout(stopWatch, 20_000);
-      },
-      (err) => {
-        stopWatch();
-        if (err.code === err.PERMISSION_DENIED) setGeo("denied");
-        else if (!best) setGeo(hadFix ? "found" : "failed");
-      },
-      { enableHighAccuracy: true, maximumAge: 0, timeout: 20_000 },
-    );
-  };
-
-  useEffect(() => {
-    locate();
-    return stopWatch;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Nominatim allows one request a second, so a fix that tightens soon after
-  // the last lookup waits out the rest of that second.
-  const lastLookup = useRef(0);
-  useEffect(() => {
-    if (!fix) return;
-    let cancelled = false;
-    const coordsText = `${fix.lat.toFixed(5)}, ${fix.lng.toFixed(5)}`;
-    const timer = window.setTimeout(async () => {
-      lastLookup.current = Date.now();
-      try {
-        const r = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?lat=${fix.lat}&lon=${fix.lng}&format=json&zoom=18&accept-language=en`,
-          { signal: AbortSignal.timeout(8000), headers: { Accept: "application/json" } },
-        );
-        if (!r.ok) throw new Error(`reverse geocode ${r.status}`);
-        const a = (await r.json()).address ?? {};
-        // OSM files Addis Ababa's sub cities under county.
-        const district: string = (a.country_code === "et" ? a.county : a.city || a.town || a.village) ?? "";
-        const spot: string = a.neighbourhood || a.suburb || a.quarter || a.road || district;
-        if (cancelled) return;
-        setAddress({
-          spot: spot || coordsText,
-          district,
-          line: join(district, a.city || a.state, a.country),
-        });
-      } catch {
-        if (!cancelled) setAddress({ spot: coordsText, district: "", line: "" });
-      }
-    }, Math.max(0, lastLookup.current + 1000 - Date.now()));
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [fix]);
-
-  const live = fix && (geo === "found" || geo === "locating") ? fix : null;
-  const finding = (geo === "locating" && !fix) || (live && !address);
-  const rough = live != null && live.accuracy > 500;
-  const savedHere = !live && place && place.area === area ? place : null;
-  const locName = savedHere?.name ?? area;
-
-  const geoNote =
-    geo === "found" && live
-      ? rough
-        ? t(`Rough, within ${fmtM(live.accuracy)}`, `ግምታዊ፣ በ${fmtM(live.accuracy)} ውስጥ`)
-        : t(`Within ${fmtM(live.accuracy)}`, `በ${fmtM(live.accuracy)} ውስጥ`)
-      : geo === "denied"
-        ? t("Location blocked", "አካባቢ ታግዷል")
-        : geo === "failed"
-          ? t("Could not find you", "አካባቢዎን ማግኘት አልተቻለም")
-          : "";
-  const geoTone = geo === "denied" || geo === "failed" ? "is-bad" : rough ? "is-warn" : geo === "idle" ? "is-muted" : "";
-
-  // ---- the location sheet --------------------------------------------------
-  const [locOpen, setLocOpen] = useState(false);
-  const [locView, setLocView] = useState<"main" | "change" | "save">("main");
-  const [locQuery, setLocQuery] = useState("");
-  const [saveName, setSaveName] = useState("");
-  const [saveTag, setSaveTag] = useState<PlaceTag>("home");
-  const [shared, setShared] = useState(false);
-
-  const mapQuery = live ? `${live.lat},${live.lng}` : `${area}, Addis Ababa, Ethiopia`;
-  const mapZoom = !live ? 15 : live.accuracy <= 80 ? 17 : live.accuracy <= 400 ? 15 : 13;
-  // The accuracy circle in CSS pixels. Web Mercator draws 156,543 m a pixel at
-  // zoom 0 on the equator, halving with each zoom step.
-  const accPx = live
-    ? Math.max(16, (2 * live.accuracy * 2 ** mapZoom) / (156543.03 * Math.cos((live.lat * Math.PI) / 180)))
-    : 0;
-  const openLoc = () => {
-    setLocView("main");
-    setShared(false);
-    setLocOpen(true);
-  };
-  const shareLoc = () => {
-    try {
-      void navigator.clipboard?.writeText(`https://maps.google.com/?q=${encodeURIComponent(mapQuery)}`);
-    } catch {
-      // No clipboard: the label still flips so the tap is acknowledged.
-    }
-    setShared(true);
-  };
-  const pickArea = (a: string) => {
-    stopWatch();
-    setFix(null);
-    setAddress(null);
-    setArea(a);
-    setGeo("idle");
-    setLocView("main");
-  };
-  const savePlace = () => {
-    const name = saveName.trim();
-    if (!name) return;
-    // With a fix, the place keeps the sub city the fix is in: OSM's name when
-    // it matches a field's sub city, else the nearest sub city centre.
-    const here =
-      live &&
-      (areas.find((a) => a.toLowerCase() === address?.district.toLowerCase()) ?? nearestSubCity(live));
-    const saved = { name, tag: saveTag, area: here && areas.includes(here) ? here : area };
-    setPlace(saved);
-    setArea(saved.area);
-    try {
-      window.localStorage.setItem(PLACE_KEY, JSON.stringify(saved));
-    } catch {
-      // Storage blocked: the place holds for this visit only.
-    }
-    setSaveName("");
-    setLocView("main");
-  };
-  // Nearest field per sub city, so the suggestion list can carry a distance.
-  const areaKm = (a: string) => {
-    if (!live) return null;
-    const best = fields
-      .filter((f) => f.sub_city === a && f.latitude != null && f.longitude != null)
-      .map((f) => kmTo(live, f.latitude!, f.longitude!))
-      .sort((x, y) => x - y)[0];
-    return best == null ? null : fmtKm(best);
-  };
-  const suggestions = areas.filter(
-    (a) => !locQuery || a.toLowerCase().includes(locQuery.trim().toLowerCase()),
-  );
+  const area = loc?.area || (stats.location && areas.includes(stats.location) ? stats.location : "");
 
   // ---- search and the filter -----------------------------------------------
   const [query, setQuery] = useState("");
@@ -327,14 +121,14 @@ export default function PlayerDashboard({
   const withKm = fields.map((f) => ({
     field: f,
     km:
-      live && f.latitude != null && f.longitude != null
-        ? kmTo(live, f.latitude, f.longitude)
+      point && f.latitude != null && f.longitude != null
+        ? kmTo(point, f.latitude, f.longitude)
         : null,
   }));
   const sorters: Record<SortKey, (a: (typeof withKm)[number], b: (typeof withKm)[number]) => number> = {
     // Without a fix, "nearest" keeps the picked sub city first.
     nearest: (a, b) =>
-      live
+      point
         ? (a.km ?? Infinity) - (b.km ?? Infinity)
         : Number(b.field.sub_city === area) - Number(a.field.sub_city === area) ||
           a.field.name.localeCompare(b.field.name),
@@ -348,7 +142,7 @@ export default function PlayerDashboard({
     .sort(sorters[sortKey]);
   const filterCount = Number(sortKey !== "nearest") + Number(subCity !== "all") + Number(avail !== "all");
   const sortLabel: Record<SortKey, string> = {
-    nearest: live ? t("closest first", "ቅርብ መጀመሪያ") : t(`${area} first`, `${area} መጀመሪያ`),
+    nearest: point ? t("closest first", "ቅርብ መጀመሪያ") : t(`${area} first`, `${area} መጀመሪያ`),
     cheapest: t("cheapest first", "ርካሽ መጀመሪያ"),
     rating: t("top rated first", "ከፍተኛ ደረጃ መጀመሪያ"),
     slots: t("most open slots first", "ብዙ ክፍት ቦታ መጀመሪያ"),
@@ -516,48 +310,21 @@ export default function PlayerDashboard({
   const todayLabel = day(todayIso, { weekday: "long", month: "short", day: "numeric" });
 
   return (
-    <PlayerShell
-      profile={profile}
-      duesOwed={stats.duesOwed}
-      notifCount={stats.notifCount}
-      title="Home"
-      titleAm="መነሻ"
-    >
+    <>
       {/* ---- the top row: a greeting and the controls, two shapes ---- */}
       <div className="pk-pagehead pk-hm-head">
         <div className="min-w-0">
           <p className="pk-pagehead__eyebrow">
-            {todayLabel} · {live && address?.district ? address.district : area}
+            {todayLabel}
+            {area && ` · ${area}`}
           </p>
           <h2 lang="tr" className="pk-pagehead__title">
             {greetWord}, {firstName}!
           </h2>
         </div>
         <div className="pk-pagehead__actions">
-            <div className="pk-geo">
-              <button type="button" onClick={openLoc} className="pk-geo__btn">
-                <span className={`pk-geo__icon ${finding ? "is-busy" : ""}`}>
-                  {live ? (
-                    <LocateFixed className="h-3.5 w-3.5" strokeWidth={2.5} />
-                  ) : (
-                    <MapPin className="h-3.5 w-3.5" strokeWidth={2.5} />
-                  )}
-                </span>
-                <span className="pk-geo__name">
-                  {finding
-                    ? t("Finding you", "እያገኘንዎት ነው")
-                    : live && address
-                      ? join(address.spot, address.district)
-                      : savedHere
-                        ? `${savedHere.name}, ${area}`
-                        : `${area}, ${t("Addis Ababa", "አዲስ አበባ")}`}
-                </span>
-                <ChevronDown className="h-3.5 w-3.5 opacity-60" />
-              </button>
-              {geoNote && <span className={`pk-geo__note ${geoTone}`}>{geoNote}</span>}
-            </div>
+            <LocationPill />
           <ChromeBell />
-          <ChromeMenu />
           <div className="pk-headstories">
             <StoryRail stories={stories} />
           </div>
@@ -579,28 +346,7 @@ export default function PlayerDashboard({
         </div>
       </div>
       <div className="pk-hm-phonegeo">
-            <div className="pk-geo">
-              <button type="button" onClick={openLoc} className="pk-geo__btn">
-                <span className={`pk-geo__icon ${finding ? "is-busy" : ""}`}>
-                  {live ? (
-                    <LocateFixed className="h-3.5 w-3.5" strokeWidth={2.5} />
-                  ) : (
-                    <MapPin className="h-3.5 w-3.5" strokeWidth={2.5} />
-                  )}
-                </span>
-                <span className="pk-geo__name">
-                  {finding
-                    ? t("Finding you", "እያገኘንዎት ነው")
-                    : live && address
-                      ? join(address.spot, address.district)
-                      : savedHere
-                        ? `${savedHere.name}, ${area}`
-                        : `${area}, ${t("Addis Ababa", "አዲስ አበባ")}`}
-                </span>
-                <ChevronDown className="h-3.5 w-3.5 opacity-60" />
-              </button>
-              {geoNote && <span className={`pk-geo__note ${geoTone}`}>{geoNote}</span>}
-            </div>
+            <LocationPill note />
       </div>
 
       <div className="pk-homerow">
@@ -1018,267 +764,6 @@ export default function PlayerDashboard({
         </aside>
       </div>
 
-      {/* ---- the location sheet ---- */}
-      {locOpen && (
-        <div className="pk-loc" onClick={() => setLocOpen(false)}>
-          <div
-            className="pk-loc__panel"
-            role="dialog"
-            aria-modal="true"
-            aria-label={t("Your location", "አካባቢዎ")}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {locView === "main" && (
-              <>
-                <div className="pk-loc__card">
-                  <div className="pk-loc__top">
-                    <h2 className="pk-loc__title" lang="tr">
-                      {t("Your location", "አካባቢዎ")}
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => setLocOpen(false)}
-                      className="pk-roundbtn pk-roundbtn--sm"
-                      aria-label={t("Close", "ዝጋ")}
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-                  <div className="pk-loc__map">
-                    <iframe
-                      title={t("Map", "ካርታ")}
-                      src={`https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=${mapZoom}&output=embed`}
-                      loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade"
-                    />
-                    {live && (
-                      <span
-                        aria-hidden
-                        className="pk-loc__acc"
-                        style={{ width: `${accPx.toFixed(0)}px`, height: `${accPx.toFixed(0)}px` }}
-                      />
-                    )}
-                    <span aria-hidden className="pk-loc__pin">
-                      <span>
-                        <MapPin className="h-6 w-6" strokeWidth={2.5} />
-                      </span>
-                      <i />
-                    </span>
-                  </div>
-                  <p className="pk-loc__name">
-                    {finding ? t("Finding you", "እያገኘንዎት ነው") : live && address ? address.spot : locName}
-                  </p>
-                  {!finding && (live ? address?.line : city) && (
-                    <p className="pk-loc__city">{live ? address?.line : city}</p>
-                  )}
-                  <div className={`pk-loc__fix ${geoTone}`}>
-                    <span className={`pk-loc__fixicon ${geo === "locating" ? "is-busy" : ""}`}>
-                      <LocateFixed className="h-4 w-4" />
-                    </span>
-                    <span className="pk-loc__fixtext">
-                      {geo === "locating" ? (
-                        <>
-                          <b>{t("Finding your exact spot", "ትክክለኛ ቦታዎን እየፈለግን ነው")}</b>
-                          <small>{t("Allow location if your browser asks.", "አሳሽዎ ከጠየቀ አካባቢን ይፍቀዱ።")}</small>
-                        </>
-                      ) : live ? (
-                        <>
-                          <b>
-                            {rough
-                              ? t(`Rough fix, within ${fmtM(live.accuracy)}`, `ግምታዊ፣ በ${fmtM(live.accuracy)} ውስጥ`)
-                              : t(`Accurate to ${fmtM(live.accuracy)}`, `እስከ ${fmtM(live.accuracy)} ትክክለኛ`)}
-                          </b>
-                          <small>
-                            {rough
-                              ? t("Turn on GPS or Wi-Fi for a closer fix.", "ለቅርብ ውጤት GPS ወይም Wi-Fi ያብሩ።")
-                              : t("Nearest fields are sorted from here.", "ቅርብ ሜዳዎች ከዚህ ተደርድረዋል።")}
-                          </small>
-                        </>
-                      ) : geo === "denied" ? (
-                        <>
-                          <b>{t("Location is blocked", "አካባቢ ታግዷል")}</b>
-                          <small>
-                            {t(
-                              "Allow it for this site in your browser settings, then try again.",
-                              "በአሳሽዎ ቅንብሮች ለዚህ ጣቢያ ይፍቀዱ፣ ከዚያ እንደገና ይሞክሩ።",
-                            )}
-                          </small>
-                        </>
-                      ) : geo === "failed" ? (
-                        <>
-                          <b>{t("Could not find you", "አካባቢዎን ማግኘት አልተቻለም")}</b>
-                          <small>
-                            {t(
-                              "Check that location is on for your device, then try again.",
-                              "የመሣሪያዎ አካባቢ መብራቱን ያረጋግጡ፣ ከዚያ እንደገና ይሞክሩ።",
-                            )}
-                          </small>
-                        </>
-                      ) : (
-                        <>
-                          <b>{t(`Showing ${area}`, `${area} እየታየ ነው`)}</b>
-                          <small>
-                            {t(
-                              "Not your position. Use your location for the nearest fields.",
-                              "ይህ የእርስዎ ቦታ አይደለም። ለቅርብ ሜዳዎች አካባቢዎን ይጠቀሙ።",
-                            )}
-                          </small>
-                        </>
-                      )}
-                    </span>
-                    {geo !== "locating" && (
-                      <button type="button" onClick={locate} className="pk-btn pk-btn--secondary pk-btn--sm">
-                        {live
-                          ? t("Locate again", "እንደገና ይፈልጉ")
-                          : geo === "idle"
-                            ? t("Use my location", "አካባቢዎን ይጠቀሙ")
-                            : t("Try again", "እንደገና ይሞክሩ")}
-                      </button>
-                    )}
-                  </div>
-                </div>
-                <div className="pk-loc__card pk-loc__card--list">
-                  <button type="button" onClick={() => setLocView("save")} className="pk-loc__row">
-                    <House className="h-[18px] w-[18px]" />
-                    <span>{t("Save location for future use", "አካባቢን ለወደፊት ያስቀምጡ")}</span>
-                    <ChevronRight className="h-4 w-4 opacity-50" />
-                  </button>
-                  <button type="button" onClick={shareLoc} className="pk-loc__row">
-                    <Share2 className="h-[18px] w-[18px]" />
-                    <span>{shared ? t("Link copied", "አገናኝ ተቀድቷል") : t("Share location", "አካባቢን ያጋሩ")}</span>
-                    <ChevronRight className="h-4 w-4 opacity-50" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLocQuery("");
-                      setLocView("change");
-                    }}
-                    className="pk-loc__row"
-                  >
-                    <Navigation className="h-[18px] w-[18px]" />
-                    <span>{t("Change location", "አካባቢ ይቀይሩ")}</span>
-                    <ChevronRight className="h-4 w-4 opacity-50" />
-                  </button>
-                </div>
-              </>
-            )}
-
-            {locView === "change" && (
-              <>
-                <div className="pk-loc__card pk-loc__search">
-                  <span className="pk-loc__searchicon">
-                    <Search className="h-5 w-5" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="pk-loc__searchlabel">{t("Location", "አካባቢ")}</span>
-                    <input
-                      autoFocus
-                      value={locQuery}
-                      onChange={(e) => setLocQuery(e.target.value)}
-                      placeholder={t("Search a place", "ቦታ ይፈልጉ")}
-                    />
-                  </span>
-                  <button type="button" onClick={() => setLocView("main")} className="pk-loc__mapbtn">
-                    {t("Map", "ካርታ")}
-                  </button>
-                </div>
-                <div className="pk-loc__card pk-loc__card--list">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      locate();
-                      setLocView("main");
-                    }}
-                    className="pk-loc__row pk-loc__row--gps"
-                  >
-                    <LocateFixed className="h-[18px] w-[18px]" />
-                    <span>
-                      <b>{t("Your location", "አካባቢዎ")}</b>
-                      <small>{t("Use your GPS position", "የGPS አቀማመጥዎን ይጠቀሙ")}</small>
-                    </span>
-                  </button>
-                  {suggestions.map((a) => (
-                    <button key={a} type="button" onClick={() => pickArea(a)} className="pk-loc__row pk-loc__row--place">
-                      <span>
-                        <b>{a}</b>
-                        <small>{t(`${a} sub city, Addis Ababa`, `${a} ክፍለ ከተማ፣ አዲስ አበባ`)}</small>
-                      </span>
-                      <span className="pk-loc__dist">{areaKm(a)}</span>
-                    </button>
-                  ))}
-                  {suggestions.length === 0 && (
-                    <p className="pk-railempty pk-loc__empty">{t("No place matches.", "የሚዛመድ ቦታ የለም።")}</p>
-                  )}
-                </div>
-              </>
-            )}
-
-            {locView === "save" && (
-              <div className="pk-loc__card">
-                <div className="pk-loc__top pk-loc__top--start">
-                  <button
-                    type="button"
-                    onClick={() => setLocView("main")}
-                    className="pk-roundbtn pk-roundbtn--sm"
-                    aria-label={t("Back", "ተመለስ")}
-                  >
-                    <ArrowLeft className="h-4 w-4" />
-                  </button>
-                  <h2 className="pk-loc__heading">{t("Save place", "ቦታ ያስቀምጡ")}</h2>
-                </div>
-                <label className={`pk-loc__field ${saveName ? "is-on" : ""}`}>
-                  <span className="pk-loc__fieldicon">
-                    <MapPin className="h-4 w-4" />
-                  </span>
-                  <input
-                    autoFocus
-                    value={saveName}
-                    maxLength={40}
-                    onChange={(e) => setSaveName(e.target.value)}
-                    placeholder={t("Address name", "የአድራሻ ስም")}
-                  />
-                  <span className="pk-loc__count">{saveName.length}/40</span>
-                </label>
-                <div className="pk-loc__tags">
-                  {(
-                    [
-                      ["home", House, t("Home", "ቤት")],
-                      ["work", Briefcase, t("Work", "ስራ")],
-                      ["new", Plus, t("New", "አዲስ")],
-                    ] as [PlaceTag, typeof House, string][]
-                  ).map(([k, Icon, label]) => (
-                    <button
-                      key={k}
-                      type="button"
-                      onClick={() => setSaveTag(k)}
-                      className={`pk-loc__tag ${saveTag === k ? "is-on" : ""}`}
-                    >
-                      <Icon className="h-4 w-4" />
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                <div className="pk-loc__summary">
-                  <MapPin className="h-4 w-4 flex-shrink-0 text-[var(--pk-green)]" />
-                  <span>
-                    <b>{live && address ? address.spot : area}</b>
-                    <small>{live && address ? address.line : city}</small>
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={savePlace}
-                  disabled={!saveName.trim()}
-                  className="pk-btn pk-btn--primary pk-btn--block pk-loc__save"
-                >
-                  {t("Save", "ያስቀምጡ")}
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-    </PlayerShell>
+    </>
   );
 }

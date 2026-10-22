@@ -3,12 +3,14 @@
 // ---------------------------------------------------------------------------
 // PlayerShell - the player console chrome from the player desktop template.
 //
-// Left: the logo lockup, then one rounded card holding the seven sections, a
-// rule, Support, About us, Log out and the account email. There is no
+// Left: an 88px icon rail, full height, that widens over the page on hover or
+// keyboard focus to show its labels: the logo, the sections, Support, About
+// us, Log out, and the account chip with its menu at the foot. There is no
 // header band: every page opens with PlayerPageHead, an eyebrow and an Anton
-// title on the left and the page's own actions, the bell and the account
-// chip on the right. The shell hands the bell and the chip down through a
-// context so a page can draw its own top row (the home's greeting) and still
+// title on the left, the location pill, the bell and the page's own action
+// on the right, and a slim footer line closes the page. The shell provides
+// the player's location and hands the bell and the chip down through a
+// context, so a page can draw its own top row (the home's greeting) and still
 // carry them. Below 1060px the rail hides and a bottom tab bar takes over;
 // the bell and the chip then show only where a page asks for them.
 // ---------------------------------------------------------------------------
@@ -19,8 +21,9 @@ import { usePathname } from "next/navigation";
 import { Archive, Bell, Info, LifeBuoy, LogOut, MessageCircle, Settings } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { LogoutButton } from "@/components/logout-button";
-import { ConsoleFooter, CONTACT_EMAIL } from "@/components/console-footer";
 import { ConsoleMenu } from "@/components/console-menu";
+import { LocationPill, LocationProvider, LocationSheet } from "@/components/player/player-location";
+import { SOCIAL_LINKS } from "@/components/social-links";
 import { playerNav } from "@/lib/nav";
 import { useLanguage } from "@/lib/i18n";
 import { cn, initials as toInitials } from "@/lib/utils";
@@ -112,95 +115,112 @@ export function PlayerShell({
     />
   );
 
+  const rail = (href: string, label: string, Icon: typeof Info, active = false, badge = 0) => (
+    <Link
+      key={href}
+      href={href}
+      title={label}
+      aria-current={active ? "page" : undefined}
+      className={cn("pk-rail__item", active && "is-active")}
+    >
+      <span className="pk-rail__icon">
+        <Icon className="h-5 w-5" />
+        {badge > 0 && <span className="pk-rail__badge">{badge}</span>}
+      </span>
+      <span className="pk-rail__label">{label}</span>
+    </Link>
+  );
+  const social = (key: string) => SOCIAL_LINKS.find((l) => l.key === key)!.href;
+
   return (
     <ChromeContext.Provider value={{ bell, menu }}>
-      <div className="pk">
-        <div className="pk-row">
-          <div className="pk-sidewrap">
-            <Link href="/dashboard/player" className="pk-brand notranslate" translate="no">
-              <LogoMark className="pk-brand__mark" idPrefix="pk-rail" />
-              <span className="pk-brand__word">
-                Kuas<span className="text-[var(--kx-pitch-glow)]">Meda</span>
-              </span>
-            </Link>
-
-            <aside className="pk-side">
-              <nav className="pk-nav">
-                {playerNav.map((item) => {
-                  const Icon = item.icon;
-                  const active = item.href === activeHref;
-                  const label = t(item.label, item.labelAm);
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      title={label}
-                      aria-current={active ? "page" : undefined}
-                      className={cn("pk-nav__link", active && "is-active")}
-                    >
-                      <span className="pk-nav__icon">
-                        <Icon className="h-[18px] w-[18px]" />
-                      </span>
-                      <span className="pk-nav__label">{label}</span>
-                      {item.href === "/messages" && unreadMessages > 0 && (
-                        <span className="pk-nav__badge">{unreadMessages}</span>
-                      )}
-                    </Link>
-                  );
-                })}
-              </nav>
-
-              <div className="pk-side__foot">
-                <Link href="/support" title={t("Support", "ድጋፍ")} className="pk-nav__link">
-                  <span className="pk-nav__icon">
-                    <LifeBuoy className="h-[18px] w-[18px]" />
+      <LocationProvider>
+        <div className="pk">
+          <div className="pk-row">
+            <div className="pk-sidewrap">
+              <aside className="pk-rail" aria-label={t("Player sections", "የተጫዋች ክፍሎች")}>
+                <Link href="/dashboard/player" className="pk-rail__item pk-rail__brand notranslate" translate="no" aria-label="Kuas Meda">
+                  <span className="pk-rail__icon">
+                    <LogoMark className="pk-rail__mark" idPrefix="pk-rail" />
                   </span>
-                  <span className="pk-nav__label">{t("Support", "ድጋፍ")}</span>
+                  <span className="pk-rail__label pk-rail__word">
+                    Kuas<span>Meda</span>
+                  </span>
                 </Link>
-                <Link href="/about" title={t("About us", "ስለ እኛ")} className="pk-nav__link">
-                  <span className="pk-nav__icon">
-                    <Info className="h-[18px] w-[18px]" />
+                <nav className="pk-rail__nav">
+                  {playerNav.map((item) =>
+                    rail(
+                      item.href,
+                      t(item.label, item.labelAm),
+                      item.icon,
+                      item.href === activeHref,
+                      item.href === "/messages" ? unreadMessages : 0,
+                    ),
+                  )}
+                </nav>
+                <span className="pk-rail__fill" />
+                <div className="pk-rail__foot">
+                  {rail("/support", t("Support", "ድጋፍ"), LifeBuoy)}
+                  {rail("/about", t("About us", "ስለ እኛ"), Info)}
+                  <LogoutButton variant="ghost" className="pk-rail__item pk-rail__item--out">
+                    <span className="pk-rail__icon">
+                      <LogOut className="h-5 w-5" />
+                    </span>
+                    <span className="pk-rail__label">{t("Log out", "ይውጡ")}</span>
+                  </LogoutButton>
+                </div>
+                <div className="pk-rail__me">
+                  <span className="pk-rail__icon">{menu}</span>
+                  <span className="pk-rail__label">
+                    <b>{profile.full_name}</b>
+                    <small>{handle}</small>
                   </span>
-                  <span className="pk-nav__label">{t("About us", "ስለ እኛ")}</span>
-                </Link>
-                <LogoutButton variant="ghost" className="pk-nav__link pk-nav__link--out">
-                  <span className="pk-nav__icon">
-                    <LogOut className="h-[18px] w-[18px]" />
-                  </span>
-                  <span className="pk-nav__label">{t("Log out", "ይውጡ")}</span>
-                </LogoutButton>
-                <p className="pk-side__mail">{CONTACT_EMAIL}</p>
-              </div>
-            </aside>
+                </div>
+              </aside>
+            </div>
+
+            <div className="pk-body">
+              <main className="pk-main" aria-label={title ? t(title, titleAm ?? title) : undefined}>
+                {children}
+              </main>
+              <footer className="pk-foot">
+                <span>
+                  © 2026 Kuas Meda · {t("Built for Addis Ababa.", "ለአዲስ አበባ የተሰራ።")}
+                </span>
+                <span className="pk-foot__links">
+                  <Link href="/support">{t("Support", "ድጋፍ")}</Link>
+                  <Link href="/about">{t("About", "ስለ እኛ")}</Link>
+                  <a href={social("instagram")} target="_blank" rel="noopener">
+                    Instagram
+                  </a>
+                  <a href={social("telegram")} target="_blank" rel="noopener">
+                    Telegram
+                  </a>
+                </span>
+              </footer>
+            </div>
           </div>
 
-          <div className="pk-body">
-            <main className="pk-main" aria-label={title ? t(title, titleAm ?? title) : undefined}>
-              {children}
-            </main>
-          </div>
+          <nav aria-label={t("Player sections", "የተጫዋች ክፍሎች")} className="pk-bottomnav">
+            {bottomNav.map((item) => {
+              const Icon = item.icon;
+              const active = item.href === activeHref;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn("pk-bottomnav__link", active && "is-active")}
+                >
+                  <Icon className="h-5 w-5" />
+                  <span>{t(item.mobileLabel ?? item.label, item.mobileLabelAm ?? item.labelAm)}</span>
+                </Link>
+              );
+            })}
+          </nav>
+          <LocationSheet />
         </div>
-
-        <ConsoleFooter href="/dashboard/player" />
-
-        <nav aria-label={t("Player sections", "የተጫዋች ክፍሎች")} className="pk-bottomnav">
-          {bottomNav.map((item) => {
-            const Icon = item.icon;
-            const active = item.href === activeHref;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cn("pk-bottomnav__link", active && "is-active")}
-              >
-                <Icon className="h-5 w-5" />
-                <span>{t(item.mobileLabel ?? item.label, item.mobileLabelAm ?? item.labelAm)}</span>
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
+      </LocationProvider>
     </ChromeContext.Provider>
   );
 }
@@ -236,10 +256,11 @@ export function HeroSparks() {
 
 /**
  * The row that opens every player page: an eyebrow and the Anton title on the
- * left, the page's own actions, the bell and the account chip on the right.
+ * left; the location pill, the bell and the page's own action on the right.
  * Uppercase editorial is the brand's only Anton tier, and lang="tr" is what
- * gives Turkish shaping rules the dotted capital I. On a phone the bell and
- * the chip stand down unless the page asks for them.
+ * gives Turkish shaping rules the dotted capital I. The account chip lives in
+ * the rail, so the head draws it only on a phone, and only where the page asks
+ * for the bell and the chip; the pill is desktop only.
  */
 export function PlayerPageHead({
   eyebrow,
@@ -262,11 +283,16 @@ export function PlayerPageHead({
         </h2>
       </div>
       <div className="pk-pagehead__actions">
-        {actions}
-        <span className={cn("pk-pagehead__account", phoneAccount && "is-phone")}>
+        <LocationPill className="pk-pagehead__loc" />
+        <span className={cn("pk-pagehead__bell", phoneAccount && "is-phone")}>
           <ChromeBell />
-          <ChromeMenu />
         </span>
+        {actions}
+        {phoneAccount && (
+          <span className="pk-pagehead__menu">
+            <ChromeMenu />
+          </span>
+        )}
       </div>
     </div>
   );
