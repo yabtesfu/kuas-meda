@@ -44,9 +44,15 @@ public/landing-page-assets/dagnaw.gif
 # kuas-meda-phone-scroll.gif -> kuas-meda-phone-scroll.webp
 public/landing-page-assets/kuas-meda-phone-scroll.gif
 
-# Unused stills in public/Images/. The six the landing hero DOES reference
-# (team1, team2, white, tegbared, friendship, couch) are deliberately not
-# listed here, they must ship.
+# Unused stills in public/Images/. The landing hero and the login stage serve
+# the baked copies in public/Images/hero/, so these six are sources too.
+# team1.jpg, team2.png, white.png, tegbared.png, friendship.png, couch.png -> hero/*.webp
+public/Images/team1.jpg
+public/Images/team2.png
+public/Images/white.png
+public/Images/tegbared.png
+public/Images/friendship.png
+public/Images/couch.png
 # good 2.png -> cta-huddle-*.webp
 public/Images/good 2.png
 public/Images/good.png
@@ -54,8 +60,9 @@ public/Images/run.png
 public/Images/blue.png
 public/Images/avg.png
 public/Images/nice prospect.png
-# pushing.png -> pushing.webp, runningss.png -> runningss.webp, running.png unused
+# pushing.png -> pushing.webp (unused since ca8041d), runningss.png -> runningss.webp, running.png unused
 public/Images/pushing.png
+public/Images/pushing.webp
 public/Images/runningss.png
 public/Images/running.png
 
