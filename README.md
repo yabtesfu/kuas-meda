@@ -14,7 +14,7 @@ security boundary.
 
 ## Tech stack
 
-* **Next.js 15** (App Router, Server Actions) with **TypeScript**
+* **Next.js 16** (App Router, Server Actions) with **TypeScript**
 * **Tailwind CSS** with a custom football theme, in light and dark modes
 * Lightweight UI primitives in the shadcn style (no heavy dependencies)
 * **Supabase** for Auth, Postgres, and RLS
