@@ -6,7 +6,14 @@ import Image from "next/image";
  * card centred on it. The photo already carries the house wash (see
  * public/Images/hero), so nothing is filtered live.
  */
-export function AuthStage({ children }: { children: React.ReactNode }) {
+export function AuthStage({
+  children,
+  wide = false,
+}: {
+  children: React.ReactNode;
+  /** Room for the signup's split card instead of the single column one. */
+  wide?: boolean;
+}) {
   return (
     <div className="auth-stage">
       <Image
@@ -25,7 +32,9 @@ export function AuthStage({ children }: { children: React.ReactNode }) {
         <span />
         <span />
       </div>
-      <div className="auth-stage__inner">{children}</div>
+      <div className={wide ? "auth-stage__inner auth-stage__inner--wide" : "auth-stage__inner"}>
+        {children}
+      </div>
     </div>
   );
 }

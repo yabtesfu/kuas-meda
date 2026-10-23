@@ -3,9 +3,10 @@
 // ---------------------------------------------------------------------------
 // PlayerShell - the player console chrome from the player desktop template.
 //
-// Left: an 88px icon rail, full height, that widens over the page on hover or
-// keyboard focus to show its labels: the logo, the sections, Support, About
-// us, Log out, and the account chip with its menu at the foot. There is no
+// Left: a 96px rail of round icon chips, floating on the canvas, that widens
+// over the page on hover or keyboard focus to show its labels: the logo, the
+// sections, Support, About us, Log out, and the account chip with its menu at
+// the foot. There is no
 // header band: every page opens with PlayerPageHead, an eyebrow and an Anton
 // title on the left, the location pill, the bell and the page's own action
 // on the right, and a slim footer line closes the page. The shell provides
@@ -148,6 +149,9 @@ export function PlayerShell({
                   </span>
                 </Link>
                 <nav className="pk-rail__nav">
+                  <span className="pk-rail__section" aria-hidden>
+                    {t("Main menu", "ዋና ምናሌ")}
+                  </span>
                   {playerNav.map((item) =>
                     rail(
                       item.href,
@@ -160,6 +164,9 @@ export function PlayerShell({
                 </nav>
                 <span className="pk-rail__fill" />
                 <div className="pk-rail__foot">
+                  <span className="pk-rail__section" aria-hidden>
+                    {t("Other", "ሌሎች")}
+                  </span>
                   {rail("/support", t("Support", "ድጋፍ"), LifeBuoy)}
                   {rail("/about", t("About us", "ስለ እኛ"), Info)}
                   <LogoutButton variant="ghost" className="pk-rail__item pk-rail__item--out">

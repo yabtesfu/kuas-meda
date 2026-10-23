@@ -1,14 +1,16 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AlertCircle, AtSign, Check, Loader2, MailCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card } from "@/components/ui/card";
+import { AuthStage } from "@/components/auth-stage";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { PasswordInput } from "@/components/password-input";
+import { PhoneInput } from "@/components/phone-input";
 import { createClient } from "@/lib/supabase/client";
 import { dashboardPathForRole, PUBLIC_SIGNUP_ROLE } from "@/lib/auth/roles";
 import { checkUsernameAvailable } from "@/lib/auth/username";
@@ -22,6 +24,22 @@ import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 type UsernameState = "idle" | "checking" | "free" | "taken" | "invalid";
+
+// The panel's slides: baked hero shots, so nothing is filtered live. The
+// panel is twice as tall as it is wide, so each slide shows a vertical strip
+// of its photo; position picks where that strip falls.
+const PHOTOS = [
+  { src: "/Images/hero/couch.webp", position: "50% bottom" },
+  { src: "/Images/hero/friendship.webp", position: "62% bottom" },
+  { src: "/Images/hero/team2.webp", position: "44% bottom" },
+];
+const SLIDE_MS = 6000;
+
+/** E.164 overall; an Ethiopian mobile is 9 digits after +251 starting with 9 or 7. */
+function phoneOk(full: string): boolean {
+  if (full.startsWith("+251")) return /^\+251[79]\d{8}$/.test(full);
+  return /^\+[1-9]\d{5,14}$/.test(full);
+}
 
 /**
  * Public signup: players only.
@@ -38,12 +56,14 @@ export default function SignupPage() {
   const [username, setUsername] = useState("");
   const [usernameState, setUsernameState] = useState<UsernameState>("idle");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
   const [resent, setResent] = useState(false);
+  const [slide, setSlide] = useState(0);
   const checkSeq = useRef(0);
 
   // Live availability: debounce while typing, then ask the server. A stale
@@ -67,6 +87,16 @@ export default function SignupPage() {
     }, 450);
     return () => clearTimeout(timer);
   }, [username]);
+
+  // The panel advances on its own; the dots still work under reduced motion.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      setSlide((s) => (s + 1) % PHOTOS.length);
+    }, SLIDE_MS);
+    return () => clearInterval(timer);
+  }, []);
 
   async function handleResend() {
     const supabase = createClient();
@@ -97,6 +127,16 @@ export default function SignupPage() {
       return;
     }
 
+    if (!phoneOk(phone)) {
+      setError(
+        t(
+          "Enter a mobile number. Ethiopian numbers have 9 digits after +251 and start with 9 or 7.",
+          "የሞባይል ቁጥር ያስገቡ። የኢትዮጵያ ቁጥሮች ከ +251 በኋላ 9 አሃዞች አሏቸው፣ በ9 ወይም በ7 ይጀምራሉ።",
+        ),
+      );
+      return;
+    }
+
     if (!passwordPolicyOk(password)) {
       setError(
         t(
@@ -107,11 +147,11 @@ export default function SignupPage() {
       return;
     }
 
-    if (password !== confirmPassword) {
+    if (!agreed) {
       setError(
         t(
-          "The two passwords don't match. Type the same one in both boxes.",
-          "ሁለቱ የይለፍ ቃላት አይመሳሰሉም። በሁለቱም ሳጥኖች ውስጥ አንድ አይነት ይጻፉ።",
+          "Tick the box to agree to the Terms and the Privacy policy.",
+          "በአገልግሎት ውሉ እና በግላዊነት መመሪያው ለመስማማት ሳጥኑን ምልክት ያድርጉ።",
         ),
       );
       return;
@@ -157,6 +197,7 @@ export default function SignupPage() {
         data: {
           full_name: fullName.trim(),
           username: cleanUsername,
+          phone_number: phone,
           role,
           skill_level: "intermediate",
         },
@@ -207,240 +248,258 @@ export default function SignupPage() {
 
   if (submittedEmail) {
     return (
-      <div className="kx-canvas-light">
-        <div className="container flex min-h-[72vh] max-w-md flex-col justify-center py-16 sm:py-24">
-          <div className="mb-8 text-center">
-            <span className="kx-eyebrow">
-              {t("Almost there", "ተቃርበዋል")}
-            </span>
-            <h1 className="kx-display mt-5">
-              {t("Check your email", "ኢሜይልዎን ያረጋግጡ")}
-            </h1>
-          </div>
-
-          <Card className="p-6 text-center sm:p-8">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-pitch-100 text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light">
-              <MailCheck className="h-7 w-7" />
-            </span>
-            <p className="mt-5 text-sm text-muted-foreground">
-              {t(
-                `We sent a confirmation link to ${submittedEmail}. Click it to activate your account and finish signing in.`,
-                `የማረጋገጫ አገናኝ ወደ ${submittedEmail} ልከናል። መለያዎን ለማንቃት እና መግባትዎን ለማጠናቀቅ ይጫኑት።`,
-              )}
-            </p>
-            <p className="mt-6 text-sm text-muted-foreground">
-              {t("Didn't get it? Check spam, or", "አልደረሰዎትም? ስፓም ይመልከቱ ወይም")}{" "}
-              <button
-                type="button"
-                onClick={handleResend}
-                disabled={resent}
-                className="font-semibold text-pitch hover:underline active:underline disabled:opacity-60 disabled:no-underline"
-              >
-                {resent
-                  ? t("email resent ✓", "ኢሜይል እንደገና ተልኳል ✓")
-                  : t("resend the email", "ኢሜይሉን እንደገና ላክ")}
-              </button>
-            </p>
-          </Card>
-
-          <p className="mt-6 text-center text-sm text-muted-foreground">
+      <AuthStage>
+        <div className="auth-card text-center">
+          <span className="auth-card__icon">
+            <MailCheck className="h-6 w-6" />
+          </span>
+          <h1 className="auth-card__title">{t("Check your email", "ኢሜይልዎን ያረጋግጡ")}</h1>
+          <p className="auth-card__sub">
+            {t(
+              `We sent a confirmation link to ${submittedEmail}. Click it to activate your account and finish signing in.`,
+              `የማረጋገጫ አገናኝ ወደ ${submittedEmail} ልከናል። መለያዎን ለማንቃት እና መግባትዎን ለማጠናቀቅ ይጫኑት።`,
+            )}
+          </p>
+          <p className="mt-6 text-sm text-muted-foreground">
+            {t("Didn't get it? Check spam, or", "አልደረሰዎትም? ስፓም ይመልከቱ ወይም")}{" "}
+            <button
+              type="button"
+              onClick={handleResend}
+              disabled={resent}
+              className="font-semibold text-pitch hover:underline active:underline disabled:opacity-60 disabled:no-underline dark:text-pitch-light"
+            >
+              {resent
+                ? t("email resent ✓", "ኢሜይል እንደገና ተልኳል ✓")
+                : t("resend the email", "ኢሜይሉን እንደገና ላክ")}
+            </button>
+          </p>
+          <p className="mt-5 text-sm text-muted-foreground">
             {t("Already confirmed?", "አረጋግጠዋል?")}{" "}
             <Link
               href="/login"
-              className="font-semibold text-pitch hover:underline active:underline"
+              className="font-semibold text-pitch hover:underline active:underline dark:text-pitch-light"
             >
               {t("Log in", "ይግቡ")}
             </Link>
           </p>
         </div>
-      </div>
+      </AuthStage>
     );
   }
 
   return (
-    <div className="kx-canvas-light">
-      <div className="container flex min-h-[72vh] max-w-lg flex-col justify-center py-16 sm:py-24">
-        <div className="mb-8 text-center">
-          <span className="kx-eyebrow">{t("Players", "ተጫዋቾች")}</span>
-          <h1 className="kx-display mt-5">
-            {t("Create your player account", "የተጫዋች መለያዎን ይፍጠሩ")}
-          </h1>
-          <p className="kx-lead mx-auto mt-4 max-w-md">
-            {t(
-              "Find pitches near you, join open groups, and keep your games running.",
-              "በአቅራቢያዎ ያሉ ሜዳዎችን ያግኙ፣ ክፍት ቡድኖችን ይቀላቀሉ፣ ጨዋታዎችዎንም ይቀጥሉ።",
-            )}
+    <AuthStage wide>
+      <div className="auth-card auth-split">
+        <div className="auth-split__panel" aria-hidden>
+          {PHOTOS.map((photo, i) => (
+            <div key={photo.src} className="auth-split__slide" data-on={i === slide}>
+              <Image
+                src={photo.src}
+                alt=""
+                fill
+                draggable={false}
+                sizes="(max-width: 879px) 1px, 1800px"
+                style={{ objectFit: "cover", objectPosition: photo.position }}
+              />
+            </div>
+          ))}
+          <div className="auth-split__scrim" />
+          {/* lang="tr" uppercases i to İ (FİELDS); the sr-only twin is what a
+              screen reader hears. */}
+          <p className="auth-split__quote">
+            <span aria-hidden lang="tr">
+              <span>{t("Booking fields,", "ሜዳ ማስያዝ፣")}</span>
+              <span>{t("building squads.", "ቡድን መገንባት።")}</span>
+            </span>
+            <span className="sr-only">
+              {t("Booking fields, building squads.", "ሜዳ ማስያዝ፣ ቡድን መገንባት።")}
+            </span>
           </p>
+          <div className="auth-split__dots">
+            {PHOTOS.map((photo, i) => (
+              <button
+                key={photo.src}
+                type="button"
+                tabIndex={-1}
+                aria-current={i === slide}
+                onClick={() => setSlide(i)}
+              />
+            ))}
+          </div>
         </div>
 
-        <Card className="p-6 sm:p-8">
-        <form onSubmit={handleSignup} className="space-y-5" noValidate>
-          {error && (
-            <div
-              role="alert"
-              className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
+        <div className="auth-split__form">
+          <h1 className="auth-card__title">
+            {t("Create your player account", "የተጫዋች መለያዎን ይፍጠሩ")}
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t("Already have an account?", "መለያ አለዎት?")}{" "}
+            <Link
+              href="/login"
+              className="font-semibold text-pitch hover:underline active:underline dark:text-pitch-light"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{error}</span>
+              {t("Log in", "ይግቡ")}
+            </Link>
+          </p>
+
+          <form onSubmit={handleSignup} className="mt-6 space-y-4" noValidate>
+            {error && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="name">{t("Full name", "ሙሉ ስም")}</Label>
+                <Input
+                  id="name"
+                  name="name"
+                  autoComplete="name"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder={t("e.g. Abel Tesfaye", "ለምሳሌ አቤል ተስፋዬ")}
+                  required
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="username">{t("Username", "የተጠቃሚ ስም")}</Label>
+                <div className="relative">
+                  <AtSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    id="username"
+                    name="username"
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    maxLength={USERNAME_MAX}
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value.toLowerCase())}
+                    placeholder={t("your unique handle", "የእርስዎ ልዩ መለያ ስም")}
+                    required
+                    className="pl-9 pr-9"
+                    aria-describedby="username-status"
+                  />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2">
+                    {usernameState === "checking" && (
+                      <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                    )}
+                    {usernameState === "free" && <Check className="h-4 w-4 text-pitch" />}
+                    {(usernameState === "taken" || usernameState === "invalid") && (
+                      <X className="h-4 w-4 text-red-500" />
+                    )}
+                  </span>
+                </div>
+                <p
+                  id="username-status"
+                  aria-live="polite"
+                  className={cn(
+                    "mt-1.5 text-xs",
+                    usernameState === "taken" || usernameState === "invalid"
+                      ? "font-semibold text-red-600 dark:text-red-400"
+                      : usernameState === "free"
+                        ? "font-semibold text-pitch-dark dark:text-pitch-light"
+                        : "text-muted-foreground",
+                  )}
+                >
+                  {usernameState === "taken"
+                    ? t("This username exists. Change it.", "ይህ የተጠቃሚ ስም አለ። ይቀይሩት።")
+                    : usernameState === "invalid"
+                      ? t(
+                          "3-20 characters: letters, numbers, dots or underscores.",
+                          "ከ3-20 ቁምፊዎች፦ ፊደላት፣ ቁጥሮች፣ ነጥቦች ወይም ከስር መስመሮች።",
+                        )
+                      : usernameState === "free"
+                        ? t("This username is available.", "ይህ የተጠቃሚ ስም ክፍት ነው።")
+                        : t("Yours alone. You can log in with it.", "የእርስዎ ብቻ። በእሱ መግባት ይችላሉ።")}
+                </p>
+              </div>
             </div>
-          )}
 
-          <GoogleSignIn disabled={loading} onError={setError} />
-          <div className="flex items-center gap-3 text-xs text-muted-foreground">
-            <span className="h-px flex-1 bg-border" />
-            {t("or", "ወይም")}
-            <span className="h-px flex-1 bg-border" />
-          </div>
-
-          <div>
-            <Label htmlFor="name">{t("Full name", "ሙሉ ስም")}</Label>
-            <Input
-              id="name"
-              name="name"
-              autoComplete="name"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder={t("e.g. Abel Tesfaye", "ለምሳሌ አቤል ተስፋዬ")}
-              required
-            />
-          </div>
-
-          <div>
-            <Label htmlFor="username">{t("Username", "የተጠቃሚ ስም")}</Label>
-            <div className="relative">
-              <AtSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <div>
+              <Label htmlFor="email">{t("Email", "ኢሜይል")}</Label>
               <Input
-                id="username"
-                name="username"
-                autoComplete="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                maxLength={USERNAME_MAX}
-                value={username}
-                onChange={(e) => setUsername(e.target.value.toLowerCase())}
-                placeholder={t("your unique handle", "የእርስዎ ልዩ መለያ ስም")}
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="username email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
                 required
-                className="pl-9 pr-9"
-                aria-describedby="username-status"
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2">
-                {usernameState === "checking" && (
-                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                )}
-                {usernameState === "free" && (
-                  <Check className="h-4 w-4 text-pitch" />
-                )}
-                {(usernameState === "taken" || usernameState === "invalid") && (
-                  <X className="h-4 w-4 text-red-500" />
-                )}
-              </span>
             </div>
-            <p
-              id="username-status"
-              aria-live="polite"
-              className={cn(
-                "mt-1.5 text-xs",
-                usernameState === "taken" || usernameState === "invalid"
-                  ? "font-semibold text-red-600 dark:text-red-400"
-                  : usernameState === "free"
-                    ? "font-semibold text-pitch-dark dark:text-pitch-light"
-                    : "text-muted-foreground",
-              )}
-            >
-              {usernameState === "taken"
-                ? t("This username exists. Change it.", "ይህ የተጠቃሚ ስም አለ። ይቀይሩት።")
-                : usernameState === "invalid"
-                  ? t(
-                      "3-20 characters: letters, numbers, dots or underscores.",
-                      "ከ3-20 ቁምፊዎች፦ ፊደላት፣ ቁጥሮች፣ ነጥቦች ወይም ከስር መስመሮች።",
-                    )
-                  : usernameState === "free"
-                    ? t("This username is available.", "ይህ የተጠቃሚ ስም ክፍት ነው።")
-                    : t(
-                        "Yours alone, like on Instagram or Telegram. You can log in with it.",
-                        "እንደ Instagram ወይም Telegram የእርስዎ ብቻ። በእሱ መግባት ይችላሉ።",
-                      )}
-            </p>
-          </div>
 
-          <div>
-            <Label htmlFor="email">{t("Email", "ኢሜይል")}</Label>
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="username email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              required
+            <div>
+              <Label htmlFor="phone">{t("Phone number", "ስልክ ቁጥር")}</Label>
+              <PhoneInput id="phone" defaultValue={null} onChange={setPhone} />
+            </div>
+
+            <PasswordInput
+              id="password"
+              label={t("Password", "የይለፍ ቃል")}
+              value={password}
+              onChange={setPassword}
+              autoComplete="new-password"
+              placeholder={t("At least 8 characters", "ቢያንስ 8 ቁምፊዎች")}
+              showPolicy
             />
-          </div>
 
-          <PasswordInput
-            id="password"
-            label={t("Password", "የይለፍ ቃል")}
-            value={password}
-            onChange={setPassword}
-            autoComplete="new-password"
-            placeholder={t("At least 8 characters", "ቢያንስ 8 ቁምፊዎች")}
-            showPolicy
-          />
+            <label className="flex items-start gap-2.5 text-sm text-muted-foreground">
+              <input
+                type="checkbox"
+                name="agree"
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-input accent-pitch"
+              />
+              <span>
+                {t("I agree to the", "በዚህ እስማማለሁ፦")}{" "}
+                <Link href="/terms" className="font-semibold text-pitch hover:underline active:underline dark:text-pitch-light">
+                  {t("Terms", "የአገልግሎት ውል")}
+                </Link>{" "}
+                {t("and the", "እና")}{" "}
+                <Link href="/privacy" className="font-semibold text-pitch hover:underline active:underline dark:text-pitch-light">
+                  {t("Privacy policy", "የግላዊነት መመሪያ")}
+                </Link>
+                .
+              </span>
+            </label>
 
-          <PasswordInput
-            id="confirm-password"
-            label={t("Confirm password", "የይለፍ ቃል ያረጋግጡ")}
-            value={confirmPassword}
-            onChange={setConfirmPassword}
-            autoComplete="new-password"
-            placeholder={t("Type it again", "እንደገና ይጻፉት")}
-          />
+            <Button type="submit" size="lg" className="auth-card__submit w-full" disabled={loading}>
+              {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+              {loading
+                ? t("Creating account…", "መለያ በመፍጠር ላይ…")
+                : t("Create account", "መለያ ይፍጠሩ")}
+            </Button>
 
-          <Button type="submit" size="lg" className="w-full" disabled={loading}>
-            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {loading
-              ? t("Creating account…", "መለያ በመፍጠር ላይ…")
-              : t("Create account", "መለያ ይፍጠሩ")}
-          </Button>
+            <div className="auth-card__or">
+              <span aria-hidden />
+              {t("Or sign up with", "ወይም በዚህ ይመዝገቡ")}
+              <span aria-hidden />
+            </div>
+            <GoogleSignIn disabled={loading} onError={setError} />
+          </form>
 
-        </form>
-        </Card>
-
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          {t("Already have an account?", "መለያ አለዎት?")}{" "}
-          <Link
-            href="/login"
-            className="font-semibold text-pitch hover:underline active:underline"
-          >
-            {t("Log in", "ይግቡ")}
-          </Link>
-        </p>
-
-        <p className="mt-3 text-center text-xs leading-5 text-muted-foreground">
-          {t("By creating an account you agree to the", "መለያ ሲፈጥሩ በዚህ ይስማማሉ፦")}{" "}
-          <Link href="/terms" className="font-semibold text-pitch hover:underline active:underline">
-            {t("Terms", "የአገልግሎት ውል")}
-          </Link>{" "}
-          {t("and the", "እና")}{" "}
-          <Link href="/privacy" className="font-semibold text-pitch hover:underline active:underline">
-            {t("Privacy policy", "የግላዊነት መመሪያ")}
-          </Link>
-          .
-        </p>
-
-        <p className="mt-3 text-center text-xs leading-5 text-muted-foreground">
-          {t(
-            "Run a football field? Operator accounts are opened by the Kuas Meda team, not from this page.",
-            "የእግር ኳስ ሜዳ ያንቀሳቅሳሉ? የአንቀሳቃሽ መለያዎች በ Kuas Meda ቡድን ይከፈታሉ እንጂ ከዚህ ገጽ አይደለም።",
-          )}{" "}
-          <Link
-            href="/support"
-            className="font-semibold text-pitch hover:underline active:underline"
-          >
-            {t("Talk to us", "ያነጋግሩን")}
-          </Link>
-        </p>
+          <p className="mt-5 text-xs leading-5 text-muted-foreground">
+            {t(
+              "Run a football field? Operator accounts are opened by the Kuas Meda team, not from this page.",
+              "የእግር ኳስ ሜዳ ያንቀሳቅሳሉ? የአንቀሳቃሽ መለያዎች በ Kuas Meda ቡድን ይከፈታሉ እንጂ ከዚህ ገጽ አይደለም።",
+            )}{" "}
+            <Link
+              href="/support"
+              className="font-semibold text-pitch hover:underline active:underline dark:text-pitch-light"
+            >
+              {t("Talk to us", "ያነጋግሩን")}
+            </Link>
+          </p>
+        </div>
       </div>
-    </div>
+    </AuthStage>
   );
 }
