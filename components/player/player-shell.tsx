@@ -6,7 +6,8 @@
 // Left: a 96px rail of round icon chips, floating on the canvas, that widens
 // over the page on hover or keyboard focus to show its labels: the logo, the
 // sections, Support, About us, Log out, and the account chip with its menu at
-// the foot. There is no
+// the foot. From 1280px the pin under the logo keeps it open and moves the
+// page over; layout.tsx restores the pin before hydration. There is no
 // header band: every page opens with PlayerPageHead, an eyebrow and an Anton
 // title on the left, the location pill, the bell and the page's own action
 // on the right, and a slim footer line closes the page. The shell provides
@@ -17,9 +18,19 @@
 // ---------------------------------------------------------------------------
 
 import Link from "next/link";
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { Archive, Bell, Info, LifeBuoy, LogOut, MessageCircle, Settings } from "lucide-react";
+import {
+  Archive,
+  Bell,
+  Info,
+  LifeBuoy,
+  LogOut,
+  MessageCircle,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Settings,
+} from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { LogoutButton } from "@/components/logout-button";
 import { ConsoleMenu } from "@/components/console-menu";
@@ -64,6 +75,26 @@ export function PlayerShell({
 }) {
   const pathname = usePathname();
   const { t } = useLanguage();
+  const [pinned, setPinned] = useState(false);
+
+  // The class also comes back here, since a root hydration error re-renders <html> without it.
+  useEffect(() => {
+    let open = false;
+    try {
+      open = localStorage.getItem("km-rail") === "open";
+    } catch {}
+    document.documentElement.classList.toggle("km-rail-open", open);
+    setPinned(open);
+  }, []);
+
+  const togglePin = () => {
+    const next = !pinned;
+    document.documentElement.classList.toggle("km-rail-open", next);
+    try {
+      localStorage.setItem("km-rail", next ? "open" : "closed");
+    } catch {}
+    setPinned(next);
+  };
 
   // Longest matching href wins, so Home doesn't glow on every subpage.
   const activeHref = playerNav.reduce<string | null>((best, item) => {
@@ -149,9 +180,19 @@ export function PlayerShell({
                   </span>
                 </Link>
                 <nav className="pk-rail__nav">
-                  <span className="pk-rail__section" aria-hidden>
-                    {t("Main menu", "ዋና ምናሌ")}
-                  </span>
+                  <div className="pk-rail__section">
+                    <span aria-hidden>{t("Main menu", "ዋና ምናሌ")}</span>
+                    <button
+                      type="button"
+                      className="pk-rail__pin"
+                      aria-pressed={pinned}
+                      aria-label={t("Keep the menu open", "ምናሌውን ክፍት ያቆዩ")}
+                      title={pinned ? t("Collapse the menu", "ምናሌውን ይሰብስቡ") : t("Keep the menu open", "ምናሌውን ክፍት ያቆዩ")}
+                      onClick={togglePin}
+                    >
+                      {pinned ? <PanelLeftClose className="h-[18px] w-[18px]" /> : <PanelLeftOpen className="h-[18px] w-[18px]" />}
+                    </button>
+                  </div>
                   {playerNav.map((item) =>
                     rail(
                       item.href,
@@ -164,9 +205,9 @@ export function PlayerShell({
                 </nav>
                 <span className="pk-rail__fill" />
                 <div className="pk-rail__foot">
-                  <span className="pk-rail__section" aria-hidden>
-                    {t("Other", "ሌሎች")}
-                  </span>
+                  <div className="pk-rail__section" aria-hidden>
+                    <span>{t("Other", "ሌሎች")}</span>
+                  </div>
                   {rail("/support", t("Support", "ድጋፍ"), LifeBuoy)}
                   {rail("/about", t("About us", "ስለ እኛ"), Info)}
                   <LogoutButton variant="ghost" className="pk-rail__item pk-rail__item--out">

@@ -5022,10 +5022,11 @@ html[lang="am"] .about-final__title {
 .dark .pk-sidewrap:is(:hover, :has(:focus-visible)) .pk-rail {
   box-shadow: 24px 0 60px -20px rgba(0, 0, 0, 0.75);
 }
-.pk-rail__nav, .pk-rail__foot { display: grid; gap: 6px; }
+.pk-rail__nav, .pk-rail__foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .pk-rail__fill { flex: 1; }
 .pk-rail__foot { padding-top: 12px; border-top: 1px solid var(--pk-line); }
 .pk-rail__section {
+  position: relative;
   display: flex;
   align-items: flex-end;
   height: 30px;
@@ -5036,14 +5037,37 @@ html[lang="am"] .about-final__title {
   text-transform: uppercase;
   color: var(--pk-dim);
   white-space: nowrap;
+}
+.pk-rail__section > span {
+  min-width: 0;
   overflow: hidden;
   opacity: 0;
   transition: opacity 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.pk-sidewrap:is(:hover, :has(:focus-visible)) .pk-rail__section {
+.pk-sidewrap:is(:hover, :has(:focus-visible)) .pk-rail__section > span {
   opacity: 1;
   transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.12s;
 }
+/* Sits under the logo while the rail is narrow and slides to the row's end as it opens. */
+.pk-rail__pin {
+  display: none;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--pk-rail-cell);
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--pk-faint);
+  cursor: pointer;
+  transition: left 0.5s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pk-rail__pin:hover { color: var(--pk-ink); background: var(--pk-rail-chip-hover); }
+.pk-rail__pin:focus-visible { outline: 2px solid var(--kx-pitch); outline-offset: 2px; }
+.pk-sidewrap:is(:hover, :has(:focus-visible)) .pk-rail__pin { left: calc(100% - var(--pk-rail-cell)); }
 .pk-rail__item,
 .pk-rail__item.pk-rail__item--out {
   position: relative;
@@ -5127,7 +5151,23 @@ html[lang="am"] .about-final__title {
 }
 @media (max-height: 740px) {
   .pk-rail { --pk-rail-cell: 40px; }
-  .pk-rail__section { display: none; }
+  .pk-rail__nav, .pk-rail__foot { gap: 3px; }
+  .pk-rail .pk-rail__brand, .pk-rail .pk-rail__brand:hover { height: 44px; margin-bottom: 2px; }
+  .pk-rail__foot { padding-top: 8px; }
+  .pk-rail__foot .pk-rail__section { display: none; }
+  .pk-rail__me { margin-top: 6px; }
+}
+
+/* Pinned open: the page moves over for the rail instead of sitting under it.
+   Below 1280px that would leave the pages too narrow, so the rail only opens on hover there. */
+@media (min-width: 1280px) {
+  .pk-rail__pin { display: grid; }
+  .km-rail-open .pk-sidewrap { width: 328px; }
+  .km-rail-open .pk-sidewrap .pk-rail { width: 288px; box-shadow: 0 1px 2px rgba(11, 18, 32, 0.04), 0 18px 40px -28px rgba(11, 18, 32, 0.3); }
+  .dark.km-rail-open .pk-sidewrap .pk-rail { box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.6); }
+  .km-rail-open .pk-rail__label, .km-rail-open .pk-rail__section > span { opacity: 1; translate: 0 0; }
+  .km-rail-open .pk-rail__item { background: transparent; }
+  .km-rail-open .pk-rail__pin { left: calc(100% - var(--pk-rail-cell)); }
 }
 
 /* ---- the footer line beside the rail ---- */
@@ -8044,8 +8084,8 @@ html[lang="am"] .about-final__title {
 .pk-geo__btn,
 .pk-rec { transition: none !important; }
   .pk-hsearch__drop, .pk-filter__pop, .pk-loc__panel, .pk-geo__icon::after, .pk-loc__fixicon::after { animation: none; }
-  .pk-rail, .pk-rail__label, .pk-rail__section,
-  .pk-sidewrap:is(:hover, :has(:focus-visible)) :is(.pk-rail__label, .pk-rail__section) { transition: none; }
+  .pk-rail, .pk-rail__label, .pk-rail__section > span, .pk-rail__pin,
+  .pk-sidewrap:is(:hover, :has(:focus-visible)) :is(.pk-rail__label, .pk-rail__section > span) { transition: none; }
   .pk-ftile:hover, .pk-rec:hover { transform: none; }
 }
 

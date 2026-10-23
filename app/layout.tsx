@@ -75,6 +75,12 @@ export default async function RootLayout({
               "try{if(sessionStorage.getItem('km-intro-seen')!=='1')document.documentElement.classList.add('km-intro-pending')}catch(e){document.documentElement.classList.add('km-intro-pending')}",
           }}
         />
+        {/* The player rail opens already pinned where the player left it pinned. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "try{if(localStorage.getItem('km-rail')==='open')document.documentElement.classList.add('km-rail-open')}catch(e){}",
+          }}
+        />
       </head>
       <body className="flex min-h-screen flex-col">
         <ThemeProvider>
