@@ -13,6 +13,7 @@ import {
   Wallet,
   Search,
   MessageCircle,
+  History,
 } from "lucide-react";
 import type { UserRole } from "@/types/database";
 import type { DashboardNavItem } from "@/components/dashboard-shell";
@@ -50,6 +51,7 @@ export const adminNav: DashboardNavItem[] = [
   { href: "/dashboard/admin/fields", label: "Fields", labelAm: "ሜዳዎች", icon: Building2 },
   { href: "/dashboard/admin/users", label: "Users", labelAm: "ተጠቃሚዎች", icon: Users },
   { href: "/dashboard/admin/reports", label: "Disputes", labelAm: "አለመግባባቶች", icon: ShieldAlert },
+  { href: "/dashboard/admin/activity", label: "Activity log", labelAm: "የእንቅስቃሴ መዝገብ", icon: History },
   // Inside the console, not the shared /profile route: an admin landing on
   // /profile dropped out of the console chrome into the public site header.
   { href: "/dashboard/admin/profile", label: "Profile", labelAm: "መገለጫ", icon: UserRound },

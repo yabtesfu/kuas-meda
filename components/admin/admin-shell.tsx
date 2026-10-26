@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Info, LogOut, Moon, Settings, Sun } from "lucide-react";
+import { History, Info, LogOut, Moon, Settings, Sun } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { Badge } from "@/components/ui/badge";
 import { LogoutButton } from "@/components/logout-button";
@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import type { AdminNotification } from "@/lib/data/notifications";
 
 const PROFILE_HREF = "/dashboard/admin/profile";
+const ACTIVITY_HREF = "/dashboard/admin/activity";
 // About renders inside the console, so the rail stays on the way there and
 // back.
 const ABOUT_HREF = "/dashboard/admin/about";
@@ -69,9 +70,11 @@ export function AdminShell({
         return best && best.length >= item.href.length ? best : item.href;
       }, null);
 
-  // The bottom bar holds the five console sections; Profile is in the avatar
-  // menu in the top row instead (six tabs don't fit a phone).
-  const bottomNav = adminNav.filter((item) => item.href !== PROFILE_HREF);
+  // The bottom bar holds the five console sections; Profile and the Activity
+  // log are in the avatar menu in the top row instead (more tabs don't fit a phone).
+  const bottomNav = adminNav.filter(
+    (item) => item.href !== PROFILE_HREF && item.href !== ACTIVITY_HREF,
+  );
 
   return (
     <div className="pk">
@@ -258,6 +261,7 @@ export function AdminShell({
                 roleLine={t("Admin", "አስተዳዳሪ")}
                 viewHref={PROFILE_HREF}
                 items={[
+                  { href: ACTIVITY_HREF, icon: History, label: t("Activity log", "የእንቅስቃሴ መዝገብ"), phoneOnly: true },
                   { href: `${PROFILE_HREF}?edit=1`, icon: Settings, label: t("Settings", "ቅንብሮች") },
                 ]}
               />

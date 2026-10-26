@@ -355,9 +355,9 @@ const STORY_BUCKET = "stories";
  * adminContext() has already re-proven the caller is an admin.
  */
 export async function deleteStoryAsAdmin(storyId: string): Promise<ActionState> {
-  await adminContext();
+  const { adminId } = await adminContext();
 
-  const admin = createAdminClient();
+  const admin = createAdminClient(adminId);
   if (!admin) {
     return {
       ok: false,

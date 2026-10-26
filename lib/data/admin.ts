@@ -164,7 +164,8 @@ export interface AdminActivity {
 }
 
 /**
- * What this admin has done, newest first. There is no audit table: this reads
+ * What this admin has done, newest first, for the profile summary. The full
+ * record is audit_log (getAuditLog); this reads only
  * the three columns that name the acting admin (fields.created_by,
  * reports.resolved_by, profiles.banned_by), so a deleted field or a lifted
  * ban takes its entry with it.
@@ -719,4 +720,99 @@ export async function getUserEmails(): Promise<Record<string, string>> {
     if (user.email) emails[user.id] = user.email;
   }
   return emails;
+}
+
+export interface AuditEntry {
+  id: number;
+  at: string;
+  actor_id: string | null;
+  actor_name: string | null;
+  actor_role: string | null;
+  source: "app" | "server" | "system";
+  table_name: string;
+  row_id: string | null;
+  action: "insert" | "update" | "delete";
+  old_data: Record<string, unknown> | null;
+  new_data: Record<string, unknown> | null;
+  /** The record's name now, or as it was when it was deleted. */
+  target: string | null;
+}
+
+export interface AuditPage {
+  entries: AuditEntry[];
+  /** The id to pass as `before` for the next page, when there is one. */
+  next: number | null;
+  /** audit_log is missing: supabase/migration-audit-log.sql has not run. */
+  needsMigration: boolean;
+}
+
+const AUDIT_PAGE_SIZE = 50;
+
+// An update stores only the columns that changed, so the record's name comes
+// from the table itself for these.
+const AUDIT_NAME_COLUMN: Record<string, string> = {
+  fields: "name",
+  groups: "title",
+  profiles: "full_name",
+};
+
+/** The audit log, newest first, 50 entries a page. */
+export async function getAuditLog(opts: {
+  table?: string;
+  actor?: string;
+  before?: number;
+}): Promise<AuditPage> {
+  const supabase = await createClient();
+  if (!supabase) return { entries: [], next: null, needsMigration: false };
+
+  let query = supabase
+    .from("audit_log")
+    .select("*")
+    .order("id", { ascending: false })
+    .limit(AUDIT_PAGE_SIZE + 1);
+  if (opts.table) query = query.eq("table_name", opts.table);
+  if (opts.actor) query = query.eq("actor_id", opts.actor);
+  if (opts.before) query = query.lt("id", opts.before);
+
+  const { data, error } = await query;
+  if (error) {
+    const missing = error.code === "42P01" || error.code === "PGRST205";
+    return { entries: [], next: null, needsMigration: missing };
+  }
+
+  const rows = (data ?? []) as Omit<AuditEntry, "target">[];
+  const page = rows.slice(0, AUDIT_PAGE_SIZE);
+
+  const names = new Map<string, string>();
+  await Promise.all(
+    Object.entries(AUDIT_NAME_COLUMN).map(async ([table, column]) => {
+      const ids = [
+        ...new Set(
+          page.filter((r) => r.table_name === table && r.row_id).map((r) => r.row_id!),
+        ),
+      ];
+      if (ids.length === 0) return;
+      const { data: found } = await supabase.from(table).select(`id, ${column}`).in("id", ids);
+      for (const row of (found ?? []) as unknown as Record<string, string>[]) {
+        names.set(`${table}:${row.id}`, row[column]);
+      }
+    }),
+  );
+
+  const entries = page.map((r) => {
+    const data = { ...r.old_data, ...r.new_data };
+    const column = AUDIT_NAME_COLUMN[r.table_name];
+    const target =
+      names.get(`${r.table_name}:${r.row_id}`) ??
+      (column ? (data[column] as string | undefined) : undefined) ??
+      (data.reference as string | undefined) ??
+      null;
+    return { ...r, target };
+  });
+
+  return {
+    entries,
+    next: rows.length > AUDIT_PAGE_SIZE ? page[page.length - 1].id : null,
+    needsMigration: false,
+  };
 }

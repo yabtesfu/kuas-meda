@@ -21,8 +21,11 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
  *
  * Returns null when the key isn't configured, so the UI can say so plainly
  * instead of failing with a stack trace.
+ *
+ * A write made for a signed in user passes `actorId`, so the audit log can
+ * name them: the service role carries no user of its own.
  */
-export function createAdminClient() {
+export function createAdminClient(actorId?: string) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -30,6 +33,7 @@ export function createAdminClient() {
 
   return createSupabaseClient(url, serviceKey, {
     auth: { autoRefreshToken: false, persistSession: false },
+    global: actorId ? { headers: { "x-km-actor": actorId } } : undefined,
   });
 }
 
