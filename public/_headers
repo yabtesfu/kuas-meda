@@ -1,0 +1,22 @@
+# Read by Workers static assets. Without these every chunk and photo is
+# served with max-age=0 and the browser asks again on every page.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/Images/*
+  Cache-Control: public, max-age=604800
+
+/field-photos/*
+  Cache-Control: public, max-age=604800
+
+/landing-page-assets/*
+  Cache-Control: public, max-age=604800
+
+/player-home/*
+  Cache-Control: public, max-age=604800
+
+/badges/*
+  Cache-Control: public, max-age=604800
+
+/ready-photos/*
+  Cache-Control: public, max-age=604800

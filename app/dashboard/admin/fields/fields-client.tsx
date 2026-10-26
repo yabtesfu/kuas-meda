@@ -818,6 +818,32 @@ function TypePicker({
   );
 }
 
+// Cards and the field page show photos at most about 1,100px wide, and an
+// untouched camera PNG of several MB made the Worker pull the whole file from
+// Storage for every resize.
+async function shrinkPhoto(file: File): Promise<File> {
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    return file;
+  }
+  const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const encode = (type: string) =>
+    new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.85));
+  // A browser that cannot encode WebP hands back a PNG instead.
+  let blob = await encode("image/webp");
+  if (blob?.type !== "image/webp") blob = await encode("image/jpeg");
+  if (!blob || blob.size >= file.size) return file;
+  const ext = blob.type === "image/webp" ? "webp" : "jpg";
+  return new File([blob], `${file.name.replace(/\.[^.]+$/, "")}.${ext}`, { type: blob.type });
+}
+
 function CreateFieldForm({
   operators,
   onDone,
@@ -849,8 +875,9 @@ function CreateFieldForm({
 
     try {
       if (photos.length) {
+        const files = await Promise.all(photos.map(shrinkPhoto));
         const prepared = await prepareFieldPhotoUploads(
-          photos.map(({ name, size, type }) => ({ name, size, type })),
+          files.map(({ name, size, type }) => ({ name, size, type })),
         );
         if (!prepared.ok) throw new Error(prepared.error);
 
@@ -859,12 +886,13 @@ function CreateFieldForm({
 
         for (let i = 0; i < prepared.uploads.length; i++) {
           const upload = prepared.uploads[i];
-          const photo = photos[i];
+          const photo = files[i];
+          // Every upload gets a fresh folder, so a path never changes content.
           const { error } = await supabase.storage
             .from("field-photos")
             .uploadToSignedUrl(upload.path, upload.token, photo, {
               contentType: photo.type || "image/jpeg",
-              cacheControl: "3600",
+              cacheControl: "31536000",
             });
           if (error) throw new Error(`Photo upload failed: ${error.message}`);
           uploadedPaths.push(upload.path);

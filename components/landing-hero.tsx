@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { type ImageLoader } from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Mail } from "lucide-react";
@@ -24,6 +24,15 @@ const SLIDES = [
   { src: "/Images/hero/couch.webp", en: "Coach talk on the pitch", am: "በሜዳ ላይ የአሰልጣኝ ንግግር" },
 ];
 
+// Each photo has 640 and 1080 wide copies beside it (team1-640.webp), so the
+// hero loads static files from the edge instead of waiting on the Worker's
+// resizer.
+const heroLoader: ImageLoader = ({ src, width }) => {
+  if (width <= 640) return src.replace(/\.webp$/, "-640.webp");
+  if (width <= 1080) return src.replace(/\.webp$/, "-1080.webp");
+  return src;
+};
+
 /**
  * The landing hero: a full bleed photo slideshow that Ken Burns drifts between
  * frames, one screen tall, with the copy centred over it and the buttons and
@@ -32,6 +41,13 @@ const SLIDES = [
 export function LandingHero() {
   const t = useT();
   const [active, setActive] = useState(0);
+  // Slides mount as they come up, the next one a full dwell early, so the
+  // first paint fetches two photos instead of all six.
+  const [mounted, setMounted] = useState(() => new Set([0, 1]));
+  const upNext = (active + 1) % SLIDES.length;
+  if (!mounted.has(active) || !mounted.has(upNext)) {
+    setMounted(new Set(mounted).add(active).add(upNext));
+  }
   const rootRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | null>(null);
   const onScreenRef = useRef(true);
@@ -126,15 +142,17 @@ export function LandingHero() {
                 style={{ opacity: index === active ? 1 : 0 }}
                 aria-hidden={index !== active}
               >
-                <Image
-                  src={slide.src}
-                  alt={t(slide.en, slide.am)}
-                  fill
-                  draggable={false}
-                  priority={index === 0}
-                  sizes="100vw"
-                  quality={82}
-                />
+                {mounted.has(index) && (
+                  <Image
+                    loader={heroLoader}
+                    src={slide.src}
+                    alt={t(slide.en, slide.am)}
+                    fill
+                    draggable={false}
+                    priority={index === 0}
+                    sizes="100vw"
+                  />
+                )}
               </div>
             ))}
           </div>
