@@ -145,7 +145,20 @@ export async function getFriendships(userId: string): Promise<FriendRows> {
   return out;
 }
 
-export type FriendState = "none" | "friends" | "requested" | "incoming";
+export type FriendState = "none" | "friends" | "pending" | "incoming";
+
+/** One row from search_players(): public columns and where the caller stands. */
+export interface PlayerSearchHit {
+  id: string;
+  full_name: string;
+  username: string | null;
+  avatar_url: string | null;
+  reliability_score: number;
+  rating: number;
+  skill_level: Profile["skill_level"];
+  friendship_id: string | null;
+  friend_state: FriendState;
+}
 
 /** Where this player stands with each of the given players. */
 export async function getFriendStates(
@@ -166,7 +179,7 @@ export async function getFriendStates(
     if (!other || !(other in states)) continue;
     states[other] = {
       id: f.id,
-      state: f.status === "accepted" ? "friends" : f.requester_id === userId ? "requested" : "incoming",
+      state: f.status === "accepted" ? "friends" : f.requester_id === userId ? "pending" : "incoming",
     };
   }
   return states;

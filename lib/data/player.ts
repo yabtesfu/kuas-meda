@@ -147,7 +147,7 @@ export async function getPlayerStats(
   const supabase = await createClient();
   if (!supabase) return EMPTY_PLAYER_STATS;
 
-  const [membersRes, duesRes, ratingsRes, createdRes, appsRes, acceptedRes] = await Promise.all([
+  const [membersRes, duesRes, ratingsRes, createdRes, appsRes, acceptedRes, notifRes] = await Promise.all([
     supabase
       .from("group_members")
       .select(
@@ -173,6 +173,11 @@ export async function getPlayerStats(
       .select("id", { count: "exact", head: true })
       .eq("player_id", userId)
       .eq("status", "accepted"),
+    supabase
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .is("read_at", null),
   ]);
 
   const members = (membersRes.data as MemberRow[] | null) ?? [];
@@ -360,7 +365,7 @@ export async function getPlayerStats(
     groupsCreated: createdRes.count ?? 0,
     perfectStreakDays,
     location: history[0]?.subCity ?? null,
-    notifCount: (appsRes.count ?? 0) + unpaidCount,
+    notifCount: (notifRes.count ?? 0) + (appsRes.count ?? 0) + unpaidCount,
     dues: dueRows,
     memberships,
     fieldCovers,
@@ -441,7 +446,9 @@ export async function getFeaturedGroup(userId: string): Promise<FeaturedGroup | 
 /** Just the two numbers the console chrome shows: the dues pill and the bell. */
 export interface ConsoleCounts {
   duesOwed: number;
+  /** Everything waiting on the player: unread notifications, applications pending, dues, unread messages. */
   notifCount: number;
+  pendingApplications: number;
   unreadMessages: number;
 }
 
@@ -454,22 +461,28 @@ export interface ConsoleCounts {
  */
 export async function getConsoleCounts(userId: string): Promise<ConsoleCounts> {
   const supabase = await createClient();
-  if (!supabase) return { duesOwed: 0, notifCount: 0, unreadMessages: 0 };
+  if (!supabase) return { duesOwed: 0, notifCount: 0, pendingApplications: 0, unreadMessages: 0 };
 
-  const [duesRes, appsRes, unreadMessages] = await Promise.all([
+  const [duesRes, appsRes, notifRes, unreadMessages] = await Promise.all([
     supabase.from("group_dues").select("amount").eq("player_id", userId).eq("status", "unpaid"),
     supabase
       .from("group_applications")
       .select("id", { count: "exact", head: true })
       .eq("player_id", userId)
       .eq("status", "pending"),
+    supabase
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .is("read_at", null),
     getUnreadMessageCount(userId),
   ]);
 
   const unpaid = (duesRes.data as { amount: number }[] | null) ?? [];
   return {
     duesOwed: unpaid.reduce((sum, d) => sum + Number(d.amount), 0),
-    notifCount: (appsRes.count ?? 0) + unpaid.length + unreadMessages,
+    notifCount: (notifRes.count ?? 0) + (appsRes.count ?? 0) + unpaid.length + unreadMessages,
+    pendingApplications: appsRes.count ?? 0,
     unreadMessages,
   };
 }

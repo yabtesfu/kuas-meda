@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import type { Profile, SupportRequest } from "@/types/database";
+import type { Notification, Profile, SupportRequest } from "@/types/database";
 
 /**
  * What lands in a console bell.
@@ -141,4 +141,16 @@ export async function getAdminNotifications(
   return items
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .slice(0, limit);
+}
+
+/** A player's bell: the newest rows the database wrote for them, with who did it. */
+export async function getPlayerNotifications(limit = 30): Promise<Notification[]> {
+  const supabase = await createClient();
+  if (!supabase) return [];
+  const { data } = await supabase
+    .from("notifications")
+    .select("*, actor:profiles!notifications_actor_id_fkey(id, full_name, username, avatar_url)")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  return (data as Notification[] | null) ?? [];
 }

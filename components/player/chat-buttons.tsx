@@ -100,14 +100,14 @@ export function FriendButton({
             start(async () => {
               const res = await sendFriendRequest(otherId);
               if (res.ok) {
-                setState("requested");
+                setState("pending");
                 setId(res.id ?? null);
                 setError(null);
               } else setError(res.error ?? null);
             });
           } else if (id) run(() => removeFriendship(id), "none");
         }}
-        title={state === "friends" ? t("Remove friend", "ጓደኛ አስወግድ") : state === "requested" ? t("Cancel request", "ጥያቄ ሰርዝ") : undefined}
+        title={state === "friends" ? t("Remove friend", "ጓደኛ አስወግድ") : state === "pending" ? t("Cancel request", "ጥያቄ ሰርዝ") : undefined}
       >
         {pending ? (
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -116,7 +116,7 @@ export function FriendButton({
         ) : (
           <UserPlus className="h-3.5 w-3.5" />
         )}
-        {state === "friends" ? t("Friends", "ጓደኞች") : state === "requested" ? t("Requested", "ተጠይቋል") : t("Add friend", "ጓደኛ ጨምር")}
+        {state === "friends" ? t("Friends", "ጓደኞች") : state === "pending" ? t("Pending", "በመጠበቅ ላይ") : t("Add friend", "ጓደኛ ጨምር")}
       </button>
       {error && <small className="pk-fd__error">{error}</small>}
     </span>

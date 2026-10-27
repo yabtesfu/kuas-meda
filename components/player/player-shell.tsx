@@ -19,10 +19,9 @@
 
 import Link from "next/link";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Archive,
-  Bell,
   Info,
   LifeBuoy,
   LogOut,
@@ -34,12 +33,15 @@ import {
 import { LogoMark } from "@/components/logo";
 import { LogoutButton } from "@/components/logout-button";
 import { ConsoleMenu } from "@/components/console-menu";
+import { NotificationPanel } from "@/components/player/notification-panel";
+import { getBellContents } from "@/app/messages/actions";
+import { createClient } from "@/lib/supabase/client";
 import { LocationPill, LocationProvider, LocationSheet } from "@/components/player/player-location";
 import { SOCIAL_LINKS } from "@/components/social-links";
 import { playerNav } from "@/lib/nav";
 import { useLanguage } from "@/lib/i18n";
 import { cn, initials as toInitials } from "@/lib/utils";
-import type { Profile } from "@/types/database";
+import type { Notification, Profile } from "@/types/database";
 
 const ChromeContext = createContext<{ bell: ReactNode; menu: ReactNode }>({
   bell: null,
@@ -56,7 +58,6 @@ export function ChromeMenu() {
 
 export function PlayerShell({
   profile,
-  duesOwed,
   notifCount,
   unreadMessages = 0,
   title,
@@ -64,7 +65,8 @@ export function PlayerShell({
   children,
 }: {
   profile: Profile;
-  duesOwed: number;
+  /** Still passed by every page; the bell's panel reads the amount itself. */
+  duesOwed?: number;
   notifCount: number;
   /** Badges the Messages door in the rail and the phone menu. */
   unreadMessages?: number;
@@ -74,8 +76,42 @@ export function PlayerShell({
   children: ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { t } = useLanguage();
   const [pinned, setPinned] = useState(false);
+  const [bellOpen, setBellOpen] = useState(false);
+  const [bellKey, setBellKey] = useState(0);
+  const [toast, setToast] = useState<Notification | null>(null);
+
+  // A new row for this player bumps the badge, refetches an open panel and
+  // shows the newest one for a moment. The payload carries ids only, so the
+  // row with its actor comes from the same read the panel uses.
+  useEffect(() => {
+    const supabase = createClient();
+    if (!supabase) return;
+    const channel = supabase
+      .channel(`notifications-${profile.id}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${profile.id}` },
+        async () => {
+          router.refresh();
+          setBellKey((k) => k + 1);
+          const { notifications } = await getBellContents();
+          if (notifications[0]) setToast(notifications[0]);
+        },
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [profile.id, router]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const id = window.setTimeout(() => setToast(null), 5000);
+    return () => window.clearTimeout(id);
+  }, [toast]);
 
   // The class also comes back here, since a root hydration error re-renders <html> without it.
   useEffect(() => {
@@ -114,20 +150,13 @@ export function PlayerShell({
     (n) => !["/applications", "/messages", "/dashboard/player/payments"].includes(n.href),
   );
 
-  const bell = (
-    <Link
-      href={duesOwed > 0 ? "/dashboard/player/payments" : "/applications"}
-      className="pk-bell"
-      aria-label={
-        notifCount > 0
-          ? t(`Notifications, ${notifCount} waiting`, `ማሳወቂያዎች፣ ${notifCount} በመጠበቅ ላይ`)
-          : t("Notifications", "ማሳወቂያዎች")
-      }
-    >
-      <Bell className="h-[18px] w-[18px]" />
-      {notifCount > 0 && <span aria-hidden className="pk-bell__dot" />}
-    </Link>
-  );
+  const bell = <NotificationPanel count={notifCount} open={bellOpen} onOpenChange={setBellOpen} refreshKey={bellKey} />;
+  // The toast opens the panel where the bell is drawn; elsewhere it goes to the Friends tab.
+  const toastName = toast?.actor?.full_name ?? t("A player", "አንድ ተጫዋች");
+  const toastText =
+    toast?.kind === "friend_request"
+      ? t("sent you a friend request", "የጓደኝነት ጥያቄ ልከውልዎታል")
+      : t("accepted your request", "ጥያቄዎን ተቀብለዋል");
   const menu = (
     <ConsoleMenu
       chipClassName="pk-chip--avatar"
@@ -267,6 +296,32 @@ export function PlayerShell({
             })}
           </nav>
           <LocationSheet />
+          {toast && (
+            <Link
+              href="/profile?tab=friends"
+              role="status"
+              className="pk-toast"
+              onClick={(e) => {
+                setToast(null);
+                if (document.querySelector(".pk-notif")) {
+                  e.preventDefault();
+                  setBellOpen(true);
+                }
+              }}
+            >
+              <span className="pk-friend__avatar">
+                {toast.actor?.avatar_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={toast.actor.avatar_url} alt="" />
+                ) : (
+                  toInitials(toastName)
+                )}
+              </span>
+              <span className="pk-toast__text">
+                <b>{toastName}</b> {toastText}
+              </span>
+            </Link>
+          )}
         </div>
       </LocationProvider>
     </ChromeContext.Provider>

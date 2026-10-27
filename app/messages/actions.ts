@@ -4,6 +4,10 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/require-role";
+import { getPlayerNotifications } from "@/lib/data/notifications";
+import { getConsoleCounts } from "@/lib/data/player";
+import type { PlayerSearchHit } from "@/lib/data/messages";
+import type { Notification } from "@/types/database";
 
 export type MessageState = { ok: boolean; error?: string };
 
@@ -97,4 +101,44 @@ export async function removeFriendship(friendshipId: string): Promise<MessageSta
   if (error) return { ok: false, error: error.message };
   revalidatePath("/profile");
   return { ok: true };
+}
+
+/** Players matching a name or @username, spelling mistakes included; the database ranks them. */
+export async function searchPlayers(q: string): Promise<PlayerSearchHit[]> {
+  await requireRole("player");
+  const supabase = await createClient();
+  if (!supabase || q.trim().length < 2) return [];
+  const { data } = await supabase.rpc("search_players", { q });
+  return (data as PlayerSearchHit[] | null) ?? [];
+}
+
+export interface BellContents {
+  notifications: Notification[];
+  duesOwed: number;
+  pendingApplications: number;
+  unreadMessages: number;
+}
+
+/** Everything the bell lists, fetched when it opens. */
+export async function getBellContents(): Promise<BellContents> {
+  const { user } = await requireRole("player");
+  const [notifications, counts] = await Promise.all([getPlayerNotifications(), getConsoleCounts(user.id)]);
+  return {
+    notifications,
+    duesOwed: counts.duesOwed,
+    pendingApplications: counts.pendingApplications,
+    unreadMessages: counts.unreadMessages,
+  };
+}
+
+/** Opening the bell is what counts as reading them. */
+export async function markNotificationsRead(): Promise<void> {
+  const { user } = await requireRole("player");
+  const supabase = await createClient();
+  if (!supabase) return;
+  await supabase
+    .from("notifications")
+    .update({ read_at: new Date().toISOString() })
+    .eq("user_id", user.id)
+    .is("read_at", null);
 }

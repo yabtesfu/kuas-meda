@@ -24,6 +24,7 @@ import {
   Lock,
   MapPin,
   Pencil,
+  Search,
   Star,
   Trophy,
   Users,
@@ -37,7 +38,8 @@ import { EditProfileModal } from "@/components/player/edit-profile-modal";
 import { matchDateLabel, MatchRows } from "@/components/player/match-history";
 import { SKILL_LABEL } from "@/components/group-card";
 import { FriendButton, MessageButton } from "@/components/player/chat-buttons";
-import type { FriendRows } from "@/lib/data/messages";
+import type { FriendRows, PlayerSearchHit } from "@/lib/data/messages";
+import { searchPlayers } from "@/app/messages/actions";
 import { CoverStudio } from "@/components/player/cover-editor";
 import {
   achievementsFor,
@@ -95,6 +97,7 @@ export function PlayerProfile({
   stats,
   friends = { friends: [], incoming: [], outgoing: [] },
   openEditor = false,
+  initialTab = "overview",
 }: {
   profile: Profile;
   stories: Story[];
@@ -104,12 +107,14 @@ export function PlayerProfile({
   friends?: FriendRows;
   /** Arrive with the edit dialog already open (the console's settings gear). */
   openEditor?: boolean;
+  /** The bell's toast lands on the Friends tab. */
+  initialTab?: Tab;
 }) {
   const { lang, t } = useLanguage();
   const router = useRouter();
   const [editing, setEditing] = useState(openEditor);
   const [studio, setStudio] = useState(false);
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [awardsOpen, setAwardsOpen] = useState(false);
   const [gameFilter, setGameFilter] = useState<GameFilter>("all");
   const [coverUrl, setCoverUrl] = useState(profile.cover_url ?? null);
@@ -363,6 +368,7 @@ export function PlayerProfile({
 
       {tab === "friends" && (
         <section className="pk-card">
+          <FriendSearch />
           {friends.incoming.length > 0 && (
             <>
               <h2 className="pk-subtitle">{t("Friend requests", "የጓደኝነት ጥያቄዎች")}</h2>
@@ -399,7 +405,7 @@ export function PlayerProfile({
               ))}
               {friends.outgoing.map(({ friendship, player }) => (
                 <FriendRow key={friendship.id} player={player}>
-                  <FriendButton otherId={player.id} state="requested" friendshipId={friendship.id} />
+                  <FriendButton otherId={player.id} state="pending" friendshipId={friendship.id} />
                 </FriendRow>
               ))}
             </div>
@@ -414,8 +420,81 @@ export function PlayerProfile({
   );
 }
 
+/**
+ * Find a player by name or @username. The database does the matching,
+ * spelling mistakes included, and says where this player stands with each
+ * hit, so the pill starts in the right state.
+ */
+function FriendSearch() {
+  const { t } = useLanguage();
+  const [query, setQuery] = useState("");
+  const [hits, setHits] = useState<PlayerSearchHit[] | null>(null);
+  const [searching, setSearching] = useState(false);
+
+  useEffect(() => {
+    const q = query.trim();
+    if (q.replace(/^@/, "").length < 2) {
+      setHits(null);
+      setSearching(false);
+      return;
+    }
+    setSearching(true);
+    let stale = false;
+    const id = window.setTimeout(async () => {
+      const rows = await searchPlayers(q);
+      if (stale) return;
+      setHits(rows);
+      setSearching(false);
+    }, 250);
+    return () => {
+      stale = true;
+      window.clearTimeout(id);
+    };
+  }, [query]);
+
+  return (
+    <div className="pk-fsearch">
+      <label className="pk-fb__input">
+        {searching ? <Loader2 className="h-4 w-4 flex-shrink-0 animate-spin" /> : <Search className="h-4 w-4 flex-shrink-0" />}
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t("Search by name or @username", "በስም ወይም በ@የተጠቃሚ ስም ይፈልጉ")}
+          aria-label={t("Find players", "ተጫዋቾችን ይፈልጉ")}
+          autoComplete="off"
+          enterKeyHint="search"
+        />
+        {query && (
+          <button type="button" className="pk-fsearch__clear" aria-label={t("Clear", "ያጽዱ")} onClick={() => setQuery("")}>
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </label>
+      {hits && hits.length === 0 && !searching && (
+        <p className="pk-fsearch__none">{t("No player matches that", "ያንን የሚመሳሰል ተጫዋች የለም")}</p>
+      )}
+      {hits && hits.length > 0 && (
+        <div className="pk-friends pk-fsearch__hits" aria-live="polite">
+          {hits.map((hit) => (
+            <FriendRow key={hit.id} player={hit}>
+              <FriendButton otherId={hit.id} state={hit.friend_state} friendshipId={hit.friendship_id} />
+            </FriendRow>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** A friend or a request: avatar, name and handle, the actions on the right. */
-function FriendRow({ player, children }: { player: Profile; children: ReactNode }) {
+function FriendRow({
+  player,
+  children,
+}: {
+  player: Pick<Profile, "full_name" | "username" | "avatar_url" | "reliability_score">;
+  children: ReactNode;
+}) {
   const { t } = useLanguage();
   return (
     <div className="pk-friend">

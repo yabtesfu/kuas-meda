@@ -383,3 +383,16 @@ export interface Message {
   body: string;
   created_at: string;
 }
+
+/** One row of a player's bell, written by the database (friendships for now). */
+export interface Notification {
+  id: number;
+  user_id: string;
+  kind: "friend_request" | "friend_accepted";
+  actor_id: string | null;
+  /** The friendship id for both kinds. */
+  ref_id: string | null;
+  read_at: string | null;
+  created_at: string;
+  actor?: Pick<Profile, "id" | "full_name" | "username" | "avatar_url"> | null;
+}

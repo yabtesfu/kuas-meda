@@ -14,12 +14,13 @@ import { PlayerProfile } from "./player-profile";
 export default async function ProfilePage({
   searchParams,
 }: {
-  searchParams: Promise<{ edit?: string }>;
+  searchParams: Promise<{ edit?: string; tab?: string }>;
 }) {
   const { user, profile } = await requireUser();
   // The console's settings gear links here with ?edit=1, so the dialog is
   // already up by the time the page paints.
-  const openEditor = (await searchParams).edit === "1";
+  const { edit, tab } = await searchParams;
+  const openEditor = edit === "1";
 
   // Admins have their own profile inside the console. Sending them there
   // keeps the console chrome on screen instead of dropping them back to the
@@ -47,6 +48,7 @@ export default async function ProfilePage({
         stats={stats}
         friends={friends}
         openEditor={openEditor}
+        initialTab={tab === "friends" ? "friends" : undefined}
       />
     );
   }
