@@ -393,6 +393,7 @@ export default async function GroupDetailPage({
         titleAm={group.title}
       >
         <PlayerPageHead
+          location
           title={group.title}
           actions={
             <>

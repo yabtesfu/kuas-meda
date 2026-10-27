@@ -132,10 +132,10 @@ export function PlayerShell({
     setPinned(next);
   };
 
+  const owns = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   // Longest matching href wins, so Home doesn't glow on every subpage.
   const activeHref = playerNav.reduce<string | null>((best, item) => {
-    const owns = pathname === item.href || pathname.startsWith(`${item.href}/`);
-    if (!owns) return best;
+    if (!owns(item.href)) return best;
     return best && best.length >= item.href.length ? best : item.href;
   }, null);
 
@@ -237,8 +237,8 @@ export function PlayerShell({
                   <div className="pk-rail__section" aria-hidden>
                     <span>{t("Other", "ሌሎች")}</span>
                   </div>
-                  {rail("/support", t("Support", "ድጋፍ"), LifeBuoy)}
-                  {rail("/about", t("About us", "ስለ እኛ"), Info)}
+                  {rail("/support", t("Support", "ድጋፍ"), LifeBuoy, owns("/support"))}
+                  {rail("/about", t("About us", "ስለ እኛ"), Info, owns("/about"))}
                   <LogoutButton variant="ghost" className="pk-rail__item pk-rail__item--out">
                     <span className="pk-rail__icon">
                       <LogOut className="h-5 w-5" />
@@ -359,21 +359,25 @@ export function HeroSparks() {
 
 /**
  * The row that opens every player page: an eyebrow and the Anton title on the
- * left; the location pill, the bell and the page's own action on the right.
- * Uppercase editorial is the brand's only Anton tier, and lang="tr" is what
- * gives Turkish shaping rules the dotted capital I. The account chip lives in
- * the rail, so the head draws it only on a phone, and only where the page asks
- * for the bell and the chip; the pill is desktop only.
+ * left; the bell, the page's own action and, where the page asks for it, the
+ * location pill on the right. Uppercase editorial is the brand's only Anton
+ * tier, and lang="tr" is what gives Turkish shaping rules the dotted capital
+ * I. The account chip lives in the rail, so the head draws it only on a
+ * phone, and only where the page asks for the bell and the chip; the pill is
+ * desktop only.
  */
 export function PlayerPageHead({
   eyebrow,
   title,
   actions,
+  location = false,
   phoneAccount = false,
 }: {
   eyebrow?: ReactNode;
   title: string;
   actions?: ReactNode;
+  /** Draw the location pill: pages whose content depends on where the player is. */
+  location?: boolean;
   /** Keep the bell and the chip on a phone, where most pages drop them. */
   phoneAccount?: boolean;
 }) {
@@ -386,7 +390,7 @@ export function PlayerPageHead({
         </h2>
       </div>
       <div className="pk-pagehead__actions">
-        <LocationPill className="pk-pagehead__loc" />
+        {location && <LocationPill className="pk-pagehead__loc" />}
         <span className={cn("pk-pagehead__bell", phoneAccount && "is-phone")}>
           <ChromeBell />
         </span>

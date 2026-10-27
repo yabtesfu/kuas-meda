@@ -2548,6 +2548,13 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-menu-b
   justify-content: center;
   padding: clamp(4.25rem, 8vw, 6.25rem) 7vw clamp(5rem, 9vw, 8.5rem);
 }
+/* A console's own control over the hero: the player's bell. */
+.about-hero__chrome {
+  position: absolute;
+  top: clamp(1rem, 2vw, 1.5rem);
+  right: clamp(1rem, 2vw, 1.5rem);
+  z-index: 3;
+}
 .about-hero__grid {
   position: absolute;
   inset: 0;

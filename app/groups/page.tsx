@@ -72,6 +72,7 @@ export default async function GroupsPage() {
         titleAm="ቡድኖች ያግኙ"
       >
         <PlayerPageHead
+          location
           eyebrow={`${t("Sorted by best match", "በተሻለ ተዛማጅነት የተደረደረ")} · ${SKILL_LABEL[profile.skill_level] ? t(...SKILL_LABEL[profile.skill_level]) : profile.skill_level}`}
           title={t("Find groups", "ቡድኖች ያግኙ")}
           actions={

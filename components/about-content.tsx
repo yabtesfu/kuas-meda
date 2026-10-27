@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Reveal } from "@/components/reveal";
@@ -5,17 +6,38 @@ import { DisplayTitle } from "@/components/display-title";
 import { WaterSurface } from "@/components/water-surface";
 import { AboutStory } from "@/components/about-story";
 import { getServerT } from "@/lib/i18n-server";
+import { cn } from "@/lib/utils";
+
+type Door = { href: string; label: string };
 
 /**
- * The public About page: the hero and the closing invitation are written for
- * a guest, so only the public route renders this. The consoles compose their
- * own About from AboutStory and their own doors.
+ * The About page: hero, story and closing card. A guest's buttons invite them
+ * to join; a console passes its role's own doors in their place and keeps the
+ * same design.
  */
-export async function AboutContent() {
+export async function AboutContent({
+  embedded = false,
+  doors,
+  heroChrome,
+}: {
+  /** Inside a console: a div instead of main, since the shell owns the page's main. */
+  embedded?: boolean;
+  /** The three buttons, translated by the caller. Without them, the guest's. */
+  doors?: { primary: Door; secondary: Door; closing: Door };
+  /** Drawn at the hero's top right, such as the player's bell. */
+  heroChrome?: ReactNode;
+}) {
   const { t } = await getServerT();
+  const d = doors ?? {
+    primary: { href: "/signup", label: t("Get started", "ይጀምሩ") },
+    secondary: { href: "/fields", label: t("Explore fields", "ሜዳዎችን ይመልከቱ") },
+    closing: { href: "/fields", label: t("Explore fields", "ሜዳዎችን ይመልከቱ") },
+  };
+
+  const Root = embedded ? "div" : "main";
 
   return (
-    <main className="about-shopify-type">
+    <Root className={cn("about-shopify-type", embedded && "overflow-hidden")}>
       {/* 1. Hero: template: dark canvas, grid, glow, rings, room for overhang */}
       <section className="about-hero kx-canvas-dark">
         <div aria-hidden className="about-hero__grid" />
@@ -23,6 +45,7 @@ export async function AboutContent() {
         <div aria-hidden className="about-hero__ring kx-sd-drift" />
         <div aria-hidden className="about-hero__ring about-hero__ring--dashed kx-sd-drift" />
         <WaterSurface />
+        {heroChrome && <div className="about-hero__chrome">{heroChrome}</div>}
         <Reveal className="relative mx-auto flex max-w-4xl flex-col items-center text-center">
           <DisplayTitle
             as="h1"
@@ -38,12 +61,12 @@ export async function AboutContent() {
             )}
           </p>
           <div className="about-hero__ctas mt-10 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/signup" className="km-btn km-btn-split">
-              {t("Get started", "ይጀምሩ")}
+            <Link href={d.primary.href} className="km-btn km-btn-split">
+              {d.primary.label}
               <span className="km-chip" aria-hidden>→</span>
             </Link>
-            <Link href="/fields" className="km-btn km-btn-split km-btn-split-ghost">
-              {t("Explore fields", "ሜዳዎችን ይመልከቱ")}
+            <Link href={d.secondary.href} className="km-btn km-btn-split km-btn-split-ghost">
+              {d.secondary.label}
               <span className="km-chip" aria-hidden>→</span>
             </Link>
           </div>
@@ -76,13 +99,13 @@ export async function AboutContent() {
               text={t("Built for better", "ለተሻለ የተደራጁ")}
               accent={t("organized matches", "ጨዋታዎች የተሰራ")}
             />
-            <Link href="/fields" className="km-btn km-btn-split about-final__cta about-final__in">
-              {t("Explore fields", "ሜዳዎችን ይመልከቱ")}
+            <Link href={d.closing.href} className="km-btn km-btn-split about-final__cta about-final__in">
+              {d.closing.label}
               <span className="km-chip" aria-hidden>→</span>
             </Link>
           </div>
         </Reveal>
       </section>
-    </main>
+    </Root>
   );
 }

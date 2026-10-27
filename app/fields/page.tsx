@@ -77,6 +77,7 @@ export default async function FieldsPage({
         titleAm="ሜዳዎችን ይመልከቱ"
       >
         <PlayerPageHead
+          location
           eyebrow={`${monthLabel} · ${t(`${subCities} sub cit${subCities === 1 ? "y" : "ies"}`, `${subCities} ክፍለ ከተሞች`)}`}
           title={t("Browse fields", "ሜዳዎችን ይመልከቱ")}
           actions={
