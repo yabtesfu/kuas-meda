@@ -669,7 +669,11 @@ export default async function GroupDetailPage({
                 <div>
                   <h2 className="pk-card__title">{t("Join this group", "ይህን ቡድን ይቀላቀሉ")}</h2>
                   <p className="pk-card__desc">
-                    {t("Organized by", "የተዘጋጀው በ")} {group.organizer?.full_name}.
+                    {t("Organized by", "የተዘጋጀው በ")}{" "}
+                    <Link href={`/players/${group.organizer?.username ?? group.created_by}`} className="pk-playerlink">
+                      {group.organizer?.full_name}
+                    </Link>
+                    .
                   </p>
                 </div>
               </div>
@@ -739,7 +743,10 @@ function OrganizerChip({
 }) {
   if (!organizer) return null;
   return (
-    <div className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-[var(--pk-line)] bg-[var(--pk-input)] py-1 pl-1 pr-3.5">
+    <Link
+      href={`/players/${organizer.username ?? organizer.id}`}
+      className="pk-playerlink inline-flex max-w-full items-center gap-2.5 rounded-full border border-[var(--pk-line)] bg-[var(--pk-input)] py-1 pl-1 pr-3.5"
+    >
       <PlayerAvatar player={organizer} size="sm" />
       <span className="min-w-0">
         <span className="block text-[0.6rem] font-bold uppercase tracking-[0.12em] text-[var(--pk-faint)]">
@@ -751,7 +758,7 @@ function OrganizerChip({
           {self && <span className="pk-badge pk-badge--success">{selfLabel}</span>}
         </span>
       </span>
-    </div>
+    </Link>
   );
 }
 

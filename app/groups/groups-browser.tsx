@@ -150,7 +150,15 @@ export function GroupsBrowser({
                 <div className="pk-gb__who">
                   <span className="pk-gb__avatar">{initials(lead.organizer?.full_name ?? lead.title)}</span>
                   <div className="min-w-0">
-                    <p className="pk-gb__name">{lead.organizer?.full_name ?? t("Organizer", "አዘጋጅ")}</p>
+                    <p className="pk-gb__name">
+                      {lead.organizer ? (
+                        <Link href={`/players/${lead.organizer.id}`} className="pk-playerlink">
+                          {lead.organizer.full_name}
+                        </Link>
+                      ) : (
+                        t("Organizer", "አዘጋጅ")
+                      )}
+                    </p>
                     <p className="pk-gb__sub">
                       {t("Organizer", "አዘጋጅ")}
                       {lead.organizer ? ` · ${t(`${lead.organizer.reliability_score}% reliable`, `${lead.organizer.reliability_score}% ታማኝ`)}` : ""}

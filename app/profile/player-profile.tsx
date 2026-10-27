@@ -65,7 +65,7 @@ import type { DueRow, MatchRow, PlayerStats } from "@/lib/data/player";
 import type { Profile, Story } from "@/types/database";
 
 type Tab = "overview" | "games" | "stats" | "friends" | "awards" | "clubs";
-type GameFilter = "all" | "month" | "upcoming" | "attended";
+export type GameFilter = "all" | "month" | "upcoming" | "attended";
 
 const TABS: [Tab, string, string][] = [
   ["overview", "Overview", "አጠቃላይ"],
@@ -492,22 +492,24 @@ function FriendRow({
   player,
   children,
 }: {
-  player: Pick<Profile, "full_name" | "username" | "avatar_url" | "reliability_score">;
+  player: Pick<Profile, "id" | "full_name" | "username" | "avatar_url" | "reliability_score">;
   children: ReactNode;
 }) {
   const { t } = useLanguage();
   return (
     <div className="pk-friend">
-      <span className="pk-friend__avatar">
+      <Link href={`/players/${player.username ?? player.id}`} className="pk-friend__avatar">
         {player.avatar_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={player.avatar_url} alt="" />
         ) : (
           toInitials(player.full_name)
         )}
-      </span>
+      </Link>
       <span className="min-w-0 flex-1">
-        <span className="pk-friend__name">{player.full_name}</span>
+        <Link href={`/players/${player.username ?? player.id}`} className="pk-friend__name pk-playerlink">
+          {player.full_name}
+        </Link>
         <span className="pk-friend__meta">
           {player.username ? `@${player.username} · ` : ""}
           {t(`${player.reliability_score}% reliable`, `${player.reliability_score}% ታማኝ`)}
@@ -519,7 +521,7 @@ function FriendRow({
 }
 
 /** One measured bar: a tinted chip, the fill, its label and the value. */
-function RateRow({
+export function RateRow({
   icon,
   label,
   value,
@@ -560,7 +562,7 @@ function RateRow({
 }
 
 /** Football record: the donut by group, matches by weekday, three rates. */
-function RecordCard({ stats }: { stats: PlayerStats }) {
+export function RecordCard({ stats, dues = true }: { stats: PlayerStats; dues?: boolean }) {
   const { t } = useLanguage();
 
   const groups = matchesByGroup(stats.history);
@@ -693,15 +695,17 @@ function RecordCard({ stats }: { stats: PlayerStats }) {
           tint="rgba(22, 163, 74, 0.13)"
           delay={0.15}
         />
-        <RateRow
-          icon={<Check className="h-[15px] w-[15px]" />}
-          label={t("Dues paid on time", "በሰዓቱ የተከፈለ ክፍያ")}
-          value={`${stats.paymentsPct}%`}
-          width={stats.paymentsPct}
-          color="#34d399"
-          tint="rgba(52, 211, 153, 0.13)"
-          delay={0.24}
-        />
+        {dues && (
+          <RateRow
+            icon={<Check className="h-[15px] w-[15px]" />}
+            label={t("Dues paid on time", "በሰዓቱ የተከፈለ ክፍያ")}
+            value={`${stats.paymentsPct}%`}
+            width={stats.paymentsPct}
+            color="#34d399"
+            tint="rgba(52, 211, 153, 0.13)"
+            delay={0.24}
+          />
+        )}
         <RateRow
           icon={<CalendarDays className="h-[15px] w-[15px]" />}
           label={t("Weekend games", "የቅዳሜና እሁድ ጨዋታዎች")}
@@ -745,7 +749,7 @@ function BadgeTile({ a, big = false, delay }: { a: Achievement; big?: boolean; d
   );
 }
 
-function AwardsCard({ list, open, onToggle }: { list: Achievement[]; open: boolean; onToggle: () => void }) {
+export function AwardsCard({ list, open, onToggle }: { list: Achievement[]; open: boolean; onToggle: () => void }) {
   const { t } = useLanguage();
   const done = list.filter(isDone).length;
   const shown = open ? list : list.filter(isDone).slice(0, 4);
@@ -798,14 +802,17 @@ function statusBadge(status: MatchRow["status"], t: (en: string, am: string) => 
   }
 }
 
-function GamesCard({
+export function GamesCard({
   history,
   filter,
   onFilter,
+  linkTo = "group",
 }: {
   history: MatchRow[];
   filter: GameFilter;
   onFilter: (f: GameFilter) => void;
+  /** Another player's games link to the field and show no money. */
+  linkTo?: "group" | "field";
 }) {
   const { lang, t } = useLanguage();
   const month = todayInAddis().slice(0, 7);
@@ -854,7 +861,7 @@ function GamesCard({
             <span>{t("Field", "ሜዳ")}</span>
             <span>{t("Date", "ቀን")}</span>
             <span>{t("Status", "ሁኔታ")}</span>
-            <span className="text-right">{t("Paid", "ክፍያ")}</span>
+            <span className="text-right">{linkTo === "group" ? t("Paid", "ክፍያ") : ""}</span>
           </div>
           {rows.map((m, i) => {
             const tone = groupTone(m.title);
@@ -866,7 +873,7 @@ function GamesCard({
                   </span>
                 </span>
                 <span>
-                  <Link href={`/groups/${m.id}`} className="no-underline hover:text-[var(--pk-green)]">
+                  <Link href={linkTo === "field" ? `/fields/${m.fieldId}` : `/groups/${m.id}`} className="no-underline hover:text-[var(--pk-green)]">
                     {m.title}
                   </Link>
                 </span>
@@ -875,7 +882,7 @@ function GamesCard({
                 </span>
                 <span>{matchDateLabel(m, lang)}</span>
                 <span>{statusBadge(m.status, t)}</span>
-                <span className="pk-table__paid">{formatBirr(m.price)}</span>
+                <span className="pk-table__paid">{linkTo === "group" ? formatBirr(m.price) : ""}</span>
               </div>
             );
           })}
@@ -883,12 +890,16 @@ function GamesCard({
       ) : (
         <div className="pk-empty">
           <p className="pk-empty__title">{t("No matches yet", "ገና ጨዋታ የለም")}</p>
-          <p className="pk-empty__sub">
-            {t("Join an open group and your games will show up here.", "ክፍት ቡድን ይቀላቀሉ፤ ጨዋታዎችዎ እዚህ ይታያሉ።")}
-          </p>
-          <Link href="/groups" className="pk-btn pk-btn--primary pk-btn--sm">
-            {t("Find a game", "ጨዋታ ያግኙ")}
-          </Link>
+          {linkTo === "group" && (
+            <>
+              <p className="pk-empty__sub">
+                {t("Join an open group and your games will show up here.", "ክፍት ቡድን ይቀላቀሉ፤ ጨዋታዎችዎ እዚህ ይታያሉ።")}
+              </p>
+              <Link href="/groups" className="pk-btn pk-btn--primary pk-btn--sm">
+                {t("Find a game", "ጨዋታ ያግኙ")}
+              </Link>
+            </>
+          )}
         </div>
       )}
     </section>

@@ -228,7 +228,13 @@ function Thread({
         </Link>
         <Avatar conversation={conversation} />
         <span className="min-w-0 flex-1">
-          <span className="pk-msg__name">{title}</span>
+          {conversation.kind === "direct" && conversation.other ? (
+            <Link href={`/players/${conversation.other.username ?? conversation.other.id}`} className="pk-msg__name pk-playerlink">
+              {title}
+            </Link>
+          ) : (
+            <span className="pk-msg__name">{title}</span>
+          )}
           <span className="pk-msg__preview">
             {conversation.kind === "group"
               ? t(`${conversation.members.length} in the squad chat`, `${conversation.members.length} በቡድን ውይይት`)

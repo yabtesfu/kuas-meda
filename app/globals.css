@@ -6681,6 +6681,58 @@ html[lang="am"] .about-final__title {
 }
 @keyframes pk-fade-in { from { opacity: 0; } }
 
+/* ---- another player's page --------------------------------------------- */
+.pk-playerlink { border-radius: 999px; transition: color 0.2s; }
+.pk-playerlink:hover { color: var(--pk-green); }
+.pk-playerlink:focus-visible, a.pk-friend__avatar:focus-visible { outline: 2px solid var(--kx-pitch); outline-offset: 2px; }
+.pk-pf__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; flex-shrink: 0; padding-bottom: 2px; }
+.pk-pf__actions .pk-btn { height: 44px; padding: 0 16px; font-size: 0.82rem; }
+.pk-pf__locked {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 2.6rem 1.5rem;
+  text-align: center;
+}
+.pk-pf__locked .pk-empty__icon { margin-bottom: 0.4rem; }
+.pk-pf__locked b { font-size: 1rem; color: var(--pk-ink); }
+.pk-pf__locked p { margin: 0; max-width: 34rem; font-size: 0.86rem; color: var(--pk-faint); }
+@media (max-width: 640px) {
+  .pk-pf__head:has(.pk-pf__actions) { flex-wrap: wrap; }
+  .pk-pf__actions { width: 100%; justify-content: flex-start; padding-left: 2px; }
+}
+
+/* ---- the privacy switch in Edit profile -------------------------------- */
+.pk-switchrow { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.pk-switchrow__label { display: block; font-size: 0.9rem; font-weight: 700; color: var(--pk-ink-2); margin-bottom: 2px; }
+.pk-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 46px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--pk-track);
+  border: 1px solid var(--pk-line-2);
+  transition: background-color 0.25s, border-color 0.25s;
+}
+.pk-switch.is-on { background: var(--kx-pitch); border-color: var(--kx-pitch); }
+.pk-switch:focus-visible { outline: 2px solid var(--kx-pitch); outline-offset: 2px; }
+.pk-switch__knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(11, 18, 32, 0.3);
+  transition: translate 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pk-switch.is-on .pk-switch__knob { translate: 18px 0; }
+@media (prefers-reduced-motion: reduce) {
+  .pk-switch__knob { transition: none; }
+}
+
 /* ---- the friend search on the profile ---------------------------------- */
 .pk-fsearch { margin-bottom: 1.25rem; }
 .pk-fsearch .pk-fb__input { height: 48px; }

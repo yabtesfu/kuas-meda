@@ -96,8 +96,8 @@ export default async function PrivacyPage() {
               <ul>
                 <li>
                   {t(
-                    "Other members see your name, username, photo, skill level and ratings where you appear, such as inside a group you joined, and the stories you post.",
-                    "ሌሎች አባላት እርስዎ በሚታዩበት ቦታ፣ ለምሳሌ በተቀላቀሉት ቡድን ውስጥ፣ ስምዎን፣ የተጠቃሚ ስምዎን፣ ፎቶዎን፣ የክህሎት ደረጃዎን እና ደረጃዎችዎን እንዲሁም የሚለጥፏቸውን ታሪኮች ያያሉ።",
+                    "Other members see your name, username, photo, skill level and ratings where you appear, such as inside a group you joined, and on your profile page your stories, games and match history. Switch on Private profile in Edit profile and those show to your friends only.",
+                    "ሌሎች አባላት እርስዎ በሚታዩበት ቦታ፣ ለምሳሌ በተቀላቀሉት ቡድን ውስጥ፣ ስምዎን፣ የተጠቃሚ ስምዎን፣ ፎቶዎን፣ የክህሎት ደረጃዎን እና ደረጃዎችዎን፣ በመገለጫ ገጽዎ ላይ ደግሞ ታሪኮችዎን፣ ጨዋታዎችዎን እና የጨዋታ ታሪክዎን ያያሉ። በመገለጫ አርትዕ ውስጥ የግል መገለጫን ሲያበሩ እነዚህ ለጓደኞችዎ ብቻ ይታያሉ።",
                   )}
                 </li>
                 <li>

@@ -98,7 +98,7 @@ export const iconMap = {
  * the same URLs a guest can open, and only the role decides which surface they
  * get, so those two do have to wait for the session.
  */
-const PLAYER_ONLY_ROUTES = ["/dashboard/player", "/applications", "/messages"];
+const PLAYER_ONLY_ROUTES = ["/dashboard/player", "/applications", "/messages", "/players"];
 const PLAYER_SHARED_ROUTES = ["/profile", "/fields", "/groups", "/support", "/about"];
 
 const owns = (pathname: string, href: string) =>

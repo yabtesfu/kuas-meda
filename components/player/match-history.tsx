@@ -18,8 +18,12 @@ export function matchDateLabel(row: MatchRow, lang: string): string {
   return `${day} · ${hm(row.start)} ${lang === "am" ? "እስከ" : "to"} ${hm(row.end)}`;
 }
 
-/** The history as rows: a date block, the group and field, the outcome pill. */
-export function MatchRows({ rows }: { rows: MatchRow[] }) {
+/**
+ * The history as rows: a date block, the group and field, the outcome pill.
+ * Another player's rows link to the field, since a group the viewer is not
+ * in cannot be read.
+ */
+export function MatchRows({ rows, linkTo = "group" }: { rows: MatchRow[]; linkTo?: "group" | "field" }) {
   const { lang, t } = useLanguage();
   const day = (iso: string, opts: Intl.DateTimeFormatOptions) =>
     new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === "am" ? "am-ET" : "en-US", { ...opts, timeZone: "UTC" });
@@ -29,7 +33,7 @@ export function MatchRows({ rows }: { rows: MatchRow[] }) {
   return (
     <>
       {rows.map((r) => (
-        <Link key={`${r.id}-${r.date}`} href={`/groups/${r.id}`} className="pk-mt-hist__row">
+        <Link key={`${r.id}-${r.date}`} href={linkTo === "field" ? `/fields/${r.fieldId}` : `/groups/${r.id}`} className="pk-mt-hist__row">
           <span className="pk-dblock pk-dblock--muted">
             <span>{day(r.date, { month: "short" })}</span>
             <b>{day(r.date, { day: "2-digit" })}</b>
@@ -37,7 +41,8 @@ export function MatchRows({ rows }: { rows: MatchRow[] }) {
           <span className="min-w-0 flex-1">
             <span className="pk-mt-hist__name">{r.title}</span>
             <span className="pk-mt-hist__meta">
-              {r.fieldName} · {r.subCity} · {formatBirr(r.price)}
+              {r.fieldName} · {r.subCity}
+              {r.price > 0 && ` · ${formatBirr(r.price)}`}
             </span>
           </span>
           <span className={`pk-pill ${r.status === "attended" ? "pk-pill--ok" : r.status === "upcoming" ? "pk-pill--warn" : "pk-pill--muted"}`}>

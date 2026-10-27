@@ -176,16 +176,22 @@ function NotificationRow({ n }: { n: Notification }) {
   const name = actor?.full_name ?? t("A player", "አንድ ተጫዋች");
   return (
     <li className={cn("pk-notif__row", !n.read_at && "is-unread")}>
-      <span className="pk-friend__avatar">
+      <Link href={actor ? `/players/${actor.username ?? actor.id}` : "/profile?tab=friends"} className="pk-friend__avatar">
         {actor?.avatar_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={actor.avatar_url} alt="" />
         ) : (
           initials(name)
         )}
-      </span>
+      </Link>
       <span className="pk-notif__text">
-        <b>{name}</b>{" "}
+        {actor ? (
+          <Link href={`/players/${actor.username ?? actor.id}`} className="pk-playerlink">
+            <b>{name}</b>
+          </Link>
+        ) : (
+          <b>{name}</b>
+        )}{" "}
         {n.kind === "friend_request"
           ? t("sent you a friend request", "የጓደኝነት ጥያቄ ልከውልዎታል")
           : t("accepted your request", "ጥያቄዎን ተቀብለዋል")}

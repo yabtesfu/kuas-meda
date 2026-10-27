@@ -18,7 +18,7 @@ import { AvatarCropModal } from "@/components/avatar-crop";
 import { ChangeEmailModal } from "@/components/player/change-email-modal";
 import { useSession } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
-import { initials as toInitials } from "@/lib/utils";
+import { cn, initials as toInitials } from "@/lib/utils";
 import { USERNAME_COOLDOWN_DAYS } from "@/lib/auth/username-shared";
 import { PHONE_COUNTRIES, normalizeLocalNumber, splitPhone } from "@/lib/phone-codes";
 import { shrinkImage } from "@/lib/images";
@@ -52,6 +52,7 @@ export function EditProfileModal({
   const [code, setCode] = useState(phone.code);
   const [local, setLocal] = useState(phone.local);
   const [bio, setBio] = useState(profile.bio ?? "");
+  const [isPrivate, setIsPrivate] = useState(profile.is_private ?? false);
   const [emailOpen, setEmailOpen] = useState(false);
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
@@ -93,6 +94,7 @@ export function EditProfileModal({
       fd.set("username", username.trim());
       fd.set("phone_number", local ? `+${code}${local}` : "");
       fd.set("bio", bio.trim());
+      if (isPrivate) fd.set("is_private", "on");
       const res = await updateProfile({ ok: false }, fd);
       if (!res.ok) {
         setError(res.error ?? t("Could not save.", "ማስቀመጥ አልተቻለም።"));
@@ -336,6 +338,31 @@ export function EditProfileModal({
               placeholder={t("Striker on Sundays, keeper when nobody else will.", "እሁድ አጥቂ፣ ሌላ ሰው ካልፈለገ ግብ ጠባቂ።")}
             />
             <p className="pk-help">{t(`${bio.length} of 160`, `ከ160 ${bio.length}`)}</p>
+          </div>
+
+          <div className="pk-form__section">
+            <p className="pk-form__eyebrow">{t("Privacy", "ግላዊነት")}</p>
+            <div className="pk-switchrow">
+              <span className="min-w-0">
+                <span className="pk-switchrow__label" id="ed-private-label">{t("Private profile", "የግል መገለጫ")}</span>
+                <span className="pk-help">
+                  {t(
+                    "Only friends see your stories, games and stats. Your name, photo, skill and ratings stay visible where you appear.",
+                    "ታሪኮችዎን፣ ጨዋታዎችዎን እና ስታቲስቲክስዎን ጓደኞች ብቻ ያያሉ። ስምዎ፣ ፎቶዎ፣ ክህሎትዎ እና ደረጃዎችዎ በሚታዩበት ቦታ ይቀጥላሉ።",
+                  )}
+                </span>
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={isPrivate}
+                aria-labelledby="ed-private-label"
+                className={cn("pk-switch", isPrivate && "is-on")}
+                onClick={() => setIsPrivate((v) => !v)}
+              >
+                <span className="pk-switch__knob" />
+              </button>
+            </div>
           </div>
 
           <div className="pk-form__section">

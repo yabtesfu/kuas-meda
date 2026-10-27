@@ -88,6 +88,8 @@ export interface Profile {
   bio?: string;
   /** Whether work can be routed to them right now. */
   availability?: AvailabilityStatus;
+  /** Stories, games and stats show to friends only. */
+  is_private?: boolean;
   account_status: AccountStatus;
   ban_reason: string | null;
   banned_at: string | null;

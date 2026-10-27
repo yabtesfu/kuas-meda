@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useActionState, useState, type ButtonHTMLAttributes } from "react";
 import {
   Crown,
@@ -309,10 +311,14 @@ function MemberCard({
     return (
       <div className="rounded-[0.9rem] border border-[var(--pk-line)] bg-[var(--pk-input)] p-3.5">
         <div className="flex min-w-0 items-center gap-3">
-          <Avatar player={member.player} />
+          <Link href={`/players/${member.player?.username ?? member.player_id}`} className="rounded-full">
+            <Avatar player={member.player} />
+          </Link>
           <div className="min-w-0">
             <p className="flex items-center gap-1 truncate text-sm font-semibold text-[var(--pk-ink-2)]">
-              {member.player?.full_name}
+              <Link href={`/players/${member.player?.username ?? member.player_id}`} className="pk-playerlink truncate">
+                {member.player?.full_name}
+              </Link>
               {isSelf && <span className="pk-badge pk-badge--muted">{t("You", "እርስዎ")}</span>}
               {member.role_in_group === "captain" && (
                 <Crown className="h-3.5 w-3.5 text-amber-500" aria-label={t("Captain", "ካፒቴን")} />

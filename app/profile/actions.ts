@@ -117,6 +117,7 @@ export async function updateProfile(
     full_name: fullName,
     phone_number: phoneRaw || null,
     bio,
+    is_private: formData.get("is_private") === "on",
   };
 
   // --- Username: only touched when it actually changes -------------------
