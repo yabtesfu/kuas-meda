@@ -217,7 +217,7 @@ export function HowItWorks() {
   };
 
   return (
-    <section className="kx-section kx-canvas-light hiw-font" id="how-it-works">
+    <section className="kx-section kx-canvas-light hiw-font hiw-section" id="how-it-works">
       <div className="container">
         <Reveal className="mx-auto max-w-2xl text-center">
           <DisplayTitle text={t("How it works", "እንዴት እንደሚሰራ")} />

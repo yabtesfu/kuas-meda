@@ -606,7 +606,9 @@ export function FieldsBrowser({
         </section>
       ) : (
       /* ---- guest hero ---- */
-      <section className="border-b border-[hsl(var(--kmf-line-soft))] bg-[hsl(var(--kmf-panel))]">
+      /* overflow-x-clip: the collage's tilted map slab projects a few pixels
+         past the edge on phones, which would widen the page. */
+      <section className="overflow-x-clip border-b border-[hsl(var(--kmf-line-soft))] bg-[hsl(var(--kmf-panel))]">
         <div className="mx-auto max-w-[1440px] px-[clamp(16px,3vw,36px)] pb-[clamp(34px,4vw,56px)] pt-[clamp(22px,3vw,38px)]">
           <nav aria-label="Breadcrumb" className="km-fade-up flex items-center gap-2.5 text-[13.5px] font-semibold">
             <Link href="/" className="text-[hsl(var(--kmf-muted))] no-underline hover:text-[hsl(var(--kmf-ink))]">
@@ -709,7 +711,7 @@ export function FieldsBrowser({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={copy.searchPlaceholder}
                 aria-label={copy.searchPlaceholder}
-                className="h-9 w-full rounded-full border border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-card))] pl-[34px] pr-3.5 text-[12.5px] font-medium text-[hsl(var(--kmf-ink))] transition-all placeholder:text-[hsl(var(--kmf-faint))] focus:border-pitch-light focus:shadow-[0_0_0_3px_rgba(34,197,94,.15)] focus:outline-none sm:w-[200px] sm:focus:w-[248px]"
+                className="h-9 w-full rounded-full border border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-card))] pl-[34px] pr-3.5 text-base font-medium sm:text-[12.5px] text-[hsl(var(--kmf-ink))] transition-all placeholder:text-[hsl(var(--kmf-faint))] focus:border-pitch-light focus:shadow-[0_0_0_3px_rgba(34,197,94,.15)] focus:outline-none sm:w-[200px] sm:focus:w-[248px]"
               />
             </div>
 

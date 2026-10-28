@@ -435,6 +435,11 @@
 .hiw-font {
   font-family: var(--font-sans), var(--font-ethiopic), system-ui, sans-serif;
 }
+/* The cards wait 32px to the side before they enter; the section, not the
+   page, absorbs that. The kicked balls still fly as far as the screen edge. */
+.hiw-section {
+  overflow-x: clip;
+}
 .hiw-sub {
   margin: 0.9rem 0 0;
   font-size: 0.72rem;
@@ -6343,6 +6348,11 @@ html[lang="am"] .about-final__title {
   outline: 0;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
+/* 16px on phones: under that, iOS Safari zooms the page when a field is focused. */
+@media (max-width: 639px) {
+  .pk-input,
+  .pk-search input { font-size: 16px; }
+}
 .pk-input:focus { border-color: rgba(34, 197, 94, 0.6); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15); }
 .pk-input:disabled { opacity: 0.6; cursor: not-allowed; }
 .pk-input--code { width: auto; flex: 0 0 auto; font-weight: 600; color: var(--pk-muted); }
@@ -7507,7 +7517,8 @@ html[lang="am"] .about-final__title {
   .pk-fb__sheet { display: block; }
   .pk-fb__search { gap: 10px; }
   .pk-fb__input { height: 46px; padding: 0 14px; gap: 10px; }
-  .pk-fb__input input { font-size: 0.85rem; }
+  /* 16px: under that, iOS Safari zooms the page when the field is focused. */
+  .pk-fb__input input { font-size: 16px; }
   .pk-fb__menus { display: none; }
   .pk-fb__sheet .km-menu-pop { width: calc(100vw - 36px); }
   .pk-fb__count { font-size: 0.78rem; }
@@ -9511,8 +9522,12 @@ html:not(.dark) .km-fields-ctas .km-btn-split-ghost .km-chip {
 }
 html:not(.dark) .about-hero__ctas .km-btn-split-ghost:hover,
 html:not(.dark) .km-fields-ctas .km-btn-split-ghost:hover { border-color: rgba(11, 18, 32, 0.4); }
-/* On a phone the fields hero pair sits side by side at a hand's size. */
+/* On a phone the fields hero pair sits side by side at a hand's size, and
+   drops to two rows on the narrowest screens rather than past the edge. */
 @media (max-width: 640px) {
+  .km-fields-ctas {
+    flex-wrap: wrap;
+  }
   .km-fields-ctas .km-btn-split {
     flex: 1 1 0;
     gap: 8px;
@@ -9616,6 +9631,12 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-auth-l
 .site-nav-cta.site-nav-cta:hover,
 .site-nav-cta.site-nav-cta:active { background: #7df5a3; color: var(--km-ink); box-shadow: none; transform: none; }
 .site-nav-end { gap: 0.9rem; }
+/* The brand, the language pill, the theme switch and the menu button do not
+   fit side by side under 400px; the mark alone carries the brand there. */
+@media (max-width: 400px) {
+  .site-nav-word { display: none; }
+  .site-nav-end { gap: 0.5rem; }
+}
 
 /* =========================================================================
    Field operator console (components/operator/operator-shell.tsx and

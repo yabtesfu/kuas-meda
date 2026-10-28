@@ -378,6 +378,14 @@ a.infoValue:hover {
   line-height: 1.55;
   resize: vertical;
 }
+/* 16px on phones: under that, iOS Safari zooms the page when a field is focused. */
+@media (max-width: 639px) {
+  .input,
+  .select,
+  .textarea {
+    font-size: 16px;
+  }
+}
 .input:focus,
 .select:focus,
 .textarea:focus {
