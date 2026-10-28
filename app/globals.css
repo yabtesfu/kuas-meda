@@ -7424,6 +7424,26 @@ html[lang="am"] .about-final__title {
 .pk-fb__input input::placeholder { color: var(--pk-faint); }
 .pk-fb__menus { display: flex; gap: 12px; }
 .pk-fb__sheet { display: none; }
+.pk-fb__sheet--always { display: block; }
+.pk-fb__sheet .km-menu-pop { max-height: min(70vh, calc(100dvh - 140px)); overflow-y: auto; overscroll-behavior: contain; }
+.pk-fb__sheetbadge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 2px solid var(--pk-bg);
+  background: var(--kx-pitch);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.pk-gb__players .pk-friends { margin-bottom: 0; }
 .pk-fb__count { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 0.8rem; font-weight: 600; color: var(--pk-ink); }
 .pk-fb__count b { color: var(--pk-green); }
 .pk-fb__date { flex: 0 0 auto; font-size: 0.64rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pk-faint); }

@@ -488,7 +488,7 @@ function FriendSearch() {
 }
 
 /** A friend or a request: avatar, name and handle, the actions on the right. */
-function FriendRow({
+export function FriendRow({
   player,
   children,
 }: {

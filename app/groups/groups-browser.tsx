@@ -1,19 +1,44 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
-import { ChevronRight, Plus, RotateCcw, Search, Sparkles, Users } from "lucide-react";
+import { ChevronRight, Loader2, Plus, RotateCcw, Search, Sparkles, Users } from "lucide-react";
 import { GroupCard, SKILL_LABEL } from "@/components/group-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { FilterSheet } from "@/components/fields/fields-browser";
-import { segmentOf, shortTime } from "@/lib/fields/availability";
+import { FriendButton } from "@/components/player/chat-buttons";
+import { FriendRow } from "@/app/profile/player-profile";
+import { searchPlayers } from "@/app/messages/actions";
+import { shortTime } from "@/lib/fields/availability";
 import { useLanguage } from "@/lib/i18n";
 import { formatBirr, initials } from "@/lib/utils";
+import type { PlayerSearchHit } from "@/lib/data/messages";
 import type { GroupWithRelations, SkillLevel } from "@/types/database";
+
+// The console filters. Picks inside one group are OR, groups are AND, so
+// Weekend plus Saturday plus Evening means Saturday evening.
+const DAYS: [number, string, string][] = [
+  [1, "Mon", "ሰኞ"], [2, "Tue", "ማክ"], [3, "Wed", "ረቡ"], [4, "Thu", "ሐሙ"], [5, "Fri", "ዓር"], [6, "Sat", "ቅዳ"], [0, "Sun", "እሁ"],
+];
+const WEEKEND = [6, 0];
+const WEEKDAYS = [1, 2, 3, 4, 5];
+const TIMES: [string, string, string][] = [
+  ["morning", "Morning", "ጠዋት"], ["afternoon", "Afternoon", "ከሰዓት"], ["evening", "Evening", "ማታ"], ["night", "Night", "ሌሊት"],
+];
+const PRICES = [100, 200, 300, 500];
+type Sort = "match" | "soon" | "cheap" | "spots";
+
+const dayOf = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay();
+const timeOf = (time: string) => {
+  const h = Number(time.slice(0, 2));
+  return h < 12 ? "morning" : h < 17 ? "afternoon" : h < 20 ? "evening" : "night";
+};
+const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+const hasAll = <T,>(list: T[], all: T[]) => all.every((v) => list.includes(v));
 
 export function GroupsBrowser({
   groups,
@@ -36,8 +61,39 @@ export function GroupsBrowser({
   const [skill, setSkill] = useState<SkillLevel | "all">("all");
   const [availability, setAvailability] = useState("all");
   const [size, setSize] = useState("all");
-  const [when, setWhen] = useState("all");
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [days, setDays] = useState<number[]>([]);
+  const [times, setTimes] = useState<string[]>([]);
+  const [sizes, setSizes] = useState<string[]>([]);
+  const [skills, setSkills] = useState<string[]>([]);
+  const [areas, setAreas] = useState<string[]>([]);
+  const [priceMax, setPriceMax] = useState<number | null>(null);
+  const [spots, setSpots] = useState(false);
+  const [sort, setSort] = useState<Sort>("match");
+  const [hits, setHits] = useState<PlayerSearchHit[]>([]);
+  const [searching, setSearching] = useState(false);
+
+  // Players turn up in the same box as groups, after a pause in typing.
+  useEffect(() => {
+    const q = query.trim();
+    if (!embedded || q.replace(/^@/, "").length < 2) {
+      setHits([]);
+      setSearching(false);
+      return;
+    }
+    setSearching(true);
+    let stale = false;
+    const id = window.setTimeout(async () => {
+      const rows = await searchPlayers(q);
+      if (stale) return;
+      setHits(rows);
+      setSearching(false);
+    }, 250);
+    return () => {
+      stale = true;
+      window.clearTimeout(id);
+    };
+  }, [query, embedded]);
 
   const filtered = groups.filter((g) => {
     const q = query.toLowerCase();
@@ -74,37 +130,80 @@ export function GroupsBrowser({
 
   if (embedded) {
     const q = query.toLowerCase();
-    const sizes = [...new Set(groups.map((g) => g.field?.field_type).filter((x) => x != null))].sort();
-    const rows = groups.filter((g) => {
-      if (q && !g.title.toLowerCase().includes(q) && !g.field?.name.toLowerCase().includes(q) && !g.field?.sub_city.toLowerCase().includes(q)) return false;
-      if (size !== "all" && g.field?.field_type !== size) return false;
-      if (when === "evening" && !(g.slot && segmentOf(g.slot.start_time) === "evening")) return false;
-      if (when === "weekend" && !(g.slot && [0, 6].includes(new Date(`${g.slot.date}T12:00:00Z`).getUTCDay()))) return false;
-      if (skill !== "all" && g.skill_level !== skill) return false;
-      if (availability === "open" && !(g.max_players - g.current_players > 0 && g.status === "open")) return false;
-      return true;
-    });
-    const filtering = size !== "all" || when !== "all" || skill !== "all" || availability !== "all";
+    const sizeOptions = [...new Set(groups.map((g) => g.field?.field_type).filter((x) => x != null))].sort();
+    const areaOptions = [...new Set(groups.map((g) => g.field?.sub_city).filter((x) => x != null))].sort();
+    const rows = groups
+      .filter((g) => {
+        if (q && !g.title.toLowerCase().includes(q) && !g.field?.name.toLowerCase().includes(q) && !g.field?.sub_city.toLowerCase().includes(q)) return false;
+        if (days.length && !(g.slot && days.includes(dayOf(g.slot.date)))) return false;
+        if (times.length && !(g.slot && times.includes(timeOf(g.slot.start_time)))) return false;
+        if (sizes.length && !(g.field && sizes.includes(g.field.field_type))) return false;
+        if (skills.length && !skills.includes(g.skill_level)) return false;
+        if (areas.length && !(g.field && areas.includes(g.field.sub_city))) return false;
+        if (priceMax != null && Number(g.price_per_player) > priceMax) return false;
+        if (spots && !(g.max_players - g.current_players > 0 && g.status === "open")) return false;
+        return true;
+      })
+      .sort((a, b) => {
+        if (sort === "soon") return `${a.slot?.date ?? "9"}${a.slot?.start_time ?? ""}`.localeCompare(`${b.slot?.date ?? "9"}${b.slot?.start_time ?? ""}`);
+        if (sort === "cheap") return Number(a.price_per_player) - Number(b.price_per_player);
+        if (sort === "spots") return b.max_players - b.current_players - (a.max_players - a.current_players);
+        return (b.match_score ?? 0) - (a.match_score ?? 0);
+      });
+    const active = [days.length > 0, times.length > 0, sizes.length > 0, skills.length > 0, areas.length > 0, priceMax != null, spots, sort !== "match"];
+    const count = active.filter(Boolean).length;
+    const filtering = count > 0;
     const reset = () => {
-      setSize("all");
-      setWhen("all");
-      setSkill("all");
-      setAvailability("all");
+      setDays([]);
+      setTimes([]);
+      setSizes([]);
+      setSkills([]);
+      setAreas([]);
+      setPriceMax(null);
+      setSpots(false);
+      setSort("match");
     };
-    // The desktop chips and the phone sheet drive the same four filters.
+    const weekendOn = hasAll(days, WEEKEND);
+    const weekdaysOn = hasAll(days, WEEKDAYS);
+    const toggleDays = (set: number[], on: boolean) =>
+      setDays((d) => (on ? d.filter((x) => !set.includes(x)) : [...d.filter((x) => !set.includes(x)), ...set]));
+    // The chip row and the sheet drive the same picks.
     const chips: [string, boolean, () => void][] = [
       [t("All", "ሁሉም"), !filtering, reset],
-      ...sizes.map((sz) => [sz, size === sz, () => setSize(size === sz ? "all" : sz)] as [string, boolean, () => void]),
-      [t("Evening", "ማታ"), when === "evening", () => setWhen(when === "evening" ? "all" : "evening")],
-      [t("Weekend", "ቅዳሜና እሁድ"), when === "weekend", () => setWhen(when === "weekend" ? "all" : "weekend")],
-      [t("Has spots", "ክፍት ቦታ ያለው"), availability === "open", () => setAvailability(availability === "open" ? "all" : "open")],
+      ...sizeOptions.map((sz) => [sz, sizes.includes(sz), () => setSizes((v) => toggle(v, sz))] as [string, boolean, () => void]),
+      [t("Evening", "ማታ"), times.includes("evening"), () => setTimes((v) => toggle(v, "evening"))],
+      [t("Weekend", "ቅዳሜና እሁድ"), weekendOn, () => toggleDays(WEEKEND, weekendOn)],
+      [t("Has spots", "ክፍት ቦታ ያለው"), spots, () => setSpots((v) => !v)],
     ];
     const sheetMenus = [
-      { id: "size", title: t("Field size", "የሜዳ መጠን"), value: size, onPick: setSize, options: [{ value: "all", label: t("Any size", "ማንኛውም መጠን") }, ...sizes.map((sz) => ({ value: sz, label: sz }))] },
-      { id: "when", title: t("When", "መቼ"), value: when, onPick: setWhen, options: [{ value: "all", label: t("Any time", "ማንኛውም ሰዓት") }, { value: "evening", label: t("Evening", "ማታ") }, { value: "weekend", label: t("Weekend", "ቅዳሜና እሁድ") }] },
-      { id: "skill", title: t("Skill level", "የክህሎት ደረጃ"), value: skill, onPick: (v: string) => setSkill(v as SkillLevel | "all"), options: [{ value: "all", label: t("Any skill level", "ማንኛውም የክህሎት ደረጃ") }, ...Object.entries(SKILL_LABEL).map(([k, v]) => ({ value: k, label: t(...v) }))] },
-      { id: "spots", title: t("Availability", "ተገኝነት"), value: availability, onPick: setAvailability, options: [{ value: "all", label: t("All groups", "ሁሉም ቡድኖች") }, { value: "open", label: t("Has open spots", "ክፍት ቦታ ያለው") }] },
-    ];
+      {
+        id: "day",
+        title: t("Day", "ቀን"),
+        values: [...days.map(String), ...(weekdaysOn ? ["weekdays"] : []), ...(weekendOn ? ["weekend"] : [])],
+        onPick: (v: string) => {
+          if (v === "weekdays") toggleDays(WEEKDAYS, weekdaysOn);
+          else if (v === "weekend") toggleDays(WEEKEND, weekendOn);
+          else {
+            // A day inside a quick pick that is on narrows it to that day.
+            const n = Number(v);
+            const preset = weekendOn && WEEKEND.includes(n) ? WEEKEND : weekdaysOn && WEEKDAYS.includes(n) ? WEEKDAYS : null;
+            setDays((d) => (preset ? [...d.filter((x) => !preset.includes(x)), n] : toggle(d, n)));
+          }
+        },
+        options: [
+          { value: "weekdays", label: t("Weekdays", "የስራ ቀናት") },
+          { value: "weekend", label: t("Weekend", "ቅዳሜና እሁድ") },
+          ...DAYS.map(([n, en, am]) => ({ value: String(n), label: t(en, am) })),
+        ],
+      },
+      { id: "time", title: t("Time", "ሰዓት"), values: times, onPick: (v: string) => setTimes((x) => toggle(x, v)), options: TIMES.map(([v, en, am]) => ({ value: v, label: t(en, am) })) },
+      { id: "size", title: t("Field size", "የሜዳ መጠን"), values: sizes, onPick: (v: string) => setSizes((x) => toggle(x, v)), options: sizeOptions.map((sz) => ({ value: sz, label: sz })) },
+      { id: "skill", title: t("Skill level", "የክህሎት ደረጃ"), values: skills, onPick: (v: string) => setSkills((x) => toggle(x, v)), options: Object.entries(SKILL_LABEL).map(([k, v]) => ({ value: k, label: t(...v) })) },
+      { id: "area", title: t("Area", "አካባቢ"), values: areas, onPick: (v: string) => setAreas((x) => toggle(x, v)), options: areaOptions.map((a) => ({ value: a, label: a })) },
+      { id: "price", title: t("Price per player", "ለአንድ ተጫዋች ዋጋ"), value: priceMax == null ? "all" : String(priceMax), onPick: (v: string) => setPriceMax(v === "all" ? null : Number(v)), options: [{ value: "all", label: t("Any price", "ማንኛውም ዋጋ") }, ...PRICES.map((n) => ({ value: String(n), label: t(`Up to ${formatBirr(n)}`, `እስከ ${formatBirr(n)}`) }))] },
+      { id: "spots", title: t("Spots", "ቦታዎች"), values: spots ? ["open"] : [], onPick: () => setSpots((v) => !v), options: [{ value: "open", label: t("Has open spots", "ክፍት ቦታ ያለው") }] },
+      { id: "sort", title: t("Sort by", "ደርድር በ"), value: sort, onPick: (v: string) => setSort(v as Sort), options: [{ value: "match", label: t("Best match", "ምርጥ ተዛማጅ") }, { value: "soon", label: t("Soonest", "በቅርቡ") }, { value: "cheap", label: t("Cheapest", "ርካሽ") }, { value: "spots", label: t("Most spots", "ብዙ ቦታ") }] },
+    ].filter((m) => m.options.length > 0);
     const [lead, ...rest] = rows;
     const day = (iso: string, opts: Intl.DateTimeFormatOptions) =>
       new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === "am" ? "am-ET" : "en-US", { ...opts, timeZone: "UTC" });
@@ -129,10 +228,12 @@ export function GroupsBrowser({
             menus={sheetMenus}
             open={sheetOpen}
             active={filtering}
+            count={count}
             onToggle={() => setSheetOpen((v) => !v)}
             onClear={reset}
             label={t("Clear filters", "ማጣሪያዎችን ያጽዱ")}
             embedded
+            always
           />
         </div>
         <div className="pk-fb__chips pk-gb__chips">
@@ -142,6 +243,24 @@ export function GroupsBrowser({
             </button>
           ))}
         </div>
+
+        {(hits.length > 0 || searching) && (
+          <section className="pk-gb__players" aria-live="polite">
+            <p className="pk-card__meta m-0 mb-2 flex items-center gap-2">
+              {t("Players", "ተጫዋቾች")}
+              {searching && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            </p>
+            {hits.length > 0 && (
+              <div className="pk-friends">
+                {hits.map((hit) => (
+                  <FriendRow key={hit.id} player={hit}>
+                    <FriendButton otherId={hit.id} state={hit.friend_state} friendshipId={hit.friendship_id} />
+                  </FriendRow>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
 
         {lead ? (
           <div className="pk-gb__grid">

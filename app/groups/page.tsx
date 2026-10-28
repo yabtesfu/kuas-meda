@@ -73,7 +73,7 @@ export default async function GroupsPage() {
       >
         <PlayerPageHead
           location
-          eyebrow={`${t("Sorted by best match", "በተሻለ ተዛማጅነት የተደረደረ")} · ${SKILL_LABEL[profile.skill_level] ? t(...SKILL_LABEL[profile.skill_level]) : profile.skill_level}`}
+          eyebrow={`${t("Matched to your level", "ከደረጃዎ ጋር የተዛመደ")} · ${SKILL_LABEL[profile.skill_level] ? t(...SKILL_LABEL[profile.skill_level]) : profile.skill_level}`}
           title={t("Find groups", "ቡድኖች ያግኙ")}
           actions={
             <Link href="/groups/create" className="pk-btn pk-btn--primary pk-pagehead__cta pk-pagehead__cta--icon">

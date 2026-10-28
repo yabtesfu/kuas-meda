@@ -774,15 +774,20 @@ export function FieldsBrowser({
  * of chips, so the filters take no room until they are wanted.
  */
 export function FilterSheet({
-  menus, open, active, onToggle, onClear, label, embedded = false,
+  menus, open, active, onToggle, onClear, label, embedded = false, count = 0, always = false,
 }: {
-  menus: { id: string; title: string; value: string; options: { value: string; label: string }[]; onPick: (value: string) => void }[];
+  /** A menu with `values` picks many at once; one with `value` picks one. */
+  menus: { id: string; title: string; value?: string; values?: string[]; options: { value: string; label: string }[]; onPick: (value: string) => void }[];
   open: boolean;
   active: boolean;
   onToggle: () => void;
   onClear: () => void;
   label: string;
   embedded?: boolean;
+  /** Active filter groups, shown on the button. */
+  count?: number;
+  /** Show the button at every width, not only where the chip row folds. */
+  always?: boolean;
 }) {
   const on = embedded ? PK_CHIP_TINT : "border-pitch/50 bg-pitch/10 text-pitch dark:text-[#4ade80]";
   const off = embedded
@@ -792,7 +797,7 @@ export function FilterSheet({
     ? PK_CHIP
     : "flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[12px] font-semibold transition-colors";
   return (
-    <div className={embedded ? "relative pk-fb__sheet" : "relative sm:hidden"} onClick={(e) => e.stopPropagation()}>
+    <div className={embedded ? `relative pk-fb__sheet${always ? " pk-fb__sheet--always" : ""}` : "relative sm:hidden"} onClick={(e) => e.stopPropagation()}>
       <button
         type="button"
         onClick={onToggle}
@@ -801,7 +806,11 @@ export function FilterSheet({
         className={`${chip} ${active || open ? on : off} ${embedded ? "!h-[46px] !w-[46px] !justify-center !px-0" : "h-9 !px-3"}`}
       >
         <SlidersIcon className={embedded ? "h-[18px] w-[18px]" : "h-3.5 w-3.5"} />
-        {active ? <span aria-hidden className={embedded ? "absolute right-2 top-2 h-2 w-2 rounded-full bg-[var(--pk-green)]" : "h-1.5 w-1.5 rounded-full bg-current"} /> : null}
+        {count > 0 ? (
+          <span aria-hidden className="pk-fb__sheetbadge">{count}</span>
+        ) : active ? (
+          <span aria-hidden className={embedded ? "absolute right-2 top-2 h-2 w-2 rounded-full bg-[var(--pk-green)]" : "h-1.5 w-1.5 rounded-full bg-current"} />
+        ) : null}
       </button>
       {open ? (
         <div
@@ -818,17 +827,20 @@ export function FilterSheet({
                 {menu.title}
               </p>
               <div className="flex flex-wrap gap-1.5">
-                {menu.options.map((o) => (
-                  <button
-                    key={`${menu.id}-${o.value}`}
-                    type="button"
-                    aria-pressed={o.value === menu.value}
-                    onClick={() => menu.onPick(o.value)}
-                    className={`${chip} ${o.value === menu.value ? on : off}`}
-                  >
-                    {o.label}
-                  </button>
-                ))}
+                {menu.options.map((o) => {
+                  const picked = menu.values ? menu.values.includes(o.value) : o.value === menu.value;
+                  return (
+                    <button
+                      key={`${menu.id}-${o.value}`}
+                      type="button"
+                      aria-pressed={picked}
+                      onClick={() => menu.onPick(o.value)}
+                      className={`${chip} ${picked ? on : off}`}
+                    >
+                      {o.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           ))}
