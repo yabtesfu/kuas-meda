@@ -50,10 +50,14 @@ export function NotificationPanel({
     });
   }, [open, refreshKey, router]);
 
+  // A page can draw the bell twice (the page head keeps a hidden copy for the
+  // other layout), and both copies share `open`, so a tap inside any bell
+  // wrapper is never "outside": the hidden copy would otherwise close the
+  // panel under the finger before the button's click fires.
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
-      if (!wrapRef.current?.contains(e.target as Node)) onOpenChange(false);
+      if (!(e.target as Element).closest(".pk-notif")) onOpenChange(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onOpenChange(false);
