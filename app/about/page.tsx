@@ -20,7 +20,7 @@ export default async function AboutPage() {
   const { user, profile } = await getUserWithProfile();
 
   if (profile?.role === "player" && user) {
-    const [{ duesOwed, notifCount }, { t }] = await Promise.all([
+    const [{ duesOwed, notifCount, friendRequests }, { t }] = await Promise.all([
       getConsoleCounts(user.id),
       getServerT(),
     ]);
@@ -30,6 +30,7 @@ export default async function AboutPage() {
         profile={profile}
         duesOwed={duesOwed}
         notifCount={notifCount}
+        friendRequests={friendRequests}
         title="About us"
         titleAm="ስለ እኛ"
       >

@@ -70,5 +70,10 @@ Kuas Meda design system/
 template/
 reference/
 .claude/
+# The Codex app copies CLAUDE.md and .claude/skills here each time it starts.
+/AGENTS.md
+/.agents/
 # A third party Claude plugin cloned here as a tool. Nothing in the app imports it.
 scroll-world/
+# Playwright's output folder for tests/overflow.spec.ts.
+test-results/
