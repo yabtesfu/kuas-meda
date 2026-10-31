@@ -103,17 +103,26 @@ export async function removeFriendship(friendshipId: string): Promise<MessageSta
   return { ok: true };
 }
 
-/** Players matching a name or @username, spelling mistakes included; the database ranks them. */
-export async function searchPlayers(q: string): Promise<PlayerSearchHit[]> {
+/**
+ * Players matching a name or @username, spelling mistakes included; the
+ * database ranks them. `needsMigration` says search_players() is not on this
+ * server yet, so the page can say so instead of showing nobody.
+ */
+export async function searchPlayers(q: string): Promise<{ hits: PlayerSearchHit[]; needsMigration: boolean }> {
   await requireRole("player");
   const supabase = await createClient();
-  if (!supabase || q.trim().length < 2) return [];
-  const { data } = await supabase.rpc("search_players", { q });
-  return (data as PlayerSearchHit[] | null) ?? [];
+  if (!supabase || q.trim().length < 2) return { hits: [], needsMigration: false };
+  const { data, error } = await supabase.rpc("search_players", { q });
+  return {
+    hits: (data as PlayerSearchHit[] | null) ?? [],
+    needsMigration: error?.code === "PGRST202" || error?.code === "42883",
+  };
 }
 
 export interface BellContents {
   notifications: Notification[];
+  /** The notifications table is not on this server yet. */
+  needsMigration: boolean;
   duesOwed: number;
   pendingApplications: number;
   unreadMessages: number;
@@ -124,7 +133,8 @@ export async function getBellContents(): Promise<BellContents> {
   const { user } = await requireRole("player");
   const [notifications, counts] = await Promise.all([getPlayerNotifications(), getConsoleCounts(user.id)]);
   return {
-    notifications,
+    notifications: notifications.rows,
+    needsMigration: notifications.needsMigration,
     duesOwed: counts.duesOwed,
     pendingApplications: counts.pendingApplications,
     unreadMessages: counts.unreadMessages,

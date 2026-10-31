@@ -72,6 +72,7 @@ export function ApplicationsList({
       profile={profile}
       duesOwed={stats.duesOwed}
       notifCount={stats.notifCount}
+      friendRequests={stats.friendRequests}
       title="My applications"
       titleAm="ማመልከቻዎቼ"
     >

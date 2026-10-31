@@ -143,14 +143,20 @@ export async function getAdminNotifications(
     .slice(0, limit);
 }
 
-/** A player's bell: the newest rows the database wrote for them, with who did it. */
-export async function getPlayerNotifications(limit = 30): Promise<Notification[]> {
+/**
+ * A player's bell: the newest rows the database wrote for them, with who did
+ * it. `needsMigration` says the table is not on this server yet.
+ */
+export async function getPlayerNotifications(limit = 30): Promise<{ rows: Notification[]; needsMigration: boolean }> {
   const supabase = await createClient();
-  if (!supabase) return [];
-  const { data } = await supabase
+  if (!supabase) return { rows: [], needsMigration: false };
+  const { data, error } = await supabase
     .from("notifications")
     .select("*, actor:profiles!notifications_actor_id_fkey(id, full_name, username, avatar_url)")
     .order("created_at", { ascending: false })
     .limit(limit);
-  return (data as Notification[] | null) ?? [];
+  return {
+    rows: (data as Notification[] | null) ?? [],
+    needsMigration: error?.code === "PGRST205" || error?.code === "42P01",
+  };
 }

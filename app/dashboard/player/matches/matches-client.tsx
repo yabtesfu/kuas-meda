@@ -63,6 +63,7 @@ export default function MatchesClient({
       profile={profile}
       duesOwed={stats.duesOwed}
       notifCount={stats.notifCount}
+      friendRequests={stats.friendRequests}
       title="Matches"
       titleAm="ጨዋታዎች"
     >

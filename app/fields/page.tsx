@@ -67,12 +67,13 @@ export default async function FieldsPage({
   };
 
   if (isPlayer && user) {
-    const { duesOwed, notifCount } = await getConsoleCounts(user.id);
+    const { duesOwed, notifCount, friendRequests } = await getConsoleCounts(user.id);
     return (
       <PlayerShell
         profile={profile}
         duesOwed={duesOwed}
         notifCount={notifCount}
+        friendRequests={friendRequests}
         title="Browse fields"
         titleAm="ሜዳዎችን ይመልከቱ"
       >

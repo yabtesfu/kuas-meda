@@ -29,6 +29,7 @@ const PROTECTED_PREFIXES = [
   "/messages",
   "/profile",
   "/players",
+  "/friends",
   "/groups/create",
 ];
 

@@ -43,6 +43,7 @@ export default function PaymentsClient({
       profile={profile}
       duesOwed={stats.duesOwed}
       notifCount={stats.notifCount}
+      friendRequests={stats.friendRequests}
       title="Payments"
       titleAm="ክፍያዎች"
     >

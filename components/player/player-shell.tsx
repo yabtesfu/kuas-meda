@@ -29,6 +29,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
+  UserPlus,
 } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { LogoutButton } from "@/components/logout-button";
@@ -60,6 +61,7 @@ export function PlayerShell({
   profile,
   notifCount,
   unreadMessages = 0,
+  friendRequests = 0,
   title,
   titleAm,
   children,
@@ -70,6 +72,8 @@ export function PlayerShell({
   notifCount: number;
   /** Badges the Messages door in the rail and the phone menu. */
   unreadMessages?: number;
+  /** Badges the Friends door in the rail and the phone menu. */
+  friendRequests?: number;
   /** Names the page for assistive tech only; nothing in the chrome draws it. */
   title?: string;
   titleAm?: string;
@@ -147,11 +151,11 @@ export function PlayerShell({
     toInitials(profile.full_name)
   );
   const bottomNav = playerNav.filter(
-    (n) => !["/applications", "/messages", "/dashboard/player/payments"].includes(n.href),
+    (n) => !["/applications", "/messages", "/friends", "/dashboard/player/payments"].includes(n.href),
   );
 
   const bell = <NotificationPanel count={notifCount} open={bellOpen} onOpenChange={setBellOpen} refreshKey={bellKey} />;
-  // The toast opens the panel where the bell is drawn; elsewhere it goes to the Friends tab.
+  // The toast opens the panel where the bell is drawn; elsewhere it goes to Friends.
   const toastName = toast?.actor?.full_name ?? t("A player", "አንድ ተጫዋች");
   const toastText =
     toast?.kind === "friend_request"
@@ -168,6 +172,7 @@ export function PlayerShell({
       viewHref="/profile"
       theme
       items={[
+        { href: "/friends", icon: UserPlus, label: t("Friends", "ጓደኞች"), phoneOnly: true, badge: friendRequests },
         { href: "/messages", icon: MessageCircle, label: t("Messages", "መልዕክቶች"), phoneOnly: true, badge: unreadMessages },
         { href: "/profile?edit=1", icon: Settings, label: t("Settings", "ቅንብሮች") },
         { href: "/profile/archive", icon: Archive, label: t("Archive", "ማህደር") },
@@ -228,7 +233,7 @@ export function PlayerShell({
                       t(item.label, item.labelAm),
                       item.icon,
                       item.href === activeHref,
-                      item.href === "/messages" ? unreadMessages : 0,
+                      item.href === "/messages" ? unreadMessages : item.href === "/friends" ? friendRequests : 0,
                     ),
                   )}
                 </nav>
@@ -298,7 +303,7 @@ export function PlayerShell({
           <LocationSheet />
           {toast && (
             <Link
-              href="/profile?tab=friends"
+              href="/friends"
               role="status"
               className="pk-toast"
               onClick={(e) => {

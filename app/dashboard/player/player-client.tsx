@@ -66,6 +66,7 @@ export default function PlayerDashboard(props: HomeProps) {
       profile={props.profile}
       duesOwed={props.stats.duesOwed}
       notifCount={props.stats.notifCount}
+      friendRequests={props.stats.friendRequests}
       title="Home"
       titleAm="መነሻ"
     >

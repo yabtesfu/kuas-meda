@@ -13,6 +13,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, ClipboardList, MessageCircle, Wallet, X } from "lucide-react";
 import { FriendButton, MessageButton } from "@/components/player/chat-buttons";
+import { FriendsSetupNotice } from "@/components/player/friends";
 import { getBellContents, markNotificationsRead, type BellContents } from "@/app/messages/actions";
 import { useLanguage } from "@/lib/i18n";
 import { cn, formatBirr, formatDateTime, initials } from "@/lib/utils";
@@ -140,6 +141,7 @@ export function NotificationPanel({
             </button>
           </div>
 
+          {contents?.needsMigration && <FriendsSetupNotice />}
           {empty ? (
             <div className="pk-notif__empty">
               <Bell className="h-6 w-6" />

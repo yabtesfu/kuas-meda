@@ -25,6 +25,7 @@ export default async function ConversationPage({
       profile={profile}
       duesOwed={counts.duesOwed}
       notifCount={counts.notifCount}
+      friendRequests={counts.friendRequests}
       unreadMessages={counts.unreadMessages}
       conversations={conversations}
       active={active}

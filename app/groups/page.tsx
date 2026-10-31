@@ -62,12 +62,13 @@ export default async function GroupsPage() {
     .sort((a, b) => (b.match_score ?? 0) - (a.match_score ?? 0));
 
   if (profile.role === "player") {
-    const { duesOwed, notifCount } = await getConsoleCounts(user.id);
+    const { duesOwed, notifCount, friendRequests } = await getConsoleCounts(user.id);
     return (
       <PlayerShell
         profile={profile}
         duesOwed={duesOwed}
         notifCount={notifCount}
+        friendRequests={friendRequests}
         title="Find groups"
         titleAm="ቡድኖች ያግኙ"
       >

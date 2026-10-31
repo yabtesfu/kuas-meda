@@ -15,11 +15,13 @@ export function ArchiveClient({
   archive,
   duesOwed,
   notifCount,
+  friendRequests = 0,
 }: {
   profile: Profile;
   archive: Story[];
   duesOwed: number;
   notifCount: number;
+  friendRequests?: number;
 }) {
   const { lang, t } = useLanguage();
   const [viewing, setViewing] = useState<number | null>(null);
@@ -36,6 +38,7 @@ export function ArchiveClient({
       profile={profile}
       duesOwed={duesOwed}
       notifCount={notifCount}
+      friendRequests={friendRequests}
       title="Archive"
       titleAm="ማህደር"
     >

@@ -24,6 +24,7 @@ export function MessagesClient({
   duesOwed,
   notifCount,
   unreadMessages,
+  friendRequests = 0,
   conversations,
   active,
   blocked = false,
@@ -32,6 +33,7 @@ export function MessagesClient({
   duesOwed: number;
   notifCount: number;
   unreadMessages: number;
+  friendRequests?: number;
   conversations: ConversationRow[];
   active?: { conversation: ConversationRow; messages: Message[] };
   /** The player tried to open a chat the database refused. */
@@ -65,7 +67,7 @@ export function MessagesClient({
   const title = (c: ConversationRow) => (c.kind === "group" ? c.group?.title ?? t("Squad chat", "የቡድን ውይይት") : c.other?.full_name ?? t("Player", "ተጫዋች"));
 
   return (
-    <PlayerShell profile={profile} duesOwed={duesOwed} notifCount={notifCount} unreadMessages={unreadMessages} title="Messages" titleAm="መልዕክቶች">
+    <PlayerShell profile={profile} duesOwed={duesOwed} notifCount={notifCount} unreadMessages={unreadMessages} friendRequests={friendRequests} title="Messages" titleAm="መልዕክቶች">
       <div className={cn("pk-msg", active && "has-thread")}>
         <div className="pk-msg__list">
           <PlayerPageHead

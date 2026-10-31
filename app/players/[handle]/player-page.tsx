@@ -90,6 +90,8 @@ export function PlayerPageClient({
     perfectStreakDays: 0,
     location: null,
     notifCount: 0,
+    friendRequests: 0,
+    friendCount: 0,
     dues: [],
     memberships: [],
     fieldCovers: {},
@@ -108,6 +110,7 @@ export function PlayerPageClient({
       profile={viewer}
       duesOwed={counts.duesOwed}
       notifCount={counts.notifCount}
+      friendRequests={counts.friendRequests}
       unreadMessages={counts.unreadMessages}
       title="Player profile"
       titleAm="የተጫዋች መገለጫ"

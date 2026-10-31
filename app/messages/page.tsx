@@ -22,6 +22,7 @@ export default async function MessagesPage({
       profile={profile}
       duesOwed={counts.duesOwed}
       notifCount={counts.notifCount}
+      friendRequests={counts.friendRequests}
       unreadMessages={counts.unreadMessages}
       conversations={conversations}
       blocked={params.blocked === "1"}

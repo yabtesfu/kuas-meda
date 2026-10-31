@@ -11,7 +11,7 @@ import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { FilterSheet } from "@/components/fields/fields-browser";
 import { FriendButton } from "@/components/player/chat-buttons";
-import { FriendRow } from "@/app/profile/player-profile";
+import { FriendRow } from "@/components/player/friends";
 import { searchPlayers } from "@/app/messages/actions";
 import { shortTime } from "@/lib/fields/availability";
 import { useLanguage } from "@/lib/i18n";
@@ -84,9 +84,9 @@ export function GroupsBrowser({
     setSearching(true);
     let stale = false;
     const id = window.setTimeout(async () => {
-      const rows = await searchPlayers(q);
+      const res = await searchPlayers(q);
       if (stale) return;
-      setHits(rows);
+      setHits(res.hits);
       setSearching(false);
     }, 250);
     return () => {

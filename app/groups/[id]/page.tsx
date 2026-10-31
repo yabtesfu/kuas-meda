@@ -375,7 +375,7 @@ export default async function GroupDetailPage({
   );
 
   if (inConsole && user) {
-    const { duesOwed, notifCount } = await getConsoleCounts(user.id);
+    const { duesOwed, notifCount, friendRequests } = await getConsoleCounts(user.id);
     const status = STATUS_META[group.status] ?? STATUS_META.open;
     const fit =
       score >= 80
@@ -389,6 +389,7 @@ export default async function GroupDetailPage({
         profile={profile}
         duesOwed={duesOwed}
         notifCount={notifCount}
+        friendRequests={friendRequests}
         title={group.title}
         titleAm={group.title}
       >

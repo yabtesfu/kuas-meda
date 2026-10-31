@@ -352,12 +352,13 @@ export default async function FieldDetailPage({
       : t(statusMeta.label, statusMeta.labelAm);
 
   if (inConsole && user && profile) {
-    const { duesOwed, notifCount } = await getConsoleCounts(user.id);
+    const { duesOwed, notifCount, friendRequests } = await getConsoleCounts(user.id);
     return (
       <PlayerShell
         profile={profile}
         duesOwed={duesOwed}
         notifCount={notifCount}
+        friendRequests={friendRequests}
         title={field.name}
         titleAm={field.name}
       >

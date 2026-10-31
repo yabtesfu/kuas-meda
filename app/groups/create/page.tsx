@@ -20,7 +20,7 @@ export const metadata = { title: "Create a group" };
 export default async function CreateGroupPage() {
   const { user, profile } = await requireRole("player");
   const { t } = await getServerT();
-  const [fields, { duesOwed, notifCount }] = await Promise.all([
+  const [fields, { duesOwed, notifCount, friendRequests }] = await Promise.all([
     getBookableFieldsWithAvailableSlots(),
     getConsoleCounts(user.id),
   ]);
@@ -30,6 +30,7 @@ export default async function CreateGroupPage() {
       profile={profile}
       duesOwed={duesOwed}
       notifCount={notifCount}
+      friendRequests={friendRequests}
       title="Create a group"
       titleAm="ቡድን ይፍጠሩ"
     >

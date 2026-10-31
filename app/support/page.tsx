@@ -26,7 +26,7 @@ export default async function SupportPage() {
   const { user, profile } = await getUserWithProfile();
 
   if (profile?.role === "player" && user) {
-    const [{ duesOwed, notifCount }, { t }] = await Promise.all([
+    const [{ duesOwed, notifCount, friendRequests }, { t }] = await Promise.all([
       getConsoleCounts(user.id),
       getServerT(),
     ]);
@@ -35,6 +35,7 @@ export default async function SupportPage() {
         profile={profile}
         duesOwed={duesOwed}
         notifCount={notifCount}
+        friendRequests={friendRequests}
         title="Support"
         titleAm="ድጋፍ"
       >

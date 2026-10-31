@@ -14,6 +14,7 @@ import {
   Search,
   MessageCircle,
   History,
+  UserPlus,
 } from "lucide-react";
 import type { UserRole } from "@/types/database";
 import type { DashboardNavItem } from "@/components/dashboard-shell";
@@ -28,6 +29,7 @@ export const playerNav: DashboardNavItem[] = [
   { href: "/dashboard/player", label: "Home", labelAm: "መነሻ", icon: Home },
   { href: "/fields", label: "Browse fields", labelAm: "ሜዳዎችን ይመልከቱ", mobileLabel: "Fields", mobileLabelAm: "ሜዳዎች", icon: MapPin },
   { href: "/groups", label: "Find groups", labelAm: "ቡድኖች ያግኙ", mobileLabel: "Groups", mobileLabelAm: "ቡድኖች", icon: Users },
+  { href: "/friends", label: "Friends", labelAm: "ጓደኞች", icon: UserPlus },
   { href: "/messages", label: "Messages", labelAm: "መልዕክቶች", icon: MessageCircle },
   { href: "/applications", label: "My applications", labelAm: "ማመልከቻዎቼ", mobileLabel: "Applications", mobileLabelAm: "ማመልከቻዎች", icon: ClipboardList },
   { href: "/dashboard/player/matches", label: "Matches", labelAm: "ጨዋታዎች", icon: CalendarDays },
@@ -98,7 +100,7 @@ export const iconMap = {
  * the same URLs a guest can open, and only the role decides which surface they
  * get, so those two do have to wait for the session.
  */
-const PLAYER_ONLY_ROUTES = ["/dashboard/player", "/applications", "/messages", "/players"];
+const PLAYER_ONLY_ROUTES = ["/dashboard/player", "/applications", "/messages", "/players", "/friends"];
 const PLAYER_SHARED_ROUTES = ["/profile", "/fields", "/groups", "/support", "/about"];
 
 const owns = (pathname: string, href: string) =>
