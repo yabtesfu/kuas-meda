@@ -54,6 +54,7 @@ export function ApplicationsList({
     rejected: { cls: "pk-badge pk-badge--danger", label: t("Not accepted", "ተቀባይነት አላገኘም") },
     pending: { cls: "pk-badge pk-badge--warning", label: t("Waiting", "በመጠባበቅ ላይ") },
     expired: { cls: "pk-badge pk-badge--muted", label: t("Expired", "ጊዜው አልፎበታል") },
+    withdrawn: { cls: "pk-badge pk-badge--muted", label: t("Withdrawn", "ተመልሷል") },
   };
 
   const withdraw = (id: string) => {
@@ -184,13 +185,12 @@ export function ApplicationsList({
                     <MapPin className="h-3.5 w-3.5 shrink-0" />
                     {a.group?.field?.name} · {a.group?.field?.sub_city}
                   </span>
-                  {a.group?.slot && (
-                    <span>
-                      <CalendarClock className="h-3.5 w-3.5 shrink-0" />
-                      {formatDate(a.group.slot.date)} ·{" "}
-                      {formatTimeRange(a.group.slot.start_time, a.group.slot.end_time)}
-                    </span>
-                  )}
+                  <span>
+                    <CalendarClock className="h-3.5 w-3.5 shrink-0" />
+                    {a.group?.slot
+                      ? `${formatDate(a.group.slot.date)} · ${formatTimeRange(a.group.slot.start_time, a.group.slot.end_time)}`
+                      : t("No match booked yet", "ገና ጨዋታ አልተያዘም")}
+                  </span>
                 </div>
                 {a.message && (
                   <p className="pk-appl__note">

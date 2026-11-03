@@ -1,7 +1,7 @@
 import { requireRole } from "@/lib/auth/require-role";
 import { getBookingsForPlayer } from "@/lib/data/bookings";
 import { getFieldsForBrowse } from "@/lib/data/fields";
-import { getApplicationsForPlayer, getOpenGroups } from "@/lib/data/groups";
+import { getApplicationsForPlayer, getExploreGroups } from "@/lib/data/groups";
 import { getPlayerStats } from "@/lib/data/player";
 import { getOwnStories } from "@/lib/data/stories";
 import PlayerDashboard from "./player-client";
@@ -21,7 +21,7 @@ export default async function PlayerDashboardPage() {
     getApplicationsForPlayer(user.id),
     getBookingsForPlayer(user.id),
     getFieldsForBrowse(),
-    getOpenGroups(),
+    getExploreGroups(),
   ]);
   return (
     <PlayerDashboard

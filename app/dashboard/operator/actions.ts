@@ -357,29 +357,9 @@ export async function removePlayerFromGroup(
     return { ok: false, error: "That group doesn't play on one of your fields." };
   }
 
-  const { error } = await supabase
-    .from("group_members")
-    .update({
-      status: "removed",
-      removed_at: new Date().toISOString(),
-      removed_by: operatorId,
-      removal_reason: reason,
-    })
-    .eq("group_id", groupId)
-    .eq("player_id", playerId);
-
+  // remove_member keeps the row with the reason and recounts the group.
+  const { error } = await supabase.rpc("remove_member", { gid: groupId, member: playerId, reason });
   if (error) return { ok: false, error: error.message };
-
-  // Keep the group's headcount honest.
-  const { count } = await supabase
-    .from("group_members")
-    .select("id", { count: "exact", head: true })
-    .eq("group_id", groupId)
-    .eq("status", "active");
-
-  if (typeof count === "number") {
-    await supabase.from("groups").update({ current_players: count }).eq("id", groupId);
-  }
 
   revalidateOperator();
   revalidatePath(`/groups/${groupId}`);
@@ -396,26 +376,7 @@ export async function reinstatePlayer(
   const field = await fieldForOwnedGroup(supabase, operatorId, groupId);
   if (!field) return;
 
-  await supabase
-    .from("group_members")
-    .update({
-      status: "active",
-      removed_at: null,
-      removed_by: null,
-      removal_reason: null,
-    })
-    .eq("group_id", groupId)
-    .eq("player_id", playerId);
-
-  const { count } = await supabase
-    .from("group_members")
-    .select("id", { count: "exact", head: true })
-    .eq("group_id", groupId)
-    .eq("status", "active");
-
-  if (typeof count === "number") {
-    await supabase.from("groups").update({ current_players: count }).eq("id", groupId);
-  }
+  await supabase.rpc("reinstate_member", { gid: groupId, member: playerId });
 
   revalidateOperator();
   revalidatePath(`/groups/${groupId}`);

@@ -26,7 +26,7 @@ import { FriendButton, MessageButton } from "@/components/player/chat-buttons";
 import type { FriendState } from "@/lib/data/messages";
 import type { GroupMember, Profile, Rating } from "@/types/database";
 import {
-  removeMemberAsCaptain,
+  removeMember,
   ratePlayer,
   reportPlayer,
   type SquadState,
@@ -554,7 +554,10 @@ function RemoveForm({
   embedded: boolean;
 }) {
   const t = useT();
-  const [state, action, pending] = useActionState(removeMemberAsCaptain, INITIAL);
+  const [state, action, pending] = useActionState(async (_prev: SquadState, fd: FormData): Promise<SquadState> => {
+    const res = await removeMember(groupId, member.player_id, String(fd.get("reason") ?? ""));
+    return res.ok ? { ok: true, message: t("Player removed.", "ተጫዋቹ ተወግደዋል።") } : { ok: false, error: res.error };
+  }, INITIAL);
   const placeholder = t(
     "e.g. Started a fight during the game.",
     "ለምሳሌ በጨዋታው ወቅት ጠብ ጀመሩ።",

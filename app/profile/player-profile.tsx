@@ -768,7 +768,7 @@ export function GamesCard({
                   </span>
                 </span>
                 <span>
-                  <Link href={linkTo === "field" ? `/fields/${m.fieldId}` : `/groups/${m.id}`} className="no-underline hover:text-[var(--pk-green)]">
+                  <Link href={linkTo === "field" ? `/fields/${m.fieldId}` : `/groups/${m.groupId}`} className="no-underline hover:text-[var(--pk-green)]">
                     {m.title}
                   </Link>
                 </span>

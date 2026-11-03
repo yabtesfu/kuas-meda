@@ -5,7 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/require-role";
 import type { SkillLevel } from "@/types/database";
 
-export type CreateGroupState = { ok: boolean; error?: string; groupId?: string };
+/** `bookError` is set when the group was made but its first match could not be booked. */
+export type CreateGroupState = { ok: boolean; error?: string; groupId?: string; bookError?: string };
 export type ApplyState = { ok: boolean; error?: string };
 
 const SKILL_LEVELS: SkillLevel[] = [
@@ -17,7 +18,8 @@ const SKILL_LEVELS: SkillLevel[] = [
 
 /**
  * Create a group. RLS ("groups: player insert own") requires created_by =
- * auth.uid() and the player role. The creator is also seated as captain.
+ * auth.uid() and the player role. The creator is seated as the owner; the
+ * first match is booked afterwards with bookMatch.
  */
 export async function createGroup(
   _prev: CreateGroupState,
@@ -32,8 +34,7 @@ export async function createGroup(
   if (!user) return { ok: false, error: "You are not signed in." };
 
   const field_id = String(formData.get("field_id") ?? "");
-  const slotRaw = String(formData.get("slot_id") ?? "");
-  const slot_id = slotRaw || null;
+  const slot_id = String(formData.get("slot_id") ?? "");
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
   const skillRaw = String(formData.get("skill_level") ?? "intermediate");
@@ -44,6 +45,13 @@ export async function createGroup(
   const price_per_player = Number(formData.get("price_per_player") ?? 0);
 
   if (!field_id) return { ok: false, error: "Please choose a field." };
+  // One group at a time: say so before creating anything.
+  const { count: inGroup } = await supabase
+    .from("group_members")
+    .select("id", { count: "exact", head: true })
+    .eq("player_id", user.id)
+    .eq("status", "active");
+  if (inGroup) return { ok: false, error: "already in a group" };
   if (!title) return { ok: false, error: "Group title is required." };
   if (!Number.isFinite(max_players) || max_players < 2) {
     return { ok: false, error: "Max players must be at least 2." };
@@ -53,7 +61,6 @@ export async function createGroup(
     .from("groups")
     .insert({
       field_id,
-      slot_id,
       created_by: user.id,
       title,
       description,
@@ -61,7 +68,7 @@ export async function createGroup(
       max_players,
       current_players: 1,
       price_per_player: Number.isFinite(price_per_player) ? price_per_player : 0,
-      status: "open",
+      status: "recruiting",
     })
     .select("id")
     .single();
@@ -70,15 +77,21 @@ export async function createGroup(
     return { ok: false, error: error?.message ?? "Could not create the group." };
   }
 
-  // Seat the creator as captain. Best-effort: the group already exists.
-  await supabase.from("group_members").insert({
+  const seat = await supabase.from("group_members").insert({
     group_id: group.id as string,
     player_id: user.id,
     role_in_group: "captain",
   });
+  if (seat.error) return { ok: false, error: seat.error.message };
+
+  let bookError: string | undefined;
+  if (slot_id) {
+    const booked = await supabase.rpc("book_group_match", { gid: group.id, slot: slot_id });
+    bookError = booked.error?.message;
+  }
 
   revalidatePath("/groups");
-  return { ok: true, groupId: group.id as string };
+  return { ok: true, groupId: group.id as string, bookError };
 }
 
 /**
@@ -122,70 +135,32 @@ export async function applyToGroup(
   return { ok: true };
 }
 
+export type GroupActionState = { ok: boolean; error?: string };
+export type SquadState = { ok: boolean; error?: string; message?: string };
+
 /**
- * Organizer accepts or rejects an application. On accept, the player is seated
- * as a member and the group's player count is refreshed. RLS restricts every
- * write here to the group's creator.
+ * The membership, invite, match and chat actions. Each calls the database
+ * function of the same name, which checks the caller's role in the group
+ * itself; the raw refusal comes back in `error` for groupErrorCopy() to word.
  */
-export async function respondToApplication(
-  applicationId: string,
-  decision: "accepted" | "rejected",
-): Promise<void> {
+async function call(fn: string, args: Record<string, unknown>, groupId?: string): Promise<GroupActionState & { data?: unknown }> {
+  await requireRole("player");
   const supabase = await createClient();
-  if (!supabase) return;
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return;
-
-  const { data: application } = await supabase
-    .from("group_applications")
-    .select("group_id, player_id")
-    .eq("id", applicationId)
-    .maybeSingle();
-  if (!application) return;
-
-  const groupId = application.group_id as string;
-
-  // The database refuses to accept anyone for a match already played.
-  const { error } = await supabase
-    .from("group_applications")
-    .update({ status: decision })
-    .eq("id", applicationId);
-  if (error) {
-    revalidatePath(`/groups/${groupId}`);
-    return;
-  }
-
-  if (decision === "accepted") {
-    // Seat the player (RLS: "members: creator adds to own group").
-    await supabase.from("group_members").insert({
-      group_id: groupId,
-      player_id: application.player_id as string,
-      role_in_group: "player",
-    });
-
-    // Refresh the group's current player count from the ACTIVE member rows, 
-    // players who were removed don't count towards the squad size.
-    const { count } = await supabase
-      .from("group_members")
-      .select("id", { count: "exact", head: true })
-      .eq("group_id", groupId)
-      .eq("status", "active");
-
-    if (typeof count === "number") {
-      await supabase
-        .from("groups")
-        .update({ current_players: count })
-        .eq("id", groupId);
-    }
-  }
-
-  revalidatePath(`/groups/${groupId}`);
+  if (!supabase) return { ok: false, error: "Authentication isn't configured." };
+  const { data, error } = await supabase.rpc(fn, args);
+  if (error) return { ok: false, error: error.message };
+  if (groupId) revalidatePath(`/groups/${groupId}`);
+  revalidatePath("/groups");
+  return { ok: true, data };
 }
 
-/** A player withdraws (deletes) their own application. */
+export async function respondToApplication(groupId: string, applicationId: string, accept: boolean) {
+  const res = await call("respond_to_application", { application: applicationId, accept }, groupId);
+  revalidatePath("/applications");
+  return { ok: res.ok, error: res.error };
+}
+
+/** A player takes back their own pending application. */
 export async function withdrawApplication(applicationId: string): Promise<void> {
   const supabase = await createClient();
   if (!supabase) return;
@@ -194,76 +169,111 @@ export async function withdrawApplication(applicationId: string): Promise<void> 
   revalidatePath("/applications");
 }
 
-// ===========================================================================
-// Squad management (the captain's side)
-// ===========================================================================
+export async function inviteToGroup(groupId: string, playerId: string) {
+  const res = await call("invite_to_group", { gid: groupId, player: playerId }, groupId);
+  return { ok: res.ok, error: res.error };
+}
 
-export type SquadState = { ok: boolean; error?: string; message?: string };
+export async function respondToInvite(groupId: string, inviteId: string, accept: boolean) {
+  const res = await call("respond_to_invite", { invite: inviteId, accept }, groupId);
+  return { ok: res.ok, error: res.error };
+}
 
-/**
- * The captain removes a player from their own squad.
- *
- * This is the group's own remedy, separate from the operator removing someone
- * for unpaid dues. It's used when a player punched someone, insulted the squad,
- * or simply doesn't fit. The row is kept with status='removed' and a reason so
- * the player (and, if it escalates, an admin) can see what was said.
- */
-export async function removeMemberAsCaptain(
-  _prev: SquadState,
-  formData: FormData,
-): Promise<SquadState> {
-  const { user } = await requireRole("player");
+export async function cancelInvite(groupId: string, inviteId: string) {
+  const res = await call("cancel_invite", { invite: inviteId }, groupId);
+  return { ok: res.ok, error: res.error };
+}
+
+export async function leaveGroup(groupId: string) {
+  const res = await call("leave_group", { gid: groupId }, groupId);
+  return { ok: res.ok, error: res.error };
+}
+
+export async function removeMember(groupId: string, memberId: string, reason: string) {
+  const res = await call("remove_member", { gid: groupId, member: memberId, reason }, groupId);
+  return { ok: res.ok, error: res.error };
+}
+
+export async function setMemberRole(groupId: string, memberId: string, role: "admin" | "player") {
+  const res = await call("set_member_role", { gid: groupId, member: memberId, role }, groupId);
+  return { ok: res.ok, error: res.error };
+}
+
+export async function transferOwnership(groupId: string, memberId: string) {
+  const res = await call("transfer_group_ownership", { gid: groupId, member: memberId }, groupId);
+  return { ok: res.ok, error: res.error };
+}
+
+export async function deleteGroup(groupId: string, confirmTitle: string) {
+  const res = await call("delete_group", { gid: groupId, confirm_title: confirmTitle }, groupId);
+  return { ok: res.ok, error: res.error };
+}
+
+export async function bookMatch(groupId: string, slotId: string) {
+  const res = await call("book_group_match", { gid: groupId, slot: slotId }, groupId);
+  revalidatePath("/dashboard/player/matches");
+  return { ok: res.ok, error: res.error, matchId: (res.data as string | undefined) ?? undefined };
+}
+
+export async function cancelMatch(groupId: string, matchId: string) {
+  const res = await call("cancel_group_match", { match: matchId }, groupId);
+  revalidatePath("/dashboard/player/matches");
+  return { ok: res.ok, error: res.error };
+}
+
+export async function respondToMatch(groupId: string, matchId: string, response: "in" | "out") {
+  const res = await call("respond_to_match", { match: matchId, response }, groupId);
+  return { ok: res.ok, error: res.error };
+}
+
+export async function remindCallup(groupId: string, matchId: string) {
+  const res = await call("remind_callup", { match: matchId }, groupId);
+  return { ok: res.ok, error: res.error, reminded: (res.data as number | undefined) ?? 0 };
+}
+
+export async function pinMessage(groupId: string, messageId: string) {
+  const res = await call("pin_group_message", { gid: groupId, message: messageId }, groupId);
+  return { ok: res.ok, error: res.error };
+}
+
+export async function unpinMessage(groupId: string) {
+  const res = await call("unpin_group_message", { gid: groupId }, groupId);
+  return { ok: res.ok, error: res.error };
+}
+
+/** The owner edits the group: name, about, skill, size, and whether it recruits. */
+export async function updateGroup(groupId: string, formData: FormData): Promise<GroupActionState> {
+  await requireRole("player");
   const supabase = await createClient();
   if (!supabase) return { ok: false, error: "Authentication isn't configured." };
 
-  const groupId = String(formData.get("group_id") ?? "");
-  const playerId = String(formData.get("player_id") ?? "");
-  const reason = String(formData.get("reason") ?? "").trim();
+  const title = String(formData.get("title") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim();
+  const skillRaw = String(formData.get("skill_level") ?? "");
+  const max_players = Number(formData.get("max_players") ?? 0);
+  const recruiting = formData.get("recruiting") === "on";
+  if (!title) return { ok: false, error: "Group title is required." };
+  if (!Number.isInteger(max_players) || max_players < 2) return { ok: false, error: "Max players must be at least 2." };
 
-  if (!groupId || !playerId) return { ok: false, error: "Missing group or player." };
-  if (!reason) {
-    return { ok: false, error: "Give a reason: the player sees it." };
-  }
-
-  const { data: group } = await supabase
-    .from("groups")
-    .select("created_by")
-    .eq("id", groupId)
-    .maybeSingle();
-
-  if (!group) return { ok: false, error: "That group no longer exists." };
-  if (group.created_by !== user.id) {
-    return { ok: false, error: "Only the group's captain can remove a player." };
-  }
-  if (playerId === user.id) {
-    return { ok: false, error: "You can't remove yourself: cancel the group instead." };
+  const { data: group } = await supabase.from("groups").select("current_players").eq("id", groupId).maybeSingle();
+  if (group && max_players < (group.current_players as number)) {
+    return { ok: false, error: "Max players can't be below the players already in the group." };
   }
 
   const { error } = await supabase
-    .from("group_members")
+    .from("groups")
     .update({
-      status: "removed",
-      removed_at: new Date().toISOString(),
-      removed_by: user.id,
-      removal_reason: reason,
+      title,
+      description,
+      ...(SKILL_LEVELS.includes(skillRaw as SkillLevel) ? { skill_level: skillRaw } : {}),
+      max_players,
+      status: recruiting ? "recruiting" : "closed",
     })
-    .eq("group_id", groupId)
-    .eq("player_id", playerId);
-
+    .eq("id", groupId);
   if (error) return { ok: false, error: error.message };
-
-  const { count } = await supabase
-    .from("group_members")
-    .select("id", { count: "exact", head: true })
-    .eq("group_id", groupId)
-    .eq("status", "active");
-
-  if (typeof count === "number") {
-    await supabase.from("groups").update({ current_players: count }).eq("id", groupId);
-  }
-
   revalidatePath(`/groups/${groupId}`);
-  return { ok: true, message: "Player removed from the squad." };
+  revalidatePath("/groups");
+  return { ok: true };
 }
 
 /**
@@ -283,11 +293,12 @@ export async function ratePlayer(
   if (!supabase) return { ok: false, error: "Authentication isn't configured." };
 
   const groupId = String(formData.get("group_id") ?? "");
+  const matchId = String(formData.get("match_id") ?? "");
   const ratedPlayerId = String(formData.get("rated_player_id") ?? "");
   const comment = String(formData.get("comment") ?? "").trim();
 
-  if (!groupId || !ratedPlayerId) {
-    return { ok: false, error: "Missing group or player." };
+  if (!groupId || !matchId || !ratedPlayerId) {
+    return { ok: false, error: "Missing match or player." };
   }
   if (ratedPlayerId === user.id) {
     return { ok: false, error: "You can't rate yourself." };
@@ -309,9 +320,11 @@ export async function ratePlayer(
     }
   }
 
+  // The database accepts a review only between two players who were In for
+  // this played match, once each.
   const { error } = await supabase.from("ratings").upsert(
-    { group_id: groupId, rated_player_id: ratedPlayerId, rated_by: user.id, ...scores, comment },
-    { onConflict: "group_id,rated_player_id,rated_by" },
+    { group_id: groupId, match_id: matchId, rated_player_id: ratedPlayerId, rated_by: user.id, ...scores, comment },
+    { onConflict: "match_id,rated_player_id,rated_by" },
   );
 
   if (error) return { ok: false, error: error.message };

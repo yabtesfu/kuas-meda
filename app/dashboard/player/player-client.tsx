@@ -223,7 +223,7 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
     upRows.push({
       key: `m-${m.id}`,
       kind: "match",
-      href: `/groups/${m.id}`,
+      href: `/groups/${m.groupId}`,
       title: m.title,
       field: m.fieldName,
       time: `${hm(m.start)} ${t("to", "እስከ")} ${hm(m.end)}`,
@@ -247,7 +247,7 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
     upRows.push({
       key: "rate",
       kind: "rate",
-      href: `/groups/${lastPlayed.id}`,
+      href: `/groups/${lastPlayed.groupId}?tab=matches`,
       title: t("Rate your last team mates", "የመጨረሻ ጓደኞችዎን ይመዝኑ"),
       note: `${lastPlayed.title} · ${day(lastPlayed.date, { month: "short", day: "numeric" })}`,
       dow: t("Now", "አሁን"),
@@ -266,7 +266,7 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
   const pick = openGroups
     .filter((g) => g.field && g.slot && !takenIds.has(g.id))
     .filter((g) => g.slot!.date >= todayIso && g.current_players < g.max_players)
-    .map((g) => ({ group: g, score: computeMatchScore(profile, g) }))
+    .map((g) => ({ group: g, score: computeMatchScore(profile, g, g.slot?.id ?? null) }))
     .sort((a, b) => b.score - a.score)[0];
   const pickNames = (pick?.group.members ?? [])
     .filter((m) => m.status === "active" && m.player?.full_name)
@@ -280,12 +280,13 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
         b.open_slots - a.open_slots,
     )[0];
 
-  const appTone = { pending: "warn", accepted: "ok", rejected: "bad", expired: "muted" } as const;
+  const appTone = { pending: "warn", accepted: "ok", rejected: "bad", expired: "muted", withdrawn: "muted" } as const;
   const appLabel = {
     pending: t("Pending", "በመጠበቅ ላይ"),
     accepted: t("Accepted", "ተቀባይነት አግኝቷል"),
     rejected: t("Rejected", "ውድቅ ሆኗል"),
     expired: t("Expired", "ጊዜው አልፎበታል"),
+    withdrawn: t("Withdrawn", "ተመልሷል"),
   };
   const appMeta = (ap: ApplicationWithRelations) => {
     const slot = ap.group?.slot;

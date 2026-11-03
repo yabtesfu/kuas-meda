@@ -48,27 +48,29 @@ function mockDistanceScore(playerId: string, group: Group): number {
   return 55 + (seed % 45); // 55-99
 }
 
-function mockAvailabilityScore(playerId: string, group: Group): number {
-  const seed = (playerId + group.slot_id)
+function mockAvailabilityScore(playerId: string, group: Group, slotId: string | null): number {
+  const seed = (playerId + (slotId ?? group.id))
     .split("")
     .reduce((acc, c) => acc + c.charCodeAt(0), 0);
   return 60 + (seed % 40); // 60-99
 }
 
+/** `slotId` is the group's next match's slot, when it has one booked. */
 export function computeMatchBreakdown(
   player: Profile,
   group: Group,
+  slotId: string | null = null,
 ): MatchBreakdown {
   return {
     distance: mockDistanceScore(player.id, group),
     skill: skillCompatibility(player.skill_level, group.skill_level),
     reliability: player.reliability_score,
-    availability: mockAvailabilityScore(player.id, group),
+    availability: mockAvailabilityScore(player.id, group, slotId),
   };
 }
 
-export function computeMatchScore(player: Profile, group: Group): number {
-  const b = computeMatchBreakdown(player, group);
+export function computeMatchScore(player: Profile, group: Group, slotId: string | null = null): number {
+  const b = computeMatchBreakdown(player, group, slotId);
   const score =
     b.distance * WEIGHTS.distance +
     b.skill * WEIGHTS.skill +

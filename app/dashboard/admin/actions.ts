@@ -1036,3 +1036,25 @@ export async function resolveReport(
   revalidateAdmin();
   return { ok: true, message: "Dispute closed." };
 }
+
+// ===========================================================================
+// Groups, from a dispute
+// ===========================================================================
+
+/** Takes the reported player out of the group, with the dispute as the reason. */
+export async function removeGroupMemberAsAdmin(groupId: string, memberId: string, reason: string): Promise<ActionState> {
+  const { supabase } = await adminContext();
+  const { error } = await supabase.rpc("remove_member", { gid: groupId, member: memberId, reason });
+  if (error) return { ok: false, error: error.message };
+  revalidateAdmin();
+  return { ok: true };
+}
+
+/** Closes a group down: everyone freed, booked matches cancelled. */
+export async function deleteGroupAsAdmin(groupId: string, confirmTitle: string): Promise<ActionState> {
+  const { supabase } = await adminContext();
+  const { error } = await supabase.rpc("delete_group", { gid: groupId, confirm_title: confirmTitle });
+  if (error) return { ok: false, error: error.message };
+  revalidateAdmin();
+  return { ok: true };
+}

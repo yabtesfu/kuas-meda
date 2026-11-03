@@ -12,8 +12,10 @@ import type { GroupDue, GroupRole, GroupStatus, GroupWithRelations } from "@/typ
  */
 
 export interface MatchRow {
-  /** The group's id (a match IS a group playing its slot). */
+  /** The match's id. */
   id: string;
+  /** The group that played it, for links to the group page. */
+  groupId: string;
   title: string;
   fieldId: string;
   fieldName: string;
@@ -132,6 +134,20 @@ export const EMPTY_PLAYER_STATS: PlayerStats = {
   positiveRatings: 0,
 };
 
+type MatchQueryRow = {
+  id: string;
+  status: "scheduled" | "played";
+  group_id: string;
+  slot: { date: string; start_time: string; end_time: string } | null;
+  group: {
+    title: string;
+    status: GroupStatus;
+    price_per_player: number;
+    field: { id: string; name: string; sub_city: string } | null;
+  } | null;
+  responses: { player_id: string; response: "in" | "out" }[] | null;
+};
+
 type MemberRow = {
   status: "active" | "removed";
   removed_at: string | null;
@@ -153,11 +169,11 @@ export async function getPlayerStats(
   const supabase = await createClient();
   if (!supabase) return EMPTY_PLAYER_STATS;
 
-  const [membersRes, duesRes, ratingsRes, createdRes, appsRes, acceptedRes, notifRes, friendsRes] = await Promise.all([
+  const [membersRes, duesRes, ratingsRes, createdRes, appsRes, acceptedRes, notifRes, friendsRes, matchesRes] = await Promise.all([
     supabase
       .from("group_members")
       .select(
-        "status, removed_at, joined_at, role_in_group, group:groups(*, field:fields(*), slot:field_slots(*))",
+        "status, removed_at, joined_at, role_in_group, group:groups(*, field:fields(*))",
       )
       .eq("player_id", userId),
     supabase.from("group_dues").select("*, group:groups(title)").eq("player_id", userId),
@@ -185,6 +201,12 @@ export async function getPlayerStats(
       .eq("user_id", userId)
       .is("read_at", null),
     supabase.from("friendships").select("requester_id, addressee_id, status"),
+    supabase
+      .from("group_matches")
+      .select(
+        "id, status, group_id, slot:field_slots(date, start_time, end_time), group:groups(title, status, price_per_player, field:fields(id, name, sub_city)), responses:match_responses(player_id, response)",
+      )
+      .in("status", ["scheduled", "played"]),
   ]);
 
   const members = (membersRes.data as MemberRow[] | null) ?? [];
@@ -198,25 +220,31 @@ export async function getPlayerStats(
   const today = dayDate(todayIso);
 
   // --- Matches -------------------------------------------------------------
+  // A played match counts when the player answered In; a scheduled one shows
+  // while they are an active member of its group.
+  const activeGroups = new Set(members.filter((m) => m.status === "active").map((m) => m.group?.id));
   const history: MatchRow[] = [];
-  for (const m of members) {
-    const g = m.group;
-    if (!g?.slot || !g.field) continue;
-    const past = g.slot.date < todayIso;
-    const status: MatchRow["status"] =
-      m.status === "removed" ? "removed" : past ? "attended" : "upcoming";
-    // A cancelled group never happened; a future one only counts if it's live.
-    if (g.status === "cancelled") continue;
-    if (status === "upcoming" && g.status !== "open" && g.status !== "full") continue;
+  for (const gm of (matchesRes.data as MatchQueryRow[] | null) ?? []) {
+    const g = gm.group;
+    if (!gm.slot || !g?.field) continue;
+    const answeredIn = gm.responses?.some((r) => r.player_id === userId && r.response === "in");
+    const status: MatchRow["status"] | null =
+      gm.status === "played" && answeredIn
+        ? "attended"
+        : gm.status === "scheduled" && activeGroups.has(gm.group_id) && g.status !== "deleted"
+          ? "upcoming"
+          : null;
+    if (!status) continue;
     history.push({
-      id: g.id,
+      id: gm.id,
+      groupId: gm.group_id,
       title: g.title,
       fieldId: g.field.id,
       fieldName: g.field.name,
       subCity: g.field.sub_city,
-      date: g.slot.date,
-      start: g.slot.start_time,
-      end: g.slot.end_time,
+      date: gm.slot.date,
+      start: gm.slot.start_time,
+      end: gm.slot.end_time,
       price: g.price_per_player,
       status,
     });
@@ -230,7 +258,7 @@ export async function getPlayerStats(
 
   // --- Groups the player is in, newest first --------------------------------
   const memberships: MembershipRow[] = members
-    .filter((m) => m.status === "active" && m.group?.field && m.group.status !== "cancelled")
+    .filter((m) => m.status === "active" && m.group?.field && m.group.status !== "cancelled" && m.group.status !== "deleted")
     .sort((a, b) => (a.joined_at < b.joined_at ? 1 : -1))
     .map((m) => {
       const g = m.group!;

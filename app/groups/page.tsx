@@ -3,7 +3,7 @@ import { LogIn, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getServerT } from "@/lib/i18n-server";
 import { getUserWithProfile } from "@/lib/auth/get-user";
-import { getOpenGroups } from "@/lib/data/groups";
+import { getExploreGroups, getMyGroup } from "@/lib/data/groups";
 import { getConsoleCounts } from "@/lib/data/player";
 import { computeMatchScore } from "@/lib/match-score";
 import {
@@ -13,7 +13,7 @@ import {
 import { SKILL_LABEL } from "@/components/group-card";
 import { GroupsBrowser } from "./groups-browser";
 
-export const metadata = { title: "Find groups" };
+export const metadata = { title: "Groups" };
 
 /**
  * Open groups directory. Groups are readable to authenticated users only (RLS),
@@ -57,8 +57,9 @@ export default async function GroupsPage() {
     );
   }
 
-  const groups = (await getOpenGroups())
-    .map((g) => ({ ...g, match_score: computeMatchScore(profile, g) }))
+  const [explore, myGroup] = await Promise.all([getExploreGroups(), getMyGroup(user.id)]);
+  const groups = explore
+    .map((g) => ({ ...g, match_score: computeMatchScore(profile, g, g.next_match?.slot_id ?? null) }))
     .sort((a, b) => (b.match_score ?? 0) - (a.match_score ?? 0));
 
   if (profile.role === "player") {
@@ -69,22 +70,25 @@ export default async function GroupsPage() {
         duesOwed={duesOwed}
         notifCount={notifCount}
         friendRequests={friendRequests}
-        title="Find groups"
-        titleAm="ቡድኖች ያግኙ"
+        title="Groups"
+        titleAm="ቡድኖች"
       >
         <PlayerPageHead
           location
           eyebrow={`${t("Matched to your level", "ከደረጃዎ ጋር የተዛመደ")} · ${SKILL_LABEL[profile.skill_level] ? t(...SKILL_LABEL[profile.skill_level]) : profile.skill_level}`}
-          title={t("Find groups", "ቡድኖች ያግኙ")}
+          title={t("Groups", "ቡድኖች")}
           actions={
-            <Link href="/groups/create" className="pk-btn pk-btn--primary pk-pagehead__cta pk-pagehead__cta--icon">
-              <Plus className="h-5 w-5" />
-              <span>{t("Create a group", "ቡድን ይፍጠሩ")}</span>
-            </Link>
+            myGroup ? undefined : (
+              <Link href="/groups/create" className="pk-btn pk-btn--primary pk-pagehead__cta pk-pagehead__cta--icon">
+                <Plus className="h-5 w-5" />
+                <span>{t("Create a group", "ቡድን ይፍጠሩ")}</span>
+              </Link>
+            )
           }
         />
         <GroupsBrowser
           groups={groups}
+          myGroup={myGroup}
           playerName={profile.full_name}
           playerSkill={profile.skill_level}
           embedded

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useTransition } from "react";
 import {
   ShieldAlert,
   Gavel,
@@ -24,7 +24,7 @@ import { adminNav } from "@/lib/nav";
 import { useT } from "@/lib/i18n";
 import { formatDateTime } from "@/lib/utils";
 import type { ReportWithRelations } from "@/types/database";
-import { resolveReport, type ActionState } from "../actions";
+import { deleteGroupAsAdmin, removeGroupMemberAsAdmin, resolveReport, type ActionState } from "../actions";
 
 const INITIAL: ActionState = { ok: false };
 
@@ -172,7 +172,8 @@ function ReportCard({ report: r }: { report: ReportWithRelations }) {
                 </span>
               )}
               {/* Plain text, not a link: /groups/[id] is a player surface and
-                  middleware bounces an admin straight back out of it. */}
+                  middleware bounces an admin straight back out of it. The
+                  group's controls sit under the decision instead. */}
               {r.group && (
                 <span>
                   {t("Group", "ቡድን")}: {r.group.title}
@@ -200,6 +201,10 @@ function ReportCard({ report: r }: { report: ReportWithRelations }) {
               </p>
             )}
           </div>
+        )}
+
+        {open && r.status === "pending" && r.group && r.group.status !== "deleted" && (
+          <GroupControls report={r} />
         )}
 
         {open && r.status === "pending" && (
@@ -302,5 +307,47 @@ function ReportCard({ report: r }: { report: ReportWithRelations }) {
         )}
       </CardContent>
     </Card>
+  );
+}
+
+/** What an admin can do to the group a dispute names, before or with the ruling. */
+function GroupControls({ report: r }: { report: ReportWithRelations }) {
+  const t = useT();
+  const [typed, setTyped] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, start] = useTransition();
+  const group = r.group!;
+  const run = (fn: () => Promise<ActionState>, done: string) =>
+    start(async () => {
+      const res = await fn();
+      setMsg(res.ok ? { ok: true, text: done } : { ok: false, text: res.error ?? t("That didn't go through.", "አልተሳካም።") });
+    });
+
+  return (
+    <div className="mt-4 grid gap-3 rounded-xl border border-border p-4">
+      <p className="text-sm font-semibold">{t(`The group: ${group.title}`, `ቡድኑ፦ ${group.title}`)}</p>
+      {r.reported_player_id && (
+        <div>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={pending}
+            onClick={() => run(() => removeGroupMemberAsAdmin(group.id, r.reported_player_id!, `Admin ruling: ${r.reason}`), t("Removed from the group.", "ከቡድኑ ተወግደዋል።"))}
+          >
+            {t(`Remove ${r.reported_player?.full_name ?? "the player"} from the group`, `${r.reported_player?.full_name ?? "ተጫዋቹን"} ከቡድኑ ያስወግዱ`)}
+          </Button>
+        </div>
+      )}
+      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+        <div>
+          <Label htmlFor={`close-${r.id}`}>{t(`Type ${group.title} to close the group down`, `ቡድኑን ለመዝጋት ${group.title} ይጻፉ`)}</Label>
+          <input id={`close-${r.id}`} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" className="mt-1 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pitch" />
+        </div>
+        <Button size="sm" variant="destructive" disabled={pending || typed.trim() !== group.title.trim()} onClick={() => run(() => deleteGroupAsAdmin(group.id, typed), t("The group is closed.", "ቡድኑ ተዘግቷል።"))}>
+          {t("Close the group", "ቡድኑን ይዝጉ")}
+        </Button>
+      </div>
+      {msg && <p role="status" className={msg.ok ? "text-sm text-emerald-700 dark:text-emerald-300" : "text-sm text-red-700 dark:text-red-300"}>{msg.text}</p>}
+    </div>
   );
 }

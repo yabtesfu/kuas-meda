@@ -8,14 +8,14 @@
 // ---------------------------------------------------------------------------
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, MessageCircle, SendHorizontal, Users } from "lucide-react";
+import { ArrowLeft, MessageCircle, Users } from "lucide-react";
 import { PlayerShell, PlayerPageHead } from "@/components/player/player-shell";
+import { ChatStream } from "@/components/player/group-chat";
 import { createClient } from "@/lib/supabase/client";
 import { useLanguage } from "@/lib/i18n";
 import { cn, initials } from "@/lib/utils";
-import { markConversationRead, sendMessage } from "./actions";
 import type { ConversationRow } from "@/lib/data/messages";
 import type { Message, Profile } from "@/types/database";
 
@@ -173,54 +173,7 @@ function Thread({
   when: (iso: string) => string;
 }) {
   const { t } = useLanguage();
-  const [messages, setMessages] = useState(initial);
-  const [draft, setDraft] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [sending, startSend] = useTransition();
-  const endRef = useRef<HTMLDivElement>(null);
-  const names = new Map(conversation.members.map((m) => [m.player_id, m.player?.full_name ?? t("Player", "ተጫዋች")]));
-
-  useEffect(() => {
-    void markConversationRead(conversation.id);
-    const supabase = createClient();
-    if (!supabase) return;
-    const channel = supabase
-      .channel(`conversation-${conversation.id}`)
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${conversation.id}` },
-        (payload) => {
-          const m = payload.new as Message;
-          setMessages((list) => (list.some((x) => x.id === m.id) ? list : [...list, m]));
-          if (m.sender_id !== viewerId) void markConversationRead(conversation.id);
-        },
-      )
-      .subscribe();
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [conversation.id, viewerId]);
-
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "end" });
-  }, [messages.length]);
-
-  const send = () => {
-    const body = draft.trim();
-    if (!body || sending) return;
-    const temp: Message = { id: `temp-${Date.now()}`, conversation_id: conversation.id, sender_id: viewerId, body, created_at: new Date().toISOString() };
-    setMessages((list) => [...list, temp]);
-    setDraft("");
-    setError(null);
-    startSend(async () => {
-      const res = await sendMessage(conversation.id, body);
-      if (!res.ok) {
-        setMessages((list) => list.filter((m) => m.id !== temp.id));
-        setDraft(body);
-        setError(res.error ?? t("Could not send.", "መላክ አልተቻለም።"));
-      }
-    });
-  };
+  const names = Object.fromEntries(conversation.members.map((m) => [m.player_id, m.player?.full_name ?? t("Player", "ተጫዋች")]));
 
   return (
     <section className="pk-msg__thread" aria-label={title}>
@@ -252,52 +205,17 @@ function Thread({
         )}
       </header>
 
-      <div className="pk-msg__scroll">
-        {messages.length === 0 && (
-          <p className="pk-msg__hint">{t("No messages yet. Say hello.", "ገና መልዕክት የለም። ሰላም ይበሉ።")}</p>
-        )}
-        {messages.map((m, i) => {
-          const mine = m.sender_id === viewerId;
-          const first = i === 0 || messages[i - 1].sender_id !== m.sender_id;
-          return (
-            <div key={m.id} className={cn("pk-msg__bubble", mine && "is-mine", first && "is-first")}>
-              {first && !mine && conversation.kind === "group" && (
-                <span className="pk-msg__sender">{names.get(m.sender_id)}</span>
-              )}
-              <p>{m.body}</p>
-              <time dateTime={m.created_at}>{when(m.created_at)}</time>
-            </div>
-          );
-        })}
-        <div ref={endRef} />
-      </div>
-
-      <form
-        className="pk-msg__compose"
-        onSubmit={(e) => {
-          e.preventDefault();
-          send();
-        }}
-      >
-        <textarea
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              send();
-            }
-          }}
-          maxLength={2000}
-          rows={1}
-          placeholder={t("Write a message", "መልዕክት ይጻፉ")}
-          aria-label={t("Message", "መልዕክት")}
-        />
-        <button type="submit" className="pk-msg__send" disabled={!draft.trim() || sending} aria-label={t("Send", "ላክ")}>
-          <SendHorizontal className="h-[18px] w-[18px]" />
-        </button>
-      </form>
-      {error && <p className="pk-fd__error pk-msg__error">{error}</p>}
+      <ChatStream
+        viewerId={viewerId}
+        conversationId={conversation.id}
+        initial={initial}
+        names={names}
+        group={
+          conversation.kind === "group" && conversation.group_id
+            ? { groupId: conversation.group_id, canManage: false, isMember: true, pinnedId: conversation.pinned_message_id ?? null, callups: {} }
+            : undefined
+        }
+      />
     </section>
   );
 }

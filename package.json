@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "test:overflow": "playwright test tests/overflow.spec.ts",
+    "test:sql": "sh supabase/tests/run.sh",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {

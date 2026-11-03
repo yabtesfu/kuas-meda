@@ -190,8 +190,8 @@ export async function FieldConsole({
             bookable={bookable}
             canBook={canBook}
             loginHref="/login"
-            groups={groupsHere.map((g) => ({
-              slotId: g.slot_id,
+            groups={groupsHere.filter((g) => g.slot_id).map((g) => ({
+              slotId: g.slot_id as string,
               title: g.title,
               current: g.current_players,
               max: g.max_players,

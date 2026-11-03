@@ -18,7 +18,8 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatBirr, formatDate, formatTimeRange } from "@/lib/utils";
-import { useT } from "@/lib/i18n";
+import { useLanguage } from "@/lib/i18n";
+import { groupErrorCopy } from "@/lib/groups/errors";
 import type { Field, FieldSlot } from "@/types/database";
 import { createGroup, type CreateGroupState } from "@/app/groups/actions";
 
@@ -34,7 +35,7 @@ export function CreateGroupForm({
   /** Rendered inside the player console, in the console's own card and form vocabulary. */
   embedded?: boolean;
 }) {
-  const t = useT();
+  const { lang, t } = useLanguage();
   const [state, formAction, pending] = useActionState(createGroup, INITIAL);
 
   const [fieldId, setFieldId] = useState(fields[0]?.id ?? "");
@@ -57,10 +58,18 @@ export function CreateGroupForm({
           <h2 className="pk-card__title !mt-3">{t("Group created!", "ቡድን ተፈጥሯል!")}</h2>
           <p className="pk-card__desc !mx-auto max-w-md">
             {t(
-              "Your session is live. Players can now find it on the groups page and apply to join.",
-              "የእርስዎ ክፍለ ጊዜ አሁን ቀጥታ ነው። ተጫዋቾች በቡድኖች ገጽ ላይ ሊያገኙት እና ለመቀላቀል ማመልከት ይችላሉ።",
+              "Your group is live. Invite your friends from its page, or wait for players to apply.",
+              "ቡድንዎ አሁን ቀጥታ ነው። ከገጹ ጓደኞችዎን ይጋብዙ፣ ወይም ተጫዋቾች እስኪያመለክቱ ይጠብቁ።",
             )}
           </p>
+          {state.bookError && (
+            <p className="pk-help !mx-auto max-w-md">
+              {t(
+                "The first match couldn't be booked: that slot was just taken. Book another from the group's page.",
+                "የመጀመሪያው ጨዋታ ሊያዝ አልቻለም፦ ያ ሰዓት አሁን ተይዟል። ከቡድኑ ገጽ ሌላ ያስይዙ።",
+              )}
+            </p>
+          )}
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             {state.groupId && (
               <Link href={`/groups/${state.groupId}`} className="pk-btn pk-btn--primary">
@@ -121,7 +130,7 @@ export function CreateGroupForm({
               className="pk-alert flex items-start gap-2"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{state.error}</span>
+              <span>{state.error === "already in a group" ? groupErrorCopy(state.error, t, lang) : state.error}</span>
             </div>
           )}
 
@@ -182,7 +191,7 @@ export function CreateGroupForm({
               </div>
               <div>
                 <label className="pk-label" htmlFor="slot">
-                  {t("Time slot", "የሰዓት ክፍተት")}
+                  {t("First match (optional)", "የመጀመሪያ ጨዋታ (አማራጭ)")}
                 </label>
                 <div className="relative">
                   <select
@@ -192,7 +201,7 @@ export function CreateGroupForm({
                     value={slotId}
                     onChange={(e) => setSlotId(e.target.value)}
                   >
-                    <option value="">{t("No specific slot", "የተወሰነ ክፍተት የለም")}</option>
+                    <option value="">{t("Book later", "በኋላ ያስይዙ")}</option>
                     {slots.map((s) => (
                       <option key={s.id} value={s.id}>
                         {formatDate(s.date)} · {formatTimeRange(s.start_time, s.end_time)} ·{" "}
@@ -363,7 +372,7 @@ export function CreateGroupForm({
                   className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
                 >
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>{state.error}</span>
+                  <span>{state.error === "already in a group" ? groupErrorCopy(state.error, t, lang) : state.error}</span>
                 </div>
               )}
 
@@ -412,7 +421,7 @@ export function CreateGroupForm({
                   </Select>
                 </div>
                 <div>
-                  <Label htmlFor="slot">{t("Time slot", "የሰዓት ክፍተት")}</Label>
+                  <Label htmlFor="slot">{t("First match (optional)", "የመጀመሪያ ጨዋታ (አማራጭ)")}</Label>
                   <Select
                     id="slot"
                     name="slot_id"
@@ -420,7 +429,7 @@ export function CreateGroupForm({
                     onChange={(e) => setSlotId(e.target.value)}
                   >
                     <option value="">
-                      {t("No specific slot", "የተወሰነ ክፍተት የለም")}
+                      {t("Book later", "በኋላ ያስይዙ")}
                     </option>
                     {slots.map((s) => (
                       <option key={s.id} value={s.id}>

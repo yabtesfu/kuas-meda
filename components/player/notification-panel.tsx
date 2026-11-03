@@ -15,6 +15,8 @@ import { Bell, ClipboardList, MessageCircle, Wallet, X } from "lucide-react";
 import { FriendButton, MessageButton } from "@/components/player/chat-buttons";
 import { FriendsSetupNotice } from "@/components/player/friends";
 import { getBellContents, markNotificationsRead, type BellContents } from "@/app/messages/actions";
+import { respondToInvite } from "@/app/groups/actions";
+import { groupErrorCopy } from "@/lib/groups/errors";
 import { useLanguage } from "@/lib/i18n";
 import { cn, formatBirr, formatDateTime, initials } from "@/lib/utils";
 import type { Notification } from "@/types/database";
@@ -198,9 +200,15 @@ function NotificationRow({ n }: { n: Notification }) {
         ) : (
           <b>{name}</b>
         )}{" "}
-        {n.kind === "friend_request"
-          ? t("sent you a friend request", "የጓደኝነት ጥያቄ ልከውልዎታል")
-          : t("accepted your request", "ጥያቄዎን ተቀብለዋል")}
+        {notificationText(n, t)}
+        {n.group && (
+          <>
+            {" "}
+            <Link href={`/groups/${n.group.id}${n.kind === "match_booked" || n.kind === "callup_reminder" ? "?tab=chat" : ""}`} className="pk-playerlink">
+              <b>{n.group.title}</b>
+            </Link>
+          </>
+        )}
         <small>{formatDateTime(n.created_at)}</small>
       </span>
       <span className="pk-notif__actions">
@@ -210,7 +218,64 @@ function NotificationRow({ n }: { n: Notification }) {
         {n.kind === "friend_accepted" && actor && (
           <MessageButton otherId={actor.id} className="pk-btn pk-btn--secondary pk-btn--sm" />
         )}
+        {n.kind === "group_invite" && n.group && n.ref_id && <InviteAnswer groupId={n.group.id} inviteId={n.ref_id} />}
       </span>
     </li>
+  );
+}
+
+/** What happened, before the group's name. Shared with the shell's toast. */
+export function notificationText(n: Notification, t: (en: string, am: string) => string): string {
+  switch (n.kind) {
+    case "friend_request":
+      return t("sent you a friend request", "የጓደኝነት ጥያቄ ልከውልዎታል");
+    case "friend_accepted":
+      return t("accepted your request", "ጥያቄዎን ተቀብለዋል");
+    case "group_invite":
+      return t("invited you to", "ጋብዘውዎታል፦");
+    case "application_accepted":
+      return t("accepted you into", "ተቀብለውዎታል፦");
+    case "application_declined":
+      return t("declined your application to", "ማመልከቻዎን አልተቀበሉም፦");
+    case "application_withdrawn":
+      return t("joined another group, so their application was withdrawn from", "ሌላ ቡድን ተቀላቅለዋል፣ ስለዚህ ማመልከቻቸው ተመልሷል፦");
+    case "member_removed":
+      return t("removed you from", "አስወግደውዎታል፦");
+    case "match_booked":
+      return t("booked a match for", "ጨዋታ አስይዘዋል፦");
+    case "callup_reminder":
+      return t("asks if you're in for the next match of", "ለቀጣዩ ጨዋታ ይመጡ እንደሆነ ይጠይቃሉ፦");
+  }
+}
+
+function InviteAnswer({ groupId, inviteId }: { groupId: string; inviteId: string }) {
+  const { lang, t } = useLanguage();
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [done, setDone] = useState<"joined" | "declined" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  if (done) {
+    return <span className="pk-badge pk-badge--muted">{done === "joined" ? t("Joined", "ተቀላቅለዋል") : t("Declined", "አልተቀበሉም")}</span>;
+  }
+  const answer = (accept: boolean) =>
+    start(async () => {
+      const res = await respondToInvite(groupId, inviteId, accept);
+      if (res.ok) {
+        setDone(accept ? "joined" : "declined");
+        router.refresh();
+      } else setError(groupErrorCopy(res.error, t, lang));
+    });
+  return (
+    <span className="inline-flex flex-col items-start gap-1">
+      <span className="inline-flex gap-1.5">
+        <button type="button" className="pk-btn pk-btn--primary pk-btn--sm" disabled={pending} onClick={() => answer(true)}>
+          {t("Join", "ይቀላቀሉ")}
+        </button>
+        <button type="button" className="pk-btn pk-btn--secondary pk-btn--sm" disabled={pending} onClick={() => answer(false)} aria-label={t("Decline", "አይቀበሉ")}>
+          <X className="h-3.5 w-3.5" />
+        </button>
+      </span>
+      {error && <small className="pk-fd__error">{error}</small>}
+    </span>
   );
 }

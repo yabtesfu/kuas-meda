@@ -50,6 +50,7 @@ export interface PlayerPage {
 }
 
 type RpcMatch = {
+  match_id: string;
   group_id: string;
   title: string;
   field_id: string;
@@ -90,7 +91,8 @@ export async function getPlayerPage(handle: string): Promise<PlayerPage | null> 
     visible: raw.visible,
     stories: raw.stories ?? [],
     matches: (raw.matches ?? []).map((m) => ({
-      id: m.group_id,
+      id: m.match_id,
+      groupId: m.group_id,
       title: m.title,
       fieldId: m.field_id,
       fieldName: m.field_name,

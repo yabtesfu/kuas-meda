@@ -11,9 +11,11 @@ import { respondToApplication } from "@/app/groups/actions";
  * `embedded` renders the console's pills instead of the marketing buttons.
  */
 export function ApplicantActions({
+  groupId,
   applicationId,
   embedded = false,
 }: {
+  groupId: string;
   applicationId: string;
   embedded?: boolean;
 }) {
@@ -21,9 +23,13 @@ export function ApplicantActions({
   const [pending, startTransition] = useTransition();
 
   const accept = () =>
-    startTransition(() => respondToApplication(applicationId, "accepted"));
+    startTransition(async () => {
+      await respondToApplication(groupId, applicationId, true);
+    });
   const reject = () =>
-    startTransition(() => respondToApplication(applicationId, "rejected"));
+    startTransition(async () => {
+      await respondToApplication(groupId, applicationId, false);
+    });
 
   if (embedded) {
     return (

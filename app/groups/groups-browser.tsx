@@ -17,6 +17,7 @@ import { shortTime } from "@/lib/fields/availability";
 import { useLanguage } from "@/lib/i18n";
 import { formatBirr, initials } from "@/lib/utils";
 import type { PlayerSearchHit } from "@/lib/data/messages";
+import type { ExploreGroup } from "@/lib/data/groups";
 import type { GroupWithRelations, SkillLevel } from "@/types/database";
 
 // The console filters. Picks inside one group are OR, groups are AND, so
@@ -42,11 +43,14 @@ const hasAll = <T,>(list: T[], all: T[]) => all.every((v) => list.includes(v));
 
 export function GroupsBrowser({
   groups,
+  myGroup = null,
   playerName,
   playerSkill,
   embedded = false,
 }: {
   groups: GroupWithRelations[];
+  /** The player's own group: shown first, and it replaces Apply elsewhere. */
+  myGroup?: ExploreGroup | null;
   playerName: string;
   playerSkill: SkillLevel;
   /**
@@ -213,6 +217,30 @@ export function GroupsBrowser({
 
     return (
       <div className="pk-gb">
+        {myGroup && (
+          <Link href={`/groups/${myGroup.id}`} className="pk-card pk-gb__mine">
+            <span className="pk-gb__mine-icon">
+              <Users className="h-5 w-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="pk-gb__mine-kicker">{t("Your group", "የእርስዎ ቡድን")}</span>
+              <span className="pk-gb__mine-title">{myGroup.title}</span>
+              <span className="pk-gb__mine-meta">
+                {myGroup.next_match?.slot
+                  ? t(
+                      `Next match ${day(myGroup.next_match.slot.date, { weekday: "short", month: "short", day: "numeric" })} · ${shortTime(myGroup.next_match.slot.start_time)}`,
+                      `ቀጣይ ጨዋታ ${day(myGroup.next_match.slot.date, { weekday: "short", month: "short", day: "numeric" })} · ${shortTime(myGroup.next_match.slot.start_time)}`,
+                    )
+                  : t("No match booked yet", "ገና ጨዋታ አልተያዘም")}
+                {" · "}
+                {t(`${myGroup.current_players} of ${myGroup.max_players} players`, `${myGroup.current_players} ከ${myGroup.max_players} ተጫዋቾች`)}
+              </span>
+            </span>
+            <span className="pk-btn pk-btn--primary pk-btn--sm">
+              {t("Open group", "ቡድኑን ይክፈቱ")} <span aria-hidden>→</span>
+            </span>
+          </Link>
+        )}
         <div className="pk-fb__search">
           <label className="pk-fb__input">
             <Search className="h-4 w-4 flex-shrink-0" />
@@ -286,20 +314,30 @@ export function GroupsBrowser({
                     </p>
                   </div>
                 </div>
-                <Link href={`/groups/${lead.id}`} className="pk-btn pk-btn--primary pk-gb__apply">
-                  {t("Apply", "ያመልክቱ")}
-                </Link>
+                {myGroup?.id === lead.id ? (
+                  <Link href={`/groups/${lead.id}`} className="pk-btn pk-btn--secondary pk-gb__apply">
+                    {t("Your group", "የእርስዎ ቡድን")}
+                  </Link>
+                ) : myGroup ? (
+                  <span className="pk-btn pk-btn--secondary pk-gb__apply is-disabled" aria-disabled="true">
+                    {t("You're in another group", "በሌላ ቡድን ውስጥ ነዎት")}
+                  </span>
+                ) : (
+                  <Link href={`/groups/${lead.id}`} className="pk-btn pk-btn--primary pk-gb__apply">
+                    {t("Apply", "ያመልክቱ")}
+                  </Link>
+                )}
               </div>
               <Link href={`/groups/${lead.id}`} className="pk-gb__photo">
                 {lead.field?.image_url ? (
                   <Image src={lead.field.image_url} alt="" fill sizes="(max-width: 820px) 100vw, 560px" className="pk-fbt__img object-cover" />
                 ) : null}
                 <span aria-hidden className="pk-gb__scrim" />
-                {lead.slot && (
-                  <span className="pk-gb__when">
-                    {day(lead.slot.date, { weekday: "short" })} · {shortTime(lead.slot.start_time)} {t("to", "እስከ")} {shortTime(lead.slot.end_time)}
-                  </span>
-                )}
+                <span className="pk-gb__when">
+                  {lead.slot
+                    ? `${day(lead.slot.date, { weekday: "short" })} · ${shortTime(lead.slot.start_time)} ${t("to", "እስከ")} ${shortTime(lead.slot.end_time)}`
+                    : t("No match booked yet", "ገና ጨዋታ አልተያዘም")}
+                </span>
                 <span className="pk-gb__caption">
                   <b>{lead.title}</b>
                   <small>
@@ -352,7 +390,7 @@ export function GroupsBrowser({
                         <span className="pk-gb__title">{g.title}</span>
                         <span className="pk-gb__meta">
                           {g.field?.name}
-                          {g.slot && ` · ${shortTime(g.slot.start_time)} ${t("to", "እስከ")} ${shortTime(g.slot.end_time)}`} · {formatBirr(g.price_per_player)}
+                          {g.slot ? ` · ${shortTime(g.slot.start_time)} ${t("to", "እስከ")} ${shortTime(g.slot.end_time)}` : ` · ${t("No match booked yet", "ገና ጨዋታ አልተያዘም")}`} · {formatBirr(g.price_per_player)}
                         </span>
                         <span className="pk-gb__line">
                           <b>{t(`${g.match_score ?? 0}% match`, `${g.match_score ?? 0}% ተዛማጅ`)}</b> · {level(g)} ·{" "}

@@ -155,8 +155,29 @@ export async function getPlayerNotifications(limit = 30): Promise<{ rows: Notifi
     .select("*, actor:profiles!notifications_actor_id_fkey(id, full_name, username, avatar_url)")
     .order("created_at", { ascending: false })
     .limit(limit);
+  const rows = (data as Notification[] | null) ?? [];
+
+  // ref_id is a group for application and removal rows, an invite for
+  // group_invite, a match for match rows; each resolves to its group.
+  const ids = (kinds: Notification["kind"][]) =>
+    [...new Set(rows.filter((r) => kinds.includes(r.kind) && r.ref_id).map((r) => r.ref_id as string))];
+  const groupIds = ids(["application_accepted", "application_declined", "application_withdrawn", "member_removed"]);
+  const inviteIds = ids(["group_invite"]);
+  const matchIds = ids(["match_booked", "callup_reminder"]);
+  type Ref = { id: string; group: { id: string; title: string } | null };
+  const [groupsRes, invitesRes, matchesRes] = await Promise.all([
+    groupIds.length ? supabase.from("groups").select("id, title").in("id", groupIds) : Promise.resolve({ data: [] }),
+    inviteIds.length ? supabase.from("group_invites").select("id, group:groups(id, title)").in("id", inviteIds) : Promise.resolve({ data: [] }),
+    matchIds.length ? supabase.from("group_matches").select("id, group:groups(id, title)").in("id", matchIds) : Promise.resolve({ data: [] }),
+  ]);
+  const byRef = new Map<string, { id: string; title: string }>();
+  for (const g of (groupsRes.data as { id: string; title: string }[] | null) ?? []) byRef.set(g.id, g);
+  for (const r of [...((invitesRes.data as Ref[] | null) ?? []), ...((matchesRes.data as Ref[] | null) ?? [])]) {
+    if (r.group) byRef.set(r.id, r.group);
+  }
+
   return {
-    rows: (data as Notification[] | null) ?? [],
+    rows: rows.map((r) => (r.ref_id && byRef.has(r.ref_id) ? { ...r, group: byRef.get(r.ref_id) } : r)),
     needsMigration: error?.code === "PGRST205" || error?.code === "42P01",
   };
 }

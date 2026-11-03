@@ -160,7 +160,7 @@ export default function MatchesClient({
           {pickedRows.length > 0 && (
             <div className="pk-mt-cal__picked">
               {pickedRows.map((r) => (
-                <Link key={`${r.id}-${r.date}`} href={`/groups/${r.id}`} className="pk-mt-cal__row">
+                <Link key={`${r.id}-${r.date}`} href={`/groups/${r.groupId}`} className="pk-mt-cal__row">
                   <b>{r.title}</b>
                   <small>
                     {r.fieldName} · {hhmm(r.start)} {t("to", "እስከ")} {hhmm(r.end)}

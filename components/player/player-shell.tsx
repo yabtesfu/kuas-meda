@@ -34,7 +34,7 @@ import {
 import { LogoMark } from "@/components/logo";
 import { LogoutButton } from "@/components/logout-button";
 import { ConsoleMenu } from "@/components/console-menu";
-import { NotificationPanel } from "@/components/player/notification-panel";
+import { NotificationPanel, notificationText } from "@/components/player/notification-panel";
 import { getBellContents } from "@/app/messages/actions";
 import { createClient } from "@/lib/supabase/client";
 import { LocationPill, LocationProvider, LocationSheet } from "@/components/player/player-location";
@@ -157,10 +157,8 @@ export function PlayerShell({
   const bell = <NotificationPanel count={notifCount} open={bellOpen} onOpenChange={setBellOpen} refreshKey={bellKey} />;
   // The toast opens the panel where the bell is drawn; elsewhere it goes to Friends.
   const toastName = toast?.actor?.full_name ?? t("A player", "አንድ ተጫዋች");
-  const toastText =
-    toast?.kind === "friend_request"
-      ? t("sent you a friend request", "የጓደኝነት ጥያቄ ልከውልዎታል")
-      : t("accepted your request", "ጥያቄዎን ተቀብለዋል");
+  const toastText = toast ? `${notificationText(toast, t)}${toast.group ? ` ${toast.group.title}` : ""}` : "";
+  const toastHref = toast?.group ? `/groups/${toast.group.id}` : "/friends";
   const menu = (
     <ConsoleMenu
       chipClassName="pk-chip--avatar"
@@ -303,7 +301,7 @@ export function PlayerShell({
           <LocationSheet />
           {toast && (
             <Link
-              href="/friends"
+              href={toastHref}
               role="status"
               className="pk-toast"
               onClick={(e) => {

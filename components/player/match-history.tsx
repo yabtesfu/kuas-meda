@@ -33,7 +33,7 @@ export function MatchRows({ rows, linkTo = "group" }: { rows: MatchRow[]; linkTo
   return (
     <>
       {rows.map((r) => (
-        <Link key={`${r.id}-${r.date}`} href={linkTo === "field" ? `/fields/${r.fieldId}` : `/groups/${r.id}`} className="pk-mt-hist__row">
+        <Link key={`${r.id}-${r.date}`} href={linkTo === "field" ? `/fields/${r.fieldId}` : `/groups/${r.groupId}`} className="pk-mt-hist__row">
           <span className="pk-dblock pk-dblock--muted">
             <span>{day(r.date, { month: "short" })}</span>
             <b>{day(r.date, { day: "2-digit" })}</b>
