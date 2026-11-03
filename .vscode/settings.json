@@ -1,0 +1,21 @@
+{
+  "files.exclude": {
+    "**/.git": true,
+    "**/.DS_Store": true,
+    "node_modules": true,
+    ".next": true,
+    ".open-next": true,
+    ".wrangler": true,
+    "test-results": true
+  },
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    "package.json": "package-lock.json, playwright.config.ts",
+    "tsconfig.json": "tsconfig.tsbuildinfo, next-env.d.ts",
+    "next.config.mjs": "open-next.config.ts, postcss.config.mjs, tailwind.config.ts, eslint.config.mjs",
+    "wrangler.jsonc": "worker.ts",
+    "README.md": "EMAIL-SETUP.md, AGENTS.md",
+    ".env.local": ".env.local.example"
+  }
+}
