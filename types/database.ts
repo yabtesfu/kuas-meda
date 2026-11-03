@@ -26,10 +26,12 @@ export type FieldStatus =
   | "booked";
 
 export type SlotStatus = "available" | "booked" | "blocked";
-export type GroupStatus = "open" | "full" | "completed" | "cancelled";
-export type GroupRole = "captain" | "player";
-export type MemberStatus = "active" | "removed";
-export type ApplicationStatus = "pending" | "accepted" | "rejected" | "expired";
+/** recruiting and closed are the lasting group; open, full, completed and cancelled are older rows. */
+export type GroupStatus = "recruiting" | "closed" | "deleted" | "open" | "full" | "completed" | "cancelled";
+/** captain is the owner; admins are members the owner promotes. */
+export type GroupRole = "captain" | "admin" | "player";
+export type MemberStatus = "active" | "removed" | "left";
+export type ApplicationStatus = "pending" | "accepted" | "rejected" | "expired" | "withdrawn";
 export type BookingStatus = "pending" | "approved" | "cancelled" | "completed";
 export type PaymentStatus = "unpaid" | "partially_paid" | "paid";
 export type DuesStatus = "unpaid" | "paid" | "waived";
@@ -161,7 +163,8 @@ export interface FieldSlot {
 export interface Group {
   id: string;
   field_id: string;
-  slot_id: string;
+  /** The one slot an older group was created with; matches carry slots now. */
+  slot_id: string | null;
   created_by: string;
   title: string;
   description: string;
@@ -171,6 +174,7 @@ export interface Group {
   price_per_player: number;
   status: GroupStatus;
   created_at: string;
+  deleted_at?: string | null;
 }
 
 export interface GroupMember {
@@ -183,6 +187,42 @@ export interface GroupMember {
   removed_by: string | null;
   removal_reason: string | null;
   joined_at: string;
+}
+
+export interface GroupInvite {
+  id: string;
+  group_id: string;
+  player_id: string;
+  invited_by: string;
+  status: "pending" | "accepted" | "declined" | "cancelled";
+  created_at: string;
+  responded_at: string | null;
+  player?: Profile | null;
+  group?: GroupWithRelations | null;
+}
+
+export type MatchStatus = "scheduled" | "played" | "cancelled";
+
+/** One match a group plays: a slot, the booking that holds it, the call up. */
+export interface GroupMatch {
+  id: string;
+  group_id: string;
+  slot_id: string;
+  booking_id: string | null;
+  status: MatchStatus;
+  created_by: string | null;
+  created_at: string;
+  slot?: FieldSlot | null;
+  field?: Field | null;
+  booking?: Pick<Booking, "id" | "status"> | null;
+  responses?: MatchResponse[];
+}
+
+export interface MatchResponse {
+  match_id: string;
+  player_id: string;
+  response: "in" | "out";
+  updated_at: string;
 }
 
 export interface GroupApplication {
@@ -233,6 +273,8 @@ export interface Rating {
   payment_score: number;
   comment: string;
   created_at: string;
+  /** The played match the review is for. */
+  match_id?: string | null;
 }
 
 /** A player reviewing a field. Comments here are shown publicly. */
@@ -368,6 +410,7 @@ export interface Conversation {
   created_by: string | null;
   created_at: string;
   last_message_at: string;
+  pinned_message_id?: string | null;
 }
 
 export interface ConversationMember {
@@ -381,8 +424,13 @@ export interface ConversationMember {
 export interface Message {
   id: string;
   conversation_id: string;
-  sender_id: string;
+  /** Null for the events and call ups the database posts. */
+  sender_id: string | null;
+  /** Events and call ups hold both languages as "English|አማርኛ". */
   body: string;
+  kind: "text" | "event" | "callup";
+  /** The match a call up or a match event is about. */
+  ref_id: string | null;
   created_at: string;
 }
 
@@ -390,11 +438,22 @@ export interface Message {
 export interface Notification {
   id: number;
   user_id: string;
-  kind: "friend_request" | "friend_accepted";
+  kind:
+    | "friend_request"
+    | "friend_accepted"
+    | "group_invite"
+    | "application_accepted"
+    | "application_declined"
+    | "application_withdrawn"
+    | "member_removed"
+    | "match_booked"
+    | "callup_reminder";
   actor_id: string | null;
   /** The friendship id for both kinds. */
   ref_id: string | null;
   read_at: string | null;
   created_at: string;
   actor?: Pick<Profile, "id" | "full_name" | "username" | "avatar_url"> | null;
+  /** For group kinds: the group the row is about (resolved from ref_id). */
+  group?: { id: string; title: string } | null;
 }
