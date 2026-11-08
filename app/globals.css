@@ -10168,3 +10168,15 @@ html:not(.dark) .fo-controls .pk-themeswitch__half:first-child,
   .fo-radar-in,
   .fo-row-in { opacity: 1; }
 }
+
+/* ---- the profile's payments and transactions card ---------------------- */
+.pk-pay__totals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.pk-pay__totals > div { padding: 12px 14px; border-radius: 14px; background: var(--pk-input); }
+.pk-pay__totals small { display: block; font-size: 0.72rem; color: var(--pk-muted); }
+.pk-pay__totals b { display: block; margin-top: 2px; font-size: 1.15rem; font-weight: 700; color: var(--pk-ink); font-variant-numeric: tabular-nums; }
+.pk-pay__totals .is-owed b { color: #92400e; }
+.dark .pk-pay__totals .is-owed b { color: #fbbf24; }
+.pk-pay__filters { margin-bottom: 10px; overflow-x: auto; scrollbar-width: none; }
+.pk-pay__filters .pk-fb__chip { height: 36px; padding: 0 14px; font-size: 0.8rem; }
+.pk-table--pay .pk-pay__what { white-space: normal; }
+.pk-table--pay .pk-pay__what small { display: block; margin-top: 1px; font-size: 0.72rem; font-weight: 400; color: var(--pk-muted); }

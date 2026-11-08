@@ -41,6 +41,22 @@ export interface DueRow {
   date: string;
 }
 
+/** One money line in the player's own history: a month's dues or a field booking. */
+export interface TransactionRow {
+  id: string;
+  kind: "dues" | "booking";
+  /** The group for dues, the field for a booking. */
+  title: string;
+  /** yyyy-mm-01 for dues, the slot's yyyy-mm-dd for a booking. */
+  period: string;
+  /** HH:MM for a booking, null for dues. */
+  time: string | null;
+  amount: number;
+  status: "paid" | "unpaid" | "partially_paid" | "waived" | "cancelled";
+  /** yyyy-mm-dd the line is sorted by: when it was marked or made. */
+  date: string;
+}
+
 /** A group the player is active in. */
 export interface MembershipRow {
   groupId: string;
@@ -91,6 +107,8 @@ export interface PlayerStats {
   friendCount: number;
   /** Every due, newest first. */
   dues: DueRow[];
+  /** Dues and bookings together, newest first: what the player paid and owes. */
+  transactions: TransactionRow[];
   /** Groups the player is active in, most recently joined first. */
   memberships: MembershipRow[];
   /** First photo of each field on the player's record, by field id. */
@@ -128,6 +146,7 @@ export const EMPTY_PLAYER_STATS: PlayerStats = {
   friendRequests: 0,
   friendCount: 0,
   dues: [],
+  transactions: [],
   memberships: [],
   fieldCovers: {},
   acceptedApplications: 0,
@@ -169,7 +188,7 @@ export async function getPlayerStats(
   const supabase = await createClient();
   if (!supabase) return EMPTY_PLAYER_STATS;
 
-  const [membersRes, duesRes, ratingsRes, createdRes, appsRes, acceptedRes, notifRes, friendsRes, matchesRes] = await Promise.all([
+  const [membersRes, duesRes, ratingsRes, createdRes, appsRes, acceptedRes, notifRes, friendsRes, matchesRes, bookingsRes] = await Promise.all([
     supabase
       .from("group_members")
       .select(
@@ -207,6 +226,10 @@ export async function getPlayerStats(
         "id, status, group_id, slot:field_slots(date, start_time, end_time), group:groups(title, status, price_per_player, field:fields(id, name, sub_city)), responses:match_responses(player_id, response)",
       )
       .in("status", ["scheduled", "played"]),
+    supabase
+      .from("bookings")
+      .select("id, status, payment_status, created_at, field:fields(name), slot:field_slots(date, start_time, price)")
+      .eq("booked_by", userId),
   ]);
 
   const members = (membersRes.data as MemberRow[] | null) ?? [];
@@ -343,6 +366,40 @@ export async function getPlayerStats(
   }
   dueRows.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 
+  // Field bookings the player made, priced at their slot. Read under RLS:
+  // only the booker, the group's owner, the field's operator and admins.
+  type BookingLine = {
+    id: string;
+    status: string;
+    payment_status: "unpaid" | "partially_paid" | "paid";
+    created_at: string;
+    field: { name: string } | null;
+    slot: { date: string; start_time: string; price: number } | null;
+  };
+  const bookingLines = (bookingsRes.data as unknown as BookingLine[] | null) ?? [];
+  const transactions: TransactionRow[] = [
+    ...dueRows.map((d) => ({
+      id: `due-${d.id}`,
+      kind: "dues" as const,
+      title: d.groupTitle,
+      period: d.period,
+      time: null,
+      amount: d.amount,
+      status: d.status,
+      date: d.date,
+    })),
+    ...bookingLines.map((b) => ({
+      id: `booking-${b.id}`,
+      kind: "booking" as const,
+      title: b.field?.name ?? "",
+      period: b.slot?.date ?? b.created_at.slice(0, 10),
+      time: b.slot?.start_time?.slice(0, 5) ?? null,
+      amount: Number(b.slot?.price ?? 0),
+      status: b.status === "cancelled" ? ("cancelled" as const) : b.payment_status,
+      date: b.created_at.slice(0, 10),
+    })),
+  ].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+
   // --- Clean-record streak -------------------------------------------------
   const lastRemoval = members
     .filter((m) => m.status === "removed" && m.removed_at)
@@ -405,6 +462,7 @@ export async function getPlayerStats(
     friendRequests: friendships.filter((f) => f.status === "pending" && f.addressee_id === userId).length,
     friendCount: friendships.filter((f) => f.status === "accepted").length,
     dues: dueRows,
+    transactions,
     memberships,
     fieldCovers,
     acceptedApplications: acceptedRes.count ?? 0,

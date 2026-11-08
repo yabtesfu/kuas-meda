@@ -93,6 +93,7 @@ export function PlayerPageClient({
     friendRequests: 0,
     friendCount: 0,
     dues: [],
+    transactions: [],
     memberships: [],
     fieldCovers: {},
     acceptedApplications: 0,

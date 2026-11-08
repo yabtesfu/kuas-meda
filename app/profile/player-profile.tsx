@@ -60,7 +60,7 @@ import { useLanguage } from "@/lib/i18n";
 import { cn, formatBirr, initials as toInitials } from "@/lib/utils";
 import { shrinkImage } from "@/lib/images";
 import { removeCover, updateCover } from "./actions";
-import type { DueRow, MatchRow, PlayerStats } from "@/lib/data/player";
+import type { MatchRow, PlayerStats, TransactionRow } from "@/lib/data/player";
 import type { Profile, Story } from "@/types/database";
 
 type Tab = "overview" | "games" | "stats" | "friends" | "awards" | "clubs";
@@ -365,7 +365,7 @@ export function PlayerProfile({
       {tab === "stats" && (
         <div className="pk-grid pk-grid--stats">
           <RecordCard stats={stats} />
-          <PaymentsCard dues={stats.dues} />
+          <PaymentsCard rows={stats.transactions} />
           <ConsistencyCard stats={stats} />
         </div>
       )}
@@ -801,16 +801,35 @@ export function GamesCard({
   );
 }
 
-function PaymentsCard({ dues }: { dues: DueRow[] }) {
+function PaymentsCard({ rows }: { rows: TransactionRow[] }) {
   const { lang, t } = useLanguage();
-  const badge = (status: DueRow["status"]) =>
+  const [kind, setKind] = useState<"all" | TransactionRow["kind"]>("all");
+  const shown = kind === "all" ? rows : rows.filter((r) => r.kind === kind);
+  const paid = rows.filter((r) => r.status === "paid").reduce((n, r) => n + r.amount, 0);
+  const owed = rows.filter((r) => r.status === "unpaid").reduce((n, r) => n + r.amount, 0);
+  const month = (iso: string) =>
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === "am" ? "am-ET" : "en-US", {
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+  const badge = (status: TransactionRow["status"]) =>
     status === "paid" ? (
       <span className="pk-badge pk-badge--success">{t("Paid", "ተከፍሏል")}</span>
     ) : status === "unpaid" ? (
       <span className="pk-badge pk-badge--warning">{t("Unpaid", "አልተከፈለም")}</span>
+    ) : status === "partially_paid" ? (
+      <span className="pk-badge pk-badge--warning">{t("Part paid", "በከፊል ተከፍሏል")}</span>
+    ) : status === "cancelled" ? (
+      <span className="pk-badge pk-badge--muted">{t("Cancelled", "ተሰርዟል")}</span>
     ) : (
-      <span className="pk-badge pk-badge--muted">{t("Waived", "ተሰርዟል")}</span>
+      <span className="pk-badge pk-badge--muted">{t("Waived", "ቀርቷል")}</span>
     );
+  const filters: [typeof kind, string][] = [
+    ["all", t("All", "ሁሉም")],
+    ["dues", t("Dues", "ክፍያ")],
+    ["booking", t("Bookings", "ማስያዣዎች")],
+  ];
   return (
     <section className="pk-card">
       <div className="pk-card__head" style={{ marginBottom: "0.75rem" }}>
@@ -818,30 +837,56 @@ function PaymentsCard({ dues }: { dues: DueRow[] }) {
           <Wallet className="h-3.5 w-3.5" />
         </span>
         <div>
-          <h2 className="pk-card__title">{t("Payment history", "የክፍያ ታሪክ")}</h2>
-          <p className="pk-card__desc">{t("What you paid, game by game.", "በየጨዋታው የከፈሉት።")}</p>
+          <h2 className="pk-card__title">{t("Payments and transactions", "ክፍያዎችና ግብይቶች")}</h2>
+          <p className="pk-card__desc">{t("Your dues and bookings. Only you and Kuas Meda admins see this.", "ክፍያዎችና ማስያዣዎችዎ። ይህን የሚያዩት እርስዎና የኳስ ሜዳ አስተዳዳሪዎች ብቻ ናቸው።")}</p>
         </div>
       </div>
-      {dues.length ? (
+      <div className="pk-pay__totals">
+        <div>
+          <small>{t("Paid", "የተከፈለ")}</small>
+          <b>{formatBirr(paid)}</b>
+        </div>
+        <div className={owed > 0 ? "is-owed" : undefined}>
+          <small>{t("Still owed", "ያልተከፈለ")}</small>
+          <b>{formatBirr(owed)}</b>
+        </div>
+      </div>
+      {rows.length > 0 && (
+        <div className="pk-fb__chips pk-pay__filters" role="group" aria-label={t("Show", "አሳይ")}>
+          {filters.map(([key, label]) => (
+            <button key={key} type="button" className={cn("pk-fb__chip", kind === key && "is-on")} aria-pressed={kind === key} onClick={() => setKind(key)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      {shown.length ? (
         <div className="pk-table--pay">
           <div className="pk-table__head">
             <span>{t("Date", "ቀን")}</span>
-            <span>{t("Group", "ቡድን")}</span>
+            <span>{t("What", "ምን")}</span>
             <span>{t("Amount", "መጠን")}</span>
             <span className="text-right">{t("Status", "ሁኔታ")}</span>
           </div>
-          {dues.map((d, i) => (
-            <div key={d.id} className="pk-table__row pk-table__row--live" style={{ animationDelay: `${i * 0.07}s` }}>
-              <span>{dateLabel(d.date, lang)}</span>
-              <span>{d.groupTitle}</span>
-              <span>{formatBirr(d.amount)}</span>
-              <span className="text-right">{badge(d.status)}</span>
+          {shown.map((r, i) => (
+            <div key={r.id} className="pk-table__row pk-table__row--live" style={{ animationDelay: `${Math.min(i, 8) * 0.06}s` }}>
+              <span>{dateLabel(r.date, lang)}</span>
+              <span className="pk-pay__what">
+                {r.title}
+                <small>
+                  {r.kind === "dues"
+                    ? t(`Monthly dues · ${month(r.period)}`, `ወርሃዊ ክፍያ · ${month(r.period)}`)
+                    : t(`Booking · ${dateLabel(r.period, lang)}${r.time ? ` ${r.time}` : ""}`, `ማስያዣ · ${dateLabel(r.period, lang)}${r.time ? ` ${r.time}` : ""}`)}
+                </small>
+              </span>
+              <span>{formatBirr(r.amount)}</span>
+              <span className="text-right">{badge(r.status)}</span>
             </div>
           ))}
         </div>
       ) : (
         <div className="pk-empty pk-empty--soft">
-          <p>{t("No payments yet.", "ገና ክፍያ የለም።")}</p>
+          <p>{rows.length ? t("Nothing of this kind yet.", "ገና የዚህ አይነት የለም።") : t("No payments yet. Dues and bookings show here.", "ገና ክፍያ የለም። ክፍያዎችና ማስያዣዎች እዚህ ይታያሉ።")}</p>
         </div>
       )}
     </section>
