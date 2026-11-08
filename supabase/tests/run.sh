@@ -11,7 +11,7 @@
 set -e
 cd "$(dirname "$0")/../.."
 
-: "${MIGRATIONS=supabase/migration-lasting-groups-1.sql supabase/migration-lasting-groups-2.sql supabase/migration-private-contacts.sql}"
+: "${MIGRATIONS=supabase/migration-lasting-groups-1.sql supabase/migration-lasting-groups-2.sql supabase/migration-private-contacts.sql supabase/migration-private-profile.sql}"
 NAME=km-sqltest-$$
 OUT=$(mktemp -d)
 trap 'docker rm -f "$NAME" >/dev/null 2>&1; rm -rf "$OUT"' EXIT

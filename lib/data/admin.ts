@@ -1,6 +1,7 @@
 import "server-only";
 
 import { attachPhones } from "@/lib/data/contacts";
+import { attachPrivate } from "@/lib/data/private-profile";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { todayKey } from "@/lib/utils";
@@ -108,7 +109,7 @@ export async function getAdminOverview(): Promise<AdminOverview> {
         .limit(50),
     ]);
 
-  const profiles = (profilesRes.data as Profile[] | null) ?? [];
+  const profiles = await attachPrivate(supabase, (profilesRes.data as Profile[] | null) ?? []);
   const fields = (fieldsRes.data as Field[] | null) ?? [];
   const groups = (groupsRes.data as { id: string; status: string }[] | null) ?? [];
   const bookings = (bookingsRes.data as { id: string }[] | null) ?? [];
@@ -194,8 +195,8 @@ export async function getAdminActivity(adminId: string): Promise<AdminActivity[]
       .order("resolved_at", { ascending: false })
       .limit(40),
     supabase
-      .from("profiles")
-      .select("full_name, banned_at")
+      .from("profile_private")
+      .select("banned_at, profile:profiles!profile_private_id_fkey(full_name)")
       .eq("banned_by", adminId)
       .not("banned_at", "is", null)
       .order("banned_at", { ascending: false })
@@ -208,7 +209,12 @@ export async function getAdminActivity(adminId: string): Promise<AdminActivity[]
     (reportsRes.data as unknown as
       | { resolved_at: string; reported_player: Named; reported_operator: Named }[]
       | null) ?? [];
-  const bans = (bansRes.data as { full_name: string; banned_at: string }[] | null) ?? [];
+  const bans = (
+    (bansRes.data as unknown as { banned_at: string; profile: Named | Named[] }[] | null) ?? []
+  ).map((b) => ({
+    banned_at: b.banned_at,
+    full_name: (Array.isArray(b.profile) ? b.profile[0] : b.profile)?.full_name ?? "",
+  }));
 
   return [
     ...fields.map((f) => ({ kind: "field" as const, target: f.name, at: f.created_at })),
@@ -231,7 +237,7 @@ export async function getAllProfiles(): Promise<Profile[]> {
     .select("*")
     .order("created_at", { ascending: false });
 
-  return attachPhones(supabase, (data as Profile[] | null) ?? []);
+  return attachPrivate(supabase, await attachPhones(supabase, (data as Profile[] | null) ?? []));
 }
 
 export interface OperatorRow {
@@ -270,7 +276,10 @@ export async function getOperatorsWithFields(): Promise<OperatorRow[]> {
     supabase.from("field_slots").select("field_id, status"),
   ]);
 
-  const operators = await attachPhones(supabase, (profilesRes.data as Profile[] | null) ?? []);
+  const operators = await attachPrivate(
+    supabase,
+    await attachPhones(supabase, (profilesRes.data as Profile[] | null) ?? []),
+  );
   const fields = (fieldsRes.data as Field[] | null) ?? [];
   const reports =
     (reportsRes.data as { reported_operator_id: string | null; status: string }[] | null) ??
@@ -526,7 +535,7 @@ export async function getAdminUserDetail(
     ]);
 
   const found = (profileRes.data as Profile | null) ?? null;
-  const profile = found ? (await attachPhones(supabase, [found]))[0] : null;
+  const profile = found ? (await attachPrivate(supabase, await attachPhones(supabase, [found])))[0] : null;
   if (!profile) return null;
 
   return {
@@ -657,7 +666,7 @@ export async function getOperatorDetail(
     ]);
 
   const found = (profileRes.data as Profile | null) ?? null;
-  const profile = found ? (await attachPhones(supabase, [found]))[0] : null;
+  const profile = found ? (await attachPrivate(supabase, await attachPhones(supabase, [found])))[0] : null;
   if (!profile || profile.role !== "field_operator") return null;
 
   const fields = (fieldsRes.data as Field[] | null) ?? [];

@@ -1,5 +1,6 @@
 "use server";
 
+import { attachPrivate } from "@/lib/data/private-profile";
 import { savePhone } from "@/lib/data/contacts";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -78,9 +79,11 @@ export async function updateAdminProfile(
     const next = normalizeUsername(usernameRaw);
     const { data: current } = await supabase
       .from("profiles")
-      .select("username, username_changed_at")
+      .select("username")
       .eq("id", user.id)
       .single();
+    const [clock] = await attachPrivate(supabase, [{ id: user.id }]);
+    const changedAt = (clock as { username_changed_at?: string | null }).username_changed_at;
 
     const previous = current?.username
       ? normalizeUsername(current.username)
@@ -92,9 +95,9 @@ export async function updateAdminProfile(
           error: `Username must be ${USERNAME_MIN}-${USERNAME_MAX} characters: lowercase letters, digits, _ or . (starting with a letter or digit).`,
         };
       }
-      if (previous && current?.username_changed_at) {
+      if (previous && changedAt) {
         const nextAllowed =
-          new Date(current.username_changed_at).getTime() + COOLDOWN_MS;
+          new Date(changedAt).getTime() + COOLDOWN_MS;
         if (Date.now() < nextAllowed) {
           return {
             ok: false,
@@ -103,7 +106,6 @@ export async function updateAdminProfile(
         }
       }
       update.username = next;
-      update.username_changed_at = new Date().toISOString();
     }
   }
 
@@ -114,6 +116,9 @@ export async function updateAdminProfile(
   if (error) {
     if (error.code === "23505" || /profiles_username_unique/i.test(error.message)) {
       return { ok: false, error: "That username is already taken." };
+    }
+    if (/username cooldown/i.test(error.message)) {
+      return { ok: false, error: `Usernames can only be changed once every ${USERNAME_COOLDOWN_DAYS} days.` };
     }
     return { ok: false, error: error.message };
   }

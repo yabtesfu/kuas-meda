@@ -39,8 +39,8 @@ language plpgsql as $$
 declare id uuid := gen_random_uuid();
 begin
   insert into auth.users (id, email) values (id, lower(replace(name, ' ', '.')) || '@test.local');
-  insert into public.profiles (id, full_name, username, role, account_status)
-    values (id, name, lower(replace(name, ' ', '_')), 'player', 'active');
+  insert into public.profiles (id, full_name, username, role)
+    values (id, name, lower(replace(name, ' ', '_')), 'player');
   return id;
 end;
 $$;
@@ -50,8 +50,8 @@ language plpgsql as $$
 declare id uuid := gen_random_uuid();
 begin
   insert into auth.users (id, email) values (id, lower(replace(name, ' ', '.')) || '@test.local');
-  insert into public.profiles (id, full_name, username, role, account_status, operator_status)
-    values (id, name, lower(replace(name, ' ', '_')), 'field_operator', 'active', 'approved');
+  insert into public.profiles (id, full_name, username, role, operator_status)
+    values (id, name, lower(replace(name, ' ', '_')), 'field_operator', 'approved');
   return id;
 end;
 $$;
@@ -61,8 +61,8 @@ language plpgsql as $$
 declare id uuid := gen_random_uuid();
 begin
   insert into auth.users (id, email) values (id, lower(replace(name, ' ', '.')) || '@test.local');
-  insert into public.profiles (id, full_name, username, role, account_status)
-    values (id, name, lower(replace(name, ' ', '_')), 'admin', 'active');
+  insert into public.profiles (id, full_name, username, role)
+    values (id, name, lower(replace(name, ' ', '_')), 'admin');
   return id;
 end;
 $$;

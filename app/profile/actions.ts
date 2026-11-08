@@ -1,5 +1,6 @@
 "use server";
 
+import { attachPrivate } from "@/lib/data/private-profile";
 import { savePhone } from "@/lib/data/contacts";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
@@ -125,9 +126,11 @@ export async function updateProfile(
     const next = normalizeUsername(usernameRaw);
     const { data: current } = await supabase
       .from("profiles")
-      .select("username, username_changed_at")
+      .select("username")
       .eq("id", userId)
       .single();
+    const [clock] = await attachPrivate(supabase, [{ id: userId }]);
+    const changedAt = (clock as { username_changed_at?: string | null }).username_changed_at;
 
     const previous = current?.username ? normalizeUsername(current.username) : null;
     if (next !== previous) {
@@ -138,9 +141,9 @@ export async function updateProfile(
           error: `Username must be ${USERNAME_MIN}-${USERNAME_MAX} characters: lowercase letters, digits, _ or . (starting with a letter or digit).`,
         };
       }
-      if (previous && current?.username_changed_at) {
+      if (previous && changedAt) {
         const nextAllowed =
-          new Date(current.username_changed_at).getTime() + COOLDOWN_MS;
+          new Date(changedAt).getTime() + COOLDOWN_MS;
         if (Date.now() < nextAllowed) {
           return {
             ok: false,
@@ -149,7 +152,6 @@ export async function updateProfile(
         }
       }
       update.username = next;
-      update.username_changed_at = new Date().toISOString();
     }
   }
 
@@ -158,9 +160,13 @@ export async function updateProfile(
     if (error.code === "23505" || /profiles_username_unique/i.test(error.message)) {
       return { ok: false, error: "That username is already taken." };
     }
+    if (/username cooldown/i.test(error.message)) {
+      return { ok: false, error: `Usernames can only be changed once every ${USERNAME_COOLDOWN_DAYS} days.` };
+    }
     return { ok: false, error: error.message };
   }
-  if (!(await savePhone(supabase, userId, phoneRaw || null))) {
+  // Only a form with a phone field touches the phone (the signup finish step has none).
+  if (formData.has("phone_number") && !(await savePhone(supabase, userId, phoneRaw || null))) {
     return { ok: false, error: "Your phone number could not be saved. Try again." };
   }
 

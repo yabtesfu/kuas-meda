@@ -167,18 +167,33 @@ export async function updateSession(request: NextRequest) {
   let accountStatus = cached[1] as AccountStatus;
 
   if (!ROLES.includes(role) || !STATUSES.includes(accountStatus)) {
-    const { data: profile } = await supabase
+    // The status lives in profile_private; before that migration has run it
+    // is still a profiles column.
+    let { data: profile, error } = await supabase
       .from("profiles")
-      .select("role, account_status")
+      .select("role, private:profile_private!profile_private_id_fkey(account_status)")
       .eq("id", user.id)
       .maybeSingle();
+    if (error) {
+      ({ data: profile, error } = await supabase
+        .from("profiles")
+        .select("role, account_status")
+        .eq("id", user.id)
+        .maybeSingle());
+    }
 
     // No profile row yet (mid-signup): let the request through so
     // /auth/callback and /login can finish the job.
     if (!profile) return supabaseResponse;
 
-    role = profile.role as UserRole;
-    accountStatus = profile.account_status as AccountStatus;
+    const row = profile as unknown as {
+      role: string;
+      account_status?: string;
+      private?: { account_status: string } | { account_status: string }[] | null;
+    };
+    const details = Array.isArray(row.private) ? row.private[0] : row.private;
+    role = row.role as UserRole;
+    accountStatus = (details?.account_status ?? row.account_status ?? "active") as AccountStatus;
     supabaseResponse.cookies.set(ROLE_COOKIE, `${role}:${accountStatus}`, {
       httpOnly: true,
       sameSite: "lax",

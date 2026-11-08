@@ -1,6 +1,7 @@
 "use server";
 
 import { savePhone } from "@/lib/data/contacts";
+import { attachPrivate } from "@/lib/data/private-profile";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -161,14 +162,15 @@ export async function promoteToOperator(
   // their admin role) and never a banned account.
   const { data: target } = await supabase
     .from("profiles")
-    .select("role, account_status, full_name")
+    .select("role, full_name")
     .eq("id", userId)
     .maybeSingle();
   if (!target) return { ok: false, error: "That user no longer exists." };
   if (target.role !== "player") {
     return { ok: false, error: "Only players can be promoted to field operator." };
   }
-  if (target.account_status === "banned") {
+  const [withStatus] = await attachPrivate(supabase, [{ id: userId }]);
+  if ((withStatus as { account_status?: string }).account_status === "banned") {
     return { ok: false, error: "Lift their ban before promoting them." };
   }
 
@@ -314,17 +316,16 @@ export async function banUser(
     return { ok: false, error: "Admins can't be banned from the dashboard." };
   }
 
+  // Ban details live in profile_private, which only admins write.
   const { error } = await supabase
-    .from("profiles")
+    .from("profile_private")
     .update({
       account_status: "banned",
       ban_reason: reason,
       banned_at: new Date().toISOString(),
       banned_by: adminId,
     })
-    .eq("id", userId)
-    // The admin check above, made race-proof inside the update itself.
-    .neq("role", "admin");
+    .eq("id", userId);
 
   if (error) return { ok: false, error: error.message };
 
@@ -337,7 +338,7 @@ export async function unbanUser(userId: string): Promise<void> {
   const { supabase } = await adminContext();
 
   await supabase
-    .from("profiles")
+    .from("profile_private")
     .update({
       account_status: "active",
       ban_reason: null,
@@ -1001,16 +1002,18 @@ export async function resolveReport(
       if (targetId === adminId) {
         return { ok: false, error: "You can't ban your own account." };
       }
-      await supabase
-        .from("profiles")
-        .update({
-          account_status: "banned",
-          ban_reason: note || "Banned following a dispute review.",
-          banned_at: new Date().toISOString(),
-          banned_by: adminId,
-        })
-        .eq("id", targetId)
-        .neq("role", "admin");
+      const { data: who } = await supabase.from("profiles").select("role").eq("id", targetId).maybeSingle();
+      if (who && who.role !== "admin") {
+        await supabase
+          .from("profile_private")
+          .update({
+            account_status: "banned",
+            ban_reason: note || "Banned following a dispute review.",
+            banned_at: new Date().toISOString(),
+            banned_by: adminId,
+          })
+          .eq("id", targetId);
+      }
     }
   }
 

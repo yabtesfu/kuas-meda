@@ -3,6 +3,7 @@ import "server-only";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types/database";
+import { PRIVATE_SELECT, type PrivateDetails } from "@/lib/data/private-profile";
 
 /**
  * Server-side auth reads for Kuas Meda.
@@ -53,16 +54,32 @@ export async function getUserWithProfile(): Promise<{
 
   // The own phone rides along from profile_contacts; before that table
   // exists (migration-private-contacts.sql not yet run) the plain row loads.
+  // So do the own ban details and username clock from profile_private.
   let { data, error } = await supabase
     .from("profiles")
-    .select("*, contact:profile_contacts(phone_number)")
+    .select(`*, contact:profile_contacts(phone_number), private:profile_private!profile_private_id_fkey(${PRIVATE_SELECT})`)
     .eq("id", user.id)
     .maybeSingle();
+  if (error) {
+    ({ data, error } = await supabase
+      .from("profiles")
+      .select("*, contact:profile_contacts(phone_number)")
+      .eq("id", user.id)
+      .maybeSingle());
+  }
   if (error) {
     ({ data, error } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle());
   }
   if (!data) return { user, profile: null };
 
-  const { contact, ...row } = data as Profile & { contact?: { phone_number: string } | null };
-  return { user, profile: { ...row, phone_number: contact?.phone_number || null } };
+  const { contact, private: own, ...row } = data as unknown as Profile & {
+    contact?: { phone_number: string } | { phone_number: string }[] | null;
+    private?: PrivateDetails | PrivateDetails[] | null;
+  };
+  const phone = Array.isArray(contact) ? contact[0] : contact;
+  const details = Array.isArray(own) ? own[0] : own;
+  return {
+    user,
+    profile: { ...row, ...(details ?? {}), phone_number: phone?.phone_number || null },
+  };
 }
