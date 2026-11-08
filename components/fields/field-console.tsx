@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { ComponentProps } from "react";
-import { ArrowLeft, MapPin, MessageSquare, Navigation, Phone, Star, UserRound, Users } from "lucide-react";
+import { ArrowLeft, MapPin, MessageSquare, Navigation, Star, UserRound, Users } from "lucide-react";
 import { GroupCard } from "@/components/group-card";
 import { FieldReviews, OperatorFeedback } from "@/components/field-reviews";
 import { BookingPanel } from "@/components/fields/booking-panel";
@@ -228,15 +228,6 @@ export async function FieldConsole({
                       {operator.rating.toFixed(1)} ({operator.rating_count})
                     </span>
                   </div>
-                ) : null}
-                {operator.phone_number ? (
-                  <a
-                    href={`tel:${operator.phone_number}`}
-                    className="mt-3 inline-flex items-center gap-2 text-[0.85rem] text-[var(--pk-muted)] no-underline hover:text-[var(--pk-green)]"
-                  >
-                    <Phone className="h-3.5 w-3.5" />
-                    {operator.phone_number}
-                  </a>
                 ) : null}
                 <div className={`[&>div]:border-[var(--pk-line)] ${EMBEDDED_FORM_SKIN}`}>
                   <OperatorFeedback operator={operator} fieldId={field.id} canReview={canReview} myReview={myOperatorReview} />

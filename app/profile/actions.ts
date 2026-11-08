@@ -1,5 +1,6 @@
 "use server";
 
+import { savePhone } from "@/lib/data/contacts";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
@@ -115,7 +116,6 @@ export async function updateProfile(
 
   const update: Record<string, unknown> = {
     full_name: fullName,
-    phone_number: phoneRaw || null,
     bio,
     is_private: formData.get("is_private") === "on",
   };
@@ -159,6 +159,9 @@ export async function updateProfile(
       return { ok: false, error: "That username is already taken." };
     }
     return { ok: false, error: error.message };
+  }
+  if (!(await savePhone(supabase, userId, phoneRaw || null))) {
+    return { ok: false, error: "Your phone number could not be saved. Try again." };
   }
 
   revalidatePath("/profile");

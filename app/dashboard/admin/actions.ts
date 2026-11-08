@@ -1,5 +1,6 @@
 "use server";
 
+import { savePhone } from "@/lib/data/contacts";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -114,7 +115,6 @@ export async function createOperator(
   const { error: profileError } = await supabase.from("profiles").insert({
     id: created.user.id,
     full_name: fullName,
-    phone_number: phone || null,
     role: "field_operator",
     operator_status: "approved",
     operator_sub_city: subCity,
@@ -126,6 +126,8 @@ export async function createOperator(
     await admin.auth.admin.deleteUser(created.user.id);
     return { ok: false, error: profileError.message };
   }
+  // The operator's number is for admins only, kept in profile_contacts.
+  if (phone) await savePhone(supabase, created.user.id, phone);
 
   const emailed = await sendOperatorLoginEmail({
     to: email,

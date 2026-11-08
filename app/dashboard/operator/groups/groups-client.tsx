@@ -226,7 +226,7 @@ function PlayerRow({
               )}
             </p>
             <p className="text-xs text-muted-foreground">
-              {player?.phone_number ?? t("No phone on file", "ስልክ አልተመዘገበም")}
+              {player?.username ? `@${player.username}` : t("Member", "አባል")}
               {due?.status === "paid" && ` · ${formatBirr(due.amount)}`}
             </p>
           </div>

@@ -9,7 +9,7 @@
 // ---------------------------------------------------------------------------
 
 import { useState, type ReactNode } from "react";
-import { CalendarDays, Check, Clock3, Handshake, Lock, Star, Users, X, Zap } from "lucide-react";
+import { CalendarDays, Check, Clock3, Handshake, Lock, Phone, Star, Users, X, Zap } from "lucide-react";
 import { ChromeBell, ChromeMenu, PlayerShell } from "@/components/player/player-shell";
 import { StoryViewer } from "@/components/profile-stories";
 import { MatchRows } from "@/components/player/match-history";
@@ -161,6 +161,12 @@ export function PlayerPageClient({
         <div className="pk-pf__actions">
           <FriendButton otherId={card.id} state={card.friend_state} friendshipId={card.friendship_id} />
           <MessageButton otherId={card.id} className="pk-btn pk-btn--secondary pk-btn--sm" />
+          {page.phone && (
+            <a href={`tel:${page.phone}`} className="pk-btn pk-btn--secondary pk-btn--sm" aria-label={t(`Call ${card.full_name}`, `${card.full_name}ን ይደውሉ`)}>
+              <Phone className="h-3.5 w-3.5" />
+              {page.phone}
+            </a>
+          )}
         </div>
       </div>
 

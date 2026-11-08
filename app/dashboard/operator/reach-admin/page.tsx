@@ -18,7 +18,7 @@ export default async function ReachAdminPage() {
   return (
     <ReachAdminClient
       name={profile.full_name}
-      phone={profile.phone_number}
+      phone={profile.phone_number ?? null}
       fields={fields.map((f) => ({ id: f.id, name: f.name }))}
     />
   );

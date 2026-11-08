@@ -73,7 +73,12 @@ export type AvailabilityStatus = (typeof AVAILABILITY_STATUSES)[number];
 export interface Profile {
   id: string;
   full_name: string;
-  phone_number: string | null;
+  /**
+   * Not a profiles column: filled from profile_contacts where the database
+   * lets the reader see it (the person, admins, friends, their group's owner
+   * and admins). Absent everywhere else.
+   */
+  phone_number?: string | null;
   /** Unique public handle (Instagram/Telegram-style), lowercase. */
   username?: string | null;
   /** When the username was last changed; the 15-day cooldown clock. */

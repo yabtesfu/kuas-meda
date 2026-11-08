@@ -1,5 +1,6 @@
 "use server";
 
+import { savePhone } from "@/lib/data/contacts";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/require-role";
@@ -44,9 +45,12 @@ export async function updateOperatorProfile(
 
   const { error } = await supabase
     .from("profiles")
-    .update({ full_name: fullName.slice(0, 120), phone_number: phoneRaw || null })
+    .update({ full_name: fullName.slice(0, 120) })
     .eq("id", user.id);
   if (error) return { ok: false, error: error.message };
+  if (!(await savePhone(supabase, user.id, phoneRaw || null))) {
+    return { ok: false, error: "Your phone number could not be saved. Try again." };
+  }
 
   revalidatePath("/dashboard/operator/profile");
   return { ok: true, message: "Profile saved." };

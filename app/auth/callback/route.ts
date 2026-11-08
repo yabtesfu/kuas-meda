@@ -1,6 +1,7 @@
 import { NextResponse, after, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { savePhone } from "@/lib/data/contacts";
 import { dashboardPathForRole } from "@/lib/auth/roles";
 import { usernameFromName } from "@/lib/auth/username-shared";
 import { sendWelcomeEmail } from "@/lib/email/welcome";
@@ -91,7 +92,6 @@ export async function GET(request: NextRequest) {
   const baseRow = {
     id: user.id,
     full_name: (meta.full_name as string)?.trim() || "New Player",
-    phone_number: (meta.phone_number as string | null) ?? null,
     role,
     skill_level: (meta.skill_level as string) ?? "intermediate",
   };
@@ -132,6 +132,12 @@ export async function GET(request: NextRequest) {
   // fires exactly once per account: send the welcome email. Best-effort, it
   // swallows its own errors and is capped by its own SMTP timeout, so it never
   // breaks or noticeably stalls the confirmation redirect.
+  // The signup phone goes to profile_contacts, never onto the public profile.
+  const signupPhone = (meta.phone_number as string | null)?.trim();
+  if (created && created.length > 0 && signupPhone) {
+    await savePhone(supabase, user.id, signupPhone);
+  }
+
   if (created && created.length > 0 && user.email) {
     // Send after the response is flushed so the confirmation redirect never
     // waits on the SMTP round-trip; the serverless invocation stays alive for it.

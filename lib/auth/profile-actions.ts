@@ -2,6 +2,7 @@
 
 import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { savePhone } from "@/lib/data/contacts";
 import { sendWelcomeEmail } from "@/lib/email/welcome";
 import type { UserRole } from "@/types/database";
 
@@ -32,7 +33,6 @@ export async function ensureProfileForCurrentUser(): Promise<{ ok: boolean }> {
   const baseRow = {
     id: user.id,
     full_name: (meta.full_name as string)?.trim() || "New Player",
-    phone_number: (meta.phone_number as string | null) ?? null,
     role: (meta.role as UserRole) ?? "player",
     skill_level: (meta.skill_level as string) ?? "intermediate",
   };
@@ -59,6 +59,12 @@ export async function ensureProfileForCurrentUser(): Promise<{ ok: boolean }> {
   }
 
   if (error) return { ok: false };
+
+  // The signup phone goes to profile_contacts, never onto the public profile.
+  const signupPhone = (meta.phone_number as string | null)?.trim();
+  if (created && created.length > 0 && signupPhone) {
+    await savePhone(supabase, user.id, signupPhone);
+  }
 
   if (created && created.length > 0 && user.email) {
     const to = user.email;

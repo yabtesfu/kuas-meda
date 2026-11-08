@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getPhones } from "@/lib/data/contacts";
 import { createClient } from "@/lib/supabase/server";
 import { recentMonthKeys } from "@/lib/utils";
 import type {
@@ -36,6 +37,8 @@ export interface GroupPage {
   invites: GroupInvite[];
   conversationId: string | null;
   pinnedMessageId: string | null;
+  /** Members' phones the viewer may read (the database decides: owner, admins, friends). */
+  phones: Record<string, string>;
   /** migration-lasting-groups has not run on this database yet. */
   needsMigration: boolean;
 }
@@ -146,11 +149,15 @@ export async function getGroupPage(id: string, viewerId: string): Promise<GroupP
   const mine = members.find((m) => m.player_id === viewerId && m.status === "active");
   const role = (mine?.role_in_group ?? null) as GroupViewerRole;
 
-  const [matchesRes, appsRes, invitesRes, convoRes] = await Promise.all([
+  const [matchesRes, appsRes, invitesRes, convoRes, phones] = await Promise.all([
     supabase.from("group_matches").select(MATCH_SELECT).eq("group_id", id),
     supabase.from("group_applications").select("*, player:profiles(*)").eq("group_id", id).eq("status", "pending"),
     supabase.from("group_invites").select("*, player:profiles!group_invites_player_id_fkey(*)").eq("group_id", id).eq("status", "pending"),
     supabase.from("conversations").select("id, pinned_message_id").eq("group_id", id).maybeSingle(),
+    getPhones(
+      supabase,
+      members.filter((m) => m.status === "active" && m.player_id !== viewerId).map((m) => m.player_id),
+    ),
   ]);
 
   const matches = ((matchesRes.data as (GroupMatch & { slot: GroupMatch["slot"] & { field?: Field } })[] | null) ?? [])
@@ -169,6 +176,7 @@ export async function getGroupPage(id: string, viewerId: string): Promise<GroupP
     invites: (invitesRes.data as GroupInvite[] | null) ?? [],
     conversationId: convo?.id ?? null,
     pinnedMessageId: convo?.pinned_message_id ?? null,
+    phones,
     needsMigration: missingTable(matchesRes.error?.code),
   };
 }

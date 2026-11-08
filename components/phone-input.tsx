@@ -21,7 +21,7 @@ export function PhoneInput({
   onChange,
 }: {
   id: string;
-  defaultValue: string | null;
+  defaultValue?: string | null;
   /** The normalized number as it changes, for a parent that outlives the input. */
   onChange?: (full: string) => void;
 }) {

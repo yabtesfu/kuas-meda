@@ -1,5 +1,6 @@
 import "server-only";
 
+import { attachPhones } from "@/lib/data/contacts";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { todayKey } from "@/lib/utils";
@@ -230,7 +231,7 @@ export async function getAllProfiles(): Promise<Profile[]> {
     .select("*")
     .order("created_at", { ascending: false });
 
-  return (data as Profile[] | null) ?? [];
+  return attachPhones(supabase, (data as Profile[] | null) ?? []);
 }
 
 export interface OperatorRow {
@@ -269,7 +270,7 @@ export async function getOperatorsWithFields(): Promise<OperatorRow[]> {
     supabase.from("field_slots").select("field_id, status"),
   ]);
 
-  const operators = (profilesRes.data as Profile[] | null) ?? [];
+  const operators = await attachPhones(supabase, (profilesRes.data as Profile[] | null) ?? []);
   const fields = (fieldsRes.data as Field[] | null) ?? [];
   const reports =
     (reportsRes.data as { reported_operator_id: string | null; status: string }[] | null) ??
@@ -524,7 +525,8 @@ export async function getAdminUserDetail(
         .order("name", { ascending: true }),
     ]);
 
-  const profile = (profileRes.data as Profile | null) ?? null;
+  const found = (profileRes.data as Profile | null) ?? null;
+  const profile = found ? (await attachPhones(supabase, [found]))[0] : null;
   if (!profile) return null;
 
   return {
@@ -654,7 +656,8 @@ export async function getOperatorDetail(
       svc ? svc.auth.admin.getUserById(operatorId) : Promise.resolve(null),
     ]);
 
-  const profile = (profileRes.data as Profile | null) ?? null;
+  const found = (profileRes.data as Profile | null) ?? null;
+  const profile = found ? (await attachPhones(supabase, [found]))[0] : null;
   if (!profile || profile.role !== "field_operator") return null;
 
   const fields = (fieldsRes.data as Field[] | null) ?? [];

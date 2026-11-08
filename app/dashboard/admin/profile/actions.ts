@@ -1,5 +1,6 @@
 "use server";
 
+import { savePhone } from "@/lib/data/contacts";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/require-role";
@@ -67,7 +68,6 @@ export async function updateAdminProfile(
 
   const update: Record<string, unknown> = {
     full_name: fullName.slice(0, 120),
-    phone_number: phoneRaw || null,
     availability,
     bio: bio.slice(0, 600),
   };
@@ -116,6 +116,9 @@ export async function updateAdminProfile(
       return { ok: false, error: "That username is already taken." };
     }
     return { ok: false, error: error.message };
+  }
+  if (!(await savePhone(supabase, user.id, phoneRaw || null))) {
+    return { ok: false, error: "Your phone number could not be saved. Try again." };
   }
 
   revalidatePath("/dashboard/admin/profile");

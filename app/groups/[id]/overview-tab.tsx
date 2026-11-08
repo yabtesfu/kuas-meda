@@ -16,6 +16,7 @@ import {
   MapPin,
   MoreHorizontal,
   Pencil,
+  Phone,
   Shield,
   Trash2,
   UserPlus,
@@ -268,6 +269,7 @@ export function OverviewTab(props: GroupTabsProps & { onTab: (tab: GroupTab) => 
                 groupId={group.id}
                 viewerRole={role}
                 friendStates={props.friendStates}
+                phone={page.phones?.[m.player_id]}
                 // can_message: squad mates, friends, or an applicant and the owner.
                 canMessage={
                   !!role ||
@@ -353,6 +355,7 @@ function MemberRow({
   groupId,
   viewerRole,
   friendStates,
+  phone,
   canMessage,
 }: {
   member: GroupMember & { player?: Profile };
@@ -360,6 +363,8 @@ function MemberRow({
   groupId: string;
   viewerRole: GroupTabsProps["page"]["role"];
   friendStates: GroupTabsProps["friendStates"];
+  /** Present only when the database lets the viewer read it. */
+  phone?: string;
   canMessage: boolean;
 }) {
   const { t } = useLanguage();
@@ -393,6 +398,12 @@ function MemberRow({
           <span className="pk-badge pk-badge--muted">{t("You", "እርስዎ")}</span>
         ) : (
           <>
+            {phone && (
+              <a href={`tel:${phone}`} className="pk-btn pk-btn--secondary pk-btn--sm" aria-label={t(`Call ${player.full_name}`, `${player.full_name}ን ይደውሉ`)}>
+                <Phone className="h-3.5 w-3.5" />
+                {phone}
+              </a>
+            )}
             {canMessage && <MessageButton otherId={member.player_id} className="pk-btn pk-btn--secondary pk-btn--sm" />}
             {fs && fs.state !== "friends" && <FriendButton otherId={member.player_id} state={fs.state} friendshipId={fs.id} />}
           </>

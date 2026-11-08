@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getPhones } from "@/lib/data/contacts";
 import { createClient } from "@/lib/supabase/server";
 import type { FriendState } from "@/lib/data/messages";
 import type { MatchRow } from "@/lib/data/player";
@@ -47,6 +48,8 @@ export interface PlayerPage {
   /** Newest first, as MatchRow so the profile's cards can draw them. */
   matches: MatchRow[];
   ratings: PlayerRatings | null;
+  /** Only when the database lets the viewer read it (friends, their group's owner and admins). */
+  phone: string | null;
 }
 
 type RpcMatch = {
@@ -77,7 +80,10 @@ export async function getPlayerPage(handle: string): Promise<PlayerPage | null> 
     id = (data as { id: string }).id;
   }
 
-  const { data } = await supabase.rpc("get_player_page", { target: id });
+  const [{ data }, phones] = await Promise.all([
+    supabase.rpc("get_player_page", { target: id }),
+    getPhones(supabase, [id]),
+  ]);
   if (!data) return null;
   const raw = data as {
     card: PlayerCard;
@@ -104,5 +110,6 @@ export async function getPlayerPage(handle: string): Promise<PlayerPage | null> 
       status: m.status,
     })),
     ratings: raw.ratings,
+    phone: phones[id] ?? null,
   };
 }

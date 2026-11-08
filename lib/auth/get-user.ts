@@ -51,11 +51,18 @@ export async function getUserWithProfile(): Promise<{
 
   if (!user) return { user: null, profile: null };
 
-  const { data } = await supabase
+  // The own phone rides along from profile_contacts; before that table
+  // exists (migration-private-contacts.sql not yet run) the plain row loads.
+  let { data, error } = await supabase
     .from("profiles")
-    .select("*")
+    .select("*, contact:profile_contacts(phone_number)")
     .eq("id", user.id)
     .maybeSingle();
+  if (error) {
+    ({ data, error } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle());
+  }
+  if (!data) return { user, profile: null };
 
-  return { user, profile: (data as Profile | null) ?? null };
+  const { contact, ...row } = data as Profile & { contact?: { phone_number: string } | null };
+  return { user, profile: { ...row, phone_number: contact?.phone_number || null } };
 }
