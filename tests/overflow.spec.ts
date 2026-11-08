@@ -9,9 +9,8 @@ import { test, expect, devices, type Browser } from "@playwright/test";
  * and again after scrolling the page through.
  */
 const PUBLIC_ROUTES = ["/", "/about", "/fields", "/login", "/signup", "/forgot-password", "/support", "/terms", "/privacy"];
-// The consoles need a session. Save one from a logged in browser with
-// `npx playwright codegen --save-storage=state.json <url>` and point
-// STORAGE_STATE at the file; the player's routes are then checked too, and
+// Console sessions use fictional accounts on an isolated local app. Keep the
+// saved session in tests/.auth/ and set STORAGE_STATE to it (see TESTING.md).
 // MOCK_ROLE lets a build with a mock session cover the other consoles.
 const PLAYER_ROUTES = ["/dashboard/player", "/dashboard/player/matches", "/dashboard/player/payments", "/applications", "/messages", "/profile", "/groups", "/support", "/about"];
 const OPERATOR_ROUTES = ["/dashboard/operator", "/dashboard/operator/calendar", "/dashboard/operator/groups", "/dashboard/operator/reports", "/dashboard/operator/profile", "/dashboard/operator/support", "/dashboard/operator/about"];

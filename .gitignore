@@ -10,6 +10,8 @@ npm-debug.log*
 .wrangler
 .dev.vars
 .env
+.env.*
+!.env*.example
 .env*.local
 .vercel
 next-env.d.ts
@@ -70,10 +72,26 @@ Kuas Meda design system/
 template/
 reference/
 .claude/
-# The Codex app copies CLAUDE.md and .claude/skills here each time it starts.
-/AGENTS.md
+# Private instructions and local agent skills stay on this machine.
+/CLAUDE.md
 /.agents/
 # A third party Claude plugin cloned here as a tool. Nothing in the app imports it.
 scroll-world/
-# Playwright's output folder for tests/overflow.spec.ts.
+# Generated test output and local browser sessions.
 test-results/
+playwright-report/
+blob-report/
+coverage/
+screenshots/
+.auth/
+/state.json
+/storage-state.json
+*.log
+*.log.*
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.dump

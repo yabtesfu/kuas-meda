@@ -66,6 +66,10 @@ npm run build
 
 You need a Supabase project; see sections 3 and 4.
 
+Before creating, changing or running tests, read [TESTING.md](TESTING.md).
+It records the standing rules for fictional fixtures, local execution,
+credentials and generated output.
+
 ## 3. Database
 
 Three files, applied in this order:

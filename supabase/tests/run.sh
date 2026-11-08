@@ -11,12 +11,18 @@
 set -e
 cd "$(dirname "$0")/../.."
 
+if [ -n "${CI:-}" ] && [ "${KUAS_ALLOW_CI_TESTS:-}" != "1" ]; then
+  echo "Tests run locally. CI requires explicit user authorization and KUAS_ALLOW_CI_TESTS=1." >&2
+  exit 1
+fi
+
 : "${MIGRATIONS=supabase/migration-lasting-groups-1.sql supabase/migration-lasting-groups-2.sql supabase/migration-private-contacts.sql supabase/migration-private-profile.sql}"
 NAME=km-sqltest-$$
 OUT=$(mktemp -d)
-trap 'docker rm -f "$NAME" >/dev/null 2>&1; rm -rf "$OUT"' EXIT
+trap 'docker rm -fv "$NAME" >/dev/null 2>&1; rm -rf "$OUT"' EXIT
 
-docker run -d --name "$NAME" -e POSTGRES_PASSWORD=pg public.ecr.aws/docker/library/postgres:16-alpine >/dev/null
+# Trust stays inside the disposable container, with no network or port exposed.
+docker run -d --name "$NAME" --network none -e POSTGRES_HOST_AUTH_METHOD=trust public.ecr.aws/docker/library/postgres:16-alpine >/dev/null
 for i in $(seq 1 40); do
   docker exec "$NAME" pg_isready -U postgres >/dev/null 2>&1 && break
   sleep 1
