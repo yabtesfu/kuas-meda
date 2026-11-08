@@ -16,7 +16,7 @@ if [ -n "${CI:-}" ] && [ "${KUAS_ALLOW_CI_TESTS:-}" != "1" ]; then
   exit 1
 fi
 
-: "${MIGRATIONS=supabase/migration-lasting-groups-1.sql supabase/migration-lasting-groups-2.sql supabase/migration-private-contacts.sql supabase/migration-private-profile.sql}"
+: "${MIGRATIONS=supabase/migration-lasting-groups-1.sql supabase/migration-lasting-groups-2.sql supabase/migration-private-contacts.sql supabase/migration-private-profile.sql supabase/migration-network.sql}"
 NAME=km-sqltest-$$
 OUT=$(mktemp -d)
 trap 'docker rm -fv "$NAME" >/dev/null 2>&1; rm -rf "$OUT"' EXIT

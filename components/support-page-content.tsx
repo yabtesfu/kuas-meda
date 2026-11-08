@@ -49,40 +49,40 @@ export function SupportPageContent() {
     {
       key: "booking" as const,
       icon: CalendarClock,
-      title: t("Booking", "ቦታ ማስያዣ"),
-      description: t("Slots, cancellations, or group access", "ሰዓቶች፣ ስረዛዎች ወይም የቡድን መዳረሻ"),
+      title: t("Booking"),
+      description: t("Slots, cancellations, or group access"),
     },
     {
       key: "payment" as const,
       icon: CreditCard,
-      title: t("Payment", "ክፍያ"),
-      description: t("Charges, refunds, or receipts", "ክፍያዎች፣ ተመላሽ ገንዘብ ወይም ደረሰኞች"),
+      title: t("Payment"),
+      description: t("Charges, refunds, or receipts"),
     },
     {
       key: "account" as const,
       icon: UserRound,
-      title: t("Account", "መለያ"),
-      description: t("Login, profile, or operator help", "መግቢያ፣ መገለጫ ወይም የአንቀሳቃሽ እገዛ"),
+      title: t("Account"),
+      description: t("Login, profile, or operator help"),
     },
     {
       key: "safety" as const,
       icon: ShieldCheck,
-      title: t("Safety", "ደህንነት"),
-      description: t("Report a player, field, or incident", "ተጫዋች፣ ሜዳ ወይም ክስተት ሪፖርት ያድርጉ"),
+      title: t("Safety"),
+      description: t("Report a player, field, or incident"),
     },
     {
       key: "feedback" as const,
       icon: MessageSquare,
-      title: t("Feedback", "አስተያየት"),
-      description: t("Ideas that can improve Kuas Meda", "Kuas Medaን ሊያሻሽሉ የሚችሉ ሀሳቦች"),
+      title: t("Feedback"),
+      description: t("Ideas that can improve Kuas Meda"),
     },
   ];
 
   const benefits = [
-    t("Help with bookings and open groups", "በቦታ ማስያዣ እና በክፍት ቡድኖች ላይ እገዛ"),
-    t("Payment and cancellation guidance", "የክፍያ እና የስረዛ መመሪያ"),
-    t("Player and field safety reports", "የተጫዋች እና የሜዳ ደህንነት ሪፖርቶች"),
-    t("Support for players and operators", "ለተጫዋቾች እና ለሜዳ አንቀሳቃሾች ድጋፍ"),
+    t("Help with bookings and open groups"),
+    t("Payment and cancellation guidance"),
+    t("Player and field safety reports"),
+    t("Support for players and operators"),
   ];
 
   function selectTopic(next: Topic, moveToForm = false) {
@@ -154,16 +154,15 @@ export function SupportPageContent() {
           <Reveal className="lg:pr-8">
             <span className="kx-eyebrow kx-eyebrow--on-dark">
               <LifeBuoy className="h-3.5 w-3.5" />
-              {t("Kuas Meda support", "የKuas Meda ድጋፍ")}
+              {t("Kuas Meda support")}
             </span>
             <h1 className="kx-display mt-6 text-white">
-              {t("Let’s get you back", "ወደ ጨዋታው")}{" "}
-              <span className="text-pitch-light">{t("in the game.", "እንመልስዎ።")}</span>
+              {t("Let’s get you back")}{" "}
+              <span className="text-pitch-light">{t("in the game.")}</span>
             </h1>
             <p className="kx-lead mt-5 max-w-xl text-white/70">
               {t(
                 "Tell us what happened and include the useful details. We’ll organize the request so the right kind of help is easy to find.",
-                "ምን እንደተከሰተ እና ጠቃሚ ዝርዝሮችን ይንገሩን። ትክክለኛውን እገዛ በቀላሉ ለማግኘት ጥያቄዎን እናደራጃለን።",
               )}
             </p>
 
@@ -181,13 +180,13 @@ export function SupportPageContent() {
             <div className="mt-10 grid gap-3 sm:grid-cols-2">
               <div className="rounded-2xl border border-white/12 bg-white/5 p-4">
                 <Clock3 className="h-5 w-5 text-pitch-light" />
-                <p className="mt-3 text-sm font-semibold text-white">{t("Support hours", "የድጋፍ ሰዓቶች")}</p>
-                <p className="mt-1 text-sm text-white/60">{t("Mon to Sat · 8:00 to 20:00 EAT", "ሰኞ እስከ ቅዳሜ · 8:00 እስከ 20:00")}</p>
+                <p className="mt-3 text-sm font-semibold text-white">{t("Support hours")}</p>
+                <p className="mt-1 text-sm text-white/60">{t("Mon to Sat · 8:00 to 20:00 EAT")}</p>
               </div>
               <div className="rounded-2xl border border-white/12 bg-white/5 p-4">
                 <MessageSquare className="h-5 w-5 text-pitch-light" />
-                <p className="mt-3 text-sm font-semibold text-white">{t("Typical response", "መደበኛ ምላሽ")}</p>
-                <p className="mt-1 text-sm text-white/60">{t("Within one business day", "በአንድ የስራ ቀን ውስጥ")}</p>
+                <p className="mt-3 text-sm font-semibold text-white">{t("Typical response")}</p>
+                <p className="mt-1 text-sm text-white/60">{t("Within one business day")}</p>
               </div>
             </div>
           </Reveal>
@@ -200,15 +199,14 @@ export function SupportPageContent() {
                     <CheckCircle2 className="h-10 w-10" />
                   </span>
                   <span className="kx-eyebrow mt-6">
-                    {t("Request created", "ጥያቄ ተፈጥሯል")}
+                    {t("Request created")}
                   </span>
                   <h2 className="kx-h2 mt-4">
-                    {t(`Thanks, ${submitted.firstName}.`, `እናመሰግናለን፣ ${submitted.firstName}።`)}
+                    {t(`Thanks, ${submitted.firstName}.`)}
                   </h2>
                   <p className="mt-3 max-w-md leading-7 text-muted-foreground">
                     {t(
                       "Your request is saved in this demo browser. Keep the reference below so you can identify it later.",
-                      "ጥያቄዎ በዚህ የማሳያ አሳሽ ውስጥ ተቀምጧል። በኋላ ለመለየት ከታች ያለውን ማጣቀሻ ይያዙ።",
                     )}
                   </p>
                   <code className="mt-6 rounded-full border border-pitch/25 bg-pitch-50 px-5 py-3 text-lg font-bold tracking-wider text-pitch-dark dark:bg-pitch/10 dark:text-pitch-light">
@@ -216,10 +214,10 @@ export function SupportPageContent() {
                   </code>
                   <div className="mt-8 flex flex-wrap justify-center gap-3">
                     <Button onClick={resetForm} className="km-action" size="lg">
-                      <RotateCcw className="h-4 w-4" /> {t("New request", "አዲስ ጥያቄ")}
+                      <RotateCcw className="h-4 w-4" /> {t("New request")}
                     </Button>
                     <Button asChild variant="outline" size="lg" className="km-action">
-                      <Link href="/fields">{t("Browse fields", "ሜዳዎችን ይመልከቱ")}</Link>
+                      <Link href="/fields">{t("Browse fields")}</Link>
                     </Button>
                   </div>
                 </div>
@@ -227,16 +225,16 @@ export function SupportPageContent() {
                 <form ref={formRef} onSubmit={submit}>
                   <div>
                     <span className="kx-eyebrow">
-                      {t("Contact support", "ድጋፍ ያግኙ")}
+                      {t("Contact support")}
                     </span>
-                    <h2 className="mt-3 text-2xl font-semibold tracking-[-0.02em]">{t("How can we help?", "እንዴት ልንረዳዎ?")}</h2>
+                    <h2 className="mt-3 text-2xl font-semibold tracking-[-0.02em]">{t("How can we help?")}</h2>
                     <p className="mt-2 text-sm text-muted-foreground">
-                      {t("Choose the closest topic, then share the details.", "ቅርብ የሆነውን ርዕስ ይምረጡ፣ ከዚያ ዝርዝሩን ያጋሩ።")}
+                      {t("Choose the closest topic, then share the details.")}
                     </p>
                   </div>
 
                   <fieldset className="mt-6">
-                    <legend className="text-sm font-semibold">{t("What do you need help with?", "በምን እገዛ ይፈልጋሉ?")}</legend>
+                    <legend className="text-sm font-semibold">{t("What do you need help with?")}</legend>
                     <input type="hidden" name="topic" value={topic} />
                     <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
                       {topics.map((item) => {
@@ -264,40 +262,40 @@ export function SupportPageContent() {
 
                   <div className="mt-6 grid gap-4 sm:grid-cols-2">
                     <div>
-                      <Label htmlFor="support-first-name">{t("First name", "ስም")}</Label>
-                      <Input id="support-first-name" name="firstName" required autoComplete="given-name" placeholder={t("Abel", "አቤል")} className={fieldClass} />
+                      <Label htmlFor="support-first-name">{t("First name")}</Label>
+                      <Input id="support-first-name" name="firstName" required autoComplete="given-name" placeholder={t("Abel")} className={fieldClass} />
                     </div>
                     <div>
-                      <Label htmlFor="support-last-name">{t("Last name", "የአባት ስም")}</Label>
-                      <Input id="support-last-name" name="lastName" required autoComplete="family-name" placeholder={t("Tesfaye", "ተስፋዬ")} className={fieldClass} />
+                      <Label htmlFor="support-last-name">{t("Last name")}</Label>
+                      <Input id="support-last-name" name="lastName" required autoComplete="family-name" placeholder={t("Tesfaye")} className={fieldClass} />
                     </div>
                     <div className="sm:col-span-2">
-                      <Label htmlFor="support-email">{t("Email address", "ኢሜይል አድራሻ")}</Label>
+                      <Label htmlFor="support-email">{t("Email address")}</Label>
                       <Input id="support-email" name="email" type="email" required autoComplete="email" placeholder="abel@example.com" className={fieldClass} />
                     </div>
                     <div>
-                      <Label htmlFor="support-phone">{t("Phone (optional)", "ስልክ (አማራጭ)")}</Label>
+                      <Label htmlFor="support-phone">{t("Phone (optional)")}</Label>
                       <Input id="support-phone" name="phone" type="tel" autoComplete="tel" placeholder="+251 9…" className={fieldClass} />
                     </div>
                     <div>
-                      <Label htmlFor="support-role">{t("I use Kuas Meda as…", "Kuas Medaን የምጠቀመው…")}</Label>
+                      <Label htmlFor="support-role">{t("I use Kuas Meda as…")}</Label>
                       <Select id="support-role" name="role" required defaultValue="" className={fieldClass}>
-                        <option value="" disabled>{t("Select one", "አንዱን ይምረጡ")}</option>
-                        <option value="player">{t("Player", "ተጫዋች")}</option>
-                        <option value="organizer">{t("Group organizer", "የቡድን አዘጋጅ")}</option>
-                        <option value="operator">{t("Field operator", "የሜዳ አንቀሳቃሽ")}</option>
-                        <option value="visitor">{t("Visitor", "ጎብኚ")}</option>
+                        <option value="" disabled>{t("Select one")}</option>
+                        <option value="player">{t("Player")}</option>
+                        <option value="organizer">{t("Group organizer")}</option>
+                        <option value="operator">{t("Field operator")}</option>
+                        <option value="visitor">{t("Visitor")}</option>
                       </Select>
                     </div>
                     <div className="sm:col-span-2">
-                      <Label htmlFor="support-message">{t("Tell us what happened", "ምን እንደተከሰተ ይንገሩን")}</Label>
+                      <Label htmlFor="support-message">{t("Tell us what happened")}</Label>
                       <Textarea
                         id="support-message"
                         name="message"
                         required
                         minLength={20}
                         rows={6}
-                        placeholder={t("Include the field or group name, date, and what you expected to happen…", "የሜዳውን ወይም የቡድኑን ስም፣ ቀን እና ምን እንዲሆን እንደጠበቁ ያካትቱ…")}
+                        placeholder={t("Include the field or group name, date, and what you expected to happen…")}
                         className={cn(fieldClass, "min-h-36 resize-y py-3")}
                       />
                     </div>
@@ -308,16 +306,15 @@ export function SupportPageContent() {
                     <span>
                       {t(
                         "I agree that Kuas Meda may use these details to review and respond to this request.",
-                        "Kuas Meda እነዚህን ዝርዝሮች ጥያቄውን ለመገምገም እና ምላሽ ለመስጠት እንዲጠቀም ተስማምቻለሁ።",
                       )}
                     </span>
                   </label>
 
                   <Button type="submit" size="lg" disabled={submitting} className="km-action mt-6 w-full sm:w-auto">
                     {submitting ? (
-                      <><LoaderCircle className="h-4 w-4 animate-spin" /> {t("Creating request…", "ጥያቄ በመፍጠር ላይ…")}</>
+                      <><LoaderCircle className="h-4 w-4 animate-spin" /> {t("Creating request…")}</>
                     ) : (
-                      <><Send className="h-4 w-4" /> {t("Send support request", "የድጋፍ ጥያቄ ላክ")}</>
+                      <><Send className="h-4 w-4" /> {t("Send support request")}</>
                     )}
                   </Button>
                 </form>
@@ -330,9 +327,9 @@ export function SupportPageContent() {
       <section className="kx-section">
         <div className="container">
           <Reveal className="mx-auto max-w-2xl text-center">
-            <span className="kx-eyebrow">{t("Start with a shortcut", "በአቋራጭ ይጀምሩ")}</span>
-            <h2 className="kx-h2 mt-4">{t("Get to the right help faster", "ትክክለኛውን እገዛ በፍጥነት ያግኙ")}</h2>
-            <p className="kx-lead mt-4">{t("Pick the issue closest to yours and we’ll prepare the form for you.", "ለእርስዎ ችግር ቅርብ የሆነውን ይምረጡ እና ቅጹን እናዘጋጃለን።")}</p>
+            <span className="kx-eyebrow">{t("Start with a shortcut")}</span>
+            <h2 className="kx-h2 mt-4">{t("Get to the right help faster")}</h2>
+            <p className="kx-lead mt-4">{t("Pick the issue closest to yours and we’ll prepare the form for you.")}</p>
           </Reveal>
           <div className="mx-auto mt-12 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {topics.slice(0, 4).map((item, index) => (
@@ -345,7 +342,7 @@ export function SupportPageContent() {
                     <h3 className="mt-4 font-semibold">{item.title}</h3>
                     <p className="mt-1 flex-1 text-sm leading-6 text-muted-foreground">{item.description}</p>
                     <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-pitch-dark dark:text-pitch-light">
-                      {t("Choose this", "ይህን ይምረጡ")} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 group-active:translate-x-1" />
+                      {t("Choose this")} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 group-active:translate-x-1" />
                     </span>
                   </button>
                 </TiltCard>
@@ -360,24 +357,24 @@ export function SupportPageContent() {
           <Reveal>
             <span className="kx-tag">
               <HelpCircle className="h-4 w-4" />
-              {t("FAQ", "ተደጋጋሚ ጥያቄዎች")}
+              {t("FAQ")}
             </span>
-            <h2 className="kx-h2 mt-4">{t("Common questions", "የተለመዱ ጥያቄዎች")}</h2>
-            <p className="kx-lead mt-4 max-w-md">{t("A few quick answers before you send a request.", "ጥያቄ ከመላክዎ በፊት ጥቂት ፈጣን መልሶች።")}</p>
+            <h2 className="kx-h2 mt-4">{t("Common questions")}</h2>
+            <p className="kx-lead mt-4 max-w-md">{t("A few quick answers before you send a request.")}</p>
           </Reveal>
           <div className="space-y-3">
             {[
               {
-                q: t("Can I cancel a field booking?", "የሜዳ ማስያዣን መሰረዝ እችላለሁ?"),
-                a: t("Cancellation depends on the field operator’s policy and how close the booking is to kick-off. Include the field, date, and booking reference in your request.", "ስረዛው በሜዳ አንቀሳቃሹ ፖሊሲ እና ማስያዣው ለጨዋታው ምን ያህል እንደቀረው ይወሰናል። ሜዳውን፣ ቀኑን እና የማስያዣ ማጣቀሻውን ያካትቱ።"),
+                q: t("Can I cancel a field booking?"),
+                a: t("Cancellation depends on the field operator’s policy and how close the booking is to kick-off. Include the field, date, and booking reference in your request."),
               },
               {
-                q: t("What if a group organizer does not respond?", "የቡድን አዘጋጁ ምላሽ ካልሰጠስ?"),
-                a: t("Check your application status first. If the match is getting close, send us the group name and match date so the request can be reviewed.", "መጀመሪያ የማመልከቻዎን ሁኔታ ይፈትሹ። ጨዋታው ከቀረበ የቡድኑን ስም እና የጨዋታውን ቀን ይላኩልን።"),
+                q: t("What if a group organizer does not respond?"),
+                a: t("Check your application status first. If the match is getting close, send us the group name and match date so the request can be reviewed."),
               },
               {
-                q: t("How do I report unsafe behavior?", "አደገኛ ባህሪን እንዴት ሪፖርት አደርጋለሁ?"),
-                a: t("Choose Safety above and describe who was involved, where it happened, and when. Do not include sensitive information that is not necessary for the report.", "ከላይ ደህንነትን ይምረጡ እና ማን እንደተሳተፈ፣ የት እና መቼ እንደተከሰተ ይግለጹ። ለሪፖርቱ አስፈላጊ ያልሆነ ስሱ መረጃ አያካትቱ።"),
+                q: t("How do I report unsafe behavior?"),
+                a: t("Choose Safety above and describe who was involved, where it happened, and when. Do not include sensitive information that is not necessary for the report."),
               },
             ].map((item, index) => (
               <Reveal key={item.q} delay={index * 80}>

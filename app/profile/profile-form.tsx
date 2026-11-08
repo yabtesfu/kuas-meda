@@ -49,10 +49,10 @@ export function ProfileForm({
   const nav = navForRole(role);
   const roleLabel =
     role === "field_operator"
-      ? t("Field operator", "የሜዳ አንቀሳቃሽ")
+      ? t("Field operator")
       : role === "admin"
-        ? t("Admin", "አስተዳዳሪ")
-        : t("Player", "ተጫዋች");
+        ? t("Admin")
+        : t("Player");
 
   const [state, formAction, pending] = useActionState(updateProfile, INITIAL);
 
@@ -79,7 +79,7 @@ export function ProfileForm({
         setAvatarUrl(res.url);
         router.refresh();
       } else {
-        setAvatarError(res.error ?? t("Upload failed.", "መጫን አልተሳካም።"));
+        setAvatarError(res.error ?? t("Upload failed."));
       }
     });
   };
@@ -104,10 +104,9 @@ export function ProfileForm({
 
   return (
     <DashboardShell
-      title={t("My profile", "የእኔ መገለጫ")}
+      title={t("My profile")}
       description={t(
         "Your public football profile and reliability record.",
-        "የእርስዎ ይፋዊ የእግር ኳስ መገለጫ እና የታማኝነት መዝገብ",
       )}
       nav={nav}
     >
@@ -147,7 +146,7 @@ export function ProfileForm({
                   type="button"
                   disabled={avatarBusy}
                   onClick={() => avatarInputRef.current?.click()}
-                  title={t("Change profile picture", "የመገለጫ ፎቶ ይቀይሩ")}
+                  title={t("Change profile picture")}
                   className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full border-2 border-background bg-pitch text-white shadow-md transition-transform hover:scale-105"
                 >
                   {avatarBusy ? (
@@ -176,7 +175,7 @@ export function ProfileForm({
               </div>
               {role === "field_operator" && profile.operator_sub_city && (
                 <p className="mt-2 text-sm text-muted-foreground">
-                  {t("Covers", "የሚሸፍኑት")} {profile.operator_sub_city}
+                  {t("Covers")} {profile.operator_sub_city}
                 </p>
               )}
             </CardContent>
@@ -184,23 +183,22 @@ export function ProfileForm({
 
           <div className="grid grid-cols-1 gap-4">
             <StatCard
-              label={t("Rating", "ደረጃ")}
+              label={t("Rating")}
               value={profile.rating.toFixed(1)}
               icon={Star}
               hint={
                 profile.rating_count > 0
                   ? t(
                       `From ${profile.rating_count} review${profile.rating_count > 1 ? "s" : ""}`,
-                      `ከ${profile.rating_count} ግምገማ`,
                     )
-                  : t("No reviews yet", "እስካሁን ግምገማ የለም")
+                  : t("No reviews yet")
               }
             />
             <StatCard
-              label={t("Reliability score", "የታማኝነት ውጤት")}
+              label={t("Reliability score")}
               value={`${profile.reliability_score}%`}
               icon={ShieldCheck}
-              hint={t("On-time attendance & payments", "በሰዓቱ መገኘት እና ክፍያዎች")}
+              hint={t("On-time attendance & payments")}
             />
           </div>
         </div>
@@ -209,7 +207,7 @@ export function ProfileForm({
         <Card>
           <CardContent className="p-6">
             <h2 className="flex items-center gap-2 text-lg font-bold">
-              <Trophy className="h-5 w-5 text-pitch" /> {t("Profile details", "የመገለጫ ዝርዝሮች")}
+              <Trophy className="h-5 w-5 text-pitch" /> {t("Profile details")}
             </h2>
 
             <form action={formAction} className="mt-5 space-y-4">
@@ -225,7 +223,7 @@ export function ProfileForm({
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <Label htmlFor="name">{t("Full name", "ሙሉ ስም")}</Label>
+                  <Label htmlFor="name">{t("Full name")}</Label>
                   <Input
                     id="name"
                     name="full_name"
@@ -235,31 +233,30 @@ export function ProfileForm({
                   />
                 </div>
                 <div>
-                  <Label htmlFor="phone">{t("Phone number", "ስልክ ቁጥር")}</Label>
+                  <Label htmlFor="phone">{t("Phone number")}</Label>
                   <PhoneInput id="phone" defaultValue={profile.phone_number} />
                 </div>
               </div>
 
               <div>
-                <Label htmlFor="op-email">{t("Sign in email", "የመግቢያ ኢሜይል")}</Label>
+                <Label htmlFor="op-email">{t("Sign in email")}</Label>
                 <Input id="op-email" value={sessionUser?.email ?? ""} disabled readOnly />
                 <p className="mt-1 text-xs text-muted-foreground">
                   {t(
                     "Managed by the admin who registered you. Ask for a change from",
-                    "ያስመዘገበዎት አስተዳዳሪ ያስተዳድረዋል። ለውጥ ለመጠየቅ",
                   )}{" "}
                   <Link
                     href="/dashboard/operator/reach-admin"
                     className="font-semibold text-pitch hover:underline"
                   >
-                    {t("Reach admin", "አስተዳዳሪውን ያግኙ")}
+                    {t("Reach admin")}
                   </Link>
                   .
                 </p>
               </div>
 
               <div>
-                <Label htmlFor="username">{t("Username", "የተጠቃሚ ስም")}</Label>
+                <Label htmlFor="username">{t("Username")}</Label>
                 <div className="relative">
                   <AtSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
@@ -271,18 +268,16 @@ export function ProfileForm({
                     className="pl-9"
                     autoComplete="off"
                     spellCheck={false}
-                    placeholder={t("your.handle", "your.handle")}
+                    placeholder={t("your.handle")}
                   />
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {usernameLocked && nextChange
                     ? t(
                         `Changed recently. You can change it again on ${new Date(nextChange).toLocaleDateString()}.`,
-                        `በቅርቡ ተቀይሯል። በ${new Date(nextChange).toLocaleDateString()} እንደገና መቀየር ይችላሉ።`,
                       )
                     : t(
                         `Unique to you, and changeable once every ${USERNAME_COOLDOWN_DAYS} days.`,
-                        `የእርስዎ ብቻ ነው፣ እና በየ${USERNAME_COOLDOWN_DAYS} ቀኑ አንዴ ብቻ ይቀየራል።`,
                       )}
                 </p>
               </div>
@@ -294,11 +289,11 @@ export function ProfileForm({
                   ) : (
                     <Save className="h-4 w-4" />
                   )}
-                  {t("Save changes", "ለውጦችን አስቀምጥ")}
+                  {t("Save changes")}
                 </Button>
                 {showSaved && (
                   <span className="text-sm font-medium text-pitch">
-                    {t("Saved!", "ተቀምጧል!")}
+                    {t("Saved!")}
                   </span>
                 )}
               </div>

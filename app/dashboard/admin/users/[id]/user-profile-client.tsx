@@ -90,7 +90,7 @@ export default function AdminUserProfileClient({
     <>
       <Button asChild variant="ghost" size="sm" className="mb-4 -ml-2">
         <Link href="/dashboard/admin/users">
-          <ArrowLeft /> {t("All users", "ሁሉም ተጠቃሚዎች")}
+          <ArrowLeft /> {t("All users")}
         </Link>
       </Button>
 
@@ -114,7 +114,7 @@ export default function AdminUserProfileClient({
                       type="button"
                       onClick={() => setAvatarOpen(true)}
                       className="group relative shrink-0 overflow-hidden rounded-full outline-none focus-visible:ring-2 focus-visible:ring-pitch"
-                      aria-label={t("View profile photo", "የመገለጫ ፎቶ ይመልከቱ")}
+                      aria-label={t("View profile photo")}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -141,7 +141,7 @@ export default function AdminUserProfileClient({
                       <AccountStatusBadge status={profile.account_status} />
                       {isSelf && (
                         <span className="text-xs text-muted-foreground">
-                          {t("This is you", "ይህ እርስዎ ነዎት")}
+                          {t("This is you")}
                         </span>
                       )}
                     </div>
@@ -163,10 +163,10 @@ export default function AdminUserProfileClient({
                         {profile.rating_count > 0 && ` (${profile.rating_count})`}
                       </span>
                       <span>
-                        {t("Reliability", "ታማኝነት")} {profile.reliability_score}%
+                        {t("Reliability")} {profile.reliability_score}%
                       </span>
                       <span>
-                        {t("Joined", "የተቀላቀለው")} {formatDateTime(profile.created_at)}
+                        {t("Joined")} {formatDateTime(profile.created_at)}
                       </span>
                     </div>
                   </div>
@@ -175,7 +175,7 @@ export default function AdminUserProfileClient({
                 {banned && profile.ban_reason && (
                   <p className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
                     <span className="font-semibold">
-                      {t("Ban reason", "የእገዳ ምክንያት")}:
+                      {t("Ban reason")}:
                     </span>{" "}
                     {profile.ban_reason}
                     {profile.banned_at && (
@@ -194,7 +194,7 @@ export default function AdminUserProfileClient({
             <Card className="admin-card overflow-hidden">
               <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
                 <h2 className="flex-1 text-base font-bold">
-                  {t("Their stories", "የእነሱ ታሪኮች")}
+                  {t("Their stories")}
                 </h2>
                 <Badge variant="muted">{stories.length}</Badge>
               </div>
@@ -212,7 +212,7 @@ export default function AdminUserProfileClient({
                   </div>
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    {t("No stories posted.", "እስካሁን ታሪክ አልተለጠፈም።")}
+                    {t("No stories posted.")}
                   </p>
                 )}
               </div>
@@ -225,17 +225,17 @@ export default function AdminUserProfileClient({
               <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
                 <MessageSquare className="admin-card__icon h-4 w-4 shrink-0 text-pitch" />
                 <h2 className="flex-1 text-base font-bold">
-                  {t("Comments", "አስተያየቶች")}
+                  {t("Comments")}
                 </h2>
                 <Badge variant="muted">{authoredComments}</Badge>
               </div>
               <div className="grid gap-5 px-4 pb-5 pt-4 sm:px-5">
                 <CommentGroup
-                  title={t("On fields (public)", "በሜዳዎች ላይ (ይፋዊ)")}
-                  empty={t("No field reviews yet.", "እስካሁን የሜዳ አስተያየት የለም።")}
+                  title={t("On fields (public)")}
+                  empty={t("No field reviews yet.")}
                   rows={fieldComments.map((c) => ({
                     id: c.id,
-                    who: c.field?.name ?? t("Deleted field", "የተሰረዘ ሜዳ"),
+                    who: c.field?.name ?? t("Deleted field"),
                     href: c.field ? `/fields/${c.field.id}` : undefined,
                     score: c.score,
                     comment: c.comment,
@@ -245,15 +245,13 @@ export default function AdminUserProfileClient({
                 <CommentGroup
                   title={t(
                     "On operators (admins only see these)",
-                    "በአንቀሳቃሾች ላይ (አስተዳዳሪዎች ብቻ ያዩታል)",
                   )}
                   empty={t(
                     "No operator reviews yet.",
-                    "እስካሁን የአንቀሳቃሽ አስተያየት የለም።",
                   )}
                   rows={operatorCommentsAuthored.map((c) => ({
                     id: c.id,
-                    who: c.operator?.full_name ?? t("Deleted user", "የተሰረዘ ተጠቃሚ"),
+                    who: c.operator?.full_name ?? t("Deleted user"),
                     score: c.score,
                     comment: c.comment,
                     created_at: c.created_at,
@@ -263,15 +261,13 @@ export default function AdminUserProfileClient({
                   <CommentGroup
                     title={t(
                       "What players say about them",
-                      "ተጫዋቾች ስለ እነሱ የሚሉት",
                     )}
                     empty={t(
                       "No player reviews about them yet.",
-                      "እስካሁን ስለ እነሱ የተጻፈ አስተያየት የለም።",
                     )}
                     rows={operatorCommentsReceived.map((c) => ({
                       id: c.id,
-                      who: c.player?.full_name ?? t("Deleted user", "የተሰረዘ ተጠቃሚ"),
+                      who: c.player?.full_name ?? t("Deleted user"),
                       score: c.score,
                       comment: c.comment,
                       created_at: c.created_at,
@@ -288,7 +284,7 @@ export default function AdminUserProfileClient({
               <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
                 <ShieldAlert className="admin-card__icon h-4 w-4 shrink-0 text-muted-foreground" />
                 <h2 className="flex-1 text-base font-bold">
-                  {t("Disputes against them", "በእነሱ ላይ የቀረቡ አለመግባባቶች")}
+                  {t("Disputes against them")}
                 </h2>
                 <Badge variant={reportsAgainst.length > 0 ? "warning" : "muted"}>
                   {reportsAgainst.length}
@@ -317,7 +313,6 @@ export default function AdminUserProfileClient({
                 <p className="px-4 py-5 text-sm text-muted-foreground sm:px-5">
                   {t(
                     "No disputes involve them.",
-                    "እነሱን የሚመለከት አለመግባባት የለም።",
                   )}
                 </p>
               )}
@@ -344,7 +339,7 @@ export default function AdminUserProfileClient({
                 <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
                   <Building2 className="admin-card__icon h-4 w-4 shrink-0 text-pitch" />
                   <h2 className="flex-1 text-base font-bold">
-                    {t("Fields they run", "የሚያንቀሳቅሷቸው ሜዳዎች")}
+                    {t("Fields they run")}
                   </h2>
                   <Badge variant="muted">{fieldsRun.length}</Badge>
                 </div>
@@ -363,7 +358,7 @@ export default function AdminUserProfileClient({
                   </div>
                 ) : (
                   <p className="px-4 py-5 text-sm text-muted-foreground sm:px-5">
-                    {t("No fields assigned yet.", "እስካሁን የተመደበ ሜዳ የለም።")}
+                    {t("No fields assigned yet.")}
                   </p>
                 )}
               </Card>
@@ -442,11 +437,9 @@ function ModerationCard({
           {isSelf
             ? t(
                 "This is your own account, so there is nothing to moderate here.",
-                "ይህ የራስዎ መለያ ነው፣ ስለዚህ እዚህ የሚቆጣጠሩት ነገር የለም።",
               )
             : t(
                 "Admins can't be moderated from the dashboard.",
-                "አስተዳዳሪዎችን ከዳሽቦርዱ መቆጣጠር አይቻልም።",
               )}
         </CardContent>
       </Card>
@@ -458,7 +451,7 @@ function ModerationCard({
       <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
         <ShieldCheck className="admin-card__icon h-4 w-4 shrink-0 text-pitch" />
         <h2 className="text-base font-bold">
-          {t("Admin actions", "የአስተዳዳሪ እርምጃዎች")}
+          {t("Admin actions")}
         </h2>
       </div>
       <div className="grid gap-3 px-4 pb-5 pt-4 sm:px-5">
@@ -476,7 +469,7 @@ function ModerationCard({
               )}
             >
               <ShieldCheck className="h-4 w-4" />
-              {t("Promote to field operator", "ወደ ሜዳ አንቀሳቃሽ ከፍ ያድርጉ")}
+              {t("Promote to field operator")}
             </Button>
             {showPromote && (
               <form
@@ -488,21 +481,20 @@ function ModerationCard({
                   <ActionError message={promoteState.error} />
                 )}
                 <Label htmlFor="promote-sub-city">
-                  {t("Which sub city will they cover?", "የትኛውን ክፍለ ከተማ ይሸፍናሉ?")}
+                  {t("Which sub city will they cover?")}
                 </Label>
                 <SelectMenu
                   id="promote-sub-city"
                   name="operator_sub_city"
                   defaultValue=""
                   options={[
-                    { value: "", label: t("Choose a sub city", "ክፍለ ከተማ ይምረጡ") },
+                    { value: "", label: t("Choose a sub city") },
                     ...SUB_CITIES.map((s) => ({ value: s, label: s })),
                   ]}
                 />
                 <p className="mt-1.5 text-xs text-muted-foreground">
                   {t(
                     "They start as pending. Approve them from Field operators.",
-                    "በመጠባበቅ ላይ ይጀምራሉ። ከሜዳ አንቀሳቃሾች ገጽ ያጽድቋቸው።",
                   )}
                 </p>
                 <div className="mt-3 flex gap-2">
@@ -510,7 +502,7 @@ function ModerationCard({
                     {promotePending && (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     )}
-                    {t("Promote", "ከፍ ያድርጉ")}
+                    {t("Promote")}
                   </Button>
                   <Button
                     type="button"
@@ -518,7 +510,7 @@ function ModerationCard({
                     variant="ghost"
                     onClick={() => setShowPromote(false)}
                   >
-                    {t("Cancel", "ይቅር")}
+                    {t("Cancel")}
                   </Button>
                 </div>
               </form>
@@ -556,13 +548,12 @@ function ModerationCard({
                 <ShieldX className="h-4 w-4" />
               )}
               {confirmDemote
-                ? t("Press again to confirm", "ለማረጋገጥ እንደገና ይጫኑ")
-                : t("Demote to player", "ወደ ተጫዋች ዝቅ ያድርጉ")}
+                ? t("Press again to confirm")
+                : t("Demote to player")}
             </Button>
             <p className="mt-1.5 text-xs text-muted-foreground">
               {t(
                 "Their fields become unassigned and their operator login rights end.",
-                "ሜዳዎቻቸው ከመመደብ ይነሳሉ፣ የአንቀሳቃሽ መብታቸውም ያበቃል።",
               )}
             </p>
           </div>
@@ -587,7 +578,7 @@ function ModerationCard({
             ) : (
               <Undo2 className="h-4 w-4" />
             )}
-            {t("Lift ban", "እገዳን አንሳ")}
+            {t("Lift ban")}
           </Button>
         ) : (
           <>
@@ -598,7 +589,7 @@ function ModerationCard({
               onClick={() => setShowBan((v) => !v)}
               className="border-red-300 text-red-700 hover:bg-red-50 dark:border-red-500/40 dark:text-red-300 dark:hover:bg-red-500/10"
             >
-              <Ban className="h-4 w-4" /> {t("Ban this user", "ይህን ተጠቃሚ አግድ")}
+              <Ban className="h-4 w-4" /> {t("Ban this user")}
             </Button>
             {showBan && (
               <form
@@ -608,7 +599,7 @@ function ModerationCard({
                 <input type="hidden" name="user_id" value={profile.id} />
                 {banState.error && <ActionError message={banState.error} />}
                 <Label htmlFor="ban-reason">
-                  {t("Why are they being banned?", "ለምን እየታገዱ ነው?")}
+                  {t("Why are they being banned?")}
                 </Label>
                 <Textarea
                   id="ban-reason"
@@ -616,19 +607,17 @@ function ModerationCard({
                   required
                   placeholder={t(
                     "e.g. Repeated no shows and abusive behaviour reported by two groups.",
-                    "ለምሳሌ ተደጋጋሚ አለመገኘት እና በሁለት ቡድኖች የተዘገበ አግባብ ያልሆነ ባህሪ።",
                   )}
                 />
                 <p className="mt-1.5 text-xs text-muted-foreground">
                   {t(
                     "The user sees this reason when they log in.",
-                    "ተጠቃሚው ሲገባ ይህን ምክንያት ያያል።",
                   )}
                 </p>
                 <div className="mt-3 flex gap-2">
                   <Button type="submit" size="sm" disabled={banPending}>
                     {banPending && <Loader2 className="h-4 w-4 animate-spin" />}
-                    <Ban className="h-4 w-4" /> {t("Confirm ban", "እገዳን አረጋግጥ")}
+                    <Ban className="h-4 w-4" /> {t("Confirm ban")}
                   </Button>
                   <Button
                     type="button"
@@ -636,7 +625,7 @@ function ModerationCard({
                     variant="ghost"
                     onClick={() => setShowBan(false)}
                   >
-                    {t("Cancel", "ይቅር")}
+                    {t("Cancel")}
                   </Button>
                 </div>
               </form>
@@ -758,7 +747,7 @@ function StoryTile({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={story.image_url}
-            alt={story.caption || t("Story", "ታሪክ")}
+            alt={story.caption || t("Story")}
             className={cn("h-16 w-16 object-cover", expired && "opacity-60")}
           />
         </span>
@@ -767,9 +756,9 @@ function StoryTile({
         {story.is_highlight ? (
           <Star className="mx-auto h-3 w-3 fill-amber-400 text-amber-400" />
         ) : expired ? (
-          t("Expired", "ጊዜው አልፏል")
+          t("Expired")
         ) : (
-          t("Live", "በቀጥታ")
+          t("Live")
         )}
       </span>
     </button>
@@ -835,17 +824,17 @@ function AdminStoryViewer({
                 }
                 setDeleteError(
                   res.error ??
-                    t("Could not remove the story.", "ታሪኩን ማስወገድ አልተቻለም።"),
+                    t("Could not remove the story."),
                 );
               } catch {
                 setDeleteError(
-                  t("Could not remove the story.", "ታሪኩን ማስወገድ አልተቻለም።"),
+                  t("Could not remove the story."),
                 );
               } finally {
                 setDeleting(false);
               }
             }}
-            title={t("Remove story (moderation)", "ታሪክ አስወግድ (ቁጥጥር)")}
+            title={t("Remove story (moderation)")}
             className="rounded-full bg-black/50 p-2 text-white hover:bg-red-600"
           >
             {deleting ? (
@@ -857,7 +846,7 @@ function AdminStoryViewer({
           <button
             type="button"
             onClick={onClose}
-            aria-label={t("Close", "ዝጋ")}
+            aria-label={t("Close")}
             className="rounded-full bg-black/50 p-2 text-white hover:bg-white/20"
           >
             <X className="h-4 w-4" />
@@ -876,14 +865,14 @@ function AdminStoryViewer({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={story.image_url}
-          alt={story.caption || t("Story", "ታሪክ")}
+          alt={story.caption || t("Story")}
           className="max-h-[78vh] min-h-[240px] w-full object-contain"
         />
 
         {index > 0 && (
           <button
             type="button"
-            aria-label={t("Previous story", "የቀደመ ታሪክ")}
+            aria-label={t("Previous story")}
             onClick={() => onIndex(index - 1)}
             className="absolute inset-y-0 left-0 z-[5] flex w-1/3 items-center justify-start p-2 text-white/40 hover:text-white"
           >
@@ -893,7 +882,7 @@ function AdminStoryViewer({
         {index < stories.length - 1 && (
           <button
             type="button"
-            aria-label={t("Next story", "ቀጣይ ታሪክ")}
+            aria-label={t("Next story")}
             onClick={() => onIndex(index + 1)}
             className="absolute inset-y-0 right-0 z-[5] flex w-1/3 items-center justify-end p-2 text-white/40 hover:text-white"
           >
@@ -907,7 +896,7 @@ function AdminStoryViewer({
             {story.is_highlight ? (
               <>
                 <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                {t("Highlight", "ማድመቂያ")}
+                {t("Highlight")}
               </>
             ) : (
               <>

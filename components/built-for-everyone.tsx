@@ -63,17 +63,17 @@ export function BuiltForEveryone() {
       key: "players",
       img: "/landing-page-assets/role-bg-players.jpeg",
       position: "center 72%",
-      alt: t("Players running under a single floodlight at night", "በሌሊት በአንድ የመብራት ምሰሶ ስር የሚሮጡ ተጫዋቾች"),
-      kicker: t("01 · Play", "01 · ይጫወቱ"),
-      title: t("Just want to play?", "መጫወት ብቻ ይፈልጋሉ?"),
-      sub: t("Find a game near you without calling around.", "ሳይደውሉ በአቅራቢያዎ ጨዋታ ያግኙ።"),
+      alt: t("Players running under a single floodlight at night"),
+      kicker: t("01 · Play"),
+      title: t("Just want to play?"),
+      sub: t("Find a game near you without calling around."),
       points: [
-        { icon: Search, text: t("Browse nearby fields and open groups", "በአቅራቢያ ያሉ ሜዳዎችን እና ክፍት ቡድኖችን ይመልከቱ") },
-        { icon: Trophy, text: t("Filter by skill level and area", "በክህሎት ደረጃ እና በአካባቢ ያጣሩ") },
-        { icon: Zap, text: t("Apply to join with one tap", "በአንድ ንክኪ ለመቀላቀል ያመልክቱ") },
-        { icon: CalendarDays, text: t("Track your upcoming matches", "መጪ ጨዋታዎችዎን ይከታተሉ") },
+        { icon: Search, text: t("Browse nearby fields and open groups") },
+        { icon: Trophy, text: t("Filter by skill level and area") },
+        { icon: Zap, text: t("Apply to join with one tap") },
+        { icon: CalendarDays, text: t("Track your upcoming matches") },
       ],
-      cta: t("Find a game", "ጨዋታ ያግኙ"),
+      cta: t("Find a game"),
       ctaIcon: Zap,
       href: "/groups",
     },
@@ -81,17 +81,17 @@ export function BuiltForEveryone() {
       key: "organizers",
       img: "/landing-page-assets/role-bg-organizers.jpeg",
       position: "center 45%",
-      alt: t("Boots and a helmet in the locker room before kickoff", "ከጨዋታ በፊት በመልበሻ ክፍል ውስጥ ጫማዎች እና የራስ ቁር"),
-      kicker: t("02 · Organize", "02 · ያደራጁ"),
-      title: t("Manage your group?", "ቡድንዎን ያስተዳድራሉ?"),
-      sub: t("Keep your squad full and every match on schedule.", "ቡድንዎን ሙሉ እና እያንዳንዱን ጨዋታ በሰዓቱ ያቆዩ።"),
+      alt: t("Boots and a helmet in the locker room before kickoff"),
+      kicker: t("02 · Organize"),
+      title: t("Manage your group?"),
+      sub: t("Keep your squad full and every match on schedule."),
       points: [
-        { icon: Plus, text: t("Create and manage football groups", "የእግር ኳስ ቡድኖችን ይፍጠሩ እና ያስተዳድሩ") },
-        { icon: ShieldCheck, text: t("Approve or reject join requests", "የመቀላቀል ጥያቄዎችን ያጽድቁ ወይም ውድቅ ያድርጉ") },
-        { icon: CalendarClock, text: t("Schedule matches and track attendance", "ጨዋታዎችን ያቅዱ እና መገኘትን ይከታተሉ") },
-        { icon: Megaphone, text: t("Share updates with members", "ለአባላት ዝማኔዎችን ያጋሩ") },
+        { icon: Plus, text: t("Create and manage football groups") },
+        { icon: ShieldCheck, text: t("Approve or reject join requests") },
+        { icon: CalendarClock, text: t("Schedule matches and track attendance") },
+        { icon: Megaphone, text: t("Share updates with members") },
       ],
-      cta: t("Manage groups", "ቡድኖችን ያስተዳድሩ"),
+      cta: t("Manage groups"),
       ctaIcon: Users,
       href: "/groups/create",
     },
@@ -99,17 +99,17 @@ export function BuiltForEveryone() {
       key: "operators",
       img: "/landing-page-assets/role-bg-operators.jpeg",
       position: "center 60%",
-      alt: t("A ball on a rain soaked pitch under stadium lights", "በስታዲየም መብራቶች ስር በዝናብ በራሰ ሜዳ ላይ ያለ ኳስ"),
-      kicker: t("03 · Operate", "03 · ያስተዳድሩ"),
-      title: t("Manage a field?", "ሜዳ ያስተዳድራሉ?"),
-      sub: t("Fill your pitch fairly and see who paid at a glance.", "ሜዳዎን በፍትሃዊነት ይሙሉ፣ ማን እንደከፈለ በቅጽበት ይመልከቱ።"),
+      alt: t("A ball on a rain soaked pitch under stadium lights"),
+      kicker: t("03 · Operate"),
+      title: t("Manage a field?"),
+      sub: t("Fill your pitch fairly and see who paid at a glance."),
       points: [
-        { icon: MapPin, text: t("List your field and availability", "ሜዳዎን እና ክፍት ሰዓቶችን ይዘርዝሩ") },
-        { icon: Clock, text: t("Manage bookings and time slots", "ማስያዣዎችን እና ሰዓቶችን ያስተዳድሩ") },
-        { icon: ClipboardList, text: t("Track usage and upcoming matches", "አጠቃቀምን እና መጪ ጨዋታዎችን ይከታተሉ") },
-        { icon: Globe, text: t("Reach more nearby players", "ብዙ በአቅራቢያ ያሉ ተጫዋቾችን ይድረሱ") },
+        { icon: MapPin, text: t("List your field and availability") },
+        { icon: Clock, text: t("Manage bookings and time slots") },
+        { icon: ClipboardList, text: t("Track usage and upcoming matches") },
+        { icon: Globe, text: t("Reach more nearby players") },
       ],
-      cta: t("List your field", "ሜዳዎን ይዘርዝሩ"),
+      cta: t("List your field"),
       ctaIcon: ClipboardList,
       href: "/login",
     },
@@ -121,15 +121,14 @@ export function BuiltForEveryone() {
         <Reveal className={styles.head}>
           <DisplayTitle
             className={styles.title}
-            text={t("Built for everyone on the", "በሜዳው ላይ ላለ")}
-            accent={t("pitch", "ለሁሉም የተሰራ")}
+            text={t("Built for everyone on the")}
+            accent={t("pitch")}
             accentClassName={styles.accent}
             split
           />
           <p className={styles.lead}>
             {t(
               "Whether you play, organize, or run a field, Kuas Meda has a home for you.",
-              "ቢጫወቱ፣ ቢያደራጁ ወይም ሜዳ ቢያስተዳድሩ፣ ኳስ ሜዳ ቦታ አለው።",
             )}
           </p>
         </Reveal>

@@ -68,34 +68,30 @@ export function HowItWorks() {
   const steps: Step[] = [
     {
       icon: Search,
-      title: t("Find a field", "ሜዳ ያግኙ"),
+      title: t("Find a field"),
       desc: t(
         "Search pitches near you by sub-city, field type, and price per hour. See what is open tonight and later this week, with clear photos and details, so you always know exactly where you are heading.",
-        "በአቅራቢያዎ ያሉ ሜዳዎችን በክፍለ ከተማ፣ በሜዳ አይነት እና በሰዓት ዋጋ ይፈልጉ። ዛሬ ማታ እና በዚህ ሳምንት ክፍት የሆነውን በግልጽ ፎቶዎችና ዝርዝሮች ይመልከቱ፣ ስለዚህ የት እንደሚሄዱ ሁልጊዜ ያውቃሉ።",
       ),
     },
     {
       icon: CalendarClock,
-      title: t("Pick a slot or group", "ክፍተት ወይም ቡድን ይምረጡ"),
+      title: t("Pick a slot or group"),
       desc: t(
         "Choose a published time slot instead of racing to the gate, or join an open group that already has a game going. Filter by time, format, and skill level to find the one that fits you best.",
-        "ወደ በሩ ከመሮጥ ይልቅ የታተመ የሰዓት ክፍተት ይምረጡ፣ ወይም ጨዋታ የጀመረ ክፍት ቡድን ይቀላቀሉ። በሰዓት፣ በአይነት እና በክህሎት ደረጃ በማጣራት ለእርስዎ የሚስማማውን ያግኙ።",
       ),
     },
     {
       icon: UserPlus,
-      title: t("Apply & get accepted", "ያመልክቱ እና ይቀበሉ"),
+      title: t("Apply & get accepted"),
       desc: t(
         "Send a quick application in a couple of taps and the organizer reviews it. Once they confirm you, your spot is locked in and everyone in the game can see the final line-up.",
-        "በጥቂት ጠቅታዎች ፈጣን ማመልከቻ ይላኩ አዘጋጁም ይገመግመዋል። ካረጋገጡልዎ በኋላ ቦታዎ ተያዘ እና በጨዋታው ውስጥ ያሉ ሁሉም የመጨረሻውን ዝርዝር ማየት ይችላሉ።",
       ),
     },
     {
       icon: Trophy,
-      title: t("Show up & play", "ይምጡ እና ይጫወቱ"),
+      title: t("Show up & play"),
       desc: t(
         "Get one clear set of match details: the field, the time, your teammates, and the payment. Just show up, play your game, and rate the experience afterward so the next match runs even smoother.",
-        "አንድ ግልጽ የጨዋታ ዝርዝር ያግኙ፦ ሜዳው፣ ሰዓቱ፣ የቡድን አጋሮችዎ እና ክፍያው። ብቅ ይበሉ፣ ጨዋታዎን ይጫወቱ እና ቀጣዩ ጨዋታ የበለጠ በተሳለጠ እንዲሄድ ተሞክሮውን ደረጃ ይስጡ።",
       ),
     },
   ];
@@ -220,8 +216,8 @@ export function HowItWorks() {
     <section className="kx-section kx-canvas-light hiw-font hiw-section" id="how-it-works">
       <div className="container">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <DisplayTitle text={t("How it works", "እንዴት እንደሚሰራ")} />
-          <p className="hiw-sub">{t("Step by step", "ደረጃ በደረጃ")}</p>
+          <DisplayTitle text={t("How it works")} />
+          <p className="hiw-sub">{t("Step by step")}</p>
         </Reveal>
 
         <div ref={rootRef} className="hiw-timeline">
@@ -254,7 +250,7 @@ export function HowItWorks() {
               type="button"
               onClick={kick}
               className="hiw-kicker"
-              aria-label={t("Kick the ball", "ኳሱን ምታ")}
+              aria-label={t("Kick the ball")}
             >
               <span aria-hidden className="hiw-boot">
                 <Boot />

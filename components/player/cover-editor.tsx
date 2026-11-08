@@ -26,12 +26,12 @@ import { useT } from "@/lib/i18n";
 const OUT_W = 2400;
 const OUT_H = 750;
 
-const FILTERS: { key: string; en: string; am: string; css: string }[] = [
-  { key: "none", en: "Original", am: "የመጀመሪያ", css: "" },
-  { key: "mono", en: "Mono", am: "ሞኖ", css: "grayscale(1)" },
-  { key: "warm", en: "Warm", am: "ሙቅ", css: "sepia(0.35) saturate(1.25)" },
-  { key: "cool", en: "Cool", am: "ቀዝቃዛ", css: "saturate(1.1) hue-rotate(-12deg)" },
-  { key: "fade", en: "Fade", am: "ደብዛዛ", css: "contrast(0.85) brightness(1.08) saturate(0.85)" },
+const FILTERS: { key: string; en: string; css: string }[] = [
+  { key: "none", en: "Original", css: "" },
+  { key: "mono", en: "Mono", css: "grayscale(1)" },
+  { key: "warm", en: "Warm", css: "sepia(0.35) saturate(1.25)" },
+  { key: "cool", en: "Cool", css: "saturate(1.1) hue-rotate(-12deg)" },
+  { key: "fade", en: "Fade", css: "contrast(0.85) brightness(1.08) saturate(0.85)" },
 ];
 
 type Tab = "crop" | "filter" | "adjust";
@@ -63,10 +63,10 @@ export function CoverStudio({
     <div className="pk-modal" role="dialog" aria-modal="true">
       <div className="pk-modal__box pk-cvm">
         <div className="pk-hlm__bar">
-          <button type="button" className="pk-modal__close" onClick={onClose} aria-label={t("Close", "ዝጋ")}>
+          <button type="button" className="pk-modal__close" onClick={onClose} aria-label={t("Close")}>
             <X className="h-[15px] w-[15px]" />
           </button>
-          <h2 className="pk-hlm__title">{t("Cover photo", "የሽፋን ፎቶ")}</h2>
+          <h2 className="pk-hlm__title">{t("Cover photo")}</h2>
           <span className="w-[34px]" />
         </div>
         <div className="pk-cvm__frame">
@@ -74,7 +74,7 @@ export function CoverStudio({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={coverUrl} alt="" />
           ) : (
-            <p>{t("No cover yet. Choose a photo to start.", "ገና ሽፋን የለም። ፎቶ ይምረጡ።")}</p>
+            <p>{t("No cover yet. Choose a photo to start.")}</p>
           )}
         </div>
         <div className="pk-cvm__actions">
@@ -85,11 +85,11 @@ export function CoverStudio({
             onClick={() => setEditing(true)}
           >
             <Pencil className="h-3.5 w-3.5" />
-            {t("Edit", "አርትዕ")}
+            {t("Edit")}
           </button>
           <button type="button" className="pk-ghostbtn" disabled={busy} onClick={onPick}>
             {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ImagePlus className="h-3.5 w-3.5" />}
-            {t("Change", "ቀይር")}
+            {t("Change")}
           </button>
           <button
             type="button"
@@ -98,7 +98,7 @@ export function CoverStudio({
             onClick={onDelete}
           >
             <Trash2 className="h-3.5 w-3.5" />
-            {t("Delete", "ሰርዝ")}
+            {t("Delete")}
           </button>
         </div>
       </div>
@@ -136,7 +136,7 @@ function CoverEditor({
     const el = new Image();
     el.crossOrigin = "anonymous";
     el.onload = () => setImg(el);
-    el.onerror = () => setError(t("Could not open the cover for editing.", "ሽፋኑን ለማርትዕ መክፈት አልተቻለም።"));
+    el.onerror = () => setError(t("Could not open the cover for editing."));
     el.src = src;
   }, [src, t]);
 
@@ -186,7 +186,7 @@ function CoverEditor({
       if (!blob) throw new Error("encode failed");
       onSave(new File([blob], "cover.webp", { type: "image/webp" }));
     } catch {
-      setError(t("Could not save the edit.", "አርትዖቱን ማስቀመጥ አልተቻለም።"));
+      setError(t("Could not save the edit."));
       setSaving(false);
     }
   };
@@ -195,8 +195,8 @@ function CoverEditor({
     <div className="pk-modal" role="dialog" aria-modal="true">
       <div className="pk-modal__box pk-cve">
         <div className="pk-hlm__bar">
-          <h2 className="pk-hlm__title">{t("Edit image", "ምስል አርትዕ")}</h2>
-          <button type="button" className="pk-modal__close" onClick={onCancel} aria-label={t("Close", "ዝጋ")}>
+          <h2 className="pk-hlm__title">{t("Edit image")}</h2>
+          <button type="button" className="pk-modal__close" onClick={onCancel} aria-label={t("Close")}>
             <X className="h-[15px] w-[15px]" />
           </button>
         </div>
@@ -216,7 +216,7 @@ function CoverEditor({
                   className={tab === k ? "is-on" : ""}
                   onClick={() => setTab(k)}
                 >
-                  {k === "crop" ? t("Crop", "ቁረጥ") : k === "filter" ? t("Filter", "ማጣሪያ") : t("Adjust", "አስተካክል")}
+                  {k === "crop" ? t("Crop") : k === "filter" ? t("Filter") : t("Adjust")}
                 </button>
               ))}
             </div>
@@ -224,21 +224,21 @@ function CoverEditor({
             {tab === "crop" && (
               <>
                 <div className="pk-cve__icons">
-                  <button type="button" onClick={() => setTurns((n) => (n + 3) % 4)} aria-label={t("Rotate left", "ወደ ግራ አዙር")}>
+                  <button type="button" onClick={() => setTurns((n) => (n + 3) % 4)} aria-label={t("Rotate left")}>
                     <RotateCcw className="h-[18px] w-[18px]" />
                   </button>
-                  <button type="button" onClick={() => setTurns((n) => (n + 1) % 4)} aria-label={t("Rotate right", "ወደ ቀኝ አዙር")}>
+                  <button type="button" onClick={() => setTurns((n) => (n + 1) % 4)} aria-label={t("Rotate right")}>
                     <RotateCw className="h-[18px] w-[18px]" />
                   </button>
-                  <button type="button" onClick={() => setFlipH((v) => !v)} aria-label={t("Flip horizontal", "አግድም ገልብጥ")}>
+                  <button type="button" onClick={() => setFlipH((v) => !v)} aria-label={t("Flip horizontal")}>
                     <FlipHorizontal2 className="h-[18px] w-[18px]" />
                   </button>
-                  <button type="button" onClick={() => setFlipV((v) => !v)} aria-label={t("Flip vertical", "ቁመታዊ ገልብጥ")}>
+                  <button type="button" onClick={() => setFlipV((v) => !v)} aria-label={t("Flip vertical")}>
                     <FlipVertical2 className="h-[18px] w-[18px]" />
                   </button>
                 </div>
-                <Slider label={t("Zoom", "አጉላ")} min={1} max={3} step={0.01} value={zoom} onChange={setZoom} />
-                <Slider label={t("Rotate", "አዙር")} min={-45} max={45} step={1} value={tilt} onChange={setTilt} />
+                <Slider label={t("Zoom")} min={1} max={3} step={0.01} value={zoom} onChange={setZoom} />
+                <Slider label={t("Rotate")} min={-45} max={45} step={1} value={tilt} onChange={setTilt} />
               </>
             )}
 
@@ -255,7 +255,7 @@ function CoverEditor({
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={src} alt="" />
                     </span>
-                    {t(f.en, f.am)}
+                    {t(f.en)}
                   </button>
                 ))}
               </div>
@@ -263,8 +263,8 @@ function CoverEditor({
 
             {tab === "adjust" && (
               <>
-                <Slider label={t("Brightness", "ብሩህነት")} min={50} max={150} step={1} value={brightness} onChange={setBrightness} />
-                <Slider label={t("Contrast", "ንፅፅር")} min={50} max={150} step={1} value={contrast} onChange={setContrast} />
+                <Slider label={t("Brightness")} min={50} max={150} step={1} value={brightness} onChange={setBrightness} />
+                <Slider label={t("Contrast")} min={50} max={150} step={1} value={contrast} onChange={setContrast} />
               </>
             )}
           </div>
@@ -273,11 +273,11 @@ function CoverEditor({
         <div className="pk-cve__foot">
           {error && <p className="pk-help pk-help--error">{error}</p>}
           <button type="button" className="pk-btn pk-btn--secondary" onClick={onCancel}>
-            {t("Cancel", "ይቅር")}
+            {t("Cancel")}
           </button>
           <button type="button" className="pk-btn pk-btn--primary" onClick={save} disabled={saving || !img}>
             {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-            {t("Save changes", "ለውጦችን አስቀምጥ")}
+            {t("Save changes")}
           </button>
         </div>
       </div>

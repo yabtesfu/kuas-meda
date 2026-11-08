@@ -32,14 +32,13 @@ export default async function CreateGroupPage() {
       notifCount={notifCount}
       friendRequests={friendRequests}
       title="Create a group"
-      titleAm="ቡድን ይፍጠሩ"
     >
       <PlayerPageHead
-        title={t("Create a group", "ቡድን ይፍጠሩ")}
+        title={t("Create a group")}
         actions={
           <Link href="/groups" className="pk-ghostbtn">
             <ArrowLeft className="h-3.5 w-3.5" />
-            {t("Back to groups", "ወደ ቡድኖች ተመለስ")}
+            {t("Back to groups")}
           </Link>
         }
       />

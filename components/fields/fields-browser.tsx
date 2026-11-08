@@ -81,13 +81,13 @@ type FieldsBrowserProps = {
 };
 
 /** Translate only inside the console; the guest page keeps its English literals. */
-type Say = (en: string, am: string) => string;
+type Say = (en: string) => string;
 
-const SEGMENT_OPTIONS: { value: Segment; label: string; am: string }[] = [
-  { value: "any", label: "Any time", am: "ማንኛውም ሰዓት" },
-  { value: "morning", label: "Morning", am: "ጠዋት" },
-  { value: "afternoon", label: "Afternoon", am: "ከሰዓት" },
-  { value: "evening", label: "Evening", am: "ማታ" },
+const SEGMENT_OPTIONS: { value: Segment; label: string; }[] = [
+  { value: "any", label: "Any time", },
+  { value: "morning", label: "Morning", },
+  { value: "afternoon", label: "Afternoon", },
+  { value: "evening", label: "Evening", },
 ];
 
 type SortKey = "rec" | "near" | "open" | "cheap" | "dear" | "rated";
@@ -97,20 +97,19 @@ const MONTHS = [
   "July", "August", "September", "October", "November", "December",
 ];
 
-const AM_DAYS = ["እሁድ", "ሰኞ", "ማክሰኞ", "ረቡዕ", "ሐሙስ", "ዓርብ", "ቅዳሜ"];
 
 /** Roughly the middle of Addis, for the distance sort. */
 const CITY_CENTRE = { lat: 9.0105, lng: 38.7617 };
 
-const PAUSED_LABEL: Record<string, [string, string]> = {
-  out_of_service: ["Maintenance", "ጥገና"],
-  under_construction: ["Under construction", "በግንባታ ላይ"],
-  booked: ["Fully booked", "ሙሉ በሙሉ ተይዟል"],
+const PAUSED_LABEL: Record<string, [string]> = {
+  out_of_service: ["Maintenance"],
+  under_construction: ["Under construction"],
+  booked: ["Fully booked"],
 };
-const PAUSED_LINE: Record<string, [string, string]> = {
-  out_of_service: ["Under maintenance, bookings paused", "በጥገና ላይ፣ ማስያዝ ቆሟል"],
-  under_construction: ["Being built, not bookable yet", "በግንባታ ላይ፣ ገና አይያዝም"],
-  booked: ["Block-booked, not bookable right now", "በጅምላ ተይዟል፣ አሁን አይያዝም"],
+const PAUSED_LINE: Record<string, [string]> = {
+  out_of_service: ["Under maintenance, bookings paused"],
+  under_construction: ["Being built, not bookable yet"],
+  booked: ["Block-booked, not bookable right now"],
 };
 /** Console wording that departs from the guest literal, which stays verbatim. */
 const PAUSED_LINE_CONSOLE: Record<string, string> = {
@@ -136,7 +135,7 @@ export function FieldsBrowser({
   initialQuery = "",
 }: FieldsBrowserProps) {
   const { t, lang } = useLanguage();
-  const say: Say = (en, am) => (embedded ? t(en, am) : en);
+  const say: Say = (en) => (embedded ? t(en) : en);
   const here = usePlayerLocation()?.point ?? null;
 
   const [query, setQuery] = useState(initialQuery);
@@ -312,58 +311,58 @@ export function FieldsBrowser({
   };
 
   const dayName = (d: DayCell, i: number) => {
-    if (i === 0) return say("Today", "ዛሬ");
-    return embedded && lang === "am" ? AM_DAYS[d.weekday] : d.short;
+    if (i === 0) return say("Today");
+    return d.short;
   };
 
   const menus = [
     {
-      id: "area", title: embedded ? t("Sub city", "ክፍለ ከተማ") : "Sub-city", value: area, onPick: setArea,
+      id: "area", title: embedded ? t("Sub city") : "Sub-city", value: area, onPick: setArea,
       options: [
-        { value: "all", label: embedded ? t("All sub cities", "ሁሉም ክፍለ ከተሞች") : "All sub-cities" },
+        { value: "all", label: embedded ? t("All sub cities") : "All sub-cities" },
         ...SUB_CITIES.map((c) => ({ value: c, label: c })),
       ],
     },
     {
-      id: "size", title: say("Field size", "የሜዳ መጠን"), value: size, onPick: setSize,
+      id: "size", title: say("Field size"), value: size, onPick: setSize,
       options: [
-        { value: "all", label: say("Any size", "ማንኛውም መጠን") },
+        { value: "all", label: say("Any size") },
         ...FIELD_TYPES.map((ty) => {
           const side = Number(ty.split("v")[0]);
           const word =
-            side <= 5 ? say("small", "ትንሽ") : side <= 8 ? say("medium", "መካከለኛ") : say("large", "ትልቅ");
+            side <= 5 ? say("small") : side <= 8 ? say("medium") : say("large");
           return { value: ty, label: `${ty} ${word}` };
         }),
       ],
     },
     {
-      id: "band", title: say("Price", "ዋጋ"), value: band, onPick: setBand,
+      id: "band", title: say("Price"), value: band, onPick: setBand,
       options: [
-        { value: "all", label: say("Any price", "ማንኛውም ዋጋ") },
-        { value: "under", label: say("Under 1,000 Br", "ከ1,000 ብር በታች") },
-        { value: "mid", label: say("1,000 to 1,400 Br", "ከ1,000 እስከ 1,400 ብር") },
-        { value: "over", label: say("Over 1,400 Br", "ከ1,400 ብር በላይ") },
+        { value: "all", label: say("Any price") },
+        { value: "under", label: say("Under 1,000 Br") },
+        { value: "mid", label: say("1,000 to 1,400 Br") },
+        { value: "over", label: say("Over 1,400 Br") },
       ],
     },
     {
-      id: "rating", title: say("Rating", "ደረጃ"), value: minRating, onPick: setMinRating,
+      id: "rating", title: say("Rating"), value: minRating, onPick: setMinRating,
       options: [
-        { value: "all", label: say("Any rating", "ማንኛውም ደረጃ") },
-        { value: "4.5", label: say("4.5 and up", "4.5 እና ከዚያ በላይ") },
-        { value: "4", label: say("4.0 and up", "4.0 እና ከዚያ በላይ") },
-        { value: "3.5", label: say("3.5 and up", "3.5 እና ከዚያ በላይ") },
-        { value: "new", label: say("New fields", "አዲስ ሜዳዎች") },
+        { value: "all", label: say("Any rating") },
+        { value: "4.5", label: say("4.5 and up") },
+        { value: "4", label: say("4.0 and up") },
+        { value: "3.5", label: say("3.5 and up") },
+        { value: "new", label: say("New fields") },
       ],
     },
     {
-      id: "sort", title: say("Sort by", "ደርድር"), value: sort, onPick: (v: string) => setSort(v as SortKey),
+      id: "sort", title: say("Sort by"), value: sort, onPick: (v: string) => setSort(v as SortKey),
       options: [
-        { value: "rec", label: say("Recommended", "የሚመከር") },
-        { value: "near", label: here ? say("Nearest to you", "ለእርስዎ ቅርብ") : say("Closest to centre", "ወደ መሃል ቅርብ") },
-        { value: "open", label: say("Most open slots", "ብዙ ክፍት ሰዓት") },
-        { value: "cheap", label: say("Cheap to expensive", "ከርካሽ ወደ ውድ") },
-        { value: "dear", label: say("Expensive to cheap", "ከውድ ወደ ርካሽ") },
-        { value: "rated", label: say("Top rated", "ከፍተኛ ደረጃ") },
+        { value: "rec", label: say("Recommended") },
+        { value: "near", label: here ? say("Nearest to you") : say("Closest to centre") },
+        { value: "open", label: say("Most open slots") },
+        { value: "cheap", label: say("Cheap to expensive") },
+        { value: "dear", label: say("Expensive to cheap") },
+        { value: "rated", label: say("Top rated") },
       ],
     },
   ];
@@ -374,10 +373,10 @@ export function FieldsBrowser({
   if (embedded) {
     const whenLine =
       dayIndex === 0
-        ? t("today", "ዛሬ")
-        : t(`on ${selectedDay.short}`, `በ${AM_DAYS[selectedDay.weekday]}`);
+        ? t("today")
+        : t(`on ${selectedDay.short}`);
     const dateLine = new Date(`${selectedDay.iso}T12:00:00Z`).toLocaleDateString(
-      lang === "am" ? "am-ET" : "en-US",
+      "en-US",
       { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" },
     );
     // Tonight: every slot still open this evening across the directory.
@@ -387,16 +386,16 @@ export function FieldsBrowser({
         .map((sl) => ({ field: f, slot: sl })),
     );
     const tonightRange = tonight.length
-      ? `${shortTime(tonight.reduce((m, x) => (x.slot.start_time < m ? x.slot.start_time : m), tonight[0].slot.start_time))} ${t("to", "እስከ")} ${shortTime(tonight.reduce((m, x) => (x.slot.end_time > m ? x.slot.end_time : m), tonight[0].slot.end_time))}`
+      ? `${shortTime(tonight.reduce((m, x) => (x.slot.start_time < m ? x.slot.start_time : m), tonight[0].slot.start_time))} ${t("to")} ${shortTime(tonight.reduce((m, x) => (x.slot.end_time > m ? x.slot.end_time : m), tonight[0].slot.end_time))}`
       : "";
     const tonightPhoto = tonight.find((x) => x.field.image_url)?.field.image_url;
     const consoleMenus = menus.filter((m) => m.id !== "rating");
     // The phone's sheet holds the time of day too, since its chip row is gone.
     const sheetMenus = [
       {
-        id: "time", title: t("Time of day", "የቀን ሰዓት"), value: segment,
+        id: "time", title: t("Time of day"), value: segment,
         onPick: (v: string) => setSegment(v as Segment),
-        options: SEGMENT_OPTIONS.map((o) => ({ value: o.value, label: t(o.label, o.am) })),
+        options: SEGMENT_OPTIONS.map((o) => ({ value: o.value, label: t(o.label) })),
       },
       ...consoleMenus,
     ];
@@ -415,7 +414,7 @@ export function FieldsBrowser({
                   type="button"
                   onClick={() => setDayIndex(i)}
                   aria-pressed={on}
-                  title={`${d.label} · ${openByDay[i]} ${t("open", "ክፍት")}`}
+                  title={`${d.label} · ${openByDay[i]} ${t("open")}`}
                   className={`pk-fb__day ${on ? "is-on" : ""} ${weekend ? "is-weekend" : ""}`}
                 >
                   <small>{dayName(d, i)}</small>
@@ -433,7 +432,7 @@ export function FieldsBrowser({
                 aria-pressed={segment === seg.value}
                 className={`pk-fb__chip ${segment === seg.value ? "is-on" : ""}`}
               >
-                {t(seg.label, seg.am)}
+                {t(seg.label)}
               </button>
             ))}
           </div>
@@ -478,9 +477,9 @@ export function FieldsBrowser({
         {/* ---- the count, then the tiles ---- */}
         <div ref={resultsRef} className="pk-fb__count scroll-mt-20">
           <span>
-            {t(`${results.length} field${results.length === 1 ? "" : "s"}`, `${results.length} ሜዳዎች`)} ·{" "}
-            <b>{t(`${openToday} open ${whenLine}`, `${openToday} ${whenLine} ክፍት`)}</b>
-            {segment !== "any" && ` · ${t(`${SEGMENT_OPTIONS.find((o) => o.value === segment)!.label.toLowerCase()} only`, `${SEGMENT_OPTIONS.find((o) => o.value === segment)!.am} ብቻ`)}`}
+            {t(`${results.length} field${results.length === 1 ? "" : "s"}`)} ·{" "}
+            <b>{t(`${openToday} open ${whenLine}`)}</b>
+            {segment !== "any" && ` · ${t(`${SEGMENT_OPTIONS.find((o) => o.value === segment)!.label.toLowerCase()} only`)}`}
           </span>
           <span className="pk-fb__date">{dateLine}</span>
         </div>
@@ -499,16 +498,16 @@ export function FieldsBrowser({
                 style={tonightPhoto ? ({ "--pk-photo": `url(${tonightPhoto})` } as React.CSSProperties) : undefined}
               >
                 <span className="pk-fbt__top">
-                  <span className="pk-fbt__eyebrow">{t("Tonight", "ዛሬ ማታ")}</span>
+                  <span className="pk-fbt__eyebrow">{t("Tonight")}</span>
                   <span className="pk-fbt__go pk-fbt__go--deep" aria-hidden>
                     <ArrowUpRight className="h-[18px] w-[18px]" />
                   </span>
                 </span>
                 <span>
                   <span className="pk-fbt__big">{tonight.length}</span>
-                  <span className="pk-fbt__bigword">{t(`open slot${tonight.length === 1 ? "" : "s"}`, "ክፍት ቦታ")}</span>
+                  <span className="pk-fbt__bigword">{t(`open slot${tonight.length === 1 ? "" : "s"}`)}</span>
                   <span className="pk-fbt__range">
-                    {tonightRange} · {t(`${new Set(tonight.map((x) => x.field.id)).size} field${new Set(tonight.map((x) => x.field.id)).size === 1 ? "" : "s"}`, `${new Set(tonight.map((x) => x.field.id)).size} ሜዳዎች`)}
+                    {tonightRange} · {t(`${new Set(tonight.map((x) => x.field.id)).size} field${new Set(tonight.map((x) => x.field.id)).size === 1 ? "" : "s"}`)}
                   </span>
                 </span>
               </button>
@@ -530,7 +529,6 @@ export function FieldsBrowser({
             <p className="pk-empty__sub">
               {t(
                 "Try another day, a wider price band, or clear everything.",
-                "ሌላ ቀን፣ ሰፊ የዋጋ ክልል ይሞክሩ፣ ወይም ሁሉንም ያጽዱ።",
               )}
             </p>
             <button type="button" onClick={clearFilters} className="pk-btn pk-btn--primary pk-btn--sm">
@@ -1013,17 +1011,17 @@ function FieldTile({
         <span className="pk-fbt__name">{field.name}</span>
         <span className="pk-fbt__meta">
           {field.sub_city} · {formatBirr(field.price_per_hour)}
-          {say("/hr", "/ሰዓት")}
+          {say("/hr")}
         </span>
         <span className="pk-fbt__row">
           {paused ? (
-            <span className="pk-fbt__status is-full">{say(paused[0], paused[1])}</span>
+            <span className="pk-fbt__status is-full">{say(paused[0])}</span>
           ) : slots > 0 ? (
-            <span className="pk-fbt__status">{say(`${slots} open slot${slots === 1 ? "" : "s"}`, `${slots} ክፍት ቦታ`)}</span>
+            <span className="pk-fbt__status">{say(`${slots} open slot${slots === 1 ? "" : "s"}`)}</span>
           ) : next ? (
-            <span className="pk-fbt__status is-next">{say(`Next ${next}`, `ቀጣይ ${next}`)}</span>
+            <span className="pk-fbt__status is-next">{say(`Next ${next}`)}</span>
           ) : (
-            <span className="pk-fbt__status is-full">{say("Fully booked", "ሙሉ በሙሉ ተይዟል")}</span>
+            <span className="pk-fbt__status is-full">{say("Fully booked")}</span>
           )}
           <span className={`pk-fbt__go ${bookable ? "" : "is-dim"}`} aria-hidden>
             <ArrowUpRight className="h-[18px] w-[18px]" />

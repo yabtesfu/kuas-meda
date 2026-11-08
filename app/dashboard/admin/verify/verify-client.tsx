@@ -69,18 +69,17 @@ export default function AdminVerifyClient() {
           {loadingFactors ? (
             <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin" />
-              {t("Checking your account…", "መለያዎን በመፈተሽ ላይ…")}
+              {t("Checking your account…")}
             </div>
           ) : factorId ? (
             <form onSubmit={verify} className="grid gap-3 text-center">
               <ShieldCheck className="mx-auto h-8 w-8 text-pitch" />
               <h1 className="text-lg font-bold">
-                {t("Verify it's you", "እርስዎ መሆንዎን ያረጋግጡ")}
+                {t("Verify it's you")}
               </h1>
               <p className="text-sm text-muted-foreground">
                 {t(
                   "The admin console requires two step verification. Enter the 6 digit code from your authenticator app.",
-                  "የአስተዳዳሪ ኮንሶል ባለ ሁለት ደረጃ ማረጋገጫ ይፈልጋል። ከማረጋገጫ መተግበሪያዎ ያለውን ባለ 6 አሃዝ ኮድ ያስገቡ።",
                 )}
               </p>
               <Input
@@ -105,10 +104,10 @@ export default function AdminVerifyClient() {
               )}
               <Button type="submit" disabled={pending || code.length !== 6}>
                 {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-                {t("Verify", "አረጋግጥ")}
+                {t("Verify")}
               </Button>
               <LogoutButton variant="ghost" size="sm">
-                {t("Sign out instead", "በምትኩ ውጣ")}
+                {t("Sign out instead")}
               </LogoutButton>
             </form>
           ) : (
@@ -117,11 +116,10 @@ export default function AdminVerifyClient() {
               <p className="text-sm text-muted-foreground">
                 {t(
                   "We couldn't load your authenticator. Sign out and log in again.",
-                  "ማረጋገጫዎን መጫን አልቻልንም። ወጥተው እንደገና ይግቡ።",
                 )}
               </p>
               <LogoutButton variant="outline" size="sm">
-                {t("Sign out", "ውጣ")}
+                {t("Sign out")}
               </LogoutButton>
             </div>
           )}

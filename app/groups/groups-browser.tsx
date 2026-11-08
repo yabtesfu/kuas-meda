@@ -22,13 +22,13 @@ import type { GroupWithRelations, SkillLevel } from "@/types/database";
 
 // The console filters. Picks inside one group are OR, groups are AND, so
 // Weekend plus Saturday plus Evening means Saturday evening.
-const DAYS: [number, string, string][] = [
-  [1, "Mon", "ሰኞ"], [2, "Tue", "ማክ"], [3, "Wed", "ረቡ"], [4, "Thu", "ሐሙ"], [5, "Fri", "ዓር"], [6, "Sat", "ቅዳ"], [0, "Sun", "እሁ"],
+const DAYS: [number, string][] = [
+  [1, "Mon"], [2, "Tue"], [3, "Wed"], [4, "Thu"], [5, "Fri"], [6, "Sat"], [0, "Sun"],
 ];
 const WEEKEND = [6, 0];
 const WEEKDAYS = [1, 2, 3, 4, 5];
-const TIMES: [string, string, string][] = [
-  ["morning", "Morning", "ጠዋት"], ["afternoon", "Afternoon", "ከሰዓት"], ["evening", "Evening", "ማታ"], ["night", "Night", "ሌሊት"],
+const TIMES: [string, string][] = [
+  ["morning", "Morning"], ["afternoon", "Afternoon"], ["evening", "Evening"], ["night", "Night"],
 ];
 const PRICES = [100, 200, 300, 500];
 type Sort = "match" | "soon" | "cheap" | "spots";
@@ -117,18 +117,18 @@ export function GroupsBrowser({
   const skillOptions = (
     <>
       <option value="all">
-        {t("Any skill level", "ማንኛውም የክህሎት ደረጃ")}
+        {t("Any skill level")}
       </option>
-      <option value="beginner">{t("Beginner", "ጀማሪ")}</option>
-      <option value="intermediate">{t("Intermediate", "መካከለኛ")}</option>
-      <option value="advanced">{t("Advanced", "የተራቀቀ")}</option>
-      <option value="mixed">{t("Mixed level", "የተቀላቀለ ደረጃ")}</option>
+      <option value="beginner">{t("Beginner")}</option>
+      <option value="intermediate">{t("Intermediate")}</option>
+      <option value="advanced">{t("Advanced")}</option>
+      <option value="mixed">{t("Mixed level")}</option>
     </>
   );
   const availabilityOptions = (
     <>
-      <option value="all">{t("All groups", "ሁሉም ቡድኖች")}</option>
-      <option value="open">{t("Has open spots", "ክፍት ቦታ ያለው")}</option>
+      <option value="all">{t("All groups")}</option>
+      <option value="open">{t("Has open spots")}</option>
     </>
   );
 
@@ -173,16 +173,16 @@ export function GroupsBrowser({
       setDays((d) => (on ? d.filter((x) => !set.includes(x)) : [...d.filter((x) => !set.includes(x)), ...set]));
     // The chip row and the sheet drive the same picks.
     const chips: [string, boolean, () => void][] = [
-      [t("All", "ሁሉም"), !filtering, reset],
+      [t("All"), !filtering, reset],
       ...sizeOptions.map((sz) => [sz, sizes.includes(sz), () => setSizes((v) => toggle(v, sz))] as [string, boolean, () => void]),
-      [t("Evening", "ማታ"), times.includes("evening"), () => setTimes((v) => toggle(v, "evening"))],
-      [t("Weekend", "ቅዳሜና እሁድ"), weekendOn, () => toggleDays(WEEKEND, weekendOn)],
-      [t("Has spots", "ክፍት ቦታ ያለው"), spots, () => setSpots((v) => !v)],
+      [t("Evening"), times.includes("evening"), () => setTimes((v) => toggle(v, "evening"))],
+      [t("Weekend"), weekendOn, () => toggleDays(WEEKEND, weekendOn)],
+      [t("Has spots"), spots, () => setSpots((v) => !v)],
     ];
     const sheetMenus = [
       {
         id: "day",
-        title: t("Day", "ቀን"),
+        title: t("Day"),
         values: [...days.map(String), ...(weekdaysOn ? ["weekdays"] : []), ...(weekendOn ? ["weekend"] : [])],
         onPick: (v: string) => {
           if (v === "weekdays") toggleDays(WEEKDAYS, weekdaysOn);
@@ -195,23 +195,23 @@ export function GroupsBrowser({
           }
         },
         options: [
-          { value: "weekdays", label: t("Weekdays", "የስራ ቀናት") },
-          { value: "weekend", label: t("Weekend", "ቅዳሜና እሁድ") },
-          ...DAYS.map(([n, en, am]) => ({ value: String(n), label: t(en, am) })),
+          { value: "weekdays", label: t("Weekdays") },
+          { value: "weekend", label: t("Weekend") },
+          ...DAYS.map(([n, en]) => ({ value: String(n), label: t(en) })),
         ],
       },
-      { id: "time", title: t("Time", "ሰዓት"), values: times, onPick: (v: string) => setTimes((x) => toggle(x, v)), options: TIMES.map(([v, en, am]) => ({ value: v, label: t(en, am) })) },
-      { id: "size", title: t("Field size", "የሜዳ መጠን"), values: sizes, onPick: (v: string) => setSizes((x) => toggle(x, v)), options: sizeOptions.map((sz) => ({ value: sz, label: sz })) },
-      { id: "skill", title: t("Skill level", "የክህሎት ደረጃ"), values: skills, onPick: (v: string) => setSkills((x) => toggle(x, v)), options: Object.entries(SKILL_LABEL).map(([k, v]) => ({ value: k, label: t(...v) })) },
-      { id: "area", title: t("Area", "አካባቢ"), values: areas, onPick: (v: string) => setAreas((x) => toggle(x, v)), options: areaOptions.map((a) => ({ value: a, label: a })) },
-      { id: "price", title: t("Price per player", "ለአንድ ተጫዋች ዋጋ"), value: priceMax == null ? "all" : String(priceMax), onPick: (v: string) => setPriceMax(v === "all" ? null : Number(v)), options: [{ value: "all", label: t("Any price", "ማንኛውም ዋጋ") }, ...PRICES.map((n) => ({ value: String(n), label: t(`Up to ${formatBirr(n)}`, `እስከ ${formatBirr(n)}`) }))] },
-      { id: "spots", title: t("Spots", "ቦታዎች"), values: spots ? ["open"] : [], onPick: () => setSpots((v) => !v), options: [{ value: "open", label: t("Has open spots", "ክፍት ቦታ ያለው") }] },
-      { id: "sort", title: t("Sort by", "ደርድር በ"), value: sort, onPick: (v: string) => setSort(v as Sort), options: [{ value: "match", label: t("Best match", "ምርጥ ተዛማጅ") }, { value: "soon", label: t("Soonest", "በቅርቡ") }, { value: "cheap", label: t("Cheapest", "ርካሽ") }, { value: "spots", label: t("Most spots", "ብዙ ቦታ") }] },
+      { id: "time", title: t("Time"), values: times, onPick: (v: string) => setTimes((x) => toggle(x, v)), options: TIMES.map(([v, en]) => ({ value: v, label: t(en) })) },
+      { id: "size", title: t("Field size"), values: sizes, onPick: (v: string) => setSizes((x) => toggle(x, v)), options: sizeOptions.map((sz) => ({ value: sz, label: sz })) },
+      { id: "skill", title: t("Skill level"), values: skills, onPick: (v: string) => setSkills((x) => toggle(x, v)), options: Object.entries(SKILL_LABEL).map(([k, v]) => ({ value: k, label: t(v) })) },
+      { id: "area", title: t("Area"), values: areas, onPick: (v: string) => setAreas((x) => toggle(x, v)), options: areaOptions.map((a) => ({ value: a, label: a })) },
+      { id: "price", title: t("Price per player"), value: priceMax == null ? "all" : String(priceMax), onPick: (v: string) => setPriceMax(v === "all" ? null : Number(v)), options: [{ value: "all", label: t("Any price") }, ...PRICES.map((n) => ({ value: String(n), label: t(`Up to ${formatBirr(n)}`) }))] },
+      { id: "spots", title: t("Spots"), values: spots ? ["open"] : [], onPick: () => setSpots((v) => !v), options: [{ value: "open", label: t("Has open spots") }] },
+      { id: "sort", title: t("Sort by"), value: sort, onPick: (v: string) => setSort(v as Sort), options: [{ value: "match", label: t("Best match") }, { value: "soon", label: t("Soonest") }, { value: "cheap", label: t("Cheapest") }, { value: "spots", label: t("Most spots") }] },
     ].filter((m) => m.options.length > 0);
     const [lead, ...rest] = rows;
     const day = (iso: string, opts: Intl.DateTimeFormatOptions) =>
-      new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === "am" ? "am-ET" : "en-US", { ...opts, timeZone: "UTC" });
-    const level = (g: GroupWithRelations) => (SKILL_LABEL[g.skill_level] ? t(...SKILL_LABEL[g.skill_level]) : g.skill_level);
+      new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { ...opts, timeZone: "UTC" });
+    const level = (g: GroupWithRelations) => (SKILL_LABEL[g.skill_level] ? t(SKILL_LABEL[g.skill_level]) : g.skill_level);
     const names = (g: GroupWithRelations) =>
       (g.members ?? []).filter((m) => m.status === "active" && m.player?.full_name).map((m) => m.player!.full_name);
 
@@ -223,21 +223,20 @@ export function GroupsBrowser({
               <Users className="h-5 w-5" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="pk-gb__mine-kicker">{t("Your group", "የእርስዎ ቡድን")}</span>
+              <span className="pk-gb__mine-kicker">{t("Your group")}</span>
               <span className="pk-gb__mine-title">{myGroup.title}</span>
               <span className="pk-gb__mine-meta">
                 {myGroup.next_match?.slot
                   ? t(
                       `Next match ${day(myGroup.next_match.slot.date, { weekday: "short", month: "short", day: "numeric" })} · ${shortTime(myGroup.next_match.slot.start_time)}`,
-                      `ቀጣይ ጨዋታ ${day(myGroup.next_match.slot.date, { weekday: "short", month: "short", day: "numeric" })} · ${shortTime(myGroup.next_match.slot.start_time)}`,
                     )
-                  : t("No match booked yet", "ገና ጨዋታ አልተያዘም")}
+                  : t("No match booked yet")}
                 {" · "}
-                {t(`${myGroup.current_players} of ${myGroup.max_players} players`, `${myGroup.current_players} ከ${myGroup.max_players} ተጫዋቾች`)}
+                {t(`${myGroup.current_players} of ${myGroup.max_players} players`)}
               </span>
             </span>
             <span className="pk-btn pk-btn--primary pk-btn--sm">
-              {t("Open group", "ቡድኑን ይክፈቱ")} <span aria-hidden>→</span>
+              {t("Open group")} <span aria-hidden>→</span>
             </span>
           </Link>
         )}
@@ -248,8 +247,8 @@ export function GroupsBrowser({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("Search groups, fields or areas", "ቡድን፣ ሜዳ ወይም አካባቢ ይፈልጉ")}
-              aria-label={t("Search groups", "ቡድኖችን ይፈልጉ")}
+              placeholder={t("Search groups, fields or areas")}
+              aria-label={t("Search groups")}
             />
           </label>
           <FilterSheet
@@ -259,7 +258,7 @@ export function GroupsBrowser({
             count={count}
             onToggle={() => setSheetOpen((v) => !v)}
             onClear={reset}
-            label={t("Clear filters", "ማጣሪያዎችን ያጽዱ")}
+            label={t("Clear filters")}
             embedded
             always
           />
@@ -275,7 +274,7 @@ export function GroupsBrowser({
         {(hits.length > 0 || searching) && (
           <section className="pk-gb__players" aria-live="polite">
             <p className="pk-card__meta m-0 mb-2 flex items-center gap-2">
-              {t("Players", "ተጫዋቾች")}
+              {t("Players")}
               {searching && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             </p>
             {hits.length > 0 && (
@@ -303,12 +302,12 @@ export function GroupsBrowser({
                           {lead.organizer.full_name}
                         </Link>
                       ) : (
-                        t("Organizer", "አዘጋጅ")
+                        t("Organizer")
                       )}
                     </p>
                     <p className="pk-gb__sub">
-                      {t("Organizer", "አዘጋጅ")}
-                      {lead.organizer ? ` · ${t(`${lead.organizer.reliability_score}% reliable`, `${lead.organizer.reliability_score}% ታማኝ`)}` : ""}
+                      {t("Organizer")}
+                      {lead.organizer ? ` · ${t(`${lead.organizer.reliability_score}% reliable`)}` : ""}
                       {" · "}
                       {level(lead)}
                     </p>
@@ -316,15 +315,15 @@ export function GroupsBrowser({
                 </div>
                 {myGroup?.id === lead.id ? (
                   <Link href={`/groups/${lead.id}`} className="pk-btn pk-btn--secondary pk-gb__apply">
-                    {t("Your group", "የእርስዎ ቡድን")}
+                    {t("Your group")}
                   </Link>
                 ) : myGroup ? (
                   <span className="pk-btn pk-btn--secondary pk-gb__apply is-disabled" aria-disabled="true">
-                    {t("You're in another group", "በሌላ ቡድን ውስጥ ነዎት")}
+                    {t("You're in another group")}
                   </span>
                 ) : (
                   <Link href={`/groups/${lead.id}`} className="pk-btn pk-btn--primary pk-gb__apply">
-                    {t("Apply", "ያመልክቱ")}
+                    {t("Apply")}
                   </Link>
                 )}
               </div>
@@ -335,13 +334,13 @@ export function GroupsBrowser({
                 <span aria-hidden className="pk-gb__scrim" />
                 <span className="pk-gb__when">
                   {lead.slot
-                    ? `${day(lead.slot.date, { weekday: "short" })} · ${shortTime(lead.slot.start_time)} ${t("to", "እስከ")} ${shortTime(lead.slot.end_time)}`
-                    : t("No match booked yet", "ገና ጨዋታ አልተያዘም")}
+                    ? `${day(lead.slot.date, { weekday: "short" })} · ${shortTime(lead.slot.start_time)} ${t("to")} ${shortTime(lead.slot.end_time)}`
+                    : t("No match booked yet")}
                 </span>
                 <span className="pk-gb__caption">
                   <b>{lead.title}</b>
                   <small>
-                    {lead.field?.name} · {lead.field?.sub_city} · {formatBirr(lead.price_per_player)} {t("per player", "ለአንድ ተጫዋች")}
+                    {lead.field?.name} · {lead.field?.sub_city} · {formatBirr(lead.price_per_player)} {t("per player")}
                   </small>
                 </span>
               </Link>
@@ -356,11 +355,11 @@ export function GroupsBrowser({
                     </span>
                   )}
                   <span>
-                    {t(`${lead.current_players} of ${lead.max_players} joined`, `${lead.current_players} ከ${lead.max_players} ተቀላቅለዋል`)} ·{" "}
-                    <b>{t(`${lead.max_players - lead.current_players} spot${lead.max_players - lead.current_players === 1 ? "" : "s"} left`, `${lead.max_players - lead.current_players} ቦታ ቀርቷል`)}</b>
+                    {t(`${lead.current_players} of ${lead.max_players} joined`)} ·{" "}
+                    <b>{t(`${lead.max_players - lead.current_players} spot${lead.max_players - lead.current_players === 1 ? "" : "s"} left`)}</b>
                   </span>
                 </div>
-                <span className="pk-ring" title={t("Match score", "የተዛማጅነት ውጤት")}>
+                <span className="pk-ring" title={t("Match score")}>
                   <svg viewBox="0 0 46 46" aria-hidden>
                     <circle className="pk-ring__track" cx="23" cy="23" r="19" />
                     <circle className="pk-ring__fill" cx="23" cy="23" r="19" style={{ strokeDasharray: `${(((lead.match_score ?? 0) / 100) * 119.4).toFixed(1)} 119.4` }} />
@@ -390,11 +389,11 @@ export function GroupsBrowser({
                         <span className="pk-gb__title">{g.title}</span>
                         <span className="pk-gb__meta">
                           {g.field?.name}
-                          {g.slot ? ` · ${shortTime(g.slot.start_time)} ${t("to", "እስከ")} ${shortTime(g.slot.end_time)}` : ` · ${t("No match booked yet", "ገና ጨዋታ አልተያዘም")}`} · {formatBirr(g.price_per_player)}
+                          {g.slot ? ` · ${shortTime(g.slot.start_time)} ${t("to")} ${shortTime(g.slot.end_time)}` : ` · ${t("No match booked yet")}`} · {formatBirr(g.price_per_player)}
                         </span>
                         <span className="pk-gb__line">
-                          <b>{t(`${g.match_score ?? 0}% match`, `${g.match_score ?? 0}% ተዛማጅ`)}</b> · {level(g)} ·{" "}
-                          {t(`${g.current_players} of ${g.max_players}`, `${g.current_players} ከ${g.max_players}`)}
+                          <b>{t(`${g.match_score ?? 0}% match`)}</b> · {level(g)} ·{" "}
+                          {t(`${g.current_players} of ${g.max_players}`)}
                         </span>
                       </span>
                       <span className="pk-gb__go" aria-hidden>
@@ -408,22 +407,22 @@ export function GroupsBrowser({
           </div>
         ) : (
           <div className="pk-empty">
-            <p className="pk-empty__title">{t("No groups match your filters yet.", "እስካሁን ከማጣሪያዎችዎ ጋር የሚዛመድ ቡድን የለም")}</p>
+            <p className="pk-empty__title">{t("No groups match your filters yet.")}</p>
             <p className="pk-empty__sub">
               {query || filtering
-                ? t("Widen the search, or start the game yourself.", "ፍለጋውን ያስፉ፣ ወይም ጨዋታውን እራስዎ ይጀምሩ።")
-                : t("Nothing is open right now. New groups go up daily.", "አሁን ክፍት የለም። አዲስ ቡድኖች በየቀኑ ይወጣሉ።")}
+                ? t("Widen the search, or start the game yourself.")
+                : t("Nothing is open right now. New groups go up daily.")}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2">
               {(query || filtering) && (
                 <button type="button" onClick={() => { setQuery(""); reset(); }} className="pk-btn pk-btn--secondary pk-btn--sm">
                   <RotateCcw className="h-3.5 w-3.5" />
-                  {t("Clear filters", "ማጣሪያዎችን ያጽዱ")}
+                  {t("Clear filters")}
                 </button>
               )}
               <Link href="/groups/create" className="pk-btn pk-btn--primary pk-btn--sm">
                 <Plus className="h-3.5 w-3.5" />
-                {t("Create a group", "ቡድን ይፍጠሩ")}
+                {t("Create a group")}
               </Link>
             </div>
           </div>
@@ -440,28 +439,26 @@ export function GroupsBrowser({
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
               <span className="kx-eyebrow kx-eyebrow--on-dark">
-                {t("Open directory", "ክፍት ማውጫ")}
+                {t("Open directory")}
               </span>
               <h1 className="kx-display mt-5 text-white">
-                {t("Open football groups", "ክፍት የእግር ኳስ ቡድኖች")}
+                {t("Open football groups")}
               </h1>
               <p className="kx-lead mt-5 text-white/70">
                 {t(
                   "Join a game that fits you. Each group shows a",
-                  "የሚስማማዎትን ጨዋታ ይቀላቀሉ። እያንዳንዱ ቡድን",
                 )}{" "}
                 <span className="font-medium text-white">
-                  {t("match score", "የተዛማጅነት ውጤት")}
+                  {t("match score")}
                 </span>{" "}
                 {t(
                   "based on distance, skill level, reliability and timing.",
-                  "ያሳያል፣ ይህም በርቀት፣ በክህሎት ደረጃ፣ በአስተማማኝነት እና በጊዜ ላይ የተመሠረተ ነው",
                 )}
               </p>
             </div>
             <Button asChild size="lg" variant="outline" className="shrink-0">
               <Link href="/groups/create">
-                <Plus className="h-4 w-4" /> {t("Create a group", "ቡድን ይፍጠሩ")}
+                <Plus className="h-4 w-4" /> {t("Create a group")}
               </Link>
             </Button>
           </div>
@@ -475,9 +472,9 @@ export function GroupsBrowser({
           <div className="inline-flex items-center gap-2 rounded-full bg-pitch-100 px-4 py-2 text-sm text-pitch-dark dark:bg-pitch/15 dark:text-pitch-light">
             <Sparkles className="h-4 w-4 shrink-0" />
             <span>
-              {t("Sorted by best match for", "በተሻለ ተዛማጅነት የተደረደረ ለ")}{" "}
+              {t("Sorted by best match for")}{" "}
               <strong>{playerName}</strong>{" "}
-              {t(`(${playerSkill} level)`, `(${playerSkill} ደረጃ)`)}
+              {t(`(${playerSkill} level)`)}
             </span>
           </div>
 
@@ -488,7 +485,6 @@ export function GroupsBrowser({
               <Input
                 placeholder={t(
                   "Search groups, fields or areas…",
-                  "ቡድን፣ ሜዳ ወይም አካባቢ ይፈልጉ…",
                 )}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -511,7 +507,7 @@ export function GroupsBrowser({
 
           <div className="mb-8 mt-6">
             <Badge variant="muted">
-              {t(`${filtered.length} groups`, `${filtered.length} ቡድኖች`)}
+              {t(`${filtered.length} groups`)}
             </Badge>
           </div>
 
@@ -529,7 +525,6 @@ export function GroupsBrowser({
             <div className="rounded-2xl border border-dashed border-border bg-card/60 py-20 text-center text-muted-foreground">
               {t(
                 "No groups match your filters yet.",
-                "እስካሁን ከማጣሪያዎችዎ ጋር የሚዛመድ ቡድን የለም",
               )}
             </div>
           )}

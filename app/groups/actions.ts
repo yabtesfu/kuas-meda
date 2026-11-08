@@ -131,7 +131,8 @@ export async function applyToGroup(
   }
 
   revalidatePath(`/groups/${group_id}`);
-  revalidatePath("/applications");
+  revalidatePath("/dashboard/player/matches");
+  revalidatePath("/network");
   return { ok: true };
 }
 
@@ -156,7 +157,8 @@ async function call(fn: string, args: Record<string, unknown>, groupId?: string)
 
 export async function respondToApplication(groupId: string, applicationId: string, accept: boolean) {
   const res = await call("respond_to_application", { application: applicationId, accept }, groupId);
-  revalidatePath("/applications");
+  revalidatePath("/dashboard/player/matches");
+  revalidatePath("/network");
   return { ok: res.ok, error: res.error };
 }
 
@@ -166,7 +168,8 @@ export async function withdrawApplication(applicationId: string): Promise<void> 
   if (!supabase) return;
 
   await supabase.from("group_applications").delete().eq("id", applicationId);
-  revalidatePath("/applications");
+  revalidatePath("/dashboard/player/matches");
+  revalidatePath("/network");
 }
 
 export async function inviteToGroup(groupId: string, playerId: string) {

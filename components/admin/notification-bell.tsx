@@ -54,7 +54,6 @@ export function NotificationBell({
   dot = false,
   storageKey = DEFAULT_SEEN_KEY,
   emptyHint,
-  emptyHintAm,
 }: {
   notifications: AdminNotification[];
   className?: string;
@@ -66,7 +65,6 @@ export function NotificationBell({
   storageKey?: string;
   /** What the empty state promises will land here; defaults to the admin copy. */
   emptyHint?: string;
-  emptyHintAm?: string;
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -137,8 +135,8 @@ export function NotificationBell({
         aria-haspopup="dialog"
         aria-label={
           unread > 0
-            ? t(`Notifications, ${unread} new`, `ማሳወቂያዎች፣ ${unread} አዲስ`)
-            : t("Notifications", "ማሳወቂያዎች")
+            ? t(`Notifications, ${unread} new`)
+            : t("Notifications")
         }
         className={cn("relative", className)}
       >
@@ -156,13 +154,13 @@ export function NotificationBell({
       {open && (
         <div
           role="dialog"
-          aria-label={t("Notifications", "ማሳወቂያዎች")}
+          aria-label={t("Notifications")}
           style={{ "--bell-top": `${panelTop}px` } as React.CSSProperties}
           className="admin-overlay__panel absolute right-0 top-[calc(100%+0.5rem)] z-50 w-[min(21rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-border bg-card shadow-[0_24px_60px_-24px_rgba(11,18,32,0.45)] max-sm:fixed max-sm:inset-x-3 max-sm:top-[var(--bell-top)] max-sm:w-auto dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)]"
         >
           <div className="flex items-center gap-2 border-b border-border px-4 py-3">
             <p className="text-sm font-bold">
-              {t("Notifications", "ማሳወቂያዎች")}
+              {t("Notifications")}
             </p>
             {notifications.length > 0 && (
               <span className="rounded-full bg-muted px-2 py-0.5 text-[0.68rem] font-semibold text-muted-foreground">
@@ -172,7 +170,7 @@ export function NotificationBell({
             <button
               type="button"
               onClick={() => setOpen(false)}
-              aria-label={t("Close", "ዝጋ")}
+              aria-label={t("Close")}
               className="ml-auto rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <X className="h-4 w-4" />
@@ -196,7 +194,7 @@ export function NotificationBell({
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-[0.82rem] font-semibold leading-snug">
-                        {t(n.title, n.titleAm)}
+                        {t(n.title)}
                       </span>
                       <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">
                         {n.body}
@@ -232,12 +230,11 @@ export function NotificationBell({
             <div className="px-4 py-8 text-center">
               <Bell className="mx-auto h-6 w-6 text-muted-foreground/50" />
               <p className="mt-2 text-sm font-semibold">
-                {t("You are all caught up", "ሁሉንም ጨርሰዋል")}
+                {t("You are all caught up")}
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 {t(
                   emptyHint ?? "Support messages, operator approvals and disputes land here.",
-                  emptyHintAm ?? "የድጋፍ መልዕክቶች፣ የአንቀሳቃሽ ማጽደቅ እና አለመግባባቶች እዚህ ይደርሳሉ።",
                 )}
               </p>
             </div>

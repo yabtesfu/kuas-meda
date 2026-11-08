@@ -17,26 +17,24 @@ export default async function AdminAboutPage() {
   const { t } = await getServerT();
   return (
     <DashboardShell
-      title={t("About us", "ስለ እኛ")}
+      title={t("About us")}
       editorial
       description={t(
         "What Kuas Meda promises players and field operators.",
-        "ኳስ ሜዳ ለተጫዋቾች እና ለሜዳ አንቀሳቃሾች ምን እንደሚያረጋግጥ።",
       )}
     >
       <div className="about-shopify-type overflow-hidden rounded-[1.25rem]">
         <AboutStory />
       </div>
       <AboutDoors
-        title={t("The platform runs from your console.", "መድረኩ ከኮንሶልዎ ይሰራል።")}
+        title={t("The platform runs from your console.")}
         text={t(
           "Fields, operators, players and disputes, in one place.",
-          "ሜዳዎች፣ አንቀሳቃሾች፣ ተጫዋቾች እና አለመግባባቶች፣ በአንድ ቦታ።",
         )}
-        primary={{ href: "/dashboard/admin", label: t("Open the console", "ኮንሶሉን ይክፈቱ") }}
+        primary={{ href: "/dashboard/admin", label: t("Open the console") }}
         secondary={{
           href: "/dashboard/admin/operators",
-          label: t("Field operators", "የሜዳ አንቀሳቃሾች"),
+          label: t("Field operators"),
         }}
       />
     </DashboardShell>

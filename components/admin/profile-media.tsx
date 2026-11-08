@@ -93,7 +93,7 @@ export function AvatarLightbox({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={url}
-          alt={t(`${name}'s profile photo`, `የ${name} መገለጫ ፎቶ`)}
+          alt={t(`${name}'s profile photo`)}
           className="max-h-[78vh] w-full rounded-2xl object-contain"
         />
         <div className="mt-3 flex items-center justify-between gap-2">
@@ -112,12 +112,12 @@ export function AvatarLightbox({
               ) : (
                 <Download className="h-4 w-4" />
               )}
-              {t("Save photo", "ፎቶ አስቀምጥ")}
+              {t("Save photo")}
             </button>
             <button
               type="button"
               onClick={onClose}
-              aria-label={t("Close", "ዝጋ")}
+              aria-label={t("Close")}
               className="rounded-full bg-white/10 p-2.5 text-white hover:bg-white/20"
             >
               <X className="h-4 w-4" />

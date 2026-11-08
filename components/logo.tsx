@@ -57,21 +57,18 @@ export function LogoMark({
 }
 
 /**
- * Full lockup used in the header/footer: mark + wordmark. With `showAmharic`
- * it also shows the Amharic name beneath.
+ * Full lockup used in the header/footer: mark + wordmark.
  */
 export function Logo({
   className,
   href = "/",
   markClassName = "h-9 w-9",
   wordClassName = "text-lg",
-  showAmharic = false,
 }: {
   className?: string;
   href?: string;
   markClassName?: string;
   wordClassName?: string;
-  showAmharic?: boolean;
 }) {
   return (
     <Link
@@ -85,11 +82,6 @@ export function Logo({
         <span className={cn("tracking-tight", wordClassName)}>
           Kuas<span className="text-pitch">Meda</span>
         </span>
-        {showAmharic && (
-          <span className="font-ethiopic text-[0.7em] font-medium tracking-wide text-muted-foreground">
-            ኳስ ሜዳ
-          </span>
-        )}
       </span>
     </Link>
   );

@@ -38,7 +38,7 @@ export function SupportWidget({
       )}
     >
       <LifeBuoy className="h-4 w-4" />
-      {t("Support", "ድጋፍ")}
+      {t("Support")}
     </Link>
   );
 }

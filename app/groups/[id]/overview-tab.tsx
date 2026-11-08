@@ -84,7 +84,7 @@ export function OverviewTab(props: GroupTabsProps & { onTab: (tab: GroupTab) => 
   };
 
   const day = (iso: string) =>
-    new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === "am" ? "am-ET" : "en-US", {
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", {
       weekday: "long",
       month: "short",
       day: "numeric",
@@ -93,7 +93,7 @@ export function OverviewTab(props: GroupTabsProps & { onTab: (tab: GroupTab) => 
   const members = page.members
     .filter((m) => m.status === "active")
     .sort((a, b) => rank(a) - rank(b) || (a.player?.full_name ?? "").localeCompare(b.player?.full_name ?? ""));
-  const skill = SKILL_LABEL[group.skill_level] ? t(...SKILL_LABEL[group.skill_level]) : group.skill_level;
+  const skill = SKILL_LABEL[group.skill_level] ? t(SKILL_LABEL[group.skill_level]) : group.skill_level;
   const spots = group.max_players - group.current_players;
 
   return (
@@ -107,17 +107,17 @@ export function OverviewTab(props: GroupTabsProps & { onTab: (tab: GroupTab) => 
                 <CalendarClock className="h-3.5 w-3.5" />
               </span>
               <div>
-                <h2 className="pk-card__title">{t("Next match", "ቀጣይ ጨዋታ")}</h2>
+                <h2 className="pk-card__title">{t("Next match")}</h2>
                 <p className="pk-card__desc">
                   {next?.slot
-                    ? `${day(next.slot.date)} · ${next.slot.start_time.slice(0, 5)} ${t("to", "እስከ")} ${next.slot.end_time.slice(0, 5)}`
-                    : t("No match booked yet", "ገና ጨዋታ አልተያዘም")}
+                    ? `${day(next.slot.date)} · ${next.slot.start_time.slice(0, 5)} ${t("to")} ${next.slot.end_time.slice(0, 5)}`
+                    : t("No match booked yet")}
                 </p>
               </div>
             </div>
             {next?.booking && (
               <span className={cn("pk-badge", next.booking.status === "approved" ? "pk-badge--success" : "pk-badge--warning")}>
-                {next.booking.status === "approved" ? t("Confirmed", "ተረጋግጧል") : t("Waiting for the field", "ሜዳውን በመጠበቅ ላይ")}
+                {next.booking.status === "approved" ? t("Confirmed") : t("Waiting for the field")}
               </span>
             )}
           </div>
@@ -133,13 +133,12 @@ export function OverviewTab(props: GroupTabsProps & { onTab: (tab: GroupTab) => 
                 <span>
                   {t(
                     `${nextCall.inCount} in, ${nextCall.outCount} out, ${Math.max(0, nextCall.memberCount - nextCall.inCount - nextCall.outCount)} not answered`,
-                    `${nextCall.inCount} ይመጣሉ፣ ${nextCall.outCount} አይመጡም፣ ${Math.max(0, nextCall.memberCount - nextCall.inCount - nextCall.outCount)} አልመለሱም`,
                   )}
                 </span>
               </p>
               <div className="pk-gp__row">
                 {role && !nextCall.started && (
-                  <span className="inline-flex gap-2" role="group" aria-label={t("Are you coming?", "ይመጣሉ?")}>
+                  <span className="inline-flex gap-2" role="group" aria-label={t("Are you coming?")}>
                     <button
                       type="button"
                       className={cn("pk-btn pk-btn--sm", nextCall.mine === "in" ? "pk-btn--primary" : "pk-btn--secondary")}
@@ -148,7 +147,7 @@ export function OverviewTab(props: GroupTabsProps & { onTab: (tab: GroupTab) => 
                       onClick={() => act.run(() => respondToMatch(group.id, next.id, "in"))}
                     >
                       <Check className="h-3.5 w-3.5" />
-                      {t("I'm in", "እመጣለሁ")}
+                      {t("I'm in")}
                     </button>
                     <button
                       type="button"
@@ -158,7 +157,7 @@ export function OverviewTab(props: GroupTabsProps & { onTab: (tab: GroupTab) => 
                       onClick={() => act.run(() => respondToMatch(group.id, next.id, "out"))}
                     >
                       <X className="h-3.5 w-3.5" />
-                      {t("I'm out", "አልመጣም")}
+                      {t("I'm out")}
                     </button>
                   </span>
                 )}
@@ -167,11 +166,11 @@ export function OverviewTab(props: GroupTabsProps & { onTab: (tab: GroupTab) => 
                     {nextCall.memberCount - nextCall.inCount - nextCall.outCount > 0 && (
                       <button type="button" className="pk-ghostbtn" disabled={act.pending} onClick={() => act.run(() => remindCallup(group.id, next.id))}>
                         <BellRing className="h-3.5 w-3.5" />
-                        {t("Remind the rest", "ቀሪዎቹን ያስታውሱ")}
+                        {t("Remind the rest")}
                       </button>
                     )}
                     <button type="button" className="pk-ghostbtn" disabled={act.pending} onClick={() => act.run(() => cancelMatch(group.id, next.id))}>
-                      {t("Cancel match", "ጨዋታውን ይሰርዙ")}
+                      {t("Cancel match")}
                     </button>
                   </>
                 )}
@@ -180,13 +179,13 @@ export function OverviewTab(props: GroupTabsProps & { onTab: (tab: GroupTab) => 
           ) : (
             <p className="pk-help !mt-1">
               {manager
-                ? t("Book a slot below and everyone in the group gets the call up.", "ከታች ሰዓት ያስይዙ፣ በቡድኑ ውስጥ ያሉ ሁሉ ጥሪ ይደርሳቸዋል።")
-                : t("The owner or an admin books the group's matches.", "የቡድኑን ጨዋታዎች የሚያስይዙት ባለቤቱ ወይም አስተዳዳሪ ናቸው።")}
+                ? t("Book a slot below and everyone in the group gets the call up.")
+                : t("The owner or an admin books the group's matches.")}
             </p>
           )}
           {page.upcoming.length > 1 && (
             <button type="button" className="pk-gp__more" onClick={() => props.onTab("matches")}>
-              {t(`${page.upcoming.length - 1} more booked`, `${page.upcoming.length - 1} ተጨማሪ ተይዘዋል`)} <span aria-hidden>→</span>
+              {t(`${page.upcoming.length - 1} more booked`)} <span aria-hidden>→</span>
             </button>
           )}
         </section>
@@ -199,30 +198,30 @@ export function OverviewTab(props: GroupTabsProps & { onTab: (tab: GroupTab) => 
                 <>
                   <button type="button" className={cn("pk-btn pk-btn--sm", panel === "book" ? "pk-btn--primary" : "pk-btn--secondary")} aria-expanded={panel === "book"} onClick={() => toggle("book")}>
                     <CalendarPlus className="h-3.5 w-3.5" />
-                    {t("Book a match", "ጨዋታ ያስይዙ")}
+                    {t("Book a match")}
                   </button>
                   <button type="button" className={cn("pk-btn pk-btn--sm", panel === "invite" ? "pk-btn--primary" : "pk-btn--secondary")} aria-expanded={panel === "invite"} onClick={() => toggle("invite")}>
                     <UserPlus className="h-3.5 w-3.5" />
-                    {t("Invite friends", "ጓደኞችን ይጋብዙ")}
+                    {t("Invite friends")}
                   </button>
                 </>
               )}
               {owner && (
                 <button type="button" className={cn("pk-btn pk-btn--sm", panel === "edit" ? "pk-btn--primary" : "pk-btn--secondary")} aria-expanded={panel === "edit"} onClick={() => toggle("edit")}>
                   <Pencil className="h-3.5 w-3.5" />
-                  {t("Edit", "ያርትዑ")}
+                  {t("Edit")}
                 </button>
               )}
               {role && !owner && (
                 <button type="button" className="pk-btn pk-btn--sm pk-btn--secondary" aria-expanded={panel === "leave"} onClick={() => toggle("leave")}>
                   <LogOut className="h-3.5 w-3.5" />
-                  {t("Leave group", "ከቡድኑ ይውጡ")}
+                  {t("Leave group")}
                 </button>
               )}
               {owner && (
                 <button type="button" className="pk-btn pk-btn--sm pk-btn--secondary pk-gp__danger" aria-expanded={panel === "delete"} onClick={() => toggle("delete")}>
                   <Trash2 className="h-3.5 w-3.5" />
-                  {t("Delete group", "ቡድኑን ይሰርዙ")}
+                  {t("Delete group")}
                 </button>
               )}
               {!role && <JoinControls {...props} />}
@@ -236,12 +235,11 @@ export function OverviewTab(props: GroupTabsProps & { onTab: (tab: GroupTab) => 
                 <p className="pk-help !mt-0">
                   {t(
                     "You can join another group once you leave. Any dues you owe here must be paid first.",
-                    "ከወጡ በኋላ ሌላ ቡድን መቀላቀል ይችላሉ። እዚህ ያለብዎት ክፍያ መጀመሪያ መከፈል አለበት።",
                   )}
                 </p>
                 <button type="button" className="pk-btn pk-btn--sm pk-btn--danger" disabled={act.pending} onClick={() => act.run(() => leaveGroup(group.id))}>
                   {act.pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  {t("Leave the group", "ከቡድኑ ይውጡ")}
+                  {t("Leave the group")}
                 </button>
               </div>
             )}
@@ -257,7 +255,7 @@ export function OverviewTab(props: GroupTabsProps & { onTab: (tab: GroupTab) => 
               <Users className="h-3.5 w-3.5" />
             </span>
             <h2 className="pk-card__title">
-              {t(`Members ${members.length} of ${group.max_players}`, `አባላት ${members.length} ከ${group.max_players}`)}
+              {t(`Members ${members.length} of ${group.max_players}`)}
             </h2>
           </div>
           <div className="pk-friends pk-gp__members">
@@ -289,12 +287,12 @@ export function OverviewTab(props: GroupTabsProps & { onTab: (tab: GroupTab) => 
             <span className="pk-card__icon">
               <Info className="h-3.5 w-3.5" />
             </span>
-            <h2 className="pk-card__title">{t("About this group", "ስለዚህ ቡድን")}</h2>
+            <h2 className="pk-card__title">{t("About this group")}</h2>
           </div>
           {group.description && <p className="pk-gp__about">{group.description}</p>}
           <dl className="pk-gp__facts">
             <div>
-              <dt>{t("Field", "ሜዳ")}</dt>
+              <dt>{t("Field")}</dt>
               <dd>
                 <Link href={`/fields/${group.field_id}`} className="pk-playerlink">
                   {group.field?.name} · {group.field?.sub_city}
@@ -302,21 +300,21 @@ export function OverviewTab(props: GroupTabsProps & { onTab: (tab: GroupTab) => 
               </dd>
             </div>
             <div>
-              <dt>{t("Level", "ደረጃ")}</dt>
+              <dt>{t("Level")}</dt>
               <dd>{skill}</dd>
             </div>
             <div>
-              <dt>{t("Per player", "ለአንድ ተጫዋች")}</dt>
+              <dt>{t("Per player")}</dt>
               <dd>{formatBirr(group.price_per_player)}</dd>
             </div>
             <div>
-              <dt>{t("Spots", "ቦታዎች")}</dt>
-              <dd>{spots > 0 ? t(`${spots} open`, `${spots} ክፍት`) : t("Full", "ሞልቷል")}</dd>
+              <dt>{t("Spots")}</dt>
+              <dd>{spots > 0 ? t(`${spots} open`) : t("Full")}</dd>
             </div>
           </dl>
           {!role && (
             <div className="pk-gp__score">
-              <span className="pk-ring" title={t("Match score", "የተዛማጅነት ውጤት")}>
+              <span className="pk-ring" title={t("Match score")}>
                 <svg viewBox="0 0 46 46" aria-hidden>
                   <circle className="pk-ring__track" cx="23" cy="23" r="19" />
                   <circle className="pk-ring__fill" cx="23" cy="23" r="19" style={{ strokeDasharray: `${((props.score / 100) * 119.4).toFixed(1)} 119.4` }} />
@@ -324,7 +322,7 @@ export function OverviewTab(props: GroupTabsProps & { onTab: (tab: GroupTab) => 
                 <small>{props.score}%</small>
               </span>
               <span className="pk-help !mt-0">
-                {t("Your match score: distance, skill, reliability and timing.", "የተዛማጅነት ውጤትዎ፦ ርቀት፣ ክህሎት፣ አስተማማኝነት እና ጊዜ።")}
+                {t("Your match score: distance, skill, reliability and timing.")}
               </span>
             </div>
           )}
@@ -340,10 +338,10 @@ function JoinControls({ page, myApplication, inAnotherGroup }: GroupTabsProps) {
   const { t } = useLanguage();
   const { group } = page;
   if (inAnotherGroup) {
-    return <span className="pk-help !mt-0">{t("You're in another group. Leave it to join this one.", "በሌላ ቡድን ውስጥ ነዎት። ይህን ለመቀላቀል መጀመሪያ ከዚያ ይውጡ።")}</span>;
+    return <span className="pk-help !mt-0">{t("You're in another group. Leave it to join this one.")}</span>;
   }
   if (myApplication?.status === "pending") {
-    return <span className="pk-badge pk-badge--warning">{t("Application sent", "ማመልከቻ ተልኳል")}</span>;
+    return <span className="pk-badge pk-badge--warning">{t("Application sent")}</span>;
   }
   const full = group.current_players >= group.max_players || group.status !== "recruiting";
   return <ApplyToGroup groupId={group.id} full={full} embedded />;
@@ -375,17 +373,17 @@ function MemberRow({
   const owner = viewerRole === "captain";
   const canRemove = !self && member.role_in_group !== "captain" && (owner || (viewerRole === "admin" && member.role_in_group === "player"));
   const canRole = owner && !self && member.role_in_group !== "captain";
-  const player = member.player ?? ({ id: member.player_id, full_name: t("Player", "ተጫዋች"), username: null, avatar_url: null, reliability_score: 0 } as unknown as Profile);
+  const player = member.player ?? ({ id: member.player_id, full_name: t("Player"), username: null, avatar_url: null, reliability_score: 0 } as unknown as Profile);
   const badge =
     member.role_in_group === "captain" ? (
       <span className="pk-badge pk-badge--warning">
         <Crown className="h-3 w-3" />
-        {t("Owner", "ባለቤት")}
+        {t("Owner")}
       </span>
     ) : member.role_in_group === "admin" ? (
       <span className="pk-badge pk-badge--muted">
         <Shield className="h-3 w-3" />
-        {t("Admin", "አስተዳዳሪ")}
+        {t("Admin")}
       </span>
     ) : null;
   const fs = friendStates[member.player_id];
@@ -395,11 +393,11 @@ function MemberRow({
       <FriendRow player={player}>
         {badge}
         {self ? (
-          <span className="pk-badge pk-badge--muted">{t("You", "እርስዎ")}</span>
+          <span className="pk-badge pk-badge--muted">{t("You")}</span>
         ) : (
           <>
             {phone && (
-              <a href={`tel:${phone}`} className="pk-btn pk-btn--secondary pk-btn--sm" aria-label={t(`Call ${player.full_name}`, `${player.full_name}ን ይደውሉ`)}>
+              <a href={`tel:${phone}`} className="pk-btn pk-btn--secondary pk-btn--sm" aria-label={t(`Call ${player.full_name}`)}>
                 <Phone className="h-3.5 w-3.5" />
                 {phone}
               </a>
@@ -409,7 +407,7 @@ function MemberRow({
           </>
         )}
         {(canRemove || canRole) && (
-          <button type="button" className="pk-roundbtn pk-roundbtn--sm" aria-expanded={open} aria-label={t("Manage member", "አባሉን ያስተዳድሩ")} onClick={() => setOpen((v) => !v)}>
+          <button type="button" className="pk-roundbtn pk-roundbtn--sm" aria-expanded={open} aria-label={t("Manage member")} onClick={() => setOpen((v) => !v)}>
             <MoreHorizontal className="h-4 w-4" />
           </button>
         )}
@@ -421,17 +419,17 @@ function MemberRow({
               {member.role_in_group === "admin" ? (
                 <>
                   <button type="button" className="pk-btn pk-btn--sm pk-btn--secondary" disabled={act.pending} onClick={() => act.run(() => setMemberRole(groupId, member.player_id, "player"))}>
-                    {t("Remove admin", "አስተዳዳሪነቱን ያንሱ")}
+                    {t("Remove admin")}
                   </button>
                   <button type="button" className="pk-btn pk-btn--sm pk-btn--secondary" disabled={act.pending} onClick={() => act.run(() => transferOwnership(groupId, member.player_id))}>
                     <Crown className="h-3.5 w-3.5" />
-                    {t("Hand over ownership", "ባለቤትነቱን ያስተላልፉ")}
+                    {t("Hand over ownership")}
                   </button>
                 </>
               ) : (
                 <button type="button" className="pk-btn pk-btn--sm pk-btn--secondary" disabled={act.pending} onClick={() => act.run(() => setMemberRole(groupId, member.player_id, "admin"))}>
                   <Shield className="h-3.5 w-3.5" />
-                  {t("Make admin", "አስተዳዳሪ ያድርጉ")}
+                  {t("Make admin")}
                 </button>
               )}
             </div>
@@ -439,13 +437,13 @@ function MemberRow({
           {canRemove && (
             <div className="grid gap-2">
               <label className="pk-label" htmlFor={`rm-${member.id}`}>
-                {t("Why are they leaving the group? They see this.", "ለምን ከቡድኑ ይወጣሉ? ያዩታል።")}
+                {t("Why are they leaving the group? They see this.")}
               </label>
               <textarea id={`rm-${member.id}`} className="pk-input pk-input--area" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} />
               <div>
                 <button type="button" className="pk-btn pk-btn--sm pk-btn--danger" disabled={act.pending || !reason.trim()} onClick={() => act.run(() => removeMember(groupId, member.player_id, reason))}>
                   {act.pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  {t("Remove from the group", "ከቡድኑ ያስወግዱ")}
+                  {t("Remove from the group")}
                 </button>
               </div>
             </div>
@@ -470,15 +468,15 @@ function BookPanel({
   const slots = fields.find((f) => f.id === fieldId)?.slots ?? [];
   const [slotId, setSlotId] = useState("");
   const day = (iso: string) =>
-    new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === "am" ? "am-ET" : "en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 
   if (fields.length === 0) {
-    return <p className="pk-help">{t("No field has an open slot right now.", "አሁን ክፍት ሰዓት ያለው ሜዳ የለም።")}</p>;
+    return <p className="pk-help">{t("No field has an open slot right now.")}</p>;
   }
   return (
     <div className="pk-gp__panel pk-gp__book">
       <div>
-        <label className="pk-label" htmlFor="book-field">{t("Field", "ሜዳ")}</label>
+        <label className="pk-label" htmlFor="book-field">{t("Field")}</label>
         <div className="relative">
           <select id="book-field" className="pk-input appearance-none !pr-9" value={fieldId} onChange={(e) => { setFieldId(e.target.value); setSlotId(""); }}>
             {fields.map((f) => (
@@ -491,13 +489,13 @@ function BookPanel({
         </div>
       </div>
       <div>
-        <label className="pk-label" htmlFor="book-slot">{t("Slot", "ሰዓት")}</label>
+        <label className="pk-label" htmlFor="book-slot">{t("Slot")}</label>
         <div className="relative">
           <select id="book-slot" className="pk-input appearance-none !pr-9" value={slotId} onChange={(e) => setSlotId(e.target.value)}>
-            <option value="">{slots.length ? t("Pick a slot", "ሰዓት ይምረጡ") : t("No open slots on this field", "በዚህ ሜዳ ክፍት ሰዓት የለም")}</option>
+            <option value="">{slots.length ? t("Pick a slot") : t("No open slots on this field")}</option>
             {slots.map((s) => (
               <option key={s.id} value={s.id}>
-                {day(s.date)} · {s.start_time.slice(0, 5)} {t("to", "እስከ")} {s.end_time.slice(0, 5)} · {formatBirr(s.price)}
+                {day(s.date)} · {s.start_time.slice(0, 5)} {t("to")} {s.end_time.slice(0, 5)} · {formatBirr(s.price)}
               </option>
             ))}
           </select>
@@ -505,12 +503,12 @@ function BookPanel({
         </div>
       </div>
       <p className="pk-help !mt-0">
-        {t("The field's operator confirms the booking. Everyone in the group gets the call up now.", "የሜዳው አንቀሳቃሽ ማስያዣውን ያረጋግጣሉ። በቡድኑ ያሉ ሁሉ አሁን ጥሪ ይደርሳቸዋል።")}
+        {t("The field's operator confirms the booking. Everyone in the group gets the call up now.")}
       </p>
       <div>
         <button type="button" className="pk-btn pk-btn--sm pk-btn--primary" disabled={!slotId || act.pending} onClick={() => act.run(() => bookMatch(group.id, slotId), onDone)}>
           {act.pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          {t("Book this match", "ይህን ጨዋታ ያስይዙ")}
+          {t("Book this match")}
         </button>
       </div>
     </div>
@@ -537,8 +535,8 @@ function InvitePanel({ page, inviteFriends }: GroupTabsProps) {
   if (inviteFriends.length === 0) {
     return (
       <p className="pk-help">
-        {t("Invites go to your friends. ", "ግብዣ የሚላከው ለጓደኞችዎ ነው። ")}
-        <Link href="/friends" className="pk-playerlink">{t("Find friends", "ጓደኞችን ያግኙ")}</Link>
+        {t("Invites go to your friends. ")}
+        <Link href="/network" className="pk-playerlink">{t("Find friends")}</Link>
       </p>
     );
   }
@@ -551,17 +549,17 @@ function InvitePanel({ page, inviteFriends }: GroupTabsProps) {
           return (
             <FriendRow key={player.id} player={player}>
               {inGroup === "this" ? (
-                <span className="pk-badge pk-badge--success">{t("Member", "አባል")}</span>
+                <span className="pk-badge pk-badge--success">{t("Member")}</span>
               ) : inGroup === "other" ? (
-                <span className="pk-badge pk-badge--muted">{t("In a group", "በቡድን ውስጥ")}</span>
+                <span className="pk-badge pk-badge--muted">{t("In a group")}</span>
               ) : isInvited ? (
-                <button type="button" className="pk-btn pk-btn--sm pk-btn--secondary" disabled={busy || !inviteId} title={t("Cancel invite", "ግብዣውን ይሰርዙ")} onClick={() => inviteId && run(() => cancelInvite(page.group.id, inviteId), player.id, false)}>
-                  {t("Invited", "ተጋብዘዋል")}
+                <button type="button" className="pk-btn pk-btn--sm pk-btn--secondary" disabled={busy || !inviteId} title={t("Cancel invite")} onClick={() => inviteId && run(() => cancelInvite(page.group.id, inviteId), player.id, false)}>
+                  {t("Invited")}
                 </button>
               ) : (
                 <button type="button" className="pk-btn pk-btn--sm pk-btn--primary" disabled={busy} onClick={() => run(() => inviteToGroup(page.group.id, player.id), player.id, true)}>
                   <UserPlus className="h-3.5 w-3.5" />
-                  {t("Invite", "ይጋብዙ")}
+                  {t("Invite")}
                 </button>
               )}
             </FriendRow>
@@ -593,21 +591,21 @@ function EditPanel({
       }}
     >
       <div>
-        <label className="pk-label" htmlFor="ed-title">{t("Name", "ስም")}</label>
+        <label className="pk-label" htmlFor="ed-title">{t("Name")}</label>
         <input id="ed-title" name="title" className="pk-input" defaultValue={group.title} required maxLength={80} />
       </div>
       <div>
-        <label className="pk-label" htmlFor="ed-about">{t("About", "ስለ ቡድኑ")}</label>
+        <label className="pk-label" htmlFor="ed-about">{t("About")}</label>
         <textarea id="ed-about" name="description" className="pk-input pk-input--area" defaultValue={group.description ?? ""} maxLength={500} />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label className="pk-label" htmlFor="ed-skill">{t("Level", "ደረጃ")}</label>
+          <label className="pk-label" htmlFor="ed-skill">{t("Level")}</label>
           <div className="relative">
             <select id="ed-skill" name="skill_level" className="pk-input appearance-none !pr-9" defaultValue={group.skill_level}>
               {Object.entries(SKILL_LABEL).map(([k, v]) => (
                 <option key={k} value={k}>
-                  {t(...v)}
+                  {t(v)}
                 </option>
               ))}
             </select>
@@ -615,21 +613,21 @@ function EditPanel({
           </div>
         </div>
         <div>
-          <label className="pk-label" htmlFor="ed-max">{t("Max players", "ከፍተኛ ተጫዋቾች")}</label>
+          <label className="pk-label" htmlFor="ed-max">{t("Max players")}</label>
           <input id="ed-max" name="max_players" type="number" min={Math.max(2, group.current_players)} max={40} className="pk-input" defaultValue={group.max_players} />
         </div>
       </div>
       <label className="pk-switchrow">
         <span className="min-w-0">
-          <span className="pk-switchrow__label">{t("Accepting applications", "ማመልከቻ ይቀበላል")}</span>
-          <span className="pk-help">{t("Off keeps the group out of new players' way. Invites still work.", "ሲጠፋ ቡድኑ ለአዲስ ተጫዋቾች አይታይም። ግብዣ ግን ይሰራል።")}</span>
+          <span className="pk-switchrow__label">{t("Accepting applications")}</span>
+          <span className="pk-help">{t("Off keeps the group out of new players' way. Invites still work.")}</span>
         </span>
         <input type="checkbox" name="recruiting" defaultChecked={group.status === "recruiting"} className="pk-gp__check" />
       </label>
       <div>
         <button type="submit" className="pk-btn pk-btn--sm pk-btn--primary" disabled={act.pending}>
           {act.pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          {t("Save", "ያስቀምጡ")}
+          {t("Save")}
         </button>
       </div>
     </form>
@@ -644,17 +642,16 @@ function DeletePanel({ title, groupId, act }: { title: string; groupId: string; 
       <p className="pk-help !mt-0">
         {t(
           "Everyone is freed, booked matches are cancelled and the chat becomes read only. This can't be undone.",
-          "ሁሉም ነፃ ይሆናሉ፣ የተያዙ ጨዋታዎች ይሰረዛሉ፣ ውይይቱም ለንባብ ብቻ ይሆናል። ይህ ሊቀለበስ አይችልም።",
         )}
       </p>
       <label className="pk-label" htmlFor="del-title">
-        {t(`Type ${title} to confirm`, `ለማረጋገጥ ${title} ይጻፉ`)}
+        {t(`Type ${title} to confirm`)}
       </label>
       <input id="del-title" className="pk-input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
       <div>
         <button type="button" className="pk-btn pk-btn--sm pk-btn--danger" disabled={act.pending || typed.trim() !== title.trim()} onClick={() => act.run(() => deleteGroup(groupId, typed))}>
           {act.pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          {t("Delete the group", "ቡድኑን ይሰርዙ")}
+          {t("Delete the group")}
         </button>
       </div>
     </div>

@@ -41,16 +41,16 @@ export function FieldPhotosInput({
     const next = [...photos];
     for (const file of Array.from(incoming)) {
       if (!file.type.startsWith("image/")) {
-        notes.push(t(`${file.name} is not an image.`, `${file.name} ምስል አይደለም።`));
+        notes.push(t(`${file.name} is not an image.`));
         continue;
       }
       if (file.size > MAX_BYTES) {
-        notes.push(t(`${file.name} is over 8MB.`, `${file.name} ከ8MB በላይ ነው።`));
+        notes.push(t(`${file.name} is over 8MB.`));
         continue;
       }
       if (next.some((f) => f.name === file.name && f.size === file.size)) continue;
       if (next.length >= MAX_PHOTOS) {
-        notes.push(t(`Up to ${MAX_PHOTOS} photos.`, `እስከ ${MAX_PHOTOS} ፎቶዎች።`));
+        notes.push(t(`Up to ${MAX_PHOTOS} photos.`));
         break;
       }
       next.push(file);
@@ -66,9 +66,9 @@ export function FieldPhotosInput({
   return (
     <div className="sm:col-span-2">
       <Label>
-        {t("Field photos", "የሜዳ ፎቶዎች")}{" "}
+        {t("Field photos")}{" "}
         <span className="font-normal text-muted-foreground">
-          {t("the first photo is the card", "የመጀመሪያው ፎቶ ካርዱ ነው")}
+          {t("the first photo is the card")}
         </span>
       </Label>
 
@@ -106,10 +106,10 @@ export function FieldPhotosInput({
       >
         <ImagePlus className="h-6 w-6" />
         <span className="font-medium">
-          {t("Upload photos", "ፎቶዎችን ይጫኑ")}
+          {t("Upload photos")}
         </span>
         <span className="text-xs">
-          {t("Click or drag & drop. They upload when you confirm", "ጠቅ ያድርጉ ወይም ይጎትቱ። ሲያረጋግጡ ይጫናሉ")}
+          {t("Click or drag & drop. They upload when you confirm")}
         </span>
       </button>
 
@@ -135,7 +135,7 @@ export function FieldPhotosInput({
               />
               {i === 0 && (
                 <span className="absolute left-1.5 top-1.5 rounded-full bg-pitch px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-                  {t("Card", "ካርድ")}
+                  {t("Card")}
                 </span>
               )}
               <div className="absolute right-1.5 top-1.5 flex gap-1">
@@ -143,7 +143,7 @@ export function FieldPhotosInput({
                   <button
                     type="button"
                     onClick={() => makeCard(i)}
-                    title={t("Use as card image", "እንደ ካርድ ምስል ተጠቀም")}
+                    title={t("Use as card image")}
                     className="rounded-full bg-black/60 p-1.5 text-white opacity-0 transition-opacity hover:bg-pitch group-hover:opacity-100"
                   >
                     <Star className="h-3 w-3" />
@@ -152,7 +152,7 @@ export function FieldPhotosInput({
                 <button
                   type="button"
                   onClick={() => removeAt(i)}
-                  title={t("Remove", "አስወግድ")}
+                  title={t("Remove")}
                   className="rounded-full bg-black/60 p-1.5 text-white opacity-0 transition-opacity hover:bg-red-600 group-hover:opacity-100"
                 >
                   <X className="h-3 w-3" />

@@ -124,9 +124,9 @@ export default function AdminFieldsClient({
   );
 
   const statusBuckets: { key: StatusBucket; label: string }[] = [
-    { key: "available", label: t("Available", "ክፍት") },
-    { key: "booked", label: t("Booked", "ተይዟል") },
-    { key: "down", label: t("Down", "ዝግ") },
+    { key: "available", label: t("Available") },
+    { key: "booked", label: t("Booked") },
+    { key: "down", label: t("Down") },
   ];
 
   const q = search.trim().toLowerCase();
@@ -218,24 +218,24 @@ export default function AdminFieldsClient({
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder={t("Search fields", "ሜዳዎችን ይፈልጉ")}
+          placeholder={t("Search fields")}
           className="pl-9"
-          aria-label={t("Search fields", "ሜዳዎችን ይፈልጉ")}
+          aria-label={t("Search fields")}
         />
       </div>
 
       <div>
         <p className="mb-2 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-          {t("Sort", "ቅደም ተከተል")}
+          {t("Sort")}
         </p>
         <SelectMenu
-          aria-label={t("Sort fields", "ሜዳዎችን ደርድር")}
+          aria-label={t("Sort fields")}
           value={sort}
           onChange={(v) => setSort(v as typeof sort)}
           options={[
-            { value: "price-asc", label: t("Price: low to high", "ዋጋ፣ ከዝቅ ወደ ከፍ") },
-            { value: "price-desc", label: t("Price: high to low", "ዋጋ፣ ከከፍ ወደ ዝቅ") },
-            { value: "name", label: t("Name", "በስም") },
+            { value: "price-asc", label: t("Price: low to high") },
+            { value: "price-desc", label: t("Price: high to low") },
+            { value: "name", label: t("Name") },
           ]}
           className="h-9 text-[0.8rem]"
         />
@@ -243,7 +243,7 @@ export default function AdminFieldsClient({
 
       <div>
         <p className="mb-2 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-          {t("Sub city", "ክፍለ ከተማ")}
+          {t("Sub city")}
         </p>
         {subCityList.map((c) => (
           <CheckRow
@@ -258,7 +258,7 @@ export default function AdminFieldsClient({
 
       <div>
         <p className="mb-2 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-          {t("Status", "ሁኔታ")}
+          {t("Status")}
         </p>
         {statusBuckets.map((st) => (
           <CheckRow
@@ -273,7 +273,7 @@ export default function AdminFieldsClient({
 
       <div>
         <p className="mb-2.5 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-          {t("Field type", "የሜዳ አይነት")}
+          {t("Field type")}
         </p>
         <div className="flex flex-wrap gap-2">
           {FIELD_TYPES.map((ty) => {
@@ -300,10 +300,10 @@ export default function AdminFieldsClient({
 
       <div>
         <p className="mb-2 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-          {t("Assignment", "ምደባ")}
+          {t("Assignment")}
         </p>
         <CheckRow
-          label={t("Unassigned only", "ያልተመደቡ ብቻ")}
+          label={t("Unassigned only")}
           count={unassigned}
           checked={unassignedOnly}
           onToggle={() => setUnassignedOnly((v) => !v)}
@@ -318,7 +318,7 @@ export default function AdminFieldsClient({
         <button
           type="button"
           onClick={() => sel.images.length > 0 && setShot(0)}
-          aria-label={t("Open photos", "ፎቶዎችን ክፈት")}
+          aria-label={t("Open photos")}
           className="relative block aspect-[16/10] w-full overflow-hidden rounded-xl bg-muted"
         >
           {sel.image_url && (
@@ -343,7 +343,7 @@ export default function AdminFieldsClient({
                 key={url}
                 type="button"
                 onClick={() => setShot(i)}
-                aria-label={t("Photo", "ፎቶ") + " " + String(i + 1)}
+                aria-label={t("Photo") + " " + String(i + 1)}
                 className="h-12 w-16 shrink-0 overflow-hidden rounded-lg border border-border"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -359,7 +359,7 @@ export default function AdminFieldsClient({
           <Badge variant="navy">{sel.field_type}</Badge>
           <FieldStatusBadge status={sel.status} />
           {!sel.operator_id && (
-            <Badge variant="warning">{t("Unassigned", "ያልተመደበ")}</Badge>
+            <Badge variant="warning">{t("Unassigned")}</Badge>
           )}
         </div>
         <h2 className="mt-2.5 text-lg font-bold tracking-tight">{sel.name}</h2>
@@ -375,7 +375,7 @@ export default function AdminFieldsClient({
             {formatBirr(sel.price_per_hour)}
           </p>
           <p className="mt-1 text-[0.58rem] font-bold uppercase tracking-[0.1em] text-muted-foreground">
-            {t("Per hour", "በሰዓት")}
+            {t("Per hour")}
           </p>
         </div>
         <div className="rounded-[0.6rem] border border-border bg-card px-1 py-2.5 text-center">
@@ -383,7 +383,7 @@ export default function AdminFieldsClient({
             {formatBirr(sel.monthly_fee_per_player)}
           </p>
           <p className="mt-1 text-[0.58rem] font-bold uppercase tracking-[0.1em] text-muted-foreground">
-            {t("Monthly / player", "ወርሃዊ በተጫዋች")}
+            {t("Monthly / player")}
           </p>
         </div>
         <div className="rounded-[0.6rem] border border-border bg-card px-1 py-2.5 text-center">
@@ -391,14 +391,14 @@ export default function AdminFieldsClient({
             {sel.open_slots}/{sel.total_slots}
           </p>
           <p className="mt-1 text-[0.58rem] font-bold uppercase tracking-[0.1em] text-muted-foreground">
-            {t("Open slots", "ክፍት ቦታዎች")}
+            {t("Open slots")}
           </p>
         </div>
       </div>
 
       <div>
         <Label htmlFor="sel-op" className="text-[0.8rem]">
-          {t("Assigned operator", "የተመደበ አንቀሳቃሽ")}
+          {t("Assigned operator")}
         </Label>
         <SelectMenu
           id="sel-op"
@@ -406,7 +406,7 @@ export default function AdminFieldsClient({
           value={operatorDraft}
           onChange={(v) => setDraft(sel.id, { operator: v })}
           options={[
-            { value: "", label: t("No operator", "አንቀሳቃሽ የለም") },
+            { value: "", label: t("No operator") },
             ...operators.map((o) => ({
               value: o.id,
               label: o.full_name,
@@ -418,7 +418,7 @@ export default function AdminFieldsClient({
 
       <div>
         <Label htmlFor="sel-st" className="text-[0.8rem]">
-          {t("Status (admin override)", "ሁኔታ (የአስተዳዳሪ ውሳኔ)")}
+          {t("Status (admin override)")}
         </Label>
         <SelectMenu
           id="sel-st"
@@ -427,11 +427,11 @@ export default function AdminFieldsClient({
           onChange={(v) => setDraft(sel.id, { status: v as FieldStatus })}
           options={FIELD_STATUS_OPTIONS.map((o) => ({
             value: o.value,
-            label: t(o.label, o.labelAm),
+            label: t(o.label),
           }))}
         />
         <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-          {t(fieldStatusMeta(statusDraft).description, fieldStatusMeta(statusDraft).descriptionAm)}
+          {t(fieldStatusMeta(statusDraft).description)}
         </p>
       </div>
 
@@ -443,7 +443,7 @@ export default function AdminFieldsClient({
           onClick={save}
         >
           {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-          {saved ? t("Saved", "ተቀምጧል") : t("Save changes", "ለውጦችን ያስቀምጡ")}
+          {saved ? t("Saved") : t("Save changes")}
         </Button>
         <Button
           variant="ghost"
@@ -451,7 +451,7 @@ export default function AdminFieldsClient({
           className="w-full"
           onClick={() => setEditing(true)}
         >
-          {t("Edit field details", "የሜዳ ዝርዝሮችን ያርትዑ")}
+          {t("Edit field details")}
         </Button>
         <Button
           variant="ghost"
@@ -462,7 +462,7 @@ export default function AdminFieldsClient({
             setConfirmingDelete(true);
           }}
         >
-          <Trash2 className="h-4 w-4" /> {t("Delete field", "ሜዳውን ይሰርዙ")}
+          <Trash2 className="h-4 w-4" /> {t("Delete field")}
         </Button>
       </div>
     </div>
@@ -479,13 +479,12 @@ export default function AdminFieldsClient({
           <div>
             <DisplayTitle
               as="h1"
-              text={t("Fields", "ሜዳዎች")}
+              text={t("Fields")}
               className="text-[length:clamp(2.1rem,3.2vw,2.8rem)] leading-[1.1]"
             />
             <p className="mt-2 text-sm text-muted-foreground">
               {t(
                 `${fields.length} fields · ${available} available · ${unassigned} unassigned`,
-                `${fields.length} ሜዳዎች · ${available} ክፍት · ${unassigned} ያልተመደቡ`,
               )}
             </p>
           </div>
@@ -497,7 +496,7 @@ export default function AdminFieldsClient({
               onClick={() => setShowFilters((v) => !v)}
             >
               <SlidersHorizontal className="h-4 w-4" />
-              {t("Filters", "ማጣሪያዎች")}
+              {t("Filters")}
               {activeFilters > 0 && (
                 <span className="grid h-5 min-w-5 place-items-center rounded-full bg-pitch px-1 text-[0.68rem] font-bold text-white">
                   {activeFilters}
@@ -505,7 +504,7 @@ export default function AdminFieldsClient({
               )}
             </Button>
             <Button onClick={() => setShowCreate(true)}>
-              <Plus className="h-4 w-4" /> {t("Register field", "ሜዳ ያስመዝግቡ")}
+              <Plus className="h-4 w-4" /> {t("Register field")}
             </Button>
           </div>
         </div>
@@ -525,24 +524,23 @@ export default function AdminFieldsClient({
 
         {fields.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-dashed border-border p-10 text-center">
-            <p className="font-semibold">{t("No fields yet", "እስካሁን ሜዳ የለም")}</p>
+            <p className="font-semibold">{t("No fields yet")}</p>
             <p className="mt-1 text-sm text-muted-foreground">
               {t(
                 "Register the first pitch: operators can't create their own.",
-                "የመጀመሪያውን ሜዳ ያስመዝግቡ፣ አንቀሳቃሾች የራሳቸውን መፍጠር አይችሉም።",
               )}
             </p>
             <Button className="mt-4" onClick={() => setShowCreate(true)}>
-              <Plus className="h-4 w-4" /> {t("Register field", "ሜዳ ያስመዝግቡ")}
+              <Plus className="h-4 w-4" /> {t("Register field")}
             </Button>
           </div>
         ) : filtered.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-dashed border-border p-10 text-center">
             <p className="font-semibold">
-              {t("No fields match these filters", "በእነዚህ ማጣሪያዎች ሜዳ አልተገኘም")}
+              {t("No fields match these filters")}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
-              {t("Clear a filter or search differently.", "ማጣሪያ ያጽዱ ወይም በሌላ ይፈልጉ።")}
+              {t("Clear a filter or search differently.")}
             </p>
           </div>
         ) : (
@@ -588,7 +586,7 @@ export default function AdminFieldsClient({
             <button
               type="button"
               onClick={() => setDetailOpen(false)}
-              aria-label={t("Close", "ዝጋ")}
+              aria-label={t("Close")}
               className="absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-black/40 text-white transition-colors hover:bg-black/60"
             >
               <X className="h-4 w-4" />
@@ -634,17 +632,16 @@ export default function AdminFieldsClient({
           <div
             role="alertdialog"
             aria-modal="true"
-            aria-label={t("Delete this field?", "ይህ ሜዳ ይሰረዝ?")}
+            aria-label={t("Delete this field?")}
             onClick={(e) => e.stopPropagation()}
             className="admin-overlay__panel my-auto w-full max-w-sm rounded-2xl border border-border bg-card p-5 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)]"
           >
             <h2 className="text-lg font-bold">
-              {t("Delete this field?", "ይህ ሜዳ ይሰረዝ?")}
+              {t("Delete this field?")}
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
               {t(
                 `${sel.name} goes away for good, and its photos, time slots, groups and their bookings go with it. This cannot be undone.`,
-                `${sel.name} ለዘላለም ይጠፋል፣ ፎቶዎቹ፣ የሰዓት ክፍተቶቹ፣ ቡድኖቹ እና ማስያዣዎቻቸው አብረው ይጠፋሉ። ይህ መመለስ አይቻልም።`,
               )}
             </p>
             {deleteError && (
@@ -659,14 +656,14 @@ export default function AdminFieldsClient({
             <div className="mt-4 flex gap-2">
               <Button variant="destructive" disabled={deleting} onClick={deleteField}>
                 {deleting && <Loader2 className="h-4 w-4 animate-spin" />}
-                {t("Delete field", "ሜዳውን ይሰርዙ")}
+                {t("Delete field")}
               </Button>
               <Button
                 variant="ghost"
                 disabled={deleting}
                 onClick={() => setConfirmingDelete(false)}
               >
-                {t("Cancel", "ይቅር")}
+                {t("Cancel")}
               </Button>
             </div>
           </div>
@@ -752,7 +749,7 @@ function FieldCard({
           <span className="whitespace-nowrap text-[0.85rem] font-bold text-pitch">
             {formatBirr(field.price_per_hour)}
             <span className="text-[0.72rem] font-normal text-muted-foreground">
-              {t("/hr", "/ሰዓት")}
+              {t("/hr")}
             </span>
           </span>
         </div>
@@ -763,7 +760,6 @@ function FieldCard({
           <span className="font-medium text-pitch-dark dark:text-pitch-light">
             {t(
               `${field.open_slots} of ${field.total_slots} slots open`,
-              `ከ${field.total_slots} ውስጥ ${field.open_slots} ክፍት`,
             )}
           </span>
           {field.operator_id ? (
@@ -771,7 +767,7 @@ function FieldCard({
               {field.operator?.full_name}
             </span>
           ) : (
-            <Badge variant="warning">{t("Unassigned", "ያልተመደበ")}</Badge>
+            <Badge variant="warning">{t("Unassigned")}</Badge>
           )}
         </div>
       </div>
@@ -912,7 +908,7 @@ function CreateFieldForm({
       if (result.ok) {
         setPhotos([]);
         const name = String(formData.get("name") ?? "").trim();
-        onCreated(result.id ?? null, t(`${name} registered.`, `${name} ተመዝግቧል።`));
+        onCreated(result.id ?? null, t(`${name} registered.`));
         return;
       }
     } catch (error) {
@@ -945,15 +941,14 @@ function CreateFieldForm({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={t("Register a field", "ሜዳ ያስመዝግቡ")}
+        aria-label={t("Register a field")}
         onClick={(e) => e.stopPropagation()}
         className="admin-overlay__panel my-auto w-full max-w-2xl rounded-2xl border border-border bg-card p-5 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)]"
       >
-        <h2 className="text-lg font-bold">{t("Register a field", "ሜዳ ያስመዝግቡ")}</h2>
+        <h2 className="text-lg font-bold">{t("Register a field")}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {t(
             "Only an admin registers fields. Assign the operator now or later.",
-            "ሜዳዎችን የሚያስመዘግበው አስተዳዳሪ ብቻ ነው። አንቀሳቃሹን አሁን ወይም በኋላ ይመድቡ።",
           )}
         </p>
 
@@ -961,15 +956,15 @@ function CreateFieldForm({
           <FormFeedback state={submitError ? { ok: false, error: submitError } : state} />
 
           <div>
-            <Label htmlFor="f-name">{t("Field name", "የሜዳ ስም")}</Label>
+            <Label htmlFor="f-name">{t("Field name")}</Label>
             <Input id="f-name" name="name" required />
           </div>
           <div>
-            <Label htmlFor="f-loc">{t("Location / landmark", "አካባቢ / ምልክት")}</Label>
+            <Label htmlFor="f-loc">{t("Location / landmark")}</Label>
             <Input id="f-loc" name="location_name" required />
           </div>
           <div>
-            <Label htmlFor="f-sub">{t("Sub city", "ክፍለ ከተማ")}</Label>
+            <Label htmlFor="f-sub">{t("Sub city")}</Label>
             <SelectMenu
               id="f-sub"
               name="sub_city"
@@ -979,13 +974,13 @@ function CreateFieldForm({
             />
           </div>
           <div>
-            <Label htmlFor="f-op">{t("Operator", "አንቀሳቃሽ")}</Label>
+            <Label htmlFor="f-op">{t("Operator")}</Label>
             <SelectMenu
               id="f-op"
               name="operator_id"
               defaultValue=""
               options={[
-                { value: "", label: t("Assign later", "በኋላ ይመድቡ") },
+                { value: "", label: t("Assign later") },
                 ...operators.map((o) => ({
                   value: o.id,
                   label: o.full_name,
@@ -996,11 +991,11 @@ function CreateFieldForm({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label htmlFor="f-price">{t("Price/hr", "ዋጋ/ሰዓት")}</Label>
+              <Label htmlFor="f-price">{t("Price/hr")}</Label>
               <Input id="f-price" name="price_per_hour" type="number" min={0} defaultValue={1200} />
             </div>
             <div>
-              <Label htmlFor="f-fee">{t("Monthly/player", "ወርሃዊ/ተጫዋች")}</Label>
+              <Label htmlFor="f-fee">{t("Monthly/player")}</Label>
               <Input
                 id="f-fee"
                 name="monthly_fee_per_player"
@@ -1011,7 +1006,7 @@ function CreateFieldForm({
             </div>
           </div>
           <div className="sm:col-span-2">
-            <Label>{t("Type", "ዓይነት")}</Label>
+            <Label>{t("Type")}</Label>
             <TypePicker value={fieldType} onChange={setFieldType} />
           </div>
           <MapLinkInput
@@ -1022,7 +1017,7 @@ function CreateFieldForm({
           />
           <FieldPhotosInput photos={photos} onChange={setPhotos} />
           <div className="sm:col-span-2">
-            <Label htmlFor="f-desc">{t("Description", "መግለጫ")}</Label>
+            <Label htmlFor="f-desc">{t("Description")}</Label>
             <Textarea id="f-desc" name="description" />
           </div>
           <div className="flex gap-2 sm:col-span-2">
@@ -1031,14 +1026,13 @@ function CreateFieldForm({
               {uploading
                 ? t(
                     `Uploading photos ${uploadProgress}/${photos.length}…`,
-                    `ፎቶዎችን በመጫን ላይ ${uploadProgress}/${photos.length}…`,
                   )
                 : submitting
-                  ? t("Registering field…", "ሜዳውን በመመዝገብ ላይ…")
-                  : t("Register field", "ሜዳ ያስመዝግቡ")}
+                  ? t("Registering field…")
+                  : t("Register field")}
             </Button>
             <Button type="button" variant="ghost" onClick={onDone} disabled={busy}>
-              {t("Cancel", "ይቅር")}
+              {t("Cancel")}
             </Button>
           </div>
         </form>
@@ -1066,21 +1060,21 @@ function EditFieldForm({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={t("Edit field details", "የሜዳ ዝርዝሮችን ያርትዑ")}
+        aria-label={t("Edit field details")}
         onClick={(e) => e.stopPropagation()}
         className="admin-overlay__panel my-auto w-full max-w-2xl rounded-2xl border border-border bg-card p-5 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)]"
       >
-        <h2 className="text-lg font-bold">{t("Edit field details", "የሜዳ ዝርዝሮችን ያርትዑ")}</h2>
+        <h2 className="text-lg font-bold">{t("Edit field details")}</h2>
         <form action={formAction} className="mt-4 grid gap-4 sm:grid-cols-2">
           <input type="hidden" name="field_id" value={field.id} />
           <FormFeedback state={state} />
 
           <div>
-            <Label htmlFor={`e-name-${field.id}`}>{t("Field name", "የሜዳ ስም")}</Label>
+            <Label htmlFor={`e-name-${field.id}`}>{t("Field name")}</Label>
             <Input id={`e-name-${field.id}`} name="name" defaultValue={field.name} required />
           </div>
           <div>
-            <Label htmlFor={`e-loc-${field.id}`}>{t("Location", "አካባቢ")}</Label>
+            <Label htmlFor={`e-loc-${field.id}`}>{t("Location")}</Label>
             <Input
               id={`e-loc-${field.id}`}
               name="location_name"
@@ -1089,7 +1083,7 @@ function EditFieldForm({
             />
           </div>
           <div>
-            <Label htmlFor={`e-sub-${field.id}`}>{t("Sub city", "ክፍለ ከተማ")}</Label>
+            <Label htmlFor={`e-sub-${field.id}`}>{t("Sub city")}</Label>
             <SelectMenu
               id={`e-sub-${field.id}`}
               name="sub_city"
@@ -1098,11 +1092,11 @@ function EditFieldForm({
             />
           </div>
           <div className="sm:col-span-2">
-            <Label>{t("Type", "ዓይነት")}</Label>
+            <Label>{t("Type")}</Label>
             <TypePicker value={fieldType} onChange={setFieldType} />
           </div>
           <div>
-            <Label htmlFor={`e-price-${field.id}`}>{t("Price/hr", "ዋጋ/ሰዓት")}</Label>
+            <Label htmlFor={`e-price-${field.id}`}>{t("Price/hr")}</Label>
             <Input
               id={`e-price-${field.id}`}
               name="price_per_hour"
@@ -1113,7 +1107,7 @@ function EditFieldForm({
           </div>
           <div>
             <Label htmlFor={`e-fee-${field.id}`}>
-              {t("Monthly fee per player", "ወርሃዊ ክፍያ በተጫዋች")}
+              {t("Monthly fee per player")}
             </Label>
             <Input
               id={`e-fee-${field.id}`}
@@ -1124,7 +1118,7 @@ function EditFieldForm({
             />
           </div>
           <div className="sm:col-span-2">
-            <Label htmlFor={`e-desc-${field.id}`}>{t("Description", "መግለጫ")}</Label>
+            <Label htmlFor={`e-desc-${field.id}`}>{t("Description")}</Label>
             <Textarea
               id={`e-desc-${field.id}`}
               name="description"
@@ -1134,10 +1128,10 @@ function EditFieldForm({
           <div className="flex gap-2 sm:col-span-2">
             <Button type="submit" size="sm" disabled={pending}>
               {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-              {t("Save", "አስቀምጥ")}
+              {t("Save")}
             </Button>
             <Button type="button" size="sm" variant="ghost" onClick={onDone}>
-              {t("Cancel", "ይቅር")}
+              {t("Cancel")}
             </Button>
           </div>
         </form>

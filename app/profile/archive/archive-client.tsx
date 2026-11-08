@@ -27,7 +27,7 @@ export function ArchiveClient({
   const [viewing, setViewing] = useState<number | null>(null);
   const highlights = archive.filter((s) => s.is_highlight).length;
   const dateOf = (iso: string) =>
-    new Date(iso).toLocaleDateString(lang === "am" ? "am-ET" : "en-US", {
+    new Date(iso).toLocaleDateString("en-US", {
       day: "numeric",
       month: "short",
       year: "numeric",
@@ -40,14 +40,13 @@ export function ArchiveClient({
       notifCount={notifCount}
       friendRequests={friendRequests}
       title="Archive"
-      titleAm="ማህደር"
     >
       <PlayerPageHead
-        title={t("Story archive", "የታሪክ ማህደር")}
+        title={t("Story archive")}
         actions={
           <Link href="/profile" className="pk-ghostbtn">
             <UserRound className="h-3.5 w-3.5" />
-            {t("Back to profile", "ወደ መገለጫ ተመለስ")}
+            {t("Back to profile")}
           </Link>
         }
       />
@@ -59,9 +58,9 @@ export function ArchiveClient({
               <Images className="h-3.5 w-3.5" />
             </span>
             <div>
-              <h2 className="pk-card__title">{t("Every story", "እያንዳንዱ ታሪክ")}</h2>
+              <h2 className="pk-card__title">{t("Every story")}</h2>
               <p className="pk-card__desc">
-                {t("Tap one to replay it. Starred ones sit in a highlight.", "ለመመልከት አንዱን ይንኩ። ኮከብ ያላቸው በድምቀት ውስጥ ናቸው።")}
+                {t("Tap one to replay it. Starred ones sit in a highlight.")}
               </p>
             </div>
           </div>
@@ -69,7 +68,6 @@ export function ArchiveClient({
             <span className="pk-badge pk-badge--muted">
               {t(
                 `${archive.length} ${archive.length === 1 ? "story" : "stories"} · ${highlights} in highlights`,
-                `${archive.length} ታሪኮች · ${highlights} በድምቀት`,
               )}
             </span>
           )}
@@ -77,12 +75,12 @@ export function ArchiveClient({
 
         {archive.length === 0 ? (
           <div className="pk-empty">
-            <p className="pk-empty__title">{t("Nothing archived yet", "ገና ምንም አልተቀመጠም")}</p>
+            <p className="pk-empty__title">{t("Nothing archived yet")}</p>
             <p className="pk-empty__sub">
-              {t("Every story you post lands here after its 24 hours.", "የሚለጥፉት እያንዳንዱ ታሪክ ከ24 ሰዓቱ በኋላ እዚህ ይገባል።")}
+              {t("Every story you post lands here after its 24 hours.")}
             </p>
             <Link href="/dashboard/player" className="pk-btn pk-btn--primary" style={{ fontSize: "0.82rem" }}>
-              {t("Post a story", "ታሪክ ለጥፍ")}
+              {t("Post a story")}
             </Link>
           </div>
         ) : (
@@ -93,13 +91,13 @@ export function ArchiveClient({
                 type="button"
                 className="pk-hlm__cell pk-arch__cell"
                 onClick={() => setViewing(i)}
-                aria-label={t(`Replay the story from ${dateOf(s.created_at)}`, `የ${dateOf(s.created_at)} ታሪክ አጫውት`)}
+                aria-label={t(`Replay the story from ${dateOf(s.created_at)}`)}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={s.image_url} alt="" />
                 <span className="pk-hlm__date">{dateOf(s.created_at)}</span>
                 {s.is_highlight && (
-                  <span className="pk-arch__star" title={s.highlight_name ?? t("Highlight", "ድምቀት")}>
+                  <span className="pk-arch__star" title={s.highlight_name ?? t("Highlight")}>
                     <Star className="h-3 w-3 fill-current" />
                   </span>
                 )}

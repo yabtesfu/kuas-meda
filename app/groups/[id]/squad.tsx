@@ -97,16 +97,14 @@ export function Squad({
               <Crown className="h-3.5 w-3.5" />
             </span>
             <div>
-              <h2 className="pk-card__title">{t("Current squad", "የአሁኑ ቡድን")}</h2>
+              <h2 className="pk-card__title">{t("Current squad")}</h2>
               <p className="pk-card__desc">
                 {isMember
                   ? t(
                       "Rate a team mate after the match, or report one to an admin.",
-                      "ከጨዋታው በኋላ የቡድን አጋርን ይገምግሙ ወይም ለአስተዳዳሪ ሪፖርት ያድርጉ።",
                     )
                   : t(
                       "Who is already in. Join and you can rate them after the match.",
-                      "አስቀድመው የገቡት። ይቀላቀሉ እና ከጨዋታው በኋላ መገምገም ይችላሉ።",
                     )}
               </p>
             </div>
@@ -116,9 +114,9 @@ export function Squad({
 
         {active.length === 0 ? (
           <div className="pk-empty">
-            <p className="pk-empty__title">{t("Nobody in yet", "ገና ማንም አልገባም")}</p>
+            <p className="pk-empty__title">{t("Nobody in yet")}</p>
             <p className="pk-empty__sub">
-              {t("The first accepted player shows up here.", "የመጀመሪያው ተቀባይነት ያገኘ ተጫዋች እዚህ ይታያል።")}
+              {t("The first accepted player shows up here.")}
             </p>
           </div>
         ) : (
@@ -128,7 +126,7 @@ export function Squad({
         {removed.length > 0 && (
           <div className="mt-5 border-t border-[var(--pk-line)] pt-4">
             <p className="pk-form__eyebrow">
-              {t("Removed from this squad", "ከዚህ ቡድን የተወገዱ")} ({removed.length})
+              {t("Removed from this squad")} ({removed.length})
             </p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {removed.map((m) => (
@@ -141,7 +139,7 @@ export function Squad({
                     <div className="min-w-0">
                       <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-[var(--pk-ink-2)]">
                         {m.player?.full_name}
-                        <span className="pk-badge pk-badge--muted">{t("Removed", "ተወግዷል")}</span>
+                        <span className="pk-badge pk-badge--muted">{t("Removed")}</span>
                       </p>
                       {m.removal_reason && (
                         <p className="mt-0.5 text-xs text-[var(--pk-faint)]">{m.removal_reason}</p>
@@ -161,7 +159,7 @@ export function Squad({
     <div className="mt-8">
       <h2 className="flex items-center gap-2 text-xl font-bold">
         <Crown className="h-5 w-5 text-pitch" />
-        {t("Current squad", "የአሁኑ ቡድን")} ({active.length})
+        {t("Current squad")} ({active.length})
       </h2>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">{cards}</div>
@@ -169,7 +167,7 @@ export function Squad({
       {removed.length > 0 && (
         <div className="mt-6">
           <h3 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
-            {t("Removed from this squad", "ከዚህ ቡድን የተወገዱ")} ({removed.length})
+            {t("Removed from this squad")} ({removed.length})
           </h3>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {removed.map((m) => (
@@ -181,7 +179,7 @@ export function Squad({
                   <div className="min-w-0">
                     <p className="flex items-center gap-1.5 truncate font-semibold">
                       {m.player?.full_name}
-                      <Badge variant="muted">{t("Removed", "ተወግዷል")}</Badge>
+                      <Badge variant="muted">{t("Removed")}</Badge>
                     </p>
                     {m.removal_reason && (
                       <p className="mt-0.5 text-xs text-muted-foreground">
@@ -272,7 +270,7 @@ function MemberCard({
             onClick={() => setPanel(panel === "rate" ? null : "rate")}
           >
             <Star className="h-3.5 w-3.5" />
-            {alreadyRated ? t("Edit review", "ግምገማ ያርትዑ") : t("Rate", "ይገምግሙ")}
+            {alreadyRated ? t("Edit review") : t("Rate")}
           </Pill>
           <Pill
             embedded={embedded}
@@ -280,7 +278,7 @@ function MemberCard({
             active={panel === "report"}
             onClick={() => setPanel(panel === "report" ? null : "report")}
           >
-            <ShieldAlert className="h-3.5 w-3.5" /> {t("Report", "ሪፖርት")}
+            <ShieldAlert className="h-3.5 w-3.5" /> {t("Report")}
           </Pill>
         </>
       )}
@@ -291,7 +289,7 @@ function MemberCard({
           active={panel === "remove"}
           onClick={() => setPanel(panel === "remove" ? null : "remove")}
         >
-          <UserMinus className="h-3.5 w-3.5" /> {t("Remove", "አስወግድ")}
+          <UserMinus className="h-3.5 w-3.5" /> {t("Remove")}
         </Pill>
       )}
     </div>
@@ -319,9 +317,9 @@ function MemberCard({
               <Link href={`/players/${member.player?.username ?? member.player_id}`} className="pk-playerlink truncate">
                 {member.player?.full_name}
               </Link>
-              {isSelf && <span className="pk-badge pk-badge--muted">{t("You", "እርስዎ")}</span>}
+              {isSelf && <span className="pk-badge pk-badge--muted">{t("You")}</span>}
               {member.role_in_group === "captain" && (
-                <Crown className="h-3.5 w-3.5 text-amber-500" aria-label={t("Captain", "ካፒቴን")} />
+                <Crown className="h-3.5 w-3.5 text-amber-500" aria-label={t("Captain")} />
               )}
             </p>
             <p className="flex flex-wrap items-center gap-1 text-xs text-[var(--pk-faint)]">
@@ -483,31 +481,31 @@ function RateForm({
       <StarInput
         name="attendance_score"
         defaultValue={myRating?.attendance_score ?? 0}
-        label={t("Turned up on time", "በሰዓቱ መገኘት")}
+        label={t("Turned up on time")}
         embedded={embedded}
       />
       <StarInput
         name="behavior_score"
         defaultValue={myRating?.behavior_score ?? 0}
-        label={t("Behaviour on the pitch", "በሜዳ ላይ ያለ ባህሪ")}
+        label={t("Behaviour on the pitch")}
         embedded={embedded}
       />
       <StarInput
         name="teamwork_score"
         defaultValue={myRating?.teamwork_score ?? 0}
-        label={t("Teamwork", "የቡድን ስራ")}
+        label={t("Teamwork")}
         embedded={embedded}
       />
       <StarInput
         name="payment_score"
         defaultValue={myRating?.payment_score ?? 0}
-        label={t("Paid their share", "ድርሻቸውን መክፈል")}
+        label={t("Paid their share")}
         embedded={embedded}
       />
 
       <div>
         <FieldLabel embedded={embedded} htmlFor={`c-${member.id}`}>
-          {t("Note", "ማስታወሻ")}
+          {t("Note")}
         </FieldLabel>
         {embedded ? (
           <textarea
@@ -515,14 +513,14 @@ function RateForm({
             name="comment"
             className="pk-input pk-input--area"
             defaultValue={myRating?.comment ?? ""}
-            placeholder={t("Anything the next captain should know?", "ቀጣዩ ካፒቴን ማወቅ ያለበት ነገር?")}
+            placeholder={t("Anything the next captain should know?")}
           />
         ) : (
           <Textarea
             id={`c-${member.id}`}
             name="comment"
             defaultValue={myRating?.comment ?? ""}
-            placeholder={t("Anything the next captain should know?", "ቀጣዩ ካፒቴን ማወቅ ያለበት ነገር?")}
+            placeholder={t("Anything the next captain should know?")}
           />
         )}
       </div>
@@ -530,14 +528,13 @@ function RateForm({
       <Note embedded={embedded}>
         {t(
           "This becomes part of their player rating, which organizers see when they apply to a new group.",
-          "ይህ የተጫዋቹ ደረጃ አካል ይሆናል፣ ወደ አዲስ ቡድን ሲያመለክቱ አዘጋጆች ያዩታል።",
         )}
       </Note>
 
       <div>
         <Pill embedded={embedded} tone="primary" type="submit" disabled={pending}>
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-          {t("Save review", "ግምገማ አስቀምጥ")}
+          {t("Save review")}
         </Pill>
       </div>
     </FormShell>
@@ -556,11 +553,10 @@ function RemoveForm({
   const t = useT();
   const [state, action, pending] = useActionState(async (_prev: SquadState, fd: FormData): Promise<SquadState> => {
     const res = await removeMember(groupId, member.player_id, String(fd.get("reason") ?? ""));
-    return res.ok ? { ok: true, message: t("Player removed.", "ተጫዋቹ ተወግደዋል።") } : { ok: false, error: res.error };
+    return res.ok ? { ok: true, message: t("Player removed.") } : { ok: false, error: res.error };
   }, INITIAL);
   const placeholder = t(
     "e.g. Started a fight during the game.",
-    "ለምሳሌ በጨዋታው ወቅት ጠብ ጀመሩ።",
   );
 
   return (
@@ -571,7 +567,7 @@ function RemoveForm({
 
       <div>
         <FieldLabel embedded={embedded} htmlFor={`rm-${member.id}`}>
-          {t("Why are they leaving the squad?", "ለምን ከቡድኑ እየወጡ ነው?")}
+          {t("Why are they leaving the squad?")}
         </FieldLabel>
         {embedded ? (
           <textarea
@@ -589,7 +585,7 @@ function RemoveForm({
       <div>
         <Pill embedded={embedded} tone="outline" type="submit" disabled={pending}>
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-          <UserMinus className="h-4 w-4" /> {t("Remove from squad", "ከቡድኑ አስወግድ")}
+          <UserMinus className="h-4 w-4" /> {t("Remove from squad")}
         </Pill>
       </div>
     </FormShell>
@@ -607,7 +603,7 @@ function ReportForm({
 }) {
   const t = useT();
   const [state, action, pending] = useActionState(reportPlayer, INITIAL);
-  const placeholder = t("e.g. Punched another player", "ለምሳሌ ሌላ ተጫዋች መታ");
+  const placeholder = t("e.g. Punched another player");
 
   return (
     <FormShell embedded={embedded} action={action}>
@@ -617,7 +613,7 @@ function ReportForm({
 
       <div>
         <FieldLabel embedded={embedded} htmlFor={`rr-${member.id}`}>
-          {t("What happened?", "ምን ተፈጠረ?")}
+          {t("What happened?")}
         </FieldLabel>
         {embedded ? (
           <input
@@ -633,7 +629,7 @@ function ReportForm({
       </div>
       <div>
         <FieldLabel embedded={embedded} htmlFor={`rd-${member.id}`}>
-          {t("Details", "ዝርዝር")}
+          {t("Details")}
         </FieldLabel>
         {embedded ? (
           <textarea id={`rd-${member.id}`} name="description" className="pk-input pk-input--area" />
@@ -645,7 +641,6 @@ function ReportForm({
       <Note embedded={embedded}>
         {t(
           "Serious incidents go to a Kuas Meda admin, who decides whether to warn or ban the player.",
-          "ከባድ ክስተቶች ወደ Kuas Meda አስተዳዳሪ ይሄዳሉ፣ እሱም ተጫዋቹን ማስጠንቀቅ ወይም ማገድ እንዳለበት ይወስናል።",
         )}
       </Note>
 
@@ -656,7 +651,7 @@ function ReportForm({
           ) : (
             <Send className="h-4 w-4" />
           )}
-          {t("Send to admin", "ለአስተዳዳሪ ላክ")}
+          {t("Send to admin")}
         </Pill>
       </div>
     </FormShell>

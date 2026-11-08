@@ -165,6 +165,10 @@ export async function updateProfile(
     }
     return { ok: false, error: error.message };
   }
+  // Its own update, so a database without migration-network.sql still saves the rest.
+  if (formData.has("find_by_contact")) {
+    await supabase.from("profiles").update({ find_by_contact: formData.get("find_by_contact") === "on" }).eq("id", userId);
+  }
   // Only a form with a phone field touches the phone (the signup finish step has none).
   if (formData.has("phone_number") && !(await savePhone(supabase, userId, phoneRaw || null))) {
     return { ok: false, error: "Your phone number could not be saved. Try again." };

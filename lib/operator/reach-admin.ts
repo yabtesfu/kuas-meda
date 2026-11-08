@@ -4,10 +4,10 @@
  * no "use server" or "use client" directive.
  */
 export const REACH_ADMIN_TOPICS = [
-  { value: "dispute", label: "Dispute between players", labelAm: "የተጫዋቾች አለመግባባት" },
-  { value: "ban_appeal", label: "Ban appeal", labelAm: "የእገዳ ይግባኝ" },
-  { value: "payment", label: "Payment conflict", labelAm: "የክፍያ ግጭት" },
-  { value: "field", label: "Problem with my field", labelAm: "የሜዳዬ ችግር" },
+  { value: "dispute", label: "Dispute between players", },
+  { value: "ban_appeal", label: "Ban appeal", },
+  { value: "payment", label: "Payment conflict", },
+  { value: "field", label: "Problem with my field", },
 ] as const;
 
 export type ReachAdminTopic = (typeof REACH_ADMIN_TOPICS)[number]["value"];

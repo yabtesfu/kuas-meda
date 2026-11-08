@@ -6,8 +6,8 @@ import type { Profile } from "@/types/database";
 export interface Achievement {
   key: string;
   image: string;
-  title: [string, string];
-  desc: [string, string];
+  title: [string];
+  desc: [string];
   current: number;
   target: number;
   /** Shown instead of "current/target" when the tally is not a plain count. */
@@ -38,72 +38,72 @@ export function achievementsFor(profile: Profile, stats: PlayerStats): Achieveme
     {
       key: "first-match",
       image: "/badges/first-match.png",
-      title: ["First match", "የመጀመሪያ ጨዋታ"],
-      desc: ["Play your first game", "የመጀመሪያ ጨዋታዎን ይጫወቱ"],
+      title: ["First match"],
+      desc: ["Play your first game"],
       current: capped(stats.matchesPlayed, 1),
       target: 1,
     },
     {
       key: "regular",
       image: "/badges/five-matches.png",
-      title: ["Regular player", "ቋሚ ተጫዋች"],
-      desc: ["Play five games", "አምስት ጨዋታዎች ይጫወቱ"],
+      title: ["Regular player"],
+      desc: ["Play five games"],
       current: capped(stats.matchesPlayed, 5),
       target: 5,
     },
     {
       key: "group-starter",
       image: "/badges/group-starter.png",
-      title: ["Group starter", "ቡድን ጀማሪ"],
-      desc: ["Start your own group", "የራስዎን ቡድን ይጀምሩ"],
+      title: ["Group starter"],
+      desc: ["Start your own group"],
       current: capped(stats.groupsCreated, 1),
       target: 1,
     },
     {
       key: "perfect-month",
       image: "/badges/perfect-month.png",
-      title: ["Perfect month", "ፍጹም ወር"],
-      desc: ["Show up on time for 30 days", "ለ30 ቀናት በሰዓቱ ይገኙ"],
+      title: ["Perfect month"],
+      desc: ["Show up on time for 30 days"],
       current: stats.perfectStreakDays,
       target: 30,
     },
     {
       key: "team-player",
       image: "/badges/team-player.png",
-      title: ["Team player", "የቡድን ተጫዋች"],
-      desc: ["Join 3 different groups", "3 የተለያዩ ቡድኖችን ይቀላቀሉ"],
+      title: ["Team player"],
+      desc: ["Join 3 different groups"],
       current: capped(distinctGroups, 3),
       target: 3,
     },
     {
       key: "reliable-baller",
       image: "/badges/reliable-baller.png",
-      title: ["Reliable baller", "ታማኝ ኳሰኛ"],
-      desc: ["Attend 10 booked matches without missing", "ሳያመልጡ 10 የተያዙ ጨዋታዎች ላይ ይገኙ"],
+      title: ["Reliable baller"],
+      desc: ["Attend 10 booked matches without missing"],
       current: capped(bestRun, 10),
       target: 10,
     },
     {
       key: "early-bird",
       image: "/badges/early-bird.png",
-      title: ["Early bird", "ማለዳ ተነሺ"],
-      desc: ["Book or join a morning match", "የጠዋት ጨዋታ ያስይዙ ወይም ይቀላቀሉ"],
+      title: ["Early bird"],
+      desc: ["Book or join a morning match"],
       current: morning ? 1 : 0,
       target: 1,
     },
     {
       key: "fair-play",
       image: "/badges/fair-play.png",
-      title: ["Fair play", "ፍትሃዊ ጨዋታ"],
-      desc: ["Receive 5 positive behavior ratings", "5 አዎንታዊ የባህሪ ደረጃዎችን ያግኙ"],
+      title: ["Fair play"],
+      desc: ["Receive 5 positive behavior ratings"],
       current: capped(stats.positiveRatings, 5),
       target: 5,
     },
     {
       key: "top-rated",
       image: "/badges/top-rated.png",
-      title: ["Top rated", "ከፍተኛ ደረጃ"],
-      desc: ["Reach a 4.5+ player rating", "4.5+ የተጫዋች ደረጃ ይድረሱ"],
+      title: ["Top rated"],
+      desc: ["Reach a 4.5+ player rating"],
       current: capped(rating, 4.5),
       target: 4.5,
       count: rating.toFixed(1),
@@ -111,16 +111,16 @@ export function achievementsFor(profile: Profile, stats: PlayerStats): Achieveme
     {
       key: "field-explorer",
       image: "/badges/field-explorer.png",
-      title: ["Field explorer", "የሜዳ አሳሽ"],
-      desc: ["Play at 3 different fields", "በ3 የተለያዩ ሜዳዎች ይጫወቱ"],
+      title: ["Field explorer"],
+      desc: ["Play at 3 different fields"],
       current: capped(stats.fieldsVisited, 3),
       target: 3,
     },
     {
       key: "trusted-member",
       image: "/badges/trusted-member.png",
-      title: ["Trusted member", "የታመነ አባል"],
-      desc: ["Get accepted into 5 groups", "በ5 ቡድኖች ተቀባይነት ያግኙ"],
+      title: ["Trusted member"],
+      desc: ["Get accepted into 5 groups"],
       current: capped(stats.acceptedApplications, 5),
       target: 5,
     },

@@ -17,26 +17,23 @@ export function WhyKuasMeda() {
   const cols = [
     {
       icon: Target,
-      title: t("The mission.", "ተልዕኮው።"),
+      title: t("The mission."),
       desc: t(
         "Make every pitch in the city easy to find and fair to book. We turn scattered fields and word-of-mouth bookings into one clear map, so no slot sits empty and no player is left standing at the gate.",
-        "በከተማው ውስጥ ያለ እያንዳንዱ ሜዳ ለማግኘት ቀላል እና ለማስያዝ ፍትሃዊ ማድረግ። የተበታተኑ ሜዳዎችን እና በአፍ የሚተላለፉ ማስያዣዎችን ወደ አንድ ግልጽ ካርታ እንለውጣለን፣ ስለዚህ ምንም ክፍት ሰዓት ባዶ አይቀርም ተጫዋችም በበሩ ላይ አይቀርም።",
       ),
     },
     {
       icon: Users,
-      title: t("For the community.", "ለማህበረሰቡ።"),
+      title: t("For the community."),
       desc: t(
         "Help newcomers find a team from their very first week, and give organizers the tools to keep their weekly game alive. Kuas Meda is built for regulars and first-timers alike, so the football never stops rolling.",
-        "አዲስ መጤዎች ከመጀመሪያ ሳምንታቸው ጀምሮ ቡድን እንዲያገኙ መርዳት፣ እና አዘጋጆች ሳምንታዊ ጨዋታቸውን እንዲቀጥሉ መሳሪያ መስጠት። Kuas Meda ለቋሚ ተጫዋቾችም ሆነ ለአዲስ መጤዎች የተገነባ ነው፣ ስለዚህ እግር ኳሱ ፈጽሞ አያቆምም።",
       ),
     },
     {
       icon: ShieldCheck,
-      title: t("Built on trust.", "በመተማመን ላይ የተገነባ።"),
+      title: t("Built on trust."),
       desc: t(
         "Ratings and reliability scores keep every game friendly, punctual, and paid. When players and operators can see who shows up and settles up, trust becomes the default and the whole city plays better together.",
-        "ደረጃዎች እና የታማኝነት ነጥቦች እያንዳንዱን ጨዋታ ወዳጃዊ፣ በሰዓቱ እና የተከፈለ ያደርጋሉ። ተጫዋቾች እና አንቀሳቃሾች ማን እንደሚመጣ እና እንደሚከፍል ማየት ሲችሉ፣ መተማመን የተለመደ ይሆናል መላው ከተማም በተሻለ አብሮ ይጫወታል።",
       ),
     },
   ];
@@ -155,13 +152,12 @@ export function WhyKuasMeda() {
       <div className="wkm-headwrap kx-sd-rise">
         <DisplayTitle
           className="wkm-title-lg"
-          text={t("Why", "ለምን")}
-          accent={t("Kuas Meda", "ኳስ ሜዳ")}
+          text={t("Why")}
+          accent={t("Kuas Meda")}
         />
         <p className="wkm-subtitle">
           {t(
             "Built around the people who keep Addis playing.",
-            "አዲስ አበባን በጨዋታ ላይ በሚያቆዩ ሰዎች ዙሪያ የተገነባ።",
           )}
         </p>
       </div>

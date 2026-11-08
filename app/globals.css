@@ -32,9 +32,9 @@
   /* -- the heavy stack: button text, and only button text ---------------- */
   /* Every button on Kuas Meda is a pill set in weight 900. Space Grotesk tops
      out at 700 and would clamp rather than get heavier, so Inter carries the
-     weight and Balderas still catches any Ethiopic label. */
-  --font-stack-heavy: var(--font-heavy), var(--font-sans), var(--font-ethiopic), system-ui, sans-serif;
-  --font-stack-editorial: var(--font-anton), var(--font-sans), var(--font-ethiopic), system-ui, sans-serif;
+     weight. */
+  --font-stack-heavy: var(--font-heavy), var(--font-sans), system-ui, sans-serif;
+  --font-stack-editorial: var(--font-anton), var(--font-sans), system-ui, sans-serif;
   /* One dial for every button on the product: height, padding, label size,
      icon size and the glow grain all multiply through it. */
   --kx-btn-scale: 1;
@@ -124,7 +124,7 @@
   /* The Anton editorial tier, the seven headings that carry the brand voice.
      Reserved on purpose: if this shows up on a card title it stops working. */
   .kx-editorial {
-    font-family: var(--font-anton), var(--font-sans), var(--font-ethiopic), system-ui, sans-serif;
+    font-family: var(--font-anton), var(--font-sans), system-ui, sans-serif;
     font-size: var(--kx-t-editorial);
     font-weight: 400;
     line-height: 0.92;
@@ -365,7 +365,7 @@
   bottom: 3.5rem;
   margin: 0;
   text-align: center;
-  font-family: var(--font-anton), var(--font-ethiopic), system-ui, sans-serif;
+  font-family: var(--font-anton), system-ui, sans-serif;
   font-size: clamp(1.9rem, 2.9vw, 2.7rem);
   font-weight: 400;
   letter-spacing: 0.005em;
@@ -433,7 +433,7 @@
 
 /* ---- About "How it works": scroll-driven alternating timeline ---- */
 .hiw-font {
-  font-family: var(--font-sans), var(--font-ethiopic), system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
 }
 /* The cards wait 32px to the side before they enter; the section, not the
    page, absorbs that. The kicked balls still fly as far as the screen edge. */
@@ -836,7 +836,7 @@
   transition: color 0.5s ease, text-shadow 0.5s ease;
 }
 .rf-cta__sub {
-  font-family: var(--font-sans), var(--font-ethiopic), system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
   margin: 1.2rem auto 0;
   max-width: 34rem;
   font-size: clamp(0.85rem, 1.8cqw, 1.05rem);
@@ -978,7 +978,7 @@
   box-sizing: border-box;
   /* This section was ported from standalone HTML and carried its own stack , 
      pinned to the site face so it can't drift back out of the system. */
-  font-family: var(--font-sans), var(--font-ethiopic), system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
 }
 /* The photograph sits under the copy at low strength and fades out top and
    bottom, so the section has no edge against its neighbours. */
@@ -1108,12 +1108,8 @@ html:not(.dark) .wkm-bg {
 @media (prefers-reduced-motion: reduce) {
   .kx-pop-super { animation: none; }
 }
-
-/* About page: use the DESIGN-shopify display stack everywhere (Neue Haas
-   Grotesk Display; falls back to Helvetica / Arial where it isn't installed).
-   var(--font-ethiopic) keeps Amharic glyphs on Balderas. */
 .about-shopify-type {
-  font-family: var(--font-sans), var(--font-ethiopic), system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
 }
 
 /* Closing CTA card: bounce + sheen sweep on hover; the eyebrow glows green. */
@@ -1457,18 +1453,8 @@ html:not(.km-intro-pending) .km-intro { display: none; }
 .km-intro--playing .km-intro__word {
   animation: km-word-in 0.6s ease 1s both;
 }
-.km-intro__am {
-  font-size: clamp(18px, 4.5vw, 22px);
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  line-height: 1;
-  color: hsl(var(--muted-foreground));
-  opacity: 0;
-  transform: translateY(12px);
-}
-.km-intro--playing .km-intro__am {
-  animation: km-am-in 0.6s ease 1.2s both;
-}
+
+
 .km-intro__pin {
   transform-box: fill-box;
   transform-origin: center;
@@ -1548,9 +1534,7 @@ html:not(.km-intro-pending) .km-intro { display: none; }
   .km-intro--playing .km-intro__word {
     animation: km-word-in-reduced 0.55s ease 0.9s both !important;
   }
-  .km-intro--playing .km-intro__am {
-    animation: km-word-in-reduced 0.55s ease 1.1s both !important;
-  }
+
   @keyframes km-pin-in-reduced {
     0% { opacity: 0; transform: scale(0.92); }
     100% { opacity: 1; transform: scale(1); }
@@ -2990,7 +2974,7 @@ html:not(.dark) .about-hero__ring--dashed {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-archivo), var(--font-ethiopic), system-ui, sans-serif;
+  font-family: var(--font-archivo), system-ui, sans-serif;
   font-size: 0.7rem;
   font-weight: 600;
   /* No uppercase: it would print the pitch size as 7V7. */
@@ -3458,10 +3442,8 @@ html:not(.dark) .about-hero__ring--dashed {
   to { translate: 2.5rem 0; opacity: 0.26; }
 }
 
-html[lang="am"] .about-hero__title { line-height: 1.13; letter-spacing: -0.035em; }
-html[lang="am"] .about-kicker,
-html[lang="am"] .about-eyebrow,
-html[lang="am"] .about-step-card__number { letter-spacing: 0.04em; }
+
+
 
 @media (max-width: 899px) {
   .about-showcase { min-height: 44rem; }
@@ -4052,10 +4034,7 @@ html[lang="am"] .about-step-card__number { letter-spacing: 0.04em; }
   0%, 100% { transform: translate(-50%, -37%); }
   50% { transform: translate(-50%, -43%); }
 }
-html[lang="am"] .about-final__title {
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-}
+
 @media (max-width: 639px) {
   .about-final__card { padding-top: 7.5rem; }
   .about-final__title { max-width: 100%; }
@@ -4653,7 +4632,7 @@ html[lang="am"] .about-final__title {
    the same stack without the editorial sizing, for headings that set their own
    clamp. Paired with lang="tr" so a lowercase i uppercases to a dotted I. */
 .km-display {
-  font-family: var(--font-anton), var(--font-sans), var(--font-ethiopic), system-ui, sans-serif;
+  font-family: var(--font-anton), var(--font-sans), system-ui, sans-serif;
   font-weight: 400;
 }
 
@@ -9342,7 +9321,7 @@ select.pk-input { appearance: auto; }
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  font-family: var(--font-archivo), var(--font-ethiopic), system-ui, sans-serif;
+  font-family: var(--font-archivo), system-ui, sans-serif;
   font-weight: 800;
   font-size: 15px;
   line-height: 1.2;
@@ -9463,7 +9442,7 @@ html:not(.dark) .km-fields-ctas .km-btn-split-ghost:hover { border-color: rgba(1
 .gnav-link.gnav-link {
   height: auto;
   padding: 10px 22px;
-  font-family: var(--font-archivo), var(--font-ethiopic), system-ui, sans-serif;
+  font-family: var(--font-archivo), system-ui, sans-serif;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -9495,7 +9474,7 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link.gnav-
 body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link.gnav-link[data-active]:hover { color: var(--km-green); background: rgba(58, 233, 109, 0.1); }
 
 .site-nav-gothic.site-nav-gothic {
-  font-family: var(--font-archivo), var(--font-ethiopic), system-ui, sans-serif;
+  font-family: var(--font-archivo), system-ui, sans-serif;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -9931,3 +9910,171 @@ html:not(.dark) .fo-controls .pk-themeswitch__half:first-child,
 .pk-pay__filters .pk-fb__chip { height: 36px; padding: 0 14px; font-size: 0.8rem; }
 .pk-table--pay .pk-pay__what { white-space: normal; }
 .pk-table--pay .pk-pay__what small { display: block; margin-top: 1px; font-size: 0.72rem; font-weight: 400; color: var(--pk-muted); }
+
+/* ---- the profile photo's add story plus -------------------------------- */
+.pk-pf__addstory {
+  position: absolute;
+  right: -2px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 3px solid var(--pk-bg, #f5faf6);
+  background: var(--kx-pitch);
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s;
+}
+.dark .pk-pf__addstory { border-color: #0b1220; }
+.pk-pf__addstory:active { transform: scale(0.92); }
+.pk-pf__addstory:focus-visible { outline: 2px solid var(--kx-pitch); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .pk-pf__addstory:hover { transform: scale(1.08); background: #15803d; } }
+
+/* ==========================================================================
+   My network: the connections panel beside discover, friends, groups, events
+   ========================================================================== */
+.pk-net { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; align-items: start; }
+.pk-net__main { display: grid; gap: 20px; min-width: 0; }
+.pk-net__side { position: sticky; top: 20px; }
+.pk-net__panel { padding: 18px; }
+.pk-net__paneltitle { margin: 0 0 12px; font-size: 0.95rem; font-weight: 700; color: var(--pk-ink); }
+.pk-net__links { display: grid; gap: 4px; }
+.pk-net__link {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 10px 12px; border: 0; border-radius: 12px; background: transparent;
+  font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--pk-muted); text-align: left; cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.pk-net__link span { flex: 1; }
+.pk-net__link b { font-weight: 700; color: var(--pk-ink); font-variant-numeric: tabular-nums; }
+.pk-net__link.is-on { background: var(--pk-input); color: var(--pk-ink); }
+.pk-net__link.is-on svg { color: #15803d; }
+.dark .pk-net__link.is-on svg { color: var(--pk-green); }
+.pk-net__link:focus-visible, .pk-net__mine:focus-visible, .pk-net__grouprow:focus-visible, .pk-net__more:focus-visible,
+.pk-net__avatar:focus-visible, .pk-net__name:focus-visible { outline: 2px solid var(--kx-pitch); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .pk-net__link:hover { background: var(--pk-input); color: var(--pk-ink); } }
+.pk-net__mine {
+  display: grid; gap: 2px; margin-top: 14px; padding: 12px 14px; border-radius: 14px;
+  background: var(--pk-input); text-decoration: none;
+}
+.pk-net__mine small { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #15803d; }
+.dark .pk-net__mine small { color: var(--pk-green); }
+.pk-net__mine span { font-weight: 700; color: var(--pk-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.pk-net__label { margin: 14px 0 6px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pk-muted); }
+.pk-net__kind { font-size: 0.75rem; color: var(--pk-muted); white-space: nowrap; }
+.pk-net__pending { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: var(--pk-input); }
+.pk-net__pending b, .pk-net__grouprow b { display: block; font-weight: 700; color: var(--pk-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-net__pending small, .pk-net__grouprow small { display: block; margin-top: 1px; font-size: 0.78rem; color: var(--pk-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.pk-net__people { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
+.pk-net__person {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 12px 14px;
+  border-radius: 18px; background: var(--pk-input); text-align: center;
+}
+.pk-net__avatar {
+  display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; overflow: hidden;
+  background: #e8f7ee; color: #15803d; font-weight: 700; text-decoration: none;
+}
+.dark .pk-net__avatar { background: var(--pk-active); color: var(--pk-green); }
+.pk-net__avatar img { width: 100%; height: 100%; object-fit: cover; }
+.pk-net__name { margin-top: 4px; font-weight: 700; color: var(--pk-ink); text-decoration: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-net__why { min-height: 1.2em; font-size: 0.76rem; color: var(--pk-muted); }
+
+.pk-net__headrow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pk-net__more { font-size: 0.82rem; font-weight: 600; color: #15803d; text-decoration: none; border-radius: 999px; }
+.dark .pk-net__more { color: var(--pk-green); }
+.pk-net__tabs { margin: 4px 0 12px; overflow-x: auto; scrollbar-width: none; }
+.pk-net__tabs .pk-fb__chip { height: 38px; padding: 0 14px; font-size: 0.82rem; }
+.pk-net__chipcount { margin-left: 6px; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.pk-net__grouplist { display: grid; gap: 8px; }
+.pk-net__grouprow {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px;
+  background: var(--pk-input); text-decoration: none; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pk-net__grouprow--mine { margin-bottom: 12px; border: 1px solid rgba(22, 163, 74, 0.35); }
+.pk-net__grouprow--mine small { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #15803d; }
+.dark .pk-net__grouprow--mine small { color: var(--pk-green); }
+@media (hover: hover) and (pointer: fine) { .pk-net__grouprow:hover { transform: translateY(-2px); } }
+.pk-net__groupicon {
+  display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px;
+  background: #e8f7ee; color: #15803d;
+}
+.dark .pk-net__groupicon { background: var(--pk-active); color: var(--pk-green); }
+.pk-net__date { display: grid; place-items: center; width: 44px; height: 48px; flex-shrink: 0; border-radius: 12px; background: #e8f7ee; color: #15803d; line-height: 1.05; }
+.dark .pk-net__date { background: var(--pk-active); color: var(--pk-green); }
+.pk-net__date small { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.pk-net__date b { font-size: 1.1rem; }
+
+@media (max-width: 1060px) {
+  .pk-net { grid-template-columns: minmax(0, 1fr); }
+  .pk-net__side { position: static; }
+  .pk-net__panel { padding: 10px; }
+  .pk-net__paneltitle, .pk-net__mine { display: none; }
+  .pk-net__links { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .pk-net__link { flex: 0 0 auto; width: auto; padding: 8px 12px; border-radius: 999px; }
+  .pk-net__link span { flex: none; }
+}
+@media (max-width: 480px) {
+  .pk-net__people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pk-net__pending { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) { .pk-net__grouprow { transition: none; } }
+
+/* ---- the player's More menu: end of the rail and of the phone tab bar ---- */
+.pk-more { position: relative; }
+.pk-more--tab { flex: 1; min-width: 0; max-width: 76px; display: flex; }
+.pk-more--tab > .pk-bottomnav__link { width: 100%; border: 0; background: transparent; font-family: inherit; cursor: pointer; }
+.pk-more--tab > .pk-bottomnav__link.is-active { background: var(--pk-active); }
+.pk-bottomnav__icon { position: relative; display: inline-grid; place-items: center; }
+.pk-bottomnav__icon .pk-rail__badge { top: -7px; right: -12px; border-color: var(--pk-card); }
+.pk-more__menu {
+  position: absolute;
+  z-index: 60;
+  display: grid;
+  gap: 2px;
+  min-width: 210px;
+  padding: 8px;
+  border: 1px solid var(--pk-line);
+  border-radius: 20px;
+  background: var(--pk-card);
+  box-shadow: 0 24px 48px -20px rgba(11, 18, 32, 0.35);
+  animation: pk-more-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pk-more--rail .pk-more__menu { left: calc(100% + 14px); bottom: 0; }
+.pk-more--tab .pk-more__menu { right: 0; bottom: calc(100% + 12px); }
+.pk-more__item {
+  display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 14px;
+  font-size: 0.92rem; font-weight: 600; color: var(--pk-ink); text-decoration: none;
+}
+.pk-more__item svg { color: var(--pk-muted); }
+.pk-more__item span { flex: 1; }
+.pk-more__item:focus-visible { outline: 2px solid var(--kx-pitch); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .pk-more__item:hover { background: var(--pk-input); } }
+.pk-more__badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--kx-pitch); color: #fff; font-size: 0.72rem; display: grid; place-items: center; }
+@keyframes pk-more-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pk-more__menu { animation: none; } }
+
+/* ---- the home rail's Your group box ------------------------------------ */
+.pk-mygroup { display: flex; align-items: center; gap: 12px; padding: 14px 16px; text-decoration: none; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+.pk-mygroup__icon { display: grid; place-items: center; width: 42px; height: 42px; flex-shrink: 0; border-radius: 14px; background: #e8f7ee; color: #15803d; }
+.dark .pk-mygroup__icon { background: var(--pk-active); color: var(--pk-green); }
+.pk-mygroup small { display: block; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #15803d; }
+.dark .pk-mygroup small { color: var(--pk-green); }
+.pk-mygroup b { display: block; margin-top: 1px; font-weight: 700; color: var(--pk-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-mygroup span > span { display: block; margin-top: 1px; font-size: 0.78rem; color: var(--pk-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-mygroup__go { color: var(--pk-muted); }
+.pk-mygroup:focus-visible { outline: 2px solid var(--kx-pitch); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .pk-mygroup:hover { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .pk-mygroup { transition: none; } }
+/* the network search card holds only the search, so no gap under it */
+.pk-net__main .pk-card > .pk-fsearch { margin-bottom: 0; }
+/* long names truncate inside the row instead of widening the grid */
+.pk-net__main, .pk-net__grouplist { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 480px) {
+  .pk-net__pending > .flex-1 { flex-basis: calc(100% - 52px); }
+  .pk-net__pending > .pk-btn { margin-left: 52px; }
+  .pk-net__pending > .pk-btn + .pk-btn { margin-left: 0; }
+}

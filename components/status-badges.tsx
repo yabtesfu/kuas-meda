@@ -18,24 +18,24 @@ import type {
 export function FieldStatusBadge({ status }: { status: FieldStatus }) {
   const t = useT();
   const meta = fieldStatusMeta(status);
-  return <Badge variant={meta.tone}>{t(meta.label, meta.labelAm)}</Badge>;
+  return <Badge variant={meta.tone}>{t(meta.label)}</Badge>;
 }
 
 export function RoleBadge({ role }: { role: UserRole }) {
   const t = useT();
-  if (role === "admin") return <Badge variant="navy">{t("Admin", "አስተዳዳሪ")}</Badge>;
+  if (role === "admin") return <Badge variant="navy">{t("Admin")}</Badge>;
   if (role === "field_operator") {
-    return <Badge variant="outline">{t("Field operator", "የሜዳ አንቀሳቃሽ")}</Badge>;
+    return <Badge variant="outline">{t("Field operator")}</Badge>;
   }
-  return <Badge variant="muted">{t("Player", "ተጫዋች")}</Badge>;
+  return <Badge variant="muted">{t("Player")}</Badge>;
 }
 
 export function AccountStatusBadge({ status }: { status: AccountStatus }) {
   const t = useT();
   return status === "banned" ? (
-    <Badge variant="danger">{t("Banned", "ታግዷል")}</Badge>
+    <Badge variant="danger">{t("Banned")}</Badge>
   ) : (
-    <Badge variant="success">{t("Active", "ንቁ")}</Badge>
+    <Badge variant="success">{t("Active")}</Badge>
   );
 }
 
@@ -43,15 +43,15 @@ export function OperatorStatusBadge({ status }: { status: OperatorStatus }) {
   const t = useT();
   switch (status) {
     case "approved":
-      return <Badge variant="success">{t("Approved", "ጸድቋል")}</Badge>;
+      return <Badge variant="success">{t("Approved")}</Badge>;
     case "pending":
-      return <Badge variant="warning">{t("Pending approval", "ማጽደቅ በመጠበቅ ላይ")}</Badge>;
+      return <Badge variant="warning">{t("Pending approval")}</Badge>;
     case "rejected":
-      return <Badge variant="danger">{t("Rejected", "ተቀባይነት አላገኘም")}</Badge>;
+      return <Badge variant="danger">{t("Rejected")}</Badge>;
     case "suspended":
-      return <Badge variant="danger">{t("Suspended", "ታግዷል")}</Badge>;
+      return <Badge variant="danger">{t("Suspended")}</Badge>;
     default:
-      return <Badge variant="muted">{t("Not an operator", "አንቀሳቃሽ አይደለም")}</Badge>;
+      return <Badge variant="muted">{t("Not an operator")}</Badge>;
   }
 }
 
@@ -59,11 +59,11 @@ export function DuesStatusBadge({ status }: { status: DuesStatus }) {
   const t = useT();
   switch (status) {
     case "paid":
-      return <Badge variant="success">{t("Paid", "ተከፍሏል")}</Badge>;
+      return <Badge variant="success">{t("Paid")}</Badge>;
     case "waived":
-      return <Badge variant="muted">{t("Waived", "ተሰርዟል")}</Badge>;
+      return <Badge variant="muted">{t("Waived")}</Badge>;
     default:
-      return <Badge variant="danger">{t("Unpaid", "አልተከፈለም")}</Badge>;
+      return <Badge variant="danger">{t("Unpaid")}</Badge>;
   }
 }
 
@@ -71,13 +71,13 @@ export function ReportStatusBadge({ status }: { status: ReportStatus }) {
   const t = useT();
   switch (status) {
     case "resolved":
-      return <Badge variant="success">{t("Resolved", "ተፈትቷል")}</Badge>;
+      return <Badge variant="success">{t("Resolved")}</Badge>;
     case "reviewed":
-      return <Badge variant="navy">{t("Reviewed", "ተገምግሟል")}</Badge>;
+      return <Badge variant="navy">{t("Reviewed")}</Badge>;
     case "dismissed":
-      return <Badge variant="muted">{t("Dismissed", "ውድቅ ተደርጓል")}</Badge>;
+      return <Badge variant="muted">{t("Dismissed")}</Badge>;
     default:
-      return <Badge variant="warning">{t("Open", "ክፍት")}</Badge>;
+      return <Badge variant="warning">{t("Open")}</Badge>;
   }
 }
 
@@ -92,12 +92,12 @@ export function ApplicationStatusBadge({
   const t = useT();
   const meta =
     status === "accepted"
-      ? { tone: "success" as const, label: t("Accepted", "ተቀባይነት አግኝቷል") }
+      ? { tone: "success" as const, label: t("Accepted") }
       : status === "rejected"
-        ? { tone: "danger" as const, label: t("Rejected", "ተቀባይነት አላገኘም") }
+        ? { tone: "danger" as const, label: t("Rejected") }
         : status === "expired"
-          ? { tone: "muted" as const, label: t("Expired", "ጊዜው አልፎበታል") }
-          : { tone: "warning" as const, label: t("Pending", "በመጠባበቅ ላይ") };
+          ? { tone: "muted" as const, label: t("Expired") }
+          : { tone: "warning" as const, label: t("Pending") };
   if (embedded) {
     return <span className={`pk-badge pk-badge--${meta.tone}`}>{meta.label}</span>;
   }

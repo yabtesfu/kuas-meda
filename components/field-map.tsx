@@ -49,11 +49,10 @@ export function FieldMap({
         )}
       >
         <MapPin className="h-7 w-7 text-muted-foreground" />
-        <p className="text-sm font-medium">{t("Map coming soon", "ካርታ በቅርቡ ይመጣል")}</p>
+        <p className="text-sm font-medium">{t("Map coming soon")}</p>
         <p className="text-xs text-muted-foreground">
           {t(
             "This field hasn't pinned its exact location yet.",
-            "ይህ ሜዳ ትክክለኛ ቦታውን ገና አልሰካም",
           )}
         </p>
       </div>
@@ -113,12 +112,12 @@ export function FieldMap({
         <div className="flex gap-2">
           <Button asChild size="sm" variant="outline">
             <a href={linkUrl} target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="h-4 w-4" /> {t("View", "ይመልከቱ")}
+              <ExternalLink className="h-4 w-4" /> {t("View")}
             </a>
           </Button>
           <Button asChild size="sm">
             <a href={directionsUrl} target="_blank" rel="noopener noreferrer">
-              <Navigation className="h-4 w-4" /> {t("Directions", "አቅጣጫ")}
+              <Navigation className="h-4 w-4" /> {t("Directions")}
             </a>
           </Button>
         </div>

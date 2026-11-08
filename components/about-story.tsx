@@ -28,14 +28,13 @@ export async function AboutStory() {
         <Reveal className="about-matchboard__intro kx-sd-left">
           <DisplayTitle
             className="about-matchboard__title"
-            text={t("One live view for", "ለእያንዳንዱ ጨዋታ")}
-            accent={t("every game", "አንድ ቀጥታ እይታ")}
+            text={t("One live view for")}
+            accent={t("every game")}
             accentClassName="text-pitch dark:text-pitch-light"
           />
           <p className="about-matchboard__lead mt-6">
             {t(
               "See what is nearby, what is open, and who is ready, without chasing calls or racing to the gate.",
-              "ስልክ ሳያደርጉ ወይም ወደ በሩ ሳይሮጡ ቅርብ ያለውን፣ ክፍት የሆነውን እና ዝግጁ የሆነውን ይመልከቱ።",
             )}
           </p>
         </Reveal>
@@ -51,20 +50,20 @@ export async function AboutStory() {
                 <div>
                   <p className="text-lg font-extrabold tracking-tight">Kuas Meda</p>
                   <p className="text-xs opacity-60">
-                    {t("City matchboard", "የከተማ ጨዋታ ሰሌዳ")}
+                    {t("City matchboard")}
                   </p>
                 </div>
               </div>
               <span className="about-live-pill">
                 <span aria-hidden />
-                {t("Live in Addis", "በአዲስ ቀጥታ")}
+                {t("Live in Addis")}
               </span>
             </div>
 
             <div className="about-console__title-row">
               <div>
-                <span className="about-kicker">{t("Tonight", "ዛሬ ማታ")}</span>
-                <h3>{t("Your route to kick off", "ወደ ጨዋታ መጀመሪያ መንገድዎ")}</h3>
+                <span className="about-kicker">{t("Tonight")}</span>
+                <h3>{t("Your route to kick off")}</h3>
               </div>
               <span className="about-console__count">04</span>
             </div>
@@ -77,26 +76,26 @@ export async function AboutStory() {
                   // four copies of the same row. Pitch green lands on the last
                   // one, the step that is the product's promise.
                   hue: "56, 189, 248",
-                  title: t("Find the nearest pitch", "ቅርብ ሜዳውን ያግኙ"),
-                  meta: t("Bole · 1.8 km away", "ቦሌ · 1.8 ኪ.ሜ ርቀት"),
+                  title: t("Find the nearest pitch"),
+                  meta: t("Bole · 1.8 km away"),
                 },
                 {
                   icon: CalendarClock,
                   hue: "245, 158, 11",
-                  title: t("Pick a clear time slot", "ክፍት ሰዓት ይምረጡ"),
-                  meta: t("18:30 · 7v7 pitch", "18:30 · 7v7 ሜዳ"),
+                  title: t("Pick a clear time slot"),
+                  meta: t("18:30 · 7v7 pitch"),
                 },
                 {
                   icon: UserPlus,
                   hue: "167, 139, 250",
-                  title: t("Join the right group", "ተስማሚውን ቡድን ይቀላቀሉ"),
-                  meta: t("2 places still open", "2 ቦታዎች ክፍት ናቸው"),
+                  title: t("Join the right group"),
+                  meta: t("2 places still open"),
                 },
                 {
                   icon: Ticket,
                   hue: "34, 197, 94",
-                  title: t("Book and play", "ያስይዙ እና ይጫወቱ"),
-                  meta: t("Booking confirmed", "ማስያዣ ተረጋግጧል"),
+                  title: t("Book and play"),
+                  meta: t("Booking confirmed"),
                 },
               ].map((row, index) => (
                 <div

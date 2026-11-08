@@ -27,11 +27,11 @@ import type { Profile } from "@/types/database";
 
 type Tab = "overview" | "games" | "stats" | "awards";
 
-const TABS: [Tab, string, string][] = [
-  ["overview", "Overview", "አጠቃላይ"],
-  ["games", "Games", "ጨዋታዎች"],
-  ["stats", "Stats", "ስታትስ"],
-  ["awards", "Awards", "ሽልማቶች"],
+const TABS: [Tab, string][] = [
+  ["overview", "Overview"],
+  ["games", "Games"],
+  ["stats", "Stats"],
+  ["awards", "Awards"],
 ];
 
 // Perfect month reads dues and Trusted member reads applications, neither of
@@ -58,11 +58,11 @@ export function PlayerPageClient({
   const [viewing, setViewing] = useState<number | null>(null);
 
   const handle = card.username ? `@${card.username}` : card.full_name;
-  const memberSince = new Date(card.created_at).toLocaleDateString(lang === "am" ? "am-ET" : "en-US", {
+  const memberSince = new Date(card.created_at).toLocaleDateString("en-US", {
     month: "short",
     year: "numeric",
   });
-  const skillLabel = SKILL_LABEL[card.skill_level] ? t(...SKILL_LABEL[card.skill_level]) : card.skill_level;
+  const skillLabel = SKILL_LABEL[card.skill_level] ? t(SKILL_LABEL[card.skill_level]) : card.skill_level;
   // 1 to 5 attendance scores read as a percentage, 100 until someone rates them.
   const attendancePct = ratings?.attendance ? Math.round((ratings.attendance / 5) * 100) : 100;
   const played = matches.filter((m) => m.status === "attended");
@@ -114,7 +114,6 @@ export function PlayerPageClient({
       friendRequests={counts.friendRequests}
       unreadMessages={counts.unreadMessages}
       title="Player profile"
-      titleAm="የተጫዋች መገለጫ"
     >
       <section className="pk-pf__cover">
         <span aria-hidden className="pk-pf__media">
@@ -125,7 +124,7 @@ export function PlayerPageClient({
         </span>
         <div className="pk-pf__top">
           <h2 lang="tr" className="pk-pf__title">
-            {t("Player profile", "የተጫዋች መገለጫ")}
+            {t("Player profile")}
           </h2>
           <span className="pk-pf__tools">
             <span className="pk-pf__chrome">
@@ -154,7 +153,7 @@ export function PlayerPageClient({
             <p className="pk-pf__name">{card.full_name}</p>
             <p className="pk-pf__line">
               {handle} · {skillLabel}
-              {card.is_private && ` · ${t("Private", "የግል")}`}
+              {card.is_private && ` · ${t("Private")}`}
             </p>
             {card.bio.trim() && <p className="pk-pf__bio">{card.bio.trim()}</p>}
           </div>
@@ -163,7 +162,7 @@ export function PlayerPageClient({
           <FriendButton otherId={card.id} state={card.friend_state} friendshipId={card.friendship_id} />
           <MessageButton otherId={card.id} className="pk-btn pk-btn--secondary pk-btn--sm" />
           {page.phone && (
-            <a href={`tel:${page.phone}`} className="pk-btn pk-btn--secondary pk-btn--sm" aria-label={t(`Call ${card.full_name}`, `${card.full_name}ን ይደውሉ`)}>
+            <a href={`tel:${page.phone}`} className="pk-btn pk-btn--secondary pk-btn--sm" aria-label={t(`Call ${card.full_name}`)}>
               <Phone className="h-3.5 w-3.5" />
               {page.phone}
             </a>
@@ -174,19 +173,19 @@ export function PlayerPageClient({
       <div className="pk-pf__tiles">
         <div className="pk-pf__tile">
           <b>{card.matches_played}</b>
-          <small>{t("Matches", "ጨዋታዎች")}</small>
+          <small>{t("Matches")}</small>
         </div>
         <div className="pk-pf__tile">
           <b className="is-green">{card.reliability_score}%</b>
-          <small>{t("Reliable", "ታማኝ")}</small>
+          <small>{t("Reliable")}</small>
         </div>
         <div className="pk-pf__tile">
           <b>{card.fields_visited}</b>
-          <small>{t("Fields", "ሜዳዎች")}</small>
+          <small>{t("Fields")}</small>
         </div>
         <div className="pk-pf__tile">
           <b>{memberSince}</b>
-          <small>{t("Joined", "የተቀላቀሉበት")}</small>
+          <small>{t("Joined")}</small>
         </div>
       </div>
 
@@ -195,17 +194,17 @@ export function PlayerPageClient({
           <span className="pk-empty__icon">
             <Lock className="h-5 w-5" />
           </span>
-          <b>{t("This profile is private", "ይህ መገለጫ የግል ነው")}</b>
+          <b>{t("This profile is private")}</b>
           <p>
             {card.friend_state === "pending"
-              ? t(`Once ${firstName} accepts your request you will see their stories, games and stats.`, `${firstName} ጥያቄዎን ሲቀበሉ ታሪኮቻቸውን፣ ጨዋታዎቻቸውን እና ስታቲስቲክሳቸውን ያያሉ።`)
-              : t(`Add ${firstName} as a friend to see their stories, games and stats.`, `ታሪኮቻቸውን፣ ጨዋታዎቻቸውን እና ስታቲስቲክሳቸውን ለማየት ${firstName}ን ጓደኛ ያድርጉ።`)}
+              ? t(`Once ${firstName} accepts your request you will see their stories, games and stats.`)
+              : t(`Add ${firstName} as a friend to see their stories, games and stats.`)}
           </p>
         </section>
       ) : (
         <>
-          <nav aria-label={t("Profile sections", "የመገለጫ ክፍሎች")} className="pk-fb__chips pk-pf__tabs">
-            {TABS.map(([key, en, am]) => (
+          <nav aria-label={t("Profile sections")} className="pk-fb__chips pk-pf__tabs">
+            {TABS.map(([key, en]) => (
               <button
                 key={key}
                 type="button"
@@ -213,7 +212,7 @@ export function PlayerPageClient({
                 aria-pressed={tab === key}
                 onClick={() => setTab(key)}
               >
-                {t(en, am)}
+                {t(en)}
               </button>
             ))}
           </nav>
@@ -228,12 +227,12 @@ export function PlayerPageClient({
                         type="button"
                         className="pk-story__ring"
                         onClick={() => setViewing(i)}
-                        aria-label={story.highlight_name || story.caption || t("Story", "ታሪክ")}
+                        aria-label={story.highlight_name || story.caption || t("Story")}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={story.image_url} alt="" />
                       </button>
-                      <span className="pk-story__label">{story.highlight_name || story.caption || t("Story", "ታሪክ")}</span>
+                      <span className="pk-story__label">{story.highlight_name || story.caption || t("Story")}</span>
                     </div>
                   ))}
                 </div>
@@ -245,15 +244,15 @@ export function PlayerPageClient({
                       <Zap className="h-5 w-5" />
                     </span>
                     <div>
-                      <p className="pk-pf__cons-title">{t("Consistency", "ቋሚነት")}</p>
-                      <p className="pk-pf__cons-sub">{t("What organizers see before they approve", "አዘጋጆች ከማጽደቃቸው በፊት የሚያዩት")}</p>
+                      <p className="pk-pf__cons-title">{t("Consistency")}</p>
+                      <p className="pk-pf__cons-sub">{t("What organizers see before they approve")}</p>
                     </div>
                   </div>
                   {(
                     [
-                      [<Clock3 key="a" className="h-4 w-4" />, t("Attendance on time", "በሰዓቱ መገኘት"), attendancePct],
-                      [<Handshake key="b" className="h-4 w-4" />, t("Reliability", "ታማኝነት"), card.reliability_score],
-                      [<CalendarDays key="c" className="h-4 w-4" />, t("Weekend games", "የቅዳሜና እሁድ ጨዋታዎች"), weekendPct],
+                      [<Clock3 key="a" className="h-4 w-4" />, t("Attendance on time"), attendancePct],
+                      [<Handshake key="b" className="h-4 w-4" />, t("Reliability"), card.reliability_score],
+                      [<CalendarDays key="c" className="h-4 w-4" />, t("Weekend games"), weekendPct],
                     ] as [ReactNode, string, number][]
                   ).map(([icon, label, value]) => (
                     <div key={label} className="pk-pf__bar">
@@ -271,9 +270,9 @@ export function PlayerPageClient({
 
                 <section className="pk-pf__ach">
                   <div className="pk-sec__head">
-                    <h3 className="pk-fd__h2">{t("Achievements", "ስኬቶች")}</h3>
+                    <h3 className="pk-fd__h2">{t("Achievements")}</h3>
                     <button type="button" onClick={() => setTab("awards")} className="pk-pf__achlink">
-                      {t(`${achievements.filter(isDone).length} of ${achievements.length} unlocked`, `ከ${achievements.length} ${achievements.filter(isDone).length} ተከፍተዋል`)}
+                      {t(`${achievements.filter(isDone).length} of ${achievements.length} unlocked`)}
                     </button>
                   </div>
                   <div className="pk-pf__medals">
@@ -283,18 +282,18 @@ export function PlayerPageClient({
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={a.image} alt="" />
                         </span>
-                        <span className="pk-pf__medal-title">{lang === "am" ? a.title[1] : a.title[0]}</span>
+                        <span className="pk-pf__medal-title">{a.title[0]}</span>
                         <span className="pk-pf__track pk-pf__track--thin">
                           <span style={{ width: `${Math.round(progress(a) * 100)}%` }} />
                         </span>
-                        <small>{a.count ?? `${a.current} ${t("of", "ከ")} ${a.target}`}</small>
+                        <small>{a.count ?? `${a.current} ${t("of")} ${a.target}`}</small>
                       </div>
                     ))}
                   </div>
                 </section>
               </div>
               <section className="pk-card pk-mt-hist">
-                <h3 className="pk-mt-hist__title">{t("Match history", "የጨዋታ ታሪክ")}</h3>
+                <h3 className="pk-mt-hist__title">{t("Match history")}</h3>
                 <MatchRows rows={matches.slice(0, 6)} linkTo="field" />
               </section>
             </>
@@ -311,18 +310,18 @@ export function PlayerPageClient({
                     <Users className="h-5 w-5" />
                   </span>
                   <div>
-                    <h2 className="pk-card__title">{t("Team mate ratings", "የቡድን አጋር ደረጃዎች")}</h2>
+                    <h2 className="pk-card__title">{t("Team mate ratings")}</h2>
                     <p className="pk-card__desc">
                       {ratings && ratings.count > 0
-                        ? t(ratings.count === 1 ? "From 1 rating" : `From ${ratings.count} ratings`, `ከ${ratings.count} ደረጃዎች`)
-                        : t("No ratings yet", "እስካሁን ደረጃ የለም")}
+                        ? t(ratings.count === 1 ? "From 1 rating" : `From ${ratings.count} ratings`)
+                        : t("No ratings yet")}
                     </p>
                   </div>
                 </div>
                 <div className="pk-rates pk-rates--card">
-                  <RateRow icon={<Clock3 className="h-[15px] w-[15px]" />} label={t("Attendance", "መገኘት")} value={score(ratings?.attendance) || t("Unrated", "ደረጃ የለም")} width={bar(ratings?.attendance)} color="#16a34a" tint="rgba(22, 163, 74, 0.13)" delay={0.1} />
-                  <RateRow icon={<Handshake className="h-[15px] w-[15px]" />} label={t("Behavior", "ባህሪ")} value={score(ratings?.behavior) || t("Unrated", "ደረጃ የለም")} width={bar(ratings?.behavior)} color="#60a5fa" tint="rgba(96, 165, 250, 0.13)" delay={0.19} />
-                  <RateRow icon={<Users className="h-[15px] w-[15px]" />} label={t("Teamwork", "የቡድን ስራ")} value={score(ratings?.teamwork) || t("Unrated", "ደረጃ የለም")} width={bar(ratings?.teamwork)} color="#a78bfa" tint="rgba(167, 139, 250, 0.13)" delay={0.28} />
+                  <RateRow icon={<Clock3 className="h-[15px] w-[15px]" />} label={t("Attendance")} value={score(ratings?.attendance) || t("Unrated")} width={bar(ratings?.attendance)} color="#16a34a" tint="rgba(22, 163, 74, 0.13)" delay={0.1} />
+                  <RateRow icon={<Handshake className="h-[15px] w-[15px]" />} label={t("Behavior")} value={score(ratings?.behavior) || t("Unrated")} width={bar(ratings?.behavior)} color="#60a5fa" tint="rgba(96, 165, 250, 0.13)" delay={0.19} />
+                  <RateRow icon={<Users className="h-[15px] w-[15px]" />} label={t("Teamwork")} value={score(ratings?.teamwork) || t("Unrated")} width={bar(ratings?.teamwork)} color="#a78bfa" tint="rgba(167, 139, 250, 0.13)" delay={0.28} />
                 </div>
               </section>
               <section className="pk-card">
@@ -330,12 +329,12 @@ export function PlayerPageClient({
                   <span className="pk-card__iconbig pk-card__iconbig--emerald">
                     <Zap className="h-5 w-5" />
                   </span>
-                  <h2 className="pk-card__title">{t("Consistency", "ቋሚነት")}</h2>
+                  <h2 className="pk-card__title">{t("Consistency")}</h2>
                 </div>
                 <div className="pk-rates pk-rates--card">
-                  <RateRow icon={<Zap className="h-[15px] w-[15px]" />} label={t("Weekly streak", "ሳምንታዊ ተከታታይ")} value={t(`${streak} weeks`, `${streak} ሳምንታት`)} width={Math.min(100, streak * 25)} color="#34d399" tint="rgba(52, 211, 153, 0.13)" delay={0.1} />
-                  <RateRow icon={<Check className="h-[15px] w-[15px]" />} label={t("Games played", "የተጫወቱ ጨዋታዎች")} value={String(card.matches_played)} width={Math.min(100, card.matches_played * 5)} color="#16a34a" tint="rgba(22, 163, 74, 0.13)" delay={0.19} />
-                  <RateRow icon={<X className="h-[15px] w-[15px]" />} label={t("Missed games", "ያመለጡ ጨዋታዎች")} value={String(missed)} width={pct(missed, matches.length)} color="#fbbf24" tint="rgba(251, 191, 36, 0.13)" delay={0.28} />
+                  <RateRow icon={<Zap className="h-[15px] w-[15px]" />} label={t("Weekly streak")} value={t(`${streak} weeks`)} width={Math.min(100, streak * 25)} color="#34d399" tint="rgba(52, 211, 153, 0.13)" delay={0.1} />
+                  <RateRow icon={<Check className="h-[15px] w-[15px]" />} label={t("Games played")} value={String(card.matches_played)} width={Math.min(100, card.matches_played * 5)} color="#16a34a" tint="rgba(22, 163, 74, 0.13)" delay={0.19} />
+                  <RateRow icon={<X className="h-[15px] w-[15px]" />} label={t("Missed games")} value={String(missed)} width={pct(missed, matches.length)} color="#fbbf24" tint="rgba(251, 191, 36, 0.13)" delay={0.28} />
                 </div>
               </section>
             </div>

@@ -30,7 +30,7 @@ export function AdminShell({
   const pathname = usePathname();
   const t = useT();
   const { user } = useSession();
-  const name = user?.full_name?.trim() || t("Admin", "አስተዳዳሪ");
+  const name = user?.full_name?.trim() || t("Admin");
   const [pinned, setPinned] = useState(false);
 
   useEffect(() => {
@@ -69,13 +69,13 @@ export function AdminShell({
       chip={<span className="pk-chip__avatar">{name.charAt(0).toUpperCase()}</span>}
       avatar={name.charAt(0).toUpperCase()}
       name={name}
-      roleLine={t("Admin", "አስተዳዳሪ")}
+      roleLine={t("Admin")}
       viewHref={PROFILE_HREF}
       theme
       items={[
-        { href: ACTIVITY_HREF, icon: History, label: t("Activity log", "የእንቅስቃሴ መዝገብ"), phoneOnly: true },
-        { href: ABOUT_HREF, icon: Info, label: t("About us", "ስለ እኛ"), phoneOnly: true },
-        { href: `${PROFILE_HREF}?edit=1`, icon: Settings, label: t("Settings", "ቅንብሮች") },
+        { href: ACTIVITY_HREF, icon: History, label: t("Activity log"), phoneOnly: true },
+        { href: ABOUT_HREF, icon: Info, label: t("About us"), phoneOnly: true },
+        { href: `${PROFILE_HREF}?edit=1`, icon: Settings, label: t("Settings") },
       ]}
     />
   );
@@ -84,7 +84,7 @@ export function AdminShell({
     <div className="pk ad-console">
       <div className="pk-row">
         <div className="pk-sidewrap ad-railwrap">
-          <aside className="pk-rail" aria-label={t("Admin sections", "የአስተዳዳሪ ክፍሎች")}>
+          <aside className="pk-rail" aria-label={t("Admin sections")}>
             <Link href="/dashboard/admin" className="pk-rail__item pk-rail__brand notranslate" translate="no" aria-label="Kuas Meda">
               <span className="pk-rail__icon">
                 <LogoMark className="pk-rail__mark" idPrefix="admin-rail" />
@@ -93,13 +93,13 @@ export function AdminShell({
             </Link>
             <nav className="pk-rail__nav">
               <div className="pk-rail__section">
-                <span aria-hidden>{t("Main menu", "ዋና ምናሌ")}</span>
+                <span aria-hidden>{t("Main menu")}</span>
                 <button
                   type="button"
                   className="pk-rail__pin"
                   aria-pressed={pinned}
-                  aria-label={t("Keep the menu open", "ምናሌውን ክፍት ያቆዩ")}
-                  title={pinned ? t("Collapse the menu", "ምናሌውን ይሰብስቡ") : t("Keep the menu open", "ምናሌውን ክፍት ያቆዩ")}
+                  aria-label={t("Keep the menu open")}
+                  title={pinned ? t("Collapse the menu") : t("Keep the menu open")}
                   onClick={togglePin}
                 >
                   {pinned ? <PanelLeftClose className="h-[18px] w-[18px]" /> : <PanelLeftOpen className="h-[18px] w-[18px]" />}
@@ -109,13 +109,13 @@ export function AdminShell({
                 const Icon = item.icon;
                 const badge = item.href === "/dashboard/admin/fields" ? fieldsBadge : 0;
                 return (
-                  <Link key={item.href} href={item.href} title={t(item.label, item.labelAm)} aria-current={item.href === activeHref ? "page" : undefined} className={cn("pk-rail__item", item.href === activeHref && "is-active")}>
+                  <Link key={item.href} href={item.href} title={t(item.label)} aria-current={item.href === activeHref ? "page" : undefined} className={cn("pk-rail__item", item.href === activeHref && "is-active")}>
                     <span className="pk-rail__icon">
                       <Icon className="h-5 w-5" />
                       {badge > 0 && <span aria-hidden className="pk-rail__badge ad-fields-badge">{badge}</span>}
                     </span>
-                    <span className="pk-rail__label">{t(item.label, item.labelAm)}</span>
-                    {badge > 0 && <span className="sr-only">{t(`${badge} unassigned fields`, `${badge} አንቀሳቃሽ ያልተመደበላቸው ሜዳዎች`)}</span>}
+                    <span className="pk-rail__label">{t(item.label)}</span>
+                    {badge > 0 && <span className="sr-only">{t(`${badge} unassigned fields`)}</span>}
                   </Link>
                 );
               })}
@@ -142,24 +142,24 @@ export function AdminShell({
                 </div>
                 <div className="ad-pitch__caption">
                   <p className="text-[0.8rem] font-bold leading-[1.35] text-[var(--pk-muted)]">
-                    {t("Every pitch, booked fairly.", "እያንዳንዱ ሜዳ፣ በፍትሃዊነት ይያዛል።")}
+                    {t("Every pitch, booked fairly.")}
                   </p>
                   <p className="mt-1 text-[0.66rem] text-[var(--pk-dim)]">
-                    {t("Kuas Meda admin console", "የኳስ ሜዳ አስተዳዳሪ ኮንሶል")}
+                    {t("Kuas Meda admin console")}
                   </p>
                 </div>
               </div>
             </div>
             <div className="pk-rail__foot">
-              <div className="pk-rail__section" aria-hidden><span>{t("Other", "ሌሎች")}</span></div>
-              <Link href={ABOUT_HREF} title={t("About us", "ስለ እኛ")} aria-current={onAbout ? "page" : undefined} className={cn("pk-rail__item", onAbout && "is-active")}>
+              <div className="pk-rail__section" aria-hidden><span>{t("Other")}</span></div>
+              <Link href={ABOUT_HREF} title={t("About us")} aria-current={onAbout ? "page" : undefined} className={cn("pk-rail__item", onAbout && "is-active")}>
                 <span className="pk-rail__icon"><Info className="h-5 w-5" /></span>
-                <span className="pk-rail__label">{t("About us", "ስለ እኛ")}</span>
+                <span className="pk-rail__label">{t("About us")}</span>
               </Link>
             </div>
             <div className="pk-rail__me">
               <span className="pk-rail__icon">{menu}</span>
-              <span className="pk-rail__label"><b>{name}</b><small>{t("Admin", "አስተዳዳሪ")}</small></span>
+              <span className="pk-rail__label"><b>{name}</b><small>{t("Admin")}</small></span>
             </div>
           </aside>
         </div>
@@ -179,7 +179,7 @@ export function AdminShell({
         </main>
       </div>
       <ConsoleFooter href="/dashboard/admin" />
-      <nav aria-label={t("Admin sections", "የአስተዳዳሪ ክፍሎች")} className="pk-bottomnav">
+      <nav aria-label={t("Admin sections")} className="pk-bottomnav">
         {bottomNav.map((item) => {
           const Icon = item.icon;
           const badge = item.href === "/dashboard/admin/fields" ? fieldsBadge : 0;
@@ -189,8 +189,8 @@ export function AdminShell({
                 <Icon className="h-5 w-5" />
                 {badge > 0 && <span aria-hidden className="pk-rail__badge ad-fields-badge">{badge}</span>}
               </span>
-              <span>{t(item.mobileLabel ?? item.label, item.mobileLabelAm ?? item.labelAm)}</span>
-              {badge > 0 && <span className="sr-only">{t(`${badge} unassigned fields`, `${badge} አንቀሳቃሽ ያልተመደበላቸው ሜዳዎች`)}</span>}
+              <span>{t(item.mobileLabel ?? item.label)}</span>
+              {badge > 0 && <span className="sr-only">{t(`${badge} unassigned fields`)}</span>}
             </Link>
           );
         })}

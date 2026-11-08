@@ -33,23 +33,22 @@ export default async function GroupsPage() {
         <div className="container flex min-h-[72vh] max-w-xl flex-col items-center justify-center py-16 text-center sm:py-24">
           <span className="kx-eyebrow">
             <LogIn className="h-3.5 w-3.5" />
-            {t("Members only", "ለአባላት ብቻ")}
+            {t("Members only")}
           </span>
           <h1 className="kx-display mt-6">
-            {t("Log in to find games", "ጨዋታ ለማግኘት ይግቡ")}
+            {t("Log in to find games")}
           </h1>
           <p className="kx-lead mx-auto mt-5 max-w-md">
             {t(
               "Sign in to browse open groups and see your match score for each one.",
-              "ክፍት ቡድኖችን ለማየት እና ለእያንዳንዳቸው የተዛማጅነት ውጤትዎን ለማየት ይግቡ።",
             )}
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Button asChild size="lg">
-              <Link href="/login">{t("Log in", "ይግቡ")}</Link>
+              <Link href="/login">{t("Log in")}</Link>
             </Button>
             <Button asChild variant="outline" size="lg">
-              <Link href="/signup">{t("Sign up", "ይመዝገቡ")}</Link>
+              <Link href="/signup">{t("Sign up")}</Link>
             </Button>
           </div>
         </div>
@@ -71,17 +70,16 @@ export default async function GroupsPage() {
         notifCount={notifCount}
         friendRequests={friendRequests}
         title="Groups"
-        titleAm="ቡድኖች"
       >
         <PlayerPageHead
           location
-          eyebrow={`${t("Matched to your level", "ከደረጃዎ ጋር የተዛመደ")} · ${SKILL_LABEL[profile.skill_level] ? t(...SKILL_LABEL[profile.skill_level]) : profile.skill_level}`}
-          title={t("Groups", "ቡድኖች")}
+          eyebrow={`${t("Matched to your level")} · ${SKILL_LABEL[profile.skill_level] ? t(SKILL_LABEL[profile.skill_level]) : profile.skill_level}`}
+          title={t("Groups")}
           actions={
             myGroup ? undefined : (
               <Link href="/groups/create" className="pk-btn pk-btn--primary pk-pagehead__cta pk-pagehead__cta--icon">
                 <Plus className="h-5 w-5" />
-                <span>{t("Create a group", "ቡድን ይፍጠሩ")}</span>
+                <span>{t("Create a group")}</span>
               </Link>
             )
           }

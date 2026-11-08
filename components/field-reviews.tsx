@@ -52,13 +52,13 @@ export function FieldReviews({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-xl font-bold">
           <MessageSquare className="h-5 w-5 text-pitch" />
-          {t("Player reviews", "የተጫዋቾች ግምገማዎች")} ({reviews.length})
+          {t("Player reviews")} ({reviews.length})
         </h2>
         {canReview && (
           <Button size="sm" variant="outline" onClick={() => setOpen((v) => !v)}>
             {myReview
-              ? t("Edit your review", "ግምገማዎን ያርትዑ")
-              : t("Write a review", "ግምገማ ይጻፉ")}
+              ? t("Edit your review")
+              : t("Write a review")}
           </Button>
         )}
       </div>
@@ -73,14 +73,14 @@ export function FieldReviews({
               <StarInput
                 name="score"
                 defaultValue={myReview?.score ?? 0}
-                label={t("How was the pitch?", "ሜዳው እንዴት ነበር?")}
+                label={t("How was the pitch?")}
               />
 
               <div>
                 <Label htmlFor="field-comment">
-                  {t("Your comment", "አስተያየትዎ")}{" "}
+                  {t("Your comment")}{" "}
                   <span className="font-normal text-muted-foreground">
-                    {t("(shown publicly)", "(በይፋ ይታያል)")}
+                    {t("(shown publicly)")}
                   </span>
                 </Label>
                 <Textarea
@@ -89,7 +89,6 @@ export function FieldReviews({
                   defaultValue={myReview?.comment ?? ""}
                   placeholder={t(
                     "Surface, lighting, changing rooms, how easy it was to get there…",
-                    "የሜዳው ወለል፣ መብራት፣ የልብስ መቀየሪያ፣ ለመድረስ ምን ያህል ቀላል እንደነበር…",
                   )}
                 />
               </div>
@@ -97,10 +96,10 @@ export function FieldReviews({
               <div className="flex gap-2">
                 <Button type="submit" size="sm" disabled={pending}>
                   {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-                  {t("Post review", "ግምገማ ይለጥፉ")}
+                  {t("Post review")}
                 </Button>
                 <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
-                  {t("Cancel", "ይቅር")}
+                  {t("Cancel")}
                 </Button>
               </div>
             </form>
@@ -120,7 +119,7 @@ export function FieldReviews({
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-semibold">
-                        {r.player?.full_name ?? t("A player", "አንድ ተጫዋች")}
+                        {r.player?.full_name ?? t("A player")}
                       </p>
                       <StarRating score={r.score} />
                       <span className="text-xs text-muted-foreground">
@@ -137,7 +136,6 @@ export function FieldReviews({
           <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
             {t(
               "No reviews yet. Play here and be the first to say how it went.",
-              "እስካሁን ግምገማ የለም። እዚህ ይጫወቱ እና እንዴት እንደነበር የመጀመሪያው ይሁኑ።",
             )}
           </p>
         )}
@@ -183,15 +181,15 @@ export function OperatorFeedback({
           onClick={() => setTab(tab === "rate" ? null : "rate")}
         >
           {myReview
-            ? t("Edit your rating", "ደረጃዎን ያርትዑ")
-            : t("Rate this operator", "ይህን አንቀሳቃሽ ይገምግሙ")}
+            ? t("Edit your rating")
+            : t("Rate this operator")}
         </Button>
         <Button
           size="sm"
           variant="ghost"
           onClick={() => setTab(tab === "report" ? null : "report")}
         >
-          <ShieldAlert className="h-4 w-4" /> {t("Report", "ሪፖርት")}
+          <ShieldAlert className="h-4 w-4" /> {t("Report")}
         </Button>
       </div>
 
@@ -204,25 +202,23 @@ export function OperatorFeedback({
           <StarInput
             name="score"
             defaultValue={myReview?.score ?? 0}
-            label={t("How did they run the place?", "ቦታውን እንዴት አስተዳደሩ?")}
+            label={t("How did they run the place?")}
           />
 
           <div>
-            <Label htmlFor="op-comment">{t("Your note", "ማስታወሻዎ")}</Label>
+            <Label htmlFor="op-comment">{t("Your note")}</Label>
             <Textarea
               id="op-comment"
               name="comment"
               defaultValue={myReview?.comment ?? ""}
               placeholder={t(
                 "Were they fair with slots and payments? Did they turn up?",
-                "በክፍተቶች እና በክፍያዎች ፍትሃዊ ነበሩ? ተገኝተዋል?",
               )}
             />
             <p className="mt-1.5 flex items-start gap-1.5 text-xs text-muted-foreground">
               <Lock className="mt-0.5 h-3 w-3 shrink-0" />
               {t(
                 "Your score counts towards their public rating. This note is private: only you and the Kuas Meda admins can read it.",
-                "ውጤትዎ ወደ ይፋዊ ደረጃቸው ይታሰባል። ይህ ማስታወሻ ግላዊ ነው፣ እርስዎ እና የ Kuas Meda አስተዳዳሪዎች ብቻ ማንበብ ይችላሉ።",
               )}
             </p>
           </div>
@@ -230,7 +226,7 @@ export function OperatorFeedback({
           <div>
             <Button type="submit" size="sm" disabled={ratePending}>
               {ratePending && <Loader2 className="h-4 w-4 animate-spin" />}
-              {t("Save rating", "ደረጃ አስቀምጥ")}
+              {t("Save rating")}
             </Button>
           </div>
         </form>
@@ -243,19 +239,18 @@ export function OperatorFeedback({
           <Feedback state={reportState} />
 
           <div>
-            <Label htmlFor="op-reason">{t("What went wrong?", "ምን ተሳሳተ?")}</Label>
+            <Label htmlFor="op-reason">{t("What went wrong?")}</Label>
             <Input
               id="op-reason"
               name="reason"
               required
               placeholder={t(
                 "e.g. Took our slot after we had paid",
-                "ለምሳሌ ከከፈልን በኋላ ክፍተታችንን ወሰዱ",
               )}
             />
           </div>
           <div>
-            <Label htmlFor="op-desc">{t("Details", "ዝርዝር")}</Label>
+            <Label htmlFor="op-desc">{t("Details")}</Label>
             <Textarea id="op-desc" name="description" />
           </div>
           <div>
@@ -265,7 +260,7 @@ export function OperatorFeedback({
               ) : (
                 <Send className="h-4 w-4" />
               )}
-              {t("Send to admin", "ለአስተዳዳሪ ላክ")}
+              {t("Send to admin")}
             </Button>
           </div>
         </form>

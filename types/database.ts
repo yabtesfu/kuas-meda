@@ -97,6 +97,8 @@ export interface Profile {
   availability?: AvailabilityStatus;
   /** Stories, games and stats show to friends only. */
   is_private?: boolean;
+  /** Whether someone with the exact phone or email can find this player. */
+  find_by_contact?: boolean;
   account_status: AccountStatus;
   ban_reason: string | null;
   banned_at: string | null;
@@ -431,7 +433,7 @@ export interface Message {
   conversation_id: string;
   /** Null for the events and call ups the database posts. */
   sender_id: string | null;
-  /** Events and call ups hold both languages as "English|አማርኛ". */
+  /** Events and call ups are written as "English|Amharic"; the app shows the English half. */
   body: string;
   kind: "text" | "event" | "callup";
   /** The match a call up or a match event is about. */

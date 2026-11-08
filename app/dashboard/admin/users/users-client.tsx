@@ -103,29 +103,28 @@ export default function AdminUsersClient({
 
   return (
     <DashboardShell
-      title={t("Users", "ተጠቃሚዎች")}
+      title={t("Users")}
       editorial
       description={t(
         "Everyone registered on Kuas Meda: players, operators, and admins.",
-        "በ Kuas Meda የተመዘገቡ ሁሉም፣ ተጫዋቾች፣ አንቀሳቃሾች እና አስተዳዳሪዎች።",
       )}
       nav={adminNav}
       allow={["admin"]}
     >
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <StatCard label={t("All users", "ሁሉም ተጠቃሚዎች")} value={profiles.length} icon={Users} />
+        <StatCard label={t("All users")} value={profiles.length} icon={Users} />
         <StatCard
-          label={t("Players", "ተጫዋቾች")}
+          label={t("Players")}
           value={profiles.filter((p) => p.role === "player").length}
           icon={Users}
         />
         <StatCard
-          label={t("Field operators", "የሜዳ አንቀሳቃሾች")}
+          label={t("Field operators")}
           value={profiles.filter((p) => p.role === "field_operator").length}
           icon={ShieldCheck}
         />
         <StatCard
-          label={t("Banned", "የታገዱ")}
+          label={t("Banned")}
           value={profiles.filter((p) => p.account_status === "banned").length}
           icon={UserX}
         />
@@ -138,30 +137,30 @@ export default function AdminUsersClient({
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("Search by name or phone…", "በስም ወይም በስልክ ይፈልጉ…")}
+            placeholder={t("Search by name or phone…")}
             className="pl-9"
-            aria-label={t("Search users", "ተጠቃሚዎችን ይፈልጉ")}
+            aria-label={t("Search users")}
           />
         </div>
         <SelectMenu
           value={roleFilter}
           onChange={(v) => applyFilters(v as UserRole | "all", statusFilter)}
-          aria-label={t("Filter by role", "በሚና ያጣሩ")}
+          aria-label={t("Filter by role")}
           options={[
-            { value: "all", label: t("All roles", "ሁሉም ሚናዎች") },
-            { value: "player", label: t("Players", "ተጫዋቾች") },
-            { value: "field_operator", label: t("Field operators", "የሜዳ አንቀሳቃሾች") },
-            { value: "admin", label: t("Admins", "አስተዳዳሪዎች") },
+            { value: "all", label: t("All roles") },
+            { value: "player", label: t("Players") },
+            { value: "field_operator", label: t("Field operators") },
+            { value: "admin", label: t("Admins") },
           ]}
         />
         <SelectMenu
           value={statusFilter}
           onChange={(v) => applyFilters(roleFilter, v as "all" | "active" | "banned")}
-          aria-label={t("Filter by status", "በሁኔታ ያጣሩ")}
+          aria-label={t("Filter by status")}
           options={[
-            { value: "all", label: t("All statuses", "ሁሉም ሁኔታዎች") },
-            { value: "active", label: t("Active", "ንቁ") },
-            { value: "banned", label: t("Banned", "የታገዱ") },
+            { value: "all", label: t("All statuses") },
+            { value: "active", label: t("Active") },
+            { value: "banned", label: t("Banned") },
           ]}
         />
       </div>
@@ -173,7 +172,7 @@ export default function AdminUsersClient({
           ))
         ) : (
           <div className="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
-            {t("No users match those filters.", "በእነዚህ ማጣሪያዎች የሚዛመድ ተጠቃሚ የለም።")}
+            {t("No users match those filters.")}
           </div>
         )}
       </section>
@@ -211,7 +210,6 @@ function UserRow({ profile, isSelf }: { profile: Profile; isSelf: boolean }) {
               className="shrink-0"
               aria-label={t(
                 `Open ${profile.full_name}'s profile`,
-                `የ${profile.full_name} መገለጫ ክፈት`,
               )}
             >
               {profile.avatar_url ? (
@@ -246,10 +244,10 @@ function UserRow({ profile, isSelf }: { profile: Profile; isSelf: boolean }) {
                   {profile.rating_count > 0 && ` (${profile.rating_count})`}
                 </span>
                 <span>
-                  {t("Reliability", "ታማኝነት")} {profile.reliability_score}%
+                  {t("Reliability")} {profile.reliability_score}%
                 </span>
                 <span>
-                  {t("Joined", "የተቀላቀለው")} {formatDateTime(profile.created_at)}
+                  {t("Joined")} {formatDateTime(profile.created_at)}
                 </span>
               </p>
             </div>
@@ -258,7 +256,7 @@ function UserRow({ profile, isSelf }: { profile: Profile; isSelf: boolean }) {
           <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
             <Button asChild size="sm" variant="ghost">
               <Link href={`/dashboard/admin/users/${profile.id}`}>
-                <UserRound className="h-4 w-4" /> {t("Profile", "መገለጫ")}
+                <UserRound className="h-4 w-4" /> {t("Profile")}
               </Link>
             </Button>
             {banned ? (
@@ -268,15 +266,15 @@ function UserRow({ profile, isSelf }: { profile: Profile; isSelf: boolean }) {
                 disabled={busy}
                 onClick={() => startTransition(() => unbanUser(profile.id))}
               >
-                <Undo2 className="h-4 w-4" /> {t("Lift ban", "እገዳን አንሳ")}
+                <Undo2 className="h-4 w-4" /> {t("Lift ban")}
               </Button>
             ) : canBan ? (
               <Button size="sm" variant="outline" onClick={() => setShowBan((v) => !v)}>
-                <Ban className="h-4 w-4" /> {t("Ban", "አግድ")}
+                <Ban className="h-4 w-4" /> {t("Ban")}
               </Button>
             ) : (
               <span className="text-xs text-muted-foreground">
-                {isSelf ? t("This is you", "ይህ እርስዎ ነዎት") : t("Admin", "አስተዳዳሪ")}
+                {isSelf ? t("This is you") : t("Admin")}
               </span>
             )}
           </div>
@@ -284,7 +282,7 @@ function UserRow({ profile, isSelf }: { profile: Profile; isSelf: boolean }) {
 
         {banned && profile.ban_reason && (
           <p className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
-            <span className="font-semibold">{t("Reason", "ምክንያት")}:</span>{" "}
+            <span className="font-semibold">{t("Reason")}:</span>{" "}
             {profile.ban_reason}
             {profile.banned_at && (
               <span className="ml-2 opacity-70">
@@ -307,7 +305,7 @@ function UserRow({ profile, isSelf }: { profile: Profile; isSelf: boolean }) {
               </div>
             )}
             <Label htmlFor={`reason-${profile.id}`}>
-              {t("Why are they being banned?", "ለምን እየታገዱ ነው?")}
+              {t("Why are they being banned?")}
             </Label>
             <Textarea
               id={`reason-${profile.id}`}
@@ -315,19 +313,17 @@ function UserRow({ profile, isSelf }: { profile: Profile; isSelf: boolean }) {
               required
               placeholder={t(
                 "e.g. Repeated no shows and abusive behaviour reported by two groups.",
-                "ለምሳሌ ተደጋጋሚ አለመገኘት እና በሁለት ቡድኖች የተዘገበ አግባብ ያልሆነ ባህሪ።",
               )}
             />
             <p className="mt-1.5 text-xs text-muted-foreground">
               {t(
                 "The user sees this reason when they log in.",
-                "ተጠቃሚው ሲገባ ይህን ምክንያት ያያል።",
               )}
             </p>
             <div className="mt-3 flex gap-2">
               <Button type="submit" size="sm" disabled={pending}>
                 {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-                <Ban className="h-4 w-4" /> {t("Confirm ban", "እገዳን አረጋግጥ")}
+                <Ban className="h-4 w-4" /> {t("Confirm ban")}
               </Button>
               <Button
                 type="button"
@@ -335,7 +331,7 @@ function UserRow({ profile, isSelf }: { profile: Profile; isSelf: boolean }) {
                 variant="ghost"
                 onClick={() => setShowBan(false)}
               >
-                {t("Cancel", "ይቅር")}
+                {t("Cancel")}
               </Button>
             </div>
           </form>

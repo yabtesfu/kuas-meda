@@ -121,7 +121,6 @@ export default function SignupPage() {
       setError(
         t(
           "Pick a username of 3-20 characters: letters, numbers, dots or underscores.",
-          "ከ3-20 ቁምፊዎች ያለው የተጠቃሚ ስም ይምረጡ፦ ፊደላት፣ ቁጥሮች፣ ነጥቦች ወይም ከስር መስመሮች።",
         ),
       );
       return;
@@ -131,7 +130,6 @@ export default function SignupPage() {
       setError(
         t(
           "Enter a mobile number. Ethiopian numbers have 9 digits after +251 and start with 9 or 7.",
-          "የሞባይል ቁጥር ያስገቡ። የኢትዮጵያ ቁጥሮች ከ +251 በኋላ 9 አሃዞች አሏቸው፣ በ9 ወይም በ7 ይጀምራሉ።",
         ),
       );
       return;
@@ -141,7 +139,6 @@ export default function SignupPage() {
       setError(
         t(
           "Your password doesn't meet all the requirements below yet.",
-          "የይለፍ ቃልዎ ከታች ያሉትን መስፈርቶች በሙሉ ገና አላሟላም።",
         ),
       );
       return;
@@ -151,7 +148,6 @@ export default function SignupPage() {
       setError(
         t(
           "Tick the box to agree to the Terms and the Privacy policy.",
-          "በአገልግሎት ውሉ እና በግላዊነት መመሪያው ለመስማማት ሳጥኑን ምልክት ያድርጉ።",
         ),
       );
       return;
@@ -162,7 +158,6 @@ export default function SignupPage() {
       setError(
         t(
           "Authentication isn't configured yet. Add your Supabase keys to continue.",
-          "ማረጋገጫ ገና አልተዋቀረም። ለመቀጠል የ Supabase ቁልፎችዎን ያክሉ።",
         ),
       );
       return;
@@ -177,8 +172,8 @@ export default function SignupPage() {
       setUsernameState(availability.reason === "taken" ? "taken" : "invalid");
       setError(
         availability.reason === "taken"
-          ? t("This username exists. Change it.", "ይህ የተጠቃሚ ስም አለ። ይቀይሩት።")
-          : t("That username can't be used.", "ያ የተጠቃሚ ስም መጠቀም አይቻልም።"),
+          ? t("This username exists. Change it.")
+          : t("That username can't be used."),
       );
       return;
     }
@@ -209,7 +204,7 @@ export default function SignupPage() {
     if (signUpError) {
       setError(
         signUpError.message ||
-          t("Could not create your account.", "መለያዎን መፍጠር አልተቻለም።"),
+          t("Could not create your account."),
       );
       return;
     }
@@ -220,7 +215,6 @@ export default function SignupPage() {
       setError(
         t(
           "This email already has an account. Try logging in, or reset your password.",
-          "ይህ ኢሜይል አስቀድሞ መለያ አለው። ይግቡ ወይም የይለፍ ቃልዎን ዳግም ያስጀምሩ።",
         ),
       );
       return;
@@ -236,7 +230,6 @@ export default function SignupPage() {
       setError(
         t(
           "Email confirmation is turned off on the server, so we can't verify this address. Please contact the Kuas Meda team before continuing.",
-          "በአገልጋዩ ላይ የኢሜይል ማረጋገጫ ጠፍቷል፣ ስለዚህ ይህን አድራሻ ማረጋገጥ አልቻልንም። ከመቀጠልዎ በፊት እባክዎ የ Kuas Meda ቡድንን ያነጋግሩ።",
         ),
       );
       return;
@@ -253,15 +246,14 @@ export default function SignupPage() {
           <span className="auth-card__icon">
             <MailCheck className="h-6 w-6" />
           </span>
-          <h1 className="auth-card__title">{t("Check your email", "ኢሜይልዎን ያረጋግጡ")}</h1>
+          <h1 className="auth-card__title">{t("Check your email")}</h1>
           <p className="auth-card__sub">
             {t(
               `We sent a confirmation link to ${submittedEmail}. Click it to activate your account and finish signing in.`,
-              `የማረጋገጫ አገናኝ ወደ ${submittedEmail} ልከናል። መለያዎን ለማንቃት እና መግባትዎን ለማጠናቀቅ ይጫኑት።`,
             )}
           </p>
           <p className="mt-6 text-sm text-muted-foreground">
-            {t("Didn't get it? Check spam, or", "አልደረሰዎትም? ስፓም ይመልከቱ ወይም")}{" "}
+            {t("Didn't get it? Check spam, or")}{" "}
             <button
               type="button"
               onClick={handleResend}
@@ -269,17 +261,17 @@ export default function SignupPage() {
               className="font-semibold text-pitch hover:underline active:underline disabled:opacity-60 disabled:no-underline dark:text-pitch-light"
             >
               {resent
-                ? t("email resent ✓", "ኢሜይል እንደገና ተልኳል ✓")
-                : t("resend the email", "ኢሜይሉን እንደገና ላክ")}
+                ? t("email resent ✓")
+                : t("resend the email")}
             </button>
           </p>
           <p className="mt-5 text-sm text-muted-foreground">
-            {t("Already confirmed?", "አረጋግጠዋል?")}{" "}
+            {t("Already confirmed?")}{" "}
             <Link
               href="/login"
               className="font-semibold text-pitch hover:underline active:underline dark:text-pitch-light"
             >
-              {t("Log in", "ይግቡ")}
+              {t("Log in")}
             </Link>
           </p>
         </div>
@@ -308,11 +300,11 @@ export default function SignupPage() {
               screen reader hears. */}
           <p className="auth-split__quote">
             <span aria-hidden lang="tr">
-              <span>{t("Booking fields,", "ሜዳ ማስያዝ፣")}</span>
-              <span>{t("building squads.", "ቡድን መገንባት።")}</span>
+              <span>{t("Booking fields,")}</span>
+              <span>{t("building squads.")}</span>
             </span>
             <span className="sr-only">
-              {t("Booking fields, building squads.", "ሜዳ ማስያዝ፣ ቡድን መገንባት።")}
+              {t("Booking fields, building squads.")}
             </span>
           </p>
           <div className="auth-split__dots">
@@ -330,15 +322,15 @@ export default function SignupPage() {
 
         <div className="auth-split__form">
           <h1 className="auth-card__title">
-            {t("Create your player account", "የተጫዋች መለያዎን ይፍጠሩ")}
+            {t("Create your player account")}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            {t("Already have an account?", "መለያ አለዎት?")}{" "}
+            {t("Already have an account?")}{" "}
             <Link
               href="/login"
               className="font-semibold text-pitch hover:underline active:underline dark:text-pitch-light"
             >
-              {t("Log in", "ይግቡ")}
+              {t("Log in")}
             </Link>
           </p>
 
@@ -355,20 +347,20 @@ export default function SignupPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <Label htmlFor="name">{t("Full name", "ሙሉ ስም")}</Label>
+                <Label htmlFor="name">{t("Full name")}</Label>
                 <Input
                   id="name"
                   name="name"
                   autoComplete="name"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder={t("e.g. Abel Tesfaye", "ለምሳሌ አቤል ተስፋዬ")}
+                  placeholder={t("e.g. Abel Tesfaye")}
                   required
                 />
               </div>
 
               <div>
-                <Label htmlFor="username">{t("Username", "የተጠቃሚ ስም")}</Label>
+                <Label htmlFor="username">{t("Username")}</Label>
                 <div className="relative">
                   <AtSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
@@ -380,7 +372,7 @@ export default function SignupPage() {
                     maxLength={USERNAME_MAX}
                     value={username}
                     onChange={(e) => setUsername(e.target.value.toLowerCase())}
-                    placeholder={t("your unique handle", "የእርስዎ ልዩ መለያ ስም")}
+                    placeholder={t("your unique handle")}
                     required
                     className="pl-9 pr-9"
                     aria-describedby="username-status"
@@ -408,21 +400,20 @@ export default function SignupPage() {
                   )}
                 >
                   {usernameState === "taken"
-                    ? t("This username exists. Change it.", "ይህ የተጠቃሚ ስም አለ። ይቀይሩት።")
+                    ? t("This username exists. Change it.")
                     : usernameState === "invalid"
                       ? t(
                           "3-20 characters: letters, numbers, dots or underscores.",
-                          "ከ3-20 ቁምፊዎች፦ ፊደላት፣ ቁጥሮች፣ ነጥቦች ወይም ከስር መስመሮች።",
                         )
                       : usernameState === "free"
-                        ? t("This username is available.", "ይህ የተጠቃሚ ስም ክፍት ነው።")
-                        : t("Yours alone. You can log in with it.", "የእርስዎ ብቻ። በእሱ መግባት ይችላሉ።")}
+                        ? t("This username is available.")
+                        : t("Yours alone. You can log in with it.")}
                 </p>
               </div>
             </div>
 
             <div>
-              <Label htmlFor="email">{t("Email", "ኢሜይል")}</Label>
+              <Label htmlFor="email">{t("Email")}</Label>
               <Input
                 id="email"
                 name="email"
@@ -436,17 +427,17 @@ export default function SignupPage() {
             </div>
 
             <div>
-              <Label htmlFor="phone">{t("Phone number", "ስልክ ቁጥር")}</Label>
+              <Label htmlFor="phone">{t("Phone number")}</Label>
               <PhoneInput id="phone" defaultValue={null} onChange={setPhone} />
             </div>
 
             <PasswordInput
               id="password"
-              label={t("Password", "የይለፍ ቃል")}
+              label={t("Password")}
               value={password}
               onChange={setPassword}
               autoComplete="new-password"
-              placeholder={t("At least 8 characters", "ቢያንስ 8 ቁምፊዎች")}
+              placeholder={t("At least 8 characters")}
               showPolicy
             />
 
@@ -459,13 +450,13 @@ export default function SignupPage() {
                 className="mt-0.5 h-4 w-4 shrink-0 rounded border-input accent-pitch"
               />
               <span>
-                {t("I agree to the", "በዚህ እስማማለሁ፦")}{" "}
+                {t("I agree to the")}{" "}
                 <Link href="/terms" className="font-semibold text-pitch hover:underline active:underline dark:text-pitch-light">
-                  {t("Terms", "የአገልግሎት ውል")}
+                  {t("Terms")}
                 </Link>{" "}
-                {t("and the", "እና")}{" "}
+                {t("and the")}{" "}
                 <Link href="/privacy" className="font-semibold text-pitch hover:underline active:underline dark:text-pitch-light">
-                  {t("Privacy policy", "የግላዊነት መመሪያ")}
+                  {t("Privacy policy")}
                 </Link>
                 .
               </span>
@@ -474,13 +465,13 @@ export default function SignupPage() {
             <Button type="submit" size="lg" className="auth-card__submit w-full" disabled={loading}>
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               {loading
-                ? t("Creating account…", "መለያ በመፍጠር ላይ…")
-                : t("Create account", "መለያ ይፍጠሩ")}
+                ? t("Creating account…")
+                : t("Create account")}
             </Button>
 
             <div className="auth-card__or">
               <span aria-hidden />
-              {t("Or sign up with", "ወይም በዚህ ይመዝገቡ")}
+              {t("Or sign up with")}
               <span aria-hidden />
             </div>
             <GoogleSignIn disabled={loading} onError={setError} />
@@ -489,13 +480,12 @@ export default function SignupPage() {
           <p className="mt-5 text-xs leading-5 text-muted-foreground">
             {t(
               "Run a football field? Operator accounts are opened by the Kuas Meda team, not from this page.",
-              "የእግር ኳስ ሜዳ ያንቀሳቅሳሉ? የአንቀሳቃሽ መለያዎች በ Kuas Meda ቡድን ይከፈታሉ እንጂ ከዚህ ገጽ አይደለም።",
             )}{" "}
             <Link
               href="/support"
               className="font-semibold text-pitch hover:underline active:underline dark:text-pitch-light"
             >
-              {t("Talk to us", "ያነጋግሩን")}
+              {t("Talk to us")}
             </Link>
           </p>
         </div>

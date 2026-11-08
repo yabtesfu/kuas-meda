@@ -9,12 +9,10 @@ import { useLanguage } from "@/lib/i18n";
  */
 export function OpPageHeader({
   titleEn,
-  titleAm,
   description,
   actions,
 }: {
   titleEn: string;
-  titleAm: string;
   /** Already translated at the call site. */
   description?: string;
   actions?: React.ReactNode;
@@ -23,14 +21,7 @@ export function OpPageHeader({
   return (
     <header className="fo-up mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        {lang === "am" ? (
-          <h1
-            lang="am"
-            className="font-ethiopic text-[length:clamp(1.5rem,2.4vw,2.1rem)] font-normal leading-[1.2]"
-          >
-            {titleAm}
-          </h1>
-        ) : (
+        {(
           <>
             <span className="sr-only">{titleEn}</span>
             <h1

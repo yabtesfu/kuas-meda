@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, Languages, LogOut, Moon, Sun, type LucideIcon } from "lucide-react";
+import { ChevronDown, LogOut, Moon, Sun, type LucideIcon } from "lucide-react";
 import { LogoutButton } from "@/components/logout-button";
 import { useTheme } from "@/components/theme-provider";
 import { useLanguage } from "@/lib/i18n";
@@ -51,7 +51,7 @@ export function ConsoleMenu({
   theme?: boolean;
 }) {
   const pathname = usePathname();
-  const { lang, toggle: toggleLang, t } = useLanguage();
+  const { t } = useLanguage();
   const { theme: mode, toggle: toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -80,7 +80,7 @@ export function ConsoleMenu({
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={t("Account menu", "የመለያ ምናሌ")}
+        aria-label={t("Account menu")}
         className={cn("pk-chip", chipClassName, (active || open) && "pk-chip--on")}
       >
         {chip}
@@ -93,7 +93,7 @@ export function ConsoleMenu({
       </button>
 
       {open && (
-        <div className="pk-me__menu" role="menu" aria-label={t("Account menu", "የመለያ ምናሌ")}>
+        <div className="pk-me__menu" role="menu" aria-label={t("Account menu")}>
           <div className="pk-me__head">
             <span className="pk-me__avatar">{avatar}</span>
             <div className="min-w-0">
@@ -107,10 +107,10 @@ export function ConsoleMenu({
             className="pk-me__view"
             onClick={() => setOpen(false)}
           >
-            {t("View profile", "መገለጫ ይመልከቱ")}
+            {t("View profile")}
           </Link>
 
-          <p className="pk-me__sect">{t("Account", "መለያ")}</p>
+          <p className="pk-me__sect">{t("Account")}</p>
           {items.map((item) => (
             <Link
               key={item.href}
@@ -133,15 +133,10 @@ export function ConsoleMenu({
               onClick={toggleTheme}
             >
               {mode === "dark" ? <Moon /> : <Sun />}
-              {t("Dark mode", "ጨለማ ገጽታ")}
+              {t("Dark mode")}
               <span aria-hidden className={cn("pk-me__switch", mode === "dark" && "is-on")} />
             </button>
           )}
-          <button type="button" role="menuitem" className="pk-me__item" onClick={toggleLang}>
-            <Languages />
-            {t("Language", "ቋንቋ")}
-            <span className="pk-me__langtag">{lang === "am" ? "አማ" : "EN"}</span>
-          </button>
 
           <div className="pk-me__rule" />
           <LogoutButton
@@ -150,7 +145,7 @@ export function ConsoleMenu({
             onLoggedOut={() => setOpen(false)}
           >
             <LogOut />
-            {t("Sign out", "ዘግተው ይውጡ")}
+            {t("Sign out")}
           </LogoutButton>
         </div>
       )}

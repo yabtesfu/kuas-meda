@@ -6,7 +6,10 @@
 // StoryRail is the overview's right hand column: a plus ring that goes
 // straight to the picker and into the editor, then the live stories.
 //
-// HighlightsRow is the profile's row under the stats, Instagram's shape: New
+// AddStoryBadge is the plus on the profile photo that posts a story.
+//
+// HighlightsRow is the profile's row under the stats (shown only when it has
+// reels or live stories), Instagram's shape: New
 // opens a name prompt and then the owner's whole story archive to choose
 // from; each named reel stands as a circle with its cover and name, and live
 // stories follow. Viewing reuses the story viewer that already existed.
@@ -47,13 +50,13 @@ export function StoryRail({ stories }: { stories: Story[] }) {
       <div className="pk-story">
         <button
           type="button"
-          aria-label={t("Add story", "ታሪክ ያክሉ")}
+          aria-label={t("Add story")}
           onClick={() => inputRef.current?.click()}
           className="pk-story__add"
         >
           <Plus className="h-[18px] w-[18px]" />
         </button>
-        <span className="pk-story__label">{t("Add story", "ታሪክ ያክሉ")}</span>
+        <span className="pk-story__label">{t("Add story")}</span>
       </div>
 
       {live.map((story, i) => (
@@ -62,7 +65,7 @@ export function StoryRail({ stories }: { stories: Story[] }) {
             type="button"
             className="pk-story__ring"
             onClick={() => setViewing(i)}
-            aria-label={story.caption || t("Story", "ታሪክ")}
+            aria-label={story.caption || t("Story")}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={story.image_url} alt="" />
@@ -84,6 +87,32 @@ export function StoryRail({ stories }: { stories: Story[] }) {
   );
 }
 
+/** The plus on the profile photo: pick a picture, then the story editor. */
+export function AddStoryBadge() {
+  const t = useT();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [draft, setDraft] = useState<File | null>(null);
+  return (
+    <>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={async (e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (f) setDraft(await shrinkImage(f, 1600, 0.9));
+        }}
+      />
+      <button type="button" className="pk-pf__addstory" aria-label={t("Add story")} onClick={() => inputRef.current?.click()}>
+        <Plus className="h-4 w-4" strokeWidth={3} />
+      </button>
+      {draft && <StoryEditor file={draft} onClose={() => setDraft(null)} />}
+    </>
+  );
+}
+
 /** The profile row: named highlight reels first, then whatever is live. */
 export function HighlightsRow({
   stories,
@@ -101,24 +130,27 @@ export function HighlightsRow({
     const byName = new Map<string, Story[]>();
     for (const s of stories) {
       if (!s.is_highlight) continue;
-      const name = s.highlight_name?.trim() || t("Highlights", "ድምቀቶች");
+      const name = s.highlight_name?.trim() || t("Highlights");
       byName.set(name, [...(byName.get(name) ?? []), s]);
     }
     return [...byName.entries()].map(([name, list]) => ({ name, list }));
   }, [stories, t]);
+
+  // Nothing to show: no empty row with a lone New circle.
+  if (reels.length === 0 && live.length === 0) return null;
 
   return (
     <div className="pk-storybar">
       <div className="pk-story">
         <button
           type="button"
-          aria-label={t("New highlight", "አዲስ ድምቀት")}
+          aria-label={t("New highlight")}
           onClick={() => setCreating(true)}
           className="pk-story__add"
         >
           <Plus className="h-[18px] w-[18px]" />
         </button>
-        <span className="pk-story__label">{t("New", "አዲስ")}</span>
+        <span className="pk-story__label">{t("New")}</span>
       </div>
 
       {reels.map((reel) => (
@@ -142,7 +174,7 @@ export function HighlightsRow({
             type="button"
             className="pk-story__ring"
             onClick={() => setViewing({ list: live, index: i })}
-            aria-label={story.caption || t("Story", "ታሪክ")}
+            aria-label={story.caption || t("Story")}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={story.image_url} alt="" />
@@ -187,7 +219,7 @@ function NewHighlightModal({ archive, onClose }: { archive: Story[]; onClose: ()
     startSaving(async () => {
       const res = await createHighlight(name, [...picked]);
       if (!res.ok) {
-        setError(res.error ?? t("Could not save.", "ማስቀመጥ አልተቻለም።"));
+        setError(res.error ?? t("Could not save."));
         return;
       }
       router.refresh();
@@ -199,11 +231,11 @@ function NewHighlightModal({ archive, onClose }: { archive: Story[]; onClose: ()
     <div className="pk-modal" role="dialog" aria-modal="true">
       <div className="pk-modal__box pk-hlm">
         <div className="pk-hlm__bar">
-          <button type="button" className="pk-modal__close" onClick={onClose} aria-label={t("Close", "ዝጋ")}>
+          <button type="button" className="pk-modal__close" onClick={onClose} aria-label={t("Close")}>
             <X className="h-[15px] w-[15px]" />
           </button>
           <h2 className="pk-hlm__title">
-            {step === "name" ? t("New highlight", "አዲስ ድምቀት") : t("Stories", "ታሪኮች")}
+            {step === "name" ? t("New highlight") : t("Stories")}
           </h2>
           <span className="w-[34px]" />
         </div>
@@ -215,7 +247,7 @@ function NewHighlightModal({ archive, onClose }: { archive: Story[]; onClose: ()
               value={name}
               maxLength={30}
               autoFocus
-              placeholder={t("Highlight name", "የድምቀት ስም")}
+              placeholder={t("Highlight name")}
               onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && name.trim() && setStep("pick")}
             />
@@ -225,14 +257,14 @@ function NewHighlightModal({ archive, onClose }: { archive: Story[]; onClose: ()
               disabled={!name.trim()}
               onClick={() => setStep("pick")}
             >
-              {t("Next", "ቀጣይ")}
+              {t("Next")}
             </button>
           </>
         ) : (
           <>
             {archive.length === 0 ? (
               <div className="pk-empty pk-empty--soft">
-                <p>{t("Post a story first, then build a highlight from it.", "መጀመሪያ ታሪክ ይለጥፉ፣ ከዚያ ድምቀት ይገንቡ።")}</p>
+                <p>{t("Post a story first, then build a highlight from it.")}</p>
               </div>
             ) : (
               <div className="pk-hlm__grid">
@@ -263,7 +295,7 @@ function NewHighlightModal({ archive, onClose }: { archive: Story[]; onClose: ()
               onClick={save}
             >
               {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              {t("Done", "ጨርስ")}
+              {t("Done")}
             </button>
           </>
         )}
@@ -277,9 +309,9 @@ function shortDate(iso: string): string {
   return d.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
 }
 
-function timeAgo(iso: string, t: (en: string, am: string) => string): string {
+function timeAgo(iso: string, t: (en: string) => string): string {
   const mins = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
-  if (mins < 60) return t(`${mins}m ago`, `ከ${mins}ደ በፊት`);
+  if (mins < 60) return t(`${mins}m ago`);
   const hours = Math.round(mins / 60);
-  return t(`${hours}h ago`, `ከ${hours}ሰ በፊት`);
+  return t(`${hours}h ago`);
 }

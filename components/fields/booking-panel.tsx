@@ -107,7 +107,7 @@ export function BookingPanel({
     const current = daySlots.find((sl) => sl.id === picked) ?? open[0] ?? null;
     const groupOn = (slotId: string) => groups.find((g) => g.slotId === slotId);
     const dayLabel = new Date(`${selected.iso}T12:00:00Z`).toLocaleDateString(
-      lang === "am" ? "am-ET" : "en-US",
+      "en-US",
       { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" },
     );
     return (
@@ -122,23 +122,23 @@ export function BookingPanel({
                 setPicked(null);
               }}
               aria-pressed={i === dayIndex}
-              title={`${d.label} · ${openCount.get(d.iso) ?? 0} ${t("open", "ክፍት")}`}
+              title={`${d.label} · ${openCount.get(d.iso) ?? 0} ${t("open")}`}
               className={`pk-fb__day ${i === dayIndex ? "is-on" : ""}`}
             >
-              <small>{i === 0 ? t("Today", "ዛሬ") : d.short}</small>
+              <small>{i === 0 ? t("Today") : d.short}</small>
               <b>{d.dayOfMonth}</b>
             </button>
           ))}
         </div>
         <div className="pk-sec__head">
-          <h2 className="pk-fd__h2">{dayIndex === 0 ? t("Slots today", "የዛሬ ቦታዎች") : t(`Slots on ${selected.short}`, `የ${selected.short} ቦታዎች`)}</h2>
+          <h2 className="pk-fd__h2">{dayIndex === 0 ? t("Slots today") : t(`Slots on ${selected.short}`)}</h2>
           <span className="pk-fb__date">{dayLabel}</span>
         </div>
         <div className="pk-fd__rows">
           {!bookable ? (
-            <p className="pk-railempty">{t("This pitch is not accepting bookings right now.", "ይህ ሜዳ አሁን ቦታ ማስያዝ አይቀበልም።")}</p>
+            <p className="pk-railempty">{t("This pitch is not accepting bookings right now.")}</p>
           ) : daySlots.length === 0 ? (
-            <p className="pk-railempty">{t("No open slots for this day.", "ለዚህ ቀን ክፍት ቦታ የለም።")}</p>
+            <p className="pk-railempty">{t("No open slots for this day.")}</p>
           ) : (
             daySlots.map((sl) => {
               const taken = sl.status !== "available";
@@ -156,14 +156,14 @@ export function BookingPanel({
                 >
                   <span>
                     <b>
-                      {shortTime(sl.start_time)} {t("to", "እስከ")} {shortTime(sl.end_time)}
+                      {shortTime(sl.start_time)} {t("to")} {shortTime(sl.end_time)}
                     </b>
                     <small>
                       {taken
-                        ? t("Booked", "ተይዟል")
+                        ? t("Booked")
                         : g
-                          ? `${g.title} · ${t(`${g.current} of ${g.max} joined`, `${g.current} ከ${g.max} ተቀላቅለዋል`)}`
-                          : `${t("Open", "ክፍት")} · ${formatBirr(sl.price)} · ${t("request now", "አሁን ይጠይቁ")}`}
+                          ? `${g.title} · ${t(`${g.current} of ${g.max} joined`)}`
+                          : `${t("Open")} · ${formatBirr(sl.price)} · ${t("request now")}`}
                     </small>
                   </span>
                   <span className="pk-ring" aria-hidden>
@@ -184,24 +184,23 @@ export function BookingPanel({
               <input type="hidden" name="slot_id" value={current.id} />
               <button type="submit" disabled={pending || state.ok} className="pk-btn pk-btn--primary pk-btn--block">
                 {state.ok
-                  ? t("Requested", "ተጠይቋል")
+                  ? t("Requested")
                   : pending
-                    ? t("Sending", "በመላክ ላይ")
-                    : t(`Request ${shortTime(current.start_time)} to ${shortTime(current.end_time)}`, `${shortTime(current.start_time)} እስከ ${shortTime(current.end_time)} ይጠይቁ`)}
+                    ? t("Sending")
+                    : t(`Request ${shortTime(current.start_time)} to ${shortTime(current.end_time)}`)}
                 {!state.ok && <ArrowRight className="h-4 w-4" />}
               </button>
               {state.error ? <p className="pk-fd__error">{state.error}</p> : null}
             </form>
           ) : (
             <Link href={loginHref} className="pk-btn pk-btn--primary pk-btn--block pk-fd__request">
-              {t("Log in to book", "ለማስያዝ ይግቡ")}
+              {t("Log in to book")}
             </Link>
           )
         )}
         <p className="pk-fd__hint">
           {t(
             "Requests go to the operator. The slot is held for you once they approve.",
-            "ጥያቄዎች ወደ አንቀሳቃሹ ይሄዳሉ። ሲያጸድቁ ቦታው ለእርስዎ ይያዛል።",
           )}
         </p>
       </div>

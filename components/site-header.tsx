@@ -14,7 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
-import { LangToggle, ThemeToggle } from "@/components/site-controls";
+import { ThemeToggle } from "@/components/site-controls";
 import { Button } from "@/components/ui/button";
 import { LogoutButton } from "@/components/logout-button";
 import { cn } from "@/lib/utils";
@@ -23,7 +23,7 @@ import { useSession } from "@/lib/auth";
 import { navForRole, isConsolePath } from "@/lib/nav";
 import type { UserRole } from "@/types/database";
 
-type NavItem = { href: string; en: string; am: string; icon?: LucideIcon };
+type NavItem = { href: string; en: string; icon?: LucideIcon };
 
 /**
  * Full-width top bar: logo pinned to the left edge, a centered links-only pill,
@@ -31,10 +31,10 @@ type NavItem = { href: string; en: string; am: string; icon?: LucideIcon };
  * the single, role-scoped navigation (from lib/nav).
  */
 const GUEST_NAV: NavItem[] = [
-  { href: "/", en: "Home", am: "መነሻ", icon: Home },
-  { href: "/fields", en: "Fields", am: "ሜዳዎች", icon: MapPin },
-  { href: "/about", en: "About", am: "ስለ እኛ", icon: Info },
-  { href: "/support", en: "Support", am: "ድጋፍ", icon: LifeBuoy },
+  { href: "/", en: "Home", icon: Home },
+  { href: "/fields", en: "Fields", icon: MapPin },
+  { href: "/about", en: "About", icon: Info },
+  { href: "/support", en: "Support", icon: LifeBuoy },
 ];
 
 /**
@@ -73,7 +73,6 @@ function navFor(role: UserRole | undefined): NavItem[] {
   return navForRole(role).map((item) => ({
     href: item.href,
     en: item.label,
-    am: item.labelAm,
   }));
 }
 
@@ -174,7 +173,7 @@ export function SiteHeader() {
 
         {/* Center: primary links (desktop) */}
         <nav
-          aria-label={t("Primary navigation", "ዋና አሰሳ")}
+          aria-label={t("Primary navigation")}
           className={cn(user ? "site-nav-links" : "gnav", "hidden lg:flex")}
         >
           {nav.map((item) =>
@@ -184,14 +183,14 @@ export function SiteHeader() {
                 href={item.href}
                 active={item.href === activeHref}
               >
-                {t(item.en, item.am)}
+                {t(item.en)}
               </MagneticNavLink>
             ) : (
               <GuestNavLink
                 key={item.href}
                 item={item}
                 active={item.href === activeHref}
-                label={t(item.en, item.am)}
+                label={t(item.en)}
               />
             ),
           )}
@@ -199,7 +198,6 @@ export function SiteHeader() {
 
         {/* Right: language + auth (desktop) */}
         <div className="site-nav-end hidden lg:flex">
-          <LangToggle className="site-nav-control" />
           <ThemeToggle className="site-nav-control" />
           <span aria-hidden className="site-nav-divider" />
           {user ? (
@@ -207,7 +205,7 @@ export function SiteHeader() {
           ) : (
             <Button asChild size="sm" className="site-nav-cta site-nav-gothic site-nav-gothic--plain">
               <Link href="/login">
-                {t("Join now", "አሁን ይቀላቀሉ")}
+                {t("Join now")}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
@@ -216,13 +214,12 @@ export function SiteHeader() {
 
         {/* Right: language + menu (mobile) */}
         <div className="site-nav-end flex lg:hidden">
-          <LangToggle className="site-nav-control" />
           <ThemeToggle className="site-nav-control" />
           <button
             type="button"
             className="site-nav-menu-button"
             onClick={() => setOpen((value) => !value)}
-            aria-label={open ? t("Close menu", "ምናሌውን ዝጋ") : t("Open menu", "ምናሌውን ክፈት")}
+            aria-label={open ? t("Close menu") : t("Open menu")}
             aria-expanded={open}
             aria-controls="mobile-navigation"
           >
@@ -236,7 +233,7 @@ export function SiteHeader() {
         className={cn("site-nav-mobile lg:hidden", open && "site-nav-mobile--open")}
         aria-hidden={!open}
       >
-        <nav aria-label={t("Mobile navigation", "የሞባይል አሰሳ")} className="grid gap-1.5">
+        <nav aria-label={t("Mobile navigation")} className="grid gap-1.5">
           {nav.map((item, i) => {
             const active = item.href === activeHref;
             const Icon = item.icon;
@@ -252,7 +249,7 @@ export function SiteHeader() {
                 style={{ animationDelay: `${0.04 * i}s` }}
               >
                 {Icon && <Icon aria-hidden className="h-[18px] w-[18px]" />}
-                <span>{t(item.en, item.am)}</span>
+                <span>{t(item.en)}</span>
                 <span aria-hidden className="site-nav-mobile-link__dot" />
               </Link>
             );
@@ -269,7 +266,7 @@ export function SiteHeader() {
           ) : (
             <Button asChild tabIndex={open ? 0 : -1} className="rounded-full site-nav-gothic site-nav-gothic--plain">
               <Link href="/login" onClick={() => setOpen(false)}>
-                {t("Join now", "አሁን ይቀላቀሉ")}
+                {t("Join now")}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>

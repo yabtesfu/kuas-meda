@@ -83,7 +83,7 @@ export function PhotoLightbox({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={url}
-            alt={t(`${title}, photo ${index + 1}`, `${title}፣ ፎቶ ${index + 1}`)}
+            alt={t(`${title}, photo ${index + 1}`)}
             className="max-h-[72vh] w-full rounded-2xl bg-black object-contain"
           />
           {count > 1 && (
@@ -91,7 +91,7 @@ export function PhotoLightbox({
               <button
                 type="button"
                 onClick={() => go(-1)}
-                aria-label={t("Previous photo", "ቀዳሚ ፎቶ")}
+                aria-label={t("Previous photo")}
                 className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/60 p-2 text-white hover:bg-black/80"
               >
                 <ChevronLeft className="h-5 w-5" />
@@ -99,7 +99,7 @@ export function PhotoLightbox({
               <button
                 type="button"
                 onClick={() => go(1)}
-                aria-label={t("Next photo", "ቀጣይ ፎቶ")}
+                aria-label={t("Next photo")}
                 className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/60 p-2 text-white hover:bg-black/80"
               >
                 <ChevronRight className="h-5 w-5" />
@@ -129,12 +129,12 @@ export function PhotoLightbox({
               ) : (
                 <Download className="h-4 w-4" />
               )}
-              {t("Save photo", "ፎቶ አስቀምጥ")}
+              {t("Save photo")}
             </button>
             <button
               type="button"
               onClick={onClose}
-              aria-label={t("Close", "ዝጋ")}
+              aria-label={t("Close")}
               className="rounded-full bg-white/10 p-2.5 text-white hover:bg-white/20"
             >
               <X className="h-4 w-4" />
@@ -149,7 +149,7 @@ export function PhotoLightbox({
                 key={photo}
                 type="button"
                 onClick={() => onIndex(i)}
-                aria-label={t(`Photo ${i + 1}`, `ፎቶ ${i + 1}`)}
+                aria-label={t(`Photo ${i + 1}`)}
                 aria-current={i === index}
                 className={cn(
                   "h-14 w-20 shrink-0 overflow-hidden rounded-lg border-2 transition-colors",

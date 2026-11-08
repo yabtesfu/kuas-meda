@@ -134,7 +134,6 @@ export default function OperatorCalendarClient({
   const dayEntries = byDate.get(selected) ?? [];
   const sel = parseKey(selected);
   const dayLabelEn = `${monthName(sel.m, "en").slice(0, 3)} ${sel.d}, ${sel.y}`;
-  const dayLabelAm = `${monthName(sel.m, "am")} ${sel.d}፣ ${sel.y}`;
 
   const selectDay = (key: string) => {
     setSelected(key);
@@ -146,10 +145,8 @@ export default function OperatorCalendarClient({
     <>
       <OpPageHeader
         titleEn="Calendar"
-        titleAm="የቀን መቁጠሪያ"
         description={t(
           "Every slot on your pitches: who booked it, and who paid.",
-          "በሜዳዎችዎ ላይ ያለ እያንዳንዱ ክፍተት፡ ማን እንደያዘ እና ማን እንደከፈለ።",
         )}
       />
 
@@ -157,12 +154,11 @@ export default function OperatorCalendarClient({
         <Reveal className="reveal-pop">
           <div className="rounded-2xl border border-dashed border-border p-10 text-center">
             <p className="font-semibold">
-              {t("No field assigned yet", "እስካሁን የተመደበ ሜዳ የለም")}
+              {t("No field assigned yet")}
             </p>
             <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
               {t(
                 "Once an admin assigns a field to you, its slots and bookings fill this calendar.",
-                "አስተዳዳሪ ሜዳ ከመደበልዎ በኋላ ክፍተቶቹ እና ማስያዣዎቹ ይህን የቀን መቁጠሪያ ይሞላሉ።",
               )}
             </p>
           </div>
@@ -185,7 +181,7 @@ export default function OperatorCalendarClient({
                     variant="outline"
                     size="icon"
                     className="h-8 w-8"
-                    aria-label={t("Previous month", "ያለፈው ወር")}
+                    aria-label={t("Previous month")}
                     onClick={() => setView(shiftMonth(view.y, view.m, -1))}
                   >
                     <ChevronLeft className="h-4 w-4" />
@@ -195,7 +191,7 @@ export default function OperatorCalendarClient({
                     variant="outline"
                     size="icon"
                     className="h-8 w-8"
-                    aria-label={t("Next month", "ቀጣዩ ወር")}
+                    aria-label={t("Next month")}
                     onClick={() => setView(shiftMonth(view.y, view.m, 1))}
                   >
                     <ChevronRight className="h-4 w-4" />
@@ -205,7 +201,7 @@ export default function OperatorCalendarClient({
                 <div className="mb-1.5 grid grid-cols-7 gap-1 text-[0.7rem] font-bold uppercase tracking-[0.08em] text-muted-foreground sm:gap-1.5 sm:text-[0.74rem]">
                   {WEEKDAYS.map((d) => (
                     <span key={d.en} className="px-1">
-                      {t(d.en, d.am)}
+                      {t(d.en)}
                     </span>
                   ))}
                 </div>
@@ -261,11 +257,11 @@ export default function OperatorCalendarClient({
                 <div className="mt-3 flex flex-wrap gap-4 text-[0.78rem] text-muted-foreground">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-[10px] w-[3px] rounded-sm bg-emerald-700 dark:bg-emerald-300" />
-                    {t("Paid, slot held", "ተከፍሏል፣ ክፍተቱ ተይዟል")}
+                    {t("Paid, slot held")}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-[10px] w-[3px] rounded-sm bg-amber-600 dark:bg-amber-300" />
-                    {t("Unpaid request", "ያልተከፈለ ጥያቄ")}
+                    {t("Unpaid request")}
                   </span>
                 </div>
               </section>
@@ -276,9 +272,9 @@ export default function OperatorCalendarClient({
               <aside className="min-w-0">
                 <div className="mb-3 flex items-center gap-1.5">
                   <div className="min-w-0 flex-1">
-                    <h2 className="text-[1.2rem] font-bold">{t("Scheduled", "የታቀደ")}</h2>
+                    <h2 className="text-[1.2rem] font-bold">{t("Scheduled")}</h2>
                     <p className="text-[0.82rem] text-muted-foreground">
-                      {t(dayLabelEn, dayLabelAm)}
+                      {t(dayLabelEn)}
                     </p>
                   </div>
                   <Button
@@ -286,7 +282,7 @@ export default function OperatorCalendarClient({
                     variant="outline"
                     size="icon"
                     className="h-8 w-8"
-                    aria-label={t("Previous day", "ያለፈው ቀን")}
+                    aria-label={t("Previous day")}
                     onClick={() => selectDay(addDays(selected, -1))}
                   >
                     <ChevronLeft className="h-4 w-4" />
@@ -296,7 +292,7 @@ export default function OperatorCalendarClient({
                     variant="outline"
                     size="icon"
                     className="h-8 w-8"
-                    aria-label={t("Next day", "ቀጣዩ ቀን")}
+                    aria-label={t("Next day")}
                     onClick={() => selectDay(addDays(selected, 1))}
                   >
                     <ChevronRight className="h-4 w-4" />
@@ -322,8 +318,8 @@ export default function OperatorCalendarClient({
                 ) : (
                   <div className="mb-2 rounded-[0.7rem] border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
                     {selected < today
-                      ? t("Nothing was scheduled this day.", "በዚህ ቀን የታቀደ ነገር አልነበረም።")
-                      : t("No bookings this day. Add one below.", "በዚህ ቀን ማስያዣ የለም። ከታች ያክሉ።")}
+                      ? t("Nothing was scheduled this day.")
+                      : t("No bookings this day. Add one below.")}
                   </div>
                 )}
 
@@ -334,7 +330,7 @@ export default function OperatorCalendarClient({
                     onClick={() => setShowForm(true)}
                   >
                     <Plus />
-                    {t("Add booking", "ማስያዣ ያክሉ")}
+                    {t("Add booking")}
                   </Button>
                 )}
                 {selected >= today && showForm && (
@@ -343,7 +339,6 @@ export default function OperatorCalendarClient({
                     groups={groups}
                     date={selected}
                     labelEn={dayLabelEn}
-                    labelAm={dayLabelAm}
                     onClose={() => setShowForm(false)}
                   />
                 )}
@@ -366,18 +361,18 @@ function ScheduledCard({ entry: e }: { entry: Entry }) {
   const mins = minutesBetween(e.slot.start_time, e.slot.end_time);
   const duration =
     mins % 60 === 0
-      ? t(`${mins / 60} hour${mins / 60 === 1 ? "" : "s"}`, `${mins / 60} ሰዓት`)
-      : t(`${mins} min`, `${mins} ደቂቃ`);
+      ? t(`${mins / 60} hour${mins / 60 === 1 ? "" : "s"}`)
+      : t(`${mins} min`);
 
   const badge =
     tone === "held" ? (
-      <Badge variant="success">{t("Paid", "ተከፍሏል")}</Badge>
+      <Badge variant="success">{t("Paid")}</Badge>
     ) : tone === "request" ? (
-      <Badge variant="warning">{t("Unpaid", "አልተከፈለም")}</Badge>
+      <Badge variant="warning">{t("Unpaid")}</Badge>
     ) : tone === "blocked" ? (
-      <Badge variant="muted">{t("Blocked", "ተዘግቷል")}</Badge>
+      <Badge variant="muted">{t("Blocked")}</Badge>
     ) : (
-      <Badge variant="outline">{t("Open", "ክፍት")}</Badge>
+      <Badge variant="outline">{t("Open")}</Badge>
     );
 
   return (
@@ -409,17 +404,17 @@ function ScheduledCard({ entry: e }: { entry: Entry }) {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[0.84rem] font-semibold">
-              {b.group?.title ?? t("Booking", "ቦታ ማስያዣ")}
+              {b.group?.title ?? t("Booking")}
             </span>
             <span className="block text-[0.7rem] text-muted-foreground">
-              {t("team", "ቡድን")}
+              {t("team")}
             </span>
           </span>
         </div>
       ) : (
         <p className="mt-2.5 border-t border-border pt-2.5 text-[0.78rem] text-muted-foreground">
           {formatBirr(e.slot.price)}
-          {tone === "open" && ` · ${t("nobody has booked it yet", "እስካሁን ማንም አላስያዘም")}`}
+          {tone === "open" && ` · ${t("nobody has booked it yet")}`}
         </p>
       )}
 
@@ -433,7 +428,7 @@ function ScheduledCard({ entry: e }: { entry: Entry }) {
               disabled={pending}
               onClick={() => startTransition(() => setBookingPayment(b.id, "paid"))}
             >
-              <Wallet className="h-4 w-4" /> {t("Mark paid", "ተከፍሏል ይበሉ")}
+              <Wallet className="h-4 w-4" /> {t("Mark paid")}
             </Button>
           )}
           {b.status === "pending" && (
@@ -443,7 +438,7 @@ function ScheduledCard({ entry: e }: { entry: Entry }) {
                 disabled={pending}
                 onClick={() => startTransition(() => setBookingStatus(b.id, "approved"))}
               >
-                <Check className="h-4 w-4" /> {t("Approve", "አጽድቅ")}
+                <Check className="h-4 w-4" /> {t("Approve")}
               </Button>
               <Button
                 size="sm"
@@ -451,7 +446,7 @@ function ScheduledCard({ entry: e }: { entry: Entry }) {
                 disabled={pending}
                 onClick={() => startTransition(() => setBookingStatus(b.id, "cancelled"))}
               >
-                <X className="h-4 w-4" /> {t("Cancel", "ይቅር")}
+                <X className="h-4 w-4" /> {t("Cancel")}
               </Button>
             </>
           )}
@@ -466,7 +461,7 @@ function ScheduledCard({ entry: e }: { entry: Entry }) {
             className="text-muted-foreground hover:text-red-600"
             onClick={() => startTransition(() => deleteSlot(e.slot.id))}
           >
-            <Trash2 className="h-4 w-4" /> {t("Delete slot", "ክፍተቱን ሰርዝ")}
+            <Trash2 className="h-4 w-4" /> {t("Delete slot")}
           </Button>
         </div>
       )}
@@ -481,14 +476,12 @@ function AddBookingForm({
   groups,
   date,
   labelEn,
-  labelAm,
   onClose,
 }: {
   fields: OperatorField[];
   groups: GroupOption[];
   date: string;
   labelEn: string;
-  labelAm: string;
   onClose: () => void;
 }) {
   const t = useT();
@@ -516,17 +509,16 @@ function AddBookingForm({
       action={formAction}
       className="mt-1 rounded-[0.8rem] border border-pitch/40 bg-card p-4"
     >
-      <p className="text-[0.9rem] font-bold">{t("New booking", "አዲስ ማስያዣ")}</p>
+      <p className="text-[0.9rem] font-bold">{t("New booking")}</p>
       <p className="mb-3 text-[0.7rem] text-muted-foreground">
         {t(
           `${labelEn}. Unpaid until you mark it paid.`,
-          `${labelAm}። እስኪከፈል ድረስ ያልተከፈለ ነው።`,
         )}
       </p>
       <input type="hidden" name="date" value={date} />
 
       <Label htmlFor="ab-field" className="text-xs">
-        {t("Field", "ሜዳ")}
+        {t("Field")}
       </Label>
       <Select
         id="ab-field"
@@ -543,7 +535,7 @@ function AddBookingForm({
       </Select>
 
       <Label htmlFor="ab-hour" className="text-xs">
-        {t("Hour", "ሰዓት")}
+        {t("Hour")}
       </Label>
       <Select id="ab-hour" name="start_time" defaultValue="18:00" className="mb-2.5">
         {HOURS.map((h) => (
@@ -554,7 +546,7 @@ function AddBookingForm({
       </Select>
 
       <Label htmlFor="ab-group" className="text-xs">
-        {t("Group", "ቡድን")}
+        {t("Group")}
       </Label>
       <Select
         id="ab-group"
@@ -570,10 +562,10 @@ function AddBookingForm({
         ))}
         {elsewhere.map((g) => (
           <option key={g.id} value={g.id}>
-            {g.title} · {t("plays elsewhere", "ሌላ ቦታ ይጫወታል")}
+            {g.title} · {t("plays elsewhere")}
           </option>
         ))}
-        <option value="">{t("No group yet: publish as an open slot", "ገና ቡድን የለም፡ እንደ ክፍት ክፍተት ያውጡ")}</option>
+        <option value="">{t("No group yet: publish as an open slot")}</option>
       </Select>
 
       {state.error && (
@@ -585,10 +577,10 @@ function AddBookingForm({
       <div className="flex items-center gap-2">
         <Button type="submit" size="sm" className="flex-1" disabled={pending}>
           {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-          {groupId ? t("Save booking", "ማስያዣ ያስቀምጡ") : t("Publish slot", "ክፍተት ያውጡ")}
+          {groupId ? t("Save booking") : t("Publish slot")}
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={onClose}>
-          {t("Close", "ዝጋ")}
+          {t("Close")}
         </Button>
       </div>
     </form>

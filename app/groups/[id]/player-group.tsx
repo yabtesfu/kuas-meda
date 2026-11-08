@@ -94,7 +94,6 @@ export async function PlayerGroupPage({ id, profile, tab }: { id: string; profil
       unreadMessages={counts.unreadMessages}
       friendRequests={counts.friendRequests}
       title={group.title}
-      titleAm={group.title}
     >
       <GroupTabs
         initialTab={tab}

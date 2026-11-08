@@ -166,21 +166,13 @@ export default function OperatorDashboard({
       <section className="fo-up mb-6 flex flex-wrap items-end justify-between gap-5">
         <div className="min-w-0">
           <p className="mb-1.5 text-2xl font-bold tracking-tight">
-            {t(`Selam, ${firstName}.`, `ሰላም ${firstName}።`)}
+            {t(`Selam, ${firstName}.`)}
             <span
               aria-hidden
               className="ml-1.5 inline-block h-[0.55em] w-[0.55em] rounded-full bg-[var(--pk-green)]"
             />
           </p>
-          {lang === "am" ? (
-            <h1
-              lang="am"
-              className="relative font-ethiopic text-[length:clamp(1.7rem,2.6vw,2.3rem)] font-normal leading-[1.2]"
-            >
-              እንኳን ወደ ሜዳዎችዎ ተመለሱ።
-              <span aria-hidden className="fo-sweep" />
-            </h1>
-          ) : (
+          {(
             <>
               <span className="sr-only">Welcome back to your pitches.</span>
               {/* lang="tr" turns the uppercase i into a dotted İ, matching
@@ -200,11 +192,9 @@ export default function OperatorDashboard({
             {operator.subCity
               ? t(
                   `You run the Kuas Meda pitches in ${operator.subCity}. Set each one's status and publish its time slots.`,
-                  `በ${operator.subCity} ያሉትን የኳስ ሜዳ ሜዳዎች ያስተዳድራሉ። የእያንዳንዱን ሁኔታ ያዘጋጁ፣ የጊዜ ክፍተቶችን ያውጡ።`,
                 )
               : t(
                   "Set each pitch's status and publish its time slots.",
-                  "የእያንዳንዱን ሜዳ ሁኔታ ያዘጋጁ፣ የጊዜ ክፍተቶችን ያውጡ።",
                 )}
           </p>
         </div>
@@ -215,7 +205,7 @@ export default function OperatorDashboard({
               type="button"
               role="switch"
               aria-checked={accepting}
-              aria-label={t("Toggle accepting bookings", "ማስያዣ መቀበልን ቀይር")}
+              aria-label={t("Toggle accepting bookings")}
               disabled={busy}
               onClick={() => startTransition(() => setAcceptingBookings(!accepting))}
               className={cn(
@@ -225,7 +215,7 @@ export default function OperatorDashboard({
                   : "border-[var(--pk-line)]",
               )}
             >
-              {t("Accepting bookings", "ማስያዣ በመቀበል ላይ")}
+              {t("Accepting bookings")}
               <span
                 className={cn(
                   "relative h-6 w-[42px] shrink-0 rounded-full transition-colors",
@@ -244,11 +234,9 @@ export default function OperatorDashboard({
               {accepting
                 ? t(
                     "Slots are on sale. Paid groups hold their time.",
-                    "ክፍተቶች በሽያጭ ላይ ናቸው። የከፈሉ ቡድኖች ጊዜያቸውን ይይዛሉ።",
                   )
                 : t(
                     "New requests are paused. Existing paid bookings stay held.",
-                    "አዲስ ጥያቄዎች ቆመዋል። የተከፈሉ ማስያዣዎች ተይዘው ይቆያሉ።",
                   )}
             </p>
           </div>
@@ -264,7 +252,6 @@ export default function OperatorDashboard({
           <span>
             {t(
               "Players are rating you below 3 on average. An admin reviews operators whose scores stay low, so it's worth sorting out whatever is behind it.",
-              "ተጫዋቾች በአማካይ ከ3 በታች እየገመገሙዎት ነው። አስተዳዳሪ ውጤታቸው ዝቅተኛ የሆኑ አንቀሳቃሾችን ይገመግማል፣ ስለዚህ ከጀርባው ያለውን ማስተካከል ተገቢ ነው።",
             )}
           </span>
         </div>
@@ -281,12 +268,12 @@ export default function OperatorDashboard({
           <div className="flex items-center gap-2 border-b border-[var(--pk-line)] px-5 py-4">
             <AlertCircle className="h-[17px] w-[17px] shrink-0 text-amber-600 dark:text-amber-300" />
             <h2 className="fo-card-title flex-1">
-              {t("Waiting on you", "እርስዎን በመጠበቅ ላይ")}
+              {t("Waiting on you")}
             </h2>
             {waitingCount > 0 ? (
               <Badge variant="warning">{waitingCount}</Badge>
             ) : (
-              <Badge variant="success">{t("Clear", "ባዶ")}</Badge>
+              <Badge variant="success">{t("Clear")}</Badge>
             )}
           </div>
           <div className="grid gap-2 p-4 pb-5">
@@ -296,7 +283,6 @@ export default function OperatorDashboard({
                 href="#bookings"
                 title={t(
                   `${pendingBookings.length} booking request${pendingBookings.length > 1 ? "s" : ""}`,
-                  `${pendingBookings.length} የማስያዝ ጥያቄ`,
                 )}
                 sub={Array.from(
                   new Set(pendingBookings.map((b) => b.field?.name).filter(Boolean)),
@@ -310,7 +296,6 @@ export default function OperatorDashboard({
                 href="/dashboard/operator/groups"
                 title={t(
                   `${unpaidPlayers} player${unpaidPlayers > 1 ? "s" : ""} still unpaid`,
-                  `${unpaidPlayers} ተጫዋች ገና አልከፈለም`,
                 )}
                 sub={`${unpaidGroups.map((g) => g.group.title).join(" · ")} · ${formatMonth(period)}`}
               />
@@ -320,7 +305,7 @@ export default function OperatorDashboard({
                 key={f.id}
                 icon={CalendarDays}
                 href="#fields"
-                title={t("No slots published this week", "በዚህ ሳምንት የወጣ ክፍተት የለም")}
+                title={t("No slots published this week")}
                 sub={f.name}
               />
             ))}
@@ -330,9 +315,8 @@ export default function OperatorDashboard({
                 href="/dashboard/operator/reports"
                 title={t(
                   `${openEscalations.length} escalation${openEscalations.length > 1 ? "s" : ""} with the admin`,
-                  `${openEscalations.length} ጉዳይ በአስተዳዳሪ እጅ`,
                 )}
-                sub={t("Waiting for a ruling", "ውሳኔ በመጠበቅ ላይ")}
+                sub={t("Waiting for a ruling")}
               />
             )}
             {waitingCount === 0 && (
@@ -340,8 +324,8 @@ export default function OperatorDashboard({
                 <Check className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300" />
                 <span>
                   {fields.length === 0
-                    ? t("Nothing to do until a field is assigned", "ሜዳ እስኪመደብ ድረስ የሚሰራ የለም")
-                    : t("Nothing waiting on you", "እርስዎን የሚጠብቅ ነገር የለም")}
+                    ? t("Nothing to do until a field is assigned")
+                    : t("Nothing waiting on you")}
                 </span>
               </div>
             )}
@@ -349,7 +333,7 @@ export default function OperatorDashboard({
               href="#bookings"
               className="mt-2 flex items-center justify-center gap-1.5 rounded-full border border-[var(--pk-line)] py-2.5 text-[0.82rem] font-bold transition-colors hover:border-pitch/40 hover:text-[var(--pk-green)]"
             >
-              {t("View all tasks", "ሁሉንም ተግባራት ይመልከቱ")}
+              {t("View all tasks")}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -365,7 +349,7 @@ export default function OperatorDashboard({
             <span className="flex min-w-0 items-center gap-2">
               <IconChip icon={TrendingUp} />
               <h2 className="fo-card-title">
-                {t("Slot fills, last 7 days", "የክፍተት ሙሌት፣ ያለፉት 7 ቀናት")}
+                {t("Slot fills, last 7 days")}
               </h2>
             </span>
             {operator.subCity && <Badge variant="muted">{operator.subCity}</Badge>}
@@ -376,7 +360,6 @@ export default function OperatorDashboard({
           <p className="mb-4 mt-1 text-[0.78rem] text-[var(--pk-faint)]">
             {t(
               `booked of ${weekTotal} published slot${weekTotal === 1 ? "" : "s"}`,
-              `ከታተሙ ${weekTotal} ክፍተቶች ተይዘዋል`,
             )}
           </p>
           <div className="grid h-[88px] grid-cols-7 items-end gap-[0.45rem]">
@@ -390,7 +373,6 @@ export default function OperatorDashboard({
                   className="flex h-full flex-col items-center justify-end gap-1.5"
                   title={t(
                     `${formatDate(d.key)}: ${d.booked} booked of ${d.total}`,
-                    `${formatDate(d.key)}፡ ከ${d.total} ${d.booked} ተይዟል`,
                   )}
                 >
                   <div className="flex w-full flex-1 items-end">
@@ -405,7 +387,7 @@ export default function OperatorDashboard({
                       i === 6 ? "bg-[var(--pk-green)] text-white" : "text-[var(--pk-faint)]",
                     )}
                   >
-                    {t(wd.en, wd.am)}
+                    {t(wd.en)}
                   </span>
                 </div>
               );
@@ -424,7 +406,7 @@ export default function OperatorDashboard({
           <div className="flex items-center gap-2 border-b border-[var(--pk-line)] px-5 py-4">
             <IconChip icon={Building2} />
             <h2 className="fo-card-title flex-1">
-              {t("Fields you manage", "የሚያስተዳድሯቸው ሜዳዎች")}
+              {t("Fields you manage")}
             </h2>
             <Badge variant="muted">{fields.length}</Badge>
           </div>
@@ -437,12 +419,11 @@ export default function OperatorDashboard({
           ) : (
             <div className="m-5 rounded-[0.8rem] border-[1.5px] border-dashed border-[var(--pk-line-2)] p-8 text-center">
               <p className="font-semibold">
-                {t("No field assigned yet", "እስካሁን የተመደበ ሜዳ የለም")}
+                {t("No field assigned yet")}
               </p>
               <p className="mx-auto mt-1 max-w-md text-sm text-[var(--pk-muted)]">
                 {t(
                   "Fields are registered by a Kuas Meda admin and assigned to you: you don't add your own. Once a field is assigned it appears here with its controls.",
-                  "ሜዳዎች በ Kuas Meda አስተዳዳሪ ተመዝግበው ለእርስዎ ይመደባሉ፣ የራስዎን አይጨምሩም። ሜዳ ከተመደበ በኋላ ከመቆጣጠሪያዎቹ ጋር እዚህ ይታያል።",
                 )}
               </p>
             </div>
@@ -465,7 +446,7 @@ export default function OperatorDashboard({
           <span className="flex min-w-0 items-center gap-2">
             <IconChip icon={Wallet} />
             <h2 className="fo-card-title">
-              {t(`Dues collected, ${formatMonth(period)}`, `ክፍያዎች፣ ${formatMonth(period)}`)}
+              {t(`Dues collected, ${formatMonth(period)}`)}
             </h2>
           </span>
           <p className="mt-3.5 text-[2.1rem] font-extrabold leading-none tracking-tight">
@@ -475,11 +456,9 @@ export default function OperatorDashboard({
             {expected > 0
               ? t(
                   `of ${formatBirr(expected)} expected. Grey bars are players who have not paid.`,
-                  `ከሚጠበቀው ${formatBirr(expected)}። ግራጫ አሞሌዎች ያልከፈሉ ተጫዋቾች ናቸው።`,
                 )
               : t(
                   "No squads on your fields yet, so nothing is due.",
-                  "እስካሁን በሜዳዎችዎ ላይ ቡድን የለም፣ የሚከፈል የለም።",
                 )}
           </p>
           {roster.length > 0 ? (
@@ -505,20 +484,19 @@ export default function OperatorDashboard({
             </div>
           ) : (
             <div className="grid min-h-[72px] place-items-center rounded-[0.8rem] border-[1.5px] border-dashed border-[var(--pk-line-2)] px-4 py-4 text-center text-[0.78rem] text-[var(--pk-faint)]">
-              {t("Dues appear here once a group forms", "ቡድን ሲፈጠር ክፍያዎች እዚህ ይታያሉ")}
+              {t("Dues appear here once a group forms")}
             </div>
           )}
           <p className="mt-4 text-[0.74rem] text-[var(--pk-faint)] [text-wrap:pretty]">
             {t(
               "Even when a group has paid as a whole, you track each player separately.",
-              "ቡድኑ በሙሉ ቢከፍልም እያንዳንዱን ተጫዋች ለብቻ ይከታተላሉ።",
             )}
           </p>
           <Link
             href="/dashboard/operator/groups"
             className="mt-2.5 inline-flex items-center gap-1.5 text-[0.8rem] font-bold text-[var(--pk-green)] hover:underline"
           >
-            {t("Groups & dues", "ቡድኖች እና ክፍያ")}
+            {t("Groups & dues")}
             <ArrowRight className="h-3 w-3" />
           </Link>
         </section>
@@ -535,18 +513,17 @@ export default function OperatorDashboard({
             <div>
               <span className="flex items-center gap-2">
                 <IconChip icon={CalendarCheck} />
-                <h2 className="fo-card-title">{t("Bookings", "ቦታ ማስያዣዎች")}</h2>
+                <h2 className="fo-card-title">{t("Bookings")}</h2>
               </span>
               <p className="mt-1 max-w-[60ch] text-[0.78rem] text-[var(--pk-faint)] [text-wrap:pretty]">
                 {t(
                   "A slot is only held once it's paid. Cancel an unpaid request to put the slot back on sale for a group that has paid.",
-                  "ክፍተት የሚያዘው ከተከፈለ በኋላ ብቻ ነው። ያልተከፈለ ጥያቄን ይሰርዙ፣ ክፍተቱ ለከፈለ ቡድን እንደገና ይቀርባል።",
                 )}
               </p>
             </div>
             {pendingBookings.length > 0 && (
               <Badge variant="warning">
-                {t(`${pendingBookings.length} pending`, `${pendingBookings.length} በመጠባበቅ ላይ`)}
+                {t(`${pendingBookings.length} pending`)}
               </Badge>
             )}
           </div>
@@ -560,7 +537,7 @@ export default function OperatorDashboard({
             </div>
           ) : (
             <div className="m-5 rounded-[0.8rem] border-[1.5px] border-dashed border-[var(--pk-line-2)] p-7 text-center text-[0.82rem] text-[var(--pk-faint)]">
-              {t("No bookings yet.", "እስካሁን ቦታ ማስያዣ የለም።")}
+              {t("No bookings yet.")}
             </div>
           )}
         </section>
@@ -686,7 +663,7 @@ function MiniCalendar({
         </h2>
         <button
           type="button"
-          aria-label={t("Previous month", "ያለፈው ወር")}
+          aria-label={t("Previous month")}
           onClick={() => setView(shiftMonth(view.y, view.m, -1))}
           className="grid h-7 w-7 place-items-center rounded-full border border-[var(--pk-line)] text-[var(--pk-muted)] transition-colors hover:text-[var(--pk-green)]"
         >
@@ -694,7 +671,7 @@ function MiniCalendar({
         </button>
         <button
           type="button"
-          aria-label={t("Next month", "ቀጣዩ ወር")}
+          aria-label={t("Next month")}
           onClick={() => setView(shiftMonth(view.y, view.m, 1))}
           className="grid h-7 w-7 place-items-center rounded-full border border-[var(--pk-line)] text-[var(--pk-muted)] transition-colors hover:text-[var(--pk-green)]"
         >
@@ -705,7 +682,7 @@ function MiniCalendar({
       <div className="grid grid-cols-7 gap-[2px] text-center text-[0.58rem] font-extrabold uppercase tracking-[0.06em] text-[var(--pk-dim)]">
         {WEEKDAYS.map((d) => (
           <span key={d.en} className="py-1">
-            {t(d.en, d.am)}
+            {t(d.en)}
           </span>
         ))}
       </div>
@@ -748,24 +725,23 @@ function MiniCalendar({
         <span className="flex-1 text-[0.74rem] font-bold text-[var(--pk-muted)]">
           {t(
             `${monthName(sel.m, "en").slice(0, 3)} ${sel.d}`,
-            `${monthName(sel.m, "am")} ${sel.d}`,
           )}
         </span>
         <span
-          title={t(`${selBooked} booked`, `${selBooked} ተይዟል`)}
+          title={t(`${selBooked} booked`)}
           className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-[2px] text-[0.7rem] font-extrabold text-emerald-700 dark:text-emerald-300"
         >
           <CalendarCheck className="h-3 w-3" />
           {selBooked}
-          <span className="sr-only">{t("booked", "ተይዟል")}</span>
+          <span className="sr-only">{t("booked")}</span>
         </span>
         <span
-          title={t(`${selOpen} open`, `${selOpen} ክፍት`)}
+          title={t(`${selOpen} open`)}
           className="inline-flex items-center gap-1 rounded-full bg-[rgba(34,197,94,0.12)] px-2 py-[2px] text-[0.7rem] font-extrabold text-[var(--pk-green)]"
         >
           <Clock className="h-3 w-3" />
           {selOpen}
-          <span className="sr-only">{t("open", "ክፍት")}</span>
+          <span className="sr-only">{t("open")}</span>
         </span>
       </div>
       <div className="mt-1 grid gap-2">
@@ -790,7 +766,7 @@ function MiniCalendar({
                     {b.slot && formatTimeRange(b.slot.start_time, b.slot.end_time)}
                   </p>
                   <span
-                    title={paid ? t("Paid", "ተከፍሏል") : t("Unpaid", "አልተከፈለም")}
+                    title={paid ? t("Paid") : t("Unpaid")}
                     className={cn(
                       "grid h-6 w-6 shrink-0 place-items-center rounded-full",
                       paid
@@ -800,12 +776,12 @@ function MiniCalendar({
                   >
                     {paid ? <Check className="h-3.5 w-3.5" /> : <Clock className="h-3.5 w-3.5" />}
                     <span className="sr-only">
-                      {paid ? t("Paid", "ተከፍሏል") : t("Unpaid", "አልተከፈለም")}
+                      {paid ? t("Paid") : t("Unpaid")}
                     </span>
                   </span>
                 </div>
                 <p className="mt-0.5 truncate text-[0.7rem] text-[var(--pk-faint)]">
-                  {b.group?.title ?? t("Booking", "ቦታ ማስያዣ")} · {b.field?.name}
+                  {b.group?.title ?? t("Booking")} · {b.field?.name}
                 </p>
               </div>
             );
@@ -813,8 +789,8 @@ function MiniCalendar({
         ) : (
           <div className="rounded-[0.7rem] border-[1.5px] border-dashed border-[var(--pk-line-2)] p-3 text-center text-[0.72rem] text-[var(--pk-faint)]">
             {selOpen > 0
-              ? t("No bookings this day. Slots are open.", "በዚህ ቀን ማስያዣ የለም። ክፍተቶች ክፍት ናቸው።")
-              : t("No bookings and no open slots this day.", "በዚህ ቀን ማስያዣም ክፍት ክፍተትም የለም።")}
+              ? t("No bookings this day. Slots are open.")
+              : t("No bookings and no open slots this day.")}
           </div>
         )}
       </div>
@@ -822,7 +798,7 @@ function MiniCalendar({
         href="/dashboard/operator/calendar"
         className="mt-3 inline-flex items-center gap-1.5 text-[0.8rem] font-bold text-[var(--pk-green)] hover:underline"
       >
-        {t("Full calendar", "ሙሉ የቀን መቁጠሪያ")}
+        {t("Full calendar")}
         <ArrowRight className="h-3 w-3" />
       </Link>
     </section>
@@ -838,25 +814,25 @@ function BookingRow({ booking: b }: { booking: BookingWithRelations }) {
 
   const paymentLabel = (s: string) =>
     s === "paid"
-      ? t("Paid", "ተከፍሏል")
+      ? t("Paid")
       : s === "partially_paid"
-        ? t("Part paid", "በከፊል ተከፍሏል")
-        : t("Unpaid", "አልተከፈለም");
+        ? t("Part paid")
+        : t("Unpaid");
 
   const bookingStatusLabel = (s: string) =>
     s === "approved"
-      ? t("Approved", "ጸድቋል")
+      ? t("Approved")
       : s === "cancelled"
-        ? t("Cancelled", "ተሰርዟል")
+        ? t("Cancelled")
         : s === "completed"
-          ? t("Completed", "ተጠናቋል")
-          : t("Pending", "በመጠባበቅ ላይ");
+          ? t("Completed")
+          : t("Pending");
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
       <div className="min-w-0">
         <p className="font-semibold">
-          {b.group?.title ?? b.field?.name ?? t("Booking", "ቦታ ማስያዣ")}
+          {b.group?.title ?? b.field?.name ?? t("Booking")}
         </p>
         <p className="text-sm text-[var(--pk-faint)]">
           {b.field?.name}
@@ -901,7 +877,7 @@ function BookingRow({ booking: b }: { booking: BookingWithRelations }) {
             disabled={pending}
             onClick={() => startTransition(() => setBookingPayment(b.id, "paid"))}
           >
-            <Wallet className="h-4 w-4" /> {t("Mark paid", "ተከፍሏል ይበሉ")}
+            <Wallet className="h-4 w-4" /> {t("Mark paid")}
           </Button>
         )}
 
@@ -912,7 +888,7 @@ function BookingRow({ booking: b }: { booking: BookingWithRelations }) {
               disabled={pending}
               onClick={() => startTransition(() => setBookingStatus(b.id, "approved"))}
             >
-              <Check className="h-4 w-4" /> {t("Approve", "አጽድቅ")}
+              <Check className="h-4 w-4" /> {t("Approve")}
             </Button>
             <Button
               size="sm"
@@ -920,7 +896,7 @@ function BookingRow({ booking: b }: { booking: BookingWithRelations }) {
               disabled={pending}
               onClick={() => startTransition(() => setBookingStatus(b.id, "cancelled"))}
             >
-              <X className="h-4 w-4" /> {t("Cancel", "ይቅር")}
+              <X className="h-4 w-4" /> {t("Cancel")}
             </Button>
           </>
         )}
@@ -939,10 +915,10 @@ function FieldManager({ field, today }: { field: OperatorField; today: string })
 
   const slotStatusLabel = (s: string) =>
     s === "available"
-      ? t("available", "ክፍት")
+      ? t("available")
       : s === "booked"
-        ? t("booked", "ተይዟል")
-        : t("blocked", "ተዘግቷል");
+        ? t("booked")
+        : t("blocked");
 
   const upcoming = field.slots.filter((s) => s.date >= today);
   const past = field.slots.filter((s) => s.date < today);
@@ -958,7 +934,6 @@ function FieldManager({ field, today }: { field: OperatorField; today: string })
         <span className="ml-auto text-[0.76rem] text-[var(--pk-faint)]">
           {t(
             `${upcoming.length} upcoming slot${upcoming.length === 1 ? "" : "s"}`,
-            `${upcoming.length} መጪ ክፍተት`,
           )}
         </span>
       </div>
@@ -966,11 +941,11 @@ function FieldManager({ field, today }: { field: OperatorField; today: string })
         <span className="flex items-center gap-1">
           <MapPin className="h-3.5 w-3.5" /> {field.sub_city} ·{" "}
           {formatBirr(field.price_per_hour)}
-          {t("/hr", "/ሰዓት")}
+          {t("/hr")}
         </span>
         <span className="flex items-center gap-1">
           <Wallet className="h-3.5 w-3.5" />
-          {t("Monthly per player", "ወርሃዊ በተጫዋች")}:{" "}
+          {t("Monthly per player")}:{" "}
           {formatBirr(field.monthly_fee_per_player)}
         </span>
         {field.rating_count > 0 && (
@@ -983,11 +958,10 @@ function FieldManager({ field, today }: { field: OperatorField; today: string })
 
       {/* Status control: the operator's main lever */}
       <div className="mt-4 rounded-[0.9rem] border border-[var(--pk-line)] px-4 py-4">
-        <p className="text-[0.85rem] font-bold">{t("Pitch status", "የሜዳ ሁኔታ")}</p>
+        <p className="text-[0.85rem] font-bold">{t("Pitch status")}</p>
         <p className="mt-0.5 text-[0.74rem] text-[var(--pk-faint)]">
           {t(
             "This is what players see. Everything else about the field is set by an admin.",
-            "ተጫዋቾች የሚያዩት ይህ ነው። ስለ ሜዳው ሌላው ሁሉ በአስተዳዳሪ ይዘጋጃል።",
           )}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -999,7 +973,7 @@ function FieldManager({ field, today }: { field: OperatorField; today: string })
                 type="button"
                 disabled={busy}
                 aria-pressed={active}
-                title={t(option.description, option.descriptionAm)}
+                title={t(option.description)}
                 onClick={() =>
                   startTransition(() =>
                     setFieldStatus(field.id, option.value as FieldStatus),
@@ -1012,19 +986,19 @@ function FieldManager({ field, today }: { field: OperatorField; today: string })
                     : "border-[var(--pk-line)] text-[var(--pk-muted)]",
                 )}
               >
-                {t(option.label, option.labelAm)}
+                {t(option.label)}
               </button>
             );
           })}
         </div>
         <p className="mt-3 text-[0.74rem] text-[var(--pk-faint)]">
-          {t(current?.description ?? "", current?.descriptionAm ?? "")}
+          {t(current?.description ?? "")}
         </p>
       </div>
 
       {/* Slots */}
       <div className="mt-4 flex items-center justify-between gap-3">
-        <p className="text-[0.85rem] font-bold">{t("Time slots", "የሰዓት ክፍተቶች")}</p>
+        <p className="text-[0.85rem] font-bold">{t("Time slots")}</p>
         {past.length > 0 && (
           <button
             type="button"
@@ -1032,8 +1006,8 @@ function FieldManager({ field, today }: { field: OperatorField; today: string })
             className="text-[0.76rem] font-bold text-[var(--pk-green)] underline-offset-4 hover:underline"
           >
             {showPast
-              ? t("Hide past slots", "ያለፉ ክፍተቶችን ደብቅ")
-              : t(`Show ${past.length} past`, `${past.length} ያለፉትን አሳይ`)}
+              ? t("Hide past slots")
+              : t(`Show ${past.length} past`)}
           </button>
         )}
       </div>
@@ -1066,7 +1040,7 @@ function FieldManager({ field, today }: { field: OperatorField; today: string })
                   <button
                     type="button"
                     disabled={busy}
-                    aria-label={t("Delete slot", "ክፍተቱን ሰርዝ")}
+                    aria-label={t("Delete slot")}
                     onClick={() => startTransition(() => deleteSlot(s.id))}
                     className="rounded-full p-1 text-[var(--pk-faint)] transition-colors hover:text-red-500"
                   >
@@ -1078,7 +1052,7 @@ function FieldManager({ field, today }: { field: OperatorField; today: string })
           ))
         ) : (
           <p className="text-[0.8rem] text-[var(--pk-faint)] sm:col-span-2">
-            {t("No upcoming slots: add one below.", "መጪ ክፍተት የለም፣ ከታች አንድ ይጨምሩ።")}
+            {t("No upcoming slots: add one below.")}
           </p>
         )}
       </div>
@@ -1088,7 +1062,7 @@ function FieldManager({ field, today }: { field: OperatorField; today: string })
         <input type="hidden" name="field_id" value={field.id} />
         <div>
           <Label htmlFor={`date-${field.id}`} className="text-xs text-[var(--pk-faint)]">
-            {t("Date", "ቀን")}
+            {t("Date")}
           </Label>
           <Input
             id={`date-${field.id}`}
@@ -1102,7 +1076,7 @@ function FieldManager({ field, today }: { field: OperatorField; today: string })
         </div>
         <div>
           <Label htmlFor={`start-${field.id}`} className="text-xs text-[var(--pk-faint)]">
-            {t("Start", "መጀመሪያ")}
+            {t("Start")}
           </Label>
           <Input
             id={`start-${field.id}`}
@@ -1115,7 +1089,7 @@ function FieldManager({ field, today }: { field: OperatorField; today: string })
         </div>
         <div>
           <Label htmlFor={`end-${field.id}`} className="text-xs text-[var(--pk-faint)]">
-            {t("End", "መጨረሻ")}
+            {t("End")}
           </Label>
           <Input
             id={`end-${field.id}`}
@@ -1128,7 +1102,7 @@ function FieldManager({ field, today }: { field: OperatorField; today: string })
         </div>
         <div>
           <Label htmlFor={`price-${field.id}`} className="text-xs text-[var(--pk-faint)]">
-            {t("Price", "ዋጋ")}
+            {t("Price")}
           </Label>
           <Input
             id={`price-${field.id}`}
@@ -1150,7 +1124,7 @@ function FieldManager({ field, today }: { field: OperatorField; today: string })
           ) : (
             <Plus className="h-4 w-4" />
           )}{" "}
-          {t("Add slot", "ቦታ ጨምር")}
+          {t("Add slot")}
         </Button>
       </form>
       {state.error && (
@@ -1160,7 +1134,7 @@ function FieldManager({ field, today }: { field: OperatorField; today: string })
       )}
       {state.ok && state.message && (
         <p className="mt-2 flex items-center gap-1.5 text-sm text-emerald-700 dark:text-emerald-400">
-          <CheckCircle2 className="h-4 w-4" /> {t(state.message, "ክፍተቱ ወጥቷል።")}
+          <CheckCircle2 className="h-4 w-4" /> {t(state.message)}
         </p>
       )}
     </div>

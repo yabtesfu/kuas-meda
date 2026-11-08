@@ -29,7 +29,7 @@ export function LogoutButton({
 
   return (
     <Button type="button" onClick={handleLogout} disabled={loading} {...buttonProps}>
-      {children ?? t("Log out", "ይውጡ")}
+      {children ?? t("Log out")}
     </Button>
   );
 }

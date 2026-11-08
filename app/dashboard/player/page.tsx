@@ -1,7 +1,7 @@
 import { requireRole } from "@/lib/auth/require-role";
 import { getBookingsForPlayer } from "@/lib/data/bookings";
 import { getFieldsForBrowse } from "@/lib/data/fields";
-import { getApplicationsForPlayer, getExploreGroups } from "@/lib/data/groups";
+import { getApplicationsForPlayer, getExploreGroups, getMyGroup } from "@/lib/data/groups";
 import { getPlayerStats } from "@/lib/data/player";
 import { getOwnStories } from "@/lib/data/stories";
 import PlayerDashboard from "./player-client";
@@ -15,13 +15,14 @@ export const metadata = { title: "Home" };
  */
 export default async function PlayerDashboardPage() {
   const { user, profile } = await requireRole("player");
-  const [stats, stories, applications, bookings, fields, openGroups] = await Promise.all([
+  const [stats, stories, applications, bookings, fields, openGroups, myGroup] = await Promise.all([
     getPlayerStats(user.id, profile.created_at),
     getOwnStories(user.id),
     getApplicationsForPlayer(user.id),
     getBookingsForPlayer(user.id),
     getFieldsForBrowse(),
     getExploreGroups(),
+    getMyGroup(user.id),
   ]);
   return (
     <PlayerDashboard
@@ -32,6 +33,7 @@ export default async function PlayerDashboardPage() {
       bookings={bookings}
       fields={fields}
       openGroups={openGroups}
+      myGroup={myGroup}
     />
   );
 }

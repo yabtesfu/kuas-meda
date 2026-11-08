@@ -24,7 +24,7 @@ export default async function AboutPage() {
       getConsoleCounts(user.id),
       getServerT(),
     ]);
-    const browse = { href: "/fields", label: t("Browse fields", "ሜዳዎችን ይመልከቱ") };
+    const browse = { href: "/fields", label: t("Browse fields") };
     return (
       <PlayerShell
         profile={profile}
@@ -32,14 +32,13 @@ export default async function AboutPage() {
         notifCount={notifCount}
         friendRequests={friendRequests}
         title="About us"
-        titleAm="ስለ እኛ"
       >
         <AboutContent
           embedded
           heroChrome={<ChromeBell />}
           doors={{
             primary: browse,
-            secondary: { href: "/groups", label: t("Find a group", "ቡድን ያግኙ") },
+            secondary: { href: "/groups", label: t("Find a group") },
             closing: browse,
           }}
         />

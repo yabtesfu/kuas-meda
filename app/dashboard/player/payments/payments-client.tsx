@@ -31,11 +31,11 @@ export default function PaymentsClient({
 
   const badge = (status: PlayerDue["status"]) =>
     status === "paid" ? (
-      <span className="pk-badge pk-badge--success">{t("Paid", "ተከፍሏል")}</span>
+      <span className="pk-badge pk-badge--success">{t("Paid")}</span>
     ) : status === "waived" ? (
-      <span className="pk-badge pk-badge--muted">{t("Waived", "ተትቷል")}</span>
+      <span className="pk-badge pk-badge--muted">{t("Waived")}</span>
     ) : (
-      <span className="pk-badge pk-badge--warning">{t("Unpaid", "አልተከፈለም")}</span>
+      <span className="pk-badge pk-badge--warning">{t("Unpaid")}</span>
     );
 
   return (
@@ -45,14 +45,13 @@ export default function PaymentsClient({
       notifCount={stats.notifCount}
       friendRequests={stats.friendRequests}
       title="Payments"
-      titleAm="ክፍያዎች"
     >
       <PlayerPageHead
-        title={t("Payments", "ክፍያዎች")}
+        title={t("Payments")}
         actions={
           <Link href="/dashboard/player/matches" className="pk-ghostbtn">
             <CalendarRange className="h-3.5 w-3.5" />
-            {t("See the matches behind them", "ከኋላቸው ያሉትን ጨዋታዎች ይመልከቱ")}
+            {t("See the matches behind them")}
           </Link>
         }
       />
@@ -63,7 +62,7 @@ export default function PaymentsClient({
             <Wallet className="h-[18px] w-[18px]" />
           </span>
           <p className="pk-tile__value">{formatBirr(stats.duesOwed)}</p>
-          <p className="pk-tile__label">{t("Dues owed", "ያለብዎት ክፍያ")}</p>
+          <p className="pk-tile__label">{t("Dues owed")}</p>
           <div className="pk-tile__strip">
             <div style={{ width: `${pct(stats.duesOwed, stats.totalSpent + stats.duesOwed)}%` }} />
           </div>
@@ -73,7 +72,7 @@ export default function PaymentsClient({
             <Wallet className="h-[18px] w-[18px]" />
           </span>
           <p className="pk-tile__value">{formatBirr(stats.totalSpent)}</p>
-          <p className="pk-tile__label">{t("Total spent", "ጠቅላላ ወጪ")}</p>
+          <p className="pk-tile__label">{t("Total spent")}</p>
           <div className="pk-tile__strip">
             <div style={{ width: `${pct(seasonSpend, stats.totalSpent)}%` }} />
           </div>
@@ -83,7 +82,7 @@ export default function PaymentsClient({
             <CalendarRange className="h-[18px] w-[18px]" />
           </span>
           <p className="pk-tile__value">{dues.length}</p>
-          <p className="pk-tile__label">{t("Months tracked", "የተከታተሉ ወራት")}</p>
+          <p className="pk-tile__label">{t("Months tracked")}</p>
           <div className="pk-tile__strip">
             <div style={{ width: `${pct(dues.length - owed.length, dues.length)}%` }} />
           </div>
@@ -93,7 +92,7 @@ export default function PaymentsClient({
             <ShieldCheck className="h-[18px] w-[18px]" />
           </span>
           <p className="pk-tile__value">{stats.paymentsPct}%</p>
-          <p className="pk-tile__label">{t("Payments on time", "በሰዓቱ ክፍያ")}</p>
+          <p className="pk-tile__label">{t("Payments on time")}</p>
           <div className="pk-tile__strip">
             <div style={{ width: `${stats.paymentsPct}%` }} />
           </div>
@@ -110,13 +109,11 @@ export default function PaymentsClient({
             <p className="m-0 font-bold">
               {t(
                 `You owe ${owed.length} monthly payment${owed.length > 1 ? "s" : ""}, ${formatBirr(stats.duesOwed)} in all.`,
-                `${owed.length} ወርሃዊ ክፍያ አለብዎ፣ በጠቅላላ ${formatBirr(stats.duesOwed)}።`,
               )}
             </p>
             <p className="m-0 mt-0.5 opacity-90">
               {t(
                 "Settle it with the field operator in person. They mark it paid.",
-                "ከሜዳ አንቀሳቃሹ ጋር በአካል ያስተካክሉ፤ እርሳቸው እንደተከፈለ ያመለክታሉ።",
               )}
             </p>
           </div>
@@ -129,27 +126,25 @@ export default function PaymentsClient({
             <Wallet className="h-3.5 w-3.5" />
           </span>
           <div>
-            <h2 className="pk-card__title">{t("Monthly dues", "ወርሃዊ ክፍያዎች")}</h2>
+            <h2 className="pk-card__title">{t("Monthly dues")}</h2>
             <p className="pk-card__desc">
               {t(
                 "Every month an operator raised against you, newest first.",
-                "አንቀሳቃሽ በእርስዎ ላይ ያወጣው እያንዳንዱ ወር፣ አዲሱ መጀመሪያ።",
               )}
             </p>
           </div>
         </div>
         {dues.length === 0 ? (
           <div className="pk-empty">
-            <p className="pk-empty__title">{t("No dues yet", "ገና ክፍያ የለም")}</p>
+            <p className="pk-empty__title">{t("No dues yet")}</p>
             <p className="pk-empty__sub">
               {t(
                 "Once you are in a group, the operator's monthly ledger for you shows here.",
-                "ቡድን ውስጥ ከገቡ በኋላ የአንቀሳቃሹ ወርሃዊ መዝገብ እዚህ ይታያል።",
               )}
             </p>
             <Link href="/groups" className="pk-btn pk-btn--primary pk-btn--sm">
               <Users className="h-3.5 w-3.5" />
-              {t("Find a group", "ቡድን ይፈልጉ")}
+              {t("Find a group")}
             </Link>
           </div>
         ) : (
@@ -157,7 +152,7 @@ export default function PaymentsClient({
             <div key={d.id} className="pk-record__row gap-4">
               <span className="min-w-0">
                 <span className="block truncate font-semibold text-[var(--pk-ink-2)]">
-                  {d.group?.title ?? t("Group", "ቡድን")}
+                  {d.group?.title ?? t("Group")}
                 </span>
                 <span className="block truncate text-[0.78rem]">
                   {d.field?.name} · {formatMonth(d.period_month)}

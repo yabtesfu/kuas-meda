@@ -51,12 +51,11 @@ export function ApplyToGroup({
         <p className="text-sm text-muted-foreground">
           {t(
             "Log in as a player to apply to this group.",
-            "በዚህ ቡድን ለማመልከት እንደ ተጫዋች ይግቡ",
           )}
         </p>
         <Button asChild className="mt-3">
           <Link href="/login">
-            <LogIn className="h-4 w-4" /> {t("Log in to apply", "ለማመልከት ይግቡ")}
+            <LogIn className="h-4 w-4" /> {t("Log in to apply")}
           </Link>
         </Button>
       </div>
@@ -66,10 +65,9 @@ export function ApplyToGroup({
   if (user.role !== "player") {
     return (
       <p className="rounded-xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
-        {t("You're signed in as", "እንደ")} {user.role.replace("_", " ")}
+        {t("You're signed in as")} {user.role.replace("_", " ")}
         {t(
           ". Switch to a player account to apply.",
-          " ገብተዋል። ለማመልከት ወደ ተጫዋች መለያ ይቀይሩ",
         )}
       </p>
     );
@@ -80,17 +78,16 @@ export function ApplyToGroup({
       <div className="rounded-xl border border-pitch bg-pitch-100 p-5 text-center dark:border-pitch/40 dark:bg-pitch/15">
         <CheckCircle2 className="mx-auto h-8 w-8 text-pitch" />
         <p className="mt-2 font-semibold text-pitch-dark dark:text-pitch-light">
-          {t("Application sent!", "ማመልከቻ ተልኳል!")}
+          {t("Application sent!")}
         </p>
         <p className="mt-1 text-sm text-pitch-dark/80 dark:text-pitch-light/80">
           {t(
             "The organizer will review it. Track it under",
-            "አዘጋጁ ይገመግመዋል። ከዚህ በታች",
           )}{" "}
-          <Link href="/applications" className="underline">
-            {t("My applications", "የእኔ ማመልከቻዎች")}
+          <Link href="/dashboard/player/matches?tab=applications" className="underline">
+            {t("My applications")}
           </Link>
-          {t(".", " ውስጥ ይከታተሉት")}
+          {t(".")}
         </p>
       </div>
     );
@@ -101,7 +98,6 @@ export function ApplyToGroup({
       <p className="rounded-xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
         {t(
           "This group is currently full. Check back later or browse other groups.",
-          "ይህ ቡድን አሁን ሞልቷል። ቆየት ብለው ይመለሱ ወይም ሌሎች ቡድኖችን ይመልከቱ",
         )}
       </p>
     );
@@ -121,23 +117,22 @@ export function ApplyToGroup({
       )}
       <div>
         <Label htmlFor="msg">
-          {t("Message to the organizer (optional)", "ለአዘጋጁ መልእክት (አማራጭ)")}
+          {t("Message to the organizer (optional)")}
         </Label>
         <Textarea
           id="msg"
           name="message"
           placeholder={t(
             "Tell them your availability and experience…",
-            "የሚገኙበትን ጊዜ እና ልምድዎን ይንገሯቸው…",
           )}
         />
       </div>
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
         {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-        {t("Apply to join", "ለመቀላቀል ያመልክቱ")}
+        {t("Apply to join")}
       </Button>
       <p className="text-center text-xs text-muted-foreground">
-        {t(`Applying as ${user.full_name}`, `እንደ ${user.full_name} በማመልከት ላይ`)}
+        {t(`Applying as ${user.full_name}`)}
       </p>
     </form>
   );
@@ -164,15 +159,14 @@ function ConsoleApply({
   if (!user) {
     return (
       <div className="pk-empty">
-        <p className="pk-empty__title">{t("Log in first", "መጀመሪያ ይግቡ")}</p>
+        <p className="pk-empty__title">{t("Log in first")}</p>
         <p className="pk-empty__sub">
           {t(
             "Log in as a player to apply to this group.",
-            "በዚህ ቡድን ለማመልከት እንደ ተጫዋች ይግቡ",
           )}
         </p>
         <Link href="/login" className="pk-btn pk-btn--primary pk-btn--sm">
-          <LogIn className="h-3.5 w-3.5" /> {t("Log in to apply", "ለማመልከት ይግቡ")}
+          <LogIn className="h-3.5 w-3.5" /> {t("Log in to apply")}
         </Link>
       </div>
     );
@@ -181,10 +175,9 @@ function ConsoleApply({
   if (user.role !== "player") {
     return (
       <p className="rounded-[0.9rem] border border-[var(--pk-line)] bg-[var(--pk-input)] p-4 text-sm text-[var(--pk-muted)]">
-        {t("You're signed in as", "እንደ")} {user.role.replace("_", " ")}
+        {t("You're signed in as")} {user.role.replace("_", " ")}
         {t(
           ". Switch to a player account to apply.",
-          " ገብተዋል። ለማመልከት ወደ ተጫዋች መለያ ይቀይሩ",
         )}
       </p>
     );
@@ -195,20 +188,19 @@ function ConsoleApply({
       <div className="rounded-[0.9rem] border border-[rgba(34,197,94,0.35)] bg-[var(--pk-active)] p-5 text-center">
         <CheckCircle2 className="mx-auto h-8 w-8 text-[var(--pk-green)]" />
         <p className="mt-2 font-bold text-[var(--pk-ink-2)]">
-          {t("Application sent!", "ማመልከቻ ተልኳል!")}
+          {t("Application sent!")}
         </p>
         <p className="mt-1 text-sm text-[var(--pk-muted)]">
           {t(
             "The organizer will review it. Track it under",
-            "አዘጋጁ ይገመግመዋል። ከዚህ በታች",
           )}{" "}
           <Link
-            href="/applications"
+            href="/dashboard/player/matches?tab=applications"
             className="font-semibold text-[var(--pk-green)] underline underline-offset-2"
           >
-            {t("My applications", "የእኔ ማመልከቻዎች")}
+            {t("My applications")}
           </Link>
-          {t(".", " ውስጥ ይከታተሉት")}
+          {t(".")}
         </p>
       </div>
     );
@@ -217,15 +209,14 @@ function ConsoleApply({
   if (full) {
     return (
       <div className="pk-empty">
-        <p className="pk-empty__title">{t("This group is full", "ይህ ቡድን ሞልቷል")}</p>
+        <p className="pk-empty__title">{t("This group is full")}</p>
         <p className="pk-empty__sub">
           {t(
             "Check back later or browse other groups.",
-            "ቆየት ብለው ይመለሱ ወይም ሌሎች ቡድኖችን ይመልከቱ",
           )}
         </p>
         <Link href="/groups" className="pk-btn pk-btn--primary pk-btn--sm">
-          {t("Browse other groups", "ሌሎች ቡድኖችን ይመልከቱ")}
+          {t("Browse other groups")}
         </Link>
       </div>
     );
@@ -242,7 +233,7 @@ function ConsoleApply({
       )}
       <div>
         <label htmlFor="msg" className="pk-label">
-          {t("Message to the organizer (optional)", "ለአዘጋጁ መልእክት (አማራጭ)")}
+          {t("Message to the organizer (optional)")}
         </label>
         <textarea
           id="msg"
@@ -250,7 +241,6 @@ function ConsoleApply({
           className="pk-input pk-input--area"
           placeholder={t(
             "Tell them your availability and experience…",
-            "የሚገኙበትን ጊዜ እና ልምድዎን ይንገሯቸው…",
           )}
         />
       </div>
@@ -261,10 +251,10 @@ function ConsoleApply({
           disabled={pending}
         >
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-          {t("Apply to join", "ለመቀላቀል ያመልክቱ")}
+          {t("Apply to join")}
         </button>
         <p className="pk-help text-center">
-          {t(`Applying as ${user.full_name}`, `እንደ ${user.full_name} በማመልከት ላይ`)}
+          {t(`Applying as ${user.full_name}`)}
         </p>
       </div>
     </form>

@@ -35,34 +35,30 @@ export function KuasMedaWay() {
   const features: Row[] = [
     {
       icon: MapPin,
-      title: t("Nearby fields", "በአቅራቢያ ያሉ ሜዳዎች"),
+      title: t("Nearby fields"),
       body: t(
         "See pitches around you with type, price, and open slots.",
-        "በአካባቢዎ ያሉ ሜዳዎችን ከዓይነት፣ ዋጋ እና ክፍት ሰዓቶች ጋር ይመልከቱ።",
       ),
     },
     {
       icon: CalendarClock,
-      title: t("Clear time slots", "ግልጽ የሰዓት ክፍተቶች"),
+      title: t("Clear time slots"),
       body: t(
         "Book a real time slot instead of racing to the gate.",
-        "ወደ በሩ ከመሮጥ ይልቅ ትክክለኛ የሰዓት ክፍተት ያስይዙ።",
       ),
     },
     {
       icon: Users,
-      title: t("Open groups", "ክፍት ቡድኖች"),
+      title: t("Open groups"),
       body: t(
         "Join a group that matches your skill level and schedule.",
-        "ከክህሎት ደረጃዎ እና ከሰዓትዎ ጋር የሚስማማ ቡድን ይቀላቀሉ።",
       ),
     },
     {
       icon: ShieldCheck,
-      title: t("Fair and reliable", "ፍትሃዊ እና አስተማማኝ"),
+      title: t("Fair and reliable"),
       body: t(
         "Ratings and reliability keep games friendly and on time.",
-        "ደረጃዎች እና አስተማማኝነት ጨዋታዎችን ወዳጃዊ እና በሰዓቱ ያደርጋሉ።",
       ),
     },
   ];
@@ -85,11 +81,11 @@ export function KuasMedaWay() {
             <Reveal>
               <DisplayTitle
                 className={styles.title}
-                text={t("One app for slots, teams, and", "ለሰዓቶች፣ ለቡድኖች እና")}
-                accent={t("bookings", "ለማስያዣዎች አንድ መተግበሪያ")}
+                text={t("One app for slots, teams, and")}
+                accent={t("bookings")}
               />
               <p className={styles.lead}>
-                {t("Booked fairly, played on time.", "በፍትሃዊነት ተይዞ በሰዓቱ ይጫወቱ።")}
+                {t("Booked fairly, played on time.")}
               </p>
             </Reveal>
 

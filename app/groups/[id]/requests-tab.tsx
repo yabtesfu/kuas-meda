@@ -31,9 +31,9 @@ export function RequestsTab({ page, applicantRatings }: { page: GroupPage; appli
 
   const summary = (playerId: string) => {
     const rows = applicantRatings.filter((r) => r.rated_player_id === playerId);
-    if (rows.length === 0) return t("No reviews yet", "ገና ግምገማ የለም");
+    if (rows.length === 0) return t("No reviews yet");
     const avg = rows.reduce((n, r) => n + (r.behavior_score + r.teamwork_score + r.attendance_score) / 3, 0) / rows.length;
-    return t(`${avg.toFixed(1)} from ${rows.length} reviews`, `${avg.toFixed(1)} ከ${rows.length} ግምገማዎች`);
+    return t(`${avg.toFixed(1)} from ${rows.length} reviews`);
   };
 
   return (
@@ -43,20 +43,20 @@ export function RequestsTab({ page, applicantRatings }: { page: GroupPage; appli
           <span className="pk-card__icon">
             <ClipboardList className="h-3.5 w-3.5" />
           </span>
-          <h2 className="pk-card__title">{t("Applications", "ማመልከቻዎች")}</h2>
+          <h2 className="pk-card__title">{t("Applications")}</h2>
         </div>
         {page.applications.length === 0 ? (
-          <p className="pk-help !mt-0">{t("Nobody is waiting. New applications land here.", "ማንም አይጠብቅም። አዲስ ማመልከቻዎች እዚህ ይደርሳሉ።")}</p>
+          <p className="pk-help !mt-0">{t("Nobody is waiting. New applications land here.")}</p>
         ) : (
           <div className="pk-friends">
             {page.applications.map((a) => (
               <div key={a.id} className="pk-gp__member">
-                <FriendRow player={a.player ?? ({ id: a.player_id, full_name: t("Player", "ተጫዋች"), username: null, avatar_url: null, reliability_score: 0 } as unknown as Profile)}>
+                <FriendRow player={a.player ?? ({ id: a.player_id, full_name: t("Player"), username: null, avatar_url: null, reliability_score: 0 } as unknown as Profile)}>
                   <button type="button" className="pk-btn pk-btn--sm pk-btn--primary" disabled={busy} onClick={() => run(a.id, () => respondToApplication(groupId, a.id, true))}>
                     {working === a.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-                    {t("Accept", "ተቀበል")}
+                    {t("Accept")}
                   </button>
-                  <button type="button" className="pk-btn pk-btn--sm pk-btn--secondary" disabled={busy} aria-label={t("Reject", "ውድቅ")} onClick={() => run(a.id, () => respondToApplication(groupId, a.id, false))}>
+                  <button type="button" className="pk-btn pk-btn--sm pk-btn--secondary" disabled={busy} aria-label={t("Reject")} onClick={() => run(a.id, () => respondToApplication(groupId, a.id, false))}>
                     <X className="h-3.5 w-3.5" />
                   </button>
                 </FriendRow>
@@ -75,17 +75,17 @@ export function RequestsTab({ page, applicantRatings }: { page: GroupPage; appli
           <span className="pk-card__icon">
             <Mail className="h-3.5 w-3.5" />
           </span>
-          <h2 className="pk-card__title">{t("Invites sent", "የተላኩ ግብዣዎች")}</h2>
+          <h2 className="pk-card__title">{t("Invites sent")}</h2>
         </div>
         {page.invites.length === 0 ? (
-          <p className="pk-help !mt-0">{t("Invite friends from the Overview tab.", "ከአጠቃላይ ገጹ ጓደኞችን ይጋብዙ።")}</p>
+          <p className="pk-help !mt-0">{t("Invite friends from the Overview tab.")}</p>
         ) : (
           <div className="pk-friends">
             {page.invites.map((i) => (
-              <FriendRow key={i.id} player={i.player ?? ({ id: i.player_id, full_name: t("Player", "ተጫዋች"), username: null, avatar_url: null, reliability_score: 0 } as unknown as Profile)}>
+              <FriendRow key={i.id} player={i.player ?? ({ id: i.player_id, full_name: t("Player"), username: null, avatar_url: null, reliability_score: 0 } as unknown as Profile)}>
                 <button type="button" className="pk-btn pk-btn--sm pk-btn--secondary" disabled={busy} onClick={() => run(i.id, () => cancelInvite(groupId, i.id))}>
                   {working === i.id && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  {t("Cancel invite", "ግብዣውን ይሰርዙ")}
+                  {t("Cancel invite")}
                 </button>
               </FriendRow>
             ))}

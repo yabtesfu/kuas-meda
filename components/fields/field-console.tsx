@@ -77,7 +77,7 @@ export async function FieldConsole({
     .filter((s) => s.status === "available")
     .sort((a, b) => a.date.localeCompare(b.date) || a.start_time.localeCompare(b.start_time))[0];
   const hasCoords = field.latitude != null && field.longitude != null;
-  const locale = lang === "am" ? "am-ET" : "en-US";
+  const locale = "en-US";
   const day = (iso: string, opts: Intl.DateTimeFormatOptions) =>
     new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale, { ...opts, timeZone: "UTC" });
   const reviewers = reviews.map((r) => r.player?.full_name).filter((n): n is string => Boolean(n)).slice(0, 3);
@@ -93,7 +93,7 @@ export async function FieldConsole({
           <span className="pk-fd__scrim" />
         </span>
         <div className="pk-fd__herobar">
-          <Link href="/fields" className="pk-fd__glass" aria-label={t("All fields", "ሁሉም ሜዳዎች")}>
+          <Link href="/fields" className="pk-fd__glass" aria-label={t("All fields")}>
             <ArrowLeft className="h-[18px] w-[18px]" />
           </Link>
           <span className="pk-fd__chrome">
@@ -103,7 +103,7 @@ export async function FieldConsole({
         </div>
         <span className="pk-fd__status">
           <i aria-hidden className={bookable ? "" : "is-off"} />
-          {bookable ? t("Available", "ክፍት") : t(statusMeta.label, statusMeta.labelAm)} · {field.field_type}
+          {bookable ? t("Available") : t(statusMeta.label)} · {field.field_type}
         </span>
       </section>
 
@@ -130,10 +130,10 @@ export async function FieldConsole({
                   {field.rating_count > 0 ? (
                     <>
                       <b>{field.rating.toFixed(1)}</b>{" "}
-                      {t(`from ${field.rating_count} review${field.rating_count === 1 ? "" : "s"}`, `ከ${field.rating_count} ግምገማዎች`)}
+                      {t(`from ${field.rating_count} review${field.rating_count === 1 ? "" : "s"}`)}
                     </>
                   ) : (
-                    t("No reviews yet", "እስካሁን ግምገማ የለም")
+                    t("No reviews yet")
                   )}
                 </span>
               </div>
@@ -146,8 +146,8 @@ export async function FieldConsole({
                 </>
               ) : (
                 <>
-                  <small>{t("No open slot", "ክፍት ቦታ የለም")}</small>
-                  <b>{t("this week", "በዚህ ሳምንት")}</b>
+                  <small>{t("No open slot")}</small>
+                  <b>{t("this week")}</b>
                 </>
               )}
             </span>
@@ -156,15 +156,15 @@ export async function FieldConsole({
           <div className="pk-fd__stats">
             <div>
               <p>{field.field_type}</p>
-              <p>{t("Type", "ዓይነት")}</p>
+              <p>{t("Type")}</p>
             </div>
             <div>
               <p className="is-green">{formatBirr(field.price_per_hour)}</p>
-              <p>{t("Per hour", "በሰዓት")}</p>
+              <p>{t("Per hour")}</p>
             </div>
             <div>
               <p>{weekOpen}</p>
-              <p>{t("Open slots", "ክፍት ቦታዎች")}</p>
+              <p>{t("Open slots")}</p>
             </div>
           </div>
 
@@ -204,9 +204,9 @@ export async function FieldConsole({
                 <UserRound className="h-3.5 w-3.5" />
               </span>
               <div>
-                <h2 className="pk-card__title">{t("Managed by", "የሚተዳደረው በ")}</h2>
+                <h2 className="pk-card__title">{t("Managed by")}</h2>
                 <p className="pk-card__desc">
-                  {t("Approves every request on this pitch", "በዚህ ሜዳ ላይ እያንዳንዱን ጥያቄ ያጸድቃል")}
+                  {t("Approves every request on this pitch")}
                 </p>
               </div>
             </div>
@@ -218,7 +218,7 @@ export async function FieldConsole({
                   </span>
                   <div className="min-w-0">
                     <p className="m-0 truncate text-[0.9rem] font-bold text-[var(--pk-ink-2)]">{operator.full_name}</p>
-                    <p className="m-0 text-[0.75rem] text-[var(--pk-faint)]">{t("Field operator", "የሜዳ አንቀሳቃሽ")}</p>
+                    <p className="m-0 text-[0.75rem] text-[var(--pk-faint)]">{t("Field operator")}</p>
                   </div>
                 </div>
                 {operator.rating_count > 0 ? (
@@ -235,7 +235,7 @@ export async function FieldConsole({
               </>
             ) : (
               <p className="m-0 text-[0.85rem] text-[var(--pk-faint)]">
-                {t("No operator has been assigned to this pitch yet.", "ለዚህ ሜዳ እስካሁን አንቀሳቃሽ አልተመደበም")}
+                {t("No operator has been assigned to this pitch yet.")}
               </p>
             )}
           </section>
@@ -250,7 +250,7 @@ export async function FieldConsole({
                     <MapPin className="h-3.5 w-3.5" />
                   </span>
                   <div>
-                    <h2 className="pk-card__title">{t("Location", "አካባቢ")}</h2>
+                    <h2 className="pk-card__title">{t("Location")}</h2>
                     <p className="pk-card__desc">
                       {field.location_name}, {field.sub_city}
                     </p>
@@ -263,12 +263,12 @@ export async function FieldConsole({
                   className="pk-ghostbtn"
                 >
                   <Navigation className="h-3.5 w-3.5" />
-                  {t("Directions", "አቅጣጫ")}
+                  {t("Directions")}
                 </a>
               </div>
               <div className="km-fields km-fields--embedded relative h-[280px] overflow-hidden rounded-[1rem] border border-[var(--pk-line)] bg-[var(--pk-input)]">
                 <FieldLocationMap
-                  ariaLabel={t(`${field.name} on the map`, `${field.name} በካርታ ላይ`)}
+                  ariaLabel={t(`${field.name} on the map`)}
                   field={{
                     id: field.id,
                     lat: field.latitude as number,
@@ -290,11 +290,11 @@ export async function FieldConsole({
                   <MessageSquare className="h-3.5 w-3.5" />
                 </span>
                 <div>
-                  <h2 className="pk-card__title">{t("What players say", "ተጫዋቾች ምን ይላሉ")}</h2>
+                  <h2 className="pk-card__title">{t("What players say")}</h2>
                   <p className="pk-card__desc">
                     {field.rating_count > 0
-                      ? t(`${field.rating.toFixed(1)} from ${field.rating_count} ratings`, `ከ${field.rating_count} ደረጃዎች ${field.rating.toFixed(1)}`)
-                      : t("No ratings yet", "እስካሁን ደረጃ የለም")}
+                      ? t(`${field.rating.toFixed(1)} from ${field.rating_count} ratings`)
+                      : t("No ratings yet")}
                   </p>
                 </div>
               </div>
@@ -311,10 +311,10 @@ export async function FieldConsole({
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="m-0 truncate text-[0.85rem] font-bold text-[var(--pk-ink-2)]">
-                          {review.player?.full_name ?? t("Player", "ተጫዋች")}
+                          {review.player?.full_name ?? t("Player")}
                         </p>
                         <p className="m-0 text-[0.72rem] text-[var(--pk-faint)]">
-                          {new Date(review.created_at).toLocaleDateString(lang === "am" ? "am-ET" : "en-GB", {
+                          {new Date(review.created_at).toLocaleDateString("en-GB", {
                             day: "numeric",
                             month: "short",
                             year: "numeric",
@@ -332,7 +332,7 @@ export async function FieldConsole({
               </div>
             ) : (
               <div className="pk-empty pk-empty--soft">
-                <p>{t("No reviews yet. Be the first after your game.", "እስካሁን ግምገማ የለም። ከጨዋታዎ በኋላ የመጀመሪያው ይሁኑ")}</p>
+                <p>{t("No reviews yet. Be the first after your game.")}</p>
               </div>
             )}
 
@@ -356,9 +356,9 @@ export async function FieldConsole({
                     <Users className="h-3.5 w-3.5" />
                   </span>
                   <div>
-                    <h2 className="pk-card__title">{t("Groups on this field", "በዚህ ሜዳ ያሉ ቡድኖች")}</h2>
+                    <h2 className="pk-card__title">{t("Groups on this field")}</h2>
                     <p className="pk-card__desc">
-                      {t("Open groups still looking for players here", "እዚህ አሁንም ተጫዋቾችን የሚፈልጉ ክፍት ቡድኖች")}
+                      {t("Open groups still looking for players here")}
                     </p>
                   </div>
                 </div>

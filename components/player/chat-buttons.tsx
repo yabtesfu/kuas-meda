@@ -28,7 +28,7 @@ export function MessageButton({
   return (
     <button type="button" className={className} disabled={pending} onClick={() => start(() => openDirectChat(otherId))}>
       {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <MessageCircle className="h-3.5 w-3.5" />}
-      {label ?? t("Message", "መልዕክት")}
+      {label ?? t("Message")}
     </button>
   );
 }
@@ -40,7 +40,7 @@ export function GroupChatButton({ groupId, className = "pk-btn pk-btn--primary p
   return (
     <button type="button" className={className} disabled={pending} onClick={() => start(() => openGroupChat(groupId))}>
       {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <MessageCircle className="h-3.5 w-3.5" />}
-      {t("Squad chat", "የቡድን ውይይት")}
+      {t("Squad chat")}
     </button>
   );
 }
@@ -81,9 +81,9 @@ export function FriendButton({
       <span className="inline-flex items-center gap-1.5">
         <button type="button" className="pk-btn pk-btn--primary pk-btn--sm" disabled={pending} onClick={() => run(() => acceptFriendRequest(id), "friends")}>
           <Check className="h-3.5 w-3.5" />
-          {t("Accept", "ተቀበል")}
+          {t("Accept")}
         </button>
-        <button type="button" className="pk-btn pk-btn--secondary pk-btn--sm" disabled={pending} onClick={() => run(() => removeFriendship(id), "none")} aria-label={t("Decline", "አትቀበል")}>
+        <button type="button" className="pk-btn pk-btn--secondary pk-btn--sm" disabled={pending} onClick={() => run(() => removeFriendship(id), "none")} aria-label={t("Decline")}>
           <X className="h-3.5 w-3.5" />
         </button>
       </span>
@@ -107,7 +107,7 @@ export function FriendButton({
             });
           } else if (id) run(() => removeFriendship(id), "none");
         }}
-        title={state === "friends" ? t("Remove friend", "ጓደኛ አስወግድ") : state === "pending" ? t("Cancel request", "ጥያቄ ሰርዝ") : undefined}
+        title={state === "friends" ? t("Remove friend") : state === "pending" ? t("Cancel request") : undefined}
       >
         {pending ? (
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -116,7 +116,7 @@ export function FriendButton({
         ) : (
           <UserPlus className="h-3.5 w-3.5" />
         )}
-        {state === "friends" ? t("Friends", "ጓደኞች") : state === "pending" ? t("Pending", "በመጠበቅ ላይ") : t("Add friend", "ጓደኛ ጨምር")}
+        {state === "friends" ? t("Friends") : state === "pending" ? t("Pending") : t("Add friend")}
       </button>
       {error && <small className="pk-fd__error">{error}</small>}
     </span>

@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, Anton, Inter, Archivo } from "next/font/google";
-import localFont from "next/font/local";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { GlobalFooter } from "@/components/global-footer";
 import { LogoIntro } from "@/components/logo-intro";
 import { ThemeProvider, THEME_SCRIPT } from "@/components/theme-provider";
-import { LanguageProvider } from "@/lib/i18n";
 import { AuthProvider } from "@/lib/auth";
-import { getLang } from "@/lib/i18n-server";
 
 // Three Latin faces, each with one job. Space Grotesk carries every piece of
 // running text (nav, body, cards, footer). Anton is the uppercase editorial
@@ -33,14 +30,6 @@ const inter = Inter({
   variable: "--font-heavy",
   display: "swap",
 });
-// Balderas (SIL OFL) - the Amharic display face used for all Ethiopic text.
-const ethiopic = localFont({
-  src: "./fonts/Balderas-Regular.ttf",
-  variable: "--font-ethiopic",
-  display: "swap",
-  weight: "400 700",
-});
-
 export const metadata: Metadata = {
   title: {
     // The landing tab is just the brand; inner pages read "Kuas Meda • <Page>".
@@ -57,12 +46,11 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const lang = await getLang();
   return (
     <html
-      lang={lang}
+      lang="en"
       translate="no"
-      className={`notranslate ${spaceGrotesk.variable} ${anton.variable} ${inter.variable} ${archivo.variable} ${ethiopic.variable}`}
+      className={`notranslate ${spaceGrotesk.variable} ${anton.variable} ${inter.variable} ${archivo.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -84,14 +72,12 @@ export default async function RootLayout({
       </head>
       <body className="flex min-h-screen flex-col">
         <ThemeProvider>
-          <LanguageProvider initial={lang}>
-            <AuthProvider>
-              <LogoIntro />
-              <SiteHeader />
-              <div className="flex-1">{children}</div>
-              <GlobalFooter />
-            </AuthProvider>
-          </LanguageProvider>
+          <AuthProvider>
+            <LogoIntro />
+            <SiteHeader />
+            <div className="flex-1">{children}</div>
+            <GlobalFooter />
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

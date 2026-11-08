@@ -64,21 +64,18 @@ export default function LoginPage() {
       setError(
         t(
           `Google sign in did not finish: ${params.get("detail") ?? ""}`,
-          `በ Google መግባት አልተጠናቀቀም፦ ${params.get("detail") ?? ""}`,
         ),
       );
     } else if (failed === "link_expired") {
       setError(
         t(
           "That confirmation link has expired or was already used. Log in with your email and password, or sign up again.",
-          "ያ የማረጋገጫ አገናኝ ጊዜው አልፎበታል ወይም አስቀድሞ ተጠቅመውበታል። በኢሜይልዎ እና በይለፍ ቃልዎ ይግቡ፣ ወይም እንደገና ይመዝገቡ።",
         ),
       );
     } else if (failed) {
       setError(
         t(
           "We could not finish signing you in. Try again, or log in with your email and password.",
-          "መግባትዎን መጨረስ አልቻልንም። እንደገና ይሞክሩ፣ ወይም በኢሜይልዎ እና በይለፍ ቃልዎ ይግቡ።",
         ),
       );
     }
@@ -137,7 +134,6 @@ export default function LoginPage() {
       setError(
         t(
           "Authentication isn't configured yet. Add your Supabase keys to continue.",
-          "ማረጋገጫ ገና አልተዋቀረም። ለመቀጠል የ Supabase ቁልፎችዎን ያክሉ።",
         ),
       );
       return;
@@ -155,11 +151,9 @@ export default function LoginPage() {
           lookup.reason === "needs_migration"
             ? t(
                 "Username login isn't ready on this server yet. Use your email.",
-                "በዚህ አገልጋይ ላይ በተጠቃሚ ስም መግባት ገና ዝግጁ አይደለም። ኢሜይልዎን ይጠቀሙ።",
               )
             : t(
                 "Incorrect username or password. Please try again.",
-                "የተሳሳተ የተጠቃሚ ስም ወይም የይለፍ ቃል። እባክዎ እንደገና ይሞክሩ።",
               ),
         );
         return;
@@ -185,7 +179,6 @@ export default function LoginPage() {
         setError(
           t(
             "This email hasn't been confirmed yet. Open the confirmation link we sent you, then log in.",
-            "ይህ ኢሜይል ገና አልተረጋገጠም። የላክንልዎትን የማረጋገጫ አገናኝ ይክፈቱ፣ ከዚያ ይግቡ።",
           ),
         );
         return;
@@ -193,7 +186,6 @@ export default function LoginPage() {
       setError(
         t(
           "Incorrect email or password. Please try again.",
-          "የተሳሳተ ኢሜይል ወይም የይለፍ ቃል። እባክዎ እንደገና ይሞክሩ።",
         ),
       );
       return;
@@ -214,7 +206,6 @@ export default function LoginPage() {
       setError(
         t(
           "This email hasn't been confirmed yet. Open the confirmation link we sent you, then log in.",
-          "ይህ ኢሜይል ገና አልተረጋገጠም። የላክንልዎትን የማረጋገጫ አገናኝ ይክፈቱ፣ ከዚያ ይግቡ።",
         ),
       );
       return;
@@ -226,7 +217,6 @@ export default function LoginPage() {
       setError(
         t(
           "We couldn't finish setting up your account. Please contact the Kuas Meda team.",
-          "መለያዎን ማጠናቀቅ አልቻልንም። እባክዎ የ Kuas Meda ቡድንን ያነጋግሩ።",
         ),
       );
       return;
@@ -260,7 +250,6 @@ export default function LoginPage() {
       setError(
         t(
           "Enter your email or username first, then use the passkey button.",
-          "መጀመሪያ ኢሜይልዎን ወይም የተጠቃሚ ስምዎን ያስገቡ፣ ከዚያ የመክፈቻ ቁልፉን ይጠቀሙ።",
         ),
       );
       return;
@@ -275,11 +264,9 @@ export default function LoginPage() {
           result.error === "no_passkey"
             ? t(
                 "No passkey is set up for this account yet. Log in with your password once to enable it.",
-                "ለዚህ መለያ ገና ቁልፍ አልተዘጋጀም። ለማንቃት አንዴ በይለፍ ቃልዎ ይግቡ።",
               )
             : t(
                 "Quick sign-in didn't work. Use your password instead.",
-                "ፈጣን መግባት አልሰራም። በምትኩ የይለፍ ቃልዎን ይጠቀሙ።",
               ),
         );
       }
@@ -296,7 +283,6 @@ export default function LoginPage() {
       setError(
         t(
           "Quick sign-in didn't work. Use your password instead.",
-          "ፈጣን መግባት አልሰራም። በምትኩ የይለፍ ቃልዎን ይጠቀሙ።",
         ),
       );
       return;
@@ -315,11 +301,10 @@ export default function LoginPage() {
           <span className="auth-card__icon">
             <Fingerprint className="h-6 w-6" />
           </span>
-          <h1 className="auth-card__title">{t("One tap next time", "በሚቀጥለው በአንድ ንክኪ")}</h1>
+          <h1 className="auth-card__title">{t("One tap next time")}</h1>
             <p className="mt-5 text-sm leading-6 text-muted-foreground">
               {t(
                 "Add a passkey so this device signs you in with your fingerprint, face, or screen lock. No password to type, nothing to forget.",
-                "ይህ መሣሪያ በጣት አሻራዎ፣ በፊትዎ ወይም በማያ መቆለፊያዎ እንዲያስገባዎ ቁልፍ ያክሉ። የሚጻፍ የይለፍ ቃል የለም፣ የሚረሳ ነገር የለም።",
               )}
             </p>
             <div className="mt-6 grid gap-2">
@@ -330,8 +315,8 @@ export default function LoginPage() {
                   <ShieldCheck className="h-4 w-4" />
                 )}
                 {enrolling
-                  ? t("Setting up…", "በማዘጋጀት ላይ…")
-                  : t("Enable quick sign-in", "ፈጣን መግባትን አንቃ")}
+                  ? t("Setting up…")
+                  : t("Enable quick sign-in")}
               </Button>
               <Button
                 variant="ghost"
@@ -339,7 +324,7 @@ export default function LoginPage() {
                 onClick={() => finishLogin(offerEnroll.role)}
                 disabled={enrolling}
               >
-                {t("Not now", "አሁን አይደለም")}
+                {t("Not now")}
               </Button>
             </div>
         </div>
@@ -354,11 +339,10 @@ export default function LoginPage() {
           <span className="auth-card__icon">
             <LogIn className="h-6 w-6" />
           </span>
-          <h1 className="auth-card__title">{t("Log in to Kuas Meda", "ወደ ኳስ ሜዳ ይግቡ")}</h1>
+          <h1 className="auth-card__title">{t("Log in to Kuas Meda")}</h1>
           <p className="auth-card__sub">
             {t(
               "Find games, manage your fields, or run the platform.",
-              "ጨዋታዎችን ያግኙ፣ ሜዳዎችዎን ያስተዳድሩ ወይም መድረኩን ያንቀሳቅሱ።",
             )}
           </p>
         </div>
@@ -374,21 +358,17 @@ export default function LoginPage() {
                 {sessionNotice === "staff"
                   ? t(
                       "Operator and admin accounts log in with their password. Google sign in is for players.",
-                      "የአንቀሳቃሽ እና የአስተዳዳሪ መለያዎች በይለፍ ቃላቸው ይገባሉ። በ Google መግባት ለተጫዋቾች ነው።",
                     )
                   : sessionNotice === "idle"
                     ? t(
                         "You were signed out after 15 minutes of inactivity. Log in again to continue.",
-                        "ከ15 ደቂቃ እንቅስቃሴ አልባነት በኋላ ወጥተዋል። ለመቀጠል እንደገና ይግቡ።",
                       )
                     : sessionNotice === "timed_out"
                       ? t(
                           "You were signed out because your session reached its time limit. Log in again to continue.",
-                          "ክፍለ ጊዜዎ የጊዜ ገደቡ ስለደረሰ ወጥተዋል። ለመቀጠል እንደገና ይግቡ።",
                         )
                       : t(
                           "Your admin session reached its time limit. Log in again to continue.",
-                          "የአስተዳዳሪ ክፍለ ጊዜዎ የጊዜ ገደቡ ደርሷል። ለመቀጠል እንደገና ይግቡ።",
                         )}
               </span>
             </div>
@@ -409,8 +389,8 @@ export default function LoginPage() {
                     className="mt-1 block font-semibold underline disabled:no-underline disabled:opacity-70"
                   >
                     {resent
-                      ? t("Confirmation email resent ✓", "የማረጋገጫ ኢሜይል እንደገና ተልኳል ✓")
-                      : t("Resend the confirmation email", "የማረጋገጫ ኢሜይሉን እንደገና ላክ")}
+                      ? t("Confirmation email resent ✓")
+                      : t("Resend the confirmation email")}
                   </button>
                 )}
               </div>
@@ -419,7 +399,7 @@ export default function LoginPage() {
 
           <div>
             <Label htmlFor="identifier" className="sr-only">
-              {t("Email or username", "ኢሜይል ወይም የተጠቃሚ ስም")}
+              {t("Email or username")}
             </Label>
             <div className="relative">
               <AtSign className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -431,7 +411,7 @@ export default function LoginPage() {
                 required
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                placeholder={t("Email or username", "ኢሜይል ወይም የተጠቃሚ ስም")}
+                placeholder={t("Email or username")}
                 className="pl-10"
               />
             </div>
@@ -439,30 +419,30 @@ export default function LoginPage() {
 
           <PasswordInput
             id="password"
-            label={t("Password", "የይለፍ ቃል")}
+            label={t("Password")}
             value={password}
             onChange={setPassword}
             autoComplete="current-password"
-            placeholder={t("Password", "የይለፍ ቃል")}
+            placeholder={t("Password")}
             icon={<Lock className="h-4 w-4" />}
             labelEnd={
               <Link
                 href="/forgot-password"
                 className="text-sm font-medium text-pitch hover:underline active:underline dark:text-pitch-light"
               >
-                {t("Forgot password?", "የይለፍ ቃል ረሱ?")}
+                {t("Forgot password?")}
               </Link>
             }
           />
 
           <Button type="submit" size="lg" className="auth-card__submit w-full" disabled={loading || passkeyBusy}>
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {loading ? t("Logging in…", "በመግባት ላይ…") : t("Log in", "ይግቡ")}
+            {loading ? t("Logging in…") : t("Log in")}
           </Button>
 
           <div className="auth-card__or">
             <span aria-hidden />
-            {t("Or sign in with", "ወይም በዚህ ይግቡ")}
+            {t("Or sign in with")}
             <span aria-hidden />
           </div>
           <div className="auth-card__social">
@@ -475,8 +455,8 @@ export default function LoginPage() {
                 className="w-full"
                 onClick={handlePasskeyLogin}
                 disabled={loading || passkeyBusy}
-                aria-label={t("Sign in with a passkey", "በቁልፍ ይግቡ")}
-                title={t("Sign in with a passkey", "በቁልፍ ይግቡ")}
+                aria-label={t("Sign in with a passkey")}
+                title={t("Sign in with a passkey")}
               >
                 {passkeyBusy ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -489,12 +469,12 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-5 text-center text-sm text-muted-foreground">
-          {t("Don't have an account?", "መለያ የለዎትም?")}{" "}
+          {t("Don't have an account?")}{" "}
           <Link
             href="/signup"
             className="font-semibold text-pitch hover:underline active:underline dark:text-pitch-light"
           >
-            {t("Get started", "ይጀምሩ")}
+            {t("Get started")}
           </Link>
         </p>
       </div>

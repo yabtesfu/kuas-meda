@@ -38,7 +38,7 @@ export function FriendRow({
         </Link>
         <span className="pk-friend__meta">
           {player.username ? `@${player.username} · ` : ""}
-          {t(`${player.reliability_score}% reliable`, `${player.reliability_score}% ታማኝ`)}
+          {t(`${player.reliability_score}% reliable`)}
         </span>
       </span>
       <span className="flex flex-wrap items-center justify-end gap-1.5">{children}</span>
@@ -53,7 +53,6 @@ export function FriendsSetupNotice() {
     <p className="pk-fsearch__notice" role="status">
       {t(
         "Friend search isn't set up on this server yet: supabase/migration-friends.sql has to run in the Supabase SQL editor.",
-        "የጓደኛ ፍለጋ በዚህ አገልጋይ ላይ ገና አልተዘጋጀም፦ supabase/migration-friends.sql በ Supabase SQL editor ውስጥ መስራት አለበት።",
       )}
     </p>
   );
@@ -102,21 +101,21 @@ export function FriendSearch({ autoFocus = false }: { autoFocus?: boolean }) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={t("Search by name or @username", "በስም ወይም በ@የተጠቃሚ ስም ይፈልጉ")}
-          aria-label={t("Find players", "ተጫዋቾችን ይፈልጉ")}
+          placeholder={t("Search by name or @username")}
+          aria-label={t("Find players")}
           autoComplete="off"
           enterKeyHint="search"
           autoFocus={autoFocus}
         />
         {query && (
-          <button type="button" className="pk-fsearch__clear" aria-label={t("Clear", "ያጽዱ")} onClick={() => setQuery("")}>
+          <button type="button" className="pk-fsearch__clear" aria-label={t("Clear")} onClick={() => setQuery("")}>
             <X className="h-4 w-4" />
           </button>
         )}
       </label>
       {needsMigration && <FriendsSetupNotice />}
       {hits && hits.length === 0 && !searching && !needsMigration && (
-        <p className="pk-fsearch__none">{t("No player matches that", "ያንን የሚመሳሰል ተጫዋች የለም")}</p>
+        <p className="pk-fsearch__none">{t("No player matches that")}</p>
       )}
       {hits && hits.length > 0 && (
         <div className="pk-friends pk-fsearch__hits" aria-live="polite">

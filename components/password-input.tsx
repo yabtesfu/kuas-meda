@@ -60,8 +60,8 @@ export function PasswordInput({
             aria-pressed={visible}
             aria-label={
               visible
-                ? t("Hide password", "የይለፍ ቃል ደብቅ")
-                : t("Show password", "የይለፍ ቃል አሳይ")
+                ? t("Hide password")
+                : t("Show password")
             }
             className="grid h-6 w-6 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted"
           >
@@ -107,7 +107,7 @@ export function PasswordInput({
                 ) : (
                   <X className="h-3.5 w-3.5 shrink-0 opacity-50" />
                 )}
-                {t(rule.en, rule.am)}
+                {t(rule.en)}
               </li>
             );
           })}

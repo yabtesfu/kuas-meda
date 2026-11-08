@@ -23,7 +23,6 @@ export interface AdminNotification {
   kind: AdminNotificationKind;
   /** Short headline, translated in the bell. */
   title: string;
-  titleAm: string;
   /** User-supplied detail (names, reasons). Never translated: it is data. */
   body: string;
   /** Where to go. `mailto:` for support, so the admin can just reply. */
@@ -78,7 +77,6 @@ export async function getAdminNotifications(
       id: `support-${r.id}`,
       kind: "support",
       title: "New support request",
-      titleAm: "አዲስ የድጋፍ ጥያቄ",
       body: `${r.full_name} · ${r.message}`,
       // No triage screen yet, so the useful action is replying directly.
       href: `mailto:${r.email}?subject=${encodeURIComponent(`Kuas Meda support ${r.reference}`)}`,
@@ -95,7 +93,6 @@ export async function getAdminNotifications(
       id: `operator-${o.id}`,
       kind: "operator",
       title: "Field operator waiting for approval",
-      titleAm: "የሜዳ አንቀሳቃሽ ማጽደቅ በመጠበቅ ላይ",
       body: o.operator_sub_city
         ? `${o.full_name} · ${o.operator_sub_city}`
         : o.full_name,
@@ -127,11 +124,6 @@ export async function getAdminNotifications(
         : r.target_type === "operator"
           ? "Dispute about a field operator"
           : "Dispute about a player",
-      titleAm: fromOperator
-        ? "የሜዳ አንቀሳቃሽ ጉዳይ አቅርቧል"
-        : r.target_type === "operator"
-          ? "ስለ ሜዳ አንቀሳቃሽ አለመግባባት"
-          : "ስለ ተጫዋች አለመግባባት",
       body: reporter ? `${reporter.full_name} · ${r.reason}` : r.reason,
       href: "/dashboard/admin/reports",
       createdAt: r.created_at,

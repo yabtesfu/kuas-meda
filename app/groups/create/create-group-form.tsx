@@ -55,29 +55,27 @@ export function CreateGroupForm({
           <span className="pk-card__icon pk-card__icon--lg mx-auto">
             <CheckCircle2 className="h-5 w-5" />
           </span>
-          <h2 className="pk-card__title !mt-3">{t("Group created!", "ቡድን ተፈጥሯል!")}</h2>
+          <h2 className="pk-card__title !mt-3">{t("Group created!")}</h2>
           <p className="pk-card__desc !mx-auto max-w-md">
             {t(
               "Your group is live. Invite your friends from its page, or wait for players to apply.",
-              "ቡድንዎ አሁን ቀጥታ ነው። ከገጹ ጓደኞችዎን ይጋብዙ፣ ወይም ተጫዋቾች እስኪያመለክቱ ይጠብቁ።",
             )}
           </p>
           {state.bookError && (
             <p className="pk-help !mx-auto max-w-md">
               {t(
                 "The first match couldn't be booked: that slot was just taken. Book another from the group's page.",
-                "የመጀመሪያው ጨዋታ ሊያዝ አልቻለም፦ ያ ሰዓት አሁን ተይዟል። ከቡድኑ ገጽ ሌላ ያስይዙ።",
               )}
             </p>
           )}
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             {state.groupId && (
               <Link href={`/groups/${state.groupId}`} className="pk-btn pk-btn--primary">
-                {t("View group", "ቡድኑን ይመልከቱ")}
+                {t("View group")}
               </Link>
             )}
             <Link href="/dashboard/player" className="pk-btn pk-btn--secondary">
-              {t("Go to dashboard", "ወደ ዳሽቦርድ ይሂዱ")}
+              {t("Go to dashboard")}
             </Link>
           </div>
         </section>
@@ -88,15 +86,14 @@ export function CreateGroupForm({
       return (
         <section className="pk-card">
           <div className="pk-empty">
-            <p className="pk-empty__title">{t("No open slots yet", "ገና ክፍት ክፍተት የለም")}</p>
+            <p className="pk-empty__title">{t("No open slots yet")}</p>
             <p className="pk-empty__sub">
               {t(
                 "There are no fields with open slots yet. Check back once operators publish some.",
-                "እስካሁን ክፍት ክፍተት ያላቸው ሜዳዎች የሉም። አንቀሳቃሾች ሲያትሙ ተመልሰው ይመልከቱ።",
               )}
             </p>
             <Link href="/fields" className="pk-btn pk-btn--primary pk-btn--sm">
-              {t("Browse fields", "ሜዳዎችን ይመልከቱ")}
+              {t("Browse fields")}
             </Link>
           </div>
         </section>
@@ -113,11 +110,10 @@ export function CreateGroupForm({
             <Users className="h-3.5 w-3.5" />
           </span>
           <div>
-            <h2 className="pk-card__title">{t("Session details", "የክፍለ ጊዜ ዝርዝሮች")}</h2>
+            <h2 className="pk-card__title">{t("Session details")}</h2>
             <p className="pk-card__desc">
               {t(
                 "Set up a session on any field & slot, then review applicants who want to join.",
-                "በማንኛውም ሜዳ እና ክፍተት ላይ ክፍለ ጊዜ ያዘጋጁ፣ ከዚያ ለመቀላቀል የሚፈልጉ አመልካቾችን ይገምግሙ",
               )}
             </p>
           </div>
@@ -136,20 +132,20 @@ export function CreateGroupForm({
 
           <div>
             <label className="pk-label" htmlFor="title">
-              {t("Group title", "የቡድን ርዕስ")}
+              {t("Group title")}
             </label>
             <input
               id="title"
               name="title"
               className="pk-input"
-              placeholder={t("e.g. Tuesday Night 5s at Bole", "ለምሳሌ የማክሰኞ ማታ 5ዎች በቦሌ")}
+              placeholder={t("e.g. Tuesday Night 5s at Bole")}
               required
             />
           </div>
 
           <div>
             <label className="pk-label" htmlFor="desc">
-              {t("Description", "መግለጫ")}
+              {t("Description")}
             </label>
             <textarea
               id="desc"
@@ -157,17 +153,16 @@ export function CreateGroupForm({
               className="pk-input pk-input--area"
               placeholder={t(
                 "Tell players about the vibe, pace, and what you're looking for…",
-                "ስለ ድባቡ፣ ፍጥነቱ እና ስለሚፈልጉት ነገር ለተጫዋቾች ይንገሩ…",
               )}
             />
           </div>
 
           <div className="pk-form__section">
-            <p className="pk-form__eyebrow">{t("Where and when", "የት እና መቼ")}</p>
+            <p className="pk-form__eyebrow">{t("Where and when")}</p>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="pk-label" htmlFor="field">
-                  {t("Field", "ሜዳ")}
+                  {t("Field")}
                 </label>
                 <div className="relative">
                   <select
@@ -191,7 +186,7 @@ export function CreateGroupForm({
               </div>
               <div>
                 <label className="pk-label" htmlFor="slot">
-                  {t("First match (optional)", "የመጀመሪያ ጨዋታ (አማራጭ)")}
+                  {t("First match (optional)")}
                 </label>
                 <div className="relative">
                   <select
@@ -201,7 +196,7 @@ export function CreateGroupForm({
                     value={slotId}
                     onChange={(e) => setSlotId(e.target.value)}
                   >
-                    <option value="">{t("Book later", "በኋላ ያስይዙ")}</option>
+                    <option value="">{t("Book later")}</option>
                     {slots.map((s) => (
                       <option key={s.id} value={s.id}>
                         {formatDate(s.date)} · {formatTimeRange(s.start_time, s.end_time)} ·{" "}
@@ -215,7 +210,6 @@ export function CreateGroupForm({
                   <p className="pk-help">
                     {t(
                       "No open slots for this field: pick another or leave it unset.",
-                      "ለዚህ ሜዳ ክፍት ክፍተት የለም: ሌላ ይምረጡ ወይም ባዶ ይተዉት",
                     )}
                   </p>
                 )}
@@ -224,11 +218,11 @@ export function CreateGroupForm({
           </div>
 
           <div className="pk-form__section">
-            <p className="pk-form__eyebrow">{t("Players and price", "ተጫዋቾች እና ዋጋ")}</p>
+            <p className="pk-form__eyebrow">{t("Players and price")}</p>
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
                 <label className="pk-label" htmlFor="skill">
-                  {t("Skill level", "የክህሎት ደረጃ")}
+                  {t("Skill level")}
                 </label>
                 <div className="relative">
                   <select
@@ -237,17 +231,17 @@ export function CreateGroupForm({
                     className="pk-input appearance-none !pr-9"
                     defaultValue="intermediate"
                   >
-                    <option value="beginner">{t("Beginner", "ጀማሪ")}</option>
-                    <option value="intermediate">{t("Intermediate", "መካከለኛ")}</option>
-                    <option value="advanced">{t("Advanced", "የተራቀቀ")}</option>
-                    <option value="mixed">{t("Mixed", "የተቀላቀለ")}</option>
+                    <option value="beginner">{t("Beginner")}</option>
+                    <option value="intermediate">{t("Intermediate")}</option>
+                    <option value="advanced">{t("Advanced")}</option>
+                    <option value="mixed">{t("Mixed")}</option>
                   </select>
                   <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--pk-faint)]" />
                 </div>
               </div>
               <div>
                 <label className="pk-label" htmlFor="max">
-                  {t("Max players", "ከፍተኛ የተጫዋቾች ብዛት")}
+                  {t("Max players")}
                 </label>
                 <input
                   id="max"
@@ -262,7 +256,7 @@ export function CreateGroupForm({
               </div>
               <div>
                 <label className="pk-label" htmlFor="price">
-                  {t("Price / player", "ዋጋ/ተጫዋች")}
+                  {t("Price / player")}
                 </label>
                 <input
                   id="price"
@@ -278,7 +272,6 @@ export function CreateGroupForm({
               <p className="pk-help !mt-0">
                 {t(
                   `This slot costs ${formatBirr(slot.price)}. Split across ${heads} players that is about ${formatBirr(perHead)} each.`,
-                  `ይህ ክፍተት ${formatBirr(slot.price)} ያስከፍላል። በ${heads} ተጫዋቾች ሲካፈል ለእያንዳንዱ በግምት ${formatBirr(perHead)} ነው።`,
                 )}
               </p>
             )}
@@ -289,14 +282,13 @@ export function CreateGroupForm({
             <span>
               {t(
                 "No need to pick positions, players just join, and teams are balanced fairly at game time.",
-                "ቦታዎችን መምረጥ አያስፈልግም፣ ተጫዋቾች በቀላሉ ይቀላቀላሉ፣ ቡድኖችም በጨዋታ ጊዜ በፍትሃዊነት ይመዘናሉ",
               )}
             </span>
           </p>
 
           <button type="submit" className="pk-btn pk-btn--primary pk-btn--block" disabled={pending}>
             {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-            {t("Create group", "ቡድን ፍጠር")}
+            {t("Create group")}
           </button>
         </form>
       </section>
@@ -308,25 +300,24 @@ export function CreateGroupForm({
       <div className="container max-w-lg py-20 text-center">
         <CheckCircle2 className="mx-auto h-12 w-12 text-pitch" />
         <h1 className="mt-4 text-2xl font-extrabold">
-          {t("Group created!", "ቡድን ተፈጥሯል!")}
+          {t("Group created!")}
         </h1>
         <p className="mt-2 text-muted-foreground">
           {t(
             "Your session is live. Players can now find it on the groups page and apply to join.",
-            "የእርስዎ ክፍለ ጊዜ አሁን ቀጥታ ነው። ተጫዋቾች በቡድኖች ገጽ ላይ ሊያገኙት እና ለመቀላቀል ማመልከት ይችላሉ።",
           )}
         </p>
         <div className="mt-6 flex justify-center gap-3">
           {state.groupId && (
             <Button asChild>
               <Link href={`/groups/${state.groupId}`}>
-                {t("View group", "ቡድኑን ይመልከቱ")}
+                {t("View group")}
               </Link>
             </Button>
           )}
           <Button asChild variant="outline">
             <Link href="/dashboard/player">
-              {t("Go to dashboard", "ወደ ዳሽቦርድ ይሂዱ")}
+              {t("Go to dashboard")}
             </Link>
           </Button>
         </div>
@@ -340,16 +331,15 @@ export function CreateGroupForm({
         href="/groups"
         className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" /> {t("Back to groups", "ወደ ቡድኖች ተመለስ")}
+        <ArrowLeft className="h-4 w-4" /> {t("Back to groups")}
       </Link>
 
       <h1 className="text-3xl font-extrabold tracking-tight">
-        {t("Create a football group", "የእግር ኳስ ቡድን ይፍጠሩ")}
+        {t("Create a football group")}
       </h1>
       <p className="mt-2 text-muted-foreground">
         {t(
           "Set up a session on any field & slot, then review applicants who want to join.",
-          "በማንኛውም ሜዳ እና ክፍተት ላይ ክፍለ ጊዜ ያዘጋጁ፣ ከዚያ ለመቀላቀል የሚፈልጉ አመልካቾችን ይገምግሙ",
         )}
       </p>
 
@@ -358,7 +348,6 @@ export function CreateGroupForm({
           <CardContent className="p-6 text-center text-sm text-muted-foreground">
             {t(
               "There are no fields with open slots yet. Check back once operators publish some.",
-              "እስካሁን ክፍት ክፍተት ያላቸው ሜዳዎች የሉም። አንቀሳቃሾች ሲያትሙ ተመልሰው ይመልከቱ።",
             )}
           </CardContent>
         </Card>
@@ -377,33 +366,31 @@ export function CreateGroupForm({
               )}
 
               <div>
-                <Label htmlFor="title">{t("Group title", "የቡድን ርዕስ")}</Label>
+                <Label htmlFor="title">{t("Group title")}</Label>
                 <Input
                   id="title"
                   name="title"
                   placeholder={t(
                     "e.g. Tuesday Night 5s at Bole",
-                    "ለምሳሌ የማክሰኞ ማታ 5ዎች በቦሌ",
                   )}
                   required
                 />
               </div>
 
               <div>
-                <Label htmlFor="desc">{t("Description", "መግለጫ")}</Label>
+                <Label htmlFor="desc">{t("Description")}</Label>
                 <Textarea
                   id="desc"
                   name="description"
                   placeholder={t(
                     "Tell players about the vibe, pace, and what you're looking for…",
-                    "ስለ ድባቡ፣ ፍጥነቱ እና ስለሚፈልጉት ነገር ለተጫዋቾች ይንገሩ…",
                   )}
                 />
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <Label htmlFor="field">{t("Field", "ሜዳ")}</Label>
+                  <Label htmlFor="field">{t("Field")}</Label>
                   <Select
                     id="field"
                     name="field_id"
@@ -421,7 +408,7 @@ export function CreateGroupForm({
                   </Select>
                 </div>
                 <div>
-                  <Label htmlFor="slot">{t("First match (optional)", "የመጀመሪያ ጨዋታ (አማራጭ)")}</Label>
+                  <Label htmlFor="slot">{t("First match (optional)")}</Label>
                   <Select
                     id="slot"
                     name="slot_id"
@@ -429,7 +416,7 @@ export function CreateGroupForm({
                     onChange={(e) => setSlotId(e.target.value)}
                   >
                     <option value="">
-                      {t("Book later", "በኋላ ያስይዙ")}
+                      {t("Book later")}
                     </option>
                     {slots.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -443,7 +430,6 @@ export function CreateGroupForm({
                     <p className="mt-1 text-xs text-muted-foreground">
                       {t(
                         "No open slots for this field: pick another or leave it unset.",
-                        "ለዚህ ሜዳ ክፍት ክፍተት የለም: ሌላ ይምረጡ ወይም ባዶ ይተዉት",
                       )}
                     </p>
                   )}
@@ -452,16 +438,16 @@ export function CreateGroupForm({
 
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <Label htmlFor="skill">{t("Skill level", "የክህሎት ደረጃ")}</Label>
+                  <Label htmlFor="skill">{t("Skill level")}</Label>
                   <Select id="skill" name="skill_level" defaultValue="intermediate">
-                    <option value="beginner">{t("Beginner", "ጀማሪ")}</option>
-                    <option value="intermediate">{t("Intermediate", "መካከለኛ")}</option>
-                    <option value="advanced">{t("Advanced", "የተራቀቀ")}</option>
-                    <option value="mixed">{t("Mixed", "የተቀላቀለ")}</option>
+                    <option value="beginner">{t("Beginner")}</option>
+                    <option value="intermediate">{t("Intermediate")}</option>
+                    <option value="advanced">{t("Advanced")}</option>
+                    <option value="mixed">{t("Mixed")}</option>
                   </Select>
                 </div>
                 <div>
-                  <Label htmlFor="max">{t("Max players", "ከፍተኛ የተጫዋቾች ብዛት")}</Label>
+                  <Label htmlFor="max">{t("Max players")}</Label>
                   <Input
                     id="max"
                     name="max_players"
@@ -472,7 +458,7 @@ export function CreateGroupForm({
                   />
                 </div>
                 <div>
-                  <Label htmlFor="price">{t("Price / player", "ዋጋ/ተጫዋች")}</Label>
+                  <Label htmlFor="price">{t("Price / player")}</Label>
                   <Input
                     id="price"
                     name="price_per_player"
@@ -486,13 +472,12 @@ export function CreateGroupForm({
               <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
                 {t(
                   "No need to pick positions, players just join, and teams are balanced fairly at game time.",
-                  "ቦታዎችን መምረጥ አያስፈልግም፣ ተጫዋቾች በቀላሉ ይቀላቀላሉ፣ ቡድኖችም በጨዋታ ጊዜ በፍትሃዊነት ይመዘናሉ",
                 )}
               </p>
 
               <Button type="submit" size="lg" className="w-full" disabled={pending}>
                 {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-                {t("Create group", "ቡድን ፍጠር")}
+                {t("Create group")}
               </Button>
             </form>
           </CardContent>

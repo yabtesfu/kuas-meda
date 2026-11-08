@@ -53,6 +53,7 @@ export function EditProfileModal({
   const [local, setLocal] = useState(phone.local);
   const [bio, setBio] = useState(profile.bio ?? "");
   const [isPrivate, setIsPrivate] = useState(profile.is_private ?? false);
+  const [findable, setFindable] = useState(profile.find_by_contact ?? true);
   const [emailOpen, setEmailOpen] = useState(false);
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
@@ -95,9 +96,10 @@ export function EditProfileModal({
       fd.set("phone_number", local ? `+${code}${local}` : "");
       fd.set("bio", bio.trim());
       if (isPrivate) fd.set("is_private", "on");
+      fd.set("find_by_contact", findable ? "on" : "off");
       const res = await updateProfile({ ok: false }, fd);
       if (!res.ok) {
-        setError(res.error ?? t("Could not save.", "ማስቀመጥ አልተቻለም።"));
+        setError(res.error ?? t("Could not save."));
         return;
       }
       if (pw) {
@@ -106,7 +108,7 @@ export function EditProfileModal({
         pf.set("confirm", pw2);
         const pres = await changePassword(pf);
         if (!pres.ok) {
-          setError(pres.error ?? t("Could not change the password.", "የይለፍ ቃል መቀየር አልተቻለም።"));
+          setError(pres.error ?? t("Could not change the password."));
           return;
         }
       }
@@ -126,7 +128,7 @@ export function EditProfileModal({
         setCoverUrl(res.url);
         router.refresh();
       } else {
-        setError(res.error ?? t("Upload failed.", "መጫን አልተሳካም።"));
+        setError(res.error ?? t("Upload failed."));
       }
     });
   };
@@ -144,7 +146,7 @@ export function EditProfileModal({
         router.replace("/");
         router.refresh();
       } else {
-        setError(res.error ?? t("Could not close the account.", "መለያውን መዝጋት አልተቻለም።"));
+        setError(res.error ?? t("Could not close the account."));
       }
     });
   };
@@ -159,7 +161,7 @@ export function EditProfileModal({
         setAvatarUrl(res.url);
         router.refresh();
       } else {
-        setError(res.error ?? t("Upload failed.", "መጫን አልተሳካም።"));
+        setError(res.error ?? t("Upload failed."));
       }
     });
   };
@@ -169,12 +171,12 @@ export function EditProfileModal({
       <div className="pk-modal__box">
         <div className="pk-modal__head">
           <div>
-            <h2 className="pk-modal__title">{t("Edit profile", "መገለጫ ያርትዑ")}</h2>
+            <h2 className="pk-modal__title">{t("Edit profile")}</h2>
             <p className="pk-modal__sub">
-              {t("Changes apply to new applications right away.", "ለውጦች ወዲያውኑ በአዲስ ማመልከቻዎች ላይ ይተገበራሉ።")}
+              {t("Changes apply to new applications right away.")}
             </p>
           </div>
-          <button type="button" onClick={onClose} aria-label={t("Close", "ዝጋ")} className="pk-modal__close">
+          <button type="button" onClick={onClose} aria-label={t("Close")} className="pk-modal__close">
             <X className="h-[15px] w-[15px]" />
           </button>
         </div>
@@ -207,9 +209,9 @@ export function EditProfileModal({
               className="pk-btn pk-btn--secondary pk-btn--sm"
             >
               {avatarBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              {t("Change photo", "ፎቶ ይቀይሩ")}
+              {t("Change photo")}
             </button>
-            <p className="pk-help">{t("JPG or PNG, up to 4 MB.", "JPG ወይም PNG፣ እስከ 4 MB።")}</p>
+            <p className="pk-help">{t("JPG or PNG, up to 4 MB.")}</p>
           </div>
         </div>
 
@@ -217,7 +219,7 @@ export function EditProfileModal({
 
         <div className="pk-form">
           <div>
-            <label className="pk-label">{t("Cover photo", "የሽፋን ፎቶ")}</label>
+            <label className="pk-label">{t("Cover photo")}</label>
             <input
               ref={coverRef}
               type="file"
@@ -233,7 +235,7 @@ export function EditProfileModal({
               disabled={coverBusy}
               onClick={() => coverRef.current?.click()}
               className="pk-coverslot"
-              aria-label={t("Change cover photo", "የሽፋን ፎቶ ይቀይሩ")}
+              aria-label={t("Change cover photo")}
             >
               {coverUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -246,26 +248,25 @@ export function EditProfileModal({
                   <ImagePlus className="h-3.5 w-3.5" />
                 )}
                 {coverUrl
-                  ? t("Replace cover photo", "የሽፋን ፎቶ ይተኩ")
-                  : t("Choose a cover photo", "የሽፋን ፎቶ ይምረጡ")}
+                  ? t("Replace cover photo")
+                  : t("Choose a cover photo")}
               </span>
             </button>
             <p className="pk-help">
               {t(
                 "Shows on your profile and overview banners.",
-                "በመገለጫዎ እና በአጠቃላይ እይታ ሰንደቆች ላይ ይታያል።",
               )}
             </p>
           </div>
           <div>
             <label className="pk-label" htmlFor="ed-name">
-              {t("Full name", "ሙሉ ስም")}
+              {t("Full name")}
             </label>
             <input id="ed-name" className="pk-input" value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <div>
             <label className="pk-label" htmlFor="ed-user">
-              {t("Username", "የተጠቃሚ ስም")}
+              {t("Username")}
             </label>
             <div className="relative">
               <span className="pointer-events-none absolute left-[0.8rem] top-1/2 -translate-y-1/2 font-semibold text-[var(--pk-faint)]">
@@ -284,21 +285,19 @@ export function EditProfileModal({
               {usernameLocked && nextChange
                 ? t(
                     `Changed recently. You can change it again on ${new Date(nextChange).toLocaleDateString()}.`,
-                    `በቅርቡ ተቀይሯል። በ${new Date(nextChange).toLocaleDateString()} እንደገና መቀየር ይችላሉ።`,
                   )
                 : t(
                     `Unique to you. Changeable once every ${USERNAME_COOLDOWN_DAYS} days.`,
-                    `ለእርስዎ ብቻ። በየ${USERNAME_COOLDOWN_DAYS} ቀኑ አንድ ጊዜ መቀየር ይቻላል።`,
                   )}
             </p>
           </div>
           <div>
             <label className="pk-label" htmlFor="ed-phone">
-              {t("Phone number", "ስልክ ቁጥር")}
+              {t("Phone number")}
             </label>
             <div className="flex gap-2">
               <select
-                aria-label={t("Country code", "የአገር ኮድ")}
+                aria-label={t("Country code")}
                 className="pk-input pk-input--code"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
@@ -320,13 +319,13 @@ export function EditProfileModal({
               />
             </div>
             <p className="pk-help">
-              {t("Digits only. A leading 0 is dropped automatically.", "አሃዞች ብቻ። መጀመሪያ ላይ ያለ 0 በራስ ሰር ይወገዳል።")}
+              {t("Digits only. A leading 0 is dropped automatically.")}
             </p>
           </div>
 
           <div>
             <label className="pk-label" htmlFor="ed-bio">
-              {t("Bio", "ስለ እርስዎ")}
+              {t("Bio")}
             </label>
             <textarea
               id="ed-bio"
@@ -335,20 +334,19 @@ export function EditProfileModal({
               maxLength={160}
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              placeholder={t("Striker on Sundays, keeper when nobody else will.", "እሁድ አጥቂ፣ ሌላ ሰው ካልፈለገ ግብ ጠባቂ።")}
+              placeholder={t("Striker on Sundays, keeper when nobody else will.")}
             />
-            <p className="pk-help">{t(`${bio.length} of 160`, `ከ160 ${bio.length}`)}</p>
+            <p className="pk-help">{t(`${bio.length} of 160`)}</p>
           </div>
 
           <div className="pk-form__section">
-            <p className="pk-form__eyebrow">{t("Privacy", "ግላዊነት")}</p>
+            <p className="pk-form__eyebrow">{t("Privacy")}</p>
             <div className="pk-switchrow">
               <span className="min-w-0">
-                <span className="pk-switchrow__label" id="ed-private-label">{t("Private profile", "የግል መገለጫ")}</span>
+                <span className="pk-switchrow__label" id="ed-private-label">{t("Private profile")}</span>
                 <span className="pk-help">
                   {t(
                     "Only friends see your stories, games and stats. Your name, photo, skill and ratings stay visible where you appear.",
-                    "ታሪኮችዎን፣ ጨዋታዎችዎን እና ስታቲስቲክስዎን ጓደኞች ብቻ ያያሉ። ስምዎ፣ ፎቶዎ፣ ክህሎትዎ እና ደረጃዎችዎ በሚታዩበት ቦታ ይቀጥላሉ።",
                   )}
                 </span>
               </span>
@@ -363,13 +361,31 @@ export function EditProfileModal({
                 <span className="pk-switch__knob" />
               </button>
             </div>
+            <div className="pk-switchrow">
+              <span className="min-w-0">
+                <span className="pk-switchrow__label" id="ed-findable-label">{t("Found by phone or email")}</span>
+                <span className="pk-help">
+                  {t("People who already have your exact number or email can find you in My network. Nobody can browse numbers.")}
+                </span>
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={findable}
+                aria-labelledby="ed-findable-label"
+                className={cn("pk-switch", findable && "is-on")}
+                onClick={() => setFindable((v) => !v)}
+              >
+                <span className="pk-switch__knob" />
+              </button>
+            </div>
           </div>
 
           <div className="pk-form__section">
-            <p className="pk-form__eyebrow">{t("Security", "ደህንነት")}</p>
+            <p className="pk-form__eyebrow">{t("Security")}</p>
             <div>
               <label className="pk-label" htmlFor="ed-email">
-                {t("Email", "ኢሜይል")}
+                {t("Email")}
               </label>
               <div className="flex items-center gap-2">
                 <input
@@ -386,19 +402,18 @@ export function EditProfileModal({
                   className="pk-btn pk-btn--secondary pk-btn--sm"
                   style={{ whiteSpace: "nowrap" }}
                 >
-                  {t("Change email", "ኢሜይል ይቀይሩ")}
+                  {t("Change email")}
                 </button>
               </div>
               <p className="pk-help">
                 {t(
                   "Changing it confirms your password first, then a link from the new inbox.",
-                  "መቀየር በመጀመሪያ የይለፍ ቃልዎን ያረጋግጣል፣ ከዚያ ከአዲሱ የገቢ ሳጥን አገናኝ።",
                 )}
               </p>
             </div>
             <div>
               <label className="pk-label" htmlFor="ed-pw">
-                {t("New password", "አዲስ የይለፍ ቃል")}
+                {t("New password")}
               </label>
               <input
                 id="ed-pw"
@@ -412,7 +427,7 @@ export function EditProfileModal({
             </div>
             <div>
               <label className="pk-label" htmlFor="ed-pw2">
-                {t("Confirm password", "የይለፍ ቃል ያረጋግጡ")}
+                {t("Confirm password")}
               </label>
               <input
                 id="ed-pw2"
@@ -424,14 +439,14 @@ export function EditProfileModal({
                 autoComplete="new-password"
               />
               {pwMismatch && (
-                <p className="pk-help pk-help--error">{t("Passwords do not match.", "የይለፍ ቃላቱ አይዛመዱም።")}</p>
+                <p className="pk-help pk-help--error">{t("Passwords do not match.")}</p>
               )}
             </div>
           </div>
         </div>
 
         <div className="pk-danger">
-          <p className="pk-danger__eyebrow">{t("Danger zone", "አደገኛ ክፍል")}</p>
+          <p className="pk-danger__eyebrow">{t("Danger zone")}</p>
           <div className="pk-danger__row">
             <button
               type="button"
@@ -441,13 +456,12 @@ export function EditProfileModal({
             >
               {deleting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {armed
-                ? t("Press again to confirm", "ለማረጋገጥ እንደገና ይጫኑ")
-                : t("Delete account", "መለያ ይሰርዙ")}
+                ? t("Press again to confirm")
+                : t("Delete account")}
             </button>
             <p className="pk-danger__hint">
               {t(
                 "Permanently removes your profile, match history, and reliability record. Any due you still owe has to be settled first.",
-                "መገለጫዎን፣ የጨዋታ ታሪክዎን እና የታማኝነት መዝገብዎን እስከመጨረሻ ያስወግዳል። ያለብዎት ክፍያ ካለ በቅድሚያ መከፈል አለበት።",
               )}
             </p>
           </div>
@@ -455,7 +469,7 @@ export function EditProfileModal({
 
         <div className="pk-modal__foot">
           <button type="button" onClick={onClose} className="pk-btn pk-btn--secondary">
-            {t("Cancel", "ይቅር")}
+            {t("Cancel")}
           </button>
           <button
             type="button"
@@ -465,7 +479,7 @@ export function EditProfileModal({
             style={{ boxShadow: "0 8px 24px -8px rgba(22,163,74,.6)" }}
           >
             {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            {t("Save changes", "ለውጦችን ያስቀምጡ")}
+            {t("Save changes")}
           </button>
         </div>
       </div>

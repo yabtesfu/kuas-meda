@@ -30,25 +30,24 @@ export default async function BannedPage() {
         </span>
 
         <h1 className="mt-5 text-2xl font-extrabold tracking-tight">
-          {t("Your account is suspended", "መለያዎ ታግዷል")}
+          {t("Your account is suspended")}
         </h1>
 
         <p className="mt-2 text-sm text-muted-foreground">
           {t(
             "An admin has suspended this account, so you can't book fields, join groups, or post reviews right now.",
-            "አስተዳዳሪ ይህን መለያ አግዶታል፣ ስለዚህ አሁን ሜዳ ማስያዝ፣ ቡድን መቀላቀል ወይም ግምገማ መጻፍ አይችሉም።",
           )}
         </p>
 
         {profile.ban_reason && (
           <div className="mt-6 rounded-xl border border-border bg-muted/50 p-4 text-left">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              {t("Reason given", "የተሰጠ ምክንያት")}
+              {t("Reason given")}
             </p>
             <p className="mt-1.5 text-sm">{profile.ban_reason}</p>
             {profile.banned_at && (
               <p className="mt-3 text-xs text-muted-foreground">
-                {t("Suspended on", "የታገደበት ቀን")} {formatDateTime(profile.banned_at)}
+                {t("Suspended on")} {formatDateTime(profile.banned_at)}
               </p>
             )}
           </div>
@@ -57,13 +56,12 @@ export default async function BannedPage() {
         <p className="mt-6 text-sm text-muted-foreground">
           {t(
             "If you think this is a mistake, contact support and an admin will review it.",
-            "ስህተት ነው ብለው ካሰቡ ድጋፍን ያነጋግሩ፤ አስተዳዳሪ ይገመግመዋል።",
           )}
         </p>
 
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Button asChild>
-            <Link href="/support">{t("Contact support", "ድጋፍን ያነጋግሩ")}</Link>
+            <Link href="/support">{t("Contact support")}</Link>
           </Button>
           <LogoutButton variant="outline" />
         </div>

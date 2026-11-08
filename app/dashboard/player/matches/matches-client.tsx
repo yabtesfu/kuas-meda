@@ -13,23 +13,37 @@ import { matchDateLabel, MatchRows } from "@/components/player/match-history";
 import { fieldsPlayed } from "@/components/player/record";
 import { addDays, todayInAddis } from "@/lib/fields/availability";
 import { useLanguage } from "@/lib/i18n";
-import { formatBirr, hhmm } from "@/lib/utils";
+import { cn, formatBirr, hhmm } from "@/lib/utils";
 import type { PlayerStats } from "@/lib/data/player";
-import type { Profile } from "@/types/database";
+import type { ApplicationWithRelations, Profile } from "@/types/database";
+import { ApplicationsSection } from "@/app/applications/applications-client";
 
 type Sheet = "upcoming" | "played" | "fields";
 
 export default function MatchesClient({
   profile,
   stats,
+  applications,
+  initialTab,
 }: {
   profile: Profile;
   stats: PlayerStats;
+  applications: ApplicationWithRelations[];
+  initialTab: "matches" | "applications";
 }) {
   const { lang, t } = useLanguage();
   const [sheet, setSheet] = useState<Sheet | null>(null);
+  const [tab, setTab] = useState(initialTab);
+  const pickTab = (next: "matches" | "applications") => {
+    setTab(next);
+    const url = new URL(window.location.href);
+    if (next === "matches") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", next);
+    window.history.replaceState(null, "", url);
+  };
+  const waiting = applications.filter((a) => a.status === "pending").length;
   const todayIso = todayInAddis();
-  const locale = lang === "am" ? "am-ET" : "en-US";
+  const locale = "en-US";
   const day = (iso: string, opts: Intl.DateTimeFormatOptions) =>
     new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale, { ...opts, timeZone: "UTC" });
 
@@ -65,19 +79,31 @@ export default function MatchesClient({
       notifCount={stats.notifCount}
       friendRequests={stats.friendRequests}
       title="Matches"
-      titleAm="ጨዋታዎች"
     >
       <PlayerPageHead
-        eyebrow={t("Your season", "የእርስዎ ወቅት")}
-        title={t("Matches", "ጨዋታዎች")}
+        eyebrow={t("Your season")}
+        title={t("Matches")}
         actions={
           <Link href="/groups" className="pk-btn pk-btn--primary pk-pagehead__cta pk-pagehead__cta--ghost">
             <Plus className="h-4 w-4" />
-            {t("Find a game", "ጨዋታ ያግኙ")}
+            {t("Find a game")}
           </Link>
         }
       />
 
+      <nav className="pk-fb__chips pk-gp__tabs" aria-label={t("Matches sections")}>
+        <button type="button" className={cn("pk-fb__chip", tab === "matches" && "is-on")} aria-pressed={tab === "matches"} onClick={() => pickTab("matches")}>
+          {t("Matches")}
+        </button>
+        <button type="button" className={cn("pk-fb__chip", tab === "applications" && "is-on")} aria-pressed={tab === "applications"} onClick={() => pickTab("applications")}>
+          {t(waiting > 0 ? `Applications ${waiting}` : "Applications")}
+        </button>
+      </nav>
+
+      {tab === "applications" && <ApplicationsSection applications={applications} />}
+
+      {tab === "matches" && (
+      <>
       <div className="pk-mt-tiles">
         <button type="button" className="pk-mt-tile is-pitch" onClick={() => setSheet("upcoming")}>
           <span className="pk-mt-tile__icon">
@@ -86,8 +112,8 @@ export default function MatchesClient({
           <span>
             <span className="pk-mt-tile__value">{stats.upcoming.length}</span>
             <span className="pk-mt-tile__label">
-              {t("Coming up", "የሚመጡ")}
-              {thisWeek > 0 && ` · ${t(`${thisWeek} this week`, `${thisWeek} በዚህ ሳምንት`)}`}
+              {t("Coming up")}
+              {thisWeek > 0 && ` · ${t(`${thisWeek} this week`)}`}
             </span>
           </span>
         </button>
@@ -97,7 +123,7 @@ export default function MatchesClient({
           </span>
           <span>
             <span className="pk-mt-tile__value">{stats.matchesPlayed}</span>
-            <span className="pk-mt-tile__label">{t("Matches played", "የተጫወቷቸው ጨዋታዎች")}</span>
+            <span className="pk-mt-tile__label">{t("Matches played")}</span>
           </span>
         </button>
         <button type="button" className="pk-mt-tile" onClick={() => setSheet("fields")}>
@@ -106,7 +132,7 @@ export default function MatchesClient({
           </span>
           <span>
             <span className="pk-mt-tile__value">{stats.fieldsVisited}</span>
-            <span className="pk-mt-tile__label">{t("Fields visited", "የጎበኟቸው ሜዳዎች")}</span>
+            <span className="pk-mt-tile__label">{t("Fields visited")}</span>
           </span>
         </button>
         <Link href="/profile" className="pk-mt-tile">
@@ -115,7 +141,7 @@ export default function MatchesClient({
           </span>
           <span>
             <span className="pk-mt-tile__value">{stats.attendancePct}%</span>
-            <span className="pk-mt-tile__label">{t("Attendance on time", "በሰዓቱ መገኘት")}</span>
+            <span className="pk-mt-tile__label">{t("Attendance on time")}</span>
           </span>
         </Link>
       </div>
@@ -125,10 +151,10 @@ export default function MatchesClient({
           <div className="pk-mt-cal__head">
             <p className="pk-mt-cal__month">{day(`${month}-01`, { month: "long", year: "numeric" })}</p>
             <span className="pk-mt-cal__nav">
-              <button type="button" onClick={() => shiftMonth(-1)} aria-label={t("Previous month", "ቀዳሚ ወር")}>
+              <button type="button" onClick={() => shiftMonth(-1)} aria-label={t("Previous month")}>
                 <ChevronLeft className="h-[18px] w-[18px]" />
               </button>
-              <button type="button" onClick={() => shiftMonth(1)} aria-label={t("Next month", "ቀጣይ ወር")}>
+              <button type="button" onClick={() => shiftMonth(1)} aria-label={t("Next month")}>
                 <ChevronRight className="h-[18px] w-[18px]" />
               </button>
             </span>
@@ -146,7 +172,7 @@ export default function MatchesClient({
                   type="button"
                   onClick={() => setPicked(iso)}
                   aria-pressed={iso === picked}
-                  aria-label={`${day(iso, { weekday: "long", month: "long", day: "numeric" })}${onDay(iso).length ? `, ${onDay(iso).length} ${t("match", "ጨዋታ")}` : ""}`}
+                  aria-label={`${day(iso, { weekday: "long", month: "long", day: "numeric" })}${onDay(iso).length ? `, ${onDay(iso).length} ${t("match")}` : ""}`}
                   className={`pk-mt-cal__day ${iso === todayIso ? "is-today" : ""} ${iso === picked ? "is-picked" : ""} ${iso < todayIso ? "is-past" : ""}`}
                 >
                   {Number(iso.slice(8))}
@@ -163,7 +189,7 @@ export default function MatchesClient({
                 <Link key={`${r.id}-${r.date}`} href={`/groups/${r.groupId}`} className="pk-mt-cal__row">
                   <b>{r.title}</b>
                   <small>
-                    {r.fieldName} · {hhmm(r.start)} {t("to", "እስከ")} {hhmm(r.end)}
+                    {r.fieldName} · {hhmm(r.start)} {t("to")} {hhmm(r.end)}
                   </small>
                 </Link>
               ))}
@@ -177,8 +203,8 @@ export default function MatchesClient({
               <>
                 <div className="min-w-0">
                   <p className="pk-mt-next__eyebrow">
-                    {t("Next match", "ቀጣይ ጨዋታ")} · {day(nextMatch.date, { weekday: "short", month: "short", day: "numeric" })} ·{" "}
-                    {hhmm(nextMatch.start)} {t("to", "እስከ")} {hhmm(nextMatch.end)}
+                    {t("Next match")} · {day(nextMatch.date, { weekday: "short", month: "short", day: "numeric" })} ·{" "}
+                    {hhmm(nextMatch.start)} {t("to")} {hhmm(nextMatch.end)}
                   </p>
                   <h3 lang="tr" className="pk-mt-next__title">
                     {nextMatch.title}
@@ -188,21 +214,21 @@ export default function MatchesClient({
                   </p>
                 </div>
                 <Link href={`/groups/${nextMatch.id}`} className="pk-btn pk-btn--primary pk-btn--sm">
-                  {t("Match details", "የጨዋታ ዝርዝር")}
+                  {t("Match details")}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </>
             ) : (
               <>
                 <div>
-                  <p className="pk-mt-next__eyebrow">{t("Next match", "ቀጣይ ጨዋታ")}</p>
+                  <p className="pk-mt-next__eyebrow">{t("Next match")}</p>
                   <h3 lang="tr" className="pk-mt-next__title">
-                    {t("Nothing booked", "ምንም አልተያዘም")}
+                    {t("Nothing booked")}
                   </h3>
-                  <p className="pk-mt-next__meta">{t("Join a group to line up your next game.", "ቀጣዩን ጨዋታዎን ለማዘጋጀት ቡድን ይቀላቀሉ።")}</p>
+                  <p className="pk-mt-next__meta">{t("Join a group to line up your next game.")}</p>
                 </div>
                 <Link href="/groups" className="pk-btn pk-btn--primary pk-btn--sm">
-                  {t("Find a game", "ጨዋታ ያግኙ")}
+                  {t("Find a game")}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </>
@@ -210,13 +236,15 @@ export default function MatchesClient({
           </section>
 
           <section className="pk-card pk-mt-hist">
-            <h3 className="pk-mt-hist__title">{t("Match history", "የጨዋታ ታሪክ")}</h3>
+            <h3 className="pk-mt-hist__title">{t("Match history")}</h3>
             <MatchRows rows={played.slice(0, 8)} />
           </section>
         </div>
       </div>
 
       {sheet && <StatSheet kind={sheet} stats={stats} onClose={() => setSheet(null)} />}
+      </>
+      )}
     </PlayerShell>
   );
 }
@@ -242,7 +270,7 @@ function StatSheet({
   }, [onClose]);
 
   const short = (iso: string) =>
-    new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === "am" ? "am-ET" : "en-US", {
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
       timeZone: "UTC",
@@ -255,8 +283,8 @@ function StatSheet({
     head = {
       grad: "linear-gradient(140deg, #0d9488, #16a34a)",
       big: stats.upcoming.length,
-      title: t("Coming up", "የሚመጡ"),
-      sub: t("Your booked matches ahead", "ወደፊት ያስያዙት ጨዋታዎች"),
+      title: t("Coming up"),
+      sub: t("Your booked matches ahead"),
     };
     rows = stats.upcoming.map((m) => ({
       key: `${m.id}-${m.date}`,
@@ -265,7 +293,7 @@ function StatSheet({
       chipFg: "var(--pk-green)",
       a: m.title,
       b: `${m.fieldName} · ${m.subCity}`,
-      c: `${hhmm(m.start)} ${t("to", "እስከ")} ${hhmm(m.end)}`,
+      c: `${hhmm(m.start)} ${t("to")} ${hhmm(m.end)}`,
       d: formatBirr(m.price),
     }));
   } else if (kind === "played") {
@@ -273,8 +301,8 @@ function StatSheet({
     head = {
       grad: "linear-gradient(140deg, #16a34a, #22c55e)",
       big: played.length,
-      title: t("Matches played", "የተጫወቷቸው ጨዋታዎች"),
-      sub: t("Every match on your record", "በመዝገብዎ ላይ ያለ እያንዳንዱ ጨዋታ"),
+      title: t("Matches played"),
+      sub: t("Every match on your record"),
     };
     rows = played.map((m, i) => ({
       key: `${m.id}-${m.date}`,
@@ -291,8 +319,8 @@ function StatSheet({
     head = {
       grad: "linear-gradient(150deg, #101b36, #0b1220)",
       big: fields.length,
-      title: t("Fields visited", "የጎበኟቸው ሜዳዎች"),
-      sub: t("Pitches you have played on", "የተጫወቱባቸው ሜዳዎች"),
+      title: t("Fields visited"),
+      sub: t("Pitches you have played on"),
     };
     rows = fields.map((f) => ({
       key: f.fieldId,
@@ -300,9 +328,9 @@ function StatSheet({
       chipBg: "rgba(96, 165, 250, 0.14)",
       chipFg: "#60a5fa",
       a: f.name,
-      b: t(`${f.subCity} sub city`, `${f.subCity} ክፍለ ከተማ`),
-      c: t(`${f.visits} visits`, `${f.visits} ጉብኝቶች`),
-      d: t(`Last: ${short(f.last)}`, `መጨረሻ: ${short(f.last)}`),
+      b: t(`${f.subCity} sub city`),
+      c: t(`${f.visits} visits`),
+      d: t(`Last: ${short(f.last)}`),
     }));
   }
 
@@ -322,7 +350,7 @@ function StatSheet({
               <p className="pk-sheet__title">{head.title}</p>
               <p className="pk-sheet__sub">{head.sub}</p>
             </div>
-            <button type="button" className="pk-sheet__close" onClick={onClose} aria-label={t("Close", "ዝጋ")}>
+            <button type="button" className="pk-sheet__close" onClick={onClose} aria-label={t("Close")}>
               <X className="h-[15px] w-[15px]" />
             </button>
           </div>
@@ -344,7 +372,7 @@ function StatSheet({
             </div>
           ))}
           {rows.length === 0 && (
-            <p className="pk-sheet__empty">{t("Nothing here yet.", "እስካሁን ምንም የለም።")}</p>
+            <p className="pk-sheet__empty">{t("Nothing here yet.")}</p>
           )}
         </div>
       </div>

@@ -73,12 +73,11 @@ export function FinishForm({ name, username: current }: { name: string; username
     <div className="kx-canvas-light">
       <div className="container flex min-h-[72vh] max-w-md flex-col justify-center py-16 sm:py-24">
         <div className="mb-8 text-center">
-          <span className="kx-eyebrow">{t("Almost there", "ሊጠናቀቅ ነው")}</span>
-          <h1 className="kx-display mt-5">{t("Check your name", "ስምዎን ያረጋግጡ")}</h1>
+          <span className="kx-eyebrow">{t("Almost there")}</span>
+          <h1 className="kx-display mt-5">{t("Check your name")}</h1>
           <p className="kx-lead mx-auto mt-4 max-w-sm">
             {t(
               "Google gave us your name. Check it, pick the handle people will find you by, and you are in.",
-              "Google ስምዎን ሰጥቶናል። ያረጋግጡት፣ ሰዎች የሚያገኙዎትን መለያ ስም ይምረጡ፣ ከዚያ ገብተዋል።",
             )}
           </p>
         </div>
@@ -96,7 +95,7 @@ export function FinishForm({ name, username: current }: { name: string; username
             )}
 
             <div>
-              <Label htmlFor="name">{t("Full name", "ሙሉ ስም")}</Label>
+              <Label htmlFor="name">{t("Full name")}</Label>
               <Input
                 id="name"
                 name="full_name"
@@ -108,7 +107,7 @@ export function FinishForm({ name, username: current }: { name: string; username
             </div>
 
             <div>
-              <Label htmlFor="username">{t("Username", "የተጠቃሚ ስም")}</Label>
+              <Label htmlFor="username">{t("Username")}</Label>
               <div className="relative">
                 <AtSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
@@ -123,7 +122,7 @@ export function FinishForm({ name, username: current }: { name: string; username
                     setHandleTouched(true);
                     setUsername(e.target.value.toLowerCase());
                   }}
-                  placeholder={t("your unique handle", "የእርስዎ ልዩ መለያ ስም")}
+                  placeholder={t("your unique handle")}
                   required
                   className="pl-9 pr-9"
                   aria-describedby="username-status"
@@ -149,15 +148,13 @@ export function FinishForm({ name, username: current }: { name: string; username
                 )}
               >
                 {usernameState === "taken"
-                  ? t("This username exists. Change it.", "ይህ የተጠቃሚ ስም አለ። ይቀይሩት።")
+                  ? t("This username exists. Change it.")
                   : usernameState === "invalid"
                     ? t(
                         "3 to 20 characters: letters, digits, dots or underscores.",
-                        "ከ3 እስከ 20 ቁምፊዎች፦ ፊደላት፣ አሃዞች፣ ነጥቦች ወይም ሰረዞች።",
                       )
                     : t(
                         "Made from your name. You can log in with it, and change it once every 15 days.",
-                        "ከስምዎ የተሰራ። በእሱ መግባት ይችላሉ፣ በየ15 ቀኑ አንድ ጊዜ መቀየር ይችላሉ።",
                       )}
               </p>
             </div>
@@ -174,7 +171,7 @@ export function FinishForm({ name, username: current }: { name: string; username
               }
             >
               {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-              {pending ? t("Saving…", "በማስቀመጥ ላይ…") : t("Continue", "ይቀጥሉ")}
+              {pending ? t("Saving…") : t("Continue")}
             </Button>
           </form>
         </Card>

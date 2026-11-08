@@ -50,7 +50,7 @@ export default function OperatorProfileClient({
     <>
       <Button asChild variant="ghost" size="sm" className="mb-4 -ml-2">
         <Link href="/dashboard/admin/operators">
-          <ArrowLeft /> {t("All operators", "ሁሉም አንቀሳቃሾች")}
+          <ArrowLeft /> {t("All operators")}
         </Link>
       </Button>
 
@@ -72,7 +72,7 @@ export default function OperatorProfileClient({
                   <button
                     type="button"
                     onClick={() => setAvatarOpen(true)}
-                    aria-label={t("View profile photo", "የመገለጫ ፎቶ ይመልከቱ")}
+                    aria-label={t("View profile photo")}
                     className="group mx-auto block rounded-full border-2 border-dashed border-pitch/50 p-1.5 outline-none transition-colors hover:border-pitch focus-visible:ring-2 focus-visible:ring-pitch"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -100,7 +100,7 @@ export default function OperatorProfileClient({
                 <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
                   <Badge variant="muted">
                     <ShieldCheck className="h-3 w-3" />
-                    {t("Field operator", "የሜዳ አንቀሳቃሽ")}
+                    {t("Field operator")}
                   </Badge>
                   <OperatorStatusBadge status={profile.operator_status} />
                   {banned && <AccountStatusBadge status={profile.account_status} />}
@@ -112,7 +112,6 @@ export default function OperatorProfileClient({
                       <MapPin className="h-3.5 w-3.5" />
                       {t(
                         `Covers ${profile.operator_sub_city}`,
-                        `${profile.operator_sub_city} ይሸፍናሉ`,
                       )}
                     </span>
                   )}
@@ -126,7 +125,6 @@ export default function OperatorProfileClient({
                 <p className="mt-1 text-sm text-muted-foreground">
                   {t(
                     `Operator since ${formatShortDate(profile.created_at)}`,
-                    `ከ${formatShortDate(profile.created_at)} ጀምሮ አንቀሳቃሽ`,
                   )}
                 </p>
 
@@ -140,13 +138,12 @@ export default function OperatorProfileClient({
                       <span className="text-xs text-muted-foreground">
                         {t(
                           `${profile.rating_count} review${profile.rating_count > 1 ? "s" : ""}`,
-                          `${profile.rating_count} ግምገማዎች`,
                         )}
                       </span>
                     </>
                   ) : (
                     <span className="text-xs text-muted-foreground">
-                      {t("No reviews yet", "እስካሁን ግምገማ የለም")}
+                      {t("No reviews yet")}
                     </span>
                   )}
                 </div>
@@ -159,7 +156,6 @@ export default function OperatorProfileClient({
                     <ShieldAlert className="h-4 w-4 shrink-0" />
                     {t(
                       `${openReports} open dispute${openReports > 1 ? "s" : ""}`,
-                      `${openReports} ክፍት አለመግባባቶች`,
                     )}
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </Link>
@@ -168,7 +164,7 @@ export default function OperatorProfileClient({
                 {banned && profile.ban_reason && (
                   <p className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-left text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
                     <span className="font-semibold">
-                      {t("Ban reason", "የእገዳ ምክንያት")}:
+                      {t("Ban reason")}:
                     </span>{" "}
                     {profile.ban_reason}
                   </p>
@@ -183,7 +179,7 @@ export default function OperatorProfileClient({
               <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
                 <Building2 className="admin-card__icon h-4 w-4 shrink-0 text-pitch" />
                 <h2 className="text-[0.95rem] font-bold">
-                  {t("Fields they run", "የሚያንቀሳቅሷቸው ሜዳዎች")}
+                  {t("Fields they run")}
                 </h2>
                 <Badge variant="muted" className="ml-auto">
                   {fields.length}
@@ -211,8 +207,8 @@ export default function OperatorProfileClient({
                             className="shrink-0"
                           >
                             {f.open_slots === 0
-                              ? t("All booked", "ሁሉም ተይዘዋል")
-                              : t(`${f.open_slots} open`, `${f.open_slots} ክፍት`)}
+                              ? t("All booked")
+                              : t(`${f.open_slots} open`)}
                           </Badge>
                         )}
                       </Link>
@@ -223,7 +219,6 @@ export default function OperatorProfileClient({
                 <p className="px-4 py-5 text-sm text-muted-foreground sm:px-5">
                   {t(
                     "No fields assigned yet. Assign one from the Fields screen.",
-                    "እስካሁን የተመደበ ሜዳ የለም። ከሜዳዎች ገጽ ይመድቡ።",
                   )}
                 </p>
               )}
@@ -243,7 +238,7 @@ export default function OperatorProfileClient({
           <Reveal delay={40} className="reveal-pop">
             <Card className="admin-card overflow-hidden">
               <CardContent className="p-4 sm:p-5">
-                <h2 className="text-[0.95rem] font-bold">{t("Bio", "መግለጫ")}</h2>
+                <h2 className="text-[0.95rem] font-bold">{t("Bio")}</h2>
                 <p
                   className={cn(
                     "mt-2 text-sm leading-relaxed [text-wrap:pretty]",
@@ -255,7 +250,6 @@ export default function OperatorProfileClient({
                   {profile.bio?.trim() ||
                     t(
                       "This operator has not written a bio yet.",
-                      "ይህ አንቀሳቃሽ እስካሁን መግለጫ አልጻፈም።",
                     )}
                 </p>
               </CardContent>
@@ -267,7 +261,7 @@ export default function OperatorProfileClient({
             <Card className="admin-card overflow-hidden">
               <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
                 <ImageIcon className="admin-card__icon h-4 w-4 shrink-0 text-pitch" />
-                <h2 className="text-[0.95rem] font-bold">{t("Posts", "ልጥፎች")}</h2>
+                <h2 className="text-[0.95rem] font-bold">{t("Posts")}</h2>
                 <Badge variant="muted" className="ml-auto">
                   {posts.length}
                 </Badge>
@@ -285,7 +279,7 @@ export default function OperatorProfileClient({
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={post.image_url}
-                        alt={post.caption || t("Post", "ልጥፍ")}
+                        alt={post.caption || t("Post")}
                         className="aspect-[4/5] w-full object-cover transition-transform group-hover:scale-105"
                       />
                       {post.caption && (
@@ -300,12 +294,11 @@ export default function OperatorProfileClient({
                 <div className="m-4 grid place-items-center rounded-xl border border-dashed border-border px-4 py-10 text-center sm:m-5">
                   <ImageIcon className="h-6 w-6 text-muted-foreground/50" />
                   <p className="mt-2 text-sm font-semibold">
-                    {t("No posts yet", "እስካሁን ልጥፍ የለም")}
+                    {t("No posts yet")}
                   </p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     {t(
                       "Pitch and match photos this operator posts will show up here.",
-                      "ይህ አንቀሳቃሽ የሚለጥፋቸው የሜዳ እና የጨዋታ ፎቶዎች እዚህ ይታያሉ።",
                     )}
                   </p>
                 </div>
@@ -319,7 +312,7 @@ export default function OperatorProfileClient({
               <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
                 <Star className="admin-card__icon h-4 w-4 shrink-0 fill-amber-400 text-amber-400" />
                 <h2 className="text-[0.95rem] font-bold">
-                  {t("Reviews from players", "ከተጫዋቾች የተሰጡ ግምገማዎች")}
+                  {t("Reviews from players")}
                 </h2>
                 <Badge variant="muted" className="ml-auto">
                   {reviews.length}
@@ -355,7 +348,7 @@ export default function OperatorProfileClient({
                           </Link>
                         ) : (
                           <span className="min-w-0 flex-1 truncate text-sm font-semibold text-muted-foreground">
-                            {t("Deleted account", "የተሰረዘ መለያ")}
+                            {t("Deleted account")}
                           </span>
                         )}
                         <Stars score={r.score} />
@@ -375,7 +368,6 @@ export default function OperatorProfileClient({
                 <p className="px-4 py-5 text-sm text-muted-foreground sm:px-5">
                   {t(
                     "No player has reviewed this operator yet.",
-                    "እስካሁን ማንም ተጫዋች ይህን አንቀሳቃሽ አልገመገመም።",
                   )}
                 </p>
               )}
@@ -426,8 +418,8 @@ function ModerationCard({
       const res = await changeOperatorEmail(profile.id, draftEmail);
       setEmailNote(
         res.ok
-          ? { ok: true, text: t("Email updated. It signs in with the new address now.", "ኢሜይል ዘምኗል። አሁን በአዲሱ አድራሻ ይገባል።") }
-          : { ok: false, text: res.error ?? t("Could not update the email.", "ኢሜይሉን ማዘመን አልተቻለም።") },
+          ? { ok: true, text: t("Email updated. It signs in with the new address now.") }
+          : { ok: false, text: res.error ?? t("Could not update the email.") },
       );
     });
   };
@@ -437,21 +429,21 @@ function ModerationCard({
       <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
         <ShieldCheck className="admin-card__icon h-4 w-4 shrink-0 text-pitch" />
         <h2 className="text-[0.95rem] font-bold">
-          {t("Admin actions", "የአስተዳዳሪ እርምጃዎች")}
+          {t("Admin actions")}
         </h2>
         {busy && <Loader2 className="ml-auto h-4 w-4 animate-spin" />}
       </div>
       <div className="grid gap-2 px-4 pb-4 pt-3.5 sm:px-5">
         <div className="mb-1.5">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            {t("Sign in email", "የመግቢያ ኢሜይል")}
+            {t("Sign in email")}
           </p>
           <div className="mt-1.5 flex gap-2">
             <Input
               type="email"
               value={draftEmail}
               onChange={(e) => setDraftEmail(e.target.value)}
-              placeholder={email ?? t("No service role key", "የአገልግሎት ቁልፍ የለም")}
+              placeholder={email ?? t("No service role key")}
               disabled={busy || email === null}
             />
             <Button
@@ -459,7 +451,7 @@ function ModerationCard({
               disabled={busy || emailUnchanged || email === null}
               onClick={saveEmail}
             >
-              {t("Update", "አዘምን")}
+              {t("Update")}
             </Button>
           </div>
           {emailNote && (
@@ -475,7 +467,6 @@ function ModerationCard({
           <p className="mt-1 text-xs text-muted-foreground">
             {t(
               "Changes immediately, no confirmation link. Tell the operator before switching it.",
-              "ወዲያውኑ ይቀየራል፣ የማረጋገጫ አገናኝ የለም። ከመቀየርዎ በፊት ለአንቀሳቃሹ ይንገሩ።",
             )}
           </p>
         </div>
@@ -486,7 +477,7 @@ function ModerationCard({
               startTransition(() => setOperatorStatus(profile.id, "approved"))
             }
           >
-            <Check /> {t("Approve operator", "አንቀሳቃሽ አጽድቅ")}
+            <Check /> {t("Approve operator")}
           </Button>
         )}
         {profile.operator_status === "pending" && (
@@ -497,7 +488,7 @@ function ModerationCard({
               startTransition(() => setOperatorStatus(profile.id, "rejected"))
             }
           >
-            <X /> {t("Reject", "አትቀበል")}
+            <X /> {t("Reject")}
           </Button>
         )}
         {profile.operator_status === "approved" && (
@@ -508,7 +499,7 @@ function ModerationCard({
               startTransition(() => setOperatorStatus(profile.id, "suspended"))
             }
           >
-            <Pause /> {t("Suspend", "አግድ")}
+            <Pause /> {t("Suspend")}
           </Button>
         )}
         {profile.operator_status === "suspended" && (
@@ -519,7 +510,7 @@ function ModerationCard({
               startTransition(() => setOperatorStatus(profile.id, "approved"))
             }
           >
-            <Play /> {t("Reinstate", "መልስ")}
+            <Play /> {t("Reinstate")}
           </Button>
         )}
         <Button
@@ -530,7 +521,6 @@ function ModerationCard({
               confirm(
                 t(
                   `Demote ${profile.full_name} to a player? Their fields will be left unassigned.`,
-                  `${profile.full_name} ወደ ተጫዋችነት ይመለስ? ሜዳዎቻቸው ያለተመዳቢ ይቀራሉ።`,
                 ),
               )
             ) {
@@ -538,7 +528,7 @@ function ModerationCard({
             }
           }}
         >
-          {t("Demote to player", "ወደ ተጫዋች አውርድ")}
+          {t("Demote to player")}
         </Button>
       </div>
     </Card>

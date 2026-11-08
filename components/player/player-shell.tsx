@@ -23,23 +23,20 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Archive,
   Info,
-  LifeBuoy,
-  LogOut,
+  Menu,
   MessageCircle,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
-  UserPlus,
 } from "lucide-react";
 import { LogoMark } from "@/components/logo";
-import { LogoutButton } from "@/components/logout-button";
 import { ConsoleMenu } from "@/components/console-menu";
 import { NotificationPanel, notificationText } from "@/components/player/notification-panel";
 import { getBellContents } from "@/app/messages/actions";
 import { createClient } from "@/lib/supabase/client";
 import { LocationPill, LocationProvider, LocationSheet } from "@/components/player/player-location";
 import { SOCIAL_LINKS } from "@/components/social-links";
-import { playerNav } from "@/lib/nav";
+import { playerMore, playerNav } from "@/lib/nav";
 import { useLanguage } from "@/lib/i18n";
 import { cn, initials as toInitials } from "@/lib/utils";
 import type { Notification, Profile } from "@/types/database";
@@ -63,7 +60,6 @@ export function PlayerShell({
   unreadMessages = 0,
   friendRequests = 0,
   title,
-  titleAm,
   children,
 }: {
   profile: Profile;
@@ -76,7 +72,6 @@ export function PlayerShell({
   friendRequests?: number;
   /** Names the page for assistive tech only; nothing in the chrome draws it. */
   title?: string;
-  titleAm?: string;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -150,15 +145,15 @@ export function PlayerShell({
   ) : (
     toInitials(profile.full_name)
   );
-  const bottomNav = playerNav.filter(
-    (n) => !["/applications", "/messages", "/friends", "/dashboard/player/payments"].includes(n.href),
-  );
+  // The phone keeps five tabs: Messages moves into More there.
+  const bottomNav = playerNav.filter((n) => n.href !== "/messages");
+  const moreActive = playerMore.some((m) => owns(m.href.split("?")[0]));
 
   const bell = <NotificationPanel count={notifCount} open={bellOpen} onOpenChange={setBellOpen} refreshKey={bellKey} />;
   // The toast opens the panel where the bell is drawn; elsewhere it goes to Friends.
-  const toastName = toast?.actor?.full_name ?? t("A player", "አንድ ተጫዋች");
+  const toastName = toast?.actor?.full_name ?? t("A player");
   const toastText = toast ? `${notificationText(toast, t)}${toast.group ? ` ${toast.group.title}` : ""}` : "";
-  const toastHref = toast?.group ? `/groups/${toast.group.id}` : "/friends";
+  const toastHref = toast?.group ? `/groups/${toast.group.id}` : "/network";
   const menu = (
     <ConsoleMenu
       chipClassName="pk-chip--avatar"
@@ -166,15 +161,12 @@ export function PlayerShell({
       chip={<span className="pk-chip__avatar">{avatarNode}</span>}
       avatar={avatarNode}
       name={profile.full_name}
-      roleLine={`${t("Player", "ተጫዋች")} · ${handle}`}
+      roleLine={`${t("Player")} · ${handle}`}
       viewHref="/profile"
       theme
       items={[
-        { href: "/friends", icon: UserPlus, label: t("Friends", "ጓደኞች"), phoneOnly: true, badge: friendRequests },
-        { href: "/messages", icon: MessageCircle, label: t("Messages", "መልዕክቶች"), phoneOnly: true, badge: unreadMessages },
-        { href: "/profile?edit=1", icon: Settings, label: t("Settings", "ቅንብሮች") },
-        { href: "/profile/archive", icon: Archive, label: t("Archive", "ማህደር") },
-        { href: "/support", icon: LifeBuoy, label: t("Support", "ድጋፍ") },
+        { href: "/profile?edit=1", icon: Settings, label: t("Settings") },
+        { href: "/profile/archive", icon: Archive, label: t("Archive") },
       ]}
     />
   );
@@ -202,7 +194,7 @@ export function PlayerShell({
         <div className="pk">
           <div className="pk-row">
             <div className="pk-sidewrap">
-              <aside className="pk-rail" aria-label={t("Player sections", "የተጫዋች ክፍሎች")}>
+              <aside className="pk-rail" aria-label={t("Player sections")}>
                 <Link href="/dashboard/player" className="pk-rail__item pk-rail__brand notranslate" translate="no" aria-label="Kuas Meda">
                   <span className="pk-rail__icon">
                     <LogoMark className="pk-rail__mark" idPrefix="pk-rail" />
@@ -213,13 +205,13 @@ export function PlayerShell({
                 </Link>
                 <nav className="pk-rail__nav">
                   <div className="pk-rail__section">
-                    <span aria-hidden>{t("Main menu", "ዋና ምናሌ")}</span>
+                    <span aria-hidden>{t("Main menu")}</span>
                     <button
                       type="button"
                       className="pk-rail__pin"
                       aria-pressed={pinned}
-                      aria-label={t("Keep the menu open", "ምናሌውን ክፍት ያቆዩ")}
-                      title={pinned ? t("Collapse the menu", "ምናሌውን ይሰብስቡ") : t("Keep the menu open", "ምናሌውን ክፍት ያቆዩ")}
+                      aria-label={t("Keep the menu open")}
+                      title={pinned ? t("Collapse the menu") : t("Keep the menu open")}
                       onClick={togglePin}
                     >
                       {pinned ? <PanelLeftClose className="h-[18px] w-[18px]" /> : <PanelLeftOpen className="h-[18px] w-[18px]" />}
@@ -228,27 +220,15 @@ export function PlayerShell({
                   {playerNav.map((item) =>
                     rail(
                       item.href,
-                      t(item.label, item.labelAm),
+                      t(item.label),
                       item.icon,
                       item.href === activeHref,
-                      item.href === "/messages" ? unreadMessages : item.href === "/friends" ? friendRequests : 0,
+                      item.href === "/messages" ? unreadMessages : item.href === "/network" ? friendRequests : 0,
                     ),
                   )}
+                  <MoreMenu place="rail" active={moreActive} />
                 </nav>
                 <span className="pk-rail__fill" />
-                <div className="pk-rail__foot">
-                  <div className="pk-rail__section" aria-hidden>
-                    <span>{t("Other", "ሌሎች")}</span>
-                  </div>
-                  {rail("/support", t("Support", "ድጋፍ"), LifeBuoy, owns("/support"))}
-                  {rail("/about", t("About us", "ስለ እኛ"), Info, owns("/about"))}
-                  <LogoutButton variant="ghost" className="pk-rail__item pk-rail__item--out">
-                    <span className="pk-rail__icon">
-                      <LogOut className="h-5 w-5" />
-                    </span>
-                    <span className="pk-rail__label">{t("Log out", "ይውጡ")}</span>
-                  </LogoutButton>
-                </div>
                 <div className="pk-rail__me">
                   <span className="pk-rail__icon">{menu}</span>
                   <span className="pk-rail__label">
@@ -260,16 +240,16 @@ export function PlayerShell({
             </div>
 
             <div className="pk-body">
-              <main className="pk-main" aria-label={title ? t(title, titleAm ?? title) : undefined}>
+              <main className="pk-main" aria-label={title ? t(title) : undefined}>
                 {children}
               </main>
               <footer className="pk-foot">
                 <span>
-                  © 2026 Kuas Meda · {t("Built for Addis Ababa.", "ለአዲስ አበባ የተሰራ።")}
+                  © 2026 Kuas Meda · {t("Built for Addis Ababa.")}
                 </span>
                 <span className="pk-foot__links">
-                  <Link href="/support">{t("Support", "ድጋፍ")}</Link>
-                  <Link href="/about">{t("About", "ስለ እኛ")}</Link>
+                  <Link href="/support">{t("Support")}</Link>
+                  <Link href="/about">{t("About")}</Link>
                   <a href={social("instagram")} target="_blank" rel="noopener">
                     Instagram
                   </a>
@@ -281,7 +261,7 @@ export function PlayerShell({
             </div>
           </div>
 
-          <nav aria-label={t("Player sections", "የተጫዋች ክፍሎች")} className="pk-bottomnav">
+          <nav aria-label={t("Player sections")} className="pk-bottomnav">
             {bottomNav.map((item) => {
               const Icon = item.icon;
               const active = item.href === activeHref;
@@ -292,11 +272,15 @@ export function PlayerShell({
                   aria-current={active ? "page" : undefined}
                   className={cn("pk-bottomnav__link", active && "is-active")}
                 >
-                  <Icon className="h-5 w-5" />
-                  <span>{t(item.mobileLabel ?? item.label, item.mobileLabelAm ?? item.labelAm)}</span>
+                  <span className="pk-bottomnav__icon">
+                    <Icon className="h-5 w-5" />
+                    {item.href === "/network" && friendRequests > 0 && <span className="pk-rail__badge">{friendRequests}</span>}
+                  </span>
+                  <span>{t(item.mobileLabel ?? item.label)}</span>
                 </Link>
               );
             })}
+            <MoreMenu place="tab" active={moreActive} unreadMessages={unreadMessages} />
           </nav>
           <LocationSheet />
           {toast && (
@@ -404,6 +388,77 @@ export function PlayerPageHead({
           </span>
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * More: the three line button at the end of the rail and the tab bar. It
+ * holds Payments, Events, Support and About us, and Messages on a phone,
+ * where the tab bar keeps five tabs.
+ */
+function MoreMenu({
+  place,
+  active,
+  unreadMessages = 0,
+}: {
+  place: "rail" | "tab";
+  active: boolean;
+  unreadMessages?: number;
+}) {
+  const { t } = useLanguage();
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !(e.target as Element).closest(".pk-more")) setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+
+  const items = place === "tab"
+    ? [{ href: "/messages", label: "Messages", icon: MessageCircle, badge: unreadMessages }, ...playerMore]
+    : playerMore;
+
+  return (
+    <div className={cn("pk-more", `pk-more--${place}`)}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        title={t("More")}
+        onClick={() => setOpen((v) => !v)}
+        className={cn(place === "rail" ? "pk-rail__item" : "pk-bottomnav__link", (active || open) && "is-active")}
+      >
+        <span className={place === "rail" ? "pk-rail__icon" : "pk-bottomnav__icon"}>
+          <Menu className="h-5 w-5" />
+          {place === "tab" && unreadMessages > 0 && <span className="pk-rail__badge">{unreadMessages}</span>}
+        </span>
+        <span className={place === "rail" ? "pk-rail__label" : undefined}>{t("More")}</span>
+      </button>
+      {open && (
+        <div className="pk-more__menu" role="menu">
+          {items.map((item) => {
+            const Icon = item.icon;
+            const badge = "badge" in item ? (item.badge as number) : 0;
+            return (
+              <Link key={item.href} href={item.href} role="menuitem" className="pk-more__item" onClick={() => setOpen(false)}>
+                <Icon className="h-[18px] w-[18px]" />
+                <span>{t(item.label)}</span>
+                {badge > 0 && <b className="pk-more__badge">{badge}</b>}
+              </Link>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

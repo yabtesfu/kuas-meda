@@ -53,14 +53,14 @@ const COOLDOWN_MS = USERNAME_COOLDOWN_DAYS * 24 * 60 * 60 * 1000;
 /** The console session policy, as enforced in lib/auth/require-role. */
 const MAX_SESSION_MS = 8 * 60 * 60 * 1000;
 
-const WEEKDAYS: [string, string][] = [
-  ["Sun", "እሁድ"],
-  ["Mon", "ሰኞ"],
-  ["Tue", "ማክሰ"],
-  ["Wed", "ረቡዕ"],
-  ["Thu", "ሐሙስ"],
-  ["Fri", "አርብ"],
-  ["Sat", "ቅዳሜ"],
+const WEEKDAYS: [string][] = [
+  ["Sun"],
+  ["Mon"],
+  ["Tue"],
+  ["Wed"],
+  ["Thu"],
+  ["Fri"],
+  ["Sat"],
 ];
 
 type View = "overview" | "activity" | "permissions" | "security";
@@ -105,58 +105,55 @@ export default function AdminProfileClient({
     stats.pendingOperators + stats.pendingReports + stats.unassignedFields;
 
   const views: { key: View; label: string }[] = [
-    { key: "overview", label: t("Overview", "አጠቃላይ") },
-    { key: "activity", label: t("Activity", "እንቅስቃሴ") },
-    { key: "permissions", label: t("Permissions", "ፈቃዶች") },
-    { key: "security", label: t("Security", "ደህንነት") },
+    { key: "overview", label: t("Overview") },
+    { key: "activity", label: t("Activity") },
+    { key: "permissions", label: t("Permissions") },
+    { key: "security", label: t("Security") },
   ];
 
   const cells: { label: string; value: string; sub: string; tone: Tone }[] = [
     {
-      label: t("Role and access", "ሚና እና መዳረሻ"),
-      value: t("Admin", "አስተዳዳሪ"),
-      sub: t("Full platform access", "ሙሉ የመድረክ መዳረሻ"),
+      label: t("Role and access"),
+      value: t("Admin"),
+      sub: t("Full platform access"),
       tone: "ok",
     },
     {
-      label: t("Last sign in", "የመጨረሻ መግቢያ"),
-      value: lastSignInAt ? formatDateTime(lastSignInAt) : t("Unknown", "አይታወቅም"),
+      label: t("Last sign in"),
+      value: lastSignInAt ? formatDateTime(lastSignInAt) : t("Unknown"),
       sub: t(
         `Admin since ${formatShortDate(profile.created_at)}`,
-        `ከ${formatShortDate(profile.created_at)} ጀምሮ አስተዳዳሪ`,
       ),
       tone: "ok",
     },
     {
-      label: t("Security", "ደህንነት"),
+      label: t("Security"),
       value: security.twoStep
-        ? t("Two step verification on", "ባለ ሁለት ደረጃ ማረጋገጫ በርቷል")
-        : t("Password only", "የይለፍ ቃል ብቻ"),
-      sub: t("Locks after 15 minutes idle", "ከ15 ደቂቃ እንቅስቃሴ አልባነት በኋላ ይቆለፋል"),
+        ? t("Two step verification on")
+        : t("Password only"),
+      sub: t("Locks after 15 minutes idle"),
       tone: security.twoStep ? "ok" : "wait",
     },
     {
-      label: t("Fields", "ሜዳዎች"),
-      value: t(`${stats.availableFields} available`, `${stats.availableFields} ክፍት`),
+      label: t("Fields"),
+      value: t(`${stats.availableFields} available`),
       sub: t(
         `${stats.unassignedFields} without an operator`,
-        `${stats.unassignedFields} አንቀሳቃሽ የሌላቸው`,
       ),
       tone: stats.unassignedFields > 0 ? "wait" : "ok",
     },
     {
-      label: t("Operators", "አንቀሳቃሾች"),
-      value: t(`${stats.operators} on the platform`, `${stats.operators} በመድረኩ ላይ`),
+      label: t("Operators"),
+      value: t(`${stats.operators} on the platform`),
       sub: t(
         `${stats.pendingOperators} pending approval`,
-        `${stats.pendingOperators} ማጽደቅ ይጠብቃሉ`,
       ),
       tone: stats.pendingOperators > 0 ? "wait" : "ok",
     },
     {
-      label: t("Disputes", "አለመግባባቶች"),
-      value: t(`${stats.pendingReports} open`, `${stats.pendingReports} ክፍት`),
-      sub: t(`${stats.closedReports} ruled on`, `${stats.closedReports} ውሳኔ ያገኙ`),
+      label: t("Disputes"),
+      value: t(`${stats.pendingReports} open`),
+      sub: t(`${stats.closedReports} ruled on`),
       tone: stats.pendingReports > 0 ? "alert" : "ok",
     },
   ];
@@ -168,7 +165,7 @@ export default function AdminProfileClient({
         className="mb-4 inline-flex items-center gap-1 text-[0.85rem] font-bold text-muted-foreground transition-colors hover:text-[var(--pk-green)]"
       >
         <ChevronLeft className="h-4 w-4" />
-        {t("Back to dashboard", "ወደ ዳሽቦርድ ይመለሱ")}
+        {t("Back to dashboard")}
       </Link>
 
       <div className="flex flex-col gap-5">
@@ -180,7 +177,7 @@ export default function AdminProfileClient({
                 <button
                   type="button"
                   onClick={() => setAvatarOpen(true)}
-                  aria-label={t("View profile photo", "የመገለጫ ፎቶ ይመልከቱ")}
+                  aria-label={t("View profile photo")}
                   className="block rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -211,21 +208,21 @@ export default function AdminProfileClient({
                   {profile.full_name}
                 </h1>
                 <span className="rounded-full border border-white/15 bg-navy px-2.5 py-0.5 text-[0.7rem] font-extrabold uppercase tracking-[0.06em] text-[#f4f7f5]">
-                  {t("Admin", "አስተዳዳሪ")}
+                  {t("Admin")}
                 </span>
                 <AvailabilityPill status={availability} />
                 <span className="rounded-full border border-border px-2.5 py-0.5 text-[0.72rem] font-bold text-muted-foreground">
-                  {t("Full platform access", "ሙሉ የመድረክ መዳረሻ")}
+                  {t("Full platform access")}
                 </span>
               </div>
               <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5 text-[0.82rem] text-muted-foreground">
                 <span className="inline-flex min-w-0 items-center gap-1.5">
                   <Mail className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{email || t("No email", "ኢሜይል የለም")}</span>
+                  <span className="truncate">{email || t("No email")}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Phone className="h-3.5 w-3.5 shrink-0" />
-                  {profile.phone_number ?? t("No phone yet", "ስልክ ገና የለም")}
+                  {profile.phone_number ?? t("No phone yet")}
                 </span>
                 {profile.username && (
                   <span className="inline-flex items-center gap-1.5">
@@ -247,7 +244,7 @@ export default function AdminProfileClient({
                 onClick={() => setEditing("details")}
                 className="shadow-[0_10px_22px_-12px_rgba(22,163,74,0.7)]"
               >
-                {t("Edit profile", "መገለጫ ያርትዑ")}
+                {t("Edit profile")}
               </Button>
             </div>
           </Card>
@@ -276,11 +273,10 @@ export default function AdminProfileClient({
                   waiting > 0 ? "text-amber-700 dark:text-amber-400" : "text-[var(--pk-green)]",
                 )}
               >
-                {t("Admin summary", "የአስተዳዳሪ ማጠቃለያ")}
+                {t("Admin summary")}
               </strong>
               {t(
                 `You manage ${count(stats.fields, "field")} and ${count(stats.operators, "field operator")}, with ${count(stats.pendingOperators, "operator request")} pending and ${count(stats.pendingReports, "dispute")} open.`,
-                `${stats.fields} ሜዳዎችን እና ${stats.operators} የሜዳ አንቀሳቃሾችን ያስተዳድራሉ፣ ${stats.pendingOperators} የአንቀሳቃሽ ጥያቄዎች በመጠበቅ ላይ እና ${stats.pendingReports} ክፍት አለመግባባቶች አሉ።`,
               )}
             </p>
           </div>
@@ -307,7 +303,7 @@ export default function AdminProfileClient({
 
         <div
           role="group"
-          aria-label={t("Profile sections", "የመገለጫ ክፍሎች")}
+          aria-label={t("Profile sections")}
           className="km-noscroll flex gap-1 overflow-x-auto border-b border-border"
         >
           {views.map((item) => (
@@ -392,10 +388,10 @@ const AVAILABILITY_TONE: Record<AvailabilityStatus, string> = {
   away: "bg-muted-foreground",
 };
 
-function availabilityLabel(status: AvailabilityStatus, am: boolean) {
-  if (status === "busy") return am ? "በስራ ላይ" : "Busy right now";
-  if (status === "away") return am ? "የለሁም" : "Away";
-  return am ? "ለስራ ዝግጁ" : "Available for duty";
+function availabilityLabel(status: AvailabilityStatus) {
+  if (status === "busy") return "Busy right now";
+  if (status === "away") return "Away";
+  return "Available for duty";
 }
 
 function AvailabilityPill({ status }: { status: AvailabilityStatus }) {
@@ -411,7 +407,7 @@ function AvailabilityPill({ status }: { status: AvailabilityStatus }) {
       )}
     >
       <span className={cn("h-[7px] w-[7px] rounded-full", AVAILABILITY_TONE[status])} />
-      {t(availabilityLabel(status, false), availabilityLabel(status, true))}
+      {t(availabilityLabel(status))}
     </span>
   );
 }
@@ -502,19 +498,19 @@ function OverviewView({
 
   const attention: { label: string; count: number; color: string; href: string }[] = [
     {
-      label: t("Pending operators", "በመጠበቅ ላይ ያሉ አንቀሳቃሾች"),
+      label: t("Pending operators"),
       count: stats.pendingOperators,
       color: "#f59e0b",
       href: "/dashboard/admin/operators",
     },
     {
-      label: t("Open disputes", "ክፍት አለመግባባቶች"),
+      label: t("Open disputes"),
       count: stats.pendingReports,
       color: "#f87171",
       href: "/dashboard/admin/reports",
     },
     {
-      label: t("Fields without operators", "አንቀሳቃሽ የሌላቸው ሜዳዎች"),
+      label: t("Fields without operators"),
       count: stats.unassignedFields,
       color: "#fcd34d",
       href: "/dashboard/admin/fields",
@@ -522,11 +518,11 @@ function OverviewView({
   ];
 
   const workload = [
-    { label: t("Fields", "ሜዳዎች"), count: stats.fields },
-    { label: t("Operators", "አንቀሳቃሾች"), count: stats.operators },
-    { label: t("Bookings", "ማስያዣዎች"), count: stats.bookings },
+    { label: t("Fields"), count: stats.fields },
+    { label: t("Operators"), count: stats.operators },
+    { label: t("Bookings"), count: stats.bookings },
     {
-      label: t("Disputes", "አለመግባባቶች"),
+      label: t("Disputes"),
       count: stats.pendingReports + stats.closedReports,
     },
   ];
@@ -535,10 +531,10 @@ function OverviewView({
 
   return (
     <div className="grid gap-5 min-[1200px]:grid-cols-2">
-      <Panel icon={BarChart3} title={t("Your activity", "የእርስዎ እንቅስቃሴ")}>
+      <Panel icon={BarChart3} title={t("Your activity")}>
         <div className="flex h-[150px] items-end gap-3 px-1">
           {week.map((day, i) => {
-            const [en, am] = dayName(day.key);
+            const [en] = dayName(day.key);
             return (
               <div
                 key={day.key}
@@ -559,21 +555,19 @@ function OverviewView({
                       : "bg-[rgba(34,197,94,0.35)]",
                   )}
                 />
-                <span className="text-[0.68rem] text-muted-foreground">{t(en, am)}</span>
+                <span className="text-[0.68rem] text-muted-foreground">{t(en)}</span>
               </div>
             );
           })}
         </div>
         <p className="mt-4 rounded-xl bg-muted/60 px-3.5 py-2.5 text-[0.78rem] text-muted-foreground">
-          <strong className="text-foreground">{t("Insight:", "ግንዛቤ፡")}</strong>{" "}
+          <strong className="text-foreground">{t("Insight:")}</strong>{" "}
           {total > 0 && busiest
             ? t(
                 `${total} actions in the last seven days, most of them on ${dayName(busiest.key)[0]}.`,
-                `ባለፉት ሰባት ቀናት ${total} ተግባራት፣ አብዛኛዎቹ ${dayName(busiest.key)[1]}።`,
               )
             : t(
                 "No fields registered, disputes ruled on or accounts banned in the last seven days.",
-                "ባለፉት ሰባት ቀናት የተመዘገበ ሜዳ፣ የተወሰነ አለመግባባት ወይም የታገደ መለያ የለም።",
               )}
         </p>
       </Panel>
@@ -582,7 +576,7 @@ function OverviewView({
         icon={AlertCircle}
         tone="wait"
         delay={60}
-        title={t("Platform attention", "የመድረክ ትኩረት")}
+        title={t("Platform attention")}
       >
         <div className="flex flex-wrap items-center gap-6">
           <AttentionRing parts={attention} total={waiting} />
@@ -606,7 +600,7 @@ function OverviewView({
         </div>
       </Panel>
 
-      <Panel icon={LayoutGrid} delay={120} title={t("Platform workload", "የመድረክ ጫና")}>
+      <Panel icon={LayoutGrid} delay={120} title={t("Platform workload")}>
         <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(110px,1fr))]">
           {workload.map((item, i) => (
             <div
@@ -623,39 +617,39 @@ function OverviewView({
         </div>
       </Panel>
 
-      <Panel icon={ShieldCheck} delay={180} title={t("This session", "ይህ ክፍለ ጊዜ")}>
+      <Panel icon={ShieldCheck} delay={180} title={t("This session")}>
         <div className="flex flex-col">
           <Row
             index={0}
             tone="ok"
-            label={t("Signed in", "የገቡበት")}
-            value={lastSignInAt ? formatDateTime(lastSignInAt) : t("Unknown", "አይታወቅም")}
+            label={t("Signed in")}
+            value={lastSignInAt ? formatDateTime(lastSignInAt) : t("Unknown")}
           />
           <Row
             index={1}
             tone={twoStep ? "ok" : "wait"}
-            label={t("Two step verification", "ባለ ሁለት ደረጃ ማረጋገጫ")}
+            label={t("Two step verification")}
             value={
               twoStep
-                ? t("Verified for this session", "ለዚህ ክፍለ ጊዜ ተረጋግጧል")
-                : t("Not enrolled", "አልተመዘገበም")
+                ? t("Verified for this session")
+                : t("Not enrolled")
             }
           />
           <Row
             index={2}
             tone="wait"
-            label={t("Session ends", "ክፍለ ጊዜው የሚያበቃው")}
+            label={t("Session ends")}
             value={
               Number.isFinite(signedIn)
                 ? formatDateTime(new Date(signedIn + MAX_SESSION_MS).toISOString())
-                : t("8 hours after sign in", "ከመግቢያ 8 ሰዓት በኋላ")
+                : t("8 hours after sign in")
             }
           />
           <Row
             index={3}
             tone="quiet"
-            label={t("Idle lock", "የእንቅስቃሴ አልባ ቆልፍ")}
-            value={t("After 15 minutes", "ከ15 ደቂቃ በኋላ")}
+            label={t("Idle lock")}
+            value={t("After 15 minutes")}
           />
         </div>
       </Panel>
@@ -721,8 +715,8 @@ function AttentionRing({
         </span>
         <span className="mt-1.5 max-w-[84px] text-center text-[0.6rem] font-bold uppercase tracking-[0.08em] text-muted-foreground">
           {total > 0
-            ? t("Items requiring attention", "ትኩረት የሚሹ ጉዳዮች")
-            : t("Nothing waiting", "ምንም የለም")}
+            ? t("Items requiring attention")
+            : t("Nothing waiting")}
         </span>
       </span>
     </span>
@@ -737,29 +731,28 @@ function ActivityView({ actions }: { actions: AdminActivity[] }) {
   const t = useT();
   const copy: Record<AdminActivity["kind"], { label: string; of: string; tone: Tone }> = {
     field: {
-      label: t("Registered a field", "ሜዳ አስመዝግበዋል"),
-      of: t("Field", "ሜዳ"),
+      label: t("Registered a field"),
+      of: t("Field"),
       tone: "ok",
     },
     report: {
-      label: t("Ruled on a dispute", "በአለመግባባት ላይ ወስነዋል"),
-      of: t("About", "ስለ"),
+      label: t("Ruled on a dispute"),
+      of: t("About"),
       tone: "wait",
     },
     ban: {
-      label: t("Banned an account", "መለያ አግደዋል"),
-      of: t("Account", "መለያ"),
+      label: t("Banned an account"),
+      of: t("Account"),
       tone: "alert",
     },
   };
 
   return (
-    <Panel icon={Clock3} title={t("Activity timeline", "የእንቅስቃሴ የጊዜ መስመር")}>
+    <Panel icon={Clock3} title={t("Activity timeline")}>
       {actions.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {t(
             "Nothing yet. Fields you register, disputes you rule on and accounts you ban show up here.",
-            "እስካሁን ምንም የለም። የሚያስመዘግቧቸው ሜዳዎች፣ የሚወስኗቸው አለመግባባቶች እና የሚያግዷቸው መለያዎች እዚህ ይታያሉ።",
           )}
         </p>
       ) : (
@@ -805,32 +798,31 @@ function ActivityView({ actions }: { actions: AdminActivity[] }) {
 
 function PermissionsView() {
   const t = useT();
-  const full = t("Full access", "ሙሉ መዳረሻ");
+  const full = t("Full access");
   const areas: { icon: typeof Users; area: string; level: string; limited?: boolean }[] = [
-    { icon: Users, area: t("Users", "ተጠቃሚዎች"), level: full },
-    { icon: Building2, area: t("Fields", "ሜዳዎች"), level: full },
-    { icon: ShieldCheck, area: t("Operators", "አንቀሳቃሾች"), level: full },
-    { icon: ShieldAlert, area: t("Disputes", "አለመግባባቶች"), level: full },
+    { icon: Users, area: t("Users"), level: full },
+    { icon: Building2, area: t("Fields"), level: full },
+    { icon: ShieldCheck, area: t("Operators"), level: full },
+    { icon: ShieldAlert, area: t("Disputes"), level: full },
     {
       icon: CalendarClock,
-      area: t("Bookings and groups", "ማስያዣዎች እና ቡድኖች"),
-      level: t("View only", "እይታ ብቻ"),
+      area: t("Bookings and groups"),
+      level: t("View only"),
       limited: true,
     },
     {
       icon: Images,
-      area: t("Stories", "ታሪኮች"),
-      level: t("Remove only", "ማስወገድ ብቻ"),
+      area: t("Stories"),
+      level: t("Remove only"),
       limited: true,
     },
   ];
 
   return (
-    <Panel icon={ShieldCheck} title={t("Your permissions", "የእርስዎ ፈቃዶች")}>
+    <Panel icon={ShieldCheck} title={t("Your permissions")}>
       <p className="-mt-2 mb-4 text-[0.8rem] text-muted-foreground">
         {t(
           "What this admin account can do across Kuas Meda.",
-          "ይህ የአስተዳዳሪ መለያ በ Kuas Meda ውስጥ ማድረግ የሚችለው።",
         )}
       </p>
       <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(240px,1fr))]">
@@ -867,7 +859,6 @@ function PermissionsView() {
       <p className="mt-4 rounded-xl bg-muted/60 px-3.5 py-2.5 text-[0.78rem] text-muted-foreground">
         {t(
           "Roles are enforced in the database. They cannot be edited from this page.",
-          "ሚናዎች በዳታቤዙ ውስጥ ይተገበራሉ። ከዚህ ገጽ ሊስተካከሉ አይችሉም።",
         )}
       </p>
     </Panel>
@@ -894,30 +885,30 @@ function SecurityView({
 
   const rows: { label: string; value: string; good?: boolean }[] = [
     {
-      label: t("Two step verification", "ባለ ሁለት ደረጃ ማረጋገጫ"),
-      value: security.twoStep ? t("On", "በርቷል") : t("Off", "ጠፍቷል"),
+      label: t("Two step verification"),
+      value: security.twoStep ? t("On") : t("Off"),
       good: security.twoStep,
     },
     {
-      label: t("Passkeys", "የይለፍ ቁልፎች"),
+      label: t("Passkeys"),
       value:
         security.passkeys > 0
-          ? t(`${security.passkeys} registered`, `${security.passkeys} ተመዝግበዋል`)
-          : t("None yet", "ገና የለም"),
+          ? t(`${security.passkeys} registered`)
+          : t("None yet"),
       good: security.passkeys > 0,
     },
-    { label: t("Idle lock", "የእንቅስቃሴ አልባ ቆልፍ"), value: t("15 minutes", "15 ደቂቃ") },
-    { label: t("Longest session", "ረጅሙ ክፍለ ጊዜ"), value: t("8 hours", "8 ሰዓት") },
+    { label: t("Idle lock"), value: t("15 minutes") },
+    { label: t("Longest session"), value: t("8 hours") },
     {
-      label: t("Last sign in", "የመጨረሻ መግቢያ"),
-      value: lastSignInAt ? formatDateTime(lastSignInAt) : t("Unknown", "አይታወቅም"),
+      label: t("Last sign in"),
+      value: lastSignInAt ? formatDateTime(lastSignInAt) : t("Unknown"),
     },
-    { label: t("Sign in email", "የመግቢያ ኢሜይል"), value: email || t("Not set", "አልተዘጋጀም") },
+    { label: t("Sign in email"), value: email || t("Not set") },
   ];
 
   return (
     <div className="grid gap-5 min-[1200px]:grid-cols-2">
-      <Panel icon={ShieldCheck} title={t("Account security", "የመለያ ደህንነት")}>
+      <Panel icon={ShieldCheck} title={t("Account security")}>
         <div className="flex flex-col gap-2">
           {rows.map((row, i) => (
             <div
@@ -941,16 +932,15 @@ function SecurityView({
         </div>
       </Panel>
 
-      <Panel icon={KeyRound} delay={80} title={t("Security actions", "የደህንነት እርምጃዎች")}>
+      <Panel icon={KeyRound} delay={80} title={t("Security actions")}>
         <div className="flex flex-col gap-2.5">
           <StateNote state={state} />
           <Button size="sm" className="w-full" onClick={() => onEdit("password")}>
-            {t("Change password", "የይለፍ ቃል ይቀይሩ")}
+            {t("Change password")}
           </Button>
           <p className="rounded-lg border border-border bg-muted/50 px-3 py-2.5 text-[0.75rem] text-muted-foreground [text-wrap:pretty]">
             {t(
               "Your sign in email is managed at the infrastructure level on purpose: changing it takes the Supabase dashboard, never a signed in session. That keeps a hijacked admin browser from walking off with the account.",
-              "የመግቢያ ኢሜይልዎ ሆን ተብሎ በመሠረተ ልማት ደረጃ ይተዳደራል፤ መቀየር የ Supabase ዳሽቦርድን ይጠይቃል፣ የገባ ክፍለ ጊዜ በጭራሽ በቂ አይደለም። ይህ የተጠለፈ የአስተዳዳሪ አሳሽ መለያውን እንዳይወስድ ይጠብቃል።",
             )}
           </p>
           <form action={signOutOthers}>
@@ -962,13 +952,12 @@ function SecurityView({
               className="w-full border-red-500/35 text-red-600 hover:bg-red-500/10 hover:text-red-600 dark:text-red-400 dark:hover:text-red-400"
             >
               {pending && <Loader2 className="animate-spin" />}
-              {t("Sign out other devices", "ከሌሎች መሣሪያዎች ይውጡ")}
+              {t("Sign out other devices")}
             </Button>
           </form>
           <p className="mt-1 text-[0.75rem] text-muted-foreground [text-wrap:pretty]">
             {t(
               "Signing out other devices ends every session except this one.",
-              "ከሌሎች መሣሪያዎች መውጣት ከዚህ በስተቀር ሁሉንም ክፍለ ጊዜ ያቆማል።",
             )}
           </p>
         </div>
@@ -1002,8 +991,8 @@ function EditProfileDialog({
   }, [onClose]);
 
   const tabs: { key: EditTab; label: string; icon: typeof AtSign }[] = [
-    { key: "details", label: t("Details", "ዝርዝሮች"), icon: AtSign },
-    { key: "password", label: t("Password", "የይለፍ ቃል"), icon: KeyRound },
+    { key: "details", label: t("Details"), icon: AtSign },
+    { key: "password", label: t("Password"), icon: KeyRound },
   ];
 
   return (
@@ -1014,18 +1003,18 @@ function EditProfileDialog({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={t("Edit your profile", "መገለጫዎን ያስተካክሉ")}
+        aria-label={t("Edit your profile")}
         onClick={(e) => e.stopPropagation()}
         className="admin-overlay__panel my-auto w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-card shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)]"
       >
         <div className="flex items-center gap-2 border-b border-border px-5 py-4">
           <h2 className="text-base font-bold">
-            {t("Edit your profile", "መገለጫዎን ያስተካክሉ")}
+            {t("Edit your profile")}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label={t("Close", "ዝጋ")}
+            aria-label={t("Close")}
             className="ml-auto rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <X className="h-4 w-4" />
@@ -1123,7 +1112,7 @@ function DetailsTab({ profile }: { profile: Profile }) {
         setAvatarUrl(res.url);
         router.refresh();
       } else {
-        setAvatarError(res.error ?? t("Upload failed.", "መጫን አልተሳካም።"));
+        setAvatarError(res.error ?? t("Upload failed."));
       }
     } finally {
       setUploading(false);
@@ -1157,7 +1146,7 @@ function DetailsTab({ profile }: { profile: Profile }) {
             onClick={() => fileRef.current?.click()}
           >
             {uploading ? <Loader2 className="animate-spin" /> : <Camera />}
-            {t("Change photo", "ፎቶ ይቀይሩ")}
+            {t("Change photo")}
           </Button>
           <input
             ref={fileRef}
@@ -1179,7 +1168,7 @@ function DetailsTab({ profile }: { profile: Profile }) {
       </div>
 
       <div>
-        <Label htmlFor="ap-name">{t("Full name", "ሙሉ ስም")}</Label>
+        <Label htmlFor="ap-name">{t("Full name")}</Label>
         <Input
           id="ap-name"
           name="full_name"
@@ -1189,7 +1178,7 @@ function DetailsTab({ profile }: { profile: Profile }) {
       </div>
 
       <div>
-        <Label htmlFor="ap-username">{t("Username", "የተጠቃሚ ስም")}</Label>
+        <Label htmlFor="ap-username">{t("Username")}</Label>
         <div className="relative">
           <AtSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -1206,33 +1195,32 @@ function DetailsTab({ profile }: { profile: Profile }) {
           <p className="mt-1 text-xs text-muted-foreground">
             {t(
               `Usernames change once every ${USERNAME_COOLDOWN_DAYS} days. Yours unlocks on ${formatShortDate(new Date(nextChange).toISOString())}.`,
-              `የተጠቃሚ ስም በ${USERNAME_COOLDOWN_DAYS} ቀናት አንድ ጊዜ ይቀየራል። የእርስዎ ${formatShortDate(new Date(nextChange).toISOString())} ይከፈታል።`,
             )}
           </p>
         )}
       </div>
 
       <div>
-        <Label htmlFor="ap-phone">{t("Phone number", "ስልክ ቁጥር")}</Label>
+        <Label htmlFor="ap-phone">{t("Phone number")}</Label>
         <PhoneInput id="ap-phone" defaultValue={profile.phone_number} />
       </div>
 
       <div>
-        <Label htmlFor="ap-availability">{t("Availability", "ተገኝነት")}</Label>
+        <Label htmlFor="ap-availability">{t("Availability")}</Label>
         <SelectMenu
           id="ap-availability"
           name="availability"
           defaultValue={profile.availability ?? "available"}
           options={[
-            { value: "available", label: t("Available for duty", "ለስራ ዝግጁ") },
-            { value: "busy", label: t("Busy right now", "በስራ ላይ") },
-            { value: "away", label: t("Away", "የለሁም") },
+            { value: "available", label: t("Available for duty") },
+            { value: "busy", label: t("Busy right now") },
+            { value: "away", label: t("Away") },
           ]}
         />
       </div>
 
       <div>
-        <Label htmlFor="ap-bio">{t("Bio", "መግለጫ")}</Label>
+        <Label htmlFor="ap-bio">{t("Bio")}</Label>
         <Textarea
           id="ap-bio"
           name="bio"
@@ -1241,14 +1229,13 @@ function DetailsTab({ profile }: { profile: Profile }) {
           defaultValue={profile.bio ?? ""}
           placeholder={t(
             "A line or two about how you run the console.",
-            "ኮንሶሉን እንዴት እንደሚያንቀሳቅሱ አንድ ወይም ሁለት መስመር።",
           )}
         />
       </div>
 
       <Button type="submit" disabled={pending}>
         {pending ? <Loader2 className="animate-spin" /> : <Save />}
-        {t("Save changes", "ለውጦችን አስቀምጥ")}
+        {t("Save changes")}
       </Button>
 
       {pickedFile && (
@@ -1280,7 +1267,7 @@ function PasswordTab() {
 
       <div>
         <Label htmlFor="ap-current">
-          {t("Current password", "አሁን ያለው የይለፍ ቃል")}
+          {t("Current password")}
         </Label>
         <Input
           id="ap-current"
@@ -1292,7 +1279,7 @@ function PasswordTab() {
       </div>
 
       <div>
-        <Label htmlFor="ap-new">{t("New password", "አዲስ የይለፍ ቃል")}</Label>
+        <Label htmlFor="ap-new">{t("New password")}</Label>
         <Input
           id="ap-new"
           name="new_password"
@@ -1305,7 +1292,7 @@ function PasswordTab() {
 
       <div>
         <Label htmlFor="ap-confirm">
-          {t("Confirm new password", "አዲሱን የይለፍ ቃል ያረጋግጡ")}
+          {t("Confirm new password")}
         </Label>
         <Input
           id="ap-confirm"
@@ -1320,13 +1307,12 @@ function PasswordTab() {
       <p className="text-xs text-muted-foreground">
         {t(
           "We ask for the current password so a borrowed session cannot take over an admin account.",
-          "የተወሰደ ክፍለ ጊዜ የአስተዳዳሪ መለያን እንዳይቆጣጠር አሁን ያለውን የይለፍ ቃል እንጠይቃለን።",
         )}
       </p>
 
       <Button type="submit" disabled={pending}>
         {pending ? <Loader2 className="animate-spin" /> : <KeyRound />}
-        {t("Change password", "የይለፍ ቃል ይቀይሩ")}
+        {t("Change password")}
       </Button>
     </form>
   );

@@ -29,9 +29,9 @@ export async function AboutContent({
 }) {
   const { t } = await getServerT();
   const d = doors ?? {
-    primary: { href: "/signup", label: t("Get started", "ይጀምሩ") },
-    secondary: { href: "/fields", label: t("Explore fields", "ሜዳዎችን ይመልከቱ") },
-    closing: { href: "/fields", label: t("Explore fields", "ሜዳዎችን ይመልከቱ") },
+    primary: { href: "/signup", label: t("Get started") },
+    secondary: { href: "/fields", label: t("Explore fields") },
+    closing: { href: "/fields", label: t("Explore fields") },
   };
 
   const Root = embedded ? "div" : "main";
@@ -50,14 +50,13 @@ export async function AboutContent({
           <DisplayTitle
             as="h1"
             className="about-hero__title text-slate-900 dark:text-white"
-            text={t("Fair football for a", "ለፈጣን እድገት ላለ ከተማ")}
-            accent={t("fast growing city", "ፍትሃዊ እግር ኳስ")}
+            text={t("Fair football for a")}
+            accent={t("fast growing city")}
             accentClassName="text-pitch dark:text-pitch-light"
           />
           <p className="mt-7 max-w-2xl text-lg leading-relaxed text-slate-600 dark:text-white/70">
             {t(
               "Addis Ababa is building pitches faster than anyone can keep track of. Kuas Meda turns manual, first come, first shout field management into one clear digital system for slots, teams, and bookings.",
-              "አዲስ አበባ ማንም ሊከታተለው ከሚችለው በላይ በፍጥነት ሜዳዎችን እየገነባች ነው። Kuas Meda በእጅ የሚሰራውን የሜዳ አስተዳደር ለሰዓት ክፍተቶች፣ ለቡድኖች እና ለማስያዣዎች ወደ አንድ ግልጽ ዲጂታል ስርዓት ይለውጣል",
             )}
           </p>
           <div className="about-hero__ctas mt-10 flex flex-wrap items-center justify-center gap-3">
@@ -96,8 +95,8 @@ export async function AboutContent({
           <div className="about-final__inner">
             <DisplayTitle
               className="about-final__title about-final__in"
-              text={t("Built for better", "ለተሻለ የተደራጁ")}
-              accent={t("organized matches", "ጨዋታዎች የተሰራ")}
+              text={t("Built for better")}
+              accent={t("organized matches")}
             />
             <Link href={d.closing.href} className="km-btn km-btn-split about-final__cta about-final__in">
               {d.closing.label}

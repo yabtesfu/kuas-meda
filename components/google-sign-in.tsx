@@ -36,7 +36,6 @@ export function GoogleSignIn({
       onError(
         t(
           "Authentication isn't configured yet. Add your Supabase keys to continue.",
-          "ማረጋገጫ ገና አልተዋቀረም። ለመቀጠል የ Supabase ቁልፎችዎን ያክሉ።",
         ),
       );
       return;
@@ -64,8 +63,8 @@ export function GoogleSignIn({
       className="w-full"
       onClick={start}
       disabled={disabled || busy}
-      aria-label={compact ? t("Continue with Google", "በ Google ይቀጥሉ") : undefined}
-      title={compact ? t("Continue with Google", "በ Google ይቀጥሉ") : undefined}
+      aria-label={compact ? t("Continue with Google") : undefined}
+      title={compact ? t("Continue with Google") : undefined}
     >
       {busy ? (
         <Loader2 className="h-4 w-4 animate-spin" />
@@ -89,7 +88,7 @@ export function GoogleSignIn({
           />
         </svg>
       )}
-      {!compact && t("Continue with Google", "በ Google ይቀጥሉ")}
+      {!compact && t("Continue with Google")}
     </Button>
   );
 }

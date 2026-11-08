@@ -12,10 +12,10 @@ import type { GroupPage } from "@/lib/data/groups";
 import type { GroupMatch, Profile, Rating } from "@/types/database";
 
 const SCORES = [
-  ["attendance_score", "On time", "በሰዓቱ"],
-  ["behavior_score", "Behaviour", "ባህሪ"],
-  ["teamwork_score", "Teamwork", "የቡድን ስራ"],
-  ["payment_score", "Paid their share", "ድርሻቸውን ከፍለዋል"],
+  ["attendance_score", "On time"],
+  ["behavior_score", "Behaviour"],
+  ["teamwork_score", "Teamwork"],
+  ["payment_score", "Paid their share"],
 ] as const;
 
 /** Upcoming matches with the call up, and played ones with reviews of the teammates who were In. */
@@ -33,14 +33,14 @@ export function MatchesTab({
   const { lang, t } = useLanguage();
   const people = new Map(page.members.map((m) => [m.player_id, m.player]));
   const day = (iso: string) =>
-    new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === "am" ? "am-ET" : "en-US", {
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", {
       weekday: "short",
       month: "short",
       day: "numeric",
       timeZone: "UTC",
     });
   const label = (m: GroupMatch) =>
-    m.slot ? `${day(m.slot.date)} · ${m.slot.start_time.slice(0, 5)} ${t("to", "እስከ")} ${m.slot.end_time.slice(0, 5)}` : "";
+    m.slot ? `${day(m.slot.date)} · ${m.slot.start_time.slice(0, 5)} ${t("to")} ${m.slot.end_time.slice(0, 5)}` : "";
 
   return (
     <div className="grid gap-5">
@@ -49,10 +49,10 @@ export function MatchesTab({
           <span className="pk-card__icon">
             <CalendarClock className="h-3.5 w-3.5" />
           </span>
-          <h2 className="pk-card__title">{t("Booked", "የተያዙ")}</h2>
+          <h2 className="pk-card__title">{t("Booked")}</h2>
         </div>
         {page.upcoming.length === 0 ? (
-          <p className="pk-help !mt-0">{t("No match booked yet.", "ገና ጨዋታ አልተያዘም።")}</p>
+          <p className="pk-help !mt-0">{t("No match booked yet.")}</p>
         ) : (
           <div className="pk-gp__matches">
             {page.upcoming.map((m) => {
@@ -65,12 +65,12 @@ export function MatchesTab({
                       <Link href={`/fields/${m.field?.id ?? page.group.field_id}`} className="pk-playerlink">
                         {m.field?.name ?? page.group.field?.name}
                       </Link>
-                      {c && ` · ${t(`${c.inCount} in, ${c.outCount} out`, `${c.inCount} ይመጣሉ፣ ${c.outCount} አይመጡም`)}`}
+                      {c && ` · ${t(`${c.inCount} in, ${c.outCount} out`)}`}
                     </small>
                   </span>
                   {c?.mine && (
                     <span className={cn("pk-badge", c.mine === "in" ? "pk-badge--success" : "pk-badge--muted")}>
-                      {c.mine === "in" ? t("You're in", "ይመጣሉ") : t("You're out", "አይመጡም")}
+                      {c.mine === "in" ? t("You're in") : t("You're out")}
                     </span>
                   )}
                 </div>
@@ -85,10 +85,10 @@ export function MatchesTab({
           <span className="pk-card__icon">
             <Trophy className="h-3.5 w-3.5" />
           </span>
-          <h2 className="pk-card__title">{t("Played", "የተደረጉ")}</h2>
+          <h2 className="pk-card__title">{t("Played")}</h2>
         </div>
         {page.played.length === 0 ? (
-          <p className="pk-help !mt-0">{t("Played matches show here, with your teammates to review.", "የተደረጉ ጨዋታዎች እዚህ ይታያሉ፣ የሚገመግሟቸው የቡድን አጋሮችዎ ጋር።")}</p>
+          <p className="pk-help !mt-0">{t("Played matches show here, with your teammates to review.")}</p>
         ) : (
           <div className="pk-gp__matches">
             {page.played.map((m) => {
@@ -100,7 +100,7 @@ export function MatchesTab({
                   <span className="min-w-0 flex-1">
                     <b>{label(m)}</b>
                     <small>
-                      {m.field?.name ?? page.group.field?.name} · {t(`${ins.length} played`, `${ins.length} ተጫውተዋል`)}
+                      {m.field?.name ?? page.group.field?.name} · {t(`${ins.length} played`)}
                     </small>
                   </span>
                   {wasIn && teammates.length > 0 && (
@@ -147,7 +147,7 @@ function RateRow({
   const [saved, setSaved] = useState(done);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const name = player?.full_name ?? t("Teammate", "የቡድን አጋር");
+  const name = player?.full_name ?? t("Teammate");
   const complete = SCORES.every(([key]) => scores[key]);
 
   const save = () =>
@@ -162,7 +162,7 @@ function RateRow({
         setSaved(true);
         setOpen(false);
         router.refresh();
-      } else setError(res.error ?? t("Could not save.", "ማስቀመጥ አልተቻለም።"));
+      } else setError(res.error ?? t("Could not save."));
     });
 
   return (
@@ -171,20 +171,20 @@ function RateRow({
         <span className="pk-friend__avatar">{player?.avatar_url ? <img src={player.avatar_url} alt="" /> : initials(name)}</span>
         <span className="min-w-0 flex-1 truncate font-semibold">{name}</span>
         {saved ? (
-          <span className="pk-badge pk-badge--success">{t("Reviewed", "ተገምግመዋል")}</span>
+          <span className="pk-badge pk-badge--success">{t("Reviewed")}</span>
         ) : (
           <button type="button" className="pk-btn pk-btn--sm pk-btn--secondary" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
             <Star className="h-3.5 w-3.5" />
-            {t("Rate", "ይገምግሙ")}
+            {t("Rate")}
           </button>
         )}
       </div>
       {open && !saved && (
         <div className="pk-gp__panel grid gap-2">
-          {SCORES.map(([key, en, am]) => (
+          {SCORES.map(([key, en]) => (
             <div key={key} className="pk-gp__scorerow">
-              <span>{t(en, am)}</span>
-              <span className="inline-flex gap-1" role="radiogroup" aria-label={t(en, am)}>
+              <span>{t(en)}</span>
+              <span className="inline-flex gap-1" role="radiogroup" aria-label={t(en)}>
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button
                     key={n}
@@ -203,7 +203,7 @@ function RateRow({
           <div>
             <button type="button" className="pk-btn pk-btn--sm pk-btn--primary" disabled={!complete || pending} onClick={save}>
               {pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              {t("Save review", "ግምገማውን ያስቀምጡ")}
+              {t("Save review")}
             </button>
           </div>
           {error && <p className="pk-fd__error" role="alert">{error}</p>}

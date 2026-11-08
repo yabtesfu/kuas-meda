@@ -56,7 +56,6 @@ export default function ForgotPasswordPage() {
     setError(
       t(
         "Authentication isn't configured yet. Add your Supabase keys to continue.",
-        "ማረጋገጫ ገና አልተዋቀረም። ለመቀጠል የ Supabase ቁልፎችዎን ያክሉ።",
       ),
     );
   }
@@ -88,7 +87,6 @@ export default function ForgotPasswordPage() {
       setInfo(
         t(
           "If an account exists for that email, a 6-digit code is on its way. Check your inbox (and your spam / Promotions folder).",
-          "ለዚያ ኢሜይል መለያ ካለ፣ የ6 አሃዝ ኮድ በመንገድ ላይ ነው። የገቢ መልእክት ሳጥንዎን (እና አይፈለጌ / ማስተዋወቂያ አቃፊዎን) ይመልከቱ።",
         ),
       );
       return;
@@ -101,7 +99,6 @@ export default function ForgotPasswordPage() {
       setInfo(
         t(
           "You requested a code recently. Check your inbox and spam, then enter it below. You can resend once the timer ends.",
-          "በቅርቡ ኮድ ጠይቀዋል። የገቢ መልእክት ሳጥንዎን እና አይፈለጌዎን ይመልከቱ፣ ከዚያ ከታች ያስገቡ። ሰዓቱ ሲያልቅ እንደገና መላክ ይችላሉ።",
         ),
       );
       return;
@@ -110,7 +107,6 @@ export default function ForgotPasswordPage() {
       res.message ||
         t(
           "We couldn't send the code. Please try again.",
-          "ኮዱን መላክ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
         ),
     );
   }
@@ -158,7 +154,6 @@ export default function ForgotPasswordPage() {
       setInfo(
         t(
           "New code sent. Check your inbox and spam.",
-          "አዲስ ኮድ ተልኳል። የገቢ መልእክት ሳጥንዎን እና አይፈለጌዎን ይመልከቱ።",
         ),
       );
       return;
@@ -168,7 +163,6 @@ export default function ForgotPasswordPage() {
       setInfo(
         t(
           "Please wait for the timer before requesting another code.",
-          "ሌላ ኮድ ከመጠየቅዎ በፊት ሰዓቱን ይጠብቁ።",
         ),
       );
       return;
@@ -177,7 +171,6 @@ export default function ForgotPasswordPage() {
       res.message ||
         t(
           "We couldn't resend the code. Please try again.",
-          "ኮዱን እንደገና መላክ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
         ),
     );
   }
@@ -191,7 +184,6 @@ export default function ForgotPasswordPage() {
       setError(
         t(
           "Your new password doesn't meet all the requirements below yet.",
-          "አዲሱ የይለፍ ቃልዎ ከታች ያሉትን መስፈርቶች በሙሉ ገና አላሟላም።",
         ),
       );
       return;
@@ -201,7 +193,6 @@ export default function ForgotPasswordPage() {
       setError(
         t(
           "The two passwords don't match. Type the same one in both boxes.",
-          "ሁለቱ የይለፍ ቃላት አይመሳሰሉም። በሁለቱም ሳጥኖች ውስጥ አንድ አይነት ይጻፉ።",
         ),
       );
       return;
@@ -223,7 +214,6 @@ export default function ForgotPasswordPage() {
       setError(
         t(
           "That code is invalid or has expired. Request a new one.",
-          "ኮዱ ልክ ያልሆነ ወይም ጊዜው ያለፈበት ነው። አዲስ ይጠይቁ።",
         ),
       );
       return;
@@ -270,32 +260,28 @@ export default function ForgotPasswordPage() {
         </span>
         <h1 className="mt-5 text-3xl font-extrabold tracking-tight">
           {step === "done"
-            ? t("Password changed", "የይለፍ ቃል ተቀይሯል")
+            ? t("Password changed")
             : step === "verify"
-              ? t("Enter the code", "ኮዱን ያስገቡ")
+              ? t("Enter the code")
               : securing
-                ? t("Take your account back", "መለያዎን ያስመልሱ")
-                : t("Reset your password", "የይለፍ ቃልዎን ዳግም ያስጀምሩ")}
+                ? t("Take your account back")
+                : t("Reset your password")}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {step === "done"
             ? t(
                 "You are signed in with the new password. Every other device has to sign in again.",
-                "በአዲሱ የይለፍ ቃል ገብተዋል። ሌላ ማንኛውም መሣሪያ እንደገና መግባት አለበት።",
               )
             : step === "verify"
               ? t(
                   `We sent a 6-digit code to ${email}. Enter it below with your new password.`,
-                  `የ6 አሃዝ ኮድ ወደ ${email} ልከናል። ከአዲስ የይለፍ ቃልዎ ጋር ከታች ያስገቡ።`,
                 )
               : securing
                 ? t(
                     "If you did not change your password, someone else did. We send a 6 digit code to your inbox, and the new password you set signs every other device out.",
-                    "የይለፍ ቃልዎን እርስዎ ካልቀየሩት ሌላ ሰው ቀይሮታል። የ6 አሃዝ ኮድ ወደ ኢሜይልዎ እንልካለን፣ የሚያዘጋጁት አዲስ የይለፍ ቃልም ሌሎች መሣሪያዎችን ሁሉ ያስወጣል።",
                   )
                 : t(
                     "Enter your email and we'll send you a 6-digit code to reset it.",
-                    "ኢሜይልዎን ያስገቡ እና ለማስጀመር የ6 አሃዝ ኮድ እንልክልዎታለን።",
                   )}
         </p>
       </div>
@@ -322,12 +308,12 @@ export default function ForgotPasswordPage() {
 
         {step === "done" ? (
           <Button size="lg" className="w-full" onClick={finish}>
-            {t("Go to my dashboard", "ወደ ዳሽቦርዴ ሂድ")}
+            {t("Go to my dashboard")}
           </Button>
         ) : step === "request" ? (
           <form onSubmit={handleRequest} className="space-y-5" noValidate>
             <div>
-              <Label htmlFor="email">{t("Email", "ኢሜይል")}</Label>
+              <Label htmlFor="email">{t("Email")}</Label>
               <Input
                 id="email"
                 type="email"
@@ -346,10 +332,10 @@ export default function ForgotPasswordPage() {
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               {loading
-                ? t("Sending…", "በመላክ ላይ…")
+                ? t("Sending…")
                 : cooldown > 0
-                  ? t(`Wait ${cooldown}s to resend`, `ለመላክ ${cooldown} ሰከንድ ይጠብቁ`)
-                  : t("Send reset code", "የማስጀመሪያ ኮድ ላክ")}
+                  ? t(`Wait ${cooldown}s to resend`)
+                  : t("Send reset code")}
             </Button>
           </form>
         ) : (
@@ -365,7 +351,7 @@ export default function ForgotPasswordPage() {
               hidden
             />
             <div>
-              <Label htmlFor="code">{t("6-digit code", "የ6 አሃዝ ኮድ")}</Label>
+              <Label htmlFor="code">{t("6-digit code")}</Label>
               <Input
                 id="code"
                 inputMode="numeric"
@@ -379,26 +365,26 @@ export default function ForgotPasswordPage() {
             </div>
             <PasswordInput
               id="password"
-              label={t("New password", "አዲስ የይለፍ ቃል")}
+              label={t("New password")}
               value={password}
               onChange={setPassword}
               autoComplete="new-password"
-              placeholder={t("At least 8 characters", "ቢያንስ 8 ቁምፊዎች")}
+              placeholder={t("At least 8 characters")}
               showPolicy
             />
             <PasswordInput
               id="confirm-password"
-              label={t("Confirm new password", "አዲሱን የይለፍ ቃል ያረጋግጡ")}
+              label={t("Confirm new password")}
               value={confirmPassword}
               onChange={setConfirmPassword}
               autoComplete="new-password"
-              placeholder={t("Type it again", "እንደገና ይጻፉት")}
+              placeholder={t("Type it again")}
             />
             <Button type="submit" size="lg" className="w-full" disabled={loading}>
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               {loading
-                ? t("Updating…", "በማዘመን ላይ…")
-                : t("Set new password", "አዲስ የይለፍ ቃል አዘጋጅ")}
+                ? t("Updating…")
+                : t("Set new password")}
             </Button>
             <div className="flex items-center justify-between gap-3 pt-1">
               <button
@@ -408,8 +394,8 @@ export default function ForgotPasswordPage() {
                 className="text-sm font-semibold text-pitch hover:underline disabled:cursor-not-allowed disabled:text-muted-foreground disabled:no-underline"
               >
                 {cooldown > 0
-                  ? t(`Resend in ${cooldown}s`, `በ${cooldown} ሰከንድ እንደገና ላክ`)
-                  : t("Resend code", "ኮዱን እንደገና ላክ")}
+                  ? t(`Resend in ${cooldown}s`)
+                  : t("Resend code")}
               </button>
               <button
                 type="button"
@@ -424,7 +410,7 @@ export default function ForgotPasswordPage() {
                 className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
               >
                 <ArrowLeft className="h-4 w-4" />
-                {t("Use a different email", "የተለየ ኢሜይል ይጠቀሙ")}
+                {t("Use a different email")}
               </button>
             </div>
           </form>
@@ -436,12 +422,12 @@ export default function ForgotPasswordPage() {
           step === "done" ? "hidden" : "mt-6 text-center text-sm text-muted-foreground"
         }
       >
-        {t("Remembered it?", "አስታወሱት?")}{" "}
+        {t("Remembered it?")}{" "}
         <Link
           href="/login"
           className="font-semibold text-pitch hover:underline active:underline"
         >
-          {t("Back to log in", "ወደ መግቢያ ተመለስ")}
+          {t("Back to log in")}
         </Link>
       </p>
     </div>

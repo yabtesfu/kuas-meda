@@ -16,22 +16,22 @@ type T = ReturnType<typeof useT>;
 
 function tableLabel(t: T, table: string) {
   switch (table) {
-    case "profiles": return t("Account", "መለያ");
-    case "fields": return t("Field", "ሜዳ");
-    case "field_images": return t("Field photo", "የሜዳ ፎቶ");
-    case "field_slots": return t("Time slot", "የሰዓት ክፍተት");
-    case "groups": return t("Group", "ቡድን");
-    case "group_members": return t("Group member", "የቡድን አባል");
-    case "group_applications": return t("Application", "ማመልከቻ");
-    case "bookings": return t("Booking", "ማስያዣ");
-    case "group_dues": return t("Dues", "ክፍያ");
-    case "ratings": return t("Player rating", "የተጫዋች ደረጃ");
-    case "field_ratings": return t("Field rating", "የሜዳ ደረጃ");
-    case "operator_ratings": return t("Operator rating", "የአንቀሳቃሽ ደረጃ");
-    case "reports": return t("Dispute", "አለመግባባት");
-    case "stories": return t("Story", "ታሪክ");
-    case "support_requests": return t("Support request", "የድጋፍ ጥያቄ");
-    case "friendships": return t("Friendship", "ጓደኝነት");
+    case "profiles": return t("Account");
+    case "fields": return t("Field");
+    case "field_images": return t("Field photo");
+    case "field_slots": return t("Time slot");
+    case "groups": return t("Group");
+    case "group_members": return t("Group member");
+    case "group_applications": return t("Application");
+    case "bookings": return t("Booking");
+    case "group_dues": return t("Dues");
+    case "ratings": return t("Player rating");
+    case "field_ratings": return t("Field rating");
+    case "operator_ratings": return t("Operator rating");
+    case "reports": return t("Dispute");
+    case "stories": return t("Story");
+    case "support_requests": return t("Support request");
+    case "friendships": return t("Friendship");
     default: return table;
   }
 }
@@ -43,14 +43,14 @@ const TABLES = [
 ];
 
 function roleLabel(t: T, role: string | null) {
-  if (role === "admin") return t("Admin", "አስተዳዳሪ");
-  if (role === "field_operator") return t("Field operator", "የሜዳ አንቀሳቃሽ");
-  if (role === "player") return t("Player", "ተጫዋች");
+  if (role === "admin") return t("Admin");
+  if (role === "field_operator") return t("Field operator");
+  if (role === "player") return t("Player");
   return null;
 }
 
 function formatValue(t: T, value: unknown) {
-  if (value === null || value === undefined || value === "") return t("empty", "ባዶ");
+  if (value === null || value === undefined || value === "") return t("empty");
   if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value)) {
     return formatDateTime(value);
   }
@@ -83,27 +83,25 @@ export default function AdminActivityClient({
   const t = useT();
   const router = useRouter();
   const actorName = actor
-    ? (page.entries.find((e) => e.actor_id === actor)?.actor_name ?? t("this person", "ይህ ሰው"))
+    ? (page.entries.find((e) => e.actor_id === actor)?.actor_name ?? t("this person"))
     : null;
 
   return (
     <DashboardShell
-      title={t("Activity log", "የእንቅስቃሴ መዝገብ")}
+      title={t("Activity log")}
       editorial
       description={t(
         "Every change to the platform's records: who made it, when, and what changed.",
-        "በመድረኩ መዝገቦች ላይ የተደረገ እያንዳንዱ ለውጥ፣ ማን እንዳደረገው፣ መቼ እና ምን እንደተቀየረ።",
       )}
       nav={adminNav}
       allow={["admin"]}
     >
       {page.needsMigration ? (
         <div className="rounded-2xl border border-dashed border-border p-10 text-center">
-          <p className="font-semibold">{t("The activity log isn't set up yet", "የእንቅስቃሴ መዝገቡ ገና አልተዘጋጀም")}</p>
+          <p className="font-semibold">{t("The activity log isn't set up yet")}</p>
           <p className="mt-1 text-sm text-muted-foreground">
             {t(
               "Run supabase/migration-audit-log.sql in the Supabase SQL editor, and changes start landing here.",
-              "supabase/migration-audit-log.sql ን በ Supabase SQL editor ውስጥ ያስኪዱ፣ ከዚያ ለውጦች እዚህ መመዝገብ ይጀምራሉ።",
             )}
           </p>
         </div>
@@ -111,12 +109,12 @@ export default function AdminActivityClient({
         <>
           <div className="flex flex-wrap items-center gap-3">
             <SelectMenu
-              aria-label={t("Record type", "የመዝገብ አይነት")}
+              aria-label={t("Record type")}
               value={table}
               onChange={(v) => router.push(href({ table: v, actor }))}
               menuMinWidth={220}
               options={[
-                { value: "", label: t("All records", "ሁሉም መዝገቦች") },
+                { value: "", label: t("All records") },
                 ...TABLES.map((name) => ({ value: name, label: tableLabel(t, name) })),
               ]}
             />
@@ -125,9 +123,9 @@ export default function AdminActivityClient({
                 href={href({ table })}
                 className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pitch"
               >
-                {t(`Changes by ${actorName}`, `በ${actorName} የተደረጉ ለውጦች`)}
+                {t(`Changes by ${actorName}`)}
                 <X className="h-3.5 w-3.5" aria-hidden />
-                <span className="sr-only">{t("Clear", "ያጽዱ")}</span>
+                <span className="sr-only">{t("Clear")}</span>
               </Link>
             )}
           </div>
@@ -142,11 +140,10 @@ export default function AdminActivityClient({
             </Card>
           ) : (
             <div className="mt-6 rounded-2xl border border-dashed border-border p-10 text-center">
-              <p className="font-semibold">{t("Nothing recorded here yet", "እዚህ እስካሁን የተመዘገበ ነገር የለም")}</p>
+              <p className="font-semibold">{t("Nothing recorded here yet")}</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 {t(
                   "Changes are recorded from the moment the log was set up.",
-                  "ለውጦች የሚመዘገቡት መዝገቡ ከተዘጋጀበት ጊዜ ጀምሮ ነው።",
                 )}
               </p>
             </div>
@@ -157,7 +154,7 @@ export default function AdminActivityClient({
               href={href({ table, actor, before: page.next })}
               className="mt-5 inline-flex rounded-full border border-border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pitch"
             >
-              {t("Older changes", "የቀደሙ ለውጦች")}&nbsp;<span aria-hidden>→</span>
+              {t("Older changes")}&nbsp;<span aria-hidden>→</span>
             </Link>
           )}
         </>
@@ -172,18 +169,18 @@ function EntryRow({ entry: e, table }: { entry: AuditEntry; table: string }) {
   const who =
     e.actor_name ??
     (e.source === "system"
-      ? t("System", "ሲስተም")
+      ? t("System")
       : e.source === "server"
-        ? t("Server", "ሰርቨር")
-        : t("A guest", "እንግዳ"));
+        ? t("Server")
+        : t("A guest"));
   const role = roleLabel(t, e.actor_role);
 
   const action =
     e.action === "insert"
-      ? { label: t("Created", "ተፈጥሯል"), icon: Plus, variant: "success" as const }
+      ? { label: t("Created"), icon: Plus, variant: "success" as const }
       : e.action === "delete"
-        ? { label: t("Deleted", "ተሰርዟል"), icon: Minus, variant: "danger" as const }
-        : { label: t("Changed", "ተቀይሯል"), icon: Pencil, variant: "outline" as const };
+        ? { label: t("Deleted"), icon: Minus, variant: "danger" as const }
+        : { label: t("Changed"), icon: Pencil, variant: "outline" as const };
   const Icon = action.icon;
 
   const changes =
@@ -228,7 +225,7 @@ function EntryRow({ entry: e, table }: { entry: AuditEntry; table: string }) {
               <span className="text-muted-foreground">{columnLabel(c.key)}: </span>
               <span className="line-through decoration-muted-foreground/60">{formatValue(t, c.from)}</span>
               <span aria-hidden> → </span>
-              <span className="sr-only"> {t("to", "ወደ")} </span>
+              <span className="sr-only"> {t("to")} </span>
               <span className="font-medium">{formatValue(t, c.to)}</span>
             </li>
           ))}
@@ -240,8 +237,8 @@ function EntryRow({ entry: e, table }: { entry: AuditEntry; table: string }) {
           <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pitch">
             <History className="h-3.5 w-3.5" aria-hidden />
             {e.action === "delete"
-              ? t("Show what was deleted", "የተሰረዘውን ያሳዩ")
-              : t("Show the new record", "አዲሱን መዝገብ ያሳዩ")}
+              ? t("Show what was deleted")
+              : t("Show the new record")}
           </summary>
           <dl className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1 rounded-xl bg-muted/60 p-3 sm:grid-cols-[auto_minmax(0,1fr)]">
             {Object.entries(record).map(([key, value]) => (

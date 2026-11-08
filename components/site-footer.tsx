@@ -6,7 +6,7 @@ import { useSession } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import type { UserRole } from "@/types/database";
 
-type Column = { title: string; titleAm: string; links: { href: string; label: string; labelAm: string }[] };
+type Column = { title: string; links: { href: string; label: string; }[] };
 
 /**
  * The footer follows the same rule as the header: it only ever offers links the
@@ -17,30 +17,27 @@ type Column = { title: string; titleAm: string; links: { href: string; label: st
 const GUEST_COLUMNS: Column[] = [
   {
     title: "Explore",
-    titleAm: "ያስሱ",
     links: [
-      { href: "/fields", label: "Browse fields", labelAm: "ሜዳዎችን ይመልከቱ" },
-      { href: "/groups", label: "Open groups", labelAm: "ክፍት ቡድኖች" },
-      { href: "/about", label: "About", labelAm: "ስለ እኛ" },
-      { href: "/support", label: "Support", labelAm: "ድጋፍ" },
+      { href: "/fields", label: "Browse fields", },
+      { href: "/groups", label: "Open groups", },
+      { href: "/about", label: "About", },
+      { href: "/support", label: "Support", },
     ],
   },
   {
     title: "Account",
-    titleAm: "መለያ",
     links: [
-      { href: "/signup", label: "Get started", labelAm: "ይጀምሩ" },
-      { href: "/login", label: "Log in", labelAm: "ይግቡ" },
-      { href: "/forgot-password", label: "Forgot password", labelAm: "የይለፍ ቃል ረሱ" },
+      { href: "/signup", label: "Get started", },
+      { href: "/login", label: "Log in", },
+      { href: "/forgot-password", label: "Forgot password", },
     ],
   },
   {
     title: "Play",
-    titleAm: "ይጫወቱ",
     links: [
-      { href: "/fields", label: "Find a time slot", labelAm: "የሰዓት ክፍተት ያግኙ" },
-      { href: "/groups", label: "Join a game", labelAm: "ጨዋታ ይቀላቀሉ" },
-      { href: "/support", label: "Help center", labelAm: "የእገዛ ማዕከል" },
+      { href: "/fields", label: "Find a time slot", },
+      { href: "/groups", label: "Join a game", },
+      { href: "/support", label: "Help center", },
     ],
   },
 ];
@@ -48,28 +45,25 @@ const GUEST_COLUMNS: Column[] = [
 const PLAYER_COLUMNS: Column[] = [
   {
     title: "Play",
-    titleAm: "ይጫወቱ",
     links: [
-      { href: "/fields", label: "Browse fields", labelAm: "ሜዳዎችን ይመልከቱ" },
-      { href: "/groups", label: "Open groups", labelAm: "ክፍት ቡድኖች" },
-      { href: "/groups/create", label: "Create a group", labelAm: "ቡድን ይፍጠሩ" },
+      { href: "/fields", label: "Browse fields", },
+      { href: "/groups", label: "Open groups", },
+      { href: "/groups/create", label: "Create a group", },
     ],
   },
   {
     title: "You",
-    titleAm: "እርስዎ",
     links: [
-      { href: "/dashboard/player", label: "Dashboard", labelAm: "ዳሽቦርድ" },
-      { href: "/applications", label: "My applications", labelAm: "ማመልከቻዎቼ" },
-      { href: "/profile", label: "Profile", labelAm: "መገለጫ" },
+      { href: "/dashboard/player", label: "Dashboard", },
+      { href: "/dashboard/player/matches?tab=applications", label: "My applications", },
+      { href: "/profile", label: "Profile", },
     ],
   },
   {
     title: "Help",
-    titleAm: "እገዛ",
     links: [
-      { href: "/about", label: "About", labelAm: "ስለ እኛ" },
-      { href: "/support", label: "Support", labelAm: "ድጋፍ" },
+      { href: "/about", label: "About", },
+      { href: "/support", label: "Support", },
     ],
   },
 ];
@@ -77,49 +71,43 @@ const PLAYER_COLUMNS: Column[] = [
 const OPERATOR_COLUMNS: Column[] = [
   {
     title: "Your fields",
-    titleAm: "ሜዳዎችዎ",
     links: [
-      { href: "/dashboard/operator", label: "My fields", labelAm: "የእኔ ሜዳዎች" },
-      { href: "/dashboard/operator/groups", label: "Groups & dues", labelAm: "ቡድኖች እና ክፍያ" },
-      { href: "/dashboard/operator/reports", label: "Escalations", labelAm: "ሪፖርቶች" },
+      { href: "/dashboard/operator", label: "My fields", },
+      { href: "/dashboard/operator/groups", label: "Groups & dues", },
+      { href: "/dashboard/operator/reports", label: "Escalations", },
     ],
   },
   {
     title: "You",
-    titleAm: "እርስዎ",
-    links: [{ href: "/profile", label: "Profile", labelAm: "መገለጫ" }],
+    links: [{ href: "/profile", label: "Profile", }],
   },
   {
     title: "Help",
-    titleAm: "እገዛ",
-    links: [{ href: "/support", label: "Support", labelAm: "ድጋፍ" }],
+    links: [{ href: "/support", label: "Support", }],
   },
 ];
 
 const ADMIN_COLUMNS: Column[] = [
   {
     title: "Platform",
-    titleAm: "መድረክ",
     links: [
-      { href: "/dashboard/admin", label: "Overview", labelAm: "አጠቃላይ እይታ" },
-      { href: "/dashboard/admin/operators", label: "Field operators", labelAm: "የሜዳ አንቀሳቃሾች" },
-      { href: "/dashboard/admin/fields", label: "Fields", labelAm: "ሜዳዎች" },
+      { href: "/dashboard/admin", label: "Overview", },
+      { href: "/dashboard/admin/operators", label: "Field operators", },
+      { href: "/dashboard/admin/fields", label: "Fields", },
     ],
   },
   {
     title: "People",
-    titleAm: "ሰዎች",
     links: [
-      { href: "/dashboard/admin/users", label: "Users", labelAm: "ተጠቃሚዎች" },
-      { href: "/dashboard/admin/reports", label: "Disputes", labelAm: "አለመግባባቶች" },
+      { href: "/dashboard/admin/users", label: "Users", },
+      { href: "/dashboard/admin/reports", label: "Disputes", },
     ],
   },
   {
     title: "You",
-    titleAm: "እርስዎ",
     links: [
-      { href: "/profile", label: "Profile", labelAm: "መገለጫ" },
-      { href: "/support", label: "Support", labelAm: "ድጋፍ" },
+      { href: "/profile", label: "Profile", },
+      { href: "/support", label: "Support", },
     ],
   },
 ];
@@ -151,19 +139,18 @@ export function SiteFooter() {
             <p className="mt-4 text-sm leading-6 opacity-60">
               {t(
                 "Find nearby football fields, join open groups, and book fair time slots across Addis Ababa. Built for players, organizers, and field operators.",
-                "በአዲስ አበባ ውስጥ በአቅራቢያዎ ያሉ የእግር ኳስ ሜዳዎችን ያግኙ፣ ክፍት ቡድኖችን ይቀላቀሉ፣ ፍትሃዊ የሰዓት ክፍተቶችን ያስይዙ። ለተጫዋቾች፣ ለአዘጋጆች እና ለሜዳ አንቀሳቃሾች የተሰራ።",
               )}
             </p>
           </div>
 
           {columns.map((column) => (
             <div key={column.title}>
-              <h2 className="site-footer-heading">{t(column.title, column.titleAm)}</h2>
+              <h2 className="site-footer-heading">{t(column.title)}</h2>
               <ul className="mt-4 space-y-2.5 text-sm">
                 {column.links.map((link) => (
                   <li key={`${column.title}-${link.label}`}>
                     <Link href={link.href} className="site-footer-link">
-                      {t(link.label, link.labelAm)}
+                      {t(link.label)}
                     </Link>
                   </li>
                 ))}
@@ -176,21 +163,21 @@ export function SiteFooter() {
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span>© 2026 Kuas Meda.</span>
             <span aria-hidden>·</span>
-            <span>{t("All rights reserved.", "መብቱ በህግ የተጠበቀ ነው።")}</span>
+            <span>{t("All rights reserved.")}</span>
             <span aria-hidden>·</span>
-            <span>{t("Built for Addis Ababa.", "ለአዲስ አበባ የተሰራ።")}</span>
+            <span>{t("Built for Addis Ababa.")}</span>
             <span aria-hidden>·</span>
             <Link href="/privacy" className="site-footer-link">
-              {t("Privacy", "ግላዊነት")}
+              {t("Privacy")}
             </Link>
             <span aria-hidden>·</span>
             <Link href="/terms" className="site-footer-link">
-              {t("Terms", "ውሎች")}
+              {t("Terms")}
             </Link>
           </p>
           <div className="site-footer-social">
             <a href="mailto:ethiookuasmeda@gmail.com">
-              {t("Contact us @", "ያግኙን @")} ethiookuasmeda@gmail.com
+              {t("Contact us @")} ethiookuasmeda@gmail.com
             </a>
           </div>
         </div>

@@ -93,9 +93,9 @@ export function MapLinkInput({
   return (
     <div className="sm:col-span-2">
       <Label htmlFor={id}>
-        {t("Location link", "የካርታ አገናኝ")}{" "}
+        {t("Location link")}{" "}
         <span className="font-normal text-muted-foreground">
-          {t("Google Maps, Apple Maps or OSM", "Google Maps, Apple Maps ወይም OSM")}
+          {t("Google Maps, Apple Maps or OSM")}
         </span>
       </Label>
       <Input
@@ -115,7 +115,7 @@ export function MapLinkInput({
       {status === "checking" && (
         <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          {t("Looking up the location…", "አካባቢው በመፈለግ ላይ…")}
+          {t("Looking up the location…")}
         </p>
       )}
 
@@ -125,7 +125,7 @@ export function MapLinkInput({
           className="mt-2 flex items-center gap-1.5 text-sm text-red-600 dark:text-red-400"
         >
           <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-          {t("Location not found on map.", "አካባቢው በካርታው ላይ አልተገኘም።")}
+          {t("Location not found on map.")}
         </p>
       )}
 
@@ -133,10 +133,10 @@ export function MapLinkInput({
         <div className="mt-3">
           <p className="mb-2 flex items-center gap-1.5 text-sm text-pitch dark:text-pitch-light">
             <MapPin className="h-3.5 w-3.5" />
-            {t("Pinned at", "የተመረጠው ቦታ")} {pointState.lat.toFixed(6)}, {pointState.lng.toFixed(6)}
+            {t("Pinned at")} {pointState.lat.toFixed(6)}, {pointState.lng.toFixed(6)}
           </p>
           <iframe
-            title={t("Pinned location preview", "የተመረጠው ቦታ ቅድመ እይታ")}
+            title={t("Pinned location preview")}
             src={`https://maps.google.com/maps?q=${pointState.lat},${pointState.lng}&z=16&output=embed`}
             className="h-56 w-full rounded-xl border border-border"
             loading="lazy"

@@ -59,15 +59,13 @@ export default function OperatorGroupsClient({
     <>
     <OpPageHeader
       titleEn="Groups & dues"
-      titleAm="ቡድኖች እና ክፍያ"
       description={t(
         "Every squad playing on your fields, and who has paid their share this month.",
-        "በሜዳዎችዎ ላይ የሚጫወት እያንዳንዱ ቡድን፣ እና በዚህ ወር ድርሻውን የከፈለ ማን እንደሆነ።",
       )}
       actions={
         <div>
           <Label htmlFor="month" className="text-xs">
-            {t("Billing month", "የክፍያ ወር")}
+            {t("Billing month")}
           </Label>
           <Select
             id="month"
@@ -86,10 +84,10 @@ export default function OperatorGroupsClient({
       }
     />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label={t("Groups", "ቡድኖች")} value={groups.length} icon={Users} />
-        <StatCard label={t("Active players", "ንቁ ተጫዋቾች")} value={totalPlayers} icon={Users} />
-        <StatCard label={t("Paid this month", "በዚህ ወር የከፈሉ")} value={totalPaid} icon={Wallet} />
-        <StatCard label={t("Still unpaid", "ያልከፈሉ")} value={totalUnpaid} icon={AlertCircle} />
+        <StatCard label={t("Groups")} value={groups.length} icon={Users} />
+        <StatCard label={t("Active players")} value={totalPlayers} icon={Users} />
+        <StatCard label={t("Paid this month")} value={totalPaid} icon={Wallet} />
+        <StatCard label={t("Still unpaid")} value={totalUnpaid} icon={AlertCircle} />
       </div>
 
       {totalUnpaid > 0 && (
@@ -98,7 +96,6 @@ export default function OperatorGroupsClient({
           <span>
             {t(
               `${totalUnpaid} player${totalUnpaid > 1 ? "s have" : " has"} not paid for ${formatMonth(period)}. A group can be settled as a whole while one member still owes: that member is the one you can remove.`,
-              `${totalUnpaid} ተጫዋች ለ${formatMonth(period)} አልከፈለም። ቡድኑ በአጠቃላይ ተከፍሎ አንድ አባል ሊቀረው ይችላል፣ ማስወገድ የሚችሉት እሱን ነው።`,
             )}
           </span>
         </div>
@@ -109,11 +106,10 @@ export default function OperatorGroupsClient({
           groups.map((g) => <GroupCardRow key={g.group.id} data={g} period={period} />)
         ) : (
           <div className="rounded-2xl border border-dashed border-border p-10 text-center">
-            <p className="font-semibold">{t("No groups yet", "እስካሁን ቡድን የለም")}</p>
+            <p className="font-semibold">{t("No groups yet")}</p>
             <p className="mt-1 text-sm text-muted-foreground">
               {t(
                 "When players create a group on one of your fields, their squad and dues appear here.",
-                "ተጫዋቾች በሜዳዎችዎ ላይ ቡድን ሲፈጥሩ፣ ቡድናቸው እና ክፍያቸው እዚህ ይታያል።",
               )}
             </p>
           </div>
@@ -139,17 +135,17 @@ function GroupCardRow({ data, period }: { data: OperatorGroup; period: string })
               </span>
               <span className="flex items-center gap-1">
                 <Wallet className="h-3.5 w-3.5" />
-                {t("Monthly per player", "ወርሃዊ በተጫዋች")}:{" "}
+                {t("Monthly per player")}:{" "}
                 {formatBirr(field.monthly_fee_per_player)}
               </span>
             </p>
           </div>
           <div className="flex items-center gap-2">
             <Badge variant="success">
-              {t(`${paidCount} paid`, `${paidCount} ከፍለዋል`)}
+              {t(`${paidCount} paid`)}
             </Badge>
             <Badge variant={unpaidCount > 0 ? "danger" : "muted"}>
-              {t(`${unpaidCount} unpaid`, `${unpaidCount} አልከፈሉም`)}
+              {t(`${unpaidCount} unpaid`)}
             </Badge>
           </div>
         </div>
@@ -167,7 +163,7 @@ function GroupCardRow({ data, period }: { data: OperatorGroup; period: string })
             ))
           ) : (
             <p className="text-sm text-muted-foreground">
-              {t("No players in this squad yet.", "በዚህ ቡድን ውስጥ እስካሁን ተጫዋች የለም።")}
+              {t("No players in this squad yet.")}
             </p>
           )}
         </div>
@@ -217,16 +213,16 @@ function PlayerRow({
           </span>
           <div className="min-w-0">
             <p className="flex items-center gap-1.5 font-semibold">
-              {player?.full_name ?? t("Unknown player", "ያልታወቀ ተጫዋች")}
+              {player?.full_name ?? t("Unknown player")}
               {member.role_in_group === "captain" && (
                 <Crown className="h-3.5 w-3.5 text-amber-500" />
               )}
               {removed && (
-                <Badge variant="muted">{t("Removed", "ተወግዷል")}</Badge>
+                <Badge variant="muted">{t("Removed")}</Badge>
               )}
             </p>
             <p className="text-xs text-muted-foreground">
-              {player?.username ? `@${player.username}` : t("Member", "አባል")}
+              {player?.username ? `@${player.username}` : t("Member")}
               {due?.status === "paid" && ` · ${formatBirr(due.amount)}`}
             </p>
           </div>
@@ -262,8 +258,8 @@ function PlayerRow({
                     <Check className="h-4 w-4" />
                   )}
                   {status === "paid"
-                    ? t("Mark unpaid", "አልከፈለም ይበሉ")
-                    : t("Mark paid", "ከፍሏል ይበሉ")}
+                    ? t("Mark unpaid")
+                    : t("Mark paid")}
                 </Button>
               </form>
 
@@ -279,9 +275,9 @@ function PlayerRow({
                     size="sm"
                     variant="ghost"
                     disabled={duesPending}
-                    title={t("Waive this month for this player", "ለዚህ ተጫዋች ይህን ወር ይተዉ")}
+                    title={t("Waive this month for this player")}
                   >
-                    <CircleSlash className="h-4 w-4" /> {t("Waive", "ተው")}
+                    <CircleSlash className="h-4 w-4" /> {t("Waive")}
                   </Button>
                 </form>
               )}
@@ -291,7 +287,7 @@ function PlayerRow({
                 variant="outline"
                 onClick={() => setShowRemove((v) => !v)}
               >
-                <UserMinus className="h-4 w-4" /> {t("Remove", "አስወግድ")}
+                <UserMinus className="h-4 w-4" /> {t("Remove")}
               </Button>
             </>
           )}
@@ -305,7 +301,7 @@ function PlayerRow({
                 startTransition(() => reinstatePlayer(groupId, member.player_id))
               }
             >
-              <Undo2 className="h-4 w-4" /> {t("Reinstate", "መልስ")}
+              <Undo2 className="h-4 w-4" /> {t("Reinstate")}
             </Button>
           )}
         </div>
@@ -324,7 +320,7 @@ function PlayerRow({
 
       {removed && member.removal_reason && (
         <p className="mt-2 text-xs text-muted-foreground">
-          <span className="font-semibold">{t("Reason", "ምክንያት")}:</span>{" "}
+          <span className="font-semibold">{t("Reason")}:</span>{" "}
           {member.removal_reason}
         </p>
       )}
@@ -334,7 +330,7 @@ function PlayerRow({
           <input type="hidden" name="group_id" value={groupId} />
           <input type="hidden" name="player_id" value={member.player_id} />
           <Label htmlFor={`rm-${member.id}`} className="text-xs">
-            {t("Why are they being removed?", "ለምን እየተወገዱ ነው?")}
+            {t("Why are they being removed?")}
           </Label>
           <Textarea
             id={`rm-${member.id}`}
@@ -342,19 +338,17 @@ function PlayerRow({
             required
             placeholder={t(
               "e.g. Has not paid this month's fee after two reminders.",
-              "ለምሳሌ ከሁለት ማስታወሻዎች በኋላ የዚህን ወር ክፍያ አልከፈሉም።",
             )}
           />
           <p className="mt-1.5 text-xs text-muted-foreground">
             {t(
               "The squad and the admins can both see this reason.",
-              "ቡድኑም አስተዳዳሪዎችም ይህን ምክንያት ማየት ይችላሉ።",
             )}
           </p>
           <div className="mt-2 flex gap-2">
             <Button type="submit" size="sm" disabled={removePending}>
               {removePending && <Loader2 className="h-4 w-4 animate-spin" />}
-              {t("Confirm removal", "ማስወገዱን አረጋግጥ")}
+              {t("Confirm removal")}
             </Button>
             <Button
               type="button"
@@ -362,7 +356,7 @@ function PlayerRow({
               variant="ghost"
               onClick={() => setShowRemove(false)}
             >
-              {t("Cancel", "ይቅር")}
+              {t("Cancel")}
             </Button>
           </div>
         </form>

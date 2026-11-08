@@ -81,20 +81,20 @@ export function PhoneMock({ playing = true }: { playing?: boolean }) {
   const fields = [
     {
       name: "Gerji Turf Ground",
-      meta: t("5-a-side · 1,200 Br/hr", "5 ተጫዋች · 1,200 ብር/ሰዓት"),
-      slots: t("2 slots open", "2 ክፍት ሰዓቶች"),
+      meta: t("5-a-side · 1,200 Br/hr"),
+      slots: t("2 slots open"),
       img: grass("#7fa05a", "#3f5c33"),
     },
     {
       name: "Summit Football Hub",
-      meta: t("7-a-side · 1,800 Br/hr", "7 ተጫዋች · 1,800 ብር/ሰዓት"),
-      slots: t("3 slots open", "3 ክፍት ሰዓቶች"),
+      meta: t("7-a-side · 1,800 Br/hr"),
+      slots: t("3 slots open"),
       img: grass("#8fae66", "#48653a"),
     },
     {
       name: "CMC Football Pitch",
-      meta: t("11-a-side · 1,400 Br/hr", "11 ተጫዋች · 1,400 ብር/ሰዓት"),
-      slots: t("1 slot open", "1 ክፍት ሰዓት"),
+      meta: t("11-a-side · 1,400 Br/hr"),
+      slots: t("1 slot open"),
       img: grass("#74964f", "#36502c"),
     },
   ];
@@ -102,14 +102,14 @@ export function PhoneMock({ playing = true }: { playing?: boolean }) {
   const groups = [
     {
       name: "Weekend Warriors",
-      meta: t("7-a-side · Mixed", "7 ተጫዋች · ድብልቅ"),
-      time: t("Tomorrow · 5:00 PM", "ነገ · 5:00"),
+      meta: t("7-a-side · Mixed"),
+      time: t("Tomorrow · 5:00 PM"),
       img: grass("#8fae66", "#48653a"),
     },
     {
       name: "Morning Kickers",
-      meta: t("5-a-side · Casual", "5 ተጫዋች · ተራ"),
-      time: t("Sat · 8:00 AM", "ቅዳሜ · 8:00"),
+      meta: t("5-a-side · Casual"),
+      time: t("Sat · 8:00 AM"),
       img: grass("#7fa05a", "#3f5c33"),
     },
   ];
@@ -117,21 +117,21 @@ export function PhoneMock({ playing = true }: { playing?: boolean }) {
   const rated = [
     {
       name: "Meskel Flower Mini Pitch",
-      meta: t("5-a-side · 1.2 km", "5 ተጫዋች · 1.2 ኪ.ሜ"),
+      meta: t("5-a-side · 1.2 km"),
       stars: "4.8",
       count: "(128)",
       img: grass("#7fa05a", "#3f5c33"),
     },
     {
       name: "Lideta Community Pitch",
-      meta: t("7-a-side · 2.4 km", "7 ተጫዋች · 2.4 ኪ.ሜ"),
+      meta: t("7-a-side · 2.4 km"),
       stars: "4.7",
       count: "(96)",
       img: grass("#8fae66", "#48653a"),
     },
     {
       name: "Piassa Rooftop Court",
-      meta: t("11-a-side · 3.1 km", "11 ተጫዋች · 3.1 ኪ.ሜ"),
+      meta: t("11-a-side · 3.1 km"),
       stars: "4.6",
       count: "(74)",
       img: grass("#74964f", "#36502c"),
@@ -139,10 +139,10 @@ export function PhoneMock({ playing = true }: { playing?: boolean }) {
   ];
 
   const tabs = [
-    { label: t("Home", "መነሻ"), icon: Home, on: true },
-    { label: t("Bookings", "ማስያዣ"), icon: CalendarDays, on: false },
-    { label: t("Groups", "ቡድኖች"), icon: Users, on: false },
-    { label: t("Profile", "መገለጫ"), icon: User, on: false },
+    { label: t("Home"), icon: Home, on: true },
+    { label: t("Bookings"), icon: CalendarDays, on: false },
+    { label: t("Groups"), icon: Users, on: false },
+    { label: t("Profile"), icon: User, on: false },
   ];
 
   return (
@@ -165,22 +165,22 @@ export function PhoneMock({ playing = true }: { playing?: boolean }) {
                 </span>
               </div>
               <div className={styles.heroTitle}>
-                {t("Play more.", "የበለጠ ይጫወቱ።")}
+                {t("Play more.")}
                 <br />
-                {t("Play together.", "አብረው ይጫወቱ።")}
+                {t("Play together.")}
               </div>
               <div className={styles.search}>
                 <Search strokeWidth={2.4} />
-                {t("Search fields, areas, or clubs", "ሜዳ፣ አካባቢ ወይም ክለብ ይፈልጉ")}
+                {t("Search fields, areas, or groups")}
               </div>
             </div>
 
             <div className={styles.feedBody}>
               <div className={styles.sectionHead}>
                 <span className={styles.sectionTitle}>
-                  {t("Nearby fields", "ቅርብ ሜዳዎች")}
+                  {t("Nearby fields")}
                 </span>
-                <span className={styles.seeAll}>{t("See all", "ሁሉንም")}</span>
+                <span className={styles.seeAll}>{t("See all")}</span>
               </div>
               <div className={styles.cardRow}>
                 {fields.map((field) => (
@@ -197,19 +197,19 @@ export function PhoneMock({ playing = true }: { playing?: boolean }) {
 
               <div className={`${styles.sectionHead} ${styles.gap}`}>
                 <span className={styles.sectionTitle}>
-                  {t("Upcoming bookings", "የሚመጡ ማስያዣዎች")}
+                  {t("Upcoming bookings")}
                 </span>
-                <span className={styles.seeAll}>{t("See all", "ሁሉንም")}</span>
+                <span className={styles.seeAll}>{t("See all")}</span>
               </div>
               <div className={styles.booking}>
                 <div className={styles.date}>
                   <span className={styles.dateDay}>24</span>
-                  <span className={styles.dateMonth}>{t("MAY", "ግንቦት")}</span>
+                  <span className={styles.dateMonth}>{t("MAY")}</span>
                 </div>
                 <div className={styles.grow}>
                   <div className={styles.rowTitle}>Summit Football Hub</div>
                   <div className={styles.rowMeta}>
-                    {t("7-a-side · 6:00 PM to 7:00 PM", "7 ተጫዋች · ከ6:00 እስከ 7:00")}
+                    {t("7-a-side · 6:00 PM to 7:00 PM")}
                   </div>
                   <div className={styles.avatars}>
                     <span />
@@ -218,14 +218,14 @@ export function PhoneMock({ playing = true }: { playing?: boolean }) {
                     <span>+2</span>
                   </div>
                 </div>
-                <span className={styles.pill}>{t("Confirmed", "ተረጋግጧል")}</span>
+                <span className={styles.pill}>{t("Confirmed")}</span>
               </div>
 
               <div className={`${styles.sectionHead} ${styles.gap}`}>
                 <span className={styles.sectionTitle}>
-                  {t("Open groups", "ክፍት ቡድኖች")}
+                  {t("Open groups")}
                 </span>
-                <span className={styles.seeAll}>{t("See all", "ሁሉንም")}</span>
+                <span className={styles.seeAll}>{t("See all")}</span>
               </div>
               <div className={styles.list}>
                 {groups.map((group) => (
@@ -236,14 +236,14 @@ export function PhoneMock({ playing = true }: { playing?: boolean }) {
                       <div className={styles.rowMeta}>{group.meta}</div>
                       <div className={styles.rowMeta}>{group.time}</div>
                     </div>
-                    <span className={styles.join}>{t("Join", "ተቀላቀል")}</span>
+                    <span className={styles.join}>{t("Join")}</span>
                   </div>
                 ))}
               </div>
 
               <div className={`${styles.sectionHead} ${styles.gap}`}>
-                <span className={styles.sectionTitle}>{t("Top rated", "ከፍተኛ ደረጃ")}</span>
-                <span className={styles.seeAll}>{t("See all", "ሁሉንም")}</span>
+                <span className={styles.sectionTitle}>{t("Top rated")}</span>
+                <span className={styles.seeAll}>{t("See all")}</span>
               </div>
               <div className={styles.list}>
                 {rated.map((field) => (
@@ -265,14 +265,13 @@ export function PhoneMock({ playing = true }: { playing?: boolean }) {
               </div>
 
               <div className={styles.invite}>
-                <div className={styles.inviteTitle}>{t("Bring your team", "ቡድንዎን ያምጡ")}</div>
+                <div className={styles.inviteTitle}>{t("Bring your team")}</div>
                 <div className={styles.inviteBody}>
                   {t(
                     "Invite friends and split the booking automatically.",
-                    "ጓደኞችን ይጋብዙ እና ማስያዣውን በራስ ሰር ይከፋፈሉ።",
                   )}
                 </div>
-                <span className={styles.inviteBtn}>{t("Invite friends", "ጓደኞችን ይጋብዙ")}</span>
+                <span className={styles.inviteBtn}>{t("Invite friends")}</span>
               </div>
             </div>
           </div>

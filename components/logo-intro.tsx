@@ -135,7 +135,6 @@ export function LogoIntro() {
         <div className="km-intro__word">
           Kuas<span className="text-pitch">Meda</span>
         </div>
-        <div className="km-intro__am font-ethiopic">ኳስ ሜዳ</div>
       </div>
     </div>
   );

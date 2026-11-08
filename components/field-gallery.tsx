@@ -55,13 +55,13 @@ export function FieldGallery({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={t("Open photo full screen", "ፎቶውን ሙሉ ማያ ገጽ ይክፈቱ")}
+        aria-label={t("Open photo full screen")}
         className="group relative block aspect-[16/9] w-full cursor-zoom-in overflow-hidden rounded-2xl bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pitch focus-visible:ring-offset-2"
       >
         <Image
           key={current}
           src={current}
-          alt={t(`${name} photo ${active + 1}`, `${name} ፎቶ ${active + 1}`)}
+          alt={t(`${name} photo ${active + 1}`)}
           fill
           draggable={false}
           sizes="(max-width: 1024px) 100vw, 60vw"
@@ -85,7 +85,7 @@ export function FieldGallery({
               key={url}
               type="button"
               onClick={() => setActive(index)}
-              aria-label={t(`Show photo ${index + 1}`, `ፎቶ ${index + 1} አሳይ`)}
+              aria-label={t(`Show photo ${index + 1}`)}
               aria-current={index === active}
               className={cn(
                 "relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 transition-all",

@@ -45,7 +45,7 @@ export function ApplicantActions({
           ) : (
             <Check className="h-3.5 w-3.5" />
           )}
-          {t("Accept", "ተቀበል")}
+          {t("Accept")}
         </button>
         <button
           type="button"
@@ -54,7 +54,7 @@ export function ApplicantActions({
           onClick={reject}
         >
           <X className="h-3.5 w-3.5" />
-          {t("Reject", "ውድቅ")}
+          {t("Reject")}
         </button>
       </div>
     );
@@ -64,10 +64,10 @@ export function ApplicantActions({
     <div className="flex items-center gap-2">
       <Button size="sm" disabled={pending} onClick={accept}>
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}{" "}
-        {t("Accept", "ተቀበል")}
+        {t("Accept")}
       </Button>
       <Button size="sm" variant="outline" disabled={pending} onClick={reject}>
-        <X className="h-4 w-4" /> {t("Reject", "ውድቅ")}
+        <X className="h-4 w-4" /> {t("Reject")}
       </Button>
     </div>
   );

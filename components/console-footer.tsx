@@ -26,7 +26,7 @@ export function ConsoleFooter({ href }: { href: string }) {
           </span>
         </Link>
         <p className="pk-footbar__line">
-          © 2026 Kuas Meda. · {t("All rights reserved.", "መብቱ በህግ የተጠበቀ ነው።")}
+          © 2026 Kuas Meda. · {t("All rights reserved.")}
         </p>
       </div>
       <div className="pk-footbar__end">
@@ -44,8 +44,8 @@ export function ConsoleFooter({ href }: { href: string }) {
             href="https://www.google.com/search?q=Kuas+Meda+site%3Akuas-meda.yabtesfu.workers.dev"
             target="_blank"
             rel="noopener"
-            aria-label={t("Kuas Meda on Google", "Kuas Meda በጉግል ላይ")}
-            title={t("Kuas Meda on Google", "Kuas Meda በጉግል ላይ")}
+            aria-label={t("Kuas Meda on Google")}
+            title={t("Kuas Meda on Google")}
           >
             <GoogleGlyph />
           </a>
@@ -62,7 +62,7 @@ export function ConsoleFooter({ href }: { href: string }) {
             <Mail className="h-[18px] w-[18px]" />
           </a>
         </div>
-        <p className="pk-footbar__built">{t("Built for Addis Ababa.", "ለአዲስ አበባ የተሰራ።")}</p>
+        <p className="pk-footbar__built">{t("Built for Addis Ababa.")}</p>
       </div>
     </footer>
   );

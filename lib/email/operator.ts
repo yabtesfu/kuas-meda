@@ -73,7 +73,7 @@ function shell({
 <tr><td align="center" style="padding:40px 16px 24px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
 <tr><td align="center" style="padding:0 0 24px;">
-<a href="${SITE}" style="text-decoration:none;"><img src="${SITE}/email/kuasmeda-logo-badge.png" width="210" height="71" alt="KuasMeda ኳስ ሜዳ" style="display:block;border:0;"></a>
+<a href="${SITE}" style="text-decoration:none;"><img src="${SITE}/email/kuasmeda-logo-badge.png" width="210" height="71" alt="KuasMeda" style="display:block;border:0;"></a>
 </td></tr>
 <tr><td class="em-card" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border:1px solid #E4EAE7;border-radius:22px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">

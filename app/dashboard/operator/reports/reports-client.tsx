@@ -37,25 +37,23 @@ export default function OperatorReportsClient({
 
   const actionLabel = (a: string) =>
     a === "warning"
-      ? t("Warning issued", "ማስጠንቀቂያ ተሰጥቷል")
+      ? t("Warning issued")
       : a === "banned_user"
-        ? t("Player banned", "ተጫዋች ታግዷል")
+        ? t("Player banned")
         : a === "dismissed"
-          ? t("Dismissed", "ውድቅ ተደርጓል")
-          : t("No action", "እርምጃ የለም");
+          ? t("Dismissed")
+          : t("No action");
 
   return (
     <>
     <OpPageHeader
       titleEn="Escalations"
-      titleAm="ወደ አስተዳዳሪ የቀረቡ"
       description={t(
         "Report a conflict on your pitch to an admin. You don't decide the outcome: they do.",
-        "በሜዳዎ ላይ የተፈጠረን አለመግባባት ለአስተዳዳሪ ያሳውቁ። ውጤቱን የሚወስኑት እርስዎ ሳይሆኑ እነሱ ናቸው።",
       )}
       actions={
         <Button onClick={() => setShowForm((v) => !v)}>
-          <ShieldAlert className="h-4 w-4" /> {t("Report an incident", "ክስተት ያሳውቁ")}
+          <ShieldAlert className="h-4 w-4" /> {t("Report an incident")}
         </Button>
       }
     />
@@ -63,12 +61,11 @@ export default function OperatorReportsClient({
         <Card className="border-pitch">
           <CardContent className="p-5">
             <h2 className="text-lg font-bold">
-              {t("Report to an admin", "ለአስተዳዳሪ ያሳውቁ")}
+              {t("Report to an admin")}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {t(
                 "Use this for fights, insults, or repeated bad behaviour on your field. An admin reviews it and decides whether to warn or ban the player.",
-                "ይህን ለጠብ፣ ለስድብ ወይም በሜዳዎ ላይ ለሚደጋገም መጥፎ ባህሪ ይጠቀሙ። አስተዳዳሪ ገምግሞ ተጫዋቹን ማስጠንቀቅ ወይም ማገድ እንዳለበት ይወስናል።",
               )}
             </p>
 
@@ -91,7 +88,7 @@ export default function OperatorReportsClient({
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <Label htmlFor="rep-player">{t("Player involved", "የተሳተፈ ተጫዋች")}</Label>
+                  <Label htmlFor="rep-player">{t("Player involved")}</Label>
                   <Select
                     id="rep-player"
                     name="player_id"
@@ -106,7 +103,7 @@ export default function OperatorReportsClient({
                       }
                     }}
                   >
-                    <option value="">{t("Choose a player…", "ተጫዋች ይምረጡ…")}</option>
+                    <option value="">{t("Choose a player…")}</option>
                     {players.map((p) => (
                       <option
                         key={`${p.groupId}:${p.player.id}`}
@@ -122,33 +119,30 @@ export default function OperatorReportsClient({
                     <p className="mt-1.5 text-xs text-muted-foreground">
                       {t(
                         "No players on your fields yet.",
-                        "እስካሁን በሜዳዎችዎ ላይ ተጫዋች የለም።",
                       )}
                     </p>
                   )}
                 </div>
                 <div>
-                  <Label htmlFor="rep-reason">{t("What happened?", "ምን ተፈጠረ?")}</Label>
+                  <Label htmlFor="rep-reason">{t("What happened?")}</Label>
                   <Input
                     id="rep-reason"
                     name="reason"
                     required
                     placeholder={t(
                       "e.g. Fight during the match",
-                      "ለምሳሌ በጨዋታ ወቅት ጠብ",
                     )}
                   />
                 </div>
               </div>
 
               <div>
-                <Label htmlFor="rep-desc">{t("Details", "ዝርዝር")}</Label>
+                <Label htmlFor="rep-desc">{t("Details")}</Label>
                 <Textarea
                   id="rep-desc"
                   name="description"
                   placeholder={t(
                     "Describe what you saw, when, and who else was involved.",
-                    "ያዩትን፣ መቼ እንደሆነ እና ሌላ ማን እንደተሳተፈ ይግለጹ።",
                   )}
                 />
               </div>
@@ -160,10 +154,10 @@ export default function OperatorReportsClient({
                   ) : (
                     <Send className="h-4 w-4" />
                   )}
-                  {t("Send to admin", "ለአስተዳዳሪ ላክ")}
+                  {t("Send to admin")}
                 </Button>
                 <Button type="button" variant="ghost" onClick={() => setShowForm(false)}>
-                  {t("Close", "ዝጋ")}
+                  {t("Close")}
                 </Button>
               </div>
             </form>
@@ -173,7 +167,7 @@ export default function OperatorReportsClient({
 
       <section className="mt-8">
         <h2 className="mb-4 text-xl font-bold">
-          {t("What you've reported", "ያሳወቁት")} ({reports.length})
+          {t("What you've reported")} ({reports.length})
         </h2>
         {reports.length > 0 ? (
           <div className="space-y-3">
@@ -185,8 +179,8 @@ export default function OperatorReportsClient({
                       <p className="font-semibold">{r.reason}</p>
                       <p className="mt-1 text-sm text-muted-foreground">
                         {r.reported_player_id
-                          ? `${t("About", "ስለ")} ${r.reported_player?.full_name ?? t("a player", "አንድ ተጫዋች")}`
-                          : t("Sent to the admin directly", "በቀጥታ ወደ አስተዳዳሪ ተልኳል")}
+                          ? `${t("About")} ${r.reported_player?.full_name ?? t("a player")}`
+                          : t("Sent to the admin directly")}
                         {r.group && ` · ${r.group.title}`}
                         {r.field && !r.group && ` · ${r.field.name}`} ·{" "}
                         {formatDateTime(r.created_at)}
@@ -205,7 +199,7 @@ export default function OperatorReportsClient({
                       <Gavel className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                       <div>
                         <p className="font-semibold">
-                          {t("Admin decision", "የአስተዳዳሪ ውሳኔ")}:{" "}
+                          {t("Admin decision")}:{" "}
                           {actionLabel(r.action_taken)}
                         </p>
                         {r.resolution_note && <p className="mt-1">{r.resolution_note}</p>}
@@ -218,11 +212,10 @@ export default function OperatorReportsClient({
           </div>
         ) : (
           <div className="rounded-2xl border border-dashed border-border p-10 text-center">
-            <p className="font-semibold">{t("Nothing reported", "ምንም አልተዘገበም")}</p>
+            <p className="font-semibold">{t("Nothing reported")}</p>
             <p className="mt-1 text-sm text-muted-foreground">
               {t(
                 "Good news. If something does happen on your pitch, report it here rather than settling it yourself.",
-                "መልካም ዜና። በሜዳዎ ላይ የሆነ ነገር ከተከሰተ ግን ራስዎ ከመፍታት ይልቅ እዚህ ያሳውቁ።",
               )}
             </p>
           </div>

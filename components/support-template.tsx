@@ -96,68 +96,64 @@ export function SupportTemplate({
   const [openFaq, setOpenFaq] = React.useState(0);
 
   const topics: { key: Topic; label: string }[] = [
-    { key: "booking", label: t("Booking", "ቦታ ማስያዣ") },
-    { key: "payment", label: t("Payment", "ክፍያ") },
-    { key: "account", label: t("Account", "መለያ") },
-    { key: "safety", label: t("Safety", "ደህንነት") },
-    { key: "feedback", label: t("Feedback", "አስተያየት") },
+    { key: "booking", label: t("Booking") },
+    { key: "payment", label: t("Payment") },
+    { key: "account", label: t("Account") },
+    { key: "safety", label: t("Safety") },
+    { key: "feedback", label: t("Feedback") },
   ];
 
   const faqs = [
     {
-      q: t("Can I cancel a field booking?", "የሜዳ ማስያዣን መሰረዝ እችላለሁ?"),
+      q: t("Can I cancel a field booking?"),
       a: t(
         "Cancellation depends on the field operator's policy and how close the booking is to kick off. Include the field, date, and booking reference in your request.",
-        "ስረዛው በሜዳ አንቀሳቃሹ ፖሊሲ እና ማስያዣው ለጨዋታው ምን ያህል እንደቀረው ይወሰናል። ሜዳውን፣ ቀኑን እና የማስያዣ ማጣቀሻውን ያካትቱ።",
       ),
     },
     {
-      q: t("What if a group organizer does not respond?", "የቡድን አዘጋጁ ምላሽ ካልሰጠስ?"),
+      q: t("What if a group organizer does not respond?"),
       a: t(
         "Check your application status first. If the match is getting close, send us the group name and match date so the request can be reviewed.",
-        "መጀመሪያ የማመልከቻዎን ሁኔታ ይፈትሹ። ጨዋታው ከቀረበ የቡድኑን ስም እና የጨዋታውን ቀን ይላኩልን።",
       ),
     },
     {
-      q: t("How do I report unsafe behavior?", "አደገኛ ባህሪን እንዴት ሪፖርት አደርጋለሁ?"),
+      q: t("How do I report unsafe behavior?"),
       a: t(
         "Describe who was involved, where it happened, and when. Do not include sensitive information that is not necessary for the report.",
-        "ማን እንደተሳተፈ፣ የት እና መቼ እንደተከሰተ ይግለጹ። ለሪፖርቱ አስፈላጊ ያልሆነ ስሱ መረጃ አያካትቱ።",
       ),
     },
     {
-      q: t("How fast will I get a response?", "ምላሽ በምን ያህል ጊዜ አገኛለሁ?"),
+      q: t("How fast will I get a response?"),
       a: t(
         "Support runs Mon to Sat, 8:00 to 20:00 EAT. Most requests get a reply within one business day.",
-        "ድጋፍ ከሰኞ እስከ ቅዳሜ፣ ከ8:00 እስከ 20:00 EAT ይሰራል። አብዛኞቹ ጥያቄዎች በአንድ የስራ ቀን ውስጥ ምላሽ ያገኛሉ።",
       ),
     },
   ];
 
   const footerColumns = [
     {
-      title: t("Explore", "ያስሱ"),
+      title: t("Explore"),
       links: [
-        { href: "/fields", label: t("Browse fields", "ሜዳዎችን ይመልከቱ") },
-        { href: "/groups", label: t("Open groups", "ክፍት ቡድኖች") },
-        { href: "/about", label: t("About", "ስለ እኛ") },
-        { href: "/support", label: t("Support", "ድጋፍ") },
+        { href: "/fields", label: t("Browse fields") },
+        { href: "/groups", label: t("Open groups") },
+        { href: "/about", label: t("About") },
+        { href: "/support", label: t("Support") },
       ],
     },
     {
-      title: t("Account", "መለያ"),
+      title: t("Account"),
       links: [
-        { href: "/signup", label: t("Get started", "ይጀምሩ") },
-        { href: "/login", label: t("Log in", "ይግቡ") },
-        { href: "/forgot-password", label: t("Forgot password", "የይለፍ ቃል ረሱ") },
+        { href: "/signup", label: t("Get started") },
+        { href: "/login", label: t("Log in") },
+        { href: "/forgot-password", label: t("Forgot password") },
       ],
     },
     {
-      title: t("Play", "ይጫወቱ"),
+      title: t("Play"),
       links: [
-        { href: "/fields", label: t("Find a time slot", "የሰዓት ክፍተት ያግኙ") },
-        { href: "/groups", label: t("Join a game", "ጨዋታ ይቀላቀሉ") },
-        { href: "/support", label: t("Help center", "የእገዛ ማዕከል") },
+        { href: "/fields", label: t("Find a time slot") },
+        { href: "/groups", label: t("Join a game") },
+        { href: "/support", label: t("Help center") },
       ],
     },
   ];
@@ -203,7 +199,6 @@ export function SupportTemplate({
         setSendError(
           t(
             "We could not send that. Please try again, or email us directly.",
-            "ልንልከው አልቻልንም። እባክዎ እንደገና ይሞክሩ፣ ወይም በቀጥታ ኢሜይል ያድርጉልን።",
           ),
         );
         return;
@@ -250,19 +245,18 @@ export function SupportTemplate({
         <header className={styles.heroHead}>
           <div className={styles.kicker}>
             <span aria-hidden className={styles.sq} />
-            {t("Kuas Meda support", "የ Kuas Meda ድጋፍ")}
+            {t("Kuas Meda support")}
           </div>
           <h1 className={styles.h1}>
-            {t("Let's get you", "ወደ ጨዋታው")}
+            {t("Let's get you")}
             <br />
             <span className={styles.accent}>
-              {t("back in the game.", "እንመልስዎ።")}
+              {t("back in the game.")}
             </span>
           </h1>
           <p className={styles.sub}>
             {t(
               "Tell us what happened and include the useful details. We'll organize the request so the right kind of help is easy to find.",
-              "ምን እንደተከሰተ እና ጠቃሚ ዝርዝሮችን ይንገሩን። ትክክለኛውን እገዛ በቀላሉ ለማግኘት ጥያቄዎን እናደራጃለን።",
             )}
           </p>
         </header>
@@ -270,33 +264,32 @@ export function SupportTemplate({
         <div className={styles.heroGrid}>
           <div className={styles.info}>
             <div className={styles.infoBlock}>
-              <div className={styles.label}>{t("Email", "ኢሜይል")}</div>
+              <div className={styles.label}>{t("Email")}</div>
               <a href="mailto:ethiookuasmeda@gmail.com" className={styles.infoValue}>
                 ethiookuasmeda@gmail.com
               </a>
             </div>
             <div className={styles.infoBlock}>
-              <div className={styles.label}>{t("Location", "አድራሻ")}</div>
+              <div className={styles.label}>{t("Location")}</div>
               <div className={styles.infoValue}>
-                {t("Addis Ababa, Ethiopia", "አዲስ አበባ፣ ኢትዮጵያ")}
+                {t("Addis Ababa, Ethiopia")}
               </div>
             </div>
             <div className={styles.infoBlock}>
-              <div className={styles.label}>{t("Support hours", "የድጋፍ ሰዓቶች")}</div>
+              <div className={styles.label}>{t("Support hours")}</div>
               <div className={styles.infoValue}>
-                {t("Mon to Sat · 8:00 to 20:00 EAT", "ከሰኞ እስከ ቅዳሜ · ከ8:00 እስከ 20:00")}
+                {t("Mon to Sat · 8:00 to 20:00 EAT")}
               </div>
               <div className={styles.muted}>
                 {t(
                   "Typical response within one business day",
-                  "መደበኛ ምላሽ በአንድ የስራ ቀን ውስጥ",
                 )}
               </div>
             </div>
             <div className={styles.infoBlock}>
-              <div className={styles.label}>{t("Contact", "መገናኛ")}</div>
+              <div className={styles.label}>{t("Contact")}</div>
               <a href="mailto:ethiookuasmeda@gmail.com" className={styles.infoValue}>
-                {t("Contact us @", "ያግኙን @")} ethiookuasmeda@gmail.com
+                {t("Contact us @")} ethiookuasmeda@gmail.com
               </a>
             </div>
           </div>
@@ -307,7 +300,7 @@ export function SupportTemplate({
             <div className={styles.cardHead}>
               <span aria-hidden className={styles.sq} />
               <span className={styles.cardHeadText}>
-                {t("Contact support", "ድጋፍ ያግኙ")}
+                {t("Contact support")}
               </span>
             </div>
 
@@ -329,12 +322,11 @@ export function SupportTemplate({
                 <span>
                   {t(
                     `Request sent, ${submitted.firstName}. We'll reply within one business day.`,
-                    `ጥያቄው ተልኳል፣ ${submitted.firstName}። በአንድ የስራ ቀን ውስጥ ምላሽ እንሰጣለን።`,
                   )}
                 </span>
                 <span className={styles.reference}>{submitted.reference}</span>
                 <button type="button" className={styles.again} onClick={startOver}>
-                  {t("Send another request", "ሌላ ጥያቄ ይላኩ")}
+                  {t("Send another request")}
                 </button>
               </div>
             ) : (
@@ -357,7 +349,7 @@ export function SupportTemplate({
                 <div className={styles.fields}>
                   <div>
                     <div className={styles.fieldLabel}>
-                      <label htmlFor="support-name">{t("Full name", "ሙሉ ስም")}</label>
+                      <label htmlFor="support-name">{t("Full name")}</label>
                     </div>
                     <input
                       id="support-name"
@@ -366,12 +358,12 @@ export function SupportTemplate({
                       required
                       autoComplete="name"
                       className={styles.input}
-                      placeholder={t("Abel Tesfaye", "አቤል ተስፋዬ")}
+                      placeholder={t("Abel Tesfaye")}
                     />
                   </div>
                   <div>
                     <div className={styles.fieldLabel}>
-                      <label htmlFor="support-email">{t("Email", "ኢሜይል")}</label>
+                      <label htmlFor="support-email">{t("Email")}</label>
                     </div>
                     <input
                       id="support-email"
@@ -386,7 +378,7 @@ export function SupportTemplate({
                   <div>
                     <div className={styles.fieldLabel}>
                       <label htmlFor="support-phone">
-                        {t("Phone (optional)", "ስልክ (አማራጭ)")}
+                        {t("Phone (optional)")}
                       </label>
                     </div>
                     <input
@@ -401,7 +393,7 @@ export function SupportTemplate({
                   <div>
                     <div className={styles.fieldLabel}>
                       <label htmlFor="support-role">
-                        {t("I use Kuas Meda as...", "Kuas Meda ን የምጠቀመው...")}
+                        {t("I use Kuas Meda as...")}
                       </label>
                     </div>
                     <select
@@ -411,9 +403,9 @@ export function SupportTemplate({
                       defaultValue="player"
                       className={styles.select}
                     >
-                      <option value="player">{t("Player", "ተጫዋች")}</option>
-                      <option value="organizer">{t("Organizer", "አዘጋጅ")}</option>
-                      <option value="operator">{t("Field operator", "የሜዳ አንቀሳቃሽ")}</option>
+                      <option value="player">{t("Player")}</option>
+                      <option value="organizer">{t("Organizer")}</option>
+                      <option value="operator">{t("Field operator")}</option>
                     </select>
                   </div>
                 </div>
@@ -421,7 +413,7 @@ export function SupportTemplate({
                 <div className={styles.messageRow}>
                   <div className={styles.fieldLabel}>
                     <label htmlFor="support-message">
-                      {t("Tell us what happened", "ምን እንደተከሰተ ይንገሩን")}
+                      {t("Tell us what happened")}
                     </label>
                   </div>
                   <textarea
@@ -433,7 +425,6 @@ export function SupportTemplate({
                     className={styles.textarea}
                     placeholder={t(
                       "Include the field or group name, date, and what you expected to happen...",
-                      "የሜዳውን ወይም የቡድኑን ስም፣ ቀን እና ምን እንዲሆን እንደጠበቁ ያካትቱ...",
                     )}
                   />
                 </div>
@@ -442,7 +433,6 @@ export function SupportTemplate({
                   <input type="checkbox" name="consent" required />
                   {t(
                     "I agree that Kuas Meda may use these details to review and respond to this request.",
-                    "Kuas Meda እነዚህን ዝርዝሮች ጥያቄውን ለመገምገም እና ምላሽ ለመስጠት እንዲጠቀም ተስማምቻለሁ።",
                   )}
                 </label>
 
@@ -465,8 +455,8 @@ export function SupportTemplate({
 
                 <button type="submit" className={styles.send} disabled={submitting}>
                   {submitting
-                    ? t("Sending...", "በመላክ ላይ...")
-                    : t("Send support request", "የድጋፍ ጥያቄ ላክ")}
+                    ? t("Sending...")
+                    : t("Send support request")}
                 </button>
               </>
             )}
@@ -479,15 +469,14 @@ export function SupportTemplate({
           <div className={styles.secHead}>
             <div className={styles.kicker}>
               <span aria-hidden className={styles.sq} />
-              {t("FAQ", "ተደጋጋሚ ጥያቄዎች")}
+              {t("FAQ")}
             </div>
             <h2 className={styles.h2}>
-              {t("Answers to your top questions", "ለዋና ጥያቄዎችዎ መልሶች")}
+              {t("Answers to your top questions")}
             </h2>
             <p className={styles.secSub}>
               {t(
                 "A few quick answers before you send a request.",
-                "ጥያቄ ከመላክዎ በፊት ጥቂት ፈጣን መልሶች።",
               )}
             </p>
           </div>
@@ -524,16 +513,15 @@ export function SupportTemplate({
           <div className={styles.footGrid}>
             <div className={styles.footBrand}>
               <h3 className={styles.h3}>
-                {t("Still stuck? We're around.", "አሁንም ተቸግረዋል? እኛ አለን።")}
+                {t("Still stuck? We're around.")}
               </h3>
               <p>
                 {t(
                   "Find nearby football fields, join open groups, and book fair time slots across Addis Ababa. Built for players, organizers, and field operators.",
-                  "በአዲስ አበባ ዙሪያ ቅርብ ሜዳዎችን ያግኙ፣ ክፍት ቡድኖችን ይቀላቀሉ እና ፍትሃዊ የሰዓት ክፍተቶችን ያስይዙ። ለተጫዋቾች፣ ለአዘጋጆች እና ለሜዳ አንቀሳቃሾች የተሰራ።",
                 )}
               </p>
               <a href="mailto:ethiookuasmeda@gmail.com" className={styles.btnGhost}>
-                {t("Email support", "ለድጋፍ ኢሜይል ይላኩ")}
+                {t("Email support")}
               </a>
             </div>
 
@@ -553,12 +541,11 @@ export function SupportTemplate({
             <div>
               {t(
                 "© 2026 Kuas Meda · All rights reserved · Built for Addis Ababa",
-                "© 2026 Kuas Meda · መብቱ በህግ የተጠበቀ ነው · ለአዲስ አበባ የተሰራ",
               )}
             </div>
             <div className={styles.links}>
               <a href="mailto:ethiookuasmeda@gmail.com">
-                {t("Contact us @", "ያግኙን @")} ethiookuasmeda@gmail.com
+                {t("Contact us @")} ethiookuasmeda@gmail.com
               </a>
             </div>
           </div>

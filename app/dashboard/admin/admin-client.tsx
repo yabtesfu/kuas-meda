@@ -83,16 +83,7 @@ export default function AdminOverviewClient({
         <div className="flex min-w-0 flex-col gap-6">
           {/* Editorial hero */}
           <Reveal as="section" className="reveal-rise">
-            {lang === "am" ? (
-              <h1
-                lang="am"
-                className="font-ethiopic text-[length:clamp(1.9rem,3vw,2.5rem)] font-normal leading-[1.2]"
-              >
-                ሰላም አስተዳዳሪ።
-                <br />
-                ዛሬ ምን ይፈታሉ?
-              </h1>
-            ) : (
+            {(
               <>
                 <span className="sr-only">
                   Selam, Admin. What will you settle today?
@@ -119,7 +110,6 @@ export default function AdminOverviewClient({
             <p className="mt-3 max-w-[52ch] text-[0.95rem] text-muted-foreground [text-wrap:pretty]">
               {t(
                 "Operators, fields, users, and disputes across Kuas Meda.",
-                "በ Kuas Meda ውስጥ ያሉ አንቀሳቃሾች፣ ሜዳዎች፣ ተጠቃሚዎች እና አለመግባባቶች።",
               )}
             </p>
           </Reveal>
@@ -132,44 +122,42 @@ export default function AdminOverviewClient({
           >
             <StatLink
               href="/dashboard/admin/users"
-              label={t("Total users", "ጠቅላላ ተጠቃሚዎች")}
+              label={t("Total users")}
               value={stats.users}
               icon={Users}
               hint={t(
                 `${stats.players} players · ${stats.operators} operators`,
-                `${stats.players} ተጫዋቾች · ${stats.operators} አንቀሳቃሾች`,
               )}
             />
             <StatLink
               href="/dashboard/admin/fields"
-              label={t("Fields", "ሜዳዎች")}
+              label={t("Fields")}
               value={stats.fields}
               icon={Building2}
               hint={t(
                 `${stats.availableFields} available · ${stats.downFields} down`,
-                `${stats.availableFields} ክፍት · ${stats.downFields} ዝግ`,
               )}
             />
             <StatLink
               href="/dashboard/admin/users?status=banned"
-              label={t("Banned accounts", "የታገዱ መለያዎች")}
+              label={t("Banned accounts")}
               value={stats.bannedUsers}
               icon={UserX}
               hint={
                 stats.bannedUsers > 0
-                  ? t("See who, and why", "እነማን እና ለምን እንደሆነ ይመልከቱ")
-                  : t("Clean record so far", "እስካሁን ንጹህ መዝገብ")
+                  ? t("See who, and why")
+                  : t("Clean record so far")
               }
             />
             <StatLink
               href="/dashboard/admin/reports"
-              label={t("Open disputes", "ክፍት አለመግባባቶች")}
+              label={t("Open disputes")}
               value={stats.pendingReports}
               icon={ShieldAlert}
               hint={
                 stats.pendingReports > 0
-                  ? t("Needs your ruling", "ውሳኔዎን ይጠብቃል")
-                  : t("Nothing waiting", "ምንም የለም")
+                  ? t("Needs your ruling")
+                  : t("Nothing waiting")
               }
             />
           </Reveal>
@@ -180,7 +168,7 @@ export default function AdminOverviewClient({
               <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
                 <AlertCircle className="admin-card__icon h-[18px] w-[18px] shrink-0 text-amber-800 dark:text-amber-300" />
                 <h2 className="text-[1.02rem] font-bold">
-                  {t("Waiting on you", "እርስዎን በመጠበቅ ላይ")}
+                  {t("Waiting on you")}
                 </h2>
               </div>
               <div className="divide-y divide-border">
@@ -189,10 +177,9 @@ export default function AdminOverviewClient({
                     icon={Building2}
                     text={t(
                       `${stats.unassignedFields} field${stats.unassignedFields > 1 ? "s have" : " has"} no operator assigned`,
-                      `${stats.unassignedFields} ሜዳ የተመደበ አንቀሳቃሽ የለውም`,
                     )}
                     badge={stats.unassignedFields}
-                    cta={t("Assign", "ይመድቡ")}
+                    cta={t("Assign")}
                     href="/dashboard/admin/fields"
                   />
                 )}
@@ -201,9 +188,8 @@ export default function AdminOverviewClient({
                     icon={ShieldCheck}
                     text={t(
                       "No operator logins created yet",
-                      "እስካሁን የአንቀሳቃሽ መለያ አልተፈጠረም",
                     )}
-                    cta={t("Create operator", "አንቀሳቃሽ ይፍጠሩ")}
+                    cta={t("Create operator")}
                     href="/dashboard/admin/operators"
                   />
                 ) : stats.pendingOperators > 0 ? (
@@ -211,10 +197,9 @@ export default function AdminOverviewClient({
                     icon={ShieldCheck}
                     text={t(
                       `${stats.pendingOperators} operator${stats.pendingOperators > 1 ? "s are" : " is"} waiting for your approval`,
-                      `${stats.pendingOperators} አንቀሳቃሽ ማጽደቅዎን በመጠበቅ ላይ ነው`,
                     )}
                     badge={stats.pendingOperators}
-                    cta={t("Review", "ይገምግሙ")}
+                    cta={t("Review")}
                     href="/dashboard/admin/operators"
                   />
                 ) : null}
@@ -224,17 +209,16 @@ export default function AdminOverviewClient({
                     tone="danger"
                     text={t(
                       `${stats.pendingReports} dispute${stats.pendingReports > 1 ? "s" : ""} open and unresolved`,
-                      `${stats.pendingReports} አለመግባባት ክፍት ሆኖ አልተፈታም`,
                     )}
                     badge={stats.pendingReports}
-                    cta={t("Investigate", "ይመርምሩ")}
+                    cta={t("Investigate")}
                     href="/dashboard/admin/reports"
                   />
                 ) : (
                   <div className="flex items-center gap-[0.65rem] px-4 py-3 text-[0.85rem] text-muted-foreground sm:px-5">
                     <Check className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300" />
                     <span>
-                      {t("Disputes queue is clear", "የአለመግባባት ወረፋ ባዶ ነው")}
+                      {t("Disputes queue is clear")}
                     </span>
                   </div>
                 )}
@@ -246,11 +230,11 @@ export default function AdminOverviewClient({
           <Reveal as="section" delay={180} className="reveal-rise">
             <div className="mb-3 flex items-center justify-between gap-3">
               <h2 className="text-[1.15rem] font-bold">
-                {t("Newest users", "አዲስ ተጠቃሚዎች")}
+                {t("Newest users")}
               </h2>
               <Button asChild variant="link" size="sm">
                 <Link href="/dashboard/admin/users">
-                  {t("All users", "ሁሉም ተጠቃሚዎች")} <ArrowRight />
+                  {t("All users")} <ArrowRight />
                 </Link>
               </Button>
             </div>
@@ -265,12 +249,10 @@ export default function AdminOverviewClient({
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder={t(
                       "Search the newest users...",
-                      "አዲስ ተጠቃሚዎችን ይፈልጉ...",
                     )}
                     className="rounded-[0.7rem] bg-foreground/[0.04] pl-9"
                     aria-label={t(
                       "Search the newest users",
-                      "አዲስ ተጠቃሚዎችን ይፈልጉ",
                     )}
                   />
                   <kbd
@@ -307,7 +289,7 @@ export default function AdminOverviewClient({
                           {u.full_name}
                         </p>
                         <p className="truncate text-xs text-muted-foreground">
-                          {t("Joined", "የተቀላቀለው")} {formatDateTime(u.created_at)}
+                          {t("Joined")} {formatDateTime(u.created_at)}
                         </p>
                       </div>
                       {/* Badges ride under the name on phones, inline from sm up. */}
@@ -327,21 +309,20 @@ export default function AdminOverviewClient({
                   <p className="text-sm text-muted-foreground">
                     {t(
                       "No matches among the newest users.",
-                      "ከአዲስ ተጠቃሚዎች መካከል የሚዛመድ የለም።",
                     )}
                   </p>
                   <Button asChild variant="link" size="sm" className="mt-1">
                     <Link
                       href={`/dashboard/admin/users?q=${encodeURIComponent(query.trim())}`}
                     >
-                      {t("Search all users instead", "በምትኩ ሁሉንም ተጠቃሚዎች ይፈልጉ")}{" "}
+                      {t("Search all users instead")}{" "}
                       <ArrowRight />
                     </Link>
                   </Button>
                 </div>
               ) : (
                 <p className="p-6 text-center text-sm text-muted-foreground">
-                  {t("No users yet.", "እስካሁን ተጠቃሚ የለም።")}
+                  {t("No users yet.")}
                 </p>
               )}
             </Card>
@@ -357,7 +338,7 @@ export default function AdminOverviewClient({
             <Card className="admin-card overflow-hidden">
               <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
                 <h2 className="flex-1 text-base font-bold">
-                  {t("Field operators", "የሜዳ አንቀሳቃሾች")}
+                  {t("Field operators")}
                 </h2>
                 <Badge variant="muted">{stats.operators}</Badge>
               </div>
@@ -365,18 +346,16 @@ export default function AdminOverviewClient({
                 <p className="mb-4 text-xs text-muted-foreground [text-wrap:pretty]">
                   {t(
                     "Operators never sign up: you create their login here, approve them, then assign their fields.",
-                    "አንቀሳቃሾች ራሳቸው አይመዘገቡም፣ መለያቸውን እዚህ ይፈጥራሉ፣ ያጸድቃሉ፣ ከዚያም ሜዳዎቻቸውን ይመድባሉ።",
                   )}
                 </p>
                 {stats.operators === 0 ? (
                   <div className="rounded-xl border border-dashed border-border px-4 py-5 text-center">
                     <p className="text-sm font-semibold">
-                      {t("No field operators yet", "እስካሁን የሜዳ አንቀሳቃሽ የለም")}
+                      {t("No field operators yet")}
                     </p>
                     <p className="mb-4 mt-1 text-xs text-muted-foreground">
                       {t(
                         "Create the first operator login, then assign a field.",
-                        "የመጀመሪያውን የአንቀሳቃሽ መለያ ይፍጠሩ፣ ከዚያም ሜዳ ይመድቡ።",
                       )}
                     </p>
                     <Button
@@ -386,7 +365,7 @@ export default function AdminOverviewClient({
                     >
                       <Link href="/dashboard/admin/operators">
                         <Plus />
-                        {t("Create operator", "አንቀሳቃሽ ይፍጠሩ")}
+                        {t("Create operator")}
                       </Link>
                     </Button>
                   </div>
@@ -397,14 +376,12 @@ export default function AdminOverviewClient({
                         <p className="text-sm font-semibold">
                           {t(
                             `${stats.operators} operator login${stats.operators > 1 ? "s" : ""}`,
-                            `${stats.operators} የአንቀሳቃሽ መለያ`,
                           )}
                         </p>
                         {stats.pendingOperators > 0 && (
                           <Badge variant="warning" className="mt-1.5">
                             {t(
                               `${stats.pendingOperators} pending approval`,
-                              `${stats.pendingOperators} ማጽደቅ በመጠበቅ ላይ`,
                             )}
                           </Badge>
                         )}
@@ -419,7 +396,7 @@ export default function AdminOverviewClient({
                     >
                       <Link href="/dashboard/admin/operators">
                         <Plus />
-                        {t("Create operator", "አንቀሳቃሽ ይፍጠሩ")}
+                        {t("Create operator")}
                       </Link>
                     </Button>
                   </>
@@ -434,7 +411,7 @@ export default function AdminOverviewClient({
               <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
                 <MapPin className="admin-card__icon h-4 w-4 shrink-0 text-pitch" />
                 <h2 className="text-base font-bold">
-                  {t("Coverage by sub city", "በክፍለ ከተማ ሽፋን")}
+                  {t("Coverage by sub city")}
                 </h2>
               </div>
               {fieldsBySubCity.length > 0 ? (
@@ -450,7 +427,6 @@ export default function AdminOverviewClient({
                         <span className="text-xs text-muted-foreground">
                           {t(
                             `${row.available} of ${row.total} available`,
-                            `ከ${row.total} ውስጥ ${row.available} ክፍት`,
                           )}
                         </span>
                       </div>
@@ -466,7 +442,6 @@ export default function AdminOverviewClient({
                         <Badge variant="warning" className="mt-2">
                           {t(
                             `${row.unassigned} unassigned`,
-                            `${row.unassigned} አልተመደበም`,
                           )}
                         </Badge>
                       )}
@@ -477,14 +452,13 @@ export default function AdminOverviewClient({
                 <p className="px-4 py-5 text-sm text-muted-foreground sm:px-5">
                   {t(
                     "No fields registered yet.",
-                    "እስካሁን የተመዘገበ ሜዳ የለም።",
                   )}
                 </p>
               )}
               <div className="border-t border-border px-3.5 py-2.5">
                 <Button asChild variant="link" size="sm">
                   <Link href="/dashboard/admin/fields">
-                    {t("All fields", "ሁሉም ሜዳዎች")} <ArrowRight />
+                    {t("All fields")} <ArrowRight />
                   </Link>
                 </Button>
               </div>
@@ -497,13 +471,13 @@ export default function AdminOverviewClient({
               <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
                 <ShieldAlert className="admin-card__icon h-4 w-4 shrink-0 text-muted-foreground" />
                 <h2 className="flex-1 text-base font-bold">
-                  {t("Disputes", "አለመግባባቶች")}
+                  {t("Disputes")}
                 </h2>
                 {stats.pendingReports === 0 ? (
-                  <Badge variant="success">{t("Queue clear", "ወረፋ ባዶ")}</Badge>
+                  <Badge variant="success">{t("Queue clear")}</Badge>
                 ) : (
                   <Badge variant="danger">
-                    {t(`${stats.pendingReports} open`, `${stats.pendingReports} ክፍት`)}
+                    {t(`${stats.pendingReports} open`)}
                   </Badge>
                 )}
               </div>
@@ -511,13 +485,11 @@ export default function AdminOverviewClient({
                 <p className="text-[0.95rem] font-bold">
                   {t(
                     `${stats.pendingReports} open · ${stats.closedReports} closed`,
-                    `${stats.pendingReports} ክፍት · ${stats.closedReports} ዝግ`,
                   )}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground [text-wrap:pretty]">
                   {t(
                     "Reports from players and escalations from field operators land here.",
-                    "ከተጫዋቾች የሚመጡ ሪፖርቶች እና ከሜዳ አንቀሳቃሾች የሚመጡ ጉዳዮች እዚህ ይደርሳሉ።",
                   )}
                 </p>
               </div>

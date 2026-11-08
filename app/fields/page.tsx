@@ -43,27 +43,26 @@ export default async function FieldsPage({
   const todayIso = todayInAddis();
   const isPlayer = profile?.role === "player";
   const monthLabel = new Date(`${todayIso}T12:00:00Z`).toLocaleDateString(
-    lang === "am" ? "am-ET" : "en-US",
+    "en-US",
     { month: "long", year: "numeric", timeZone: "UTC" },
   );
   const subCities = new Set(fields.map((f) => f.sub_city)).size;
 
   const copy = {
-    crumbHome: t("Home", "መነሻ"),
-    crumbHere: t("Book a field", "ሜዳ ያስይዙ"),
-    title: t("Book your field now", "ሜዳዎን አሁን ያስይዙ"),
+    crumbHome: t("Home"),
+    crumbHere: t("Book a field"),
+    title: t("Book your field now"),
     lead: t(
       "Every bookable pitch in Addis Ababa in one place.",
-      "በአዲስ አበባ የሚያዙ ሜዳዎች በሙሉ በአንድ ቦታ።",
     ),
-    ctaBook: t("Login to book your field", "ለማስያዝ ይግቡ"),
-    ctaBookShort: t("Login to book", "ለማስያዝ ይግቡ"),
-    ctaBrowse: t("Browse fields", "ሜዳዎችን ይመልከቱ"),
-    ctaSeeOpen: t("See open pitches", "ክፍት ሜዳዎችን ይመልከቱ"),
-    allFields: t("All fields", "ሁሉም ሜዳዎች"),
-    searchPlaceholder: t("Search fields", "ሜዳዎችን ይፈልጉ"),
-    noResults: t("No fields match your filters yet.", "ከማጣሪያዎችዎ ጋር የሚዛመድ ሜዳ የለም"),
-    clearFilters: t("Clear filters", "ማጣሪያዎችን ያጽዱ"),
+    ctaBook: t("Login to book your field"),
+    ctaBookShort: t("Login to book"),
+    ctaBrowse: t("Browse fields"),
+    ctaSeeOpen: t("See open pitches"),
+    allFields: t("All fields"),
+    searchPlaceholder: t("Search fields"),
+    noResults: t("No fields match your filters yet."),
+    clearFilters: t("Clear filters"),
   };
 
   if (isPlayer && user) {
@@ -75,16 +74,15 @@ export default async function FieldsPage({
         notifCount={notifCount}
         friendRequests={friendRequests}
         title="Browse fields"
-        titleAm="ሜዳዎችን ይመልከቱ"
       >
         <PlayerPageHead
           location
-          eyebrow={`${monthLabel} · ${t(`${subCities} sub cit${subCities === 1 ? "y" : "ies"}`, `${subCities} ክፍለ ከተሞች`)}`}
-          title={t("Browse fields", "ሜዳዎችን ይመልከቱ")}
+          eyebrow={`${monthLabel} · ${t(`${subCities} sub cit${subCities === 1 ? "y" : "ies"}`)}`}
+          title={t("Browse fields")}
           actions={
             <Link href="/groups" className="pk-btn pk-btn--primary pk-pagehead__cta">
               <Plus className="h-4 w-4" />
-              {t("Find groups", "ቡድኖች ያግኙ")}
+              {t("Find groups")}
             </Link>
           }
         />

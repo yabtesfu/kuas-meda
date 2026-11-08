@@ -64,7 +64,7 @@ export function ProfileStories({ stories }: { stories: Story[] }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={story.image_url}
-            alt={story.caption || t("Story", "ታሪክ")}
+            alt={story.caption || t("Story")}
             className="h-16 w-16 object-cover"
           />
         </span>
@@ -83,9 +83,9 @@ export function ProfileStories({ stories }: { stories: Story[] }) {
     <Card>
       <CardContent className="p-6">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-bold">{t("Your story", "የእርስዎ ታሪክ")}</h2>
+          <h2 className="text-lg font-bold">{t("Your story")}</h2>
           <span className="text-xs text-muted-foreground">
-            {t("Stories last 24 hours, highlights stay", "ታሪኮች ለ24 ሰዓታት ይቆያሉ፣ ማድመቂያዎች ይቀራሉ")}
+            {t("Stories last 24 hours, highlights stay")}
           </span>
         </div>
 
@@ -100,7 +100,7 @@ export function ProfileStories({ stories }: { stories: Story[] }) {
               <Plus className="h-6 w-6" />
             </span>
             <span className="text-xs font-medium text-muted-foreground">
-              {t("Add story", "ታሪክ ጨምር")}
+              {t("Add story")}
             </span>
           </button>
 
@@ -113,7 +113,7 @@ export function ProfileStories({ stories }: { stories: Story[] }) {
           <>
             <h3 className="mt-5 flex items-center gap-1.5 text-sm font-bold uppercase tracking-wide text-muted-foreground">
               <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-              {t("Highlights", "ማድመቂያዎች")}
+              {t("Highlights")}
             </h3>
             <div className="mt-3 flex gap-4 overflow-x-auto pb-1">
               {highlights.map((story, i) =>
@@ -168,7 +168,7 @@ export function StoryComposer({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4">
       <div className="w-full max-w-sm rounded-2xl border border-border bg-background p-5 shadow-2xl">
         <div className="flex items-center justify-between">
-          <h3 className="font-bold">{t("New story", "አዲስ ታሪክ")}</h3>
+          <h3 className="font-bold">{t("New story")}</h3>
           <button
             type="button"
             onClick={onClose}
@@ -207,7 +207,7 @@ export function StoryComposer({ onClose }: { onClose: () => void }) {
             ) : (
               <span className="flex aspect-[9/12] flex-col items-center justify-center gap-2 text-sm">
                 <ImagePlus className="h-7 w-7" />
-                {t("Pick a photo", "ፎቶ ይምረጡ")}
+                {t("Pick a photo")}
               </span>
             )}
           </button>
@@ -215,7 +215,7 @@ export function StoryComposer({ onClose }: { onClose: () => void }) {
           <Input
             name="caption"
             maxLength={200}
-            placeholder={t("Caption (optional)", "መግለጫ (አማራጭ)")}
+            placeholder={t("Caption (optional)")}
             autoComplete="off"
           />
 
@@ -223,9 +223,9 @@ export function StoryComposer({ onClose }: { onClose: () => void }) {
             <input type="checkbox" name="is_highlight" className="h-4 w-4 accent-amber-500" />
             <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
             <span>
-              {t("Keep as a highlight", "እንደ ማድመቂያ አቆይ")}{" "}
+              {t("Keep as a highlight")}{" "}
               <span className="text-muted-foreground">
-                {t("(stays on your profile forever)", "(በመገለጫዎ ላይ ለዘላለም ይቆያል)")}
+                {t("(stays on your profile forever)")}
               </span>
             </span>
           </label>
@@ -242,7 +242,7 @@ export function StoryComposer({ onClose }: { onClose: () => void }) {
 
           <Button type="submit" className="w-full" disabled={pending || !file}>
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-            {t("Share story", "ታሪክ አጋራ")}
+            {t("Share story")}
           </Button>
         </form>
       </div>
@@ -340,8 +340,8 @@ export function StoryViewer({
             }}
             title={
               story.is_highlight
-                ? t("Remove from highlights", "ከማድመቂያዎች አስወግድ")
-                : t("Keep as highlight", "እንደ ማድመቂያ አቆይ")
+                ? t("Remove from highlights")
+                : t("Keep as highlight")
             }
             className="rounded-full bg-black/50 p-2 text-white hover:bg-amber-500"
           >
@@ -366,7 +366,7 @@ export function StoryViewer({
                 else onIndex(Math.max(0, index - 1));
               }
             }}
-            title={t("Delete story", "ታሪክ ሰርዝ")}
+            title={t("Delete story")}
             className="rounded-full bg-black/50 p-2 text-white hover:bg-red-600"
           >
             {deleting ? (
@@ -387,7 +387,7 @@ export function StoryViewer({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={story.image_url}
-          alt={story.caption || t("Story", "ታሪክ")}
+          alt={story.caption || t("Story")}
           className="aspect-[9/14] w-full object-contain"
         />
 
@@ -395,7 +395,7 @@ export function StoryViewer({
         {index > 0 && (
           <button
             type="button"
-            aria-label={t("Previous story", "የቀደመ ታሪክ")}
+            aria-label={t("Previous story")}
             onClick={() => onIndex(index - 1)}
             className="absolute inset-y-0 left-0 z-[5] flex w-1/3 items-center justify-start p-2 text-white/0 hover:text-white/70"
           >
@@ -405,7 +405,7 @@ export function StoryViewer({
         {index < stories.length - 1 && (
           <button
             type="button"
-            aria-label={t("Next story", "ቀጣይ ታሪክ")}
+            aria-label={t("Next story")}
             onClick={() => onIndex(index + 1)}
             className="absolute inset-y-0 right-0 z-[5] flex w-1/3 items-center justify-end p-2 text-white/0 hover:text-white/70"
           >
@@ -420,12 +420,12 @@ export function StoryViewer({
             {story.is_highlight ? (
               <>
                 <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                {t("Highlight, stays on your profile", "ማድመቂያ፣ በመገለጫዎ ላይ ይቆያል")}
+                {t("Highlight, stays on your profile")}
               </>
             ) : (
               <>
                 <Clock3 className="h-3 w-3" />
-                {t(`${hoursLeft}h left`, `${hoursLeft} ሰዓት ቀርቷል`)}
+                {t(`${hoursLeft}h left`)}
               </>
             )}
           </p>
@@ -437,9 +437,9 @@ export function StoryViewer({
 
 // --- helpers ----------------------------------------------------------------
 
-function timeAgo(iso: string, t: (en: string, am: string) => string): string {
+function timeAgo(iso: string, t: (en: string) => string): string {
   const mins = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
-  if (mins < 60) return t(`${mins}m`, `${mins}ደ`);
+  if (mins < 60) return t(`${mins}m`);
   const hours = Math.round(mins / 60);
-  return t(`${hours}h`, `${hours}ሰ`);
+  return t(`${hours}h`);
 }

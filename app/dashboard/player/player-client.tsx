@@ -29,6 +29,7 @@ import {
   SlidersHorizontal,
   Star,
   X,
+  Users,
 } from "lucide-react";
 import { ChromeBell, ChromeMenu, PlayerShell } from "@/components/player/player-shell";
 import { fmtKm, kmTo, LocationPill, usePlayerLocation } from "@/components/player/player-location";
@@ -39,6 +40,7 @@ import { addDays, todayInAddis } from "@/lib/fields/availability";
 import { computeMatchScore } from "@/lib/match-score";
 import type { FieldWithWeek } from "@/lib/data/fields";
 import type { PlayerStats } from "@/lib/data/player";
+import type { ExploreGroup } from "@/lib/data/groups";
 import type {
   ApplicationWithRelations,
   BookingWithRelations,
@@ -58,6 +60,8 @@ type HomeProps = {
   bookings: BookingWithRelations[];
   fields: FieldWithWeek[];
   openGroups: GroupWithRelations[];
+  /** The group the player is in, with its next match, or null. */
+  myGroup: ExploreGroup | null;
 };
 
 export default function PlayerDashboard(props: HomeProps) {
@@ -68,7 +72,6 @@ export default function PlayerDashboard(props: HomeProps) {
       notifCount={props.stats.notifCount}
       friendRequests={props.stats.friendRequests}
       title="Home"
-      titleAm="መነሻ"
     >
       <Home {...props} />
     </PlayerShell>
@@ -76,23 +79,23 @@ export default function PlayerDashboard(props: HomeProps) {
 }
 
 /** The page itself, inside the shell so it can read the player's location. */
-function Home({ profile, stats, stories, applications, bookings, fields, openGroups }: HomeProps) {
+function Home({ profile, stats, stories, applications, bookings, fields, openGroups, myGroup }: HomeProps) {
   const { lang, t } = useLanguage();
 
   const firstName = profile.full_name.trim().split(/\s+/)[0];
   const hour = new Date().getHours();
   const greetWord =
     hour < 12
-      ? t("Good morning", "እንደምን አደሩ")
+      ? t("Good morning")
       : hour < 18
-        ? t("Good afternoon", "እንደምን ዋሉ")
-        : t("Good evening", "እንደምን አመሹ");
+        ? t("Good afternoon")
+        : t("Good evening");
 
-  const locale = lang === "am" ? "am-ET" : "en-US";
+  const locale = "en-US";
   const day = (iso: string, opts: Intl.DateTimeFormatOptions) =>
     new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale, { ...opts, timeZone: "UTC" });
   const hm = (time: string) => time.slice(0, 5);
-  const city = t("Addis Ababa, Ethiopia", "አዲስ አበባ፣ ኢትዮጵያ");
+  const city = t("Addis Ababa, Ethiopia");
   const todayIso = todayInAddis();
 
   // ---- location ------------------------------------------------------------
@@ -143,10 +146,10 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
     .sort(sorters[sortKey]);
   const filterCount = Number(sortKey !== "nearest") + Number(subCity !== "all") + Number(avail !== "all");
   const sortLabel: Record<SortKey, string> = {
-    nearest: point ? t("closest first", "ቅርብ መጀመሪያ") : t(`${area} first`, `${area} መጀመሪያ`),
-    cheapest: t("cheapest first", "ርካሽ መጀመሪያ"),
-    rating: t("top rated first", "ከፍተኛ ደረጃ መጀመሪያ"),
-    slots: t("most open slots first", "ብዙ ክፍት ቦታ መጀመሪያ"),
+    nearest: point ? t("closest first") : t(`${area} first`),
+    cheapest: t("cheapest first"),
+    rating: t("top rated first"),
+    slots: t("most open slots first"),
   };
   const q = query.trim().toLowerCase();
   const results = q
@@ -154,8 +157,8 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
     : [];
   const slotsLabel = (n: number) =>
     n > 0
-      ? t(`${n} slot${n === 1 ? "" : "s"} open`, `${n} ክፍት ቦታ`)
-      : t("fully booked", "ሙሉ በሙሉ ተይዟል");
+      ? t(`${n} slot${n === 1 ? "" : "s"} open`)
+      : t("fully booked");
 
   const stripRef = useRef<HTMLDivElement>(null);
   // A snapping strip keeps its snapped card in view when the cards reorder,
@@ -171,30 +174,30 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
     stats.duesOwed + unpaidBookings.reduce((sum, b) => sum + Number(b.slot!.price), 0);
   const payTone = { paid: "ok", partially_paid: "warn", unpaid: "bad" } as const;
   const payLabel = {
-    paid: t("Paid", "ተከፍሏል"),
-    partially_paid: t("Partially paid", "በከፊል ተከፍሏል"),
-    unpaid: t("Unpaid", "አልተከፈለም"),
+    paid: t("Paid"),
+    partially_paid: t("Partially paid"),
+    unpaid: t("Unpaid"),
   };
   const transactions = [
     ...stats.dues.map((d) => ({
       key: `d-${d.id}`,
-      title: t(`${d.groupTitle} monthly dues`, `የ${d.groupTitle} ወርሃዊ ክፍያ`),
+      title: t(`${d.groupTitle} monthly dues`),
       date: d.date,
       amount: d.amount,
       tone: d.status === "paid" ? "ok" : d.status === "waived" ? "warn" : "bad",
       status:
         d.status === "paid"
-          ? t("Paid", "ተከፍሏል")
+          ? t("Paid")
           : d.status === "waived"
-            ? t("Waived", "ተሰርዟል")
-            : t("Unpaid", "አልተከፈለም"),
+            ? t("Waived")
+            : t("Unpaid"),
       kind: "due" as const,
     })),
     ...bookings
       .filter((b) => b.slot && b.field)
       .map((b) => ({
         key: `b-${b.id}`,
-        title: t(`${b.field!.name} booking`, `የ${b.field!.name} ማስያዝ`),
+        title: t(`${b.field!.name} booking`),
         date: b.slot!.date,
         amount: Number(b.slot!.price),
         tone: payTone[b.payment_status],
@@ -226,7 +229,7 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
       href: `/groups/${m.groupId}`,
       title: m.title,
       field: m.fieldName,
-      time: `${hm(m.start)} ${t("to", "እስከ")} ${hm(m.end)}`,
+      time: `${hm(m.start)} ${t("to")} ${hm(m.end)}`,
       dow: day(m.date, { month: "short" }),
       dayNum: day(m.date, { day: "numeric" }),
     });
@@ -236,10 +239,10 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
       key: `d-${d.id}`,
       kind: "due",
       href: "/dashboard/player/payments",
-      title: t(`Monthly dues for ${d.groupTitle}`, `የ${d.groupTitle} ወርሃዊ ክፍያ`),
-      note: t("Monthly dues", "ወርሃዊ ክፍያ"),
+      title: t(`Monthly dues for ${d.groupTitle}`),
+      note: t("Monthly dues"),
       amount: d.amount,
-      dow: t("Due", "ይከፈላል"),
+      dow: t("Due"),
       dayNum: "",
     });
   }
@@ -248,9 +251,9 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
       key: "rate",
       kind: "rate",
       href: `/groups/${lastPlayed.groupId}?tab=matches`,
-      title: t("Rate your last team mates", "የመጨረሻ ጓደኞችዎን ይመዝኑ"),
+      title: t("Rate your last team mates"),
       note: `${lastPlayed.title} · ${day(lastPlayed.date, { month: "short", day: "numeric" })}`,
-      dow: t("Now", "አሁን"),
+      dow: t("Now"),
       dayNum: "",
     });
   }
@@ -282,25 +285,25 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
 
   const appTone = { pending: "warn", accepted: "ok", rejected: "bad", expired: "muted", withdrawn: "muted" } as const;
   const appLabel = {
-    pending: t("Pending", "በመጠበቅ ላይ"),
-    accepted: t("Accepted", "ተቀባይነት አግኝቷል"),
-    rejected: t("Rejected", "ውድቅ ሆኗል"),
-    expired: t("Expired", "ጊዜው አልፎበታል"),
-    withdrawn: t("Withdrawn", "ተመልሷል"),
+    pending: t("Pending"),
+    accepted: t("Accepted"),
+    rejected: t("Rejected"),
+    expired: t("Expired"),
+    withdrawn: t("Withdrawn"),
   };
   const appMeta = (ap: ApplicationWithRelations) => {
     const slot = ap.group?.slot;
     if (ap.status === "accepted") {
       return slot && slot.date >= todayIso
-        ? t(`You are in, first match ${day(slot.date, { weekday: "long" })}`, `ገብተዋል፣ የመጀመሪያ ጨዋታ ${day(slot.date, { weekday: "long" })}`)
-        : t("You are in", "ገብተዋል");
+        ? t(`You are in, first match ${day(slot.date, { weekday: "long" })}`)
+        : t("You are in");
     }
-    if (ap.status === "rejected") return t("Group filled up", "ቡድኑ ሞልቷል");
-    if (ap.status === "expired") return t("The match was played without an answer", "ጨዋታው መልስ ሳያገኝ ተጫውቷል");
+    if (ap.status === "rejected") return t("Group filled up");
+    if (ap.status === "expired") return t("The match was played without an answer");
     const days = Math.max(0, Math.round((Date.parse(todayIso) - Date.parse(ap.created_at.slice(0, 10))) / 86_400_000));
     return days === 0
-      ? t("Applied today", "ዛሬ አመልክተዋል")
-      : t(`Applied ${days} day${days === 1 ? "" : "s"} ago`, `ከ${days} ቀን በፊት አመልክተዋል`);
+      ? t("Applied today")
+      : t(`Applied ${days} day${days === 1 ? "" : "s"} ago`);
   };
 
   const photo = (name: string) =>
@@ -367,14 +370,14 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
                     }}
                     onFocus={() => setSearchOpen(true)}
                     onBlur={() => window.setTimeout(() => setSearchOpen(false), 150)}
-                    placeholder={t("Search fields by name or area", "ሜዳዎችን በስም ወይም በአካባቢ ይፈልጉ")}
+                    placeholder={t("Search fields by name or area")}
                   />
                   {query && (
                     <button
                       type="button"
                       onClick={() => setQuery("")}
                       className="pk-hsearch__clear"
-                      aria-label={t("Clear", "አጽዳ")}
+                      aria-label={t("Clear")}
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -398,7 +401,7 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
                           <span className="pk-hsearch__meta">
                             {field.sub_city}
                             {km != null && ` · ${fmtKm(km)}`} · {formatBirr(field.price_per_hour)}
-                            {t("/hr", "/ሰዓት")}
+                            {t("/hr")}
                           </span>
                         </span>
                         <span className="pk-hsearch__slots">{slotsLabel(field.open_slots)}</span>
@@ -406,7 +409,7 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
                     ))}
                     {results.length === 0 && (
                       <p className="pk-hsearch__empty">
-                        {t("No fields match", "የሚዛመድ ሜዳ የለም")} &ldquo;{query.trim()}&rdquo;
+                        {t("No fields match")} &ldquo;{query.trim()}&rdquo;
                       </p>
                     )}
                   </div>
@@ -421,20 +424,20 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
                   aria-expanded={filterOpen}
                 >
                   <SlidersHorizontal className="h-4 w-4" />
-                  {t("Filter", "ማጣሪያ")}
+                  {t("Filter")}
                   {filterCount > 0 && <span className="pk-filter__count">{filterCount}</span>}
                   <ChevronDown className="h-3.5 w-3.5 opacity-60" />
                 </button>
                 {filterOpen && (
                   <div className="pk-filter__pop">
-                    <p className="pk-filter__label">{t("Sort by", "አደራደር")}</p>
+                    <p className="pk-filter__label">{t("Sort by")}</p>
                     <div className="pk-filter__chips">
                       {(
                         [
-                          ["nearest", t("Nearest", "ቅርብ")],
-                          ["cheapest", t("Cheapest", "ርካሽ")],
-                          ["rating", t("Top rated", "ከፍተኛ ደረጃ")],
-                          ["slots", t("Most open slots", "ብዙ ክፍት ቦታ")],
+                          ["nearest", t("Nearest")],
+                          ["cheapest", t("Cheapest")],
+                          ["rating", t("Top rated")],
+                          ["slots", t("Most open slots")],
                         ] as [SortKey, string][]
                       ).map(([k, label]) => (
                         <button
@@ -447,7 +450,7 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
                         </button>
                       ))}
                     </div>
-                    <p className="pk-filter__label">{t("Sub city", "ክፍለ ከተማ")}</p>
+                    <p className="pk-filter__label">{t("Sub city")}</p>
                     <div className="pk-filter__chips">
                       {["all", ...areas].map((a) => (
                         <button
@@ -456,17 +459,17 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
                           onClick={() => setSubCity(a)}
                           className={`pk-areachip ${subCity === a ? "is-on" : ""}`}
                         >
-                          {a === "all" ? t("All", "ሁሉም") : a}
+                          {a === "all" ? t("All") : a}
                         </button>
                       ))}
                     </div>
-                    <p className="pk-filter__label">{t("Availability", "ተገኝነት")}</p>
+                    <p className="pk-filter__label">{t("Availability")}</p>
                     <div className="pk-filter__chips">
                       {(
                         [
-                          ["all", t("All", "ሁሉም")],
-                          ["open", t("Unbooked", "ያልተያዙ")],
-                          ["booked", t("Booked", "የተያዙ")],
+                          ["all", t("All")],
+                          ["open", t("Unbooked")],
+                          ["booked", t("Booked")],
                         ] as [Avail, string][]
                       ).map(([k, label]) => (
                         <button
@@ -489,14 +492,14 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
                         }}
                         className="pk-filter__reset"
                       >
-                        {t("Reset", "ዳግም አስጀምር")}
+                        {t("Reset")}
                       </button>
                       <button
                         type="button"
                         onClick={() => setFilterOpen(false)}
                         className="pk-btn pk-btn--primary pk-btn--sm"
                       >
-                        {t("Done", "ተከናውኗል")}
+                        {t("Done")}
                       </button>
                     </div>
                   </div>
@@ -505,12 +508,12 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
             </div>
 
             <div className="pk-sec__head">
-              <h3 className="pk-sec__title">{t("Fields near you", "በአቅራቢያዎ ያሉ ሜዳዎች")}</h3>
+              <h3 className="pk-sec__title">{t("Fields near you")}</h3>
               <span className="pk-sec__note">
-                {t(`${near.length} field${near.length === 1 ? "" : "s"}`, `${near.length} ሜዳዎች`)} · {sortLabel[sortKey]}
+                {t(`${near.length} field${near.length === 1 ? "" : "s"}`)} · {sortLabel[sortKey]}
               </span>
               <Link href="/fields" className="pk-sec__link">
-                {t("See all", "ሁሉንም ይመልከቱ")} <span aria-hidden>→</span>
+                {t("See all")} <span aria-hidden>→</span>
               </Link>
             </div>
             {near.length > 0 ? (
@@ -534,20 +537,20 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
                         <span className="pk-ftile__name">{field.name}</span>
                         <span className="pk-ftile__meta">
                           {formatBirr(field.price_per_hour)}
-                          {t("/hr", "/ሰዓት")} ·{" "}
+                          {t("/hr")} ·{" "}
                           <b className={field.open_slots > 0 ? "" : "is-full"}>{slotsLabel(field.open_slots)}</b>
                         </span>
                       </span>
                       <span className="pk-ftile__go" aria-hidden>
                         <ArrowUpRight className="h-[18px] w-[18px]" />
                       </span>
-                      <span className="pk-ftile__book">{t("Book", "ያስይዙ")}</span>
+                      <span className="pk-ftile__book">{t("Book")}</span>
                     </span>
                   </Link>
                 ))}
               </div>
             ) : (
-              <p className="pk-railempty">{t("No fields match these filters.", "እነዚህን ማጣሪያዎች የሚያሟላ ሜዳ የለም።")}</p>
+              <p className="pk-railempty">{t("No fields match these filters.")}</p>
             )}
           </section>
 
@@ -559,11 +562,11 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
             >
               <div className="pk-pick__top">
                 <h3 lang="tr" className="pk-card__anton">
-                  {t("Picked for you", "ለእርስዎ የተመረጡ")}
+                  {t("Picked for you")}
                 </h3>
                 {pick && (
                   <span className="pk-pick__score">
-                    {t(`${pick.score}% match`, `${pick.score}% ተዛማጅ`)}
+                    {t(`${pick.score}% match`)}
                   </span>
                 )}
               </div>
@@ -573,17 +576,15 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
                     <p className="pk-pick__title">{pick.group.title}</p>
                     <p className="pk-pick__meta">
                       {day(pick.group.slot!.date, { weekday: "short" })} · {hm(pick.group.slot!.start_time)}{" "}
-                      {t("to", "እስከ")} {hm(pick.group.slot!.end_time)} · {pick.group.field!.name} ·{" "}
-                      {formatBirr(pick.group.price_per_player)} {t("per player", "ለአንድ ተጫዋች")}
+                      {t("to")} {hm(pick.group.slot!.end_time)} · {pick.group.field!.name} ·{" "}
+                      {formatBirr(pick.group.price_per_player)} {t("per player")}
                     </p>
                     <p className="pk-pick__why">
                       {t(
                         "Based on your area, usual time, and reliability.",
-                        "በአካባቢዎ፣ በተለመደ ሰዓትዎ እና በታማኝነትዎ መሰረት።",
                       )}{" "}
                       {t(
                         `${pick.group.current_players} of ${pick.group.max_players} already joined.`,
-                        `${pick.group.current_players} ከ${pick.group.max_players} ተቀላቅለዋል።`,
                       )}
                     </p>
                   </div>
@@ -597,11 +598,11 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
                       {pickExtra > 0 && <span className="pk-stack__i pk-stack__i--more">+{pickExtra}</span>}
                     </span>
                     <Link href={`/groups/${pick.group.id}`} className="pk-btn pk-btn--primary pk-btn--sm">
-                      {t("View and apply", "ይመልከቱ እና ያመልክቱ")}
+                      {t("View and apply")}
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   </div>
-                  <Link href={`/groups/${pick.group.id}`} className="pk-pick__go" aria-label={t("View and apply", "ይመልከቱ እና ያመልክቱ")}>
+                  <Link href={`/groups/${pick.group.id}`} className="pk-pick__go" aria-label={t("View and apply")}>
                     <ArrowUpRight className="h-5 w-5" />
                   </Link>
                 </>
@@ -613,48 +614,47 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
                       {fieldRec.sub_city} ·{" "}
                       {t(
                         `${fieldRec.open_slots} slot${fieldRec.open_slots === 1 ? "" : "s"} open this week`,
-                        `${fieldRec.open_slots} ክፍት ቦታ በዚህ ሳምንት`,
                       )}
                     </p>
                     <p className="pk-pick__why">
-                      {t("No open group fits you yet, so here is a field with room.", "እስካሁን የሚስማማ ክፍት ቡድን የለም፣ ስለዚህ ክፍት ቦታ ያለው ሜዳ ይኸውና።")}
+                      {t("No open group fits you yet, so here is a field with room.")}
                     </p>
                   </div>
                   <div className="pk-pick__foot">
                     <span />
                     <Link href={`/fields/${fieldRec.id}`} className="pk-btn pk-btn--primary pk-btn--sm">
-                      {t("Book", "ያስይዙ")}
+                      {t("Book")}
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   </div>
-                  <Link href={`/fields/${fieldRec.id}`} className="pk-pick__go" aria-label={t("Book", "ያስይዙ")}>
+                  <Link href={`/fields/${fieldRec.id}`} className="pk-pick__go" aria-label={t("Book")}>
                     <ArrowUpRight className="h-5 w-5" />
                   </Link>
                 </>
               ) : (
                 <p className="pk-pick__why">
-                  {t("Nothing to pick right now. New groups open daily.", "አሁን የሚመረጥ የለም። አዲስ ቡድኖች በየቀኑ ይከፈታሉ።")}
+                  {t("Nothing to pick right now. New groups open daily.")}
                 </p>
               )}
             </section>
 
             <section className="pk-card pk-photo pk-pay" style={photo("payments")}>
               <h3 lang="tr" className="pk-card__anton">
-                {t("Payments", "ክፍያዎች")}
+                {t("Payments")}
               </h3>
               <div className="pk-pay__due">
                 <span>
-                  <span className="pk-pay__label">{t("Due now", "አሁን የሚከፈል")}</span>
+                  <span className="pk-pay__label">{t("Due now")}</span>
                   <span className="pk-pay__amount">
                     <small>Br</small>
                     {dueTotal.toLocaleString("en-US")}
                   </span>
                 </span>
                 <Link href="/dashboard/player/payments" className="pk-btn pk-btn--primary pk-btn--sm">
-                  {t("Pay now", "አሁን ይክፈሉ")}
+                  {t("Pay now")}
                 </Link>
               </div>
-              <p className="pk-pay__label">{t("Recent transactions", "የቅርብ ግብይቶች")}</p>
+              <p className="pk-pay__label">{t("Recent transactions")}</p>
               {transactions.length > 0 ? (
                 transactions.map((tx) => (
                   <p key={tx.key} className="pk-pay__line">
@@ -663,7 +663,7 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
                   </p>
                 ))
               ) : (
-                <p className="pk-pay__line">{t("Nothing owed, nothing paid yet.", "ምንም ዕዳ የለም፣ እስካሁን ምንም አልተከፈለም።")}</p>
+                <p className="pk-pay__line">{t("Nothing owed, nothing paid yet.")}</p>
               )}
             </section>
           </div>
@@ -671,9 +671,39 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
 
         {/* ---- the rail ---- */}
         <aside className="pk-homerail">
+          {myGroup ? (
+            <Link href={`/groups/${myGroup.id}`} className="pk-card pk-mygroup">
+              <span className="pk-mygroup__icon">
+                <Users className="h-[18px] w-[18px]" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <small>{t("Your group")}</small>
+                <b>{myGroup.title}</b>
+                <span>
+                  {t(`${myGroup.current_players} of ${myGroup.max_players} players`)} ·{" "}
+                  {myGroup.next_match?.slot
+                    ? t(`Next ${myGroup.next_match.slot.date.slice(5).replace("-", "/")} ${myGroup.next_match.slot.start_time.slice(0, 5)}`)
+                    : t("No match booked yet")}
+                </span>
+              </span>
+              <span aria-hidden className="pk-mygroup__go">→</span>
+            </Link>
+          ) : (
+            <Link href="/network?view=groups" className="pk-card pk-mygroup">
+              <span className="pk-mygroup__icon">
+                <Users className="h-[18px] w-[18px]" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <small>{t("Your group")}</small>
+                <b>{t("Not in a group yet")}</b>
+                <span>{t("Find one near you in My network")}</span>
+              </span>
+              <span aria-hidden className="pk-mygroup__go">→</span>
+            </Link>
+          )}
           <section className="pk-card pk-photo pk-rcard" style={photo("applications")}>
             <h3 lang="tr" className="pk-card__anton">
-              {t("My applications", "ማመልከቻዎቼ")}
+              {t("My applications")}
             </h3>
             <p className="pk-rcard__text">
               {latestApp ? (
@@ -681,15 +711,15 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
                   {latestApp.group?.title} · <b className={`is-${appTone[latestApp.status]}`}>{appLabel[latestApp.status]}</b>,{" "}
                   {appMeta(latestApp).toLowerCase()}.{" "}
                   {applications.length > 1 && (
-                    <Link href="/applications">
-                      {t(`All ${applications.length}`, `ሁሉም ${applications.length}`)}
+                    <Link href="/dashboard/player/matches?tab=applications">
+                      {t(`All ${applications.length}`)}
                     </Link>
                   )}
-                  {applications.length === 1 && <Link href="/groups">{t("Find a group", "ቡድን ያግኙ")}</Link>}
+                  {applications.length === 1 && <Link href="/groups">{t("Find a group")}</Link>}
                 </>
               ) : (
                 <>
-                  {t("No applications yet.", "እስካሁን ማመልከቻ የለም።")} <Link href="/groups">{t("Find a group", "ቡድን ያግኙ")}</Link>
+                  {t("No applications yet.")} <Link href="/groups">{t("Find a group")}</Link>
                 </>
               )}
             </p>
@@ -698,9 +728,9 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
           <section className="pk-card pk-photo pk-rcard pk-up" style={photo("upcoming")}>
             <div className="pk-up__head">
               <h3 lang="tr" className="pk-card__anton">
-                {t("Upcoming", "መጪ")}
+                {t("Upcoming")}
               </h3>
-              <span className="pk-sec__note">{t("Matches, payments, reminders", "ጨዋታዎች፣ ክፍያዎች፣ ማስታወሻዎች")}</span>
+              <span className="pk-sec__note">{t("Matches, payments, reminders")}</span>
             </div>
             {upShown.length > 0 ? (
               <div className="pk-up__rows">
@@ -731,34 +761,33 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
                       <ChevronRight className="h-4 w-4 opacity-60" />
                     )}
                     {row.amount != null && <span className="pk-uprow__amount">{formatBirr(row.amount)}</span>}
-                    {row.kind === "rate" && <span className="pk-uprow__rate">{t("Rate", "ይመዝኑ")}</span>}
+                    {row.kind === "rate" && <span className="pk-uprow__rate">{t("Rate")}</span>}
                   </Link>
                 ))}
               </div>
             ) : (
               <p className="pk-rcard__text">
-                {t("Nothing on the board.", "ምንም የለም።")} <Link href="/groups">{t("Join a group", "ቡድን ይቀላቀሉ")}</Link>
+                {t("Nothing on the board.")} <Link href="/groups">{t("Join a group")}</Link>
               </p>
             )}
           </section>
 
           <section className="pk-card pk-photo pk-rcard" style={photo("bookings")}>
             <h3 lang="tr" className="pk-card__anton">
-              {t("My bookings", "ማስያዣዎቼ")}
+              {t("My bookings")}
             </h3>
             <p className="pk-rcard__text">
               {nextHeld ? (
                 <>
                   {t(
                     `${heldBookings.length} slot${heldBookings.length === 1 ? "" : "s"} held`,
-                    `${heldBookings.length} ቦታ ተይዟል`,
                   )}{" "}
                   · {nextHeld.field?.name} · {day(nextHeld.slot!.date, { weekday: "short" })} {hm(nextHeld.slot!.start_time)}.{" "}
-                  <Link href="/dashboard/player/matches">{t("See the calendar", "የቀን መቁጠሪያውን ይመልከቱ")}</Link>
+                  <Link href="/dashboard/player/matches">{t("See the calendar")}</Link>
                 </>
               ) : (
                 <>
-                  {t("No bookings yet.", "እስካሁን ማስያዣ የለም።")} <Link href="/fields">{t("Browse fields", "ሜዳዎችን ይመልከቱ")}</Link>
+                  {t("No bookings yet.")} <Link href="/fields">{t("Browse fields")}</Link>
                 </>
               )}
             </p>

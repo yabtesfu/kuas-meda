@@ -12,11 +12,11 @@ import { bookSlot, type BookState } from "@/app/fields/actions";
 
 const STATUS: Record<
   FieldSlot["status"],
-  { label: string; labelAm: string; variant: "success" | "muted" | "warning" }
+  { label: string; variant: "success" | "muted" | "warning" }
 > = {
-  available: { label: "Available", labelAm: "ክፍት", variant: "success" },
-  booked: { label: "Booked", labelAm: "ተይዟል", variant: "muted" },
-  blocked: { label: "Blocked", labelAm: "ታግዷል", variant: "warning" },
+  available: { label: "Available", variant: "success" },
+  booked: { label: "Booked", variant: "muted" },
+  blocked: { label: "Blocked", variant: "warning" },
 };
 
 const INITIAL: BookState = { ok: false };
@@ -49,18 +49,18 @@ export function SlotRow({ slot }: { slot: FieldSlot }) {
         )}
       </div>
       <div className="flex items-center gap-2">
-        <Badge variant={status.variant}>{t(status.label, status.labelAm)}</Badge>
+        <Badge variant={status.variant}>{t(status.label)}</Badge>
         {isBookable ? (
           <form action={formAction}>
             <input type="hidden" name="slot_id" value={slot.id} />
             <Button size="sm" type="submit" disabled={pending}>
               {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-              {t("Book slot", "ቦታ ማስያዝ")}
+              {t("Book slot")}
             </Button>
           </form>
         ) : requested ? (
           <span className="flex items-center gap-1 text-sm font-medium text-pitch">
-            <Check className="h-4 w-4" /> {t("Requested", "ተጠይቋል")}
+            <Check className="h-4 w-4" /> {t("Requested")}
           </span>
         ) : null}
       </div>

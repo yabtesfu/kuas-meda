@@ -50,16 +50,9 @@ export default function ReachAdminClient({
       <div className="relative mx-auto max-w-[720px] pb-8 pt-2 sm:pt-6">
         <Reveal as="header" className="mb-7 text-center">
           <span className="kx-eyebrow">
-            {t("For serious matters only", "ለከባድ ጉዳዮች ብቻ")}
+            {t("For serious matters only")}
           </span>
-          {lang === "am" ? (
-            <h1
-              lang="am"
-              className="mt-3 font-ethiopic text-[length:clamp(1.9rem,3.4vw,2.7rem)] font-normal leading-[1.2]"
-            >
-              አስተዳዳሪውን ያግኙ።
-            </h1>
-          ) : (
+          {(
             <>
               <span className="sr-only">Reach the admin.</span>
               <h1
@@ -78,7 +71,6 @@ export default function ReachAdminClient({
           <p className="mx-auto mt-3.5 max-w-[44ch] text-[0.95rem] text-muted-foreground [text-wrap:pretty]">
             {t(
               "Disputes, ban appeals, money conflicts. For everyday app issues, use Support instead.",
-              "አለመግባባቶች፣ የእገዳ ይግባኞች፣ የክፍያ ግጭቶች። ለተራ የመተግበሪያ ችግሮች ድጋፍን ይጠቀሙ።",
             )}
           </p>
         </Reveal>
@@ -118,12 +110,11 @@ function ReachAdminForm({
             <Check className="h-6 w-6" />
           </span>
           <p className="mt-3.5 text-[1.1rem] font-bold">
-            {t("Sent to the admin", "ወደ አስተዳዳሪው ተልኳል")}
+            {t("Sent to the admin")}
           </p>
           <p className="mx-auto mt-1.5 max-w-[38ch] text-[0.85rem] text-muted-foreground">
             {t(
               "An admin reviews every message and calls you back.",
-              "አስተዳዳሪ እያንዳንዱን መልእክት ገምግሞ ይደውልልዎታል።",
             )}
           </p>
           <Button
@@ -133,7 +124,7 @@ function ReachAdminForm({
             className="mt-4"
             onClick={onSendAnother}
           >
-            {t("Send another", "ሌላ ላክ")}
+            {t("Send another")}
           </Button>
         </Card>
       </Reveal>
@@ -156,11 +147,11 @@ function ReachAdminForm({
 
           <div className="grid gap-3.5 sm:grid-cols-2">
             <div>
-              <Label htmlFor="ra-name">{t("Full name", "ሙሉ ስም")}</Label>
+              <Label htmlFor="ra-name">{t("Full name")}</Label>
               <Input id="ra-name" value={name} readOnly className="bg-muted/50" />
             </div>
             <div>
-              <Label htmlFor="ra-phone">{t("Phone number", "ስልክ ቁጥር")}</Label>
+              <Label htmlFor="ra-phone">{t("Phone number")}</Label>
               <Input
                 id="ra-phone"
                 name="phone"
@@ -174,7 +165,7 @@ function ReachAdminForm({
           </div>
 
           <div>
-            <Label htmlFor="ra-topic">{t("What is it about", "ስለ ምንድን ነው")}</Label>
+            <Label htmlFor="ra-topic">{t("What is it about")}</Label>
             <Select
               id="ra-topic"
               name="topic"
@@ -183,7 +174,7 @@ function ReachAdminForm({
             >
               {REACH_ADMIN_TOPICS.map((o) => (
                 <option key={o.value} value={o.value}>
-                  {t(o.label, o.labelAm)}
+                  {t(o.label)}
                 </option>
               ))}
             </Select>
@@ -191,7 +182,7 @@ function ReachAdminForm({
 
           {topic === "field" && fields.length > 0 && (
             <div>
-              <Label htmlFor="ra-field">{t("Which field", "የትኛው ሜዳ")}</Label>
+              <Label htmlFor="ra-field">{t("Which field")}</Label>
               <Select id="ra-field" name="field_id" defaultValue={fields[0].id}>
                 {fields.map((f) => (
                   <option key={f.id} value={f.id}>
@@ -203,7 +194,7 @@ function ReachAdminForm({
           )}
 
           <div>
-            <Label htmlFor="ra-message">{t("Message", "መልእክት")}</Label>
+            <Label htmlFor="ra-message">{t("Message")}</Label>
             <Textarea
               id="ra-message"
               name="message"
@@ -213,7 +204,6 @@ function ReachAdminForm({
               rows={5}
               placeholder={t(
                 "Describe what happened, when, and who was involved.",
-                "ምን፣ መቼ እና ማን እንደተሳተፈ ይግለጹ።",
               )}
             />
           </div>
@@ -224,12 +214,11 @@ function ReachAdminForm({
             className="mt-1 w-full shadow-[0_10px_22px_-12px_rgba(22,163,74,0.7)]"
           >
             {pending ? <Loader2 className="animate-spin" /> : <Send />}
-            {t("Send to admin", "ወደ አስተዳዳሪ ላክ")}
+            {t("Send to admin")}
           </Button>
           <p className="text-center text-xs text-muted-foreground">
             {t(
               "You don't decide the outcome: the admin does.",
-              "ውጤቱን እርስዎ አይወስኑም፡ አስተዳዳሪው ነው።",
             )}
           </p>
         </form>

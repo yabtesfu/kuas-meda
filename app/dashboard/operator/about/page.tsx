@@ -20,25 +20,22 @@ export default async function OperatorAboutPage() {
     <>
       <OpPageHeader
         titleEn="About"
-        titleAm="ስለ እኛ"
         description={t(
           "What Kuas Meda is, and where your fields fit in.",
-          "ኳስ ሜዳ ምን እንደሆነ እና ሜዳዎችዎ የት እንደሚገቡ።",
         )}
       />
       <div className="about-shopify-type overflow-hidden rounded-[1.25rem]">
         <AboutStory />
       </div>
       <AboutDoors
-        title={t("Your fields, on the same board.", "የእርስዎ ሜዳዎች፣ በዚያው ሰሌዳ ላይ።")}
+        title={t("Your fields, on the same board.")}
         text={t(
           "What players see about your pitches starts in your console: the slots, the calendar, the bookings.",
-          "ተጫዋቾች ስለ ሜዳዎችዎ የሚያዩት ከኮንሶልዎ ይጀምራል፦ ክፍተቶቹ፣ የቀን መቁጠሪያው፣ ማስያዣዎቹ።",
         )}
-        primary={{ href: "/dashboard/operator", label: t("Your fields", "የእርስዎ ሜዳዎች") }}
+        primary={{ href: "/dashboard/operator", label: t("Your fields") }}
         secondary={{
           href: "/dashboard/operator/calendar",
-          label: t("Your calendar", "የእርስዎ የቀን መቁጠሪያ"),
+          label: t("Your calendar"),
         }}
       />
     </>

@@ -84,11 +84,10 @@ export function OperatorShell({
 }) {
   const pathname = usePathname();
   const t = useT();
-  const { lang, toggle: toggleLang } = useLanguage();
   const { toggle: toggleTheme } = useTheme();
 
 
-  const displayName = name?.trim() || t("Field operator", "የሜዳ አንቀሳቃሽ");
+  const displayName = name?.trim() || t("Field operator");
   const avatarNode = avatarUrl ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={avatarUrl} alt="" />
@@ -96,8 +95,8 @@ export function OperatorShell({
     initials(displayName) || "?"
   );
   const roleLine = subCity
-    ? t(`Field operator · ${subCity}`, `የሜዳ አንቀሳቃሽ · ${subCity}`)
-    : t("Field operator", "የሜዳ አንቀሳቃሽ");
+    ? t(`Field operator · ${subCity}`)
+    : t("Field operator");
 
   const nav = locked
     ? operatorNav.filter(
@@ -147,7 +146,7 @@ export function OperatorShell({
                 Kuas<span className="text-[var(--pk-green)]">Meda</span>
               </span>
               <span className="fo-brand__tag">
-                {t("Field operator", "የሜዳ አንቀሳቃሽ")}
+                {t("Field operator")}
               </span>
             </span>
           </Link>
@@ -157,7 +156,7 @@ export function OperatorShell({
               {nav.map((item) => {
                 const active = item.href === activeHref;
                 const Icon = item.icon;
-                const label = t(item.label, item.labelAm);
+                const label = t(item.label);
                 const count = badgeFor(item.href);
                 return (
                   <Link
@@ -202,31 +201,31 @@ export function OperatorShell({
               {!locked && (
                 <Link
                   href={ABOUT_HREF}
-                  title={t("About", "ስለ እኛ")}
+                  title={t("About")}
                   aria-current={onDoor(ABOUT_HREF) ? "page" : undefined}
                   className={cn("pk-nav__link", onDoor(ABOUT_HREF) && "is-active")}
                 >
                   <span className="pk-nav__icon">
                     <Globe className="h-[18px] w-[18px]" />
                   </span>
-                  <span className="pk-nav__label">{t("About", "ስለ እኛ")}</span>
+                  <span className="pk-nav__label">{t("About")}</span>
                 </Link>
               )}
               <Link
                 href={SUPPORT_HREF}
-                title={t("Support", "ድጋፍ")}
+                title={t("Support")}
                 aria-current={onDoor(SUPPORT_HREF) ? "page" : undefined}
                 className={cn("pk-nav__link", onDoor(SUPPORT_HREF) && "is-active")}
               >
                 <span className="pk-nav__icon">
                   <LifeBuoy className="h-[18px] w-[18px]" />
                 </span>
-                <span className="pk-nav__label">{t("Support", "ድጋፍ")}</span>
+                <span className="pk-nav__label">{t("Support")}</span>
               </Link>
               {!locked && (
                 <Link
                   href={REACH_ADMIN_HREF}
-                  title={t("Reach the admin", "አስተዳዳሪ ያግኙ")}
+                  title={t("Reach the admin")}
                   aria-current={onDoor(REACH_ADMIN_HREF) ? "page" : undefined}
                   className="pk-nav__link fo-reach"
                 >
@@ -234,19 +233,19 @@ export function OperatorShell({
                     <ShieldCheck className="h-[18px] w-[18px]" />
                   </span>
                   <span className="pk-nav__label">
-                    {t("Reach the admin", "አስተዳዳሪ ያግኙ")}
+                    {t("Reach the admin")}
                   </span>
                 </Link>
               )}
               <LogoutButton
                 variant="ghost"
-                title={t("Log out", "ይውጡ")}
+                title={t("Log out")}
                 className="pk-nav__link pk-nav__link--out"
               >
                 <span className="pk-nav__icon">
                   <LogOut className="h-[18px] w-[18px]" />
                 </span>
-                <span className="pk-nav__label">{t("Log out", "ይውጡ")}</span>
+                <span className="pk-nav__label">{t("Log out")}</span>
               </LogoutButton>
               <p className="pk-side__mail">{CONTACT_EMAIL}</p>
             </div>
@@ -279,28 +278,12 @@ export function OperatorShell({
                 className="h-9 w-9 text-[var(--pk-muted)] hover:bg-transparent hover:text-[var(--pk-green)] sm:h-[38px] sm:w-[38px]"
                 storageKey="km-operator-notifications-seen"
                 emptyHint="Booking requests, new groups and the admin's rulings land here."
-                emptyHintAm="የማስያዝ ጥያቄዎች፣ አዲስ ቡድኖች እና የአስተዳዳሪ ውሳኔዎች እዚህ ይደርሳሉ።"
               />
-              <button
-                type="button"
-                onClick={toggleLang}
-                translate="no"
-                className="pk-pill-btn notranslate"
-                aria-label={lang === "am" ? "Switch to English" : "ወደ አማርኛ ቀይር"}
-              >
-                <span className={cn(lang === "en" && "text-[var(--pk-green)]")}>EN</span>
-                {" / "}
-                <span
-                  className={cn("font-ethiopic", lang === "am" && "text-[var(--pk-green)]")}
-                >
-                  አማ
-                </span>
-              </button>
               <button
                 type="button"
                 onClick={toggleTheme}
                 className="pk-themeswitch"
-                aria-label={t("Toggle light or dark theme", "ብርሃን ወይም ጨለማ ገጽታ ቀይር")}
+                aria-label={t("Toggle light or dark theme")}
               >
                 <span className="pk-themeswitch__half">
                   <Sun className="h-[13px] w-[13px]" />
@@ -328,12 +311,12 @@ export function OperatorShell({
                 roleLine={roleLine}
                 viewHref={PROFILE_HREF}
                 items={[
-                  { href: `${PROFILE_HREF}?edit=1`, icon: Settings, label: t("Settings", "ቅንብሮች") },
-                  ...(locked ? [] : [{ href: ABOUT_HREF, icon: Globe, label: t("About", "ስለ እኛ") }]),
-                  { href: SUPPORT_HREF, icon: LifeBuoy, label: t("Support", "ድጋፍ") },
+                  { href: `${PROFILE_HREF}?edit=1`, icon: Settings, label: t("Settings") },
+                  ...(locked ? [] : [{ href: ABOUT_HREF, icon: Globe, label: t("About") }]),
+                  { href: SUPPORT_HREF, icon: LifeBuoy, label: t("Support") },
                   ...(locked
                     ? []
-                    : [{ href: REACH_ADMIN_HREF, icon: ShieldAlert, label: t("Reach the admin", "አስተዳዳሪ ያግኙ") }]),
+                    : [{ href: REACH_ADMIN_HREF, icon: ShieldAlert, label: t("Reach the admin") }]),
                 ]}
               />
             </div>
@@ -349,7 +332,7 @@ export function OperatorShell({
 
       {/* Mobile bottom tab bar */}
       <nav
-        aria-label={t("Operator sections", "የአንቀሳቃሽ ክፍሎች")}
+        aria-label={t("Operator sections")}
         className="fixed inset-x-0 bottom-0 z-40 flex gap-0.5 border-t border-border bg-card px-1 pb-[calc(0.4rem+env(safe-area-inset-bottom))] pt-1.5 lg:hidden"
       >
         {nav.map((item) => {
@@ -377,7 +360,7 @@ export function OperatorShell({
                 )}
               </span>
               <span className="max-w-full truncate">
-                {t(item.mobileLabel ?? item.label, item.mobileLabelAm ?? item.labelAm)}
+                {t(item.mobileLabel ?? item.label)}
               </span>
             </Link>
           );

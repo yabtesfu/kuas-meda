@@ -122,7 +122,7 @@ export function AdminSessionGuard() {
       <Overlay>
         <div className="flex items-center gap-3 text-sm font-semibold">
           <Loader2 className="h-4 w-4 animate-spin" />
-          {t("Signing you out…", "በመውጣት ላይ…")}
+          {t("Signing you out…")}
         </div>
       </Overlay>
     );
@@ -134,12 +134,11 @@ export function AdminSessionGuard() {
         <div className="grid max-w-sm gap-3 text-center">
           <TimerReset className="mx-auto h-8 w-8 text-amber-500" />
           <h2 className="text-lg font-bold">
-            {t("Still there?", "አሁንም እዚህ ነዎት?")}
+            {t("Still there?")}
           </h2>
           <p className="text-sm text-muted-foreground">
             {t(
               `For security, admin sessions lock after 15 minutes of inactivity. You'll be signed out in ${warnSecondsLeft}s.`,
-              `ለደህንነት፣ የአስተዳዳሪ ክፍለ ጊዜዎች ከ15 ደቂቃ እንቅስቃሴ አልባነት በኋላ ይቆለፋሉ። በ${warnSecondsLeft} ሰከንድ ውስጥ ይወጣሉ።`,
             )}
           </p>
           <Button
@@ -149,7 +148,7 @@ export function AdminSessionGuard() {
               setWarnSecondsLeft(null);
             }}
           >
-            {t("I'm still here", "አሁንም እዚህ ነኝ")}
+            {t("I'm still here")}
           </Button>
         </div>
       </Overlay>

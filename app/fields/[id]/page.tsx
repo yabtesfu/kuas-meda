@@ -40,15 +40,6 @@ const PAUSED_NOTE: Record<string, string> = {
   booked:
     "This pitch is block booked and not accepting new bookings right now.",
 };
-const PAUSED_NOTE_AM: Record<string, string> = {
-  out_of_service:
-    "በጥገና ላይ ነው። አስተዳዳሪው በዚህ ሜዳ ላይ ቦታ ማስያዝን አቁሟል። ክፍት መሆኑን ሲያመለክቱ እንደገና ይከፈታል።",
-  under_construction:
-    "ይህ ሜዳ ገና በግንባታ ላይ ነው እና እስካሁን ቦታ ማስያዝ አይቀበልም።",
-  booked:
-    "ይህ ሜዳ ሙሉ በሙሉ ተይዟል እና አሁን አዲስ ቦታ ማስያዝ አይቀበልም።",
-};
-
 export default async function FieldDetailPage({
   params,
 }: {
@@ -103,7 +94,7 @@ export default async function FieldDetailPage({
           className="inline-flex items-center gap-1.5 py-1.5 pr-2.5 text-[13px] font-semibold text-[hsl(var(--kmf-muted))] no-underline hover:text-[hsl(var(--kmf-ink))]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          {t("All fields", "ሁሉም ሜዳዎች")}
+          {t("All fields")}
         </Link>
 
         {/* A grid, so on a phone the booking rail follows the field's facts and
@@ -121,7 +112,7 @@ export default async function FieldDetailPage({
             <div className="mt-[18px] flex flex-wrap items-center gap-2.5">
               {bookable ? (
                 <span className="rounded-full bg-pitch/15 px-[11px] py-1 text-[11.5px] font-bold text-pitch dark:text-[#4ade80]">
-                  {t("Available", "ክፍት")}
+                  {t("Available")}
                 </span>
               ) : (
                 <span className="rounded-full bg-[hsl(var(--kmf-amber-bg))] px-[11px] py-1 text-[11.5px] font-bold text-[var(--kmf-amber)]">
@@ -172,10 +163,10 @@ export default async function FieldDetailPage({
             ) : null}
 
             <div className="mt-5 grid gap-2.5 [grid-template-columns:repeat(auto-fit,minmax(140px,1fr))]">
-              <Stat label={t("Price / hour", "ዋጋ / ሰዓት")} value={formatBirr(field.price_per_hour)} accent />
-              <Stat label={t("Monthly / player", "ወርሃዊ / ተጫዋች")} value={formatBirr(field.monthly_fee_per_player)} />
-              <Stat label={t("Field type", "የሜዳ ዓይነት")} value={field.field_type} />
-              <Stat label={t("Open this week", "በዚህ ሳምንት ክፍት")} value={`${weekOpen} ${t("slots", "ሰዓቶች")}`} />
+              <Stat label={t("Price / hour")} value={formatBirr(field.price_per_hour)} accent />
+              <Stat label={t("Monthly / player")} value={formatBirr(field.monthly_fee_per_player)} />
+              <Stat label={t("Field type")} value={field.field_type} />
+              <Stat label={t("Open this week")} value={`${weekOpen} ${t("slots")}`} />
             </div>
 
           </div>
@@ -184,7 +175,7 @@ export default async function FieldDetailPage({
           <aside className="min-w-0 lg:sticky lg:top-[76px] lg:col-start-2 lg:row-span-2">
             {!canBook && bookable ? (
               <Link href="/login" className="km-btn km-btn-split mb-3 w-full justify-between">
-                {t("Login to book", "ለማስያዝ ይግቡ")}
+                {t("Login to book")}
                 <span className="km-chip" aria-hidden>→</span>
               </Link>
             ) : null}
@@ -198,7 +189,7 @@ export default async function FieldDetailPage({
 
             <div className="mt-3.5 rounded-[20px] border border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-card))] p-[17px]">
               <h2 lang="tr" className="m-0 text-[13px] font-bold uppercase tracking-[0.03em]">
-                {t("Managed by", "የሚተዳደረው በ")}
+                {t("Managed by")}
               </h2>
               {operator ? (
                 <>
@@ -209,7 +200,7 @@ export default async function FieldDetailPage({
                     <div>
                       <p className="m-0 text-[14px] font-bold">{operator.full_name}</p>
                       <p className="m-0 mt-px text-[12px] text-[hsl(var(--kmf-faint))]">
-                        {t("Field operator", "የሜዳ አስተዳዳሪ")}
+                        {t("Field operator")}
                       </p>
                     </div>
                   </div>
@@ -232,7 +223,6 @@ export default async function FieldDetailPage({
                 <p className="m-0 mt-[11px] text-[13px] text-[hsl(var(--kmf-faint))]">
                   {t(
                     "No operator has been assigned to this pitch yet.",
-                    "ለዚህ ሜዳ እስካሁን አስተዳዳሪ አልተመደበም",
                   )}
                 </p>
               )}
@@ -245,7 +235,7 @@ export default async function FieldDetailPage({
               <>
                 <h2 lang="tr" className="m-0 flex items-center gap-2 text-[16px] font-bold uppercase tracking-[0.03em]">
                   <PinIcon className="h-[17px] w-[17px] text-pitch-light" />
-                  {t("Location", "አካባቢ")}
+                  {t("Location")}
                 </h2>
                 <div className="km-map-in relative mt-3 h-[280px] overflow-hidden rounded-2xl border border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-inner))]">
                   <FieldLocationMap
@@ -265,7 +255,7 @@ export default async function FieldDetailPage({
             ) : null}
 
             <h2 lang="tr" className="m-0 mt-[30px] text-[16px] font-bold uppercase tracking-[0.03em]">
-              {t("What players say", "ተጫዋቾች ምን ይላሉ")}
+              {t("What players say")}
             </h2>
             {reviews.length > 0 ? (
               <div className="mt-3 grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(270px,1fr))]">
@@ -280,7 +270,7 @@ export default async function FieldDetailPage({
                       </span>
                       <div>
                         <p className="m-0 text-[13.5px] font-bold">
-                          {review.player?.full_name ?? t("Player", "ተጫዋች")}
+                          {review.player?.full_name ?? t("Player")}
                         </p>
                         <p className="m-0 mt-px text-[11.5px] text-[hsl(var(--kmf-faint))]">
                           {new Date(review.created_at).toLocaleDateString("en-GB", {
@@ -302,7 +292,7 @@ export default async function FieldDetailPage({
               </div>
             ) : (
               <p className="m-0 mt-3 text-[13.5px] text-[hsl(var(--kmf-faint))]">
-                {t("No reviews yet. Be the first after your game.", "እስካሁን ግምገማ የለም። ከጨዋታዎ በኋላ የመጀመሪያው ይሁኑ")}
+                {t("No reviews yet. Be the first after your game.")}
               </p>
             )}
 
@@ -322,7 +312,7 @@ export default async function FieldDetailPage({
             {groupsHere.length > 0 ? (
               <>
                 <h2 lang="tr" className="m-0 mt-[30px] text-[16px] font-bold uppercase tracking-[0.03em]">
-                  {t("Groups on this field", "በዚህ ሜዳ ያሉ ቡድኖች")}
+                  {t("Groups on this field")}
                 </h2>
                 <div className="mt-3 grid gap-4 sm:grid-cols-2">
                   {groupsHere.map((g) => (
@@ -342,8 +332,8 @@ export default async function FieldDetailPage({
   const consoleNote = bookable
     ? null
     : PAUSED_NOTE[field.status]
-      ? t(PAUSED_NOTE[field.status], PAUSED_NOTE_AM[field.status] ?? statusMeta.labelAm)
-      : t(statusMeta.label, statusMeta.labelAm);
+      ? t(PAUSED_NOTE[field.status])
+      : t(statusMeta.label);
 
   if (inConsole && user && profile) {
     const { duesOwed, notifCount, friendRequests } = await getConsoleCounts(user.id);
@@ -354,7 +344,6 @@ export default async function FieldDetailPage({
         notifCount={notifCount}
         friendRequests={friendRequests}
         title={field.name}
-        titleAm={field.name}
       >
         <FieldConsole
           field={field}

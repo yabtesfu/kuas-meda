@@ -18,17 +18,17 @@ import { formatBirr, formatDate, formatTimeRange } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n";
 import type { GroupWithRelations } from "@/types/database";
 
-export const SKILL_LABEL: Record<string, [string, string]> = {
-  beginner: ["Beginner", "ጀማሪ"],
-  intermediate: ["Intermediate", "መካከለኛ"],
-  advanced: ["Advanced", "ከፍተኛ"],
-  mixed: ["Mixed level", "ድብልቅ ደረጃ"],
+export const SKILL_LABEL: Record<string, string> = {
+  beginner: "Beginner",
+  intermediate: "Intermediate",
+  advanced: "Advanced",
+  mixed: "Mixed level",
 };
 
-const SCORE_LABEL: Record<string, [string, string]> = {
-  "Great match": ["Great match", "ምርጥ ተዛማጅ"],
-  "Good match": ["Good match", "ጥሩ ተዛማጅ"],
-  "Possible match": ["Possible match", "የሚቻል ተዛማጅ"],
+const SCORE_LABEL: Record<string, string> = {
+  "Great match": "Great match",
+  "Good match": "Good match",
+  "Possible match": "Possible match",
 };
 
 /** A group with this few seats left is about to close, so the count turns amber. */
@@ -60,7 +60,7 @@ export function GroupCard({
           : "pk-badge--muted";
     const slotDate = group.slot
       ? new Date(`${group.slot.date}T12:00:00Z`).toLocaleDateString(
-          lang === "am" ? "am-ET" : "en-US",
+          "en-US",
           { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" },
         )
       : null;
@@ -69,7 +69,7 @@ export function GroupCard({
       <section className="pk-card flex h-full flex-col">
         <div className="flex items-start justify-between gap-3">
           <span className="pk-badge pk-badge--muted">
-            {t(...SKILL_LABEL[group.skill_level])}
+            {t(SKILL_LABEL[group.skill_level])}
           </span>
           {typeof matchScore === "number" && <ScoreDial score={matchScore} />}
         </div>
@@ -107,7 +107,6 @@ export function GroupCard({
             <span>
               {t(
                 `${group.current_players} of ${group.max_players} players`,
-                `${group.current_players} ከ${group.max_players} ተጫዋቾች`,
               )}
             </span>
           </li>
@@ -119,13 +118,13 @@ export function GroupCard({
               {formatBirr(group.price_per_player)}
             </p>
             <p className="m-0 mt-1 text-[0.68rem] text-[var(--pk-faint)]">
-              {t("per player", "በአንድ ተጫዋች")}
+              {t("per player")}
             </p>
           </div>
           <span className={`pk-badge ${spotsTone}`}>
             {spotsLeft > 0
-              ? t(`${spotsLeft} spots left`, `${spotsLeft} ቀሪ ቦታዎች`)
-              : t("Full", "ሞልቷል")}
+              ? t(`${spotsLeft} spots left`)
+              : t("Full")}
           </span>
         </div>
 
@@ -133,7 +132,7 @@ export function GroupCard({
           href={`/groups/${group.id}`}
           className="pk-btn pk-btn--primary pk-btn--sm mt-4 w-full"
         >
-          {t("View group", "ቡድን ይመልከቱ")}
+          {t("View group")}
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </section>
@@ -145,7 +144,7 @@ export function GroupCard({
     <Card className="flex h-full flex-col overflow-hidden">
       <CardContent className="flex-1 p-5">
         <div className="mb-2 flex items-center justify-between gap-2">
-          <Badge variant="outline">{t(...SKILL_LABEL[group.skill_level])}</Badge>
+          <Badge variant="outline">{t(SKILL_LABEL[group.skill_level])}</Badge>
           {typeof matchScore === "number" && <MatchScoreBadge score={matchScore} />}
         </div>
 
@@ -178,11 +177,11 @@ export function GroupCard({
             <Users className="h-4 w-4 shrink-0 text-pitch" />
             <span>
               {group.current_players}/{group.max_players}{" "}
-              {t("players", "ተጫዋቾች")} ·{" "}
+              {t("players")} ·{" "}
               <span className="font-medium text-foreground">
                 {spotsLeft > 0
-                  ? t(`${spotsLeft} spots left`, `${spotsLeft} ቀሪ ቦታዎች`)
-                  : t("Full", "ሞልቷል")}
+                  ? t(`${spotsLeft} spots left`)
+                  : t("Full")}
               </span>
             </span>
           </div>
@@ -190,7 +189,7 @@ export function GroupCard({
             <Wallet className="h-4 w-4 shrink-0 text-pitch" />
             <span>
               {formatBirr(group.price_per_player)}{" "}
-              {t("per player", "በአንድ ተጫዋች")}
+              {t("per player")}
             </span>
           </div>
         </dl>
@@ -201,7 +200,7 @@ export function GroupCard({
           href={`/groups/${group.id}`}
           className="w-full rounded-lg bg-pitch py-2 text-center text-sm font-semibold text-white transition-[background-color,transform] hover:bg-pitch-dark active:scale-[0.98] active:bg-pitch-dark"
         >
-          {t("View & apply", "ይመልከቱ እና ያመልክቱ")}
+          {t("View & apply")}
         </Link>
       </CardFooter>
     </Card>
@@ -225,7 +224,7 @@ function ScoreDial({ score }: { score: number }) {
       : tone === "mid"
         ? "#fbbf24"
         : "var(--pk-dim)";
-  const caption = t(...SCORE_LABEL[label]);
+  const caption = t(SCORE_LABEL[label]);
 
   return (
     <div className="flex shrink-0 items-center gap-2" title={caption}>

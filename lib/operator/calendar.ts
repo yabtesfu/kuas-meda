@@ -9,29 +9,29 @@
  * (a UTC server during SSR, a UTC+3 phone in the browser).
  */
 
-export const WEEKDAYS: { en: string; am: string }[] = [
-  { en: "Mon", am: "ሰኞ" },
-  { en: "Tue", am: "ማክሰ" },
-  { en: "Wed", am: "ረቡዕ" },
-  { en: "Thu", am: "ሐሙስ" },
-  { en: "Fri", am: "ዓርብ" },
-  { en: "Sat", am: "ቅዳሜ" },
-  { en: "Sun", am: "እሁድ" },
+export const WEEKDAYS: { en: string; }[] = [
+  { en: "Mon", },
+  { en: "Tue", },
+  { en: "Wed", },
+  { en: "Thu", },
+  { en: "Fri", },
+  { en: "Sat", },
+  { en: "Sun", },
 ];
 
-export const MONTHS: { en: string; am: string }[] = [
-  { en: "January", am: "ጃንዋሪ" },
-  { en: "February", am: "ፌብሩዋሪ" },
-  { en: "March", am: "ማርች" },
-  { en: "April", am: "ኤፕሪል" },
-  { en: "May", am: "ሜይ" },
-  { en: "June", am: "ጁን" },
-  { en: "July", am: "ጁላይ" },
-  { en: "August", am: "ኦገስት" },
-  { en: "September", am: "ሴፕቴምበር" },
-  { en: "October", am: "ኦክቶበር" },
-  { en: "November", am: "ኖቬምበር" },
-  { en: "December", am: "ዲሴምበር" },
+export const MONTHS: { en: string; }[] = [
+  { en: "January", },
+  { en: "February", },
+  { en: "March", },
+  { en: "April", },
+  { en: "May", },
+  { en: "June", },
+  { en: "July", },
+  { en: "August", },
+  { en: "September", },
+  { en: "October", },
+  { en: "November", },
+  { en: "December", },
 ];
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -78,9 +78,9 @@ export function shiftMonth(
   return { y: Math.floor(index / 12), m: (index % 12) + 1 };
 }
 
-/** "August" or "ኦገስት" for a 1 to 12 month number. */
-export function monthName(m: number, lang: "en" | "am"): string {
-  return MONTHS[m - 1]?.[lang] ?? "";
+/** "August" for a 1 to 12 month number. */
+export function monthName(m: number, _lang?: "en"): string {
+  return MONTHS[m - 1]?.en ?? "";
 }
 
 /** Whole minutes between two `HH:mm` clock times. */

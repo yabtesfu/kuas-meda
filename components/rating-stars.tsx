@@ -49,8 +49,8 @@ export function StarRating({
           )}
         >
           {count > 0
-            ? t(`(${count} review${count > 1 ? "s" : ""})`, `(${count} ግምገማ)`)
-            : t("(no reviews)", "(ግምገማ የለም)")}
+            ? t(`(${count} review${count > 1 ? "s" : ""})`)
+            : t("(no reviews)")}
         </span>
       )}
     </span>
@@ -90,7 +90,7 @@ export function StarInput({
       <div
         className="flex items-center gap-1"
         role="radiogroup"
-        aria-label={label ?? t("Rating", "ደረጃ")}
+        aria-label={label ?? t("Rating")}
       >
         {[1, 2, 3, 4, 5].map((i) => (
           <button
@@ -98,7 +98,7 @@ export function StarInput({
             type="button"
             role="radio"
             aria-checked={score === i}
-            aria-label={t(`${i} out of 5`, `${i} ከ5`)}
+            aria-label={t(`${i} out of 5`)}
             onClick={() => setScore(i)}
             onMouseEnter={() => setHover(i)}
             onMouseLeave={() => setHover(0)}

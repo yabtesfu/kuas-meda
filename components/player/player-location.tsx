@@ -253,21 +253,21 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const rough = live != null && live.accuracy > 500;
 
   const label = finding
-    ? t("Finding you", "እያገኘንዎት ነው")
+    ? t("Finding you")
     : live && address
       ? join(address.spot, address.district)
       : fallback
         ? join(fallback.name, fallback.area)
-        : t("Set your location", "አካባቢዎን ያዘጋጁ");
+        : t("Set your location");
   const note =
     geo === "found" && live
       ? rough
-        ? t(`Rough, within ${fmtM(live.accuracy)}`, `ግምታዊ፣ በ${fmtM(live.accuracy)} ውስጥ`)
-        : t(`Within ${fmtM(live.accuracy)}`, `በ${fmtM(live.accuracy)} ውስጥ`)
+        ? t(`Rough, within ${fmtM(live.accuracy)}`)
+        : t(`Within ${fmtM(live.accuracy)}`)
       : geo === "denied"
-        ? t("Location blocked", "አካባቢ ታግዷል")
+        ? t("Location blocked")
         : geo === "failed"
-          ? t("Could not find you", "አካባቢዎን ማግኘት አልተቻለም")
+          ? t("Could not find you")
           : "";
   const tone = geo === "denied" || geo === "failed" ? "is-bad" : rough ? "is-warn" : geo === "idle" ? "is-muted" : "";
 
@@ -411,7 +411,7 @@ export function LocationSheet() {
 
   if (!loc || !isOpen) return null;
   const { live, address, place, geo, finding } = loc;
-  const city = t("Addis Ababa, Ethiopia", "አዲስ አበባ፣ ኢትዮጵያ");
+  const city = t("Addis Ababa, Ethiopia");
   const rough = live != null && live.accuracy > 500;
   const mapQuery = loc.point ? `${loc.point.lat},${loc.point.lng}` : "Addis Ababa, Ethiopia";
   const mapZoom = live ? (live.accuracy <= 80 ? 17 : live.accuracy <= 400 ? 15 : 13) : loc.point ? 15 : 12;
@@ -420,7 +420,7 @@ export function LocationSheet() {
   const accPx = live
     ? Math.max(16, (2 * live.accuracy * 2 ** mapZoom) / (156543.03 * Math.cos((live.lat * Math.PI) / 180)))
     : 0;
-  const name = finding ? t("Finding you", "እያገኘንዎት ነው") : live && address ? address.spot : place ? place.name : t("No location yet", "ገና አካባቢ የለም");
+  const name = finding ? t("Finding you") : live && address ? address.spot : place ? place.name : t("No location yet");
   const line = finding ? "" : live && address ? address.line : place ? place.line || join(place.area, city) : city;
   const q = query.trim().toLowerCase();
   const areas = SUB_CITY_CENTERS.filter(([s]) => !q || s.toLowerCase().includes(q));
@@ -455,7 +455,7 @@ export function LocationSheet() {
         className="pk-loc__panel"
         role="dialog"
         aria-modal="true"
-        aria-label={t("Your location", "አካባቢዎ")}
+        aria-label={t("Your location")}
         onClick={(e) => e.stopPropagation()}
       >
         {view === "main" && (
@@ -463,15 +463,15 @@ export function LocationSheet() {
             <div className="pk-loc__card">
               <div className="pk-loc__top">
                 <h2 className="pk-loc__title" lang="tr">
-                  {t("Your location", "አካባቢዎ")}
+                  {t("Your location")}
                 </h2>
-                <button type="button" onClick={loc.close} className="pk-roundbtn pk-roundbtn--sm" aria-label={t("Close", "ዝጋ")}>
+                <button type="button" onClick={loc.close} className="pk-roundbtn pk-roundbtn--sm" aria-label={t("Close")}>
                   <X className="h-4 w-4" />
                 </button>
               </div>
               <div className="pk-loc__map">
                 <iframe
-                  title={t("Map", "ካርታ")}
+                  title={t("Map")}
                   src={`https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=${mapZoom}&output=embed`}
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
@@ -495,56 +495,54 @@ export function LocationSheet() {
                 <span className="pk-loc__fixtext">
                   {geo === "locating" ? (
                     <>
-                      <b>{t("Finding your exact spot", "ትክክለኛ ቦታዎን እየፈለግን ነው")}</b>
-                      <small>{t("Allow location if your browser asks.", "አሳሽዎ ከጠየቀ አካባቢን ይፍቀዱ።")}</small>
+                      <b>{t("Finding your exact spot")}</b>
+                      <small>{t("Allow location if your browser asks.")}</small>
                     </>
                   ) : live ? (
                     <>
                       <b>
                         {rough
-                          ? t(`Rough fix, within ${fmtM(live.accuracy)}`, `ግምታዊ፣ በ${fmtM(live.accuracy)} ውስጥ`)
-                          : t(`Accurate to ${fmtM(live.accuracy)}`, `እስከ ${fmtM(live.accuracy)} ትክክለኛ`)}
+                          ? t(`Rough fix, within ${fmtM(live.accuracy)}`)
+                          : t(`Accurate to ${fmtM(live.accuracy)}`)}
                       </b>
                       <small>
                         {rough
-                          ? t("Turn on GPS or Wi-Fi for a closer fix.", "ለቅርብ ውጤት GPS ወይም Wi-Fi ያብሩ።")
-                          : t("Nearest fields are sorted from here.", "ቅርብ ሜዳዎች ከዚህ ተደርድረዋል።")}
+                          ? t("Turn on GPS or Wi-Fi for a closer fix.")
+                          : t("Nearest fields are sorted from here.")}
                       </small>
                     </>
                   ) : geo === "denied" ? (
                     <>
-                      <b>{t("Location is blocked", "አካባቢ ታግዷል")}</b>
+                      <b>{t("Location is blocked")}</b>
                       <small>
                         {t(
                           "Allow it for this site in your browser settings, or search for your place.",
-                          "በአሳሽዎ ቅንብሮች ለዚህ ጣቢያ ይፍቀዱ፣ ወይም ቦታዎን ይፈልጉ።",
                         )}
                       </small>
                     </>
                   ) : geo === "failed" ? (
                     <>
-                      <b>{t("Could not find you", "አካባቢዎን ማግኘት አልተቻለም")}</b>
+                      <b>{t("Could not find you")}</b>
                       <small>
                         {t(
                           "Turn on location for your device, or search for your place.",
-                          "የመሣሪያዎን አካባቢ ያብሩ፣ ወይም ቦታዎን ይፈልጉ።",
                         )}
                       </small>
                     </>
                   ) : (
                     <>
-                      <b>{t("A place you picked", "እርስዎ የመረጡት ቦታ")}</b>
-                      <small>{t("Distances count from here, not from your phone.", "ርቀቶች የሚቆጠሩት ከዚህ ነው።")}</small>
+                      <b>{t("A place you picked")}</b>
+                      <small>{t("Distances count from here, not from your phone.")}</small>
                     </>
                   )}
                 </span>
                 {geo !== "locating" && (
                   <button type="button" onClick={loc.locate} className="pk-btn pk-btn--secondary pk-btn--sm">
                     {live
-                      ? t("Locate again", "እንደገና ይፈልጉ")
+                      ? t("Locate again")
                       : geo === "idle"
-                        ? t("Use my location", "አካባቢዎን ይጠቀሙ")
-                        : t("Try again", "እንደገና ይሞክሩ")}
+                        ? t("Use my location")
+                        : t("Try again")}
                   </button>
                 )}
               </div>
@@ -553,7 +551,7 @@ export function LocationSheet() {
               <button type="button" onClick={() => setView("save")} className="pk-loc__row" disabled={!loc.point}>
                 <House className="h-[18px] w-[18px]" />
                 <span>
-                  {loc.saved ? t(`Saved: ${loc.saved.name}`, `የተቀመጠ: ${loc.saved.name}`) : t("Save location for future use", "አካባቢን ለወደፊት ያስቀምጡ")}
+                  {loc.saved ? t(`Saved: ${loc.saved.name}`) : t("Save location for future use")}
                 </span>
                 <ChevronRight className="h-4 w-4 opacity-50" />
               </button>
@@ -561,12 +559,12 @@ export function LocationSheet() {
                 <Share2 className="h-[18px] w-[18px]" />
                 <span>
                   {shared === "copied"
-                    ? t("Link copied", "አገናኝ ተቀድቷል")
+                    ? t("Link copied")
                     : shared === "shared"
-                      ? t("Shared", "ተጋርቷል")
+                      ? t("Shared")
                       : shared === "failed"
-                        ? t("Could not share the link", "አገናኙን ማጋራት አልተቻለም")
-                        : t("Share location", "አካባቢን ያጋሩ")}
+                        ? t("Could not share the link")
+                        : t("Share location")}
                 </span>
                 <ChevronRight className="h-4 w-4 opacity-50" />
               </button>
@@ -579,7 +577,7 @@ export function LocationSheet() {
                 className="pk-loc__row"
               >
                 <Navigation className="h-[18px] w-[18px]" />
-                <span>{t("Change location", "አካባቢ ይቀይሩ")}</span>
+                <span>{t("Change location")}</span>
                 <ChevronRight className="h-4 w-4 opacity-50" />
               </button>
             </div>
@@ -593,17 +591,17 @@ export function LocationSheet() {
                 {searching ? <Loader2 className="h-5 w-5 animate-spin" /> : <Search className="h-5 w-5" />}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="pk-loc__searchlabel">{t("Location", "አካባቢ")}</span>
+                <span className="pk-loc__searchlabel">{t("Location")}</span>
                 <input
                   autoFocus
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder={t("Search a place, street or landmark", "ቦታ፣ መንገድ ወይም ምልክት ይፈልጉ")}
-                  aria-label={t("Search a place", "ቦታ ይፈልጉ")}
+                  placeholder={t("Search a place, street or landmark")}
+                  aria-label={t("Search a place")}
                 />
               </span>
               <button type="button" onClick={() => setView("main")} className="pk-loc__mapbtn">
-                {t("Map", "ካርታ")}
+                {t("Map")}
               </button>
             </div>
             <div className="pk-loc__card pk-loc__card--list">
@@ -617,8 +615,8 @@ export function LocationSheet() {
               >
                 <LocateFixed className="h-[18px] w-[18px]" />
                 <span>
-                  <b>{t("Your location", "አካባቢዎ")}</b>
-                  <small>{t("Use your GPS position", "የGPS አቀማመጥዎን ይጠቀሙ")}</small>
+                  <b>{t("Your location")}</b>
+                  <small>{t("Use your GPS position")}</small>
                 </span>
               </button>
               {loc.saved && !q && (
@@ -630,7 +628,7 @@ export function LocationSheet() {
                   </span>
                 </button>
               )}
-              {results && results.length > 0 && <p className="pk-loc__label">{t("Places", "ቦታዎች")}</p>}
+              {results && results.length > 0 && <p className="pk-loc__label">{t("Places")}</p>}
               {results?.map((r) => (
                 <button key={`${r.lat},${r.lng}`} type="button" onClick={() => pick(r)} className="pk-loc__row pk-loc__row--place">
                   <MapPin className="h-[18px] w-[18px]" />
@@ -643,10 +641,10 @@ export function LocationSheet() {
               ))}
               {results && results.length === 0 && !searching && (
                 <p className="pk-railempty pk-loc__empty">
-                  {t("No place found by that name. Try a nearby landmark.", "በዚያ ስም ቦታ አልተገኘም። በአቅራቢያ ያለ ምልክት ይሞክሩ።")}
+                  {t("No place found by that name. Try a nearby landmark.")}
                 </p>
               )}
-              {areas.length > 0 && <p className="pk-loc__label">{t("Sub cities", "ክፍለ ከተሞች")}</p>}
+              {areas.length > 0 && <p className="pk-loc__label">{t("Sub cities")}</p>}
               {areas.map(([s, lat, lng]) => (
                 <button
                   key={s}
@@ -656,7 +654,7 @@ export function LocationSheet() {
                 >
                   <span>
                     <b>{s}</b>
-                    <small>{t(`${s} sub city, Addis Ababa`, `${s} ክፍለ ከተማ፣ አዲስ አበባ`)}</small>
+                    <small>{t(`${s} sub city, Addis Ababa`)}</small>
                   </span>
                   {point && <span className="pk-loc__dist">{fmtKm(kmTo(point, lat, lng))}</span>}
                 </button>
@@ -668,10 +666,10 @@ export function LocationSheet() {
         {view === "save" && (
           <div className="pk-loc__card">
             <div className="pk-loc__top pk-loc__top--start">
-              <button type="button" onClick={() => setView("main")} className="pk-roundbtn pk-roundbtn--sm" aria-label={t("Back", "ተመለስ")}>
+              <button type="button" onClick={() => setView("main")} className="pk-roundbtn pk-roundbtn--sm" aria-label={t("Back")}>
                 <ArrowLeft className="h-4 w-4" />
               </button>
-              <h2 className="pk-loc__heading">{t("Save place", "ቦታ ያስቀምጡ")}</h2>
+              <h2 className="pk-loc__heading">{t("Save place")}</h2>
             </div>
             <label className={`pk-loc__field ${saveName ? "is-on" : ""}`}>
               <span className="pk-loc__fieldicon">
@@ -682,16 +680,16 @@ export function LocationSheet() {
                 value={saveName}
                 maxLength={40}
                 onChange={(e) => setSaveName(e.target.value)}
-                placeholder={t("Address name", "የአድራሻ ስም")}
+                placeholder={t("Address name")}
               />
               <span className="pk-loc__count">{saveName.length}/40</span>
             </label>
             <div className="pk-loc__tags">
               {(
                 [
-                  ["home", House, t("Home", "ቤት")],
-                  ["work", Briefcase, t("Work", "ስራ")],
-                  ["new", Plus, t("New", "አዲስ")],
+                  ["home", House, t("Home")],
+                  ["work", Briefcase, t("Work")],
+                  ["new", Plus, t("New")],
                 ] as [PlaceTag, typeof House, string][]
               ).map(([k, Icon, label]) => (
                 <button key={k} type="button" onClick={() => setSaveTag(k)} className={`pk-loc__tag ${saveTag === k ? "is-on" : ""}`}>
@@ -717,7 +715,7 @@ export function LocationSheet() {
               disabled={!saveName.trim()}
               className="pk-btn pk-btn--primary pk-btn--block pk-loc__save"
             >
-              {t("Save", "ያስቀምጡ")}
+              {t("Save")}
             </button>
           </div>
         )}

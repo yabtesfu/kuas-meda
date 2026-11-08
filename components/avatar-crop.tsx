@@ -98,7 +98,7 @@ export function AvatarCropModal({
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4">
       <div className="w-full max-w-sm rounded-2xl border border-border bg-background p-5 shadow-2xl">
         <div className="flex items-center justify-between">
-          <h3 className="font-bold">{t("Crop your picture", "ፎቶዎን ይከርክሙ")}</h3>
+          <h3 className="font-bold">{t("Crop your picture")}</h3>
           <button
             type="button"
             onClick={onCancel}
@@ -108,7 +108,7 @@ export function AvatarCropModal({
           </button>
         </div>
         <p className="mt-1 text-xs text-muted-foreground">
-          {t("Drag to position, zoom to frame the part you want.", "ለማስቀመጥ ይጎትቱ፣ የሚፈልጉትን ክፍል ለማስተካከል ያጉሉ።")}
+          {t("Drag to position, zoom to frame the part you want.")}
         </p>
 
         <div
@@ -173,17 +173,17 @@ export function AvatarCropModal({
             value={zoom}
             onChange={(e) => setZoomClamped(Number(e.target.value))}
             className="w-full accent-[#16a34a]"
-            aria-label={t("Zoom", "አጉላ")}
+            aria-label={t("Zoom")}
           />
         </div>
 
         <div className="mt-4 flex gap-2">
           <Button onClick={apply} disabled={busy || !size} className="flex-1">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-            {t("Apply & upload", "ተግብር እና ጫን")}
+            {t("Apply & upload")}
           </Button>
           <Button variant="ghost" onClick={onCancel} disabled={busy}>
-            {t("Cancel", "ይቅር")}
+            {t("Cancel")}
           </Button>
         </div>
       </div>

@@ -53,21 +53,20 @@ export default async function HomePage() {
             <div className="rf-cta__inner">
               <DisplayTitle
                 className="rf-cta__title"
-                text={t("Ready to play", "ተጨማሪ እግር ኳስ")}
-                accent={t("more football?", "ለመጫወት ዝግጁ ነዎት?")}
+                text={t("Ready to play")}
+                accent={t("more football?")}
               />
               <p className="rf-cta__sub">
                 {t(
                   "Join Kuas Meda, browse fields around Addis Ababa, and find your next game today.",
-                  "Kuas Meda ን ይቀላቀሉ፣ በአዲስ አበባ ዙሪያ ሜዳዎችን ይመልከቱ፣ እና ዛሬ የሚቀጥለውን ጨዋታዎን ያግኙ",
                 )}
               </p>
               <div className="rf-cta__btns">
                 <Link href="/signup" className="km-btn km-btn-primary">
-                  {t("Get started free", "በነጻ ይጀምሩ")} <span aria-hidden>→</span>
+                  {t("Get started free")} <span aria-hidden>→</span>
                 </Link>
                 <Link href="/about#how-it-works" className="km-btn km-btn-ghost">
-                  {t("See how it works", "እንዴት እንደሚሰራ ይመልከቱ")}
+                  {t("See how it works")}
                 </Link>
               </div>
             </div>

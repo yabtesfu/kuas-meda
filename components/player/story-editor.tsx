@@ -130,7 +130,7 @@ export function StoryEditor({ file, onClose }: { file: File; onClose: () => void
         a.suburb || a.neighbourhood || a.city_district || a.city || a.town || j.name;
       addPlace(String(label || "Addis Ababa"));
     } catch {
-      setError(t("Could not read your location.", "አካባቢዎን ማንበብ አልተቻለም።"));
+      setError(t("Could not read your location."));
     } finally {
       setPlaceBusy(false);
     }
@@ -186,22 +186,22 @@ export function StoryEditor({ file, onClose }: { file: File; onClose: () => void
       fd.set("caption", "");
       const res = await postStory(INITIAL, fd);
       if (!res.ok) {
-        setError(res.error ?? t("Could not post the story.", "ታሪኩን መለጠፍ አልተቻለም።"));
+        setError(res.error ?? t("Could not post the story."));
         setPosting(false);
         return;
       }
       router.refresh();
       onClose();
     } catch {
-      setError(t("Could not post the story.", "ታሪኩን መለጠፍ አልተቻለም።"));
+      setError(t("Could not post the story."));
       setPosting(false);
     }
   };
 
   return (
-    <div className="pk-sed" role="dialog" aria-modal="true" aria-label={t("New story", "አዲስ ታሪክ")}>
+    <div className="pk-sed" role="dialog" aria-modal="true" aria-label={t("New story")}>
       <div className="pk-sed__top">
-        <button type="button" className="pk-sed__round" onClick={onClose} aria-label={t("Close", "ዝጋ")}>
+        <button type="button" className="pk-sed__round" onClick={onClose} aria-label={t("Close")}>
           <X className="h-[18px] w-[18px]" />
         </button>
         <div className="pk-sed__tools">
@@ -209,7 +209,7 @@ export function StoryEditor({ file, onClose }: { file: File; onClose: () => void
             type="button"
             className={`pk-sed__round ${panel === "text" ? "is-on" : ""}`}
             onClick={() => setPanel(panel === "text" ? "none" : "text")}
-            aria-label={t("Add text", "ጽሑፍ ያክሉ")}
+            aria-label={t("Add text")}
           >
             <Type className="h-[18px] w-[18px]" />
           </button>
@@ -217,7 +217,7 @@ export function StoryEditor({ file, onClose }: { file: File; onClose: () => void
             type="button"
             className={`pk-sed__round ${panel === "sticker" ? "is-on" : ""}`}
             onClick={() => setPanel(panel === "sticker" ? "none" : "sticker")}
-            aria-label={t("Stickers", "ተለጣፊዎች")}
+            aria-label={t("Stickers")}
           >
             <Smile className="h-[18px] w-[18px]" />
           </button>
@@ -225,7 +225,7 @@ export function StoryEditor({ file, onClose }: { file: File; onClose: () => void
             type="button"
             className={`pk-sed__round ${panel === "place" ? "is-on" : ""}`}
             onClick={() => setPanel(panel === "place" ? "none" : "place")}
-            aria-label={t("Location", "አካባቢ")}
+            aria-label={t("Location")}
           >
             <MapPin className="h-[18px] w-[18px]" />
           </button>
@@ -263,7 +263,7 @@ export function StoryEditor({ file, onClose }: { file: File; onClose: () => void
               <button
                 type="button"
                 className="pk-sed__zap"
-                aria-label={t("Remove", "አስወግድ")}
+                aria-label={t("Remove")}
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -284,7 +284,7 @@ export function StoryEditor({ file, onClose }: { file: File; onClose: () => void
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && addText()}
-            placeholder={t("Say something", "የሆነ ነገር ይበሉ")}
+            placeholder={t("Say something")}
             autoFocus
           />
           <div className="pk-sed__inks">
@@ -301,7 +301,7 @@ export function StoryEditor({ file, onClose }: { file: File; onClose: () => void
           </div>
           <button type="button" className="pk-btn pk-btn--primary pk-btn--sm" onClick={addText}>
             <Check className="h-3.5 w-3.5" />
-            {t("Place", "አስቀምጥ")}
+            {t("Place")}
           </button>
         </div>
       )}
@@ -325,16 +325,16 @@ export function StoryEditor({ file, onClose }: { file: File; onClose: () => void
         <div className="pk-sed__panel pk-sed__panel--col">
           <button type="button" className="pk-ghostbtn" onClick={locateMe} disabled={placeBusy}>
             {placeBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LocateFixed className="h-3.5 w-3.5" />}
-            {t("Use my location", "አካባቢዬን ተጠቀም")}
+            {t("Use my location")}
           </button>
           <div className="pk-sed__search">
             <input
               value={placeQuery}
               onChange={(e) => setPlaceQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && searchPlaces()}
-              placeholder={t("Search a place", "ቦታ ይፈልጉ")}
+              placeholder={t("Search a place")}
             />
-            <button type="button" onClick={searchPlaces} aria-label={t("Search", "ፈልግ")}>
+            <button type="button" onClick={searchPlaces} aria-label={t("Search")}>
               <Search className="h-4 w-4" />
             </button>
           </div>
@@ -367,7 +367,7 @@ export function StoryEditor({ file, onClose }: { file: File; onClose: () => void
         )}
         <button type="button" className="pk-btn pk-btn--primary pk-sed__share" onClick={share} disabled={posting}>
           {posting && <Loader2 className="h-4 w-4 animate-spin" />}
-          {t("Share story", "ታሪክ አጋራ")}
+          {t("Share story")}
         </button>
       </div>
     </div>

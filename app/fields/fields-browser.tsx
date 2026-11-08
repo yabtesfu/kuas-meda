@@ -41,14 +41,14 @@ export function FieldsBrowser({ fields }: { fields: BrowseField[] }) {
         <div className="relative">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder={t("Search fields or areas…", "ሜዳ ወይም አካባቢ ይፈልጉ…")}
+            placeholder={t("Search fields or areas…")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="pl-9"
           />
         </div>
         <Select value={subCity} onChange={(e) => setSubCity(e.target.value)}>
-          <option value="all">{t("All sub-cities", "ሁሉም ክፍለ ከተማዎች")}</option>
+          <option value="all">{t("All sub-cities")}</option>
           {subCities.map((c) => (
             <option key={c} value={c}>
               {c}
@@ -59,7 +59,7 @@ export function FieldsBrowser({ fields }: { fields: BrowseField[] }) {
           value={type}
           onChange={(e) => setType(e.target.value as FieldType | "all")}
         >
-          <option value="all">{t("All types", "ሁሉም ዓይነቶች")}</option>
+          <option value="all">{t("All types")}</option>
           <option value="5v5">5v5</option>
           <option value="7v7">7v7</option>
           <option value="11v11">11v11</option>
@@ -68,7 +68,7 @@ export function FieldsBrowser({ fields }: { fields: BrowseField[] }) {
 
       <div className="mb-6 mt-6 flex items-center gap-3">
         <Badge variant="muted">
-          {t(`${filtered.length} fields`, `${filtered.length} ሜዳዎች`)}
+          {t(`${filtered.length} fields`)}
         </Badge>
         <span className="h-px flex-1 bg-border" />
       </div>
@@ -84,7 +84,6 @@ export function FieldsBrowser({ fields }: { fields: BrowseField[] }) {
           <p className="kx-lead mx-auto max-w-sm">
             {t(
               "No fields match your filters yet.",
-              "እስካሁን ከማጣሪያዎችዎ ጋር የሚዛመድ ሜዳ የለም",
             )}
           </p>
         </div>

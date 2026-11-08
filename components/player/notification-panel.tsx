@@ -79,15 +79,14 @@ export function NotificationPanel({
           href: "/dashboard/player/payments",
           icon: Wallet,
           tone: "warn",
-          text: t(`Dues owed: ${formatBirr(contents.duesOwed)}`, `የሚከፈል ክፍያ፦ ${formatBirr(contents.duesOwed)}`),
+          text: t(`Dues owed: ${formatBirr(contents.duesOwed)}`),
         },
         contents.pendingApplications > 0 && {
-          href: "/applications",
+          href: "/dashboard/player/matches?tab=applications",
           icon: ClipboardList,
           tone: "info",
           text: t(
             contents.pendingApplications === 1 ? "1 application waiting" : `${contents.pendingApplications} applications waiting`,
-            `${contents.pendingApplications} ማመልከቻ በመጠበቅ ላይ`,
           ),
         },
         contents.unreadMessages > 0 && {
@@ -96,7 +95,6 @@ export function NotificationPanel({
           tone: "ok",
           text: t(
             contents.unreadMessages === 1 ? "1 unread message" : `${contents.unreadMessages} unread messages`,
-            `${contents.unreadMessages} ያልተነበበ መልዕክት`,
           ),
         },
       ].filter((r): r is Exclude<typeof r, false> => !!r)
@@ -113,8 +111,8 @@ export function NotificationPanel({
         aria-haspopup="dialog"
         aria-label={
           count > 0
-            ? t(`Notifications, ${count} waiting`, `ማሳወቂያዎች፣ ${count} በመጠበቅ ላይ`)
-            : t("Notifications", "ማሳወቂያዎች")
+            ? t(`Notifications, ${count} waiting`)
+            : t("Notifications")
         }
         onClick={(e) => {
           setPanelTop(e.currentTarget.getBoundingClientRect().bottom + 8);
@@ -132,13 +130,13 @@ export function NotificationPanel({
       {open && (
         <div
           role="dialog"
-          aria-label={t("Notifications", "ማሳወቂያዎች")}
+          aria-label={t("Notifications")}
           className="pk-notif__panel"
           style={{ "--bell-top": `${panelTop}px` } as React.CSSProperties}
         >
           <div className="pk-notif__head">
-            <span>{t("Notifications", "ማሳወቂያዎች")}</span>
-            <button type="button" className="pk-notif__close" aria-label={t("Close", "ዝጋ")} onClick={() => onOpenChange(false)}>
+            <span>{t("Notifications")}</span>
+            <button type="button" className="pk-notif__close" aria-label={t("Close")} onClick={() => onOpenChange(false)}>
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -147,8 +145,8 @@ export function NotificationPanel({
           {empty ? (
             <div className="pk-notif__empty">
               <Bell className="h-6 w-6" />
-              <b>{t("Nothing new", "አዲስ ነገር የለም")}</b>
-              <span>{t("Friend requests and reminders land here.", "የጓደኝነት ጥያቄዎች እና ማስታወሻዎች እዚህ ይደርሳሉ።")}</span>
+              <b>{t("Nothing new")}</b>
+              <span>{t("Friend requests and reminders land here.")}</span>
             </div>
           ) : (
             <ul className="pk-notif__list">
@@ -169,7 +167,7 @@ export function NotificationPanel({
                   </li>
                 );
               })}
-              {contents === null && <li className="pk-notif__loading">{t("Loading", "በመጫን ላይ")}</li>}
+              {contents === null && <li className="pk-notif__loading">{t("Loading")}</li>}
             </ul>
           )}
         </div>
@@ -181,7 +179,7 @@ export function NotificationPanel({
 function NotificationRow({ n }: { n: Notification }) {
   const { t } = useLanguage();
   const actor = n.actor;
-  const name = actor?.full_name ?? t("A player", "አንድ ተጫዋች");
+  const name = actor?.full_name ?? t("A player");
   return (
     <li className={cn("pk-notif__row", !n.read_at && "is-unread")}>
       <Link href={actor ? `/players/${actor.username ?? actor.id}` : "/profile?tab=friends"} className="pk-friend__avatar">
@@ -225,26 +223,26 @@ function NotificationRow({ n }: { n: Notification }) {
 }
 
 /** What happened, before the group's name. Shared with the shell's toast. */
-export function notificationText(n: Notification, t: (en: string, am: string) => string): string {
+export function notificationText(n: Notification, t: (en: string) => string): string {
   switch (n.kind) {
     case "friend_request":
-      return t("sent you a friend request", "የጓደኝነት ጥያቄ ልከውልዎታል");
+      return t("sent you a friend request");
     case "friend_accepted":
-      return t("accepted your request", "ጥያቄዎን ተቀብለዋል");
+      return t("accepted your request");
     case "group_invite":
-      return t("invited you to", "ጋብዘውዎታል፦");
+      return t("invited you to");
     case "application_accepted":
-      return t("accepted you into", "ተቀብለውዎታል፦");
+      return t("accepted you into");
     case "application_declined":
-      return t("declined your application to", "ማመልከቻዎን አልተቀበሉም፦");
+      return t("declined your application to");
     case "application_withdrawn":
-      return t("joined another group, so their application was withdrawn from", "ሌላ ቡድን ተቀላቅለዋል፣ ስለዚህ ማመልከቻቸው ተመልሷል፦");
+      return t("joined another group, so their application was withdrawn from");
     case "member_removed":
-      return t("removed you from", "አስወግደውዎታል፦");
+      return t("removed you from");
     case "match_booked":
-      return t("booked a match for", "ጨዋታ አስይዘዋል፦");
+      return t("booked a match for");
     case "callup_reminder":
-      return t("asks if you're in for the next match of", "ለቀጣዩ ጨዋታ ይመጡ እንደሆነ ይጠይቃሉ፦");
+      return t("asks if you're in for the next match of");
   }
 }
 
@@ -255,7 +253,7 @@ function InviteAnswer({ groupId, inviteId }: { groupId: string; inviteId: string
   const [done, setDone] = useState<"joined" | "declined" | null>(null);
   const [error, setError] = useState<string | null>(null);
   if (done) {
-    return <span className="pk-badge pk-badge--muted">{done === "joined" ? t("Joined", "ተቀላቅለዋል") : t("Declined", "አልተቀበሉም")}</span>;
+    return <span className="pk-badge pk-badge--muted">{done === "joined" ? t("Joined") : t("Declined")}</span>;
   }
   const answer = (accept: boolean) =>
     start(async () => {
@@ -269,9 +267,9 @@ function InviteAnswer({ groupId, inviteId }: { groupId: string; inviteId: string
     <span className="inline-flex flex-col items-start gap-1">
       <span className="inline-flex gap-1.5">
         <button type="button" className="pk-btn pk-btn--primary pk-btn--sm" disabled={pending} onClick={() => answer(true)}>
-          {t("Join", "ይቀላቀሉ")}
+          {t("Join")}
         </button>
-        <button type="button" className="pk-btn pk-btn--secondary pk-btn--sm" disabled={pending} onClick={() => answer(false)} aria-label={t("Decline", "አይቀበሉ")}>
+        <button type="button" className="pk-btn pk-btn--secondary pk-btn--sm" disabled={pending} onClick={() => answer(false)} aria-label={t("Decline")}>
           <X className="h-3.5 w-3.5" />
         </button>
       </span>

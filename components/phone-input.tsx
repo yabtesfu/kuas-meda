@@ -42,7 +42,7 @@ export function PhoneInput({
     <div>
       <div className="flex gap-2">
         <SelectMenu
-          aria-label={t("Country code", "የአገር ኮድ")}
+          aria-label={t("Country code")}
           value={code}
           onChange={(next) => update(next, local)}
           options={PHONE_COUNTRIES.map((c) => ({
@@ -67,8 +67,8 @@ export function PhoneInput({
       <input type="hidden" name="phone_number" value={full} />
       <p className="mt-1 text-xs text-muted-foreground">
         {full
-          ? t(`Will be saved as ${full}`, `እንደ ${full} ይቀመጣል`)
-          : t("Digits only. A leading 0 is dropped automatically.", "ቁጥሮች ብቻ። መጀመሪያ ላይ ያለ 0 በራስ-ሰር ይወገዳል።")}
+          ? t(`Will be saved as ${full}`)
+          : t("Digits only. A leading 0 is dropped automatically.")}
       </p>
     </div>
   );

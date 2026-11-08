@@ -37,14 +37,13 @@ export default async function SupportPage() {
         notifCount={notifCount}
         friendRequests={friendRequests}
         title="Support"
-        titleAm="ድጋፍ"
       >
         <PlayerPageHead
-          title={t("Support", "ድጋፍ")}
+          title={t("Support")}
           actions={
             <a href={`mailto:${SUPPORT_EMAIL}`} className="pk-ghostbtn">
               <Mail className="h-3.5 w-3.5" />
-              {t("Email us", "ኢሜይል ይላኩልን")}
+              {t("Email us")}
             </a>
           }
         />

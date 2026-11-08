@@ -97,12 +97,12 @@ export default function OperatorProfileClient({
       .reduce((n, b) => n + (b.slot?.price ?? 0), 0);
 
   const axes = [
-    { en: "Occupancy", am: "የመያዝ መጠን" },
-    { en: "Dues collected", am: "የተሰበሰበ ክፍያ" },
-    { en: "Player rating", am: "የተጫዋች ደረጃ" },
-    { en: "Reliability", am: "ታማኝነት" },
-    { en: "Slot coverage", am: "የክፍተት ሽፋን" },
-    { en: "Approvals", am: "ማጽደቆች" },
+    { en: "Occupancy", },
+    { en: "Dues collected", },
+    { en: "Player rating", },
+    { en: "Reliability", },
+    { en: "Slot coverage", },
+    { en: "Approvals", },
   ];
   // Axis label spots around the hexagon, as percentages of the radar box.
   const axisPos = [
@@ -119,11 +119,7 @@ export default function OperatorProfileClient({
       {/* Title, the growing accent bar, the sub city chip, edit. */}
       <section className="fo-up mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
-          {lang === "am" ? (
-            <h1 lang="am" className="font-ethiopic text-[length:clamp(1.5rem,2.4vw,2.1rem)] font-normal leading-[1.2]">
-              የሜዳ አንቀሳቃሽ መገለጫ
-            </h1>
-          ) : (
+          {(
             <>
               <span className="sr-only">Field operator&apos;s profile</span>
               <h1
@@ -143,8 +139,8 @@ export default function OperatorProfileClient({
           <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-pitch/35 bg-[rgba(34,197,94,0.08)] px-3.5 py-1.5 text-[0.82rem] font-bold">
             <MapPin className="h-[15px] w-[15px] text-[var(--pk-green)]" />
             {subCity
-              ? t(`Operating in ${subCity}, Addis Ababa`, `በ${subCity}፣ አዲስ አበባ የሚሰራ`)
-              : t("Operating in Addis Ababa", "በአዲስ አበባ የሚሰራ")}
+              ? t(`Operating in ${subCity}, Addis Ababa`)
+              : t("Operating in Addis Ababa")}
           </span>
         </div>
         {!editing && (
@@ -153,7 +149,7 @@ export default function OperatorProfileClient({
             onClick={() => setEditing(true)}
             className="shrink-0 whitespace-nowrap rounded-full bg-gradient-to-br from-[#3BBE74] to-[#149049] px-5 py-2.5 font-heavy text-[0.88rem] font-black text-white shadow-[0_10px_22px_-12px_rgba(22,163,74,0.7)] transition-[filter] hover:brightness-110"
           >
-            {t("Edit profile", "መገለጫ ያርትዑ")}
+            {t("Edit profile")}
           </button>
         )}
       </section>
@@ -186,7 +182,7 @@ export default function OperatorProfileClient({
             {profile.full_name}
           </p>
           <p className="relative mt-1 text-[0.84rem] text-white/65">
-            {t("Field operator", "የሜዳ አንቀሳቃሽ")}
+            {t("Field operator")}
             {subCity && ` · ${subCity}`}
           </p>
 
@@ -196,15 +192,14 @@ export default function OperatorProfileClient({
           <p className="relative mt-2 text-[0.72rem] text-white/50">
             {t(
               `Operator since ${formatMonth(`${profile.created_at.slice(0, 7)}-01`)}`,
-              `ከ${formatMonth(`${profile.created_at.slice(0, 7)}-01`)} ጀምሮ አንቀሳቃሽ`,
             )}
           </p>
           <span aria-hidden className="mt-auto block h-px w-full bg-white/10" />
           <div className="relative flex w-full justify-around gap-2 pt-3.5">
             {[
-              { label: t("Reliability", "ታማኝነት"), value: `${reliability}%` },
-              { label: t("Occupancy", "መያዝ"), value: `${Math.round(thisM.occupancy * 100)}%` },
-              { label: t("Fields", "ሜዳዎች"), value: String(fields.length) },
+              { label: t("Reliability"), value: `${reliability}%` },
+              { label: t("Occupancy"), value: `${Math.round(thisM.occupancy * 100)}%` },
+              { label: t("Fields"), value: String(fields.length) },
             ].map((s) => (
               <div key={s.label}>
                 <p className="text-[0.66rem] font-bold uppercase tracking-[0.1em] text-white/60">
@@ -225,16 +220,16 @@ export default function OperatorProfileClient({
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <span className="flex items-center gap-2">
               <IconChip icon={Activity} />
-              <h2 className="fo-card-title">{t("Operations radar", "የስራ ራዳር")}</h2>
+              <h2 className="fo-card-title">{t("Operations radar")}</h2>
             </span>
             <div className="flex flex-wrap gap-4">
               <span className="flex items-center gap-1.5 text-[0.74rem] font-bold text-[var(--pk-muted)]">
                 <span aria-hidden className="h-2.5 w-2.5 rounded-[3px] bg-[var(--pk-green)]" />
-                {t("This month", "በዚህ ወር")}
+                {t("This month")}
               </span>
               <span className="flex items-center gap-1.5 text-[0.74rem] font-bold text-[var(--pk-muted)]">
                 <span aria-hidden className="h-2.5 w-2.5 rounded-[3px] bg-amber-500" />
-                {t("Last month", "ባለፈው ወር")}
+                {t("Last month")}
               </span>
             </div>
           </div>
@@ -267,21 +262,19 @@ export default function OperatorProfileClient({
                   className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[0.68rem] font-semibold text-[var(--pk-muted)]"
                   style={axisPos[i]}
                 >
-                  {t(a.en, a.am)}
+                  {t(a.en)}
                 </span>
               ))}
             </div>
           </div>
           <div className="mt-2 rounded-[0.7rem] bg-[var(--pk-hover)] px-3.5 py-3 text-[0.8rem] text-[var(--pk-muted)]">
-            <strong className="text-[var(--pk-ink)]">{t("Insight:", "ግንዛቤ፡")}</strong>{" "}
+            <strong className="text-[var(--pk-ink)]">{t("Insight:")}</strong>{" "}
             {thisM.occupancy >= lastM.occupancy
               ? t(
                   "Occupancy grew this month. Friday evening slots fill first, publish weekend slots early.",
-                  "በዚህ ወር መያዝ ጨምሯል። የአርብ ማታ ክፍተቶች መጀመሪያ ይሞላሉ፤ የቅዳሜና እሁድ ክፍተቶችን ቀድመው ያውጡ።",
                 )
               : t(
                   "Occupancy dipped this month. Publish the weekend slots early so groups find them first.",
-                  "በዚህ ወር መያዝ ቀንሷል። ቡድኖች መጀመሪያ እንዲያገኙ የቅዳሜና እሁድ ክፍተቶችን ቀድመው ያውጡ።",
                 )}
           </div>
         </section>
@@ -296,12 +289,12 @@ export default function OperatorProfileClient({
         <section className="fo-card h-full p-5">
           <span className="mb-3 flex items-center gap-2">
             <IconChip icon={CalendarCheck} />
-            <h2 className="fo-card-title">{t("Recent bookings", "የቅርብ ጊዜ ማስያዣዎች")}</h2>
+            <h2 className="fo-card-title">{t("Recent bookings")}</h2>
           </span>
           <div className="flex gap-2.5 px-2 pb-1.5 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-[var(--pk-dim)]">
-            <span className="flex-1">{t("Booking", "ማስያዣ")}</span>
-            <span className="w-[52px] shrink-0">{t("Paid", "ተከፍሏል")}</span>
-            <span className="shrink-0">{t("Hours", "ሰዓታት")}</span>
+            <span className="flex-1">{t("Booking")}</span>
+            <span className="w-[52px] shrink-0">{t("Paid")}</span>
+            <span className="shrink-0">{t("Hours")}</span>
           </div>
           {bookings.length > 0 ? (
             bookings.slice(0, 5).map((b, i) => {
@@ -317,7 +310,7 @@ export default function OperatorProfileClient({
                   )}
                 >
                   <span className="min-w-0 flex-1 truncate text-[0.84rem] font-semibold">
-                    {b.group?.title ?? b.field?.name ?? t("Booking", "ቦታ ማስያዣ")}
+                    {b.group?.title ?? b.field?.name ?? t("Booking")}
                   </span>
                   <span className="w-[52px] shrink-0">
                     <span
@@ -328,7 +321,7 @@ export default function OperatorProfileClient({
                           : "border-[var(--pk-line)] text-[var(--pk-dim)]",
                       )}
                     >
-                      {paid ? t("Yes", "አዎ") : t("No", "አይ")}
+                      {paid ? t("Yes") : t("No")}
                     </span>
                   </span>
                   <span className="shrink-0 text-[0.8rem] font-bold text-[var(--pk-muted)]">
@@ -339,7 +332,7 @@ export default function OperatorProfileClient({
             })
           ) : (
             <p className="rounded-[0.7rem] border-[1.5px] border-dashed border-[var(--pk-line-2)] p-5 text-center text-[0.78rem] text-[var(--pk-faint)]">
-              {t("No bookings yet.", "እስካሁን ቦታ ማስያዣ የለም።")}
+              {t("No bookings yet.")}
             </p>
           )}
         </section>
@@ -358,7 +351,7 @@ export default function OperatorProfileClient({
           <span className="mb-4 flex items-center gap-2">
             <IconChip icon={BarChart3} />
             <h2 className="fo-card-title">
-              {t("Operator statistics", "የአንቀሳቃሽ ስታቲስቲክስ")}
+              {t("Operator statistics")}
             </h2>
           </span>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] justify-items-center gap-x-1.5 gap-y-4">
@@ -366,21 +359,21 @@ export default function OperatorProfileClient({
               value={String(bookings.length)}
               pct={Math.min(1, bookings.length / 50)}
               color="var(--pk-green)"
-              label={t("Total bookings", "ጠቅላላ ማስያዣዎች")}
+              label={t("Total bookings")}
               delay={0.25}
             />
             <StatRing
               value={`${Math.round(thisM.occupancy * 100)}%`}
               pct={thisM.occupancy}
               color="var(--pk-green)"
-              label={t("Occupancy rate", "የመያዝ መጠን")}
+              label={t("Occupancy rate")}
               delay={0.33}
             />
             <StatRing
               value={String(cancelled)}
               pct={bookings.length ? cancelled / bookings.length : 0}
               color="#f87171"
-              label={t("Cancellations", "ስረዛዎች")}
+              label={t("Cancellations")}
               delay={0.41}
             />
             <StatRing
@@ -388,14 +381,14 @@ export default function OperatorProfileClient({
               pct={thisM.dues}
               color="#f59e0b"
               small
-              label={t("Revenue this month", "የዚህ ወር ገቢ")}
+              label={t("Revenue this month")}
               delay={0.49}
             />
             <StatRing
               value={`${reliability}%`}
               pct={reliability / 100}
               color="#4ade80"
-              label={t("Reliability", "ታማኝነት")}
+              label={t("Reliability")}
               delay={0.57}
             />
           </div>
@@ -410,41 +403,40 @@ export default function OperatorProfileClient({
       <section className="fo-card p-5">
         <span className="mb-4 flex items-center gap-2">
           <IconChip icon={ShieldCheck} />
-          <h2 className="fo-card-title">{t("Your permissions", "የእርስዎ ፈቃዶች")}</h2>
+          <h2 className="fo-card-title">{t("Your permissions")}</h2>
         </span>
         <div className="grid gap-5 md:grid-cols-2">
           <div>
             <p className="mb-2.5 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-[var(--pk-green)]">
-              {t("You control", "እርስዎ ይቆጣጠራሉ")}
+              {t("You control")}
             </p>
             <div className="flex flex-col gap-2">
               <PermRow color="#16a34a" delay={0.32} strong>
-                {t("Slots, prices and maintenance windows", "ክፍተቶች፣ ዋጋዎች እና የጥገና ጊዜያት")}
+                {t("Slots, prices and maintenance windows")}
               </PermRow>
               <PermRow color="#f59e0b" delay={0.39} strong>
                 {t(
                   "Bookings: approve, cancel, mark no shows",
-                  "ማስያዣዎች፡ ማጽደቅ፣ መሰረዝ፣ አለመገኘት መመዝገብ",
                 )}
               </PermRow>
               <PermRow color="#8b5cf6" delay={0.46} strong>
-                {t("Field status and condition reports", "የሜዳ ሁኔታ እና ሪፖርቶች")}
+                {t("Field status and condition reports")}
               </PermRow>
             </div>
           </div>
           <div>
             <p className="mb-2.5 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-[var(--pk-dim)]">
-              {t("Admin only", "አስተዳዳሪ ብቻ")}
+              {t("Admin only")}
             </p>
             <div className="flex flex-col gap-2">
               <PermRow color="#94a3b8" delay={0.53}>
-                {t("Assigning or reassigning fields", "ሜዳ መመደብ ወይም እንደገና መመደብ")}
+                {t("Assigning or reassigning fields")}
               </PermRow>
               <PermRow color="#64748b" delay={0.6}>
-                {t("Platform users and other operators", "የመድረክ ተጠቃሚዎች እና ሌሎች አንቀሳቃሾች")}
+                {t("Platform users and other operators")}
               </PermRow>
               <PermRow color="#475569" delay={0.67}>
-                {t("Platform wide revenue and reports", "የመድረክ አቀፍ ገቢ እና ሪፖርቶች")}
+                {t("Platform wide revenue and reports")}
               </PermRow>
             </div>
           </div>
@@ -453,19 +445,17 @@ export default function OperatorProfileClient({
           <p className="min-w-[180px] flex-1 text-[0.76rem] text-[var(--pk-faint)]">
             {t(
               "Every change is logged. Fair for players, fair for you.",
-              "እያንዳንዱ ለውጥ ይመዘገባል። ለተጫዋቾች ፍትሃዊ፣ ለእርስዎም ፍትሃዊ።",
             )}
           </p>
           <Link
             href="/dashboard/operator/reach-admin"
             title={t(
               "Major status changes require admin approval.",
-              "ትልቅ የሁኔታ ለውጦች የአስተዳዳሪ ፈቃድ ያስፈልጋቸዋል።",
             )}
             className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-500/50 px-4 py-2 font-heavy text-[0.76rem] font-black text-amber-600 transition-colors hover:bg-amber-500/10 dark:text-amber-400"
           >
             <ShieldAlert className="h-3.5 w-3.5" />
-            {t("Request deactivation", "እንዲቦዝን ይጠይቁ")}
+            {t("Request deactivation")}
           </Link>
         </div>
       </section>
@@ -609,8 +599,8 @@ function AvatarRing({ profile, reliability }: { profile: Profile; reliability: n
         )}
         <button
           type="button"
-          title={t("Change photo", "ፎቶ ይቀይሩ")}
-          aria-label={t("Change photo", "ፎቶ ይቀይሩ")}
+          title={t("Change photo")}
+          aria-label={t("Change photo")}
           disabled={busy}
           onClick={() => inputRef.current?.click()}
           className="absolute bottom-2 right-1 grid h-[30px] w-[30px] place-items-center rounded-full border-2 border-white/80 bg-[var(--pk-green)] text-[#0b1017] transition-transform hover:scale-110 disabled:opacity-60"
@@ -632,7 +622,7 @@ function AvatarRing({ profile, reliability }: { profile: Profile; reliability: n
             startTransition(async () => {
               const res = await updateAvatar(data);
               if (res.ok) router.refresh();
-              else setError(res.error ?? t("Could not upload the photo.", "ፎቶውን መስቀል አልተቻለም።"));
+              else setError(res.error ?? t("Could not upload the photo."));
             });
           }}
         />
@@ -675,20 +665,20 @@ function EditPanel({
     <section className="fo-card mb-6 p-5" style={{ animation: "fo-up 0.4s var(--kx-ease-out) backwards" }}>
       <form action={profileAction} className="grid gap-4 sm:grid-cols-2">
         <label className="flex flex-col gap-1.5">
-          <span className={label}>{t("Responsible person", "ኃላፊ ሰው")}</span>
+          <span className={label}>{t("Responsible person")}</span>
           <Input name="full_name" defaultValue={profile.full_name} required maxLength={120} className="bg-transparent" />
         </label>
         <div className="flex flex-col gap-1.5">
-          <span className={label}>{t("Phone", "ስልክ")}</span>
+          <span className={label}>{t("Phone")}</span>
           <PhoneInput id="op-phone" defaultValue={profile.phone_number} />
         </div>
         <div className="flex items-center gap-2.5 sm:col-span-2">
           <Button type="submit" size="sm" disabled={profilePending}>
             {profilePending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            {t("Save changes", "ለውጦችን ያስቀምጡ")}
+            {t("Save changes")}
           </Button>
           <Button type="button" size="sm" variant="ghost" onClick={onClose}>
-            {t("Close", "ዝጋ")}
+            {t("Close")}
           </Button>
           <ActionNote state={profileState} />
         </div>
@@ -699,17 +689,16 @@ function EditPanel({
         className="mt-5 flex flex-wrap items-end gap-2.5 border-t border-[var(--pk-line)] pt-4"
       >
         <label className="flex min-w-[220px] flex-1 flex-col gap-1.5">
-          <span className={label}>{t("Email", "ኢሜይል")}</span>
+          <span className={label}>{t("Email")}</span>
           <Input name="email" type="email" defaultValue={email} className="bg-transparent" />
         </label>
         <Button type="submit" size="sm" variant="outline" disabled={emailPending}>
           {emailPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          {t("Change email", "ኢሜይል ይቀይሩ")}
+          {t("Change email")}
         </Button>
         <p className="w-full text-[0.74rem] text-[var(--pk-faint)]">
           {t(
             "The change only lands after you confirm it from the new address.",
-            "ለውጡ የሚጸናው ከአዲሱ አድራሻ ካረጋገጡ በኋላ ብቻ ነው።",
           )}
         </p>
         <ActionNote state={emailState} className="w-full" />
@@ -720,21 +709,21 @@ function EditPanel({
         className="mt-5 grid gap-4 border-t border-[var(--pk-line)] pt-4 sm:grid-cols-3"
       >
         <label className="flex flex-col gap-1.5">
-          <span className={label}>{t("Current password", "የአሁኑ የይለፍ ቃል")}</span>
+          <span className={label}>{t("Current password")}</span>
           <Input name="current_password" type="password" autoComplete="current-password" className="bg-transparent" />
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className={label}>{t("New password", "አዲስ የይለፍ ቃል")}</span>
+          <span className={label}>{t("New password")}</span>
           <Input name="new_password" type="password" autoComplete="new-password" className="bg-transparent" />
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className={label}>{t("Confirm password", "የይለፍ ቃል ያረጋግጡ")}</span>
+          <span className={label}>{t("Confirm password")}</span>
           <Input name="confirm_password" type="password" autoComplete="new-password" className="bg-transparent" />
         </label>
         <div className="flex items-center gap-2.5 sm:col-span-3">
           <Button type="submit" size="sm" variant="outline" disabled={passwordPending}>
             {passwordPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            {t("Change password", "የይለፍ ቃል ይቀይሩ")}
+            {t("Change password")}
           </Button>
           <ActionNote state={passwordState} />
         </div>
@@ -764,10 +753,10 @@ function ActionNote({ state, className }: { state: AccountState; className?: str
 // --- Notification switches -----------------------------------------------------
 
 const NOTIF_ROWS = [
-  { key: "book", en: "New booking requests", am: "አዲስ የማስያዝ ጥያቄዎች" },
-  { key: "cancel", en: "Cancellations and delays", am: "ስረዛዎች እና መዘግየቶች" },
-  { key: "pay", en: "Payment issues", am: "የክፍያ ችግሮች" },
-  { key: "admin", en: "Admin messages", am: "የአስተዳዳሪ መልዕክቶች" },
+  { key: "book", en: "New booking requests", },
+  { key: "cancel", en: "Cancellations and delays", },
+  { key: "pay", en: "Payment issues", },
+  { key: "admin", en: "Admin messages", },
 ] as const;
 
 function NotifCard() {
@@ -805,7 +794,7 @@ function NotifCard() {
     <section className="fo-card h-full p-5">
       <span className="mb-3 flex items-center gap-2">
         <IconChip icon={Bell} />
-        <h2 className="fo-card-title">{t("Notifications", "ማሳወቂያዎች")}</h2>
+        <h2 className="fo-card-title">{t("Notifications")}</h2>
       </span>
       {NOTIF_ROWS.map((row) => {
         const on = prefs[row.key];
@@ -815,13 +804,13 @@ function NotifCard() {
             className="mb-2 flex items-center justify-between gap-2.5 rounded-[0.65rem] bg-[rgba(var(--fo-ink-rgb),0.03)] px-3 py-2.5 transition-colors hover:bg-[var(--pk-hover)]"
           >
             <span className="text-[0.85rem] font-semibold text-[var(--pk-muted)]">
-              {t(row.en, row.am)}
+              {t(row.en)}
             </span>
             <button
               type="button"
               role="switch"
               aria-checked={on}
-              aria-label={t(row.en, row.am)}
+              aria-label={t(row.en)}
               onClick={() => toggle(row.key)}
               className={cn(
                 "relative h-[22px] w-[38px] shrink-0 rounded-full transition-colors",
@@ -841,7 +830,6 @@ function NotifCard() {
       <p className="mt-3 text-[0.72rem] text-[var(--pk-faint)]">
         {t(
           "These choose what this device highlights in the bell.",
-          "እነዚህ ይህ መሳሪያ በደወሉ ውስጥ የሚያጎላውን ይመርጣሉ።",
         )}
       </p>
     </section>

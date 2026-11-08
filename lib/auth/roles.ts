@@ -37,6 +37,7 @@ export const PLAYER_ONLY_PREFIXES = [
   "/groups",
   "/applications",
   "/messages",
+  "/network",
   "/dashboard/player",
 ];
 
@@ -73,51 +74,39 @@ export function canRoleAccess(role: UserRole, path: string): boolean {
 export const FIELD_STATUS_OPTIONS: {
   value: FieldStatus;
   label: string;
-  labelAm: string;
   /** Badge variant used across the dashboards. */
   tone: "success" | "warning" | "danger" | "muted" | "navy";
   description: string;
-  descriptionAm: string;
 }[] = [
   {
     value: "available",
     label: "Available",
-    labelAm: "ክፍት",
     tone: "success",
     description: "Open for bookings. Players can see it and book slots.",
-    descriptionAm: "ለቦታ ማስያዣ ክፍት ነው። ተጫዋቾች አይተው ሰዓት መያዝ ይችላሉ።",
   },
   {
     value: "booked",
     label: "Booked",
-    labelAm: "ተይዟል",
     tone: "navy",
     description: "Taken right now. Still listed, but shown as occupied.",
-    descriptionAm: "አሁን ተይዟል። አሁንም ይታያል፣ ግን እንደተያዘ ይሳያል።",
   },
   {
     value: "unavailable",
     label: "Unavailable",
-    labelAm: "ዝግ",
     tone: "muted",
     description: "Hidden from players entirely until you turn it back on.",
-    descriptionAm: "እስኪመልሱት ድረስ ከተጫዋቾች ሙሉ በሙሉ ተደብቋል።",
   },
   {
     value: "out_of_service",
     label: "Out of service",
-    labelAm: "ከአገልግሎት ውጭ",
     tone: "danger",
     description: "Visible but not bookable: pitch damage, flooding, power cut.",
-    descriptionAm: "ይታያል ግን አይያዝም፣ የሜዳ ጉዳት፣ ጎርፍ፣ የመብራት መቋረጥ።",
   },
   {
     value: "under_construction",
     label: "Under construction",
-    labelAm: "በግንባታ ላይ",
     tone: "warning",
     description: "Visible but not bookable: works in progress.",
-    descriptionAm: "ይታያል ግን አይያዝም፣ ስራ በሂደት ላይ ነው።",
   },
 ];
 

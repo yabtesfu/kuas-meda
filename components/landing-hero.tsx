@@ -16,12 +16,12 @@ const SLIDE_SECONDS = 6;
 // from the originals in public/Images. It stays out of CSS because a live
 // filter and blend redraw the whole screen on every frame of the drift.
 const SLIDES = [
-  { src: "/Images/hero/team1.webp", en: "Night training session", am: "የሌሊት ልምምድ" },
-  { src: "/Images/hero/white.webp", en: "Match on an overcast day", am: "በደመናማ ቀን ጨዋታ" },
-  { src: "/Images/hero/tegbared.webp", en: "Team circle at night", am: "በሌሊት የቡድን ክብ" },
-  { src: "/Images/hero/team2.webp", en: "Squad warming up", am: "ቡድኑ እያሟሟቀ" },
-  { src: "/Images/hero/friendship.webp", en: "Caged pitch at golden hour", am: "በወርቃማው ሰዓት የታጠረ ሜዳ" },
-  { src: "/Images/hero/couch.webp", en: "Coach talk on the pitch", am: "በሜዳ ላይ የአሰልጣኝ ንግግር" },
+  { src: "/Images/hero/team1.webp", en: "Night training session", },
+  { src: "/Images/hero/white.webp", en: "Match on an overcast day", },
+  { src: "/Images/hero/tegbared.webp", en: "Team circle at night", },
+  { src: "/Images/hero/team2.webp", en: "Squad warming up", },
+  { src: "/Images/hero/friendship.webp", en: "Caged pitch at golden hour", },
+  { src: "/Images/hero/couch.webp", en: "Coach talk on the pitch", },
 ];
 
 // Each photo has 640 and 1080 wide copies beside it (team1-640.webp), so the
@@ -132,7 +132,7 @@ export function LandingHero() {
 
   return (
     <div ref={rootRef}>
-      <section data-hero-stage className={styles.hero} aria-label={t("Kuas Meda", "ኳስ ሜዳ")}>
+      <section data-hero-stage className={styles.hero} aria-label={t("Kuas Meda")}>
         <div className={styles.stage}>
           <div ref={photosRef} className={styles.photos}>
             {SLIDES.map((slide, index) => (
@@ -146,7 +146,7 @@ export function LandingHero() {
                   <Image
                     loader={heroLoader}
                     src={slide.src}
-                    alt={t(slide.en, slide.am)}
+                    alt={t(slide.en)}
                     fill
                     draggable={false}
                     priority={index === 0}
@@ -163,17 +163,16 @@ export function LandingHero() {
                 screen reader hears. */}
             <h1 ref={titleRef} className={styles.title}>
               <span aria-hidden lang="tr">
-                <span className={styles.titleTop}>{t("Your next game", "ቀጣዩ ጨዋታዎ")}</span>
-                <span className={styles.titleAccent}>{t("starts right here", "ከዚህ ይጀምራል")}</span>
+                <span className={styles.titleTop}>{t("Your next game")}</span>
+                <span className={styles.titleAccent}>{t("starts right here")}</span>
               </span>
               <span className="sr-only">
-                {t("Your next game starts right here", "ቀጣዩ ጨዋታዎ ከዚህ ይጀምራል")}
+                {t("Your next game starts right here")}
               </span>
             </h1>
             <p className={styles.lead}>
               {t(
                 "Find a pitch, join a group, play on time. Booked fairly across Addis Ababa.",
-                "ሜዳ ያግኙ፣ ቡድን ይቀላቀሉ፣ በሰዓቱ ይጫወቱ። በመላው አዲስ አበባ በፍትሃዊነት ይያዛል።",
               )}
             </p>
           </div>
@@ -182,13 +181,13 @@ export function LandingHero() {
           <div className={styles.floor}>
             <div className={styles.ctas}>
               <Link href="/fields" className={`km-btn ${styles.ctaSolid}`}>
-                {t("Browse fields", "ሜዳዎችን ይመልከቱ")} <span aria-hidden>↗</span>
+                {t("Browse fields")} <span aria-hidden>↗</span>
               </Link>
               <Link href="/groups" className={`km-btn ${styles.ctaOutline}`}>
-                {t("Find an open group", "ክፍት ቡድን ያግኙ")} <span aria-hidden>→</span>
+                {t("Find an open group")} <span aria-hidden>→</span>
               </Link>
             </div>
-            <ul className={styles.social} aria-label={t("Kuas Meda on social media", "ኳስ ሜዳ በማህበራዊ ሚዲያ")}>
+            <ul className={styles.social} aria-label={t("Kuas Meda on social media")}>
               {SOCIAL_LINKS.map((link) => (
                 <li key={link.key}>
                   <a
@@ -210,7 +209,7 @@ export function LandingHero() {
                   key={slide.src}
                   type="button"
                   onClick={() => pick(index)}
-                  aria-label={t(`Slide ${index + 1}`, `ምስል ${index + 1}`)}
+                  aria-label={t(`Slide ${index + 1}`)}
                   aria-current={index === active}
                   className={`${styles.dot} ${index === active ? styles.dotActive : ""}`}
                 />

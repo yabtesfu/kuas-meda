@@ -102,13 +102,12 @@ export default function OperatorsClient({
           <div>
             <DisplayTitle
               as="h1"
-              text={t("Field operators", "የሜዳ አንቀሳቃሾች")}
+              text={t("Field operators")}
               className="text-[length:clamp(2.1rem,3.2vw,2.8rem)] leading-[1.1]"
             />
             <p className="mt-2 max-w-[46ch] text-sm text-muted-foreground">
               {t(
                 "Operators never sign up: you create their login here, approve them, then assign their fields.",
-                "አንቀሳቃሾች ራሳቸው አይመዘገቡም፣ መለያቸውን እዚህ ይፈጥራሉ፣ ያጸድቃሉ፣ ከዚያም ሜዳዎቻቸውን ይመድባሉ።",
               )}
             </p>
           </div>
@@ -117,7 +116,7 @@ export default function OperatorsClient({
             onClick={() => setShowCreate(true)}
             className="km-btn km-btn-split"
           >
-            {t("Create operator", "አንቀሳቃሽ ይፍጠሩ")}
+            {t("Create operator")}
             <span className="km-chip">
               <ArrowRight className="h-4 w-4" />
             </span>
@@ -140,7 +139,7 @@ export default function OperatorsClient({
             count={operators.length}
             onClick={() => setFilter("all")}
           >
-            {t("All operators", "ሁሉም")}
+            {t("All operators")}
           </FilterChip>
           {pendingCount > 0 && (
             <FilterChip
@@ -149,7 +148,7 @@ export default function OperatorsClient({
               tone="warning"
               onClick={() => setFilter(PENDING_KEY)}
             >
-              {t("Waiting for approval", "ማጽደቅ በመጠበቅ ላይ")}
+              {t("Waiting for approval")}
             </FilterChip>
           )}
           {subCities.map(([city, count]) => (
@@ -180,18 +179,16 @@ export default function OperatorsClient({
           <div className="mt-5 rounded-2xl border border-dashed border-border p-10 text-center">
             <p className="font-semibold">
               {filter === "all"
-                ? t("No field operators yet", "እስካሁን የሜዳ አንቀሳቃሽ የለም")
-                : t("No operators here", "እዚህ አንቀሳቃሽ የለም")}
+                ? t("No field operators yet")
+                : t("No operators here")}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
               {filter === "all"
                 ? t(
                     "Create the first operator login, then assign a field to them.",
-                    "የመጀመሪያውን የአንቀሳቃሽ መለያ ይፍጠሩ፣ ከዚያም ሜዳ ይመድቡላቸው።",
                   )
                 : t(
                     "Try another filter, or create an operator for this area.",
-                    "ሌላ ማጣሪያ ይሞክሩ፣ ወይም ለዚህ አካባቢ አንቀሳቃሽ ይፍጠሩ።",
                   )}
             </p>
           </div>
@@ -262,17 +259,17 @@ function SubCityChart({ subCities }: { subCities: [string, number][] }) {
       <ChartHead
         icon={MapPin}
         tone="bg-[rgba(249,141,7,0.16)] text-[#F98D07]"
-        title={t("Operators by sub city", "አንቀሳቃሾች በክፍለ ከተማ")}
-        micro={t("Coverage", "ሽፋን")}
+        title={t("Operators by sub city")}
+        micro={t("Coverage")}
       />
       <p className="mt-3.5 flex items-center gap-1.5 text-[0.7rem] font-semibold text-muted-foreground">
         <span className="h-2 w-2 rounded-full bg-[#FA9F1B]" />
-        {t("Operators", "አንቀሳቃሾች")}
+        {t("Operators")}
       </p>
 
       {subCities.length === 0 ? (
         <p className="mt-6 text-sm text-muted-foreground">
-          {t("No operators to chart yet.", "እስካሁን የሚታይ አንቀሳቃሽ የለም።")}
+          {t("No operators to chart yet.")}
         </p>
       ) : (
         <>
@@ -338,14 +335,13 @@ function CoverageCard({ coverage }: { coverage: FieldCoverage }) {
       <ChartHead
         icon={ShieldCheck}
         tone="bg-[rgba(139,92,246,0.16)] text-[#8b5cf6]"
-        title={t("Field coverage", "የሜዳ ሽፋን")}
-        micro={t("Operators vs fields", "አንቀሳቃሾች እና ሜዳዎች")}
+        title={t("Field coverage")}
+        micro={t("Operators vs fields")}
       />
       <div
         role="img"
         aria-label={t(
           `${pct}% of fields have an operator`,
-          `${pct}% ሜዳዎች አንቀሳቃሽ አላቸው`,
         )}
         className="relative mt-4 h-[125px]"
       >
@@ -364,14 +360,14 @@ function CoverageCard({ coverage }: { coverage: FieldCoverage }) {
         <div className="absolute inset-x-0 bottom-0 text-center">
           <p className="text-[1.55rem] font-extrabold tracking-tight">{pct}%</p>
           <p className="mt-0.5 text-[0.68rem] text-muted-foreground">
-            {t("Fields with an operator", "አንቀሳቃሽ ያላቸው ሜዳዎች")}
+            {t("Fields with an operator")}
           </p>
         </div>
       </div>
       <div className="mt-4 grid grid-cols-2 gap-2.5">
         <div className="rounded-[0.6rem] bg-muted px-3 py-2.5">
           <p className="text-[0.68rem] text-muted-foreground">
-            {t("Fields operated", "የሚንቀሳቀሱ ሜዳዎች")}
+            {t("Fields operated")}
           </p>
           <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[0.95rem] font-extrabold">
             {coverage.operated}
@@ -380,7 +376,6 @@ function CoverageCard({ coverage }: { coverage: FieldCoverage }) {
                 <ArrowUpRight className="h-3 w-3" />
                 {t(
                   `+${coverage.operatedThisMonth} this month`,
-                  `+${coverage.operatedThisMonth} በዚህ ወር`,
                 )}
               </span>
             )}
@@ -391,15 +386,15 @@ function CoverageCard({ coverage }: { coverage: FieldCoverage }) {
           className="rounded-[0.6rem] bg-muted px-3 py-2.5 transition-colors hover:bg-[var(--pk-hover)]"
         >
           <p className="text-[0.68rem] text-muted-foreground">
-            {t("Unassigned fields", "ያልተመደቡ ሜዳዎች")}
+            {t("Unassigned fields")}
           </p>
           <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[0.95rem] font-extrabold">
             {coverage.unassigned}
             {coverage.unassigned > 0 && (
               <span className="text-[0.68rem] font-bold text-amber-600 dark:text-amber-400">
                 {coverage.unassigned === 1
-                  ? t("needs an operator", "አንቀሳቃሽ ያስፈልገዋል")
-                  : t("need an operator", "አንቀሳቃሽ ያስፈልጋቸዋል")}
+                  ? t("needs an operator")
+                  : t("need an operator")}
               </span>
             )}
           </p>
@@ -424,44 +419,38 @@ function WhatOperatorsDo({
       icon: MapPin,
       title:
         subCities.length === 1
-          ? t("1 sub city covered", "1 ክፍለ ከተማ ተሸፍኗል")
+          ? t("1 sub city covered")
           : t(
               `${subCities.length} sub cities covered`,
-              `${subCities.length} ክፍለ ከተሞች ተሸፍነዋል`,
             ),
       body:
         subCities.length > 0
           ? t(
               `${subCities.slice(0, 4).join(", ")}${subCities.length > 4 ? " and more" : ""}: each with an operator of its own.`,
-              `${subCities.slice(0, 4).join("፣ ")}${subCities.length > 4 ? " እና ሌሎች" : ""}፣ እያንዳንዳቸው የራሳቸው አንቀሳቃሽ አላቸው።`,
             )
           : t(
               "Every sub city gets an operator of its own.",
-              "እያንዳንዱ ክፍለ ከተማ የራሱን አንቀሳቃሽ ያገኛል።",
             ),
     },
     {
       icon: CalendarDays,
-      title: t(`${slots} slots published`, `${slots} የሰዓት ክፍተቶች ወጥተዋል`),
+      title: t(`${slots} slots published`),
       body: t(
         "Operators post availability before every week begins.",
-        "አንቀሳቃሾች ከሳምንቱ መጀመሪያ በፊት ክፍት ሰዓቶችን ያወጣሉ።",
       ),
     },
     {
       icon: ShieldCheck,
-      title: t("100% admin approved", "100% በአስተዳዳሪ የጸደቀ"),
+      title: t("100% admin approved"),
       body: t(
         "Operators never sign up: every login is created here.",
-        "አንቀሳቃሾች ራሳቸው አይመዘገቡም፣ እያንዳንዱ መለያ እዚህ ይፈጠራል።",
       ),
     },
     {
       icon: Users,
-      title: t("Dues tracked per player", "ክፍያ በተጫዋች ይከታተላል"),
+      title: t("Dues tracked per player"),
       body: t(
         "Even when a group pays whole, each player is tracked separately.",
-        "ቡድን በሙሉ ቢከፍልም እያንዳንዱ ተጫዋች ለብቻ ይከታተላል።",
       ),
     },
   ];
@@ -484,13 +473,12 @@ function WhatOperatorsDo({
       <div className="relative flex flex-col px-6 pb-8 pt-10">
         <DisplayTitle
           as="h2"
-          text={t("What operators do", "አንቀሳቃሾች ምን ይሰራሉ")}
+          text={t("What operators do")}
           className="text-center text-[1.5rem] leading-[1.15] text-white"
         />
         <p className="mt-3.5 text-center text-[0.88rem] leading-relaxed text-white/85">
           {t(
             "Admins appoint every operator, so no slot is settled by shouting. Operators publish availability, approve requests, and track each player's dues separately.",
-            "አስተዳዳሪዎች እያንዳንዱን አንቀሳቃሽ ይሾማሉ፣ ስለዚህ ማንም ቦታ በጩኸት አይወሰንም። አንቀሳቃሾች ክፍት ሰዓቶችን ያወጣሉ፣ ጥያቄዎችን ያጸድቃሉ፣ የእያንዳንዱን ተጫዋች ክፍያ ለብቻ ይከታተላሉ።",
           )}
         </p>
         <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-4 xl:grid-cols-2">
@@ -510,7 +498,7 @@ function WhatOperatorsDo({
           href="/dashboard/admin/fields"
           className="km-btn km-btn-split mt-9 self-center"
         >
-          {t("View fields", "ሜዳዎችን ይመልከቱ")}
+          {t("View fields")}
           <span className="km-chip">
             <ArrowUpRight className="h-4 w-4" />
           </span>
@@ -617,7 +605,7 @@ function OperatorCard({ row }: { row: OperatorRow }) {
           size="icon"
           onClick={() => setShowActions((v) => !v)}
           aria-expanded={showActions}
-          aria-label={t("Operator actions", "የአንቀሳቃሽ እርምጃዎች")}
+          aria-label={t("Operator actions")}
           className="h-8 w-8 shrink-0 text-muted-foreground"
         >
           <MoreHorizontal />
@@ -626,26 +614,26 @@ function OperatorCard({ row }: { row: OperatorRow }) {
 
       {/* Facts */}
       <dl className="mt-3.5 grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[0.8rem]">
-        <dt className="text-muted-foreground">{t("Sub city", "ክፍለ ከተማ")}</dt>
+        <dt className="text-muted-foreground">{t("Sub city")}</dt>
         <dd className="truncate font-semibold">
-          {profile.operator_sub_city ?? t("Not set", "አልተዘጋጀም")}
+          {profile.operator_sub_city ?? t("Not set")}
         </dd>
-        <dt className="text-muted-foreground">{t("Phone", "ስልክ")}</dt>
+        <dt className="text-muted-foreground">{t("Phone")}</dt>
         <dd className="truncate font-semibold">
-          {profile.phone_number ?? t("Not set", "አልተዘጋጀም")}
+          {profile.phone_number ?? t("Not set")}
         </dd>
-        <dt className="text-muted-foreground">{t("Started", "የጀመሩት")}</dt>
+        <dt className="text-muted-foreground">{t("Started")}</dt>
         <dd className="truncate font-semibold">
           {formatShortDate(profile.created_at)}
         </dd>
-        <dt className="text-muted-foreground">{t("Fields", "ሜዳዎች")}</dt>
+        <dt className="text-muted-foreground">{t("Fields")}</dt>
         <dd className="flex min-w-0 items-center gap-2">
           <span className="font-semibold">{fields.length}</span>
           {fields.length > 0 && totalSlots > 0 && (
             <Badge variant={openSlots === 0 ? "navy" : "default"}>
               {openSlots === 0
-                ? t("All booked", "ሁሉም ተይዘዋል")
-                : t(`${openSlots} open`, `${openSlots} ክፍት`)}
+                ? t("All booked")
+                : t(`${openSlots} open`)}
             </Badge>
           )}
         </dd>
@@ -660,13 +648,12 @@ function OperatorCard({ row }: { row: OperatorRow }) {
             <span className="text-[0.72rem] text-muted-foreground">
               {t(
                 `${reviewCount} review${reviewCount > 1 ? "s" : ""}`,
-                `${reviewCount} ግምገማዎች`,
               )}
             </span>
           </>
         ) : (
           <span className="text-[0.72rem] text-muted-foreground">
-            {t("No reviews yet", "እስካሁን ግምገማ የለም")}
+            {t("No reviews yet")}
           </span>
         )}
       </div>
@@ -676,7 +663,6 @@ function OperatorCard({ row }: { row: OperatorRow }) {
           <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           {t(
             "Consistently rated below 3. Worth investigating.",
-            "ያለማቋረጥ ከ3 በታች ደረጃ አለው። መመርመር ተገቢ ነው።",
           )}
         </p>
       )}
@@ -691,7 +677,7 @@ function OperatorCard({ row }: { row: OperatorRow }) {
                 startTransition(() => setOperatorStatus(profile.id, "approved"))
               }
             >
-              <Check /> {t("Approve", "አጽድቅ")}
+              <Check /> {t("Approve")}
             </Button>
           )}
           {profile.operator_status === "pending" && (
@@ -703,7 +689,7 @@ function OperatorCard({ row }: { row: OperatorRow }) {
                 startTransition(() => setOperatorStatus(profile.id, "rejected"))
               }
             >
-              <X /> {t("Reject", "አትቀበል")}
+              <X /> {t("Reject")}
             </Button>
           )}
           {profile.operator_status === "approved" && (
@@ -715,7 +701,7 @@ function OperatorCard({ row }: { row: OperatorRow }) {
                 startTransition(() => setOperatorStatus(profile.id, "suspended"))
               }
             >
-              <Pause /> {t("Suspend", "አግድ")}
+              <Pause /> {t("Suspend")}
             </Button>
           )}
           {profile.operator_status === "suspended" && (
@@ -727,7 +713,7 @@ function OperatorCard({ row }: { row: OperatorRow }) {
                 startTransition(() => setOperatorStatus(profile.id, "approved"))
               }
             >
-              <Play /> {t("Reinstate", "መልስ")}
+              <Play /> {t("Reinstate")}
             </Button>
           )}
           <Button
@@ -739,7 +725,6 @@ function OperatorCard({ row }: { row: OperatorRow }) {
                 confirm(
                   t(
                     `Demote ${profile.full_name} to a player? Their fields will be left unassigned.`,
-                    `${profile.full_name} ወደ ተጫዋችነት ይመለስ? ሜዳዎቻቸው ያለተመዳቢ ይቀራሉ።`,
                   ),
                 )
               ) {
@@ -747,7 +732,7 @@ function OperatorCard({ row }: { row: OperatorRow }) {
               }
             }}
           >
-            {t("Demote", "አውርድ")}
+            {t("Demote")}
           </Button>
           {busy && <Loader2 className="h-4 w-4 animate-spin self-center" />}
         </div>
@@ -800,10 +785,10 @@ function AddOperatorDialog({
   }, [onClose, pending]);
 
   const steps = [
-    t("Operator", "አንቀሳቃሽ"),
-    creating ? t("Login", "መግቢያ") : t("Account", "መለያ"),
-    t("Coverage", "ሽፋን"),
-    t("Complete", "ተጠናቋል"),
+    t("Operator"),
+    creating ? t("Login") : t("Account"),
+    t("Coverage"),
+    t("Complete"),
   ];
 
   const canNext =
@@ -845,19 +830,19 @@ function AddOperatorDialog({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={t("Add a field operator", "የሜዳ አንቀሳቃሽ ያክሉ")}
+        aria-label={t("Add a field operator")}
         onClick={(e) => e.stopPropagation()}
         className="admin-overlay__panel my-auto w-full max-w-[620px] rounded-[1.25rem] border border-border bg-card p-5 shadow-[0_24px_60px_-20px_rgba(8,13,24,0.5)] sm:px-8 sm:py-7"
       >
         <div className="flex items-start justify-between gap-4">
           <h2 className="text-[1.15rem] font-extrabold tracking-tight">
-            {t("Add a field operator", "የሜዳ አንቀሳቃሽ ያክሉ")}
+            {t("Add a field operator")}
           </h2>
           <button
             type="button"
             onClick={onClose}
             disabled={pending}
-            aria-label={t("Close", "ዝጋ")}
+            aria-label={t("Close")}
             className="rounded-full p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <X className="h-[18px] w-[18px]" />
@@ -925,8 +910,8 @@ function AddOperatorDialog({
               <div className="inline-flex gap-1 rounded-full border border-border bg-muted p-1">
                 {(
                   [
-                    ["create", t("New login", "አዲስ መለያ")],
-                    ["promote", t("Promote a user", "ተጠቃሚ ያሳድጉ")],
+                    ["create", t("New login")],
+                    ["promote", t("Promote a user")],
                   ] as const
                 ).map(([key, text]) => (
                   <button
@@ -954,7 +939,6 @@ function AddOperatorDialog({
                       <span>
                         {t(
                           "Creating a login needs SUPABASE_SERVICE_ROLE_KEY in .env.local. Until that's set, use “Promote a user” instead.",
-                          "መለያ ለመፍጠር በ .env.local ውስጥ SUPABASE_SERVICE_ROLE_KEY ያስፈልጋል። እስከዚያ ድረስ “ተጠቃሚ ያሳድጉ” ይጠቀሙ።",
                         )}
                       </span>
                     </div>
@@ -962,7 +946,7 @@ function AddOperatorDialog({
                   <div className="mt-5 grid gap-4 sm:grid-cols-2">
                     <div>
                       <Label htmlFor="op-name" className={label}>
-                        {t("Full name", "ሙሉ ስም")}
+                        {t("Full name")}
                       </Label>
                       <Input
                         id="op-name"
@@ -973,7 +957,7 @@ function AddOperatorDialog({
                     </div>
                     <div>
                       <Label htmlFor="op-phone" className={label}>
-                        {t("Phone number", "ስልክ ቁጥር")}
+                        {t("Phone number")}
                       </Label>
                       <PhoneInput id="op-phone" defaultValue={phone} onChange={setPhone} />
                     </div>
@@ -981,21 +965,20 @@ function AddOperatorDialog({
                   <p className={hint}>
                     {t(
                       "They get their own login. You will set the email and a temporary password next.",
-                      "የራሳቸው መለያ ያገኛሉ። ኢሜይሉንና ጊዜያዊ የይለፍ ቃሉን ቀጥሎ ያዘጋጃሉ።",
                     )}
                   </p>
                 </>
               ) : (
                 <div className="mt-5">
                   <Label htmlFor="promote-user" className={label}>
-                    {t("Existing user", "ነባር ተጠቃሚ")}
+                    {t("Existing user")}
                   </Label>
                   <SelectMenu
                     id="promote-user"
                     value={userId}
                     onChange={setUserId}
                     options={[
-                      { value: "", label: t("Choose a player…", "ተጫዋች ይምረጡ…") },
+                      { value: "", label: t("Choose a player…") },
                       ...promotable.map((p) => ({
                         value: p.id,
                         label: p.name,
@@ -1006,7 +989,6 @@ function AddOperatorDialog({
                   <p className={hint}>
                     {t(
                       "They keep the same login. Their role changes to field operator, pending your approval.",
-                      "ተመሳሳይ መለያ ይይዛሉ። ሚናቸው ወደ ሜዳ አንቀሳቃሽ ይቀየራል፣ ማጽደቅዎን በመጠበቅ ላይ።",
                     )}
                   </p>
                 </div>
@@ -1019,7 +1001,7 @@ function AddOperatorDialog({
               <>
                 <div>
                   <Label htmlFor="op-email" className={label}>
-                    {t("Email (their login)", "ኢሜይል (መግቢያቸው)")}
+                    {t("Email (their login)")}
                   </Label>
                   <Input
                     id="op-email"
@@ -1031,7 +1013,7 @@ function AddOperatorDialog({
                 </div>
                 <div className="mt-4">
                   <Label htmlFor="op-pass" className={label}>
-                    {t("Temporary password", "ጊዜያዊ የይለፍ ቃል")}
+                    {t("Temporary password")}
                   </Label>
                   <div className="flex gap-2">
                     <Input
@@ -1049,13 +1031,12 @@ function AddOperatorDialog({
                       onClick={() => setPassword(temporaryPassword())}
                     >
                       <RefreshCw />
-                      {t("Generate", "ፍጠር")}
+                      {t("Generate")}
                     </Button>
                   </div>
                   <p className={hint}>
                     {t(
                       "At least 8 characters. We email it to them with their login, and they change it from their profile.",
-                      "ቢያንስ 8 ቁምፊዎች። ከመግቢያቸው ጋር በኢሜይል እንልክላቸዋለን፣ ከመገለጫቸውም ይቀይሩታል።",
                     )}
                   </p>
                 </div>
@@ -1064,19 +1045,18 @@ function AddOperatorDialog({
               <>
                 <div className="rounded-xl border border-border bg-muted px-4 py-3.5">
                   <p className="text-[0.85rem] font-bold">
-                    {t("They keep the same login", "ተመሳሳይ መለያ ይይዛሉ")}
+                    {t("They keep the same login")}
                   </p>
                   <p className="mt-1.5 text-[0.8rem] leading-normal text-muted-foreground">
                     {t(
                       "No new password needed. Their role changes to field operator, pending your approval.",
-                      "አዲስ የይለፍ ቃል አያስፈልግም። ሚናቸው ወደ ሜዳ አንቀሳቃሽ ይቀየራል፣ ማጽደቅዎን በመጠበቅ ላይ።",
                     )}
                   </p>
                 </div>
                 <p className="mt-4 flex items-center gap-2.5 text-[0.85rem] font-semibold">
                   <Mail className="h-4 w-4 shrink-0" />
                   <span className="min-w-0 break-all">
-                    {player?.email ?? t("No email on file", "የተመዘገበ ኢሜይል የለም")}
+                    {player?.email ?? t("No email on file")}
                   </span>
                 </p>
               </>
@@ -1085,7 +1065,7 @@ function AddOperatorDialog({
           {step === 2 && (
             <>
               <Label htmlFor="op-sub" className={label}>
-                {t("Sub city they cover", "የሚሸፍኑት ክፍለ ከተማ")}
+                {t("Sub city they cover")}
               </Label>
               <SelectMenu
                 id="op-sub"
@@ -1097,30 +1077,29 @@ function AddOperatorDialog({
               <p className={hint}>
                 {t(
                   "Players in this sub city will see their fields first.",
-                  "በዚህ ክፍለ ከተማ ያሉ ተጫዋቾች ሜዳዎቻቸውን መጀመሪያ ያያሉ።",
                 )}
               </p>
               <div className="mt-5 rounded-xl border border-border px-4 py-3.5">
                 <p className="mb-2.5 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                  {t("Review", "ይገምግሙ")}
+                  {t("Review")}
                 </p>
                 <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[0.82rem]">
-                  <dt className="text-muted-foreground">{t("Full name", "ሙሉ ስም")}</dt>
+                  <dt className="text-muted-foreground">{t("Full name")}</dt>
                   <dd className="truncate font-semibold">
                     {creating ? name : player?.name}
                   </dd>
-                  <dt className="text-muted-foreground">{t("Email", "ኢሜይል")}</dt>
+                  <dt className="text-muted-foreground">{t("Email")}</dt>
                   <dd className="break-all font-semibold">
                     {(creating ? email : player?.email) ??
-                      t("No email on file", "የተመዘገበ ኢሜይል የለም")}
+                      t("No email on file")}
                   </dd>
-                  <dt className="text-muted-foreground">{t("Phone", "ስልክ")}</dt>
+                  <dt className="text-muted-foreground">{t("Phone")}</dt>
                   <dd className="font-semibold">
                     {creating
-                      ? phone || t("Not set", "አልተዘጋጀም")
-                      : t("On file", "በመዝገብ ላይ")}
+                      ? phone || t("Not set")
+                      : t("On file")}
                   </dd>
-                  <dt className="text-muted-foreground">{t("Sub city", "ክፍለ ከተማ")}</dt>
+                  <dt className="text-muted-foreground">{t("Sub city")}</dt>
                   <dd className="font-semibold">{subCity}</dd>
                 </dl>
               </div>
@@ -1134,20 +1113,19 @@ function AddOperatorDialog({
               </span>
               <h3 className="mt-4 text-[1.1rem] font-extrabold">
                 {creating
-                  ? t("Operator created", "አንቀሳቃሽ ተፈጥሯል")
-                  : t("Player promoted", "ተጫዋቹ አድጓል")}
+                  ? t("Operator created")
+                  : t("Player promoted")}
               </h3>
               <p className="mt-2 max-w-[40ch] text-[0.85rem] leading-relaxed text-muted-foreground">
                 {creating
-                  ? t("They can log in now.", "አሁን መግባት ይችላሉ።")
+                  ? t("They can log in now.")
                   : t(
                       "Their role is now field operator, pending your approval.",
-                      "ሚናቸው አሁን የሜዳ አንቀሳቃሽ ነው፣ ማጽደቅዎን በመጠበቅ ላይ።",
                     )}{" "}
                 {result.emailed &&
                   (creating
-                    ? t("Their temporary login was sent to", "ጊዜያዊ መግቢያቸው ተልኳል ወደ")
-                    : t("A note was sent to", "ማስታወሻ ተልኳል ወደ"))}{" "}
+                    ? t("Their temporary login was sent to")
+                    : t("A note was sent to"))}{" "}
                 {result.emailed && (
                   <strong className="break-all text-foreground">{result.email}</strong>
                 )}
@@ -1159,18 +1137,16 @@ function AddOperatorDialog({
                     {creating
                       ? t(
                           "The email could not be sent. Pass this login on yourself.",
-                          "ኢሜይሉ ሊላክ አልቻለም። ይህን መግቢያ እራስዎ ያስተላልፉ።",
                         )
                       : t(
                           "No note could be emailed. Tell them yourself.",
-                          "ማስታወሻ በኢሜይል ሊላክ አልቻለም። እራስዎ ይንገሯቸው።",
                         )}
                   </p>
                   {creating && (
                     <dl className="mt-2.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 pl-6">
-                      <dt>{t("Email", "ኢሜይል")}</dt>
+                      <dt>{t("Email")}</dt>
                       <dd className="break-all font-semibold">{email}</dd>
-                      <dt>{t("Password", "የይለፍ ቃል")}</dt>
+                      <dt>{t("Password")}</dt>
                       <dd className="break-all font-mono font-semibold">{password}</dd>
                     </dl>
                   )}
@@ -1183,7 +1159,7 @@ function AddOperatorDialog({
         <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-5">
           {step === 0 && (
             <Button type="button" variant="ghost" onClick={onClose}>
-              {t("Close", "ዝጋ")}
+              {t("Close")}
             </Button>
           )}
           {(step === 1 || step === 2) && (
@@ -1194,7 +1170,7 @@ function AddOperatorDialog({
               onClick={() => setStep(step - 1)}
             >
               <ChevronLeft />
-              {t("Back", "ተመለስ")}
+              {t("Back")}
             </Button>
           )}
           {step < 3 ? (
@@ -1206,15 +1182,15 @@ function AddOperatorDialog({
             >
               {pending && <Loader2 className="animate-spin" />}
               {step < 2
-                ? t("Continue", "ይቀጥሉ")
+                ? t("Continue")
                 : creating
-                  ? t("Create operator", "አንቀሳቃሽ ይፍጠሩ")
-                  : t("Promote to operator", "ወደ አንቀሳቃሽ ያሳድጉ")}
+                  ? t("Create operator")
+                  : t("Promote to operator")}
               {!pending && <ChevronRight />}
             </Button>
           ) : (
             <Button type="button" onClick={onClose} className="ml-auto">
-              {t("Done", "ተጠናቋል")}
+              {t("Done")}
             </Button>
           )}
         </div>

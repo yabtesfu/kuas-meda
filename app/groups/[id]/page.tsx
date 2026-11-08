@@ -38,24 +38,17 @@ const SKILL_LABEL: Record<string, string> = {
   mixed: "Mixed level",
 };
 
-const SKILL_LABEL_AM: Record<string, string> = {
-  beginner: "ጀማሪ",
-  intermediate: "መካከለኛ",
-  advanced: "የተራቀቀ",
-  mixed: "የተቀላቀለ ደረጃ",
-};
-
 const STATUS_META: Record<
   GroupStatus,
-  { en: string; am: string; tone: "success" | "warning" | "muted" | "danger" }
+  { en: string; tone: "success" | "warning" | "muted" | "danger" }
 > = {
-  recruiting: { en: "Recruiting", am: "ተጫዋች እየፈለገ", tone: "success" },
-  closed: { en: "Not recruiting", am: "ተጫዋች አይፈልግም", tone: "muted" },
-  deleted: { en: "Closed down", am: "ተዘግቷል", tone: "danger" },
-  open: { en: "Open", am: "ክፍት", tone: "success" },
-  full: { en: "Full", am: "ሙሉ", tone: "warning" },
-  completed: { en: "Completed", am: "ተጠናቋል", tone: "muted" },
-  cancelled: { en: "Cancelled", am: "ተሰርዟል", tone: "danger" },
+  recruiting: { en: "Recruiting", tone: "success" },
+  closed: { en: "Not recruiting", tone: "muted" },
+  deleted: { en: "Closed down", tone: "danger" },
+  open: { en: "Open", tone: "success" },
+  full: { en: "Full", tone: "warning" },
+  completed: { en: "Completed", tone: "muted" },
+  cancelled: { en: "Cancelled", tone: "danger" },
 };
 
 export async function generateMetadata({
@@ -122,10 +115,10 @@ export default async function GroupDetailPage({
   );
 
   const breakdownRows = [
-    { label: t("Distance", "ርቀት"), value: breakdown.distance },
-    { label: t("Skill match", "የክህሎት ተዛማጅነት"), value: breakdown.skill },
-    { label: t("Reliability", "አስተማማኝነት"), value: breakdown.reliability },
-    { label: t("Time fit", "የጊዜ ተስማሚነት"), value: breakdown.availability },
+    { label: t("Distance"), value: breakdown.distance },
+    { label: t("Skill match"), value: breakdown.skill },
+    { label: t("Reliability"), value: breakdown.reliability },
+    { label: t("Time fit"), value: breakdown.availability },
   ];
 
   const body = (
@@ -134,7 +127,7 @@ export default async function GroupDetailPage({
         href="/groups"
         className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" /> {t("All groups", "ሁሉም ቡድኖች")}
+        <ArrowLeft className="h-4 w-4" /> {t("All groups")}
       </Link>
 
       <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
@@ -143,7 +136,6 @@ export default async function GroupDetailPage({
             <Badge variant="outline">
               {t(
                 SKILL_LABEL[group.skill_level],
-                SKILL_LABEL_AM[group.skill_level],
               )}
             </Badge>
             <Badge variant={group.status === "open" ? "success" : "muted"}>
@@ -161,14 +153,14 @@ export default async function GroupDetailPage({
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <Fact
               icon={MapPin}
-              label={t("Field", "ሜዳ")}
+              label={t("Field")}
               value={`${group.field?.name} · ${group.field?.sub_city}`}
               href={`/fields/${group.field_id}`}
             />
             {group.slot && (
               <Fact
                 icon={CalendarClock}
-                label={t("Date & time", "ቀን እና ሰዓት")}
+                label={t("Date & time")}
                 value={`${formatDate(group.slot.date)} · ${formatTimeRange(
                   group.slot.start_time,
                   group.slot.end_time,
@@ -177,16 +169,16 @@ export default async function GroupDetailPage({
             )}
             <Fact
               icon={Users}
-              label={t("Players", "ተጫዋቾች")}
+              label={t("Players")}
               value={`${group.current_players}/${group.max_players} · ${
                 spotsLeft > 0
-                  ? t(`${spotsLeft} spots left`, `${spotsLeft} ክፍት ቦታዎች`)
-                  : t("Full", "ሙሉ")
+                  ? t(`${spotsLeft} spots left`)
+                  : t("Full")
               }`}
             />
             <Fact
               icon={Wallet}
-              label={t("Price per player", "በአንድ ተጫዋች ዋጋ")}
+              label={t("Price per player")}
               value={formatBirr(group.price_per_player)}
             />
           </div>
@@ -196,7 +188,7 @@ export default async function GroupDetailPage({
             <div className="mt-8">
               <h2 className="flex items-center gap-2 text-xl font-bold">
                 <MapPin className="h-5 w-5 text-pitch" />{" "}
-                {t("Where you'll play", "የሚጫወቱበት ቦታ")}
+                {t("Where you'll play")}
               </h2>
               <FieldMap
                 className="mt-4"
@@ -224,13 +216,12 @@ export default async function GroupDetailPage({
             <div className="mt-8">
               <h2 className="flex items-center gap-2 text-xl font-bold">
                 <Users className="h-5 w-5 text-pitch" />
-                {t("Applicants", "አመልካቾች")} ({pendingApplicants.length}{" "}
-                {t("pending", "በመጠባበቅ ላይ")})
+                {t("Applicants")} ({pendingApplicants.length}{" "}
+                {t("pending")})
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 {t(
                   "Their rating comes from the squads they've played in before: check it before you accept.",
-                  "ደረጃቸው ቀደም ብለው ከተጫወቱባቸው ቡድኖች ይመጣል፣ ከመቀበልዎ በፊት ይመልከቱት።",
                 )}
               </p>
               <div className="mt-4 space-y-3">
@@ -255,7 +246,7 @@ export default async function GroupDetailPage({
                               </span>
                               <span>·</span>
                               <span>
-                                {t("Reliability", "ታማኝነት")}{" "}
+                                {t("Reliability")}{" "}
                                 {a.player.reliability_score}%
                               </span>
                             </p>
@@ -272,7 +263,6 @@ export default async function GroupDetailPage({
                               <summary className="cursor-pointer text-xs font-semibold text-pitch">
                                 {t(
                                   `${reviews.length} review${reviews.length > 1 ? "s" : ""} from past squads`,
-                                  `${reviews.length} ግምገማ ካለፉ ቡድኖች`,
                                 )}
                               </summary>
                               <ul className="mt-2 space-y-1.5">
@@ -282,10 +272,10 @@ export default async function GroupDetailPage({
                                     className="rounded-lg bg-muted/60 p-2 text-xs"
                                   >
                                     <span className="font-medium">
-                                      {t("Attendance", "መገኘት")}{" "}
+                                      {t("Attendance")}{" "}
                                       {r.attendance_score}/5 ·{" "}
-                                      {t("Behaviour", "ባህሪ")} {r.behavior_score}/5
-                                      · {t("Payment", "ክፍያ")} {r.payment_score}/5
+                                      {t("Behaviour")} {r.behavior_score}/5
+                                      · {t("Payment")} {r.payment_score}/5
                                     </span>
                                     {r.comment && (
                                       <p className="mt-0.5 text-muted-foreground">
@@ -321,17 +311,17 @@ export default async function GroupDetailPage({
                 <MatchScoreRing score={score} />
                 <div>
                   <p className="text-sm text-muted-foreground">
-                    {t("Your match score", "የእርስዎ የተዛማጅነት ውጤት")}
+                    {t("Your match score")}
                   </p>
                   <p className="text-lg font-bold">
                     {score >= 80
-                      ? t("Great fit for you", "ለእርስዎ በጣም ተስማሚ")
+                      ? t("Great fit for you")
                       : score >= 60
-                        ? t("Good fit", "ጥሩ ተስማሚ")
-                        : t("Possible fit", "ሊሆን የሚችል ተስማሚ")}
+                        ? t("Good fit")
+                        : t("Possible fit")}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {t("for", "ለ")} {player.full_name}
+                    {t("for")} {player.full_name}
                   </p>
                 </div>
               </div>
@@ -355,7 +345,6 @@ export default async function GroupDetailPage({
               <p className="mt-4 text-[11px] leading-relaxed text-muted-foreground">
                 {t(
                   "Match score is a placeholder built from five signals. It's structured to become real matchmaking once live location and history data are connected.",
-                  "የተዛማጅነት ውጤቱ ከአምስት ምልክቶች የተገነባ ጊዜያዊ ነው። ቀጥታ የአካባቢ እና የታሪክ መረጃ ሲገናኝ ወደ እውነተኛ ማዛመድ እንዲቀየር ተዘጋጅቷል",
                 )}
               </p>
             </CardContent>
@@ -363,9 +352,9 @@ export default async function GroupDetailPage({
 
           <Card>
             <CardContent className="p-5">
-              <h2 className="font-bold">{t("Join this group", "ይህን ቡድን ይቀላቀሉ")}</h2>
+              <h2 className="font-bold">{t("Join this group")}</h2>
               <p className="mb-4 mt-1 text-sm text-muted-foreground">
-                {t("Organized by", "የተዘጋጀው በ")} {group.organizer?.full_name}.
+                {t("Organized by")} {group.organizer?.full_name}.
               </p>
               <ApplyToGroup groupId={group.id} full={isFull} />
             </CardContent>

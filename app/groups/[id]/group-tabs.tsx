@@ -55,9 +55,9 @@ export function GroupTabs(props: GroupTabsProps) {
   const deleted = group.status === "deleted";
 
   const tabs: [GroupTab, string][] = [
-    ["overview", t("Overview", "አጠቃላይ")],
-    ...(role || deleted ? ([["matches", t("Matches", "ጨዋታዎች")], ["chat", t("Chat", "ውይይት")]] as [GroupTab, string][]) : []),
-    ...(manager ? ([["requests", t(`Requests${page.applications.length ? ` ${page.applications.length}` : ""}`, `ጥያቄዎች${page.applications.length ? ` ${page.applications.length}` : ""}`)]] as [GroupTab, string][]) : []),
+    ["overview", t("Overview")],
+    ...(role || deleted ? ([["matches", t("Matches")], ["chat", t("Chat")]] as [GroupTab, string][]) : []),
+    ...(manager ? ([["requests", t(`Requests${page.applications.length ? ` ${page.applications.length}` : ""}`)]] as [GroupTab, string][]) : []),
   ];
   const allowed = tabs.map(([key]) => key);
   const [tab, setTab] = useState<GroupTab>(allowed.includes(props.initialTab) ? props.initialTab : "overview");
@@ -72,26 +72,26 @@ export function GroupTabs(props: GroupTabsProps) {
 
   const roleLine =
     role === "captain"
-      ? t("You own this group", "የዚህ ቡድን ባለቤት ነዎት")
+      ? t("You own this group")
       : role === "admin"
-        ? t("You're an admin here", "እዚህ አስተዳዳሪ ነዎት")
+        ? t("You're an admin here")
         : role === "player"
-          ? t("You're a member", "አባል ነዎት")
+          ? t("You're a member")
           : group.status === "closed"
-            ? t("Not taking applications", "ማመልከቻ አይቀበልም")
+            ? t("Not taking applications")
             : deleted
-              ? t("Closed down", "ተዘግቷል")
-              : t("Recruiting", "ተጫዋች እየፈለገ");
+              ? t("Closed down")
+              : t("Recruiting");
 
   return (
     <>
       <PlayerPageHead
-        eyebrow={`${roleLine} · ${t(`${group.current_players} of ${group.max_players} players`, `${group.current_players} ከ${group.max_players} ተጫዋቾች`)}`}
+        eyebrow={`${roleLine} · ${t(`${group.current_players} of ${group.max_players} players`)}`}
         title={group.title}
         actions={
           <Link href="/groups" className="pk-ghostbtn">
             <ArrowLeft className="h-3.5 w-3.5" />
-            {t("All groups", "ሁሉም ቡድኖች")}
+            {t("All groups")}
           </Link>
         }
         phoneAccount
@@ -101,13 +101,12 @@ export function GroupTabs(props: GroupTabsProps) {
         <p className="pk-fsearch__notice" role="status">
           {t(
             "Lasting groups aren't set up on this server yet: run supabase/migration-lasting-groups-1.sql, then -2.sql, in the Supabase SQL editor.",
-            "ዘላቂ ቡድኖች በዚህ አገልጋይ ላይ ገና አልተዘጋጁም፦ supabase/migration-lasting-groups-1.sql ከዚያ -2.sql በ Supabase SQL editor ውስጥ ያስኪዱ።",
           )}
         </p>
       )}
 
       {tabs.length > 1 && (
-        <nav aria-label={t("Group sections", "የቡድን ክፍሎች")} className="pk-fb__chips pk-gp__tabs">
+        <nav aria-label={t("Group sections")} className="pk-fb__chips pk-gp__tabs">
           {tabs.map(([key, label]) => (
             <button
               key={key}
@@ -128,7 +127,7 @@ export function GroupTabs(props: GroupTabsProps) {
         <RequestsTab page={page} applicantRatings={props.applicantRatings} />
       )}
       {tab === "chat" && (
-        <section className="pk-msg__thread pk-gp__chat" aria-label={t("Group chat", "የቡድን ውይይት")}>
+        <section className="pk-msg__thread pk-gp__chat" aria-label={t("Group chat")}>
           {chat ? (
             <ChatStream
               viewerId={viewer.id}
@@ -140,7 +139,7 @@ export function GroupTabs(props: GroupTabsProps) {
             />
           ) : (
             <p className="pk-msg__hint">
-              {t("The chat opens when the first player joins.", "የመጀመሪያው ተጫዋች ሲቀላቀል ውይይቱ ይከፈታል።")}
+              {t("The chat opens when the first player joins.")}
             </p>
           )}
         </section>

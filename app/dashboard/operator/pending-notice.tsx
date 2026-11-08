@@ -23,29 +23,26 @@ export default function OperatorPendingNotice({
       ? {
           icon: ShieldX,
           tone: "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-500/15",
-          title: t("Your operator account wasn't approved", "የአንቀሳቃሽ መለያዎ አልጸደቀም"),
+          title: t("Your operator account wasn't approved"),
           body: t(
             "An admin reviewed this account and did not approve it. If you think that's a mistake, get in touch and we'll take another look.",
-            "አስተዳዳሪ ይህን መለያ ገምግሞ አላጸደቀውም። ስህተት ነው ብለው ካሰቡ ያነጋግሩን፣ እንደገና እንመለከተዋለን።",
           ),
         }
       : status === "suspended"
         ? {
             icon: Pause,
             tone: "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-500/15",
-            title: t("Your operator account is suspended", "የአንቀሳቃሽ መለያዎ ታግዷል"),
+            title: t("Your operator account is suspended"),
             body: t(
               "An admin has paused your access to the field controls while something is reviewed. Your fields stay as they are until this is resolved.",
-              "አንድ ጉዳይ እየተገመገመ ባለበት አስተዳዳሪ የሜዳ መቆጣጠሪያ መዳረሻዎን አቁሟል። እስኪፈታ ድረስ ሜዳዎችዎ እንዳሉ ይቆያሉ።",
             ),
           }
         : {
             icon: Clock,
             tone: "text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-500/15",
-            title: t("Waiting for admin approval", "የአስተዳዳሪ ማጽደቅ በመጠበቅ ላይ"),
+            title: t("Waiting for admin approval"),
             body: t(
               "Your operator account has been created. An admin needs to approve it and assign your field before you can start managing it.",
-              "የአንቀሳቃሽ መለያዎ ተፈጥሯል። ማስተዳደር ከመጀመርዎ በፊት አስተዳዳሪ ሊያጸድቀውና ሜዳዎን ሊመድብልዎ ይገባል።",
             ),
           };
 
@@ -61,10 +58,10 @@ export default function OperatorPendingNotice({
         <p className="mt-2 text-sm text-muted-foreground">{copy.body}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Button asChild>
-            <Link href="/dashboard/operator/support">{t("Contact support", "ድጋፍን ያነጋግሩ")}</Link>
+            <Link href="/dashboard/operator/support">{t("Contact support")}</Link>
           </Button>
           <Button asChild variant="outline">
-            <Link href="/profile">{t("My profile", "የእኔ መገለጫ")}</Link>
+            <Link href="/profile">{t("My profile")}</Link>
           </Button>
         </div>
       </Card>

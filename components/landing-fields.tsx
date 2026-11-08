@@ -72,7 +72,7 @@ export function LandingFields() {
       <span aria-hidden className={styles.frontScrim} />
       <span className={styles.available}>
         <span aria-hidden className={styles.dot} />
-        {t("Available", "ክፍት")}
+        {t("Available")}
       </span>
       <span className={styles.frontName}>
         {field.name}
@@ -103,7 +103,7 @@ export function LandingFields() {
     <section className={`kx-section kx-landing-surface ${styles.section}`}>
       <div className="container">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <DisplayTitle text={t("Fields", "ሜዳዎች")} />
+          <DisplayTitle text={t("Fields")} />
         </Reveal>
 
         <div ref={stageRef} className={`${styles.stage} ${styles.fanLight}`}>
@@ -116,7 +116,7 @@ export function LandingFields() {
 
           <Reveal className={styles.boardSlot} delay={100}>
             <div className={styles.board}>
-              <h3 className={styles.boardTitle}>{t("Fields by the hour", "ሜዳዎች በሰዓት")}</h3>
+              <h3 className={styles.boardTitle}>{t("Fields by the hour")}</h3>
               {board && (
                 <div className={styles.boardPhoto}>
                   <Image
@@ -146,14 +146,14 @@ export function LandingFields() {
                 ))}
                 <div className={styles.rowsFoot}>
                   <span>{subCities}</span>
-                  <span>{t("More fields listed weekly", "በየሳምንቱ አዳዲስ ሜዳዎች ይጨመራሉ")}</span>
+                  <span>{t("More fields listed weekly")}</span>
                 </div>
               </div>
               <Link href="/about#how-it-works" className={styles.note}>
-                {t("How does booking work?", "ማስያዝ እንዴት ይሰራል?")}
+                {t("How does booking work?")}
               </Link>
               <Link href="/fields" className={`km-btn km-btn-primary ${styles.boardCta}`}>
-                {t("Find more fields", "ተጨማሪ ሜዳዎች")} <span aria-hidden>→</span>
+                {t("Find more fields")} <span aria-hidden>→</span>
               </Link>
             </div>
           </Reveal>

@@ -53,7 +53,7 @@ export function FieldCard({
             <span className="whitespace-nowrap text-sm font-bold text-pitch">
               {formatBirr(field.price_per_hour)}
               <span className="text-xs font-normal text-muted-foreground">
-                {t("/hr", "/ሰዓት")}
+                {t("/hr")}
               </span>
             </span>
           </div>
@@ -65,17 +65,16 @@ export function FieldCard({
               <Clock className="h-3.5 w-3.5" />
               {!bookable ? (
                 <span className="font-medium text-amber-600 dark:text-amber-400">
-                  {t("Not bookable right now", "አሁን መያዝ አይቻልም")}
+                  {t("Not bookable right now")}
                 </span>
               ) : openCount > 0 ? (
                 <span className="font-medium text-pitch-dark dark:text-pitch-light">
                   {t(
                     `${openCount} slot${openCount > 1 ? "s" : ""} available`,
-                    `${openCount} ክፍት ቦታዎች`,
                   )}
                 </span>
               ) : (
-                <span>{t("No open slots right now", "አሁን ክፍት ቦታ የለም")}</span>
+                <span>{t("No open slots right now")}</span>
               )}
             </span>
             {field.rating_count > 0 && (

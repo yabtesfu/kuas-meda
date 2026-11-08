@@ -57,29 +57,28 @@ export function MessagesClient({
   }, [router]);
 
   const when = (iso: string) =>
-    new Date(iso).toLocaleString(lang === "am" ? "am-ET" : "en-US", {
+    new Date(iso).toLocaleString("en-US", {
       timeZone: "Africa/Addis_Ababa",
       month: "short",
       day: "numeric",
       hour: "2-digit",
       minute: "2-digit",
     });
-  const title = (c: ConversationRow) => (c.kind === "group" ? c.group?.title ?? t("Squad chat", "የቡድን ውይይት") : c.other?.full_name ?? t("Player", "ተጫዋች"));
+  const title = (c: ConversationRow) => (c.kind === "group" ? c.group?.title ?? t("Squad chat") : c.other?.full_name ?? t("Player"));
 
   return (
-    <PlayerShell profile={profile} duesOwed={duesOwed} notifCount={notifCount} unreadMessages={unreadMessages} friendRequests={friendRequests} title="Messages" titleAm="መልዕክቶች">
+    <PlayerShell profile={profile} duesOwed={duesOwed} notifCount={notifCount} unreadMessages={unreadMessages} friendRequests={friendRequests} title="Messages">
       <div className={cn("pk-msg", active && "has-thread")}>
         <div className="pk-msg__list">
           <PlayerPageHead
-            eyebrow={unread > 0 ? t(`${unread} unread`, `${unread} ያልተነበበ`) : t("Friends and squads", "ጓደኞች እና ቡድኖች")}
-            title={t("Messages", "መልዕክቶች")}
+            eyebrow={unread > 0 ? t(`${unread} unread`) : t("Friends and squads")}
+            title={t("Messages")}
             phoneAccount
           />
           {blocked && (
             <p className="pk-msg__blocked">
               {t(
                 "You can message friends, squad mates and organizers you applied to.",
-                "ጓደኞችን፣ የቡድን አጋሮችን እና ያመለከቱላቸውን አዘጋጆች መልዕክት መላክ ይችላሉ።",
               )}
             </p>
           )}
@@ -88,15 +87,14 @@ export function MessagesClient({
               <span className="pk-empty__icon">
                 <MessageCircle className="h-5 w-5" />
               </span>
-              <p className="pk-empty__title">{t("No conversations yet", "ገና ውይይት የለም")}</p>
+              <p className="pk-empty__title">{t("No conversations yet")}</p>
               <p className="pk-empty__sub">
                 {t(
                   "Message an organizer from a group page, or a friend from your profile.",
-                  "ከቡድን ገጽ አዘጋጅን፣ ወይም ከመገለጫዎ ጓደኛን መልዕክት ይላኩ።",
                 )}
               </p>
               <Link href="/groups" className="pk-btn pk-btn--primary pk-btn--sm">
-                {t("Find groups", "ቡድኖች ያግኙ")}
+                {t("Find groups")}
               </Link>
             </div>
           ) : (
@@ -112,8 +110,13 @@ export function MessagesClient({
                     <span className="pk-msg__name">{title(c)}</span>
                     <span className="pk-msg__preview">
                       {c.last
-                        ? `${c.last.sender_id === profile.id ? t("You", "እርስዎ") + ": " : ""}${c.last.body}`
-                        : t("Say hello", "ሰላም ይበሉ")}
+                        ? c.last.sender_id === null
+                          ? // A system line ("X joined", a call up) is stored as "English|Amharic".
+                            c.last.kind === "callup"
+                            ? t("Match call up")
+                            : c.last.body.split("|")[0]
+                          : `${c.last.sender_id === profile.id ? t("You") + ": " : ""}${c.last.body}`
+                        : t("Say hello")}
                     </span>
                   </span>
                   <span className="pk-msg__end">
@@ -131,7 +134,7 @@ export function MessagesClient({
         ) : (
           <div className="pk-msg__thread pk-msg__thread--empty">
             <MessageCircle className="h-6 w-6" />
-            <p>{t("Pick a conversation", "ውይይት ይምረጡ")}</p>
+            <p>{t("Pick a conversation")}</p>
           </div>
         )}
       </div>
@@ -173,12 +176,12 @@ function Thread({
   when: (iso: string) => string;
 }) {
   const { t } = useLanguage();
-  const names = Object.fromEntries(conversation.members.map((m) => [m.player_id, m.player?.full_name ?? t("Player", "ተጫዋች")]));
+  const names = Object.fromEntries(conversation.members.map((m) => [m.player_id, m.player?.full_name ?? t("Player")]));
 
   return (
     <section className="pk-msg__thread" aria-label={title}>
       <header className="pk-msg__head">
-        <Link href="/messages" className="pk-roundbtn pk-roundbtn--sm pk-msg__back" aria-label={t("All messages", "ሁሉም መልዕክቶች")}>
+        <Link href="/messages" className="pk-roundbtn pk-roundbtn--sm pk-msg__back" aria-label={t("All messages")}>
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <Avatar conversation={conversation} />
@@ -192,15 +195,15 @@ function Thread({
           )}
           <span className="pk-msg__preview">
             {conversation.kind === "group"
-              ? t(`${conversation.members.length} in the squad chat`, `${conversation.members.length} በቡድን ውይይት`)
+              ? t(`${conversation.members.length} in the squad chat`)
               : conversation.other?.username
                 ? `@${conversation.other.username}`
-                : t("Direct message", "ቀጥታ መልዕክት")}
+                : t("Direct message")}
           </span>
         </span>
         {conversation.kind === "group" && conversation.group_id && (
           <Link href={`/groups/${conversation.group_id}`} className="pk-ghostbtn">
-            {t("Group", "ቡድን")}
+            {t("Group")}
           </Link>
         )}
       </header>
