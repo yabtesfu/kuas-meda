@@ -8642,253 +8642,21 @@ html[lang="am"] .about-final__title {
   .pk-spin { animation: none !important; }
 }
 
-/* =========================================================================
-   Admin console shell (components/admin/admin-shell.tsx)
-   Built on the player kit above: the .pk tokens, the nav links, the header
-   controls and the footer band. What follows is what the admin rail adds. It
-   is as tall as the window and stays put while the page scrolls, rests at
-   78px showing icons, and opens to 248px on hover or keyboard focus, over the
-   page. Its spacing eases with the window height, and the pitch card takes
-   whatever height is left.
-
-   Opening moves only transform and opacity, so it runs on the compositor and
-   never lays out or repaints the page. The rail holds a fixed 78px column and
-   its contents are always laid out at the open width.
-   ========================================================================= */
-.ad-sidewrap {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  flex-shrink: 0;
-  align-self: flex-start;
-  width: 78px;
-  height: 100vh;
-  height: 100dvh;
-  margin-left: 1rem;
-  padding-block: clamp(0.6rem, 2vh, 1rem) clamp(0.6rem, 2.4vh, 1.5rem);
+/* Admin navigation shares the player rail and phone tabs. */
+.ad-controls { display: flex; align-items: center; gap: 8px; padding: 12px 24px; }
+.ad-phone-brand, .ad-phone-menu { display: none; }
+.ad-fields-badge { background: #f59e0b; color: #0b1220; }
+.ad-console .pk-bottomnav__link > .relative { overflow: visible; }
+.ad-console .pk-bottomnav__link .ad-fields-badge { top: -7px; right: -12px; }
+@media (max-width: 1060px) {
+  .ad-phone-brand, .ad-phone-menu { display: flex; }
+  .ad-phone-brand { align-items: center; border-radius: 999px; }
+  .ad-phone-brand:focus-visible { outline: 2px solid var(--kx-pitch); outline-offset: 3px; }
+  .ad-console .admin-canvas { padding-bottom: calc(40px + 76px + env(safe-area-inset-bottom)); }
 }
-/* Wider than its column on purpose. Only the visible parts take the pointer
-   until the rail is open, so the page beside the resting rail stays
-   clickable. Once open, the whole column holds the hover. */
-.ad-rail {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(0.5rem, 1.6vh, 0.9rem);
-  width: 248px;
-  height: 100%;
-  pointer-events: none;
+@media (max-width: 640px) {
+  .ad-controls { padding-inline: 12px; }
 }
-/* :has(:focus-visible), not :focus-within: a clicked link keeps focus after
-   navigation and would pin the rail open. */
-.ad-sidewrap:is(:hover, :has(:focus-visible)) .ad-rail { pointer-events: auto; }
-
-/* Resting, the mark sits over the icon column. Open, the lockup shifts to line
-   up with the nav pills. The wordmark is out of flow, so the link's box and
-   its hover area are only the mark. */
-.ad-brand {
-  position: relative;
-  align-self: flex-start;
-  display: flex;
-  flex-shrink: 0;
-  margin: clamp(0.4rem, 1.6vh, 1.2rem) 0 0 24px;
-  color: var(--pk-ink);
-  text-decoration: none;
-  pointer-events: auto;
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.ad-brand__word {
-  position: absolute;
-  left: calc(30px + 0.6rem);
-  top: 50%;
-  display: flex;
-  flex-direction: column;
-  line-height: 1.1;
-  white-space: nowrap;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-50%);
-  transition: opacity 0.15s ease, visibility 0s linear 0.15s;
-}
-.ad-sidewrap:is(:hover, :has(:focus-visible)) .ad-brand { transform: translateX(-16px); }
-.ad-sidewrap:is(:hover, :has(:focus-visible)) .ad-brand__word {
-  opacity: 1;
-  visibility: visible;
-  transition-delay: 0s;
-}
-
-.ad-side {
-  position: relative;
-  flex: 1 1 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  margin-top: clamp(0rem, 1.8vh, 1.4rem);
-  padding-block: calc(clamp(0.7rem, 2.2vh, 1.25rem) + 1px);
-}
-/* The soft shadow, on the resting shape. */
-.ad-side::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 78px;
-  border-radius: 1.25rem;
-  box-shadow: 0 14px 34px -22px rgba(11, 18, 32, 0.45);
-}
-/* The panel is drawn in three pieces so it can widen with transforms alone: a
-   fixed left cap, a middle that stretches, and a right cap that slides. A
-   border and a corner radius cannot be scaled without distortion, a flat
-   middle can. The caps overlap the middle by 20px, so no seam shows. */
-.ad-side::after,
-.ad-frame {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  border: 1px solid var(--pk-line);
-  background: var(--pk-side);
-  pointer-events: auto;
-}
-.ad-side::after {
-  content: "";
-  left: 0;
-  z-index: 1;
-  width: 40px;
-  border-right: 0;
-  border-radius: 1.25rem 0 0 1.25rem;
-}
-.ad-frame {
-  will-change: transform;
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.ad-frame--mid {
-  left: 20px;
-  width: 38px;
-  border-inline: 0;
-  transform-origin: left;
-}
-.ad-frame--end {
-  left: 38px;
-  z-index: 1;
-  width: 40px;
-  border-left: 0;
-  border-radius: 0 1.25rem 1.25rem 0;
-}
-/* 38px to 208px, and the cap 170px with it. */
-.ad-sidewrap:is(:hover, :has(:focus-visible)) .ad-frame--mid { transform: scaleX(5.47368); }
-.ad-sidewrap:is(:hover, :has(:focus-visible)) .ad-frame--end { transform: translateX(170px); }
-/* The open panel lies over the page, so it takes the overlay shadow of the
-   notification panel. The shadow is the size of the open shape and rides the
-   right cap, which keeps it on the moving edge. Only its opacity changes. */
-.ad-frame--end::before {
-  content: "";
-  position: absolute;
-  inset: -1px -1px -1px auto;
-  width: 248px;
-  border-radius: 1.25rem;
-  box-shadow: 0 24px 60px -24px rgba(11, 18, 32, 0.45);
-  opacity: 0;
-  pointer-events: none;
-  will-change: opacity;
-  transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.dark .ad-frame--end::before { box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.85); }
-.ad-sidewrap:is(:hover, :has(:focus-visible)) .ad-frame--end::before { opacity: 1; }
-
-/* The contents stay still while a clip slides over them: the clip moves left
-   and the contents move back by the same amount. Resting, the clip ends after
-   the icon pills and before the labels. overflow: clip, because a hidden box
-   would scroll sideways to a focused link. */
-.ad-clip {
-  position: relative;
-  z-index: 2;
-  flex: 1 1 0;
-  min-height: 0;
-  margin-inline: 1px;
-  overflow: hidden;
-  overflow: clip;
-  transform: translateX(-183px);
-}
-/* The background keeps the text on an opaque layer, so it stays sharp. On a
-   window too short for the nav and the foot, the contents scroll. */
-.ad-side__inner {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(0.35rem, 1.2vh, 0.6rem);
-  height: 100%;
-  padding-inline: 0.85rem;
-  overflow-y: auto;
-  scrollbar-width: none;
-  background: var(--pk-side);
-  transform: translateX(183px);
-}
-.ad-side__inner::-webkit-scrollbar { display: none; }
-.ad-clip,
-.ad-side__inner {
-  will-change: transform;
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.ad-sidewrap:is(:hover, :has(:focus-visible)) .ad-clip,
-.ad-sidewrap:is(:hover, :has(:focus-visible)) .ad-side__inner { transform: none; }
-
-.ad-side .pk-nav { flex-shrink: 0; gap: clamp(0.12rem, 0.6vh, 0.3rem); }
-/* The pill behind the active or hovered link: one around the icon while the
-   rail rests, one the full width once it is open. They swap in one step, the
-   wide one at once on the way out and the small one only after the panel has
-   closed. Hover colours switch at once too: a colour fade cannot run on the
-   compositor and would repaint the link on every frame of the opening. */
-.ad-side .pk-nav__link {
-  position: relative;
-  isolation: isolate;
-  min-height: clamp(2.55rem, 6vh, 3.1rem);
-  padding-block: 0;
-  pointer-events: auto;
-  transition: transform 0.2s ease-out;
-}
-.ad-side .pk-side__foot {
-  flex-shrink: 0;
-  margin-top: auto;
-  padding-top: clamp(0.4rem, 1.4vh, 0.75rem);
-}
-.ad-side .pk-side__foot .pk-nav__link { min-height: clamp(2.35rem, 5.4vh, 2.9rem); }
-.ad-side .pk-nav__link,
-.ad-side .pk-nav__link:hover,
-.ad-side .pk-nav__link.is-active,
-.ad-side .pk-side__foot .pk-nav__link--out.pk-nav__link--out:hover { background: transparent; }
-.ad-side .pk-nav__link:is(:hover, .is-active)::before,
-.ad-side .pk-nav__link:is(:hover, .is-active)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--pk-hover);
-  transition: opacity 0s linear 0.22s;
-}
-.ad-side .pk-nav__link.is-active::before,
-.ad-side .pk-nav__link.is-active::after { background: var(--pk-active); }
-.ad-side .pk-nav__link--out:hover::before,
-.ad-side .pk-nav__link--out:hover::after { background: rgba(239, 68, 68, 0.12); }
-.ad-side .pk-nav__link::before { right: auto; width: calc(76px - 1.7rem); }
-.ad-side .pk-nav__link::after { opacity: 0; }
-.ad-sidewrap:is(:hover, :has(:focus-visible)) .pk-nav__link::before {
-  opacity: 0;
-  transition-delay: 0s;
-}
-.ad-sidewrap:is(:hover, :has(:focus-visible)) .pk-nav__link::after {
-  opacity: 1;
-  transition-delay: 0s;
-}
-.ad-side .pk-nav__link:focus-visible {
-  outline: 2px solid var(--kx-pitch);
-  outline-offset: 2px;
-}
-.ad-dot,
-.ad-side .pk-side__mail { transition: opacity 0.15s ease; }
-@media (max-height: 760px) {
-  .ad-side .pk-side__mail { display: none; }
-}
-.ad-side .pk-side__mail { opacity: 0; }
-.ad-sidewrap:is(:hover, :has(:focus-visible)) .pk-side__mail { opacity: 1; }
-.ad-sidewrap:is(:hover, :has(:focus-visible)) .ad-dot { opacity: 0; }
 
 /* The brand card fills the height the window leaves between the nav and the
    foot, up to its natural size, and goes away when that is too little. It
@@ -8905,7 +8673,7 @@ html[lang="am"] .about-final__title {
   visibility: hidden;
   transition: opacity 0.2s ease, visibility 0s linear 0.2s;
 }
-.ad-sidewrap:is(:hover, :has(:focus-visible)) .ad-pitch {
+.ad-railwrap:is(:hover, :has(:focus-visible)) .ad-pitch {
   opacity: 1;
   visibility: visible;
   transition-delay: 0s;
@@ -8992,9 +8760,9 @@ html[lang="am"] .about-final__title {
   opacity: 0.33;
   transform: translate(-50%, -50%);
 }
-.ad-sidewrap:is(:hover, :has(:focus-visible)) .ad-pitch__centre,
-.ad-sidewrap:is(:hover, :has(:focus-visible)) .ad-pitch__orbit,
-.ad-sidewrap:is(:hover, :has(:focus-visible)) .ad-pitch__ball { animation-play-state: running; }
+.ad-railwrap:is(:hover, :has(:focus-visible)) .ad-pitch__centre,
+.ad-railwrap:is(:hover, :has(:focus-visible)) .ad-pitch__orbit,
+.ad-railwrap:is(:hover, :has(:focus-visible)) .ad-pitch__ball { animation-play-state: running; }
 @keyframes ad-pitch-pulse {
   0%, 100% { opacity: 0.21; transform: scale(1); }
   50% { opacity: 0.42; transform: scale(1.08); }
@@ -9014,32 +8782,15 @@ html[lang="am"] .about-final__title {
   background: rgba(34, 197, 94, 0.04);
 }
 
-/* The theme switch reads the html class, so it is right before hydration. */
-html:not(.dark) .ad-controls .pk-themeswitch__half:first-child,
-.dark .ad-controls .pk-themeswitch__half:last-child {
-  background: var(--kx-pitch);
-  color: #fff;
-}
-/* 320px phones: the logo, five controls and log out share one row. */
-@media (max-width: 420px) {
-  .ad-controls .pk-header__end { gap: 0.2rem; }
-  .ad-controls .pk-pill-btn { padding: 0.4rem 0.55rem; }
-  .ad-controls .pk-themeswitch__half { width: 22px; height: 22px; }
-  .ad-controls .pk-chip--hello { padding: 0; }
+@media (min-width: 1280px) {
+  .km-rail-open .ad-railwrap .ad-pitch { opacity: 1; visibility: visible; transition-delay: 0s; }
+  .km-rail-open .ad-railwrap .ad-pitch__centre,
+  .km-rail-open .ad-railwrap .ad-pitch__orbit,
+  .km-rail-open .ad-railwrap .ad-pitch__ball { animation-play-state: running; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ad-frame,
-  .ad-frame--end::before,
-  .ad-clip,
-  .ad-side__inner,
-  .ad-brand,
-  .ad-brand__word,
-  .ad-side .pk-side__mail,
-  .ad-dot,
   .ad-pitch { transition: none; }
-  .ad-pitch__centre,
-  .ad-pitch__orbit,
-  .ad-pitch__ball { animation: none; }
+  .ad-pitch__centre, .ad-pitch__orbit, .ad-pitch__ball { animation: none; }
 }
 
 /* The login button: a flat pale green with ink on it, the Wise template. */

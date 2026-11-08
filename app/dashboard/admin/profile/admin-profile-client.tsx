@@ -17,7 +17,6 @@ import {
   KeyRound,
   LayoutGrid,
   Loader2,
-  LogOut,
   Mail,
   Phone,
   Save,
@@ -27,7 +26,6 @@ import {
   X,
 } from "lucide-react";
 import { AvatarCropModal } from "@/components/avatar-crop";
-import { LogoutButton } from "@/components/logout-button";
 import { PhoneInput } from "@/components/phone-input";
 import { Reveal } from "@/components/reveal";
 import { Card } from "@/components/ui/card";
@@ -91,9 +89,16 @@ export default function AdminProfileClient({
   openEditor?: boolean;
 }) {
   const t = useT();
+  const router = useRouter();
   const [view, setView] = useState<View>("overview");
   const [editing, setEditing] = useState<EditTab | null>(openEditor ? "details" : null);
   const [avatarOpen, setAvatarOpen] = useState(false);
+
+  useEffect(() => {
+    if (!openEditor) return;
+    setEditing("details");
+    router.replace("/dashboard/admin/profile", { scroll: false });
+  }, [openEditor, router]);
 
   const availability = profile.availability ?? "available";
   const waiting =
@@ -244,20 +249,6 @@ export default function AdminProfileClient({
               >
                 {t("Edit profile", "መገለጫ ያርትዑ")}
               </Button>
-              <Button size="sm" variant="outline" onClick={() => setView("security")}>
-                {t("Security settings", "የደህንነት ቅንብሮች")}
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => setView("permissions")}>
-                {t("Permissions", "ፈቃዶች")}
-              </Button>
-              <LogoutButton
-                size="sm"
-                variant="outline"
-                className="border-red-500/35 text-red-600 hover:bg-red-500/10 hover:text-red-600 dark:text-red-400 dark:hover:text-red-400"
-              >
-                <LogOut />
-                {t("Log out", "ይውጡ")}
-              </LogoutButton>
             </div>
           </Card>
         </Reveal>

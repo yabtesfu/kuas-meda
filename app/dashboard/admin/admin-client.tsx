@@ -76,20 +76,6 @@ export default function AdminOverviewClient({
 
   return (
     <>
-      {/* The console top bar owns language, theme and notifications on every
-          admin screen, so this header is just the page's primary action. */}
-      <header className="mb-5 flex flex-wrap items-center justify-end gap-2.5">
-        <Button
-          asChild
-          className="shadow-[0_10px_22px_-12px_rgba(22,163,74,0.7)]"
-        >
-          <Link href="/dashboard/admin/fields">
-            <Plus />
-            {t("Register field", "ሜዳ ያስመዝግቡ")}
-          </Link>
-        </Button>
-      </header>
-
       <div className="grid items-start gap-6 min-[1200px]:grid-cols-[minmax(0,1fr)_336px]">
         {/* ---------------------------------------------------------------- */}
         {/* Left column                                                      */}
@@ -423,11 +409,6 @@ export default function AdminOverviewClient({
                           </Badge>
                         )}
                       </div>
-                      <Button asChild variant="outline" size="sm">
-                        <Link href="/dashboard/admin/operators">
-                          {t("Manage", "ያስተዳድሩ")} <ArrowRight />
-                        </Link>
-                      </Button>
                     </div>
                     {/* Creating more operators stays one click away even once
                         the first one exists. */}
