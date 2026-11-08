@@ -139,6 +139,10 @@ begin
   return new;
 end $$;
 
+-- Load pg_trgm's code in this session first: the SQL editor is not a
+-- superuser, and only then may it set the pg_trgm option search_players uses.
+do $$ begin perform extensions.similarity('', ''); end $$;
+
 create or replace function public.search_players(q text)
 returns table (
   id uuid,
