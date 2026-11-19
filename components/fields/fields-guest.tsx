@@ -575,7 +575,7 @@ export function FieldsGuest({
     const key = initialFilter ? LINKED_MENUS[initialFilter] : undefined;
     if (!key) return;
     searchRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    if (window.matchMedia("(min-width: 640px)").matches) {
+    if (window.matchMedia("(min-width: 1024px)").matches) {
       setFiltersOpen(true);
       setMenu(key);
     } else setSheet(key);
@@ -780,7 +780,7 @@ export function FieldsGuest({
             onClick={() => setMenu(menu === m.key ? null : m.key)}
             className={styles.chip}
           >
-            {chipLabel(m.key, m.title, m.options)}
+            <span className={styles.chipText}>{chipLabel(m.key, m.title, m.options)}</span>
             <ChevronDown className="h-4 w-4" aria-hidden />
           </button>
           {menu === m.key && (
