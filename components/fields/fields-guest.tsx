@@ -271,21 +271,6 @@ export function FieldsGuest({
   const [navSearch, setNavSearch] = useState(false);
   const [barTop, setBarTop] = useState(0);
   const holdNav = useRef(false);
-  // iOS 26 Safari floats its toolbar over the foot of the screen and hides
-  // fixed content under it, and a framed phone preview draws the same bar,
-  // so bottom sheets leave room for it there.
-  const [bar, setBar] = useState(false);
-  useEffect(() => {
-    const ua = navigator.userAgent;
-    let framed = false;
-    try {
-      framed = window.top !== window.self;
-    } catch {
-      framed = true;
-    }
-    setBar(/iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || framed);
-  }, []);
-
   const set = (patch: Partial<Filters>) => setF((p) => ({ ...p, ...patch }));
 
   const week = useMemo(() => bookableWeek(todayIso), [todayIso]);
@@ -435,8 +420,8 @@ export function FieldsGuest({
       key: "sub",
       title: t("Location"),
       options: [
-        ["all", t("All of Addis Ababa")],
-        ["near", t("Fields near me")],
+        ["all", t("Anywhere · all of Addis Ababa")],
+        ["near", t("Fields near me · uses your location")],
         ...subs.map((s): [string, string] => [s, `${s} · ${t("sub city")}`]),
       ],
       onPick: (v) => {
@@ -475,7 +460,7 @@ export function FieldsGuest({
       key: "part",
       title: t("Time of day"),
       options: [
-        ["any", t("Any time")],
+        ["any", t("Any time · all day")],
         ["morning", t("Morning · before 12 PM")],
         ["afternoon", t("Afternoon · 12 PM to 5 PM")],
         ["evening", t("Evening · after 5 PM")],
@@ -831,7 +816,7 @@ export function FieldsGuest({
         : null;
 
   return (
-    <div ref={rootRef} className={styles.root} data-bar={bar || undefined}>
+    <div ref={rootRef} className={styles.root}>
       {/* ---- 01 hero ---- */}
       <section
         ref={heroRef}
@@ -977,7 +962,7 @@ export function FieldsGuest({
                           <span className={styles.rowName}>{field.name}</span>
                           <span className={styles.rowArea}>
                             <MapPin className={styles.areaPin} aria-hidden />
-                            <span>
+                            <span className={styles.areaText}>
                               <span className={styles.subInline}>{field.sub_city} · </span>
                               {field.location_name}
                             </span>
@@ -1007,7 +992,8 @@ export function FieldsGuest({
                       </span>
                       <span className={styles.rowStatus}>{openPill}</span>
                       <span className={styles.rowTags}>
-                        <span className={styles.size}>{field.field_type}</span>
+                        <span>{field.field_type}</span>
+                        <span>{field.sub_city}</span>
                       </span>
                       <span className={`${styles.rowOpen} ${styles.wideCol}`}>{openPill}</span>
                       <span className={styles.go}>
