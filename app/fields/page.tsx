@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { getServerT } from "@/lib/i18n-server";
@@ -7,10 +8,19 @@ import { getFieldsForBrowse } from "@/lib/data/fields";
 import { getConsoleCounts } from "@/lib/data/player";
 import { todayInAddis } from "@/lib/fields/availability";
 import { FieldsBrowser } from "@/components/fields/fields-browser";
+import { FieldsGuest } from "@/components/fields/fields-guest";
 import {
   PlayerShell,
   PlayerPageHead,
 } from "@/components/player/player-shell";
+
+// The guest page's titles are set in Walpay Tight, as the landing's are.
+const walpay = localFont({
+  src: "../fonts/walpay-tight.woff2",
+  variable: "--font-walpay",
+  weight: "100 900",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Fields",
@@ -29,10 +39,10 @@ export const metadata: Metadata = {
 export default async function FieldsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; filter?: string }>;
 }) {
   const { lang, t } = await getServerT();
-  const [{ user, profile }, fields, { q }] = await Promise.all([
+  const [{ user, profile }, fields, { q, filter }] = await Promise.all([
     getUserWithProfile(),
     getFieldsForBrowse(),
     searchParams,
@@ -92,6 +102,7 @@ export default async function FieldsPage({
           signedIn
           embedded
           initialQuery={q ?? ""}
+          initialFilter={filter}
           copy={copy}
         />
       </PlayerShell>
@@ -99,12 +110,14 @@ export default async function FieldsPage({
   }
 
   return (
-    <FieldsBrowser
-      fields={fields}
-      todayIso={todayIso}
-      signedIn={!!profile}
-      initialQuery={q ?? ""}
-      copy={copy}
-    />
+    <div className={walpay.variable}>
+      <FieldsGuest
+        fields={fields}
+        todayIso={todayIso}
+        signedIn={!!profile}
+        initialQuery={q ?? ""}
+        initialFilter={filter}
+      />
+    </div>
   );
 }

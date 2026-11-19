@@ -78,6 +78,11 @@ type FieldsBrowserProps = {
   embedded?: boolean;
   /** Seeds the search box (the console's search sends ?q=). */
   initialQuery?: string;
+  /**
+   * ?filter= from a link: a menu id ("area", "size", "band", "rating",
+   * "sort") opens that menu, "day" brings the calendar into view.
+   */
+  initialFilter?: string;
 };
 
 /** Translate only inside the console; the guest page keeps its English literals. */
@@ -133,6 +138,7 @@ export function FieldsBrowser({
   signedIn = false,
   embedded = false,
   initialQuery = "",
+  initialFilter,
 }: FieldsBrowserProps) {
   const { t, lang } = useLanguage();
   const say: Say = (en) => (embedded ? t(en) : en);
@@ -156,6 +162,19 @@ export function FieldsBrowser({
   useEffect(() => {
     setQuery(initialQuery);
   }, [initialQuery]);
+
+  useEffect(() => {
+    if (initialFilter === "day") {
+      const calendar = [...document.querySelectorAll<HTMLElement>("[data-calendar]")].find((el) => el.offsetParent);
+      calendar?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    if (!initialFilter || !["area", "size", "band", "rating", "sort"].includes(initialFilter)) return;
+    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    // Below 640px the menus fold into the Filters sheet.
+    if (window.matchMedia("(min-width: 640px)").matches) setOpenMenu(initialFilter);
+    else setSheetOpen(true);
+  }, [initialFilter]);
 
   // One click anywhere outside closes any open dropdown or the filter sheet.
   useEffect(() => {
@@ -403,7 +422,7 @@ export function FieldsBrowser({
     return (
       <div className="pk-fb">
         {/* ---- the week beside the time of day ---- */}
-        <div className="pk-fb__bar">
+        <div data-calendar className="pk-fb__bar">
           <div className="pk-fb__days">
             {week.map((d, i) => {
               const on = i === dayIndex;
@@ -564,7 +583,7 @@ export function FieldsBrowser({
                 {copy.title}
               </h1>
               {/* Day and time picker: the same state the hero calendar drives. */}
-              <div className="km-fade-up flex flex-wrap items-center gap-1.5" style={{ animationDelay: "0.1s" }}>
+              <div data-calendar className="km-fade-up flex flex-wrap items-center gap-1.5" style={{ animationDelay: "0.1s" }}>
                 {week.map((d, i) => (
                   <button
                     key={d.iso}
@@ -632,7 +651,7 @@ export function FieldsBrowser({
               </p>
               {/* Phones get the same collage, arranged around a portrait photo,
                   between the lead and the buttons; the desktop one is hidden. */}
-              <div className="mx-auto mt-3 max-w-[420px] lg:hidden">
+              <div data-calendar className="mx-auto mt-3 max-w-[420px] lg:hidden">
                 <HeroCollage
                   dayIndex={dayIndex}
                   segment={segment}
@@ -669,7 +688,7 @@ export function FieldsBrowser({
               </div>
             </div>
 
-            <div className="hidden lg:block">
+            <div data-calendar className="hidden lg:block">
               <HeroCollage
                 dayIndex={dayIndex}
                 segment={segment}
@@ -687,7 +706,7 @@ export function FieldsBrowser({
 
       {/* ---- results ---- */}
       <section className="mx-auto max-w-[1440px] px-[clamp(16px,3vw,36px)] pb-14 pt-5">
-        <div ref={resultsRef} className="flex flex-wrap items-end justify-between gap-x-[26px] gap-y-3.5 scroll-mt-20">
+        <div ref={resultsRef} className="flex flex-wrap items-end justify-between gap-x-[26px] gap-y-3.5 scroll-mt-28">
           <div className="min-w-0">
             <h2 lang="tr" className="m-0 km-display text-[clamp(26px,3vw,40px)] uppercase leading-none tracking-[-0.01em]">
               {copy.allFields}
