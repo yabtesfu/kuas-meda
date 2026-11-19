@@ -1,3 +1,4 @@
+import localFont from "next/font/local";
 import { Search, CalendarClock, UserPlus, Check, Ticket } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { TiltCard } from "@/components/tilt-card";
@@ -9,17 +10,28 @@ import { HowItWorks } from "@/components/how-it-works";
 import { WhyKuasMeda } from "@/components/why-kuas-meda";
 import { getServerT } from "@/lib/i18n-server";
 
+// The landing's title face, for this page's section titles. Walpay carries
+// capitals only; with no generated Arial fallback, its digits and lower case
+// fall through to Anton next in each stack.
+const walpay = localFont({
+  src: "../app/fonts/walpay-tight.woff2",
+  variable: "--font-walpay",
+  weight: "100 900",
+  display: "swap",
+  adjustFontFallback: false,
+});
+
 /**
  * The part of About that is about the platform rather than about joining
  * it: the city matchboard, How it works and Why Kuas Meda. The public page
- * frames it with the hero and the closing invitation; each console frames
- * it with its own page head and its own doors.
+ * opens it with the hero; each console frames it with its own page head and
+ * its own doors.
  */
 export async function AboutStory() {
   const { t } = await getServerT();
 
   return (
-    <>
+    <div className={`${walpay.variable} contents`}>
       {/* 1. City matchboard: template: card overhangs into both dark neighbors */}
       <section className="about-matchboard kx-canvas-light">
         <div className="about-matchboard__inner">
@@ -27,7 +39,8 @@ export async function AboutStory() {
         <ScaleField />
         <Reveal className="about-matchboard__intro kx-sd-left">
           <DisplayTitle
-            className="about-matchboard__title"
+            className="about-matchboard__title about-walpay"
+            dottedI={false}
             text={t("One live view for")}
             accent={t("every game")}
             accentClassName="text-pitch dark:text-pitch-light"
@@ -130,8 +143,8 @@ export async function AboutStory() {
       {/* 2. How it works: the scroll lit timeline */}
       <HowItWorks />
 
-      {/* 3. Why Kuas Meda: DARK: ported animated section over a dimmed photo */}
+      {/* 3. Why Kuas Meda: three stacking cards */}
       <WhyKuasMeda />
-    </>
+    </div>
   );
 }

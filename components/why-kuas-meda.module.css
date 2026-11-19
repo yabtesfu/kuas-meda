@@ -1,0 +1,1092 @@
+/* Why Kuas Meda (components/why-kuas-meda.tsx), rebuilt from the approved
+   reference (.claude/Kuas Meda design system/kuas-meda-why-section): three
+   cards that pin and stack as the page scrolls, each with a looping widget
+   on its photo. The widgets keep their own white and green in both themes;
+   the section, the cards and their copy follow the theme. */
+
+.section {
+  --ink: #0b1220;
+  --mint: #dff3e6;
+  --head-ink: #0b1220;
+  --head-accent: #16a34a;
+  --card-shadow: 0 30px 60px -32px rgba(11, 18, 32, 0.45), 0 0 0 1px rgba(11, 18, 32, 0.06);
+  background: #f4f8f5;
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  padding: 128px 32px 160px;
+}
+
+:global(.dark) .section {
+  --head-ink: #f4f7fb;
+  --head-accent: #4ade80;
+  --card-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.07);
+  background: hsl(var(--background));
+}
+
+.wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+/* Type comes from .kx-editorial.about-walpay, like the page's other section
+   titles, at 65% of their size. One straight centred line: Walpay sets the
+   whole title 22.04 times its size wide, so below the 1080px column the size
+   follows the viewport (22.6 leaves a little air). */
+.heading {
+  margin: 0 0 64px;
+  font-size: min(calc(var(--kx-t-editorial) * 0.65), calc((100vw - 64px) / 22.6));
+  text-align: center;
+  white-space: nowrap;
+  color: var(--head-ink);
+}
+
+.heading span {
+  color: var(--head-accent);
+}
+
+/* Cards ------------------------------------------------------------------ */
+
+.card {
+  /* Light text by default; the mint cards set their own ink. */
+  --title: #ffffff;
+  --body: rgba(255, 255, 255, 0.74);
+  --eyebrow: rgba(255, 255, 255, 0.7);
+  --chip-bg: rgba(74, 222, 128, 0.14);
+  --chip-ink: #4ade80;
+  position: sticky;
+  top: calc(104px + var(--i) * 18px);
+  z-index: calc(var(--i) + 1);
+  margin-bottom: 40px;
+  border-radius: 32px;
+  overflow: hidden;
+  background: var(--ink);
+  box-shadow: var(--card-shadow);
+  transform-origin: 50% 0%;
+  transition: transform 0.08s linear;
+}
+
+.card:last-child {
+  margin-bottom: 0;
+}
+
+.mint {
+  --title: #0b1220;
+  --body: #344a3c;
+  --eyebrow: #2f4a3a;
+  --chip-bg: rgba(22, 163, 74, 0.14);
+  --chip-ink: #15803d;
+  background: var(--mint);
+}
+
+/* In dark the mint cards turn deep pitch green and the navy card lifts off
+   the canvas, so all three still read as cards. */
+:global(.dark) .mint {
+  --title: #f4f7fb;
+  --body: rgba(233, 240, 242, 0.74);
+  --eyebrow: rgba(233, 240, 242, 0.7);
+  --chip-bg: rgba(74, 222, 128, 0.14);
+  --chip-ink: #4ade80;
+  background: #10261a;
+}
+
+:global(.dark) .card:not(.mint) {
+  background: #111a2e;
+}
+
+/* The mission card has its own family, so the three never repeat: lavender
+   with a sky glow in light, deep plum violet in dark, the colours its slot
+   board carries (sky, violet, amber, green). Trust keeps the mint, community
+   the navy. */
+.card.missionCard {
+  --title: #1e1b4b;
+  --body: #4a4866;
+  --eyebrow: #4c1d95;
+  --chip-bg: rgba(139, 92, 246, 0.14);
+  --chip-ink: #6d28d9;
+  background:
+    radial-gradient(90% 80% at 100% 0%, rgba(56, 189, 248, 0.18), transparent 60%),
+    radial-gradient(70% 70% at 0% 100%, rgba(245, 158, 11, 0.08), transparent 60%),
+    linear-gradient(160deg, #f4f1ff 0%, #ebe7fe 100%);
+}
+
+:global(.dark) .card.missionCard {
+  --title: #f5f3ff;
+  --body: rgba(226, 222, 255, 0.74);
+  --eyebrow: rgba(226, 222, 255, 0.7);
+  --chip-bg: rgba(167, 139, 250, 0.16);
+  --chip-ink: #c4b5fd;
+  background:
+    radial-gradient(90% 80% at 100% 0%, rgba(56, 189, 248, 0.12), transparent 60%),
+    radial-gradient(70% 70% at 0% 100%, rgba(245, 158, 11, 0.06), transparent 60%),
+    linear-gradient(160deg, #1c1736 0%, #141128 100%);
+}
+
+/* Browse fields: the white pill reads on lavender as it is; in dark it takes
+   the card's violet instead of the console navy. */
+:global(.dark) .missionCard .ctaPrimary:not(:hover) {
+  border-color: rgba(196, 181, 253, 0.22);
+  background: linear-gradient(180deg, #2b2452, #201b40);
+  color: #f5f3ff;
+}
+
+.dim {
+  position: absolute;
+  inset: 0;
+  background: #0b1220;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 460px;
+}
+
+.photo {
+  position: relative;
+  min-height: 460px;
+  overflow: hidden;
+  background: #0b1220;
+}
+
+/* The community card puts its photo on the right, so the three alternate. */
+@media (min-width: 860px) {
+  .flip .photo {
+    order: 2;
+  }
+}
+
+.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+  padding: 48px 56px;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--eyebrow);
+}
+
+.chip {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--chip-bg);
+  color: var(--chip-ink);
+}
+
+.chip svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* 35% of the editorial title size, never below 1.2rem so it stays larger
+   than the card's copy on a phone. */
+.title {
+  margin: 0;
+  font-family: var(--font-walpay), var(--font-anton), Impact, sans-serif;
+  font-weight: 900;
+  font-size: max(calc(var(--kx-t-editorial) * 0.35), 1.2rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--title);
+}
+
+.lightOnly,
+.darkOnly {
+  display: block;
+}
+
+:global(.dark) .lightOnly,
+:global(html:not(.dark)) .darkOnly {
+  display: none;
+}
+
+.body {
+  margin: 0;
+  max-width: 30rem;
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: var(--body);
+}
+
+/* The landing's buttons: the hero's primary and outline pills
+   (landing.module.css .heroPrimary, .heroGhost) and the Ready banner's
+   Get started (.readyBtn), with their hovers. */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 16px 30px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.3s ease,
+    translate 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    scale 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cta:focus-visible {
+  outline: 2px solid #22c55e;
+  outline-offset: 3px;
+}
+
+.cta:active {
+  scale: 0.98;
+}
+
+/* On the mint card the white pill gets a hairline and a soft shadow. */
+.ctaPrimary {
+  border-color: rgba(11, 18, 32, 0.08);
+  background: linear-gradient(180deg, #fbfcfd, #dfe7ea);
+  color: #0b1220;
+  box-shadow: 0 10px 24px -16px rgba(11, 18, 32, 0.45);
+}
+
+:global(.dark) .ctaPrimary {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: linear-gradient(180deg, #1a2540, #111a2e);
+  color: #e9f0f2;
+  box-shadow: none;
+}
+
+.ctaGhost {
+  border-color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+:global(.dark) .ctaGhost {
+  border-color: rgba(233, 240, 242, 0.72);
+  background: transparent;
+  color: #e9f0f2;
+}
+
+.ctaReady {
+  background: #3ae96d;
+  color: #0a0d0b;
+  letter-spacing: 0.06em;
+}
+
+:global(.dark) .ctaReady {
+  border-color: rgba(58, 233, 109, 0.6);
+  background: rgba(58, 233, 109, 0.08);
+  color: #3ae96d;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ctaPrimary:hover,
+  :global(.dark) .ctaPrimary:hover {
+    border-color: transparent;
+    background: #22c55e;
+    color: #ffffff;
+    translate: 0 -2px;
+    box-shadow: 0 14px 34px -14px rgba(34, 197, 94, 0.7);
+  }
+  .ctaGhost:hover,
+  :global(.dark) .ctaGhost:hover {
+    border-color: #22c55e;
+    color: #4ade80;
+    translate: 0 -2px;
+    box-shadow:
+      0 0 0 1px rgba(34, 197, 94, 0.25),
+      0 14px 34px -16px rgba(34, 197, 94, 0.6);
+  }
+  .ctaReady:hover {
+    background: #2fd45f;
+    translate: 0 -2px;
+  }
+  :global(.dark) .ctaReady:hover {
+    background: #3ae96d;
+    color: #0a0d0b;
+    translate: 0 -2px;
+  }
+}
+
+/* Widgets sit on the photo; --ws scales them per layout. */
+.widget {
+  --ws: 1;
+  position: absolute;
+  top: 50%;
+  width: 340px;
+}
+
+.missionWidget {
+  right: 40px;
+  transform: translateY(-50%) scale(var(--ws));
+  transform-origin: right center;
+}
+
+.communityWidget {
+  --ws: 0.9;
+  left: 40px;
+  height: 430px;
+  transform: translateY(-50%) scale(var(--ws));
+  transform-origin: left center;
+}
+
+/* Between the phone and the full desktop the two columns are narrow, so the
+   widgets and the copy come down a size. */
+@media (min-width: 860px) and (max-width: 1099px) {
+  .text {
+    padding: 40px 36px;
+  }
+  .missionWidget {
+    --ws: 0.84;
+  }
+  .communityWidget {
+    --ws: 0.8;
+  }
+  .missionWidget {
+    right: 24px;
+  }
+  .communityWidget {
+    left: 24px;
+  }
+}
+
+/* Phone: photo on top at 300px, the cards pin closer to the top. */
+@media (max-width: 859px) {
+  .section {
+    padding: 72px 16px 96px;
+  }
+  /* One line would be caption sized here, so the title takes two straight
+     lines that fill the width: its first part is 15.94 times its size. */
+  .heading {
+    margin-bottom: 36px;
+    font-size: calc((100vw - 32px) / 16.4);
+  }
+  .heading span {
+    display: block;
+  }
+  .card {
+    top: calc(76px + var(--i) * 12px);
+    margin-bottom: 24px;
+    border-radius: 24px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  /* The photo and its widget are 30% smaller than they were (260px and
+     0.7 / 0.58), at the user's request. */
+  .photo {
+    min-height: 182px;
+  }
+  .text {
+    gap: 14px;
+    padding: 22px 22px 26px;
+  }
+  .cta {
+    min-height: 48px;
+    padding: 14px 22px;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+  }
+  .body {
+    font-size: 15.5px;
+    line-height: 1.55;
+  }
+  .missionWidget {
+    --ws: 0.49;
+    right: 12px;
+  }
+  .communityWidget {
+    --ws: 0.41;
+    left: 12px;
+  }
+}
+
+/* 03 Trust: the user's Built on trust template. A pitch panel inset in the
+   card (mowing stripes, halfway line, centre circle, a faint TRUST) where two
+   players dap and shake hands, then the title and the copy in a row. The
+   kit green is --km-trust-accent, the house's light pitch green; the pitch
+   colours live in trust-handshake.module.css. */
+
+.stageCard {
+  --km-trust-accent: #22c55e;
+  padding: 14px;
+}
+
+/* Shallower than the template's 1232 / 500: the slice trims the empty sky
+   and ground above and below the arms. */
+.pitchPanel {
+  position: relative;
+  aspect-ratio: 1232 / 390;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #ecf8f0;
+  box-shadow: inset 0 0 0 1px rgba(22, 163, 74, 0.14);
+}
+
+:global(.dark) .pitchPanel {
+  background: #0d2016;
+  box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.12);
+}
+
+.pitchPanel svg {
+  position: absolute;
+  inset: 0;
+}
+
+.stageText {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: 40px;
+  padding: 26px 28px 12px;
+}
+
+/* The card titles' Walpay at display size, the second line in the
+   section's accent like "in fair hands". */
+.stageTitle {
+  margin: 0;
+  font-family: var(--font-walpay), var(--font-anton), Impact, sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.8rem, 5.16vw, 3.84rem);
+  line-height: 0.86;
+  text-transform: uppercase;
+  color: var(--title);
+}
+
+.stageTitle span {
+  display: block;
+}
+
+.stageTitle span + span {
+  color: var(--head-accent);
+}
+
+.stageCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.stageCopy .cta svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 859px) {
+  .stageCard {
+    padding: 10px;
+  }
+  /* The panel keeps some height on a phone; the slice crops its sides and
+     the hands meet in the middle. A fixed height, since a min height with
+     the aspect ratio would widen the panel past the card. */
+  .pitchPanel {
+    aspect-ratio: auto;
+    height: max(190px, calc((100vw - 52px) / 2.9));
+    border-radius: 18px;
+  }
+  .stageText {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 18px 12px 10px;
+  }
+}
+
+/* 01 Mission: tonight's slots, in the city matchboard's colours. Each row
+   reads its own --row-hue; the card, its rows and its ink follow the theme
+   (about-console in globals.css is the model). */
+
+.missionWidget {
+  --mw-bg: #f8faf9;
+  --mw-ink: #111827;
+  --mw-muted: #5b6b62;
+  --mw-line: rgba(15, 23, 42, 0.08);
+  --mw-row: rgba(255, 255, 255, 0.72);
+  --mw-shadow: 0 30px 60px -26px rgba(15, 23, 42, 0.55);
+}
+
+:global(.dark) .missionWidget {
+  --mw-bg: #0e1417;
+  --mw-ink: #f8fafc;
+  --mw-muted: rgba(226, 232, 240, 0.62);
+  --mw-line: rgba(255, 255, 255, 0.09);
+  --mw-row: rgba(255, 255, 255, 0.04);
+  --mw-shadow: 0 34px 64px -24px rgba(0, 0, 0, 0.9);
+}
+
+.slots {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+  padding: 18px 16px 14px;
+  border: 1px solid var(--mw-line);
+  border-radius: 22px;
+  background: var(--mw-bg);
+  box-shadow: var(--mw-shadow);
+  color: var(--mw-ink);
+}
+
+/* The console's dot grain, fading across the card. */
+.slots::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image: radial-gradient(currentColor 0.45px, transparent 0.6px);
+  background-size: 5px 5px;
+  -webkit-mask-image: linear-gradient(125deg, transparent 25%, #000, transparent 72%);
+  mask-image: linear-gradient(125deg, transparent 25%, #000, transparent 72%);
+}
+
+.slotsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.strong {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--mw-ink);
+}
+
+.muted {
+  font-size: 12px;
+  color: var(--mw-muted);
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid rgba(22, 163, 74, 0.2);
+  border-radius: 999px;
+  background: rgba(220, 252, 231, 0.6);
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+:global(.dark) .live {
+  border-color: rgba(74, 222, 128, 0.18);
+  background: rgba(34, 197, 94, 0.08);
+  color: #86efac;
+}
+
+.live::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+.window {
+  position: relative;
+  height: 174px;
+  overflow: hidden;
+}
+
+.window::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 26px;
+  background: linear-gradient(180deg, transparent, var(--mw-bg));
+}
+
+/* Rows are 52px cards 6px apart, so a step is still 58px. */
+.slot {
+  --row-ink: color-mix(in srgb, rgb(var(--row-hue)) 72%, #0b1220);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  margin-bottom: 6px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 1px solid var(--mw-line);
+  border-radius: 13px;
+  background: var(--mw-row);
+  transition:
+    border-color 0.4s ease,
+    background-color 0.4s ease;
+}
+
+:global(.dark) .slot {
+  --row-ink: rgb(var(--row-hue));
+}
+
+.slotChip {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(var(--row-hue), 0.14);
+  color: var(--row-ink);
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
+}
+
+.slotChip svg {
+  width: 16px;
+  height: 16px;
+}
+
+.slotName {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.slotName .strong {
+  overflow: hidden;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.slotMeta {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--row-ink);
+  opacity: 0.85;
+}
+
+.slotLabel {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mw-muted);
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
+}
+
+.booked {
+  border-color: rgba(var(--row-hue), 0.38);
+  background: rgba(var(--row-hue), 0.08);
+}
+
+.booked .slotChip {
+  background: rgb(var(--row-hue));
+  color: #ffffff;
+}
+
+.booked .slotLabel {
+  background: rgba(var(--row-hue), 0.16);
+  color: var(--row-ink);
+}
+
+.tally {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--mw-line);
+  border-radius: 14px;
+  background: var(--mw-row);
+}
+
+.pin {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #38bdf8, #a78bfa 55%, #22c55e);
+  color: #ffffff;
+}
+
+.pin svg {
+  width: 17px;
+  height: 17px;
+}
+
+.tallyText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.count {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mw-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.tallyLabel {
+  font-size: 12px;
+  color: var(--mw-muted);
+}
+
+.ringTrack {
+  stroke: rgba(15, 23, 42, 0.1);
+}
+
+:global(.dark) .ringTrack {
+  stroke: rgba(255, 255, 255, 0.1);
+}
+
+/* 02 Community: players join an open group --------------------------------- */
+
+.stage {
+  color: #0b1220;
+}
+
+.groupHead {
+  position: absolute;
+  left: 20px;
+  top: 96px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 300px;
+  height: 56px;
+  box-sizing: border-box;
+  padding: 0 16px 10px;
+  border-radius: 22px 22px 0 0;
+  background: linear-gradient(180deg, #15803d, #14532d);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.groupHead svg {
+  width: 20px;
+  height: 20px;
+  color: #ffffff;
+}
+
+.panel {
+  position: absolute;
+  box-sizing: border-box;
+  background: #ffffff;
+  box-shadow: 0 28px 56px -22px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(11, 18, 32, 0.06);
+}
+
+.groupBody {
+  left: 20px;
+  top: 142px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 300px;
+  padding: 16px 18px 18px;
+  border-radius: 16px 16px 22px 22px;
+}
+
+.amount {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-family: var(--font-walpay), var(--font-anton), Impact, sans-serif;
+  color: #0b1220;
+}
+
+.birr {
+  font-family: var(--font-walpay), var(--font-anton), Impact, sans-serif;
+  font-size: 20px;
+  line-height: 1;
+  margin-top: 4px;
+}
+
+.balance {
+  display: inline-flex;
+  height: 50px;
+  overflow: hidden;
+  font-size: 50px;
+  line-height: 1;
+}
+
+.digit {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+}
+
+.digitCol {
+  display: block;
+  white-space: pre;
+}
+
+.caption {
+  margin-top: -4px;
+  font-size: 12.5px;
+  color: #5b6b62;
+}
+
+.payRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  border-top: 1px solid #eef2f0;
+}
+
+.payName {
+  flex: 1;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.paySlot {
+  position: relative;
+  display: inline-block;
+  width: 70px;
+  height: 18px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.paySlot span {
+  position: absolute;
+  right: 0;
+  top: 0;
+  white-space: nowrap;
+}
+
+.payRow > svg {
+  width: 14px;
+  height: 14px;
+  color: #94a3a0;
+}
+
+.details {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #f1f5f4;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.details svg {
+  width: 13px;
+  height: 13px;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.ticket {
+  left: 0;
+  top: 0;
+  width: 240px;
+  padding: 16px 18px 18px;
+  border-radius: 18px;
+  transform-origin: 0 0;
+}
+
+.ticketHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ticketHead > svg {
+  width: 16px;
+  height: 16px;
+  color: #5b6b62;
+}
+
+.ticketCode {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.ticketAmount {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 12px;
+  font-family: var(--font-walpay), var(--font-anton), Impact, sans-serif;
+}
+
+.ticketAmount strong {
+  font-weight: 400;
+  font-size: 60px;
+  line-height: 0.86;
+}
+
+.ticketAmount .birr {
+  margin-top: 3px;
+}
+
+.joinPill {
+  left: 22px;
+  top: 172px;
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 296px;
+  height: 82px;
+  padding: 0 26px 0 14px;
+  border-radius: 999px;
+}
+
+.joinArrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #0b1220;
+  color: #4ade80;
+}
+
+.joinArrow svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2.4;
+}
+
+.joinLabel {
+  font-family: var(--font-walpay), var(--font-anton), Impact, sans-serif;
+  font-size: 38px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.form {
+  left: 20px;
+  top: 108px;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 300px;
+  padding: 20px;
+  border-radius: 22px;
+}
+
+.formRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+}
+
+.field strong {
+  font-weight: 700;
+}
+
+.field span {
+  color: #5b6b62;
+  letter-spacing: 0.04em;
+}
+
+.request {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: #0b1220;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background-color 0.3s ease,
+    transform 0.3s ease;
+}
+
+.request[data-pressed] {
+  background: #8fa197;
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .cta,
+  .slotChip,
+  .request {
+    transition: none;
+  }
+}

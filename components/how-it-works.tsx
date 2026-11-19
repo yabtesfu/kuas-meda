@@ -14,56 +14,16 @@ import { useT } from "@/lib/i18n";
 
 type Step = { icon: LucideIcon; title: string; desc: string };
 
-/** Green soccer ball. */
-function SoccerBall() {
-  return (
-    <svg viewBox="0 0 48 48" width="42" height="42" aria-hidden className="hiw-ball-svg">
-      <circle cx="24" cy="24" r="21" fill="#22c55e" stroke="#14532d" strokeWidth="1.6" />
-      <path d="M24 14 l6.3 4.6 -2.4 7.4 h-7.8 l-2.4 -7.4 z" fill="#0b3d1f" />
-      <g stroke="#0b3d1f" strokeWidth="1.7" fill="none" strokeLinecap="round">
-        <path d="M24 14 V6.5" />
-        <path d="M30.3 18.6 l6.4 -2.6" />
-        <path d="M27.9 26 l4.7 6" />
-        <path d="M20.1 26 l-4.7 6" />
-        <path d="M17.7 18.6 l-6.4 -2.6" />
-      </g>
-    </svg>
-  );
-}
-
-/** Football boot (side view, toe pointing at the ball). */
-function Boot() {
-  return (
-    <svg viewBox="0 0 64 48" width="54" height="40" aria-hidden className="hiw-boot-svg">
-      <path d="M18 3 q0 -3 5.5 -3 q5.5 0 5.5 3 l0 16 l-11 0 z" fill="#334155" />
-      <path
-        d="M16 18 q-6 1 -6 9 l0 4 q0 6 7 6 l30 0 q7 0 7 -6 q0 -5 -8 -7 l-16 -4 q-3 -8 -11 -6 z"
-        fill="#1e293b"
-      />
-      <rect x="9" y="36" width="42" height="5" rx="2.5" fill="#0f172a" />
-      <g stroke="#64748b" strokeWidth="1.4" strokeLinecap="round">
-        <path d="M22 22 l6 3" />
-        <path d="M23 26 l6 3" />
-        <path d="M24 30 l6 3" />
-      </g>
-    </svg>
-  );
-}
-
 /**
  * "How it works": a vertical timeline whose centre line fills green and a
  * glowing light trails your scroll down it, cards fade in the first time they
- * enter view, dots light up as the light reaches them, and a boot kicks a green ball
- * into a burst of balls when tapped.
+ * enter view, and dots light up as the light reaches them.
  */
 export function HowItWorks() {
   const t = useT();
   const rootRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLDivElement>(null);
   const lightRef = useRef<HTMLDivElement>(null);
-  const burstRef = useRef<HTMLDivElement>(null);
-  const kickerRef = useRef<HTMLButtonElement>(null);
-  const ballRef = useRef<HTMLSpanElement>(null);
 
   const steps: Step[] = [
     {
@@ -184,39 +144,11 @@ export function HowItWorks() {
     };
   }, []);
 
-  const kick = () => {
-    const kicker = kickerRef.current;
-    const burst = burstRef.current;
-    const ball = ballRef.current;
-    if (kicker) {
-      kicker.classList.remove("kicking");
-      void kicker.offsetWidth; // restart the animation
-      kicker.classList.add("kicking");
-      window.setTimeout(() => kicker.classList.remove("kicking"), 650);
-    }
-    const svg = ball?.firstElementChild;
-    if (!burst || !svg) return;
-    for (let i = 0; i < 24; i++) {
-      const fly = document.createElement("span");
-      fly.className = "hiw-flyball";
-      fly.appendChild(svg.cloneNode(true));
-      const angle = Math.random() * Math.PI * 2;
-      const dist = 130 + Math.random() * 230;
-      fly.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
-      fly.style.setProperty("--ty", `${Math.sin(angle) * dist + 80}px`);
-      fly.style.setProperty("--r", `${Math.random() * 720 - 360}deg`);
-      fly.style.setProperty("--s", `${0.6 + Math.random() * 0.8}`);
-      fly.style.animationDelay = `${Math.random() * 80}ms`;
-      fly.addEventListener("animationend", () => fly.remove());
-      burst.appendChild(fly);
-    }
-  };
-
   return (
     <section className="kx-section kx-canvas-light hiw-font hiw-section" id="how-it-works">
       <div className="container">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <DisplayTitle text={t("How it works")} />
+          <DisplayTitle className="about-walpay" dottedI={false} text={t("How it works")} />
           <p className="hiw-sub">{t("Step by step")}</p>
         </Reveal>
 
@@ -242,24 +174,6 @@ export function HowItWorks() {
               </div>
             </div>
           ))}
-
-          <div className="hiw-end">
-            <div aria-hidden ref={burstRef} className="hiw-burst" />
-            <button
-              ref={kickerRef}
-              type="button"
-              onClick={kick}
-              className="hiw-kicker"
-              aria-label={t("Kick the ball")}
-            >
-              <span aria-hidden className="hiw-boot">
-                <Boot />
-              </span>
-              <span aria-hidden ref={ballRef} className="hiw-ball">
-                <SoccerBall />
-              </span>
-            </button>
-          </div>
         </div>
       </div>
     </section>

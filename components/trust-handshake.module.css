@@ -1,0 +1,151 @@
+/* The "Built on trust" handshake (trust-handshake.tsx). The keyframes are
+   the template's own, percentages, distances and easing unchanged, because
+   the contact points are tuned to the artwork. */
+
+.svg {
+  display: block;
+  /* The pitch: white into green in light, deep green in dark. */
+  --pitch: #ecf8f0;
+  --pitch-stripe: rgba(255, 255, 255, 0.5);
+  --pitch-line: rgba(22, 163, 74, 0.28);
+  --pitch-word: rgba(22, 163, 74, 0.16);
+}
+
+:global(.dark) .svg {
+  --pitch: #0d2016;
+  --pitch-stripe: rgba(255, 255, 255, 0.025);
+  --pitch-line: rgba(233, 240, 242, 0.14);
+  --pitch-word: rgba(233, 240, 242, 0.07);
+}
+
+.pitch {
+  fill: var(--pitch);
+}
+
+.stripe {
+  fill: var(--pitch-stripe);
+  opacity: 1;
+}
+
+.marking {
+  stroke: var(--pitch-line);
+  stroke-opacity: 1;
+}
+
+.spot {
+  fill: var(--pitch-line);
+  fill-opacity: 1;
+}
+
+.word {
+  stroke: var(--pitch-word);
+  stroke-opacity: 1;
+}
+
+.open,
+.fist {
+  opacity: 0;
+}
+
+.clasp {
+  opacity: 1;
+}
+
+.wrist {
+  transform-origin: 0 0;
+}
+
+/* One loop is 7.2s, a touch slower than the template's 6.4 so the slide in
+   and the pumps read calmly; the percentages keep every contact in place.
+   The animation is always attached and starts 29% in, the moment the hands
+   clasp, which is the pose they rest in, then plays only while the card is
+   on top: arriving or leaving, nothing jumps, it pauses where it is. */
+@media (prefers-reduced-motion: no-preference) {
+  .svg {
+    --loop: 7.2s;
+    --from: calc(var(--loop) * -0.29);
+  }
+  .arm,
+  .wrist,
+  .pump,
+  .open,
+  .fist,
+  .clasp {
+    animation-duration: var(--loop);
+    animation-delay: var(--from);
+    animation-iteration-count: infinite;
+    animation-fill-mode: both;
+    animation-play-state: paused;
+  }
+  .arm {
+    animation-name: arm-slide;
+    animation-timing-function: linear;
+  }
+  .wrist {
+    animation-name: wrist-turn;
+    animation-timing-function: linear;
+  }
+  .pump {
+    animation-name: pump;
+    animation-timing-function: ease-in-out;
+  }
+  .open {
+    animation-name: open-show;
+    animation-timing-function: linear;
+  }
+  .fist {
+    animation-name: fist-show;
+    animation-timing-function: linear;
+  }
+  .clasp {
+    animation-name: clasp-show;
+    animation-timing-function: linear;
+  }
+  .live .arm,
+  .live .wrist,
+  .live .pump,
+  .live .open,
+  .live .fist,
+  .live .clasp {
+    animation-play-state: running;
+  }
+}
+
+@keyframes arm-slide {
+0%{transform:translateX(-780px);animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+9.6%{transform:translateX(27px);animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+11%{transform:translateX(11px);animation-timing-function:ease-in-out}
+12.6%{transform:translateX(27px);animation-timing-function:ease-out}
+13.6%{transform:translateX(21px);animation-timing-function:ease-in-out}
+15.2%{transform:translateX(25px);animation-timing-function:cubic-bezier(.5,0,.2,1)}
+18.2%{transform:translateX(-200px);animation-timing-function:ease-out}
+20.5%{transform:translateX(-215px);animation-timing-function:cubic-bezier(.45,0,.2,1)}
+27.6%{transform:translateX(6px);animation-timing-function:ease-out}
+29%{transform:translateX(0);animation-timing-function:linear}
+82%{transform:translateX(0);animation-timing-function:ease-in-out}
+85.5%{transform:translateX(-70px);animation-timing-function:cubic-bezier(.5,0,.8,.4)}
+97%,100%{transform:translateX(-780px)}
+}
+@keyframes wrist-turn {
+0%{transform:rotate(-7deg);animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+9.6%{transform:rotate(0);animation-timing-function:ease-out}
+11%{transform:rotate(5deg);animation-timing-function:ease-in-out}
+12.6%{transform:rotate(-1deg)}
+13.6%{transform:rotate(2deg)}
+15.2%{transform:rotate(0);animation-timing-function:cubic-bezier(.5,0,.2,1)}
+18.2%{transform:rotate(-11deg);animation-timing-function:ease-out}
+21%{transform:rotate(-2deg)}
+27.6%{transform:rotate(1deg)}
+29%,100%{transform:rotate(0)}
+}
+@keyframes pump {
+0%,29%{transform:translateY(0)}
+32.5%{transform:translateY(-16px)}
+36.5%{transform:translateY(13px)}
+40.5%{transform:translateY(-12px)}
+44.5%{transform:translateY(7px)}
+48%,100%{transform:translateY(0)}
+}
+@keyframes fist-show {0%,17.4%{opacity:1}17.8%,98%{opacity:0}98.4%,100%{opacity:1}}
+@keyframes open-show {0%,17.4%{opacity:0}17.8%,28.6%{opacity:1}29%,82%{opacity:0}82.4%,98%{opacity:1}98.4%,100%{opacity:0}}
+@keyframes clasp-show {0%,28.6%{opacity:0}29%,82%{opacity:1}82.4%,100%{opacity:0}}

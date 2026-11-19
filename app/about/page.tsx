@@ -39,7 +39,6 @@ export default async function AboutPage() {
           doors={{
             primary: browse,
             secondary: { href: "/groups", label: t("Find a group") },
-            closing: browse,
           }}
         />
       </PlayerShell>

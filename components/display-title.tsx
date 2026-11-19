@@ -23,6 +23,7 @@ export function DisplayTitle({
   accentClassName,
   id,
   split = false,
+  dottedI = true,
 }: {
   /** Sentence-case source. Uppercasing is done in CSS, not here. */
   text: string;
@@ -34,6 +35,8 @@ export function DisplayTitle({
   id?: string;
   /** Wrap each word as `.kx-word > span`, numbered by `--w`, for a word by word entrance. */
   split?: boolean;
+  /** Off for a face without İ (Walpay), so the i stays a plain I. */
+  dottedI?: boolean;
 }) {
   const spoken = accent ? `${text} ${accent}` : text;
 
@@ -49,7 +52,7 @@ export function DisplayTitle({
 
   return (
     <Tag id={id} className={cn("kx-editorial", className)}>
-      <span aria-hidden lang="tr">
+      <span aria-hidden lang={dottedI ? "tr" : undefined}>
         {split ? words(text, 0) : text}
         {accent ? (
           <>
