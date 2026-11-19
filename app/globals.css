@@ -322,9 +322,10 @@
 }
 
 /* ---- Signup: the card splits into a photo panel and the form ----
- * The panel crossfades the baked hero shots under a navy scrim with the quote
- * and the slide dots at its foot. Below 880px the panel stands down and the
- * form takes the card alone, like the login. */
+ * The panel crossfades its baked slides under a scrim with the quote and the
+ * slide dots at its foot; each theme has its own grade of every photo and
+ * its own scrim. Below 880px the panel stands down (display none, so no
+ * slide loads) and the form takes the card alone, like the login. */
 .auth-card.auth-split {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -336,27 +337,36 @@
   overflow: hidden;
   min-height: 100%;
   border-radius: 1.2rem;
-  background: #0b1220;
+  background: #1f3a2b;
   color: #ffffff;
 }
-/* Each slide stands a fifth taller than the panel and sits on its floor, so
- * the sky at the top of the landscape shots is cropped away. */
+.dark .auth-split__panel {
+  background: #0b1220;
+}
+/* The slides are baked as tall crops with the action in the upper two
+ * thirds, so the quote at the foot never sits on a face. */
 .auth-split__slide {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 120%;
+  inset: 0;
+  background: var(--photo-light) center 40% / cover no-repeat;
   opacity: 0;
   transition: opacity 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.dark .auth-split__slide {
+  background-image: var(--photo-dark);
 }
 .auth-split__slide[data-on="true"] {
   opacity: 1;
 }
+/* Light: a mint haze at the top meets the card's mint, and the foot sinks
+ * into deep pitch green under the quote. Dark: navy at both ends. */
 .auth-split__scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(11, 18, 32, 0.12) 0%, rgba(11, 18, 32, 0) 38%, rgba(11, 18, 32, 0.82) 100%);
+  background: linear-gradient(180deg, rgba(240, 253, 244, 0.22) 0%, rgba(240, 253, 244, 0) 30%, rgba(5, 46, 22, 0) 52%, rgba(5, 46, 22, 0.86) 100%);
+}
+.dark .auth-split__scrim {
+  background: linear-gradient(180deg, rgba(11, 18, 32, 0.28) 0%, rgba(11, 18, 32, 0) 34%, rgba(11, 18, 32, 0) 52%, rgba(11, 18, 32, 0.9) 100%);
 }
 .auth-split__quote {
   position: absolute;
@@ -423,14 +433,6 @@
   }
 }
 
-/* ---- Landing surface ----
- * Below the hero the landing runs on the page background alone, so the
- * sections read as one sheet instead of a stack of slabs. */
-.kx-landing-surface {
-  background: hsl(var(--background));
-  color: hsl(var(--foreground));
-}
-
 /* ---- About "How it works": scroll-driven alternating timeline ---- */
 .hiw-font {
   font-family: var(--font-sans), system-ui, sans-serif;
@@ -456,7 +458,7 @@
 .hiw-timeline {
   position: relative;
   margin-top: clamp(3rem, 6vw, 5rem);
-  padding: 1rem 0 4.5rem;
+  padding: 1rem 0 0;
 }
 .hiw-line,
 .hiw-line-fill {
@@ -466,7 +468,10 @@
   width: 2px;
   left: 50%;
 }
+/* The line runs out under the last card and fades away there. */
 .hiw-line {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 7rem), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 7rem), transparent);
   transform: translateX(-50%);
   background: repeating-linear-gradient(
     to bottom,
@@ -510,6 +515,9 @@
   display: grid;
   grid-template-columns: 1fr;
   margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+.hiw-step:last-of-type {
+  margin-bottom: 0;
 }
 /* The cards ride over the centre line and its light below 1024px. */
 .hiw-card {
@@ -597,96 +605,11 @@
   font-weight: 700;
   font-size: 1.1rem;
 }
-/* Soccer ball end-cap that bursts into many balls on click. */
-.hiw-end {
-  position: absolute;
-  left: 1.5rem;
-  bottom: -1.75rem;
-  transform: translateX(-50%);
-  z-index: 3;
-}
-.hiw-burst {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-  z-index: 5;
-}
-.hiw-kicker {
-  display: inline-flex;
-  align-items: flex-end;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  cursor: pointer;
-  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.28));
-}
-.hiw-boot {
-  display: inline-block;
-  transform-origin: 38% 12%;
-  margin-right: -6px;
-  z-index: 1;
-}
-.hiw-ball {
-  display: inline-block;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.hiw-ball-svg { display: block; }
-.hiw-kicker:hover .hiw-ball { transform: scale(1.12) translateY(-2px); }
-.hiw-kicker:active .hiw-ball { transform: scale(0.9); }
-.hiw-kicker.kicking .hiw-boot {
-  animation: hiw-kick 0.5s cubic-bezier(0.3, 0, 0.25, 1);
-}
-.hiw-kicker.kicking .hiw-ball {
-  animation: hiw-shoot 0.55s ease-out;
-}
-@keyframes hiw-kick {
-  0% { transform: rotate(0deg); }
-  35% { transform: rotate(-34deg); }
-  55% { transform: rotate(-34deg); }
-  100% { transform: rotate(0deg); }
-}
-@keyframes hiw-shoot {
-  0% { transform: translate(0, 0) rotate(0deg); }
-  30% { transform: translate(24px, -14px) rotate(150deg); }
-  100% { transform: translate(0, 0) rotate(360deg); }
-}
-.hiw-flyball {
-  position: absolute;
-  left: 0;
-  top: 0;
-  line-height: 0;
-  pointer-events: none;
-  will-change: transform, opacity;
-  animation: hiw-fly 1.15s cubic-bezier(0.2, 0.55, 0.35, 1) forwards;
-}
-.hiw-flyball svg { display: block; width: 26px; height: 26px; }
-@keyframes hiw-fly {
-  0% {
-    transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
-    opacity: 0;
-  }
-  15% { opacity: 1; }
-  100% {
-    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty)))
-      scale(var(--s, 1)) rotate(var(--r));
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hiw-kicker:hover .hiw-ball,
-  .hiw-kicker:active .hiw-ball { transform: none; }
-  .hiw-kicker.kicking .hiw-boot,
-  .hiw-kicker.kicking .hiw-ball { animation: none; }
-}
 @media (min-width: 1024px) {
   .hiw-line,
   .hiw-line-fill,
   .hiw-light,
-  .hiw-dot,
-  .hiw-end {
+  .hiw-dot {
     left: 50%;
   }
   .hiw-step {
@@ -722,222 +645,13 @@
  * DESIGN-nike.md's campaign-tile pattern: the headline is burned into the
  * photograph, the chrome underneath stays neutral, and the only colour is the
  * green accent clause and the primary pill. */
-/* A circle sized to its content: everything inside is measured in cqw of the
-   circle, so the copy keeps the same fit at every width. The photo and the
-   scrim follow the round edge on their own; nothing clips, so the globe can
-   sit whole on the crest. */
-.rf-cta {
-  position: relative;
-  isolation: isolate;
-  container-type: inline-size;
-  display: grid;
-  place-items: center;
-  /* A low dome the full width of the screen, flat where it meets the footer.
-     It steps out of the container so its feet reach the viewport edges. */
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  /* Transparent at rest (hover still lights it green); the shadow and the
-     photo carry the edge, so the card sits on the canvas without an outline. */
-  border: 1px solid transparent;
-  background-color: #16221a;      /* sampled mean of the photo, for first paint */
-  /* The photo must not paint under the transparent border: on a composited
-     layer it bleeds past the rounded corners as a faint glassy halo. */
-  background-clip: padding-box;
-  background-image: image-set(
-    url("/landing-page-assets/cta-huddle-1672.webp") 1x,
-    url("/landing-page-assets/cta-huddle-1280.webp") 0.8x
-  );
-  background-size: cover;
-  background-position: center 42%;
-  /* Globe overhangs the crest, so the arch needs clearance above it. */
-  margin-top: clamp(4rem, 9vw, 7rem);
-  padding: clamp(5.5rem, 9cqw, 8rem) clamp(1.25rem, 14cqw, 12rem) clamp(2rem, 3.5cqw, 3rem);
-  text-align: center;
-  transition: border-color 0.5s ease, box-shadow 0.5s ease;
-}
 /* Scrim: the photo is busy and mid-bright in the centre, so the type needs a
    floor to sit on. Darkest at the top where the heading lands. */
-.rf-cta::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background:
-    linear-gradient(180deg,
-      rgba(4, 10, 7, 0.84) 0%,
-      rgba(4, 10, 7, 0.76) 18%,
-      rgba(4, 10, 7, 0.66) 38%,
-      rgba(4, 10, 7, 0.62) 52%,
-      rgba(4, 10, 7, 0.68) 72%,
-      rgba(4, 10, 7, 0.80) 100%),
-    radial-gradient(130% 80% at 50% 0%, rgba(22, 163, 74, 0.2), transparent 72%);
-}
-.rf-cta__globe {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  /* A crest above the arch, not the whole show. */
-  width: clamp(8rem, 22cqw, 15rem);
-  height: auto;
-  transform: translate(-50%, -54%);
-  pointer-events: auto;
-  user-select: none;
-  z-index: 3;
-  /* `scale` and `rotate` are standalone properties so hover can move the
-     globe without fighting the transform the float keyframes own. */
-  scale: 1;
-  rotate: 0deg;
-  transition:
-    scale 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-    rotate 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  animation:
-    rf-float 7s ease-in-out infinite,
-    rf-globe-glow 4.5s ease-in-out infinite;
-}
-.rf-cta__glow {
-  position: absolute;
-  top: -12%;
-  left: 50%;
-  width: 46%;
-  height: 46%;
-  transform: translateX(-50%);
-  pointer-events: none;
-  z-index: 1;
-  background: radial-gradient(closest-side, rgba(74, 222, 128, 0.24), transparent);
-  /* Opacity belongs to the breathing keyframes, so hover grows the halo with
-     `scale` instead, an animated property would win over the hover rule. */
-  scale: 1;
-  transition: scale 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  animation: rf-glow-breathe 6s ease-in-out infinite;
-}
-.rf-cta__globe:active {
-  scale: 0.94;
-  rotate: -8deg;
-}
-.rf-cta__inner {
-  position: relative;
-  z-index: 2;
-  width: min(100%, 44rem);
-}
-.rf-cta__title {
-  margin: 0 auto;
-  font-size: clamp(1.9rem, 6.4cqw, 4.2rem);
-  color: #ffffff;
-  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.6);
-  transition:
-    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-    text-shadow 0.5s ease;
-}
-.rf-cta__title .kx-editorial__accent {
-  color: var(--kx-pitch-light);
-  transition: color 0.5s ease, text-shadow 0.5s ease;
-}
-.rf-cta__sub {
-  font-family: var(--font-sans), system-ui, sans-serif;
-  margin: 1.2rem auto 0;
-  max-width: 34rem;
-  font-size: clamp(0.85rem, 1.8cqw, 1.05rem);
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.82);
-  text-shadow: 0 1px 16px rgba(0, 0, 0, 0.55);
-  transition:
-    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-    color 0.5s ease;
-}
-.rf-cta__btns {
-  margin-top: 1.8rem;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.9rem;
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.rf-cta__btns .km-btn {
-  font-size: clamp(0.72rem, 1.6cqw, 0.95rem);
-  padding: 1.05em 1.7em;
-}
 /* On a phone the dome flattens further, the globe shrinks to a crest and the
    buttons stack to one width, so the shape stays wider than it is tall. */
-@media (max-width: 640px) {
-  .rf-cta {
-    border-radius: 50% 50% 0 0 / 38% 38% 0 0;
-    padding: 4.6rem 1.5rem 2.2rem;
-  }
-  .rf-cta__globe {
-    width: 6.5rem;
-    transform: translate(-50%, -42%);
-  }
-  .rf-cta__title {
-    font-size: 2.1rem;
-  }
-  .rf-cta__sub {
-    max-width: 24rem;
-    font-size: 0.9rem;
-  }
-  .rf-cta__btns {
-    flex-direction: column;
-    align-items: center;
-    gap: 0.6rem;
-  }
-  .rf-cta__btns .km-btn {
-    width: min(100%, 17rem);
-    justify-content: center;
-    font-size: 0.78rem;
-  }
-}
 
 /* Hover: the whole card lights up together, globe grows, copy lifts and
    glows, buttons pick up a matching halo. Pointer devices only. */
-@media (hover: hover) {
-  .rf-cta:hover {
-    border-color: rgba(74, 222, 128, 0.28);
-    box-shadow: 0 30px 90px -40px rgba(22, 163, 74, 0.5);
-  }
-  .rf-cta:hover .rf-cta__globe {
-    scale: 1.06;
-  }
-  .rf-cta:hover .rf-cta__glow {
-    scale: 1.12;
-  }
-  /* Hovering the ball itself beats the card's grow. */
-  .rf-cta__globe:hover {
-    scale: 1.14;
-    rotate: 10deg;
-  }
-  .rf-cta:hover .rf-cta__title {
-    transform: translateY(-6px) scale(1.015);
-    text-shadow:
-      0 2px 30px rgba(0, 0, 0, 0.6),
-      0 0 44px rgba(74, 222, 128, 0.35);
-  }
-  .rf-cta:hover .rf-cta__title .kx-editorial__accent {
-    color: var(--kx-pitch-glow);
-    text-shadow:
-      0 0 16px rgba(74, 222, 128, 0.6),
-      0 0 52px rgba(22, 163, 74, 0.55);
-  }
-  .rf-cta:hover .rf-cta__sub {
-    transform: translateY(-4px);
-    color: rgba(255, 255, 255, 0.95);
-  }
-  .rf-cta:hover .rf-cta__btns {
-    transform: translateY(-3px);
-  }
-  .rf-cta__btns > :first-child:hover {
-    box-shadow:
-      0 14px 38px -8px rgba(34, 197, 94, 0.65),
-      0 0 24px rgba(132, 204, 22, 0.45);
-  }
-  .rf-cta__btns > :last-child:hover {
-    box-shadow:
-      0 12px 32px -10px rgba(132, 204, 22, 0.5),
-      0 0 20px rgba(163, 230, 53, 0.3);
-    text-shadow: 0 0 14px rgba(163, 230, 53, 0.5);
-  }
-}
 @keyframes rf-float {
   0%, 100% { transform: translate(-50%, -54%) rotate(-2.5deg); }
   50% { transform: translate(-50%, -61%) rotate(2.5deg); }
@@ -950,143 +664,15 @@
   0%, 100% { opacity: 0.75; }
   50% { opacity: 1; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .rf-cta__globe,
-  .rf-cta__glow {
-    animation: none;
-  }
-  .rf-cta:hover .rf-cta__title,
-  .rf-cta:hover .rf-cta__sub,
-  .rf-cta:hover .rf-cta__btns {
-    transform: none;
-  }
-  /* Keep the globe's centering transform; only cancel the hover growth. */
-  .rf-cta:hover .rf-cta__globe,
-  .rf-cta:hover .rf-cta__glow {
-    scale: 1;
-  }
-}
 
-/* ---- "Why Kuas Meda" section (ported from the standalone HTML) ---- */
-.wkm-section {
-  position: relative;
-  isolation: isolate;
-  padding: 80px 7vw 0;
-  min-height: 520px;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  /* This section was ported from standalone HTML and carried its own stack , 
-     pinned to the site face so it can't drift back out of the system. */
-  font-family: var(--font-sans), system-ui, sans-serif;
-}
-/* The photograph sits under the copy at low strength and fades out top and
-   bottom, so the section has no edge against its neighbours. */
-.wkm-bg {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.34;
-  mask-image: linear-gradient(180deg, transparent 0%, #000 26%, #000 74%, transparent 100%);
-}
-.wkm-bg img {
-  object-fit: cover;
-  object-position: center 55%;
-}
-html:not(.dark) .wkm-bg {
-  opacity: 0.2;
-}
-/* The base runs from the colour of How it works above into the closing band
-   below, so neither edge of the section shows a seam. */
-.wkm-section {
-  background: linear-gradient(180deg, #f5faf6, #f1f1f1);
-}
-.dark .wkm-section {
-  background: linear-gradient(180deg, hsl(var(--background)), #0b1220);
-}
-.wkm-eyebrow {
-  display: inline-flex;
-  align-self: flex-start;
-  align-items: center;
-  padding: 5px 13px;
-  border: 1px solid rgba(74, 222, 128, 0.35);
-  background: rgba(74, 222, 128, 0.07);
-  border-radius: 999px;
-  color: #4ade80;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.wkm-heading {
-  margin: 22px 0 0;
-  color: #f4f7fb;
-  font-size: 39px;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-weight: 700;
-  max-width: 14ch;
-  text-wrap: balance;
-}
-/* "Our courses"-style lockup: big "Why Kuas Meda" title (Kuas Meda in italic
-   serif), with the tagline as a small subtitle beneath. */
-.wkm-headwrap {
-  align-self: flex-start;
-}
-/* Type comes from .kx-editorial. The old serif-italic "Kuas Meda" is retired
-   here, this heading is now part of the Anton editorial tier. */
-.wkm-title-lg {
-  margin: 0;
-  color: #0f172a;
-}
-.dark .wkm-title-lg {
-  color: #f4f7fb;
-}
-.wkm-subtitle {
-  margin: 12px 0 0;
-  color: #526071;
-  font-size: var(--kx-t-lead);
-  line-height: 1.5;
-  max-width: 44ch;
-}
-.dark .wkm-subtitle {
-  color: #93a0b4;
-}
-.wkm-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 48px;
-  margin-top: 96px;
-}
-.wkm-col {
-  cursor: default;
-}
-.wkm-icon {
-  display: inline-block;
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
-  will-change: transform;
-  backface-visibility: hidden;
-}
-.wkm-icon-inner {
-  display: inline-block;
-}
-.wkm-col:hover .wkm-icon-inner {
-  animation: wkm-bounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-/* Scroll-driven mobile states (added by why-kuas-meda.tsx on no-hover
-   screens): the lit column gets a drawn-in underline + a soft icon glow;
-   .wkm-replay restarts the bounce each time a column takes focus. */
-.wkm-col.wkm-lit .wkm-icon {
-  filter: drop-shadow(0 0 14px rgba(74, 222, 128, 0.45));
-}
-.wkm-icon-inner.wkm-replay {
-  animation: wkm-bounce 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-@keyframes wkm-bounce {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.24); }
-  100% { transform: scale(1); }
+/* The About page's section titles (One live view, How it works, Why Kuas
+   Meda) are set in Walpay, the landing's title face, in block letters.
+   Walpay has no İ, so these pass dottedI={false} to DisplayTitle. */
+.kx-editorial.about-walpay {
+  font-family: var(--font-walpay), var(--font-stack-heavy);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: 0;
 }
 
 /* Popping superscript icon on the "The Smart / Matching Idea" heading. */
@@ -1167,128 +753,6 @@ html:not(.dark) .wkm-bg {
 @media (prefers-reduced-motion: reduce) {
   .cta-card:hover { animation: none; }
   .cta-card:hover .cta-shine { animation: none; opacity: 0; }
-}
-
-.wkm-title {
-  position: relative;
-  color: #0f172a;
-  font-size: 20px;
-  font-weight: 650;
-  margin: 24px 0 12px;
-}
-.dark .wkm-title {
-  color: #f4f7fb;
-}
-/* Mobile scroll driver: the lit column's underline draws in. */
-.wkm-title::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -8px;
-  width: 56px;
-  height: 2px;
-  border-radius: 2px;
-  background: #4ade80;
-  box-shadow: 0 0 14px rgba(74, 222, 128, 0.7);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.wkm-col.wkm-lit .wkm-title::after {
-  transform: scaleX(1);
-}
-.wkm-desc {
-  margin: 0;
-  color: #526071;
-  font-size: 16px;
-  line-height: 1.65;
-  max-width: 34ch;
-}
-.dark .wkm-desc {
-  color: #93a0b4;
-}
-/* The grid closes the section itself; the old cursor underline is gone. */
-.wkm-grid { padding-bottom: 96px; }
-@media (max-width: 900px) {
-  .wkm-section {
-    padding: 72px 6vw 0;
-    min-height: 0;
-  }
-  .wkm-heading {
-    font-size: 34px;
-    max-width: 20ch;
-  }
-  .wkm-grid {
-    grid-template-columns: 1fr;
-    gap: 28px;
-    margin-top: 48px;
-  }
-  .wkm-col {
-    display: grid;
-    grid-template-columns: 3.6rem minmax(0, 1fr);
-    column-gap: 1rem;
-    align-items: start;
-  }
-  .wkm-col:nth-child(even) {
-    grid-template-columns: minmax(0, 1fr) 3.6rem;
-    text-align: right;
-  }
-  .wkm-col:nth-child(even) .wkm-icon {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    justify-self: end;
-  }
-  .wkm-col:nth-child(even) .wkm-title,
-  .wkm-col:nth-child(even) .wkm-desc {
-    grid-column: 1;
-  }
-  .wkm-col:nth-child(even) .wkm-title::after {
-    left: auto;
-    right: 0;
-    transform-origin: right;
-  }
-  .wkm-icon {
-    grid-row: 1 / span 2;
-    display: grid;
-    place-items: center;
-    width: 3.6rem;
-    height: 3.6rem;
-    border-radius: 50%;
-    border: 1px solid rgba(74, 222, 128, 0.35);
-    background: rgba(74, 222, 128, 0.1);
-  }
-  .wkm-icon svg {
-    width: 30px;
-    height: 30px;
-  }
-  .wkm-title {
-    margin: 0.35rem 0 0.5rem;
-    font-size: 18px;
-  }
-  .wkm-desc {
-    font-size: 15px;
-    max-width: none;
-  }
-  /* The sliding underline is a desktop flourish; hide it when stacked. */
-  .wkm-track {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wkm-icon,
-  .wkm-line {
-    transition: none !important;
-  }
-  .wkm-col:hover .wkm-icon-inner,
-  .wkm-icon-inner.wkm-replay {
-    animation: none !important;
-  }
-  .wkm-title::after {
-    transition: none;
-  }
-  .wkm-col.wkm-lit .wkm-icon {
-    filter: none;
-  }
 }
 
 @layer base {
@@ -1723,8 +1187,9 @@ html:not(.km-intro-pending) .km-intro { display: none; }
  * dropped, because the nav ink underneath it is near black and the sheet was
  * the only thing making it legible.
  *
- * So while the chrome is over the stage it wears the on-dark treatment in both
- * themes. Every colour it needs already exists: the rules below are the ones
+ * So while the chrome is over the stage it wears the on-dark treatment in
+ * both themes; the hero scrim darkens the top of the photo for it. Every
+ * colour it needs already exists: the rules below are the ones
  * `.dark` uses, given a second selector rather than a copy of their values, so
  * the two can never drift apart.
  *
@@ -1733,7 +1198,8 @@ html:not(.km-intro-pending) .km-intro { display: none; }
  * [data-chrome-released] on <body> once the stage has whited out underneath,
  * which is where the handoff back to the theme hides.
  * -------------------------------------------------------------------------- */
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-header {
+body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-header,
+body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .site-header {
   /* The photograph is already its own scrim. This only stops the very top edge
    * competing with the nav, at a third the weight of the theme's sheet. */
   background: linear-gradient(180deg, rgba(7, 12, 16, 0.55), rgba(7, 12, 16, 0));
@@ -1793,7 +1259,8 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-header {
   animation: km-nav-settle 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .dark .site-nav-shell,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-shell {
+body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-shell,
+body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .site-nav-shell {
   border-color: rgba(255, 255, 255, 0.1);
   color: #f1f5f9;
   background: rgba(9, 13, 18, 0.62);
@@ -1885,11 +1352,14 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-shell 
 .dark .site-nav-link:hover,
 .dark .site-nav-link:focus-visible,
 body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-link:hover,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-link:focus-visible {
+body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .site-nav-link:hover,
+body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-link:focus-visible,
+body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .site-nav-link:focus-visible {
   background: rgba(255, 255, 255, 0.09);
 }
 .dark .site-nav-link[data-active="true"],
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-link[data-active="true"] {
+body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-link[data-active="true"],
+body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .site-nav-link[data-active="true"] {
   color: #4ade80;
   background: rgba(34, 197, 94, 0.16);
   box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.22);
@@ -1927,13 +1397,15 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-link[d
   width: 2.55rem;
 }
 .dark .site-nav-control.site-nav-control,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-control.site-nav-control {
+body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-control.site-nav-control,
+body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .site-nav-control.site-nav-control {
   border-color: rgba(255, 255, 255, 0.11);
   color: #f8fafc;
   background: rgba(255, 255, 255, 0.06);
 }
 .dark .site-nav-control.site-nav-control:hover,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-control.site-nav-control:hover {
+body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-control.site-nav-control:hover,
+body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .site-nav-control.site-nav-control:hover {
   background: rgba(255, 255, 255, 0.12);
 }
 .site-nav-divider {
@@ -1951,7 +1423,8 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-contro
   background: rgba(255, 255, 255, 0.48);
 }
 .dark .site-nav-auth-link.site-nav-auth-link:hover,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-auth-link.site-nav-auth-link:hover {
+body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-auth-link.site-nav-auth-link:hover,
+body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .site-nav-auth-link.site-nav-auth-link:hover {
   background: rgba(255, 255, 255, 0.08);
 }
 
@@ -1971,7 +1444,8 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-auth-l
   background: rgba(15, 23, 42, 0.035);
 }
 .dark .gnav,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav {
+body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav,
+body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .gnav {
   border-color: rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.04);
 }
@@ -2004,7 +1478,9 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav {
 .dark .gnav-link:hover,
 .dark .gnav-link:focus-visible,
 body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link:hover,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link:focus-visible {
+body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .gnav-link:hover,
+body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link:focus-visible,
+body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .gnav-link:focus-visible {
   color: #4ade80;
   background: rgba(34, 197, 94, 0.12);
 }
@@ -2014,7 +1490,8 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link:focus
   box-shadow: inset 0 0 0 1px rgba(22, 163, 74, 0.45);
 }
 .dark .gnav-link[data-active],
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link[data-active] {
+body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link[data-active],
+body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .gnav-link[data-active] {
   color: #4ade80;
   background: rgba(34, 197, 94, 0.16);
   box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.5);
@@ -2066,12 +1543,14 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link[data-
 .site-nav-menu-button:active { transform: scale(0.9) rotate(-5deg); }
 .site-nav-menu-button:focus-visible { outline: 2px solid #16a34a; outline-offset: 2px; }
 .dark .site-nav-menu-button,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-menu-button {
+body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-menu-button,
+body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .site-nav-menu-button {
   border-color: rgba(255, 255, 255, 0.11);
   background: rgba(255, 255, 255, 0.06);
 }
 .dark .site-nav-menu-button:hover,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-menu-button:hover { background: rgba(255, 255, 255, 0.12); }
+body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-menu-button:hover,
+body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .site-nav-menu-button:hover { background: rgba(255, 255, 255, 0.12); }
 .site-nav-mobile {
   max-height: 0;
   margin-top: 0;
@@ -2189,6 +1668,48 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-menu-b
     radial-gradient(85% 130% at 56% -12%, rgba(56, 87, 150, 0.26), transparent 62%),
     #080d18;
 }
+/* The landing's Ready banner fades to #080d18, so there the footer drops its
+   top rule and starts its glow below the edge to meet it without a seam. */
+body:has([data-hero-stage]) .site-footer-surface {
+  border-top-color: transparent;
+  background:
+    linear-gradient(180deg, #080d18 0%, rgba(8, 13, 24, 0) 45%),
+    radial-gradient(85% 110% at 56% 35%, rgba(56, 87, 150, 0.22), transparent 62%),
+    #080d18;
+}
+.site-footer-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.site-footer-icons a {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e6ebf2;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.site-footer-icons svg {
+  width: 19px;
+  height: 19px;
+}
+.site-footer-icons a:focus-visible {
+  outline: 2px solid #16a34a;
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .site-footer-icons a:hover {
+    border-color: rgba(74, 222, 128, 0.5);
+    background: rgba(74, 222, 128, 0.12);
+    color: #4ade80;
+  }
+}
 .site-footer-grid {
   display: grid;
   grid-template-columns: minmax(16rem, 1.7fr) repeat(3, minmax(7.5rem, 1fr));
@@ -2219,6 +1740,7 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-menu-b
    the divider a muddy edge. The hairline and the copy are coloured separately. */
 .site-footer-bottom {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
@@ -2228,6 +1750,92 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-menu-b
   font-size: var(--kx-t-caption);
   line-height: 1.5;
   color: rgba(230, 235, 242, 0.5);
+}
+/* Support's footer: the old support template's darker canvas, an Anton
+   heading in place of the logo and the oversized fading wordmark, over the
+   same layout as every other page's footer. */
+.site-footer--support,
+.dark .site-footer--support {
+  border-top-color: rgba(148, 163, 255, 0.1);
+  background: #04060f;
+}
+.site-footer-heading-lg {
+  margin: 0;
+  font-family: var(--font-anton), system-ui, sans-serif;
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  color: #eef1ff;
+}
+/* A metallic shine that follows the pointer (--sx, --sy, set by
+   site-footer.tsx), dimmed toward the clipped foot by its own mask, with a
+   hairline just above the clip. It rises in once it is on screen. */
+.site-footer-wordmark {
+  position: relative;
+  overflow: hidden;
+  margin-top: -1rem;
+  line-height: 0.78;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+  opacity: 0;
+  translate: 0 16px;
+  transition:
+    opacity 0.8s ease,
+    translate 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.site-footer-wordmark[data-in] {
+  opacity: 1;
+  translate: 0 0;
+}
+.site-footer-wordmark::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(10px, 1.5vw, 22px);
+  height: 1px;
+  background: rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+}
+.site-footer-wordmark span {
+  display: inline-block;
+  background-image: radial-gradient(
+    ellipse 100% 100% at var(--sx, 50%) var(--sy, 30%),
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(255, 255, 255, 0.62) 24%,
+    rgba(255, 255, 255, 0.34) 50%,
+    rgba(255, 255, 255, 0.16) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 38%, rgba(0, 0, 0, 0.55) 76%, rgba(0, 0, 0, 0.3) 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 38%, rgba(0, 0, 0, 0.55) 76%, rgba(0, 0, 0, 0.3) 100%);
+  font-family: var(--font-anton), system-ui, sans-serif;
+  font-size: clamp(88px, 14.5vw, 206px);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  transform: translateY(14%);
+}
+@media (max-width: 767px) {
+  .site-footer-wordmark span { font-size: 24vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-footer-wordmark { opacity: 1; translate: none; transition: none; }
+}
+/* The legal line never wraps; on a phone it drops "All rights reserved." to
+   fit one row. */
+.site-footer-legal {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+.site-footer-rights {
+  display: contents;
 }
 /* Socials read as words, not chrome, matches the template's bottom rail. */
 .site-footer-social {
@@ -2251,10 +1859,20 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-menu-b
     gap: 2rem;
   }
 }
+/* On a phone the three link columns stay side by side, each link on one
+   line, the type easing down on the narrowest screens. */
 @media (max-width: 767px) {
-  .site-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site-footer-grid {
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 2rem 0.75rem;
+  }
   .site-footer-grid > :first-child { grid-column: 1 / -1; }
+  .site-footer-list { font-size: min(0.875rem, 3.5vw); }
+  .site-footer-list a { white-space: nowrap; }
   .site-footer-bottom { align-items: flex-start; flex-direction: column; }
+  .site-footer-rights { display: none; }
+  .site-footer-legal { gap: 0.35rem; font-size: min(0.8rem, 2.9vw); }
 }
 @media (max-width: 420px) {
   .site-header .container { padding-inline: 0.55rem; }
@@ -2264,7 +1882,6 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-menu-b
   .site-nav-control.site-nav-control { height: 2.45rem; padding-inline: 0.55rem; }
   .site-nav-control--square.site-nav-control--square,
   .site-nav-menu-button { width: 2.45rem; height: 2.45rem; }
-  .site-footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem 1.25rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .site-nav-shell { animation: none !important; }
@@ -2376,6 +1993,36 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-menu-b
   font-weight: 850;
   letter-spacing: -0.068em;
   line-height: 0.94;
+}
+/* The landing hero's title colours, on this hero's own stage: in light a
+   navy into slate first clause over flat pitch green (white would vanish
+   on the pale canvas); in dark white into pale mint over a green that
+   deepens to pitch green, edged in a dark green halo. */
+.about-hero__title > [lang],
+.about-hero__title > [aria-hidden] {
+  background: linear-gradient(180deg, #0b1220 30%, #475569 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.about-hero__title .kx-editorial__accent {
+  color: #22c55e;
+}
+html:not(.dark) .about-hero__title {
+  filter: drop-shadow(0 3px 14px rgba(15, 23, 42, 0.16));
+}
+.dark .about-hero__title > [lang],
+.dark .about-hero__title > [aria-hidden] {
+  background-image: linear-gradient(180deg, #ffffff 28%, #cfe6da 100%);
+}
+.dark .about-hero__title .kx-editorial__accent {
+  background: linear-gradient(180deg, #86efac 0%, #22c55e 55%, #15803d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.dark .about-hero__title {
+  filter: drop-shadow(0 0 2px rgba(3, 32, 16, 0.95)) drop-shadow(0 6px 24px rgba(2, 24, 12, 0.85));
 }
 .about-hero__copy {
   max-width: 58rem;
@@ -3921,128 +3568,8 @@ html:not(.dark) .about-hero__ring--dashed {
   .home-field-preview--2 { margin-top: 0; }
 }
 
-/* ---- About closing CTA: deep-green card on a soft grey band, with the pitch
-   artwork overhanging the top edge and a white pill CTA into /fields. ---- */
-.about-final {
-  background: #f1f1f1;
-  padding: clamp(5rem, 9vw, 7.5rem) clamp(1rem, 4vw, 3.5rem) clamp(3rem, 5vw, 4.5rem);
-}
-.dark .about-final {
-  background: #0b1220;
-}
-/* Themed like the rest of the page's cards: the pale panel tone in light,
-   the navy card tone in dark. */
-/* Sized at seventy percent of the matchboard panel above it: a closing note,
-   not a second hero. */
-.about-final__card {
-  position: relative;
-  max-width: 720px;
-  margin: 0 auto;
-  overflow: visible;
-  isolation: isolate;
-  border: 1px solid rgba(15, 23, 42, 0.1);
-  border-radius: clamp(2rem, 4vw, 3rem);
-  background: #eef2ec;
-  padding: clamp(3.5rem, 7vw, 5.5rem) clamp(1.25rem, 3vw, 2.25rem) clamp(1.5rem, 2.6vw, 2rem);
-  text-align: center;
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s ease;
-}
-.about-final__card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 44px 90px -46px rgba(22, 163, 74, 0.5);
-}
-.dark .about-final__card {
-  border-color: rgba(255, 255, 255, 0.1);
-  background: #0e1728;
-}
-/* Artwork sits above the card and spills a third of its height onto the band. */
-.about-final__art {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 2;
-  width: clamp(14rem, 25vw, 22.5rem);
-  height: auto;
-  pointer-events: auto;
-  cursor: pointer;
-  user-select: none;
-  transform: translate(-50%, -37%);
-  animation: about-final-float 6s ease-in-out infinite;
-  scale: 1;
-  rotate: 0deg;
-  transition:
-    scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
-    rotate 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.about-final__art:hover { scale: 1.06; rotate: -3deg; }
-.about-final__art:active { scale: 0.9; rotate: 4deg; }
-@media (prefers-reduced-motion: reduce) {
-  .about-final__card:hover { transform: none; }
-  .about-final__art:hover,
-  .about-final__art:active { scale: 1; rotate: 0deg; }
-}
-.about-final__glow {
-  position: absolute;
-  top: -6%;
-  left: 50%;
-  z-index: 0;
-  width: 60%;
-  height: 55%;
-  pointer-events: none;
-  transform: translateX(-50%);
-  background: radial-gradient(closest-side, rgba(74, 222, 128, 0.16), transparent);
-}
-.about-final__inner {
-  position: relative;
-  z-index: 1;
-}
-/* Type comes from .kx-editorial; only the local colour + measure live here. */
-.about-final__title {
-  max-width: 20ch;
-  margin: 0 auto;
-  font-size: calc(var(--kx-t-editorial) * 0.7);
-  color: #0f172a;
-}
-.dark .about-final__title {
-  color: #fff;
-}
-.about-final__sub {
-  max-width: 32rem;
-  margin: clamp(1rem, 1.8vw, 1.5rem) auto 0;
-  color: rgba(15, 23, 42, 0.55);
-  font-size: clamp(0.88rem, 1vw, 0.95rem);
-  font-weight: 500;
-  line-height: 1.65;
-  text-wrap: balance;
-}
-.dark .about-final__sub {
-  color: rgba(255, 255, 255, 0.5);
-}
-.about-final__cta { margin-top: clamp(1.4rem, 2.4vw, 2.1rem); }
-.about-final__artwrap {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  transform-origin: 50% 0;
-}
-@keyframes about-final-art-in {
-  from { opacity: 0; transform: translate3d(0, -34px, 0) scale(0.72); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes about-final-float {
-  0%, 100% { transform: translate(-50%, -37%); }
-  50% { transform: translate(-50%, -43%); }
-}
-
-@media (max-width: 639px) {
-  .about-final__card { padding-top: 7.5rem; }
-  .about-final__title { max-width: 100%; }
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .about-final__art { animation: none; }
-  .about-final__btn:hover { transform: none; }
   .km-line {
     animation: none !important;
   }
@@ -4261,34 +3788,6 @@ html:not(.dark) .about-hero__ring--dashed {
     timeline-scope: --about-hero;
   }
   .about-hero .kx-sd-drift { animation-timeline: --about-hero; }
-
-  /* The closing section arrives in four beats on one timeline: the artwork
-     drops in and grows, then the title, the line and the button rise one
-     after another. The artwork wrapper carries the entrance because the
-     picture itself already animates its float and hover. */
-  .about-final {
-    view-timeline: --about-final block;
-    timeline-scope: --about-final;
-  }
-  .about-final__in {
-    animation: kx-sd-rise 1ms cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-timeline: --about-final;
-    animation-range: entry 12% entry 70%;
-  }
-  .about-final__card.about-final__in {
-    animation-name: kx-sd-pop;
-    animation-range: entry 4% entry 56%;
-  }
-  .about-final__artwrap.about-final__in {
-    animation-name: about-final-art-in;
-    animation-range: entry 10% entry 70%;
-  }
-  .about-final__title.about-final__in { animation-range: entry 22% entry 78%; }
-  .about-final__sub.about-final__in { animation-range: entry 32% entry 86%; }
-  .about-final__cta.about-final__in { animation-range: entry 42% entry 94%; }
-  @media (prefers-reduced-motion: reduce) {
-    .about-final .about-final__in { animation: none; }
-  }
 
   /* Children of a stagger parent start a little later than the one above, so
      a row of cards arrives in order as the section climbs. */
@@ -4649,8 +4148,6 @@ html:not(.dark) .about-hero__ring--dashed {
   .about-matchboard__panel:not([data-km-scales="on"]) {
     animation: fishScaleMove 1.9s linear infinite;
   }
-  /* Snappier icon flip on touch - matches the scroll driver's pace. */
-  .wkm-icon { transition-duration: 0.3s; }
 }
 
 /* ===========================================================================
@@ -8585,8 +8082,6 @@ html:not(.dark) .about-hero__ring--dashed {
 .pk-danger__hint { margin: 0; flex: 1; min-width: 180px; font-size: 0.72rem; color: var(--pk-faint); }
 
 /* ---- the overview's story strip ---------------------------------------- */
-@media (max-width: 1200px) {
-}
 @media (max-width: 1060px) {
   .pk-sidewrap, .pk-foot, .pk-pagehead__loc { display: none; }
   .pk-pagehead__bell:not(.is-phone) { display: none; }
@@ -9271,8 +8766,6 @@ select.pk-input { appearance: auto; }
 .pk-pitch__foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.7rem 0.8rem; }
 .pk-pitch__foot span:first-child { font-size: 0.72rem; color: var(--pk-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pk-pitch__foot span:last-child { font-size: 0.72rem; font-weight: 700; color: var(--pk-green); white-space: nowrap; }
-
-@media (max-width: 1200px) {}
 @media (max-width: 1000px) {
   .pk-cal__grid { grid-template-columns: 1fr; }
   .pk-cal__week { overflow-x: auto; }
@@ -9283,7 +8776,6 @@ select.pk-input { appearance: auto; }
   .pk-table--games .pk-table__row,
   .pk-table--pay .pk-table__row { grid-template-columns: 1fr 1fr; }
 }
-@media (max-width: 640px) {}
 @media (prefers-reduced-motion: reduce) {
   .pk-sheet,
   .pk-sheet__row,
@@ -9463,15 +8955,18 @@ html:not(.dark) .km-fields-ctas .km-btn-split-ghost:hover { border-color: rgba(1
   margin-right: 2px;
 }
 .dark .gnav-link.gnav-link[data-active],
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link.gnav-link[data-active] {
+body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link.gnav-link[data-active],
+body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .gnav-link.gnav-link[data-active] {
   color: var(--km-green);
   background: rgba(58, 233, 109, 0.1);
   border-color: rgba(58, 233, 109, 0.45);
 }
 .dark .gnav-link.gnav-link:hover,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link.gnav-link:hover { color: var(--km-text); background: rgba(255, 255, 255, 0.05); }
+body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link.gnav-link:hover,
+body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .gnav-link.gnav-link:hover { color: var(--km-text); background: rgba(255, 255, 255, 0.05); }
 .dark .gnav-link.gnav-link[data-active]:hover,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link.gnav-link[data-active]:hover { color: var(--km-green); background: rgba(58, 233, 109, 0.1); }
+body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link.gnav-link[data-active]:hover,
+body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .gnav-link.gnav-link[data-active]:hover { color: var(--km-green); background: rgba(58, 233, 109, 0.1); }
 
 .site-nav-gothic.site-nav-gothic {
   font-family: var(--font-archivo), system-ui, sans-serif;
@@ -9494,9 +8989,11 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav-link.gnav-
 .site-nav-auth-link.site-nav-auth-link svg { display: none; }
 .site-nav-auth-link.site-nav-auth-link:hover { background: transparent; color: #15803d; border-bottom-color: #15803d; transform: none; }
 .dark .site-nav-auth-link.site-nav-auth-link,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-auth-link.site-nav-auth-link { border-bottom-color: rgba(255, 255, 255, 0.3); }
+body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-auth-link.site-nav-auth-link,
+body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .site-nav-auth-link.site-nav-auth-link { border-bottom-color: rgba(255, 255, 255, 0.3); }
 .dark .site-nav-auth-link.site-nav-auth-link:hover,
-body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-auth-link.site-nav-auth-link:hover { background: transparent; color: var(--km-green); border-bottom-color: var(--km-green); }
+body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-auth-link.site-nav-auth-link:hover,
+body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .site-nav-auth-link.site-nav-auth-link:hover { background: transparent; color: var(--km-green); border-bottom-color: var(--km-green); }
 
 .site-nav-cta.site-nav-cta {
   height: auto;
@@ -9512,9 +9009,300 @@ body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-nav-auth-l
 .site-nav-end { gap: 0.9rem; }
 /* The brand, the language pill, the theme switch and the menu button do not
    fit side by side under 400px; the mark alone carries the brand there. */
-@media (max-width: 400px) {
+@media (max-width: 340px) {
   .site-nav-word { display: none; }
+}
+/* The header slots (site-header.tsx, one in each layout's actions). Empty
+   on most pages. The fields page puts a search icon there once its hero
+   search has scrolled away, opening into a field; while that field is open on a phone the brand and the
+   actions shrink so it fits from 320px up. */
+.site-nav-slot { display: none; }
+.site-nav-slot:not(:empty) { display: flex; align-items: center; }
+@media (max-width: 639px) {
+  .site-nav-end:has(.site-nav-slot [data-open]) { flex: 1 1 auto; min-width: 0; }
+  .site-nav-slot:has([data-open]) { flex: 1 1 auto; min-width: 2.5rem; }
+  .site-nav-shell:has(.site-nav-slot [data-open]) { gap: 0.45rem; }
+  .site-nav-shell:has(.site-nav-slot [data-open]) .site-nav-logo svg { width: 2rem; height: 2rem; }
+  .site-nav-shell:has(.site-nav-slot [data-open]) .site-nav-word { display: none; }
+  .site-nav-shell:has(.site-nav-slot [data-open]) .site-nav-end { gap: 0.35rem; }
+  .site-nav-shell:has(.site-nav-slot [data-open]) .site-nav-cta--compact.site-nav-cta--compact {
+    height: 2.25rem;
+    padding-inline: 0.7rem;
+    font-size: 11px;
+  }
+  .site-nav-shell:has(.site-nav-slot [data-open]) .site-nav-cta--compact svg { display: none; }
+  .site-nav-shell:has(.site-nav-slot [data-open]) .site-nav-menu-button { width: 2.25rem; height: 2.25rem; }
+}
+@media (max-width: 359px) {
+  .site-nav-shell:has(.site-nav-slot [data-open]) .site-nav-cta--compact.site-nav-cta--compact {
+    padding-inline: 0.55rem;
+    letter-spacing: 0.04em;
+  }
+}
+/* The fields page hides the header on the way down and brings it back on
+   the way up (fields-guest.tsx sets body[data-nav-hidden]). */
+.site-header {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+body[data-nav-hidden] .site-header {
+  transform: translateY(-100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header { transition: none; }
+}
+@media (max-width: 1023px) {
   .site-nav-end { gap: 0.5rem; }
+  .site-nav-cta--compact.site-nav-cta--compact {
+    height: 2.45rem;
+    gap: 0.4rem;
+    padding-inline: 0.95rem;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+/* The dark mode row in the phone menu: a small track whose knob slides over
+   when the theme is dark. */
+.site-nav-switch {
+  position: relative;
+  width: 2.4rem;
+  height: 1.4rem;
+  margin-left: auto;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.16);
+  transition: background-color 0.25s ease;
+}
+.site-nav-switch::after {
+  content: "";
+  position: absolute;
+  top: 0.2rem;
+  left: 0.2rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.dark .site-nav-switch { background: #16a34a; }
+.dark .site-nav-switch::after { transform: translateX(1rem); }
+
+/* Guest tab bar (components/guest-tab-bar.tsx): below 1024px a guest's four
+   pages and the menu sit in a bar docked to the foot of the screen, full
+   width like a native app's, each an icon over a block letter name in the
+   header links' Archivo. It pads under itself for the home indicator.
+   --gtab-room is the height it keeps clear (the landing hero and deck read
+   it). */
+.gtab,
+.gtab-room { display: none; }
+@media (max-width: 1023px) {
+  body:has(.gtab) { --gtab-room: calc(3.6rem + 1px + env(safe-area-inset-bottom)); }
+  .gtab-room {
+    display: block;
+    height: var(--gtab-room);
+    background: #080d18;
+  }
+  .gtab-room[data-tone="support"] { background: #04060f; }
+  .gtab {
+    display: block;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 45;
+  }
+}
+.gtab-bar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: 3.6rem;
+  padding-bottom: env(safe-area-inset-bottom);
+  box-sizing: content-box;
+  border-top: 1px solid rgba(15, 23, 42, 0.1);
+  background: #ffffff;
+}
+.dark .gtab-bar {
+  border-top-color: rgba(255, 255, 255, 0.08);
+  background: #0b1018;
+}
+.gtab-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-width: 0;
+  color: #64748b;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s ease;
+}
+.gtab-link svg {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  stroke-width: 1.9;
+  transition: scale 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gtab-link[data-active],
+.gtab-menu-btn[aria-expanded="true"] { color: #0b1220; }
+.gtab-link[data-active] svg { stroke-width: 2.4; color: #16a34a; }
+.dark .gtab-link { color: rgba(233, 240, 242, 0.62); }
+.dark .gtab-link[data-active],
+.dark .gtab-menu-btn[aria-expanded="true"] { color: #f8fafc; }
+.dark .gtab-link[data-active] svg { color: #4ade80; }
+.gtab-link:active svg { scale: 0.88; }
+.gtab-link:focus-visible {
+  outline: 2px solid #16a34a;
+  outline-offset: -4px;
+  border-radius: 0.75rem;
+}
+.gtab-menu {
+  position: absolute;
+  right: 0.75rem;
+  bottom: calc(100% + 0.6rem);
+  display: grid;
+  gap: 0.4rem;
+  width: min(17rem, 100%);
+  padding: 0.7rem;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  border-radius: 1.6rem;
+  background: #dfe4e2;
+  color: #111827;
+  box-shadow: 0 24px 48px -24px rgba(15, 23, 42, 0.7);
+  opacity: 0;
+  translate: 0 0.6rem;
+  scale: 0.97;
+  transform-origin: bottom right;
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    translate 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    scale 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gtab-menu[data-open] {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  pointer-events: auto;
+}
+.dark .gtab-menu {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: #070b0e;
+  color: #f8fafc;
+  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.95);
+}
+.gtab-menu .site-nav-mobile-link:focus-visible {
+  outline: 2px solid #16a34a;
+  outline-offset: 2px;
+}
+/* The menu speaks the tab bar's block letters. */
+.gtab-menu .site-nav-mobile-link {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.gtab-theme {
+  display: flex;
+  justify-content: center;
+  padding-top: 0.4rem;
+}
+/* Day and night switch: two painted skies crossfade under a knob that slides
+   from sun to moon. Its colours are the picture's own, the same in both
+   themes. */
+.daynight {
+  position: relative;
+  width: 6.25rem;
+  height: 2.6rem;
+  overflow: hidden;
+  border-radius: 999px;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.25),
+    0 1px 0 rgba(255, 255, 255, 0.5);
+  -webkit-tap-highlight-color: transparent;
+}
+.daynight:focus-visible {
+  outline: 2px solid #16a34a;
+  outline-offset: 3px;
+}
+.daynight__sky {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.5s ease;
+}
+.daynight__sky svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.daynight__sky--day {
+  background:
+    radial-gradient(circle at 1.3rem 50%,
+      rgba(255, 255, 255, 0.16) 0 1.85rem,
+      rgba(255, 255, 255, 0.1) 1.85rem 2.6rem,
+      rgba(255, 255, 255, 0.05) 2.6rem 3.4rem,
+      transparent 3.4rem),
+    #4fb3d9;
+}
+.daynight__sky--night {
+  opacity: 0;
+  background:
+    radial-gradient(circle at calc(100% - 1.3rem) 50%,
+      rgba(148, 163, 200, 0.24) 0 1.85rem,
+      rgba(148, 163, 200, 0.15) 1.85rem 2.6rem,
+      rgba(148, 163, 200, 0.08) 2.6rem 3.4rem,
+      transparent 3.4rem),
+    #0b1b45;
+}
+.daynight[aria-checked="true"] .daynight__sky--day { opacity: 0; }
+.daynight[aria-checked="true"] .daynight__sky--night { opacity: 1; }
+.daynight__knob {
+  position: absolute;
+  top: 0.25rem;
+  left: 0.25rem;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: #f6c43f;
+  box-shadow:
+    inset -2px -3px 0 rgba(150, 100, 0, 0.18),
+    0 2px 5px rgba(0, 0, 0, 0.35);
+  transition:
+    translate 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.4s ease;
+}
+.daynight[aria-checked="true"] .daynight__knob {
+  translate: 3.65rem 0;
+  background: #dde2e8;
+  box-shadow:
+    inset -2px -3px 0 rgba(15, 23, 42, 0.14),
+    0 2px 5px rgba(0, 0, 0, 0.45);
+}
+/* Craters, shown only on the moon. */
+.daynight__knob span {
+  position: absolute;
+  border-radius: 50%;
+  background: #8ea3ba;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.daynight__knob span:nth-child(1) { left: 22%; top: 40%; width: 34%; height: 34%; }
+.daynight__knob span:nth-child(2) { left: 60%; top: 48%; width: 26%; height: 26%; }
+.daynight__knob span:nth-child(3) { left: 50%; top: 16%; width: 16%; height: 16%; }
+.daynight[aria-checked="true"] .daynight__knob span { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .daynight__sky,
+  .daynight__knob,
+  .daynight__knob span { transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gtab-link,
+  .gtab-link svg,
+  .gtab-menu { transition: none; }
 }
 
 /* =========================================================================
@@ -10077,4 +9865,12 @@ html:not(.dark) .fo-controls .pk-themeswitch__half:first-child,
   .pk-net__pending > .flex-1 { flex-basis: calc(100% - 52px); }
   .pk-net__pending > .pk-btn { margin-left: 52px; }
   .pk-net__pending > .pk-btn + .pk-btn { margin-left: 0; }
+}
+
+/* The theme toggle's reveal (components/site-controls.tsx) draws its own clip,
+   so the default crossfade stands down while it runs. */
+:root[data-theme-sweep]::view-transition-old(root),
+:root[data-theme-sweep]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }

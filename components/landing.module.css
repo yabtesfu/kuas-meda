@@ -1,0 +1,3677 @@
+/* The landing page. Its own canvas: white and ink navy, with --km-* tokens
+   for each theme. Photography crossfades with the theme; colours swap at once. */
+
+.root {
+  --km-bg: #fff;
+  --km-card: #fff;
+  --km-soft: #f1f4f2;
+  --km-soft-hover: #e6ece8;
+  --km-ink: #0b1220;
+  --km-ink-2: #475569;
+  --km-muted: #64748b;
+  --km-deep: #052e16;
+  --km-line: hsl(var(--border));
+  --km-line-strong: rgba(11, 18, 32, 0.28);
+  --km-stage-base: #1f9a4d;
+  --km-stage-bg:
+    radial-gradient(55% 50% at 10% 5%, rgba(217, 249, 157, 0.6), transparent 70%),
+    radial-gradient(55% 50% at 95% 95%, rgba(45, 212, 191, 0.5), transparent 70%),
+    linear-gradient(160deg, #4cc777 0%, #24a456 40%, #178a45 72%, #12806a 100%);
+  --km-stage-vig: rgba(5, 46, 22, 0.28);
+  --km-glass: rgba(255, 255, 255, 0.8);
+  --km-flow-op: 0.75;
+  --km-pitch-line: rgba(255, 255, 255, 0.16);
+  --km-ripple-a: rgba(255, 255, 255, 0.18);
+  --km-ripple-b: rgba(217, 249, 157, 0.2);
+  --km-sheen: rgba(255, 255, 255, 0.2);
+  --km-pulse: rgba(255, 255, 255, 0.4);
+  --km-glow-border: rgba(34, 197, 94, 0.55);
+  --km-glow-shadow: 0 0 0 4px rgba(134, 239, 172, 0.28), 0 0 44px -8px rgba(74, 222, 128, 0.55),
+    0 30px 60px -30px rgba(22, 163, 74, 0.35);
+  --km-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --km-fade: cubic-bezier(0.45, 0, 0.2, 1);
+  --km-display: var(--font-walpay), var(--font-stack-heavy);
+
+  position: relative;
+  overflow-x: clip;
+  background: var(--km-bg);
+  color: var(--km-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+:global(.dark) .root {
+  --km-bg: #070c10;
+  --km-card: #0f1720;
+  --km-soft: #1a2430;
+  --km-soft-hover: #243040;
+  --km-ink: #e9f0f2;
+  --km-ink-2: #b6c2c9;
+  --km-muted: #8b9aa4;
+  --km-deep: #86efac;
+  --km-line: #243040;
+  --km-line-strong: rgba(233, 240, 242, 0.32);
+  --km-stage-base: #062418;
+  --km-stage-bg: linear-gradient(165deg, #062a1c 0%, #0a3d2b 50%, #083a3c 100%);
+  --km-stage-vig: rgba(3, 7, 10, 0.55);
+  --km-glass: rgba(15, 23, 32, 0.8);
+  --km-flow-op: 0.85;
+  --km-ripple-a: rgba(134, 239, 172, 0.14);
+  --km-ripple-b: rgba(94, 234, 212, 0.1);
+  --km-sheen: rgba(134, 239, 172, 0.07);
+  --km-pulse: rgba(134, 239, 172, 0.22);
+  --km-pitch-line: rgba(255, 255, 255, 0.07);
+  --km-glow-border: rgba(34, 197, 94, 0.35);
+  --km-glow-shadow: 0 0 0 4px rgba(20, 83, 45, 0.45), 0 0 46px -6px rgba(22, 101, 52, 0.65),
+    0 30px 60px -30px rgba(0, 0, 0, 0.8);
+}
+
+.root :where(a, button):focus-visible {
+  outline: 2px solid #16a34a;
+  outline-offset: 2px;
+}
+
+.root svg {
+  flex: none;
+}
+
+.cover {
+  object-fit: cover;
+}
+
+.muted {
+  color: var(--km-muted);
+}
+
+.label {
+  font-size: 0.85rem;
+  color: var(--km-ink-2);
+}
+
+.display {
+  margin: 0;
+  font-family: var(--km-display);
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.display > span {
+  display: block;
+}
+
+/* Hero -------------------------------------------------------------------- */
+
+/* Four layers: the photos (0), the headline (1), the people cut from the same
+   photos by their masks (2), then the lead, buttons and dashes (3). Darker at
+   the top for the header and at the foot for the buttons, with a soft pool
+   behind the title; the overlay rides inside each slide's background so the
+   people copy carries it too. */
+.hero {
+  --grad-from: #fbfcfd;
+  --grad-to: #c2d0d5;
+  --ink-soft: rgba(233, 240, 242, 0.76);
+  /* Light: bright and clear. A white soft light layer lifts the photo's
+     brightness and colour, and only a light shade sits under the type. */
+  --hero-overlay:
+    radial-gradient(60% 42% at 50% 44%, rgba(7, 12, 16, 0.22), transparent 72%),
+    linear-gradient(180deg, rgba(7, 12, 16, 0.4) 0%, rgba(7, 12, 16, 0.05) 34%, rgba(7, 12, 16, 0.1) 62%, rgba(7, 12, 16, 0.5) 100%),
+    linear-gradient(rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.34));
+  --hero-blend: normal, normal, soft-light, normal;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #070c10;
+  color: #f4f8fc;
+  /* Tuck under the sticky site header so the photo runs to the very top. */
+  margin-top: -5.3rem;
+  /* On a phone the hero leaves the bottom of the first screen to the folded
+     entry cards. The copy centres in what is left and the buttons and slide
+     dashes stand on its floor. */
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - 12.5rem - var(--gtab-room, 0px));
+  padding: 6.8rem 1.25rem 2.75rem;
+}
+
+:global(.dark) .hero {
+  --grad-from: #ffffff;
+  --grad-to: #cfe6da;
+  --ink-soft: rgba(199, 211, 216, 0.72);
+  /* Dark: deeper and cool, a night blue over the photo. */
+  --hero-overlay:
+    linear-gradient(180deg, rgba(14, 30, 58, 0.24), rgba(14, 30, 58, 0.24)),
+    radial-gradient(60% 46% at 50% 40%, rgba(7, 12, 16, 0.48), transparent 72%),
+    linear-gradient(180deg, rgba(7, 12, 16, 0.72) 0%, rgba(7, 12, 16, 0.38) 34%, rgba(7, 12, 16, 0.48) 62%, rgba(7, 12, 16, 0.9) 100%);
+  --hero-blend: normal;
+  color: #dbe4ea;
+}
+
+.heroStage,
+.heroPeople {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.heroStage {
+  z-index: 0;
+}
+
+.heroPeople {
+  z-index: 2;
+}
+
+.heroPhotos {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+/* landing-hero.tsx sets --photo and --mask by the hero's measured size. The
+   photo and its mask share background and mask size and position at every
+   width, so the two never drift apart. */
+.heroSlide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-image: var(--hero-overlay), var(--photo);
+  background-blend-mode: var(--hero-blend);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: opacity 1.6s ease;
+}
+
+.heroPerson {
+  -webkit-mask-image: var(--mask);
+  mask-image: var(--mask);
+  -webkit-mask-size: cover;
+  mask-size: cover;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.heroPerson:not([data-mask]) {
+  display: none;
+}
+
+.heroSlide[data-on] {
+  opacity: 1;
+}
+
+.heroCopy {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  max-width: 100rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 2.4vh, 1.8rem);
+  text-align: center;
+}
+
+/* The hero alone keeps Anton (the user's choice, 2026-11-18); every other
+   landing title is Walpay. */
+.heroTitle {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-family: var(--font-anton), system-ui, sans-serif;
+  font-weight: 400;
+  font-size: clamp(2.7rem, 10.4vw, 11rem);
+  line-height: 0.86;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  will-change: translate, opacity;
+  animation: km-rise 0.9s var(--km-ease) backwards;
+}
+
+.heroTitle [lang] > span {
+  display: block;
+}
+
+/* Light: white into cool grey over a flat pitch green, with a soft shadow on
+   the bright photos. Dark: white over a green that deepens to pitch green,
+   edged in a dark green halo so it never sinks into a night photo. */
+:global(html:not(.dark)) .heroTitle {
+  filter: drop-shadow(0 3px 18px rgba(7, 12, 16, 0.38));
+}
+
+:global(.dark) .heroTitle {
+  filter: drop-shadow(0 0 2px rgba(3, 32, 16, 0.95)) drop-shadow(0 6px 24px rgba(2, 24, 12, 0.85));
+}
+
+/* White into cool grey down the letters in light, into pale mint in dark. */
+.heroTitle [lang] > span:first-child {
+  background: linear-gradient(180deg, var(--grad-from) 28%, var(--grad-to) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.heroTitle [lang] > span + span {
+  color: #22c55e;
+}
+
+:global(.dark) .heroTitle [lang] > span + span {
+  background: linear-gradient(180deg, #86efac 0%, #22c55e 55%, #15803d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.heroSub {
+  position: relative;
+  z-index: 3;
+  margin: 0;
+  max-width: 62ch;
+  color: rgba(255, 255, 255, 0.96);
+  font-size: clamp(0.8rem, 1.05vw, 1rem);
+  font-weight: 500;
+  line-height: 1.75;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  text-shadow: 0 1px 10px rgba(7, 12, 16, 0.6);
+  animation: km-rise 0.9s var(--km-ease) 0.14s backwards;
+}
+
+.heroFloor {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1rem, 2.4vh, 1.6rem);
+  margin-top: clamp(1.5rem, 4vh, 3rem);
+}
+
+.heroBtns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  animation: km-rise 0.9s var(--km-ease) 0.3s backwards;
+}
+
+.heroPrimary,
+.heroGhost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 16px 30px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.3s ease,
+    translate 0.25s var(--km-ease),
+    scale 0.25s var(--km-ease);
+}
+
+.heroPrimary {
+  background: linear-gradient(180deg, #fbfcfd, #dfe7ea);
+  color: #0b1220;
+}
+
+:global(.dark) .heroPrimary {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: linear-gradient(180deg, #1a2540, #111a2e);
+  color: #e9f0f2;
+}
+
+.heroGhost {
+  border-color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+}
+
+:global(.dark) .heroGhost {
+  border-color: var(--ink-soft);
+  background: transparent;
+}
+
+.heroPrimary:active,
+.heroGhost:active {
+  scale: 0.98;
+}
+
+.heroDots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: km-rise 0.9s var(--km-ease) 0.42s backwards;
+}
+
+/* A 4px dash drawn inside a 24px tall tap target. */
+.heroDot {
+  width: 22px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.25)) center / 100% 4px no-repeat;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: width 0.4s ease;
+}
+
+.heroDot[aria-current="true"] {
+  width: 34px;
+  background-image: linear-gradient(#22c55e, #22c55e);
+}
+
+.heroDot:focus-visible {
+  outline: 2px solid #22c55e;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .heroPrimary:hover {
+    background: #22c55e;
+    color: #fff;
+    translate: 0 -2px;
+    box-shadow: 0 14px 34px -14px rgba(34, 197, 94, 0.7);
+  }
+  .heroGhost:hover {
+    border-color: #22c55e;
+    color: #4ade80;
+    translate: 0 -2px;
+    box-shadow:
+      0 0 0 1px rgba(34, 197, 94, 0.25),
+      0 14px 34px -16px rgba(34, 197, 94, 0.6);
+  }
+}
+
+/* On a phone the title runs inline and wraps to three lines (YOUR NEXT,
+   GAME STARTS, RIGHT HERE), sized so GAME STARTS fills the width, and the
+   button pair stacks full width under the copy. */
+@media (max-width: 640px) {
+  .hero {
+    padding-inline: 0.75rem;
+  }
+  .heroTitle {
+    font-size: 17.6vw;
+  }
+  .heroTitle [lang] > span {
+    display: inline;
+  }
+  .heroSub {
+    letter-spacing: 0.1em;
+  }
+  .heroFloor {
+    align-self: stretch;
+  }
+  .heroBtns {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .heroPrimary,
+  .heroGhost {
+    width: min(100%, 20rem);
+    padding: 15px 24px;
+  }
+}
+
+@media (min-width: 760px) {
+  /* The floor stands clear of the entry cards that rise over the hero's
+     bottom edge. */
+  .hero {
+    min-height: max(100svh, 40rem);
+    padding: 7rem clamp(1rem, 4vw, 3rem) calc(clamp(1.4rem, 3.6vh, 2.4rem) + 3.5rem);
+  }
+}
+
+/* Entry cards ------------------------------------------------------------- */
+
+/* The three cards sit on a 375 / 514 / 375 grid whose first row lines the
+   three heads up; the navy fields card runs on past the side cards. Light
+   follows the user's bright template (2026-11-18): deep green and plum side
+   cards over their full colour day photos, a lit corner with pitch lines on
+   every card top, and a striped pitch banner on the fields card. Dark keeps
+   the slate and rose template (2026-11-14) in Inter. Past 960px the sizes
+   follow the row's width (cqw of .entry), as the templates scale their
+   1300px layout. */
+.entry {
+  position: relative;
+  z-index: 2;
+  container-type: inline-size;
+  margin-top: clamp(-3.5rem, -4vw, -1.5rem);
+  padding: 0 clamp(1rem, 3vw, 2rem) clamp(0.5rem, 1.5vw, 1.25rem);
+}
+
+:global(.dark) .entry {
+  font-family: var(--font-heavy), system-ui, sans-serif;
+}
+
+.entryRow {
+  max-width: 30rem;
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The fields card rises first and the side cards follow it. */
+.rise {
+  animation: km-card-rise 1.3s cubic-bezier(0.22, 1.2, 0.36, 1) 0.1s backwards;
+}
+
+.riseLeft {
+  animation-delay: 0.28s;
+}
+
+.riseRight {
+  animation-delay: 0.4s;
+}
+
+.entry[data-wait] .rise {
+  animation-play-state: paused;
+}
+
+:global(html:not(.dark)) .darkOnly,
+:global(.dark) .lightOnly {
+  display: none;
+}
+
+.side {
+  --ink: #fff;
+  --sub: #fff;
+  --on-hue: #12141a;
+  --pill-bg: color-mix(in srgb, rgb(var(--card-bg)) 80%, #fff);
+  --pill-ink: #fff;
+  --tag-bg: color-mix(in srgb, rgb(var(--card-bg)) 62%, #000);
+  --tag-ink: var(--hue);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  text-decoration: none;
+  color: var(--ink);
+  background: rgb(var(--card-bg));
+  box-shadow: 0 34px 60px -34px rgba(11, 18, 32, 0.6);
+}
+
+/* --glow lights the top left corner and --art draws the pitch lines in the
+   top right (.fx). */
+/* The light play card wears the navy, sky and penalty box lines the
+   fields card's head had. */
+.sidePlay {
+  --card-bg: 11, 18, 32;
+  --hue: #7dd4f5;
+  --glow: #1d6f93;
+  --art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' %3E%3Cg fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M24 0V96H176V0'/%3E%3Cpath d='M66 0V36H134V0'/%3E%3Cpath d='M68 96A36 36 0 0 0 132 96'/%3E%3Cpath d='M0 150H200'/%3E%3Cpath d='M60 150A40 40 0 0 1 140 150'/%3E%3C/g%3E%3Ccircle cx='100' cy='64' r='4'/%3E%3C/svg%3E");
+}
+
+.sideManage {
+  --card-bg: 44, 14, 37;
+  --hue: #ff9fb8;
+  --glow: #c73a68;
+  --art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' %3E%3Cg fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M200 46A46 46 0 0 1 154 0'/%3E%3Cpath d='M200 104A104 104 0 0 1 96 0'/%3E%3Cpath d='M200 162A162 162 0 0 1 38 0'/%3E%3Cpath d='M0 196H200'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* In light the side card's day photo, in full colour (bake-bright.cjs in the
+   backup folder), fills the lower part of the card and melts into the card
+   colour under the head. */
+.sideBg {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: 80%;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.5) 22%, #000 44%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.5) 22%, #000 44%);
+  transition: opacity 0.5s ease;
+}
+
+.sideBg img {
+  object-position: 50% 100%;
+}
+
+.sideBg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(var(--card-bg), 0.72) 0%, rgba(var(--card-bg), 0) 34%);
+}
+
+.fx {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 300px;
+  overflow: hidden;
+  border-radius: 24px 24px 0 0;
+  pointer-events: none;
+  background:
+    radial-gradient(48% 62% at 4% 0%, color-mix(in srgb, var(--glow) 42%, transparent), transparent 72%),
+    radial-gradient(42% 58% at 100% 12%, color-mix(in srgb, var(--hue) 13%, transparent), transparent 72%);
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
+  mask-image: linear-gradient(180deg, #000 55%, transparent);
+}
+
+.fx::before {
+  content: "";
+  position: absolute;
+  right: -92px;
+  top: -44px;
+  width: 250px;
+  height: 250px;
+  background: var(--hue);
+  opacity: 0.2;
+  -webkit-mask: var(--art) center / contain no-repeat, linear-gradient(100deg, transparent 22%, #000 78%);
+  -webkit-mask-composite: source-in;
+  mask: var(--art) center / contain no-repeat, linear-gradient(100deg, transparent 22%, #000 78%);
+  mask-composite: intersect;
+}
+
+.sideManage .fx::before {
+  right: -30px;
+  top: -40px;
+}
+
+.sidePlay .fx::before {
+  right: -58px;
+  top: -8px;
+  width: 236px;
+  height: 236px;
+}
+
+.fx::after,
+.pitchBand::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29' opacity='.5'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.5;
+}
+
+:global(.dark) .sideBg {
+  opacity: 0;
+}
+
+:global(.dark) .fx {
+  display: none;
+}
+
+:global(.dark) .side {
+  --ink: #fff;
+  --sub: rgba(255, 255, 255, 0.96);
+  --on-hue: #12141a;
+  --pill-bg: color-mix(in srgb, rgb(var(--card-bg)) 88%, #fff);
+  --pill-ink: #fff;
+  --tag-bg: var(--pill-bg);
+  --tag-ink: var(--hue);
+  box-shadow: none;
+}
+
+:global(.dark) .sidePlay {
+  --card-bg: 23, 28, 38;
+  --hue: #c9d3e3;
+}
+
+:global(.dark) .sideManage {
+  --card-bg: 36, 20, 31;
+  --hue: #ff9fb8;
+}
+
+:global(.dark) .side::after,
+:global(.dark) .mid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border-radius: inherit;
+  background: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+}
+
+.sideCopy {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 12px;
+  padding: 24px 24px 18px;
+}
+
+.sideTitle {
+  margin: 0;
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--hue);
+}
+
+.sideText {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.42;
+  color: var(--sub);
+}
+
+:global(.dark) .sideTitle {
+  font-size: 1.5rem;
+}
+
+/* The cards' actions: full width pills in block letters, tinted with the
+   card's own hue so they sit in the card rather than on it. */
+.cardBtn {
+  justify-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 52px;
+  margin-top: 4px;
+  padding: 0 1.4em;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--hue) 34%, transparent);
+  background: color-mix(in srgb, var(--hue) 14%, transparent);
+  color: var(--hue);
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    translate 0.25s var(--km-ease),
+    scale 0.2s var(--km-ease);
+}
+
+.cardBtn svg {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  stroke-width: 2.2;
+}
+
+.cardBtn:active {
+  scale: 0.98;
+}
+
+.cardBtn:focus-visible {
+  outline: 2px solid #16a34a;
+  outline-offset: 3px;
+}
+
+/* The box the players and the fill pill are placed in. In dark it holds the
+   night photo, graded to the card's hue (bake.cjs in the backup folder) and
+   faded up into the card. */
+.photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 748 / 680;
+  container-type: inline-size;
+}
+
+.nightOnly {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+/* Starts a pixel above the photo so a scaled card never shows the photo's
+   antialiased top edge. */
+.photoFade {
+  position: absolute;
+  inset: -1px 0 0;
+  opacity: 0;
+  background:
+    linear-gradient(180deg, rgb(var(--card-bg)) 0%, rgba(var(--card-bg), 0.62) 15%, rgba(var(--card-bg), 0) 44%),
+    linear-gradient(0deg, rgba(var(--card-bg), 0.78) 0%, rgba(var(--card-bg), 0) 36%);
+}
+
+:global(.dark) .nightOnly,
+:global(.dark) .photoFade {
+  opacity: 1;
+}
+
+/* In light the play card holds the globe (play-globe.webp, its sphere
+   310px across at 360, 230) in the middle of its lower half, with the
+   players across its middle in a gentle arc, the outer ones smaller, as if
+   standing round its curve. In dark they stand in a row at the foot of the
+   night photo. --row is the height of the row's centre above the box's
+   foot; --k is 1 for the centre player and 0 at either end. */
+.sidePlay {
+  --row: 50%;
+  --dip: 5cqw;
+  --shrink: 0.16;
+}
+
+:global(.dark) .sidePlay {
+  --row: 14.97cqw;
+  --dip: 0cqw;
+  --shrink: 0;
+}
+
+/* --gw is the image's width; its sphere sits at 51.4% across and 33.9% of
+   that width above the image's foot, level with the row. */
+.globe {
+  --gw: min(145cqw, 190cqh);
+  position: absolute;
+  left: calc(50cqw - var(--gw) * 0.514);
+  bottom: calc(var(--row) - var(--gw) * 0.339);
+  width: var(--gw);
+  aspect-ratio: 700 / 467;
+}
+
+.globe::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(24% 36% at 51.4% 49.3%, color-mix(in srgb, var(--glow) 55%, transparent), transparent 72%);
+}
+
+.avatar,
+.role {
+  --k: calc(1 - (var(--i) - 3) * (var(--i) - 3) / 9);
+  --y: calc(var(--row) + var(--dip) / 2 - var(--dip) * var(--k));
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, 50%) scale(calc(1 - var(--shrink) * (1 - var(--k))));
+}
+
+.avatar {
+  z-index: 1;
+  left: calc((17.31 + var(--i) * 10.93) * 1cqw);
+  bottom: var(--y);
+  width: 14.84cqw;
+  overflow: hidden;
+  border: 0.78cqw solid rgb(var(--card-bg));
+  background: #222;
+}
+
+.avatarLead {
+  z-index: 3;
+  width: 17.65cqw;
+}
+
+.role {
+  z-index: 2;
+  left: calc((21.92 + var(--i) * 10.93) * 1cqw);
+  bottom: calc(var(--y) - 4.81cqw);
+  width: 6.9cqw;
+  display: grid;
+  place-items: center;
+  background: var(--hue);
+  color: var(--on-hue);
+  box-shadow: 0 0 0 0.55cqw rgb(var(--card-bg));
+  font-size: 2.55cqw;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.roleOver {
+  z-index: 4;
+}
+
+.roleLead {
+  z-index: 4;
+  left: 55.45cqw;
+  bottom: calc(var(--y) - 5.41cqw);
+  width: 8.5cqw;
+  font-size: 3.2cqw;
+}
+
+.fillPill {
+  position: absolute;
+  left: 9.36cqw;
+  bottom: 19.65cqw;
+  width: 81.2cqw;
+  height: 16.1cqw;
+  display: flex;
+  align-items: center;
+  gap: 3.6cqw;
+  padding: 0 5.2cqw 0 1.9cqw;
+  border-radius: 999px;
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 2.4cqw 5cqw -2.4cqw rgba(0, 0, 0, 0.55);
+  font-size: 4.4cqw;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.fillPill strong {
+  margin-left: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.fillArrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 12.3cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--hue);
+  color: var(--on-hue);
+}
+
+.fillArrow svg {
+  width: 5.6cqw;
+  height: 5.6cqw;
+  stroke-width: 2.4;
+  animation: km-nudge 2.4s var(--km-ease) infinite;
+}
+
+.fillChip {
+  position: absolute;
+  left: 50%;
+  bottom: 8.29cqw;
+  height: 8.5cqw;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.6cqw;
+  padding: 0 4cqw;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  background: var(--tag-bg);
+  color: var(--tag-ink);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  font-size: 3.6cqw;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+:global(.dark) .fillPill {
+  box-shadow: 0 2.4cqw 5cqw -2.4cqw rgba(5, 10, 20, 0.45);
+}
+
+:global(.dark) .fillChip {
+  box-shadow: none;
+}
+
+/* In dark the play card keeps only its night photo, with Find a game at its
+   foot, and the manage card shows its front runner (manage-runner-dark.webp,
+   a graded crop baked at full resolution). */
+:global(.dark) .sidePlay .avatar,
+:global(.dark) .sidePlay .role {
+  display: none;
+}
+
+.footBtn {
+  margin: 0 24px 24px;
+}
+
+.runner {
+  object-position: 50% 12%;
+}
+
+/* The manage card's Filled pill and dues tag lead its photo and List your
+   field sits at its foot. */
+.sideManage .fillPill {
+  top: 5cqw;
+  bottom: auto;
+}
+
+.sideManage .fillChip {
+  top: 24cqw;
+  bottom: auto;
+}
+
+/* The runner drops below the tag, so his face is not under it. */
+:global(.dark) .sideManage .runner {
+  --drop: 30cqw;
+  object-position: 50% 0%;
+  translate: 0 var(--drop);
+  clip-path: inset(0 0 var(--drop) 0);
+  -webkit-mask-image: linear-gradient(transparent, #000 18%);
+  mask-image: linear-gradient(transparent, #000 18%);
+}
+
+/* Over the manage photo the button needs a solid backing to read. */
+.sideManage .cardBtn {
+  border-color: var(--hue);
+  background: rgba(var(--card-bg), 0.82);
+  box-shadow: 0 0 22px -6px color-mix(in srgb, var(--hue) 55%, transparent);
+}
+
+.fillChip svg {
+  width: 3.9cqw;
+  height: 3.9cqw;
+}
+
+.mid {
+  min-width: 0;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  background: #0b1220;
+  color: #fff;
+  box-shadow: 0 34px 60px -34px rgba(11, 18, 32, 0.6);
+}
+
+:global(.dark) .mid {
+  background: #0d1524;
+  box-shadow: none;
+}
+
+.midBody {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* A striped pitch between the head and the panel, light only. It carries
+   the field picker there; dark keeps the picker in the panel. */
+.pitchBand {
+  position: relative;
+  z-index: 0;
+  padding: 1.6em 1.9em 3.25em;
+  border-radius: 24px 24px 0 0;
+  color: #fff;
+  background:
+    radial-gradient(80% 110% at 90% -10%, rgba(200, 255, 210, 0.42), transparent 62%),
+    repeating-linear-gradient(100deg, #15803d 0 62px, #1a9a48 62px 124px);
+}
+
+.pitchBandOpen {
+  z-index: 2;
+}
+
+.pitchBand::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: #fff;
+  opacity: 0.2;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' %3E%3Cg fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='100' cy='100' r='58'/%3E%3Cpath d='M100 0V200'/%3E%3Crect x='6' y='6' width='188' height='188' rx='4'/%3E%3C/g%3E%3Ccircle cx='100' cy='100' r='4'/%3E%3C/svg%3E") right -40px top -30px / 300px 300px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' %3E%3Cg fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='100' cy='100' r='58'/%3E%3Cpath d='M100 0V200'/%3E%3Crect x='6' y='6' width='188' height='188' rx='4'/%3E%3C/g%3E%3Ccircle cx='100' cy='100' r='4'/%3E%3C/svg%3E") right -40px top -30px / 300px 300px no-repeat;
+}
+
+.pitchBand::after {
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0.55;
+}
+
+.pitchBandTitle {
+  margin: 0 0 0.45em;
+  font-family: var(--km-display);
+  font-size: 2.6em;
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  color: #c6f6d5;
+}
+
+.pitchBandText {
+  display: block;
+  margin-bottom: 0.6em;
+  font-size: 1em;
+  color: #fff;
+}
+
+.where {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  padding: 0.5em 0.625em 0.5em 0.5em;
+  border-radius: 16px;
+  background: #fff;
+  color: #0b1220;
+  font-weight: 600;
+}
+
+.where .thumb {
+  width: 2.5em;
+  height: 2.5em;
+}
+
+.whereName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.change {
+  flex: none;
+  margin-left: auto;
+  padding: 0.57em 1.07em;
+  border: 0;
+  border-radius: 999px;
+  background: #bbf7d0;
+  color: #0d2a14;
+  font: inherit;
+  font-size: 0.875em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.change:focus-visible {
+  outline: 2px solid #16a34a;
+  outline-offset: 2px;
+}
+
+.pitchBand + .panel {
+  margin-top: -26px;
+}
+
+:global(.dark) .pitchBand {
+  background:
+    radial-gradient(80% 110% at 90% -10%, rgba(120, 255, 160, 0.2), transparent 62%),
+    repeating-linear-gradient(100deg, #0e5527 0 62px, #12662f 62px 124px);
+}
+
+/* The panel and the banner scale from their own font size, as the
+   template's do. */
+.panel,
+.pitchBand {
+  font-size: clamp(11px, 3.3cqw, 16px);
+}
+
+.panel {
+  --km-card: #fff;
+  --km-ink: #0b1220;
+  --km-ink-2: #5d6673;
+  --km-muted: #5d6673;
+  --km-soft: #f1f4f2;
+  --km-soft-hover: #e6ece8;
+  --km-line: #e2e7e4;
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.05em;
+  padding: 1.9em;
+  border-radius: 26px 26px 22px 22px;
+  background: var(--km-card);
+  color: var(--km-ink);
+}
+
+:global(.dark) .panel {
+  --km-card: #0f1829;
+  --km-ink: #fff;
+  --km-ink-2: #9aa6b8;
+  --km-muted: #9aa6b8;
+  --km-soft: rgba(255, 255, 255, 0.07);
+  --km-soft-hover: rgba(255, 255, 255, 0.11);
+  --km-line: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.panelBlock {
+  position: relative;
+  display: grid;
+  gap: 1.05em;
+}
+
+.panel .label {
+  font-size: 0.9em;
+}
+
+.panelRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em 0.7em;
+}
+
+.panelRowTight {
+  flex-wrap: nowrap;
+}
+
+.tagChip {
+  margin-left: auto;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  height: 2.7em;
+  padding: 0 1em;
+  border-radius: 999px;
+  background: var(--km-soft);
+  font-weight: 600;
+  font-size: 0.92em;
+}
+
+.tagChip svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.tagRule {
+  width: 1px;
+  height: 1.3em;
+  background: var(--km-line);
+}
+
+.tagWindow {
+  display: block;
+  overflow: hidden;
+  height: 1.35em;
+  line-height: 1.35em;
+  min-width: 0;
+}
+
+.tagText {
+  display: block;
+  white-space: nowrap;
+  animation: km-swap 0.48s var(--km-ease);
+}
+
+.pickRow {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+
+.thumb {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  width: 2.4em;
+  height: 2.4em;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #16233d, #05080f);
+}
+
+/* The prices and the player count are set in Kuas Numerals (Walpay's
+   digits), with a small "Birr" right after the price. */
+.price {
+  flex: none;
+  margin-left: auto;
+  font-family: var(--font-numerals), var(--km-display);
+  font-weight: 900;
+  font-size: 2.55em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.unit {
+  margin-left: 0.06em;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.34em;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.priceGreen {
+  color: #15803d;
+}
+
+:global(.dark) .priceGreen {
+  color: #62d982;
+}
+
+.sizePill {
+  flex: none;
+  padding: 0.6em 1.1em;
+  border-radius: 999px;
+  background: var(--km-soft);
+  font-weight: 700;
+}
+
+.pickMenu {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  top: calc(100% + 0.35rem);
+  max-height: 18rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.4rem;
+  border-radius: 1rem;
+  background: var(--km-card);
+  border: 1px solid var(--km-line);
+  box-shadow: 0 24px 48px -20px rgba(11, 18, 32, 0.45);
+  font-size: 1rem;
+  animation: km-drop 0.26s var(--km-ease);
+}
+
+.pickOption {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 52px;
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--km-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.pickOption[aria-selected="true"] {
+  background: rgba(22, 163, 74, 0.12);
+}
+
+.pickOptionText {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  font-size: 0.78rem;
+}
+
+.pickOptionText strong {
+  font-size: 0.92rem;
+}
+
+.pickOptionPrice {
+  flex: none;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: #2f8f4e;
+}
+
+:global(.dark) .pickOptionPrice {
+  color: #62d982;
+}
+
+.slotChip {
+  justify-self: start;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.55em 0.95em;
+  border-radius: 999px;
+  background: #f0fdf4;
+  color: #15803d;
+  font-size: 0.82em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.slotChip svg {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+}
+
+:global(.dark) .slotChip {
+  background: rgba(60, 200, 110, 0.14);
+  color: #6fe091;
+}
+
+.segment {
+  display: inline-flex;
+  padding: 0.25em;
+  border-radius: 999px;
+  background: var(--km-soft);
+}
+
+.segmentBtn {
+  padding: 0.6em 1em;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--km-ink-2);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s var(--km-ease),
+    color 0.2s var(--km-ease);
+}
+
+.segmentBtn[aria-checked="true"] {
+  background: var(--km-ink);
+  color: var(--km-card);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+}
+
+.stepBtn {
+  display: grid;
+  place-items: center;
+  width: 2.6em;
+  height: 2.6em;
+  border-radius: 50%;
+  border: 1px solid var(--km-line);
+  background: none;
+  color: var(--km-ink);
+  cursor: pointer;
+  transition: scale 0.2s var(--km-ease);
+}
+
+.stepBtn svg {
+  width: 1em;
+  height: 1em;
+  stroke-width: 2.4;
+}
+
+.softStep {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--km-line);
+  background: var(--km-card);
+  color: var(--km-ink);
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: scale 0.2s var(--km-ease);
+}
+
+.stepBtn:active,
+.softStep:active {
+  scale: 0.94;
+}
+
+.stepValue {
+  width: 2.3em;
+  text-align: center;
+  font-family: var(--font-numerals), var(--km-display);
+  font-size: 1.15em;
+  font-weight: 900;
+}
+
+.facts {
+  display: grid;
+  gap: 0.85em;
+  margin-top: 0.35em;
+  padding-top: 1.15em;
+  border-top: 1px solid var(--km-line);
+}
+
+.fact {
+  display: flex;
+  align-items: center;
+  gap: 0.85em;
+}
+
+.fact > span:nth-child(2) {
+  display: grid;
+  gap: 0.2em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.78em;
+}
+
+.fact strong {
+  font-size: 1.22em;
+  font-weight: 600;
+}
+
+.factIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.35em;
+  height: 2.35em;
+  border-radius: 50%;
+  border: 1px solid var(--km-line);
+}
+
+/* Where carries the pitch green, Dues the fields card's sky, in a soft box
+   with its share count in a pill. */
+.factWhere .factIcon {
+  border: 0;
+  background: #dcfce7;
+  color: #15803d;
+}
+
+:global(.dark) .factWhere .factIcon {
+  background: rgba(74, 222, 128, 0.14);
+  color: #6fe091;
+}
+
+.factBox {
+  margin-inline: -0.6em;
+  padding: 0.7em 0.8em 0.7em 0.6em;
+  border-radius: 18px;
+  background: #eef8fd;
+}
+
+.factBox .factIcon {
+  border: 0;
+  background: #d4eefa;
+  color: #0369a1;
+}
+
+.sharePill {
+  flex: none;
+  margin-left: auto;
+  padding: 0.45em 0.9em;
+  border-radius: 999px;
+  background: #cdeaf8;
+  color: #075985;
+  font-size: 0.9em;
+  font-weight: 700;
+}
+
+:global(.dark) .factBox {
+  background: rgba(125, 212, 245, 0.08);
+}
+
+:global(.dark) .factBox .factIcon {
+  background: rgba(125, 212, 245, 0.14);
+  color: #7dd4f5;
+}
+
+:global(.dark) .sharePill {
+  background: rgba(125, 212, 245, 0.16);
+  color: #bfe9fb;
+}
+
+.factIcon svg {
+  width: 1.05em;
+  height: 1.05em;
+}
+
+/* The panel's own action is a soft green pill, darker green in dark. */
+.bookBtn {
+  margin-top: 0.5em;
+  border-color: transparent;
+  background: #b4ecc4;
+  color: #0d2a14;
+  font-size: max(13px, 0.94em);
+}
+
+:global(.dark) .bookBtn {
+  background: #74dd8a;
+}
+
+.segmentBtn:focus-visible,
+.stepBtn:focus-visible,
+.pickOption:focus-visible {
+  outline: 2px solid #16a34a;
+  outline-offset: 2px;
+}
+
+.side:focus-visible {
+  outline: 2px solid #16a34a;
+  outline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pickOption:hover {
+    background: var(--km-soft-hover);
+  }
+  .cardBtn:hover,
+  .side:hover .cardBtn {
+    background: color-mix(in srgb, var(--hue) 24%, transparent);
+    translate: 0 -2px;
+  }
+  .sideManage:hover .cardBtn {
+    background: color-mix(in srgb, rgb(var(--card-bg)) 72%, var(--hue));
+  }
+  .bookBtn:hover {
+    background: #a3e6b6;
+  }
+  :global(.dark) .bookBtn:hover {
+    background: #74dd8a;
+    filter: brightness(1.05);
+  }
+  .change:hover {
+    background: #86efac;
+  }
+}
+
+/* Below 960px the cards stack and fold into a deck (landing-entry.tsx sets
+   the sticky offsets). */
+@media (max-width: 959px) {
+  .mid,
+  .side {
+    position: sticky;
+    top: var(--deck-top, auto);
+    bottom: var(--deck-bottom, auto);
+    box-shadow: 0 -16px 32px -18px rgba(3, 7, 10, 0.6);
+    transition: top 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  /* The deck follows the header up when it leaves. */
+  :global(body[data-nav-hidden]) .mid,
+  :global(body[data-nav-hidden]) .side {
+    top: calc(var(--deck-top, 0px) - var(--deck-lift, 0px));
+  }
+  .mid {
+    order: -1;
+    z-index: 1;
+  }
+
+  .sidePlay {
+    z-index: 2;
+  }
+  .sideManage {
+    z-index: 3;
+  }
+}
+
+/* Past 960px the fields card stands in front and a little higher (the
+   user's reference, 2026-11-18): the side cards start lower, end a little
+   below it, stretch to its height and tuck their inner edges under it. */
+@media (min-width: 960px) {
+  .entryRow {
+    max-width: 1250px;
+    grid-template-columns: minmax(0, 345fr) minmax(0, 559fr) minmax(0, 345fr);
+    align-items: stretch;
+    column-gap: 0;
+  }
+  .side {
+    z-index: 1;
+    align-self: center;
+    height: 60%;
+  }
+  .sidePlay {
+    margin-right: -1.9cqw;
+  }
+  .sideManage {
+    margin-left: -1.9cqw;
+  }
+  /* What sits under the fields card's edge stays clear of it. */
+  .sidePlay .sideCopy {
+    padding-right: calc(clamp(1.25rem, 2.31cqw, 30px) + 1.9cqw);
+  }
+  .sideManage .sideCopy {
+    padding-left: calc(clamp(1.25rem, 2.31cqw, 30px) + 1.9cqw);
+  }
+  .sidePlay .footBtn {
+    margin-right: calc(clamp(1.25rem, 2.31cqw, 30px) + 1.9cqw);
+  }
+  .sideManage .footBtn {
+    margin-right: clamp(1.25rem, 2.31cqw, 30px);
+    margin-left: calc(clamp(1.25rem, 2.31cqw, 30px) + 1.9cqw);
+  }
+  :global(.dark) .sideManage .runner {
+    --drop: 24cqw;
+  }
+  .sidePlay .photo {
+    margin-right: 1.9cqw;
+  }
+  .sideManage .photo {
+    margin-left: 1.9cqw;
+  }
+  .footBtn {
+    margin-left: clamp(1.25rem, 2.31cqw, 30px);
+    margin-bottom: clamp(1rem, 1.85cqw, 24px);
+  }
+  /* The photo box takes what the head leaves, and is a size container so
+     the globe can fit its height as well as its width. */
+  .side .photo {
+    flex: 1 1 0;
+    min-height: 0;
+    aspect-ratio: auto;
+    container-type: size;
+  }
+  .mid {
+    z-index: 2;
+  }
+  .panel,
+  .pitchBand {
+    font-size: clamp(12px, 1.23cqw, 16px);
+  }
+  .sideCopy {
+    padding: clamp(1.25rem, 2.31cqw, 30px) clamp(1.25rem, 2.31cqw, 30px) clamp(1rem, 1.85cqw, 24px);
+  }
+  .sideTitle {
+    font-size: clamp(1.3rem, 2cqw, 1.625rem);
+  }
+  :global(.dark) .sideTitle {
+    font-size: clamp(1.2rem, 1.85cqw, 1.5rem);
+  }
+  .sideText {
+    font-size: clamp(0.9rem, 1.23cqw, 1rem);
+  }
+}
+
+/* Fair queue -------------------------------------------------------------- */
+
+.queue {
+  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(0.75rem, 3vw, 2rem) 0;
+}
+
+/* The queue sits on a rounded pitch green panel, the fields band's green:
+   mowed stripes and pitch lines that drift, two glows that roam, a sheen
+   that sweeps across, rings pulsing out of the football turning in a
+   corner, all moved by transform and opacity alone. */
+.queuePanel {
+  --q-line: rgba(255, 255, 255, 0.16);
+  position: relative;
+  isolation: isolate;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: clamp(2.75rem, 6vw, 5rem) clamp(0.75rem, 4vw, 4rem) clamp(2rem, 5vw, 4rem);
+  border-radius: clamp(1.5rem, 3vw, 2.75rem);
+}
+
+:global(.dark) .queuePanel {
+  --q-line: rgba(134, 239, 172, 0.09);
+}
+
+.queueStage {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  background:
+    radial-gradient(70% 90% at 85% 0%, rgba(190, 242, 100, 0.3), transparent 60%),
+    linear-gradient(165deg, #23a556 0%, #178a45 55%, #116b35 100%);
+}
+
+:global(.dark) .queueStage {
+  background: linear-gradient(165deg, #0b2416 0%, #0e2f1c 55%, #0a1f13 100%);
+}
+
+.queueStripes {
+  position: absolute;
+  inset: 0 -12%;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.08) 0 6%, transparent 6% 12%);
+  animation: km-flow 16s ease-in-out infinite alternate;
+  --to: translateX(12%);
+}
+
+:global(.dark) .queueStripes {
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 6%, transparent 6% 12%);
+}
+
+.queueGlowA {
+  --to: translate(55%, 30%) scale(1.3);
+  left: -15%;
+  top: -25%;
+  width: 70%;
+  height: 90%;
+  background: radial-gradient(closest-side, rgba(217, 249, 157, 0.55), rgba(217, 249, 157, 0));
+  animation-duration: 12s;
+}
+
+.queueGlowB {
+  --to: translate(-50%, -30%) scale(0.8);
+  right: -15%;
+  bottom: -30%;
+  width: 70%;
+  height: 90%;
+  background: radial-gradient(closest-side, rgba(45, 212, 191, 0.4), rgba(45, 212, 191, 0));
+  animation-duration: 15s;
+}
+
+:global(.dark) .queueGlowA {
+  background: radial-gradient(closest-side, rgba(74, 222, 128, 0.16), rgba(74, 222, 128, 0));
+}
+
+:global(.dark) .queueGlowB {
+  background: radial-gradient(closest-side, rgba(13, 148, 136, 0.2), rgba(13, 148, 136, 0));
+}
+
+.queuePitch {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: max(118%, 78rem);
+  aspect-ratio: 105 / 68;
+  translate: -50% -50%;
+  rotate: -7deg;
+  border: 2px solid var(--q-line);
+}
+
+.queuePitch span {
+  position: absolute;
+  border: 2px solid var(--q-line);
+}
+
+.queuePitch span:nth-child(1) {
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  border-width: 0 0 0 2px;
+}
+
+.queuePitch span:nth-child(2) {
+  left: 50%;
+  top: 50%;
+  width: 17.4%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+}
+
+.queuePitch span:nth-child(3),
+.queuePitch span:nth-child(4) {
+  top: 20%;
+  width: 15.7%;
+  height: 60%;
+}
+
+.queuePitch span:nth-child(3) {
+  left: -2px;
+}
+
+.queuePitch span:nth-child(4) {
+  right: -2px;
+}
+
+.queueBall {
+  position: absolute;
+  right: -9rem;
+  top: -8rem;
+  width: clamp(18rem, 34vw, 30rem);
+  aspect-ratio: 1;
+  background: var(--q-line);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='black' stroke-width='2.2'%3E%3Ccircle cx='100' cy='100' r='96'/%3E%3Cpath d='M100 70 L128.5 90.7 L117.6 124.3 L82.4 124.3 L71.5 90.7Z M100 70L100 40 M128.5 90.7L157.1 81.5 M117.6 124.3L135.3 148.5 M82.4 124.3L64.7 148.5 M71.5 90.7L42.9 81.5 M100 40L43.6 22.3 M100 40L156.4 22.3 M157.1 81.5L156.4 22.3 M157.1 81.5L191.3 129.7 M135.3 148.5L191.3 129.7 M135.3 148.5L100 196 M64.7 148.5L100 196 M64.7 148.5L8.7 129.7 M42.9 81.5L8.7 129.7 M42.9 81.5L43.6 22.3'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='black' stroke-width='2.2'%3E%3Ccircle cx='100' cy='100' r='96'/%3E%3Cpath d='M100 70 L128.5 90.7 L117.6 124.3 L82.4 124.3 L71.5 90.7Z M100 70L100 40 M128.5 90.7L157.1 81.5 M117.6 124.3L135.3 148.5 M82.4 124.3L64.7 148.5 M71.5 90.7L42.9 81.5 M100 40L43.6 22.3 M100 40L156.4 22.3 M157.1 81.5L156.4 22.3 M157.1 81.5L191.3 129.7 M135.3 148.5L191.3 129.7 M135.3 148.5L100 196 M64.7 148.5L100 196 M64.7 148.5L8.7 129.7 M42.9 81.5L8.7 129.7 M42.9 81.5L43.6 22.3'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.9;
+  animation: km-spin 60s linear infinite;
+}
+
+/* A band of light that sweeps the stage, then rests before the next pass. */
+.sheen {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 32%;
+  background: linear-gradient(90deg, transparent, var(--km-sheen) 50%, transparent);
+  animation: km-sheen 7s var(--km-fade) infinite;
+}
+
+/* Rings that swell out and fade, two a cycle. */
+.pulse {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(60rem, 120vw);
+  aspect-ratio: 1;
+  border: 2px solid var(--km-pulse);
+  border-radius: 50%;
+  opacity: 0;
+  animation: km-pulse 6s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+
+.pulseLate {
+  animation-delay: -3s;
+}
+
+/* The queue's rings spread from its football. */
+.queuePulse {
+  left: 88%;
+  top: 14%;
+  width: min(44rem, 110vw);
+}
+
+/* Scales from the top, so its scroll rise never pushes the title away from
+   the cards. */
+.queueBody {
+  transform-origin: 50% 0;
+  display: grid;
+  gap: clamp(1.75rem, 3vw, 2.5rem);
+  justify-items: center;
+}
+
+.queueHead {
+  display: grid;
+  gap: 1.1rem;
+  justify-items: center;
+  max-width: 52rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.wideHead {
+  max-width: none;
+}
+
+/* White on the pitch green, as on the fields band. */
+.queueTitle {
+  font-size: clamp(1.8rem, 6.4vw, 4.75rem);
+  line-height: 0.88;
+  color: #ffffff;
+}
+
+.queueLede {
+  margin: 0;
+  max-width: 40rem;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.94);
+  text-wrap: pretty;
+}
+
+.deepBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-width: 100%;
+  min-height: 52px;
+  margin-top: 0.5rem;
+  padding: 16px 28px;
+  border-radius: 999px;
+  background: #052e16;
+  color: #86efac;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(13px, 3.6vw, 15px);
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.3s ease,
+    translate 0.25s var(--km-ease),
+    scale 0.25s var(--km-ease);
+}
+
+.deepBtn:active {
+  scale: 0.98;
+}
+
+/* In light the deep pills turn white with green lettering; Book a slot on
+   the queue panel keeps dark ink. */
+:global(html:not(.dark)) .deepBtn {
+  background: #fff;
+  color: #15803d;
+  box-shadow: 0 12px 26px -16px rgba(5, 46, 22, 0.45);
+}
+
+/* Book a slot sits on the light panel as a white pill. */
+:global(html:not(.dark)) .queueBtn {
+  background: #fff;
+  color: #052e16;
+  box-shadow: 0 12px 26px -16px rgba(5, 46, 22, 0.45);
+}
+
+:global(.dark) .queueLede {
+  color: rgba(255, 255, 255, 0.94);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .deepBtn:hover {
+    background: #14532d;
+    color: #bbf7d0;
+    translate: 0 -2px;
+  }
+  :global(html:not(.dark)) .deepBtn:hover {
+    background: #f0fdf4;
+    color: #15803d;
+  }
+  :global(html:not(.dark)) .queueBtn:hover {
+    background: #f0fdf4;
+    color: #052e16;
+    box-shadow: 0 14px 30px -14px rgba(22, 163, 74, 0.7);
+  }
+}
+
+.compare {
+  width: 100%;
+  max-width: 62rem;
+  display: grid;
+  gap: 1.5rem;
+  padding: clamp(1.25rem, 3vw, 2.5rem) clamp(1rem, 3vw, 2.5rem);
+  border-radius: 1.75rem;
+  background: var(--km-card);
+  color: var(--km-ink);
+  border: 1px solid var(--km-glow-border);
+  box-shadow: var(--km-glow-shadow);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+  gap: 1rem;
+}
+
+.control {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.bigStepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 64px;
+  padding: 0 0.5rem 0 1.25rem;
+  border: 1.5px solid var(--km-line-strong);
+  border-radius: 999px;
+}
+
+.bigValue {
+  font-family: var(--font-stack-heavy);
+  font-weight: 900;
+  font-size: 1.9rem;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.softStep {
+  border: 0;
+  background: var(--km-soft);
+  font-size: 1.2rem;
+}
+
+.pillSelect {
+  height: 64px;
+  padding: 0 1.1rem 0 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--km-soft);
+  color: var(--km-ink);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.eachLabel {
+  justify-self: end;
+}
+
+.bars {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: min(100%, 17rem);
+  min-height: 76px;
+  padding: 0.6rem 1.25rem 0.6rem 0.6rem;
+  border-radius: 999px;
+  background: var(--km-soft);
+  color: var(--km-ink);
+  text-decoration: none;
+  transition:
+    width 1s var(--km-ease),
+    background-color 0.2s ease;
+}
+
+.barTop {
+  min-height: 84px;
+  background: #86efac;
+  color: #0b1220;
+}
+
+.barThumb {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  background: #0b1220;
+}
+
+.barTop .barThumb {
+  box-shadow: 0 0 0 3px #052e16;
+}
+
+.barText {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.1rem;
+}
+
+.barName {
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.barSub {
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--km-ink-2);
+}
+
+.barTop .barSub {
+  color: #14532d;
+}
+
+.barValue {
+  flex: none;
+  font-size: clamp(1.05rem, 1.7vw, 1.3rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.barTop .barValue {
+  font-family: var(--font-stack-heavy);
+  font-weight: 900;
+  font-size: clamp(1.4rem, 2.6vw, 2.1rem);
+  letter-spacing: -0.03em;
+  color: #052e16;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bar:not(.barTop):hover {
+    background: var(--km-soft-hover);
+  }
+}
+
+.empty {
+  padding: 1.25rem;
+  border-radius: 1.25rem;
+  background: var(--km-soft);
+  text-align: center;
+  color: var(--km-ink-2);
+}
+
+/* On a phone the three controls share one row and the list keeps its two
+   cheapest bars, so the card stays short. */
+@media (max-width: 759px) {
+  .compare {
+    gap: 0.75rem;
+    padding: 0.85rem 0.7rem;
+    border-radius: 1.4rem;
+  }
+  .bars {
+    gap: 0.45rem;
+  }
+  .bar:nth-child(n + 3) {
+    display: none;
+  }
+  .controls {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.45rem;
+  }
+  .control {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+  .control .label {
+    font-size: 0.72rem;
+  }
+  .bigStepper {
+    min-height: 46px;
+    gap: 0.2rem;
+    padding: 0 0.25rem 0 0.6rem;
+  }
+  .bigValue {
+    font-size: 1.15rem;
+  }
+  .bigStepper .softStep {
+    width: 30px;
+    height: 30px;
+    font-size: 0.85rem;
+  }
+  .pillSelect {
+    height: 46px;
+    padding: 0 0.55rem 0 0.75rem;
+    font-size: 0.8rem;
+  }
+  .bar {
+    min-height: 62px;
+    gap: 0.65rem;
+    padding: 0.45rem 1rem 0.45rem 0.45rem;
+  }
+  .barTop {
+    min-height: 68px;
+  }
+  .barThumb {
+    width: 2.8rem;
+    height: 2.8rem;
+  }
+  .barName {
+    font-size: 0.95rem;
+  }
+  .barSub {
+    font-size: 0.75rem;
+  }
+}
+
+/* Promises ---------------------------------------------------------------- */
+
+.promises {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 5vw, 4rem) clamp(1rem, 3vw, 2rem) clamp(3.5rem, 7vw, 6rem);
+  display: grid;
+  gap: clamp(2rem, 4vw, 3rem);
+}
+
+.promisesTitle {
+  font-size: clamp(1.8rem, 5vw, 4rem);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  color: var(--km-ink);
+  text-wrap: balance;
+}
+
+.promisesLede {
+  margin: 0;
+  max-width: 36rem;
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  line-height: 1.55;
+  color: var(--km-ink-2);
+  text-wrap: pretty;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: clamp(1.25rem, 2.4vw, 2rem);
+}
+
+.tileWrap {
+  display: grid;
+  gap: 0.45rem;
+  align-content: start;
+}
+
+.tile {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  margin-bottom: 0.65rem;
+  border-radius: clamp(1.25rem, 2.2vw, 1.75rem);
+  background: #0b1220;
+}
+
+.tileSlots {
+  background: #d9f0df;
+}
+
+:global(.dark) .tileSlots {
+  background: #0f2e17;
+}
+
+/* The group tile in light: mint ground, grey players turning green. */
+.tileGroups {
+  --stage: #d6f0de;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(70% 70% at 50% 45%, #e6f7eb, var(--stage));
+}
+
+:global(.dark) .tileGroups {
+  --stage: #0c1a12;
+  background: radial-gradient(70% 70% at 50% 45%, #13291c, var(--stage));
+}
+
+.tileTag {
+  position: absolute;
+  top: 9%;
+  left: 50%;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #15803d;
+}
+
+:global(.dark) .tileTag {
+  color: #86efac;
+}
+
+.tileTag svg {
+  width: 14px;
+  height: 14px;
+}
+
+.tileTitle {
+  margin: 0;
+  font-size: clamp(1.2rem, 1.7vw, 1.45rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.tileText {
+  margin: 0;
+  line-height: 1.5;
+  color: var(--km-ink-2);
+  text-wrap: pretty;
+}
+
+/* The dues tile: a small ledger whose rows tick to paid one after another,
+   on the group tile's ground. Sized in cqw so it shrinks with the tile. */
+.tileDues {
+  --stage: #d6f0de;
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(70% 70% at 50% 45%, #e6f7eb, var(--stage));
+}
+
+:global(.dark) .tileDues {
+  --stage: #0c1a12;
+  background: radial-gradient(70% 70% at 50% 45%, #13291c, var(--stage));
+}
+
+.ledger {
+  width: 78%;
+  margin-top: 9%;
+  display: grid;
+  gap: 3.4cqw;
+}
+
+.ledgerRow {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  padding: 2.4cqw 2.8cqw;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1.6cqw 4cqw -2.4cqw rgba(5, 46, 22, 0.35);
+}
+
+.ledgerRow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: #dcfce7;
+  opacity: 0;
+  animation: km-paid 6s ease-in-out calc(var(--i) * 0.7s) infinite;
+}
+
+.ledgerAvatar {
+  flex: none;
+  width: 7cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #b3c4ba;
+}
+
+.ledgerName {
+  height: 2.2cqw;
+  border-radius: 999px;
+  background: #d5dfd9;
+}
+
+.ledgerShare {
+  margin-left: auto;
+  font-size: 3.6cqw;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #0b1220;
+}
+
+.ledgerTick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 6.4cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #15803d;
+  color: #fff;
+  opacity: 0;
+  transform: scale(0);
+  animation: km-tick 6s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 0.7s) infinite;
+}
+
+.ledgerTick svg {
+  width: 62%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:global(.dark) .ledgerRow {
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: none;
+}
+
+:global(.dark) .ledgerRow::before {
+  background: rgba(34, 197, 94, 0.2);
+}
+
+:global(.dark) .ledgerAvatar {
+  background: #4b5a52;
+}
+
+:global(.dark) .ledgerName {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+:global(.dark) .ledgerShare {
+  color: #e9f0f2;
+}
+
+:global(.dark) .ledgerTick {
+  background: #bbf7d0;
+  color: #052e16;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ledgerRow::before,
+  .ledgerTick {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.groupStage {
+  position: relative;
+  width: 82%;
+  aspect-ratio: 1 / 0.66;
+  margin-top: 6%;
+}
+
+.groupRing {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  width: 20%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid #16a34a;
+  box-shadow: 0 0 18px rgba(22, 163, 74, 0.45);
+  opacity: 0;
+  transition:
+    transform 0.42s cubic-bezier(0.28, 0.02, 0.1, 0.99),
+    opacity 0.3s ease;
+}
+
+.person {
+  position: absolute;
+  width: 22%;
+  transform-origin: 50% 100%;
+  transition: translate 0.9s var(--km-ease);
+}
+
+.figure {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+
+.head,
+.body {
+  background: #b3c4ba;
+  box-shadow: 0 0 0 3px var(--stage);
+}
+
+:global(.dark) .head,
+:global(.dark) .body {
+  background: #4b5a52;
+}
+
+:global(.dark) .groupRing {
+  border-color: #86efac;
+  box-shadow: 0 0 18px rgba(74, 222, 128, 0.6);
+}
+
+.head {
+  width: 74%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.body {
+  width: 92%;
+  aspect-ratio: 0.82;
+  margin-top: -9%;
+  border-radius: 32%;
+}
+
+.green {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  clip-path: circle(0% at 50% 25%);
+  transition:
+    clip-path 0.55s ease-in,
+    filter 0.5s ease;
+}
+
+.green .head,
+.green .body {
+  background: #22c55e;
+}
+
+.person[data-state] .green,
+.groupStage[data-still] .green {
+  clip-path: circle(150% at 50% 25%);
+}
+
+.person[data-state] .green {
+  filter: drop-shadow(0 0 10px rgba(74, 222, 128, 0.85));
+}
+
+.tick {
+  position: absolute;
+  right: -4%;
+  top: -6%;
+  width: 34%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #15803d;
+  color: #fff;
+  opacity: 0;
+  scale: 0;
+  transition:
+    opacity 0.3s ease,
+    scale 0.4s var(--km-ease);
+}
+
+.tick svg {
+  width: 62%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:global(.dark) .tick {
+  background: #bbf7d0;
+  color: #052e16;
+}
+
+.person[data-state="done"] .tick,
+.groupStage[data-still] .tick {
+  opacity: 1;
+  scale: 1;
+}
+
+/* On a phone the three promises stand side by side as small tiles. */
+@media (max-width: 759px) {
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  .tileWrap {
+    gap: 0.25rem;
+  }
+  .tile {
+    margin-bottom: 0.35rem;
+    border-radius: 0.9rem;
+  }
+  .tileTag {
+    gap: 0.2rem;
+    font-size: 0.45rem;
+  }
+  .tileTag svg {
+    width: 9px;
+    height: 9px;
+  }
+  .groupRing {
+    border-width: 2px;
+  }
+  .tileTitle {
+    font-size: 0.8rem;
+  }
+  .tileText {
+    font-size: 0.68rem;
+    line-height: 1.35;
+  }
+}
+
+/* Get the app ------------------------------------------------------------- */
+
+.app {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(4.5rem, 9vw, 7.5rem) clamp(1.5rem, 7vw, 6rem);
+  background: var(--km-stage-base);
+}
+
+.appStage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--km-stage-bg);
+}
+
+/* Soft blobs drawn wide and faded by the gradient alone: a blur filter here
+   would redraw the whole stage on every frame of the drift. */
+.flow {
+  position: absolute;
+  border-radius: 50%;
+  opacity: var(--km-flow-op);
+  animation: km-flow 34s ease-in-out infinite alternate;
+}
+
+.flowA {
+  --to: translate(22%, 12%) scale(1.15);
+  left: -10%;
+  top: 0;
+  width: 75%;
+  height: 90%;
+  background: radial-gradient(closest-side, rgba(22, 163, 74, 0.55), rgba(22, 163, 74, 0.2) 45%, rgba(22, 163, 74, 0));
+}
+
+.flowB {
+  --to: translate(-18%, 20%) scale(0.9);
+  right: -10%;
+  top: -10%;
+  width: 70%;
+  height: 85%;
+  background: radial-gradient(closest-side, rgba(13, 148, 136, 0.45), rgba(13, 148, 136, 0.16) 45%, rgba(13, 148, 136, 0));
+  animation-duration: 41s;
+}
+
+.flowC {
+  --to: translate(-14%, -16%) scale(1.2);
+  left: 15%;
+  bottom: -10%;
+  width: 75%;
+  height: 80%;
+  background: radial-gradient(closest-side, rgba(21, 128, 61, 0.45), rgba(21, 128, 61, 0.16) 45%, rgba(21, 128, 61, 0));
+  animation-duration: 38s;
+}
+
+/* On the light stage's deeper green the blobs are lime, teal and a dark
+   pocket, so their drift reads. */
+:global(html:not(.dark)) .flowA {
+  background: radial-gradient(closest-side, rgba(217, 249, 157, 0.6), rgba(217, 249, 157, 0.2) 45%, rgba(217, 249, 157, 0));
+}
+
+:global(html:not(.dark)) .flowB {
+  background: radial-gradient(closest-side, rgba(94, 234, 212, 0.55), rgba(94, 234, 212, 0.18) 45%, rgba(94, 234, 212, 0));
+}
+
+:global(html:not(.dark)) .flowC {
+  background: radial-gradient(closest-side, rgba(5, 46, 22, 0.45), rgba(5, 46, 22, 0.15) 45%, rgba(5, 46, 22, 0));
+}
+
+.ripple {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  animation: km-flow 26s ease-in-out infinite alternate;
+}
+
+.rippleA {
+  --to: translate(2%, -2%) scale(1.12);
+  left: -30%;
+  bottom: -60%;
+  width: 110%;
+  background: repeating-radial-gradient(circle, transparent 0 46px, var(--km-ripple-a) 47px 48px);
+}
+
+.rippleB {
+  --to: translate(-2%, 2%) scale(1.1);
+  right: -35%;
+  top: -55%;
+  width: 100%;
+  background: repeating-radial-gradient(circle, transparent 0 58px, var(--km-ripple-b) 59px 60px);
+  animation-duration: 31s;
+}
+
+.pitchLines {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(110%, 68rem);
+  aspect-ratio: 105 / 68;
+  translate: -50% -50%;
+  border: 2px solid var(--km-pitch-line);
+}
+
+.pitchLines span:first-child {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--km-pitch-line);
+}
+
+.pitchLines span:last-child {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 17.4%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 2px solid var(--km-pitch-line);
+  border-radius: 50%;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 80% at 50% 50%, transparent 40%, var(--km-stage-vig) 100%);
+}
+
+.appCard {
+  position: relative;
+  isolation: isolate;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 2.4vw, 1.75rem) clamp(1rem, 2.6vw, 2rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 3rem);
+  text-align: center;
+  border-radius: clamp(1.75rem, 3vw, 2.5rem);
+  /* A tint, not a backdrop blur: blurring the moving stage behind it cost
+     a production build a frame in two at 4x CPU. */
+  background: var(--km-glass);
+  border: 1px solid var(--km-line);
+  box-shadow: 0 40px 80px -40px rgba(5, 46, 22, 0.6);
+}
+
+/* The photo is stored in greyscale, so only its blend is live. */
+.appBand {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 21%;
+  height: 58%;
+  z-index: -1;
+  background: url(/landing/app-band.webp) 50% 78% / cover no-repeat;
+  opacity: 0.2;
+  mix-blend-mode: luminosity;
+  pointer-events: none;
+  -webkit-mask-image:
+    radial-gradient(75% 85% at 50% 50%, #000 35%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(75% 85% at 50% 50%, #000 35%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.appCopy {
+  min-width: 0;
+  display: grid;
+  gap: clamp(1rem, 1.8vw, 1.4rem);
+  justify-items: center;
+}
+
+.appTitle {
+  font-size: clamp(1.7rem, 3.6vw, 3.5rem);
+  line-height: 0.9;
+  color: var(--km-ink);
+}
+
+.appTitle span {
+  white-space: nowrap;
+}
+
+.appTitle span:nth-child(2) {
+  color: #16a34a;
+}
+
+.appActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 2.4vw, 2rem);
+  margin-top: 0.25rem;
+}
+
+.stores {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.store {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 56px;
+  padding: 0 1.4rem 0 1.1rem;
+  border-radius: 999px;
+  background: #0b1220;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  text-decoration: none;
+  transition:
+    translate 0.25s var(--km-ease),
+    background-color 0.2s ease;
+}
+
+.storeText {
+  display: grid;
+  text-align: left;
+  line-height: 1.1;
+}
+
+.storeText span {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #c7d3d8;
+}
+
+.storeText strong {
+  font-size: 1.1rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .store:hover {
+    background: #16233b;
+    translate: 0 -2px;
+  }
+}
+
+.scan {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  max-width: 100%;
+  padding: 0.75rem;
+  border-radius: 1.5rem;
+  background: var(--km-soft);
+  border: 1px solid var(--km-line);
+}
+
+.scanText {
+  display: grid;
+  gap: 0.45rem;
+  justify-items: start;
+  max-width: 9.5rem;
+  padding-left: 0.5rem;
+  text-align: left;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--km-ink-2);
+}
+
+.scanText strong {
+  font-size: 1.15rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.scanKicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #15803d;
+}
+
+:global(.dark) .scanKicker {
+  color: #4ade80;
+}
+
+.scanKicker span {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18);
+}
+
+.scanArrow {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin-top: 0.2rem;
+  border-radius: 50%;
+  background: rgba(22, 163, 74, 0.14);
+  color: #16a34a;
+}
+
+.scanArrow svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Viewfinder corners around the code. */
+.qr {
+  position: relative;
+  padding: 0.7rem;
+  border-radius: 1.1rem;
+  background:
+    linear-gradient(#16a34a, #16a34a) left top / 1.4rem 3px,
+    linear-gradient(#16a34a, #16a34a) left top / 3px 1.4rem,
+    linear-gradient(#16a34a, #16a34a) right top / 1.4rem 3px,
+    linear-gradient(#16a34a, #16a34a) right top / 3px 1.4rem,
+    linear-gradient(#16a34a, #16a34a) left bottom / 1.4rem 3px,
+    linear-gradient(#16a34a, #16a34a) left bottom / 3px 1.4rem,
+    linear-gradient(#16a34a, #16a34a) right bottom / 1.4rem 3px,
+    linear-gradient(#16a34a, #16a34a) right bottom / 3px 1.4rem,
+    #fff;
+  background-repeat: no-repeat;
+}
+
+.qr img {
+  display: block;
+  width: clamp(8.5rem, 11vw, 10rem);
+  height: auto;
+}
+
+.devices {
+  position: relative;
+  width: 100%;
+  max-width: min(27rem, 100%);
+  justify-self: center;
+  aspect-ratio: 1 / 1.08;
+  margin: 1rem 0;
+  text-align: left;
+}
+
+.device {
+  position: absolute;
+  padding: 0.4rem;
+  border-radius: 2.2rem;
+  background: #0d1117;
+  box-shadow:
+    0 0 0 1px #2a313b,
+    0 40px 60px -30px rgba(11, 18, 32, 0.6);
+  animation: km-float 3.8s ease-in-out infinite alternate;
+}
+
+.deviceFront {
+  --lift: -12px;
+  --tilt: -5deg;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 56%;
+  rotate: -3deg;
+  animation-duration: 4.5s;
+}
+
+.deviceBack {
+  --tilt: 11deg;
+  right: 0;
+  top: 4%;
+  width: 54%;
+  rotate: 9deg;
+}
+
+.screen {
+  position: relative;
+  aspect-ratio: 9 / 19.5;
+  overflow: hidden;
+  border-radius: 1.85rem;
+  background: #f4f7f5;
+  color: #0b1220;
+}
+
+.notch {
+  position: absolute;
+  top: 0.45rem;
+  left: 50%;
+  z-index: 3;
+  width: 34%;
+  height: 0.95rem;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: #0d1117;
+}
+
+.statusBar {
+  position: absolute;
+  top: 0.5rem;
+  left: 1rem;
+  right: 1rem;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.56rem;
+  font-weight: 700;
+}
+
+.battery {
+  width: 0.7rem;
+  height: 0.4rem;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.statusLight {
+  color: #fff;
+}
+
+.signInScreen {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.55rem;
+  padding: 2rem 0.8rem 0.9rem;
+}
+
+.signInHead {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  text-align: center;
+  font-size: 0.56rem;
+  line-height: 1.35;
+  color: #475569;
+}
+
+.phoneMark {
+  width: 26px;
+  height: 26px;
+}
+
+.phoneWord {
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: 1.05rem;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #0b1220;
+}
+
+.phoneWord span {
+  color: #15803d;
+}
+
+.signInPhotos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3rem;
+  min-height: 0;
+}
+
+.signInPhotos span {
+  border-radius: 0.6rem;
+  background: center / cover;
+}
+
+.signInPhotos span:first-child {
+  grid-row: span 2;
+}
+
+.signInBtns {
+  display: grid;
+  gap: 0.3rem;
+  text-align: center;
+}
+
+.signInBtns span {
+  display: grid;
+  place-items: center;
+  min-height: 1.6rem;
+  border-radius: 999px;
+  font-size: 0.58rem;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px #c9d3cd;
+}
+
+.signInBtns span:first-child {
+  background: #15803d;
+  color: #fff;
+  font-weight: 800;
+  box-shadow: none;
+}
+
+.signInBtns small {
+  font-size: 0.5rem;
+  color: #475569;
+}
+
+.signInBtns b {
+  color: #0b1220;
+  text-decoration: underline;
+}
+
+.fieldScreen {
+  display: flex;
+  flex-direction: column;
+  border-radius: 1.95rem;
+}
+
+.fieldPhoto {
+  position: relative;
+  flex: none;
+  height: 38%;
+  background: #0b1220;
+}
+
+.phoneIconBtn {
+  position: absolute;
+  top: 1.7rem;
+  left: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.45rem;
+  background: #fff;
+  color: #0b1220;
+}
+
+.phoneIconBtn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.phoneStar {
+  left: auto;
+  right: 0.6rem;
+  color: #16a34a;
+}
+
+.openTag {
+  position: absolute;
+  left: 0.6rem;
+  bottom: 0.5rem;
+  padding: 0.18rem 0.45rem;
+  border-radius: 999px;
+  background: #15803d;
+  color: #fff;
+  font-size: 0.5rem;
+  font-weight: 700;
+}
+
+.fieldInfo {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  padding: 0.65rem 0.65rem 0;
+  font-size: 0.62rem;
+}
+
+.fieldName {
+  font-size: 1rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.fieldMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.55rem;
+  font-size: 0.52rem;
+  color: #475569;
+}
+
+.fieldMeta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.fieldMeta svg {
+  width: 9px;
+  height: 9px;
+}
+
+.amenities,
+.times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.amenity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.5rem 0.22rem 0.22rem;
+  border-radius: 999px;
+  font-size: 0.56rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #d5ddd8;
+}
+
+.amenity > span {
+  display: grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: #0b1220;
+  color: #fff;
+}
+
+.amenity svg {
+  width: 10px;
+  height: 10px;
+}
+
+.amenityDark {
+  background: #0b1220;
+  color: #fff;
+  box-shadow: none;
+}
+
+.amenityDark > span {
+  background: #fff;
+  color: #0b1220;
+}
+
+.times span {
+  padding: 0.25rem 0.4rem;
+  border-radius: 0.45rem;
+  box-shadow: inset 0 0 0 1px #d5ddd8;
+  font-size: 0.52rem;
+  color: #64748b;
+}
+
+.times .timeOn {
+  background: #bbf7d0;
+  color: #052e16;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.fieldFoot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.55rem 0.65rem 0.8rem;
+  background: #0b1220;
+  color: #fff;
+  font-size: 0.62rem;
+  white-space: nowrap;
+}
+
+.fieldFoot b {
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.bookSlot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  background: #22c55e;
+  color: #052e16;
+  font-size: 0.54rem;
+  font-weight: 800;
+}
+
+.bookSlot svg {
+  width: 10px;
+  height: 10px;
+}
+
+@media (min-width: 760px) {
+  .appCard {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+}
+
+/* On a phone the two phones leave the flow, so the card ends on the code:
+   they lean in from the card's left and right edges over the scan card, drawn
+   at their desktop size and scaled down so their screens keep their
+   proportions. */
+@media (max-width: 759px) {
+  .devices {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    max-width: none;
+    margin: 0;
+    aspect-ratio: auto;
+    pointer-events: none;
+  }
+  .device {
+    width: 15rem;
+    scale: 0.54;
+  }
+  .deviceFront {
+    --tilt: -16deg;
+    left: -8.4rem;
+    top: 5.5rem;
+    rotate: -12deg;
+  }
+  .deviceBack {
+    --tilt: 16deg;
+    right: -8.4rem;
+    top: 3rem;
+    rotate: 12deg;
+  }
+  /* The scan copy stacks over the code, centred, its arrow pointing down. */
+  .scanText {
+    justify-items: center;
+    max-width: min(10rem, 38vw);
+    padding-left: 0;
+    text-align: center;
+  }
+  .scanArrow svg {
+    rotate: 90deg;
+  }
+}
+
+/* Strip and Ready --------------------------------------------------------- */
+
+.ready {
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.strip {
+  --dot: clamp(4.25rem, 7.5vw, 6.25rem);
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  padding: clamp(1.25rem, 2.6vw, 2.25rem) 0 clamp(2rem, 4vw, 3.25rem);
+}
+
+.stripPill,
+.track {
+  grid-area: 1 / 1;
+  justify-self: start;
+  will-change: transform;
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.6rem, 1.2vw, 1rem);
+  width: max-content;
+  transform: translate3d(22vw, 0, 0);
+}
+
+/* Drawn 48vw wide with its square end off screen; only its offset moves. */
+.stripPill {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 48vw;
+  height: calc(var(--dot) + 0.9rem);
+  padding: 0.45rem;
+  border-radius: 0 999px 999px 0;
+  background: #4ade80;
+  box-shadow: 18px 0 30px -18px rgba(5, 46, 22, 0.45);
+  transform: translate3d(-32vw, 0, 0);
+  transition: background-color 0.2s ease;
+}
+
+.stripPill span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #052e16;
+  color: #86efac;
+}
+
+.stripPill svg {
+  width: 34px;
+  height: 34px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stripPill:hover {
+    background: #22c55e;
+  }
+  .dot:hover {
+    scale: 1.08;
+  }
+}
+
+.dot {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  width: var(--dot);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #0b1220;
+  box-shadow:
+    0 0 0 1px var(--km-line),
+    0 10px 24px -14px rgba(5, 46, 22, 0.6);
+  rotate: var(--roll, 0deg);
+  /* Its own layer, so rolling turns it on the compositor instead of
+     repainting the row every frame. */
+  will-change: rotate;
+  transition: scale 0.3s var(--km-ease);
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 24px -14px rgba(5, 46, 22, 0.55);
+}
+
+.badge svg {
+  width: 30px;
+  height: 30px;
+}
+
+.banner {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: grid;
+  gap: clamp(0.7rem, 1.1vw, 1rem);
+  justify-items: center;
+  padding: clamp(2.25rem, 4.5vw, 3.75rem) clamp(1.25rem, 5vw, 5rem) clamp(3rem, 6vw, 5rem);
+  text-align: center;
+  color: #fff;
+}
+
+.bannerPhoto {
+  z-index: -2;
+  object-position: 50% 55%;
+  animation: km-ken 20s ease-in-out infinite alternate;
+}
+
+.bannerShade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(8, 13, 24, 0) 45%, rgba(8, 13, 24, 0.7) 80%, #080d18 100%),
+    radial-gradient(60% 90% at 50% 45%, rgba(4, 16, 9, 0.66), rgba(4, 16, 9, 0.3) 80%);
+}
+
+.bannerTitle {
+  max-width: 100%;
+  font-size: clamp(1.8rem, 4.6vw, 4.5rem);
+  line-height: 0.9;
+  color: #fff;
+  text-wrap: balance;
+  text-shadow: 0 6px 30px rgba(0, 0, 0, 0.4);
+}
+
+.bannerTitle > .word {
+  display: inline-block;
+}
+
+.bannerAccent {
+  color: #4ade80;
+}
+
+.bannerText {
+  margin: 0;
+  max-width: 34rem;
+  font-size: clamp(0.98rem, 1.25vw, 1.12rem);
+  font-weight: 600;
+  line-height: 1.5;
+  text-wrap: pretty;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+}
+
+/* The banner's lines stay hidden until it scrolls in, then rise one by one. */
+.word {
+  opacity: 0;
+}
+
+.bannerIn .word {
+  animation: km-word 0.9s var(--km-ease) calc(0.12s + var(--i, 0) * 0.11s) forwards;
+}
+
+/* Get started: a solid green pill in light, the template's soft green
+   outline in dark (the .km-btn primary recipe in globals.css). */
+.readyBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 52px;
+  margin-top: 0.25rem;
+  padding: 16px 28px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: #3ae96d;
+  color: #0a0d0b;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    translate 0.25s var(--km-ease),
+    scale 0.25s var(--km-ease);
+}
+
+:global(.dark) .readyBtn {
+  border-color: rgba(58, 233, 109, 0.6);
+  background: rgba(58, 233, 109, 0.08);
+  color: #3ae96d;
+}
+
+.readyBtn:active {
+  scale: 0.98;
+}
+
+.readyBtn:focus-visible {
+  outline: 2px solid #3ae96d;
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .readyBtn:hover {
+    background: #2fd45f;
+    translate: 0 -2px;
+  }
+  :global(.dark) .readyBtn:hover {
+    background: #3ae96d;
+    color: #0a0d0b;
+  }
+}
+
+/* Motion ------------------------------------------------------------------ */
+
+@keyframes km-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes km-card-rise {
+  from {
+    opacity: 0;
+    transform: translateY(140px) scale(0.94);
+  }
+}
+
+@keyframes km-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+@keyframes km-swap {
+  from {
+    opacity: 0;
+    transform: translateY(110%);
+  }
+}
+
+@keyframes km-paid {
+  0%,
+  10% {
+    opacity: 0;
+  }
+  18%,
+  86% {
+    opacity: 1;
+  }
+  94%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes km-tick {
+  0%,
+  10% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  18%,
+  86% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  94%,
+  100% {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+@keyframes km-ken {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: scale(1.13) translate(-1.5%, -1%);
+  }
+}
+
+@keyframes km-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes km-nudge {
+  0%,
+  60%,
+  100% {
+    translate: 0 0;
+  }
+  30% {
+    translate: 0 -3px;
+  }
+}
+
+@keyframes km-flow {
+  to {
+    transform: var(--to);
+  }
+}
+
+@keyframes km-sheen {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  55%,
+  100% {
+    transform: translateX(340%) skewX(-18deg);
+  }
+}
+
+@keyframes km-pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.25);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.2);
+    opacity: 0;
+  }
+}
+
+@keyframes km-float {
+  to {
+    translate: 0 var(--lift, -8px);
+    rotate: var(--tilt, 0deg);
+  }
+}
+
+@keyframes km-word {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* A first visit opens on the logo intro; the entrances wait until it lifts. */
+:global(.km-intro-pending) .heroTitle,
+:global(.km-intro-pending) .heroSub,
+:global(.km-intro-pending) .heroBtns,
+:global(.km-intro-pending) .heroDots,
+:global(.km-intro-pending) .rise {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before,
+  .root *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+  }
+  .word {
+    opacity: 1;
+  }
+}

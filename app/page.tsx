@@ -1,14 +1,36 @@
-import Link from "next/link";
+import localFont from "next/font/local";
 import { redirect } from "next/navigation";
-import { Reveal } from "@/components/reveal";
-import { DisplayTitle } from "@/components/display-title";
-import { BuiltForEveryone } from "@/components/built-for-everyone";
+import { LandingApp } from "@/components/landing-app";
+import { LandingEntry } from "@/components/landing-entry";
 import { LandingHero } from "@/components/landing-hero";
-import { KuasMedaWay } from "@/components/kuas-meda-way";
-import { LandingFields } from "@/components/landing-fields";
-import { getServerT } from "@/lib/i18n-server";
+import { LandingPromises } from "@/components/landing-promises";
+import { LandingQueue } from "@/components/landing-queue";
+import { LandingReady } from "@/components/landing-ready";
+import styles from "@/components/landing.module.css";
 import { getUserWithProfile } from "@/lib/auth/get-user";
 import { dashboardPathForRole } from "@/lib/auth/roles";
+import { getFieldsForBrowse } from "@/lib/data/fields";
+import { ADDIS_TZ, todayInAddis } from "@/lib/fields/availability";
+import { LANDING_FIELDS, toLandingFields } from "@/lib/landing-content";
+
+// The user's own display face, metrics rebuilt so its capitals set tight.
+// It carries A to Z only; punctuation falls through to Inter 900.
+const walpay = localFont({
+  src: "./fonts/walpay-tight.woff2",
+  variable: "--font-walpay",
+  // One face for every weight, so a heavy title never gets a faked bold.
+  weight: "100 900",
+  display: "swap",
+});
+
+// Digits drawn for Walpay's cap height (Walpay has none), derived from
+// Bowlby One under the SIL Open Font License.
+const numerals = localFont({
+  src: "./fonts/kuas-numerals.woff2",
+  variable: "--font-numerals",
+  weight: "100 900",
+  display: "swap",
+});
 
 /**
  * The welcome page is for guests only. Once you have an account this is never
@@ -20,59 +42,27 @@ export default async function HomePage() {
   const { user, profile } = await getUserWithProfile();
   if (user && profile) redirect(dashboardPathForRole(profile.role));
 
-  const { t } = await getServerT();
+  const now = new Intl.DateTimeFormat("en-GB", {
+    timeZone: ADDIS_TZ,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date());
+  const live = toLandingFields(await getFieldsForBrowse(), todayInAddis(), now);
+  const fields = live.length > 0 ? live : LANDING_FIELDS;
+  // The phone mock wants one of the bundled photos, which load at once.
+  const phoneField = fields.find((f) => f.image_url.startsWith("/")) ?? fields[0];
 
   return (
-    <>
-      {/* Hero: framed photo stage, copy centred over it -------------- */}
-      <LandingHero />
-
-      {/* The Kuas Meda way: the app phone beside the features ------- */}
-      <KuasMedaWay />
-
-      {/* Fields: the hourly card between two photo decks --------- */}
-      <LandingFields />
-
-      {/* Built for everyone: the three role cards -------------------- */}
-      <BuiltForEveryone />
-
-      {/* Final CTA: the arch on the footer, the globe on its crest ---- */}
-      {/* flow-root keeps the arch's top margin inside the section, so the
-          canvas runs unbroken from the role cards to the footer. */}
-      <section className="kx-landing-surface flow-root">
-        <div className="container">
-          <Reveal className="rf-cta reveal-zoom">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/ready-photos/globe_ball.webp"
-              alt=""
-              aria-hidden
-              className="rf-cta__globe"
-            />
-            <div aria-hidden className="rf-cta__glow" />
-            <div className="rf-cta__inner">
-              <DisplayTitle
-                className="rf-cta__title"
-                text={t("Ready to play")}
-                accent={t("more football?")}
-              />
-              <p className="rf-cta__sub">
-                {t(
-                  "Join Kuas Meda, browse fields around Addis Ababa, and find your next game today.",
-                )}
-              </p>
-              <div className="rf-cta__btns">
-                <Link href="/signup" className="km-btn km-btn-primary">
-                  {t("Get started free")} <span aria-hidden>→</span>
-                </Link>
-                <Link href="/about#how-it-works" className="km-btn km-btn-ghost">
-                  {t("See how it works")}
-                </Link>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-    </>
+    <div className={`${styles.root} ${walpay.variable} ${numerals.variable}`}>
+      <main>
+        <LandingHero />
+        <LandingEntry fields={fields} />
+        <LandingQueue fields={fields} />
+        <LandingPromises />
+        <LandingApp field={phoneField} />
+        <LandingReady fields={fields} />
+      </main>
+    </div>
   );
 }
