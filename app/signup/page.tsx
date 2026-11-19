@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { AlertCircle, AtSign, Check, Loader2, MailCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,14 +24,16 @@ import { cn } from "@/lib/utils";
 
 type UsernameState = "idle" | "checking" | "free" | "taken" | "invalid";
 
-// The panel's slides: baked hero shots, so nothing is filtered live. The
-// panel is twice as tall as it is wide, so each slide shows a vertical strip
-// of its photo; position picks where that strip falls.
-const PHOTOS = [
-  { src: "/Images/hero/couch.webp", position: "50% bottom" },
-  { src: "/Images/hero/friendship.webp", position: "62% bottom" },
-  { src: "/Images/hero/team2.webp", position: "44% bottom" },
-];
+// The panel's slides: tall crops around each photo's action, baked in a
+// light and a dark grade (public/Images/auth, bake-auth.cjs in the backup
+// folder), so nothing is filtered live and each theme loads only its own.
+const PHOTOS = ["night", "corner", "penalty", "pushing"].map((name) => ({
+  name,
+  style: {
+    "--photo-light": `url(/Images/auth/${name}-light.webp)`,
+    "--photo-dark": `url(/Images/auth/${name}-dark.webp)`,
+  } as CSSProperties,
+}));
 const SLIDE_MS = 6000;
 
 /** E.164 overall; an Ethiopian mobile is 9 digits after +251 starting with 9 or 7. */
@@ -284,16 +285,7 @@ export default function SignupPage() {
       <div className="auth-card auth-split">
         <div className="auth-split__panel" aria-hidden>
           {PHOTOS.map((photo, i) => (
-            <div key={photo.src} className="auth-split__slide" data-on={i === slide}>
-              <Image
-                src={photo.src}
-                alt=""
-                fill
-                draggable={false}
-                sizes="(max-width: 879px) 1px, 1800px"
-                style={{ objectFit: "cover", objectPosition: photo.position }}
-              />
-            </div>
+            <div key={photo.name} className="auth-split__slide" data-on={i === slide} style={photo.style} />
           ))}
           <div className="auth-split__scrim" />
           {/* lang="tr" uppercases i to İ (FİELDS); the sr-only twin is what a
@@ -310,7 +302,7 @@ export default function SignupPage() {
           <div className="auth-split__dots">
             {PHOTOS.map((photo, i) => (
               <button
-                key={photo.src}
+                key={photo.name}
                 type="button"
                 tabIndex={-1}
                 aria-current={i === slide}
