@@ -229,7 +229,7 @@ app/
 components/
   ui/                         # button, card, badge, input, select, … primitives
   password-input, status-badges, rating-stars, field-gallery, field-map,
-  field-reviews, site-header, site-footer, field-card, group-card,
+  field-reviews, site-header, site-footer, group-card,
   dashboard-shell, plus the landing / about / support scenes, …
 lib/
   auth/roles.ts               # role → route map, field status vocabulary
