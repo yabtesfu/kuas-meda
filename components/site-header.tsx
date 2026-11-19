@@ -10,11 +10,13 @@ import {
   LifeBuoy,
   MapPin,
   Menu,
+  Moon,
   X,
   type LucideIcon,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
-import { ThemeToggle } from "@/components/site-controls";
+import { revealTheme, ThemeToggle } from "@/components/site-controls";
+import { useTheme } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
 import { LogoutButton } from "@/components/logout-button";
 import { cn } from "@/lib/utils";
@@ -30,7 +32,7 @@ type NavItem = { href: string; en: string; icon?: LucideIcon };
  * and the language + auth controls pinned to the right edge. The links pill is
  * the single, role-scoped navigation (from lib/nav).
  */
-const GUEST_NAV: NavItem[] = [
+export const GUEST_NAV: NavItem[] = [
   { href: "/", en: "Home", icon: Home },
   { href: "/fields", en: "Fields", icon: MapPin },
   { href: "/about", en: "About", icon: Info },
@@ -131,6 +133,7 @@ export function SiteHeader() {
   const t = useT();
   const { user } = useSession();
   const [open, setOpen] = useState(false);
+  const { theme, toggle } = useTheme();
   const nav = navFor(user?.role);
 
   // Exactly one link lights up: the LONGEST href that owns the current path.
@@ -168,7 +171,7 @@ export function SiteHeader() {
       {/* One cohesive floating pill: brand · links · actions */}
       <div className={cn("site-nav-shell", !user && "site-nav-shell--bare")}>
         <div className="site-nav-logo">
-          <Logo markClassName="h-14 w-14" wordClassName="text-2xl site-nav-word" />
+          <Logo markClassName="h-10 w-10 lg:h-14 lg:w-14" wordClassName="text-lg lg:text-2xl site-nav-word" />
         </div>
 
         {/* Center: primary links (desktop) */}
@@ -198,6 +201,8 @@ export function SiteHeader() {
 
         {/* Right: language + auth (desktop) */}
         <div className="site-nav-end hidden lg:flex">
+          {/* A page can portal a control into these slots, one per layout; the fields page puts its search. */}
+          <div id="site-nav-slot-wide" className="site-nav-slot" />
           <ThemeToggle className="site-nav-control" />
           <span aria-hidden className="site-nav-divider" />
           {user ? (
@@ -212,67 +217,76 @@ export function SiteHeader() {
           )}
         </div>
 
-        {/* Right: language + menu (mobile) */}
+        {/* Right (mobile): a signed in role keeps its menu here; a guest's
+            pages, sign in and theme live in the bottom tab bar
+            (guest-tab-bar.tsx). */}
         <div className="site-nav-end flex lg:hidden">
-          <ThemeToggle className="site-nav-control" />
-          <button
-            type="button"
-            className="site-nav-menu-button"
-            onClick={() => setOpen((value) => !value)}
-            aria-label={open ? t("Close menu") : t("Open menu")}
-            aria-expanded={open}
-            aria-controls="mobile-navigation"
-          >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          <div id="site-nav-slot" className="site-nav-slot" />
+          {user && (
+            <button
+              type="button"
+              className="site-nav-menu-button"
+              onClick={() => setOpen((value) => !value)}
+              aria-label={open ? t("Close menu") : t("Open menu")}
+              aria-expanded={open}
+              aria-controls="mobile-navigation"
+            >
+              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          )}
         </div>
       </div>
 
-      <div
-        id="mobile-navigation"
-        className={cn("site-nav-mobile lg:hidden", open && "site-nav-mobile--open")}
-        aria-hidden={!open}
-      >
-        <nav aria-label={t("Mobile navigation")} className="grid gap-1.5">
-          {nav.map((item, i) => {
-            const active = item.href === activeHref;
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                data-active={active ? "true" : undefined}
-                tabIndex={open ? 0 : -1}
-                onClick={() => setOpen(false)}
-                className="site-nav-mobile-link"
-                style={{ animationDelay: `${0.04 * i}s` }}
-              >
-                {Icon && <Icon aria-hidden className="h-[18px] w-[18px]" />}
-                <span>{t(item.en)}</span>
-                <span aria-hidden className="site-nav-mobile-link__dot" />
-              </Link>
-            );
-          })}
-        </nav>
+      {user && (
+        <div
+          id="mobile-navigation"
+          className={cn("site-nav-mobile lg:hidden", open && "site-nav-mobile--open")}
+          aria-hidden={!open}
+        >
+          <nav aria-label={t("Mobile navigation")} className="grid gap-1.5">
+            {nav.map((item, i) => {
+              const active = item.href === activeHref;
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  data-active={active ? "true" : undefined}
+                  tabIndex={open ? 0 : -1}
+                  onClick={() => setOpen(false)}
+                  className="site-nav-mobile-link"
+                  style={{ animationDelay: `${0.04 * i}s` }}
+                >
+                  {Icon && <Icon aria-hidden className="h-[18px] w-[18px]" />}
+                  <span>{t(item.en)}</span>
+                  <span aria-hidden className="site-nav-mobile-link__dot" />
+                </Link>
+              );
+            })}
+          </nav>
 
-        <div className="mt-3 grid gap-2 border-t border-current/10 pt-3">
-          {user ? (
+          <div className="mt-3 grid gap-2 border-t border-current/10 pt-3">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={theme === "dark"}
+              tabIndex={open ? 0 : -1}
+              onClick={(e) => revealTheme(e.currentTarget, toggle)}
+              className="site-nav-mobile-link"
+            >
+              <Moon aria-hidden className="h-[18px] w-[18px]" />
+              <span>{t("Dark mode")}</span>
+              <span aria-hidden className="site-nav-switch" />
+            </button>
             <LogoutButton
               tabIndex={open ? 0 : -1}
               className="rounded-full"
               onLoggedOut={() => setOpen(false)}
             />
-          ) : (
-            <Button asChild tabIndex={open ? 0 : -1} className="rounded-full site-nav-gothic site-nav-gothic--plain">
-              <Link href="/login" onClick={() => setOpen(false)}>
-                {t("Join now")}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-          )}
+          </div>
         </div>
-      </div>
+      )}
     </header>
   );
 }

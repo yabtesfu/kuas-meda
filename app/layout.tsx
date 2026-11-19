@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Anton, Inter, Archivo } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
+import { GuestTabBar } from "@/components/guest-tab-bar";
 import { GlobalFooter } from "@/components/global-footer";
 import { LogoIntro } from "@/components/logo-intro";
 import { ThemeProvider, THEME_SCRIPT } from "@/components/theme-provider";
@@ -30,6 +31,10 @@ const inter = Inter({
   variable: "--font-heavy",
   display: "swap",
 });
+// The page runs under the home indicator, so docked bars reach the screen's
+// edge and pad themselves with env(safe-area-inset-bottom).
+export const viewport: Viewport = { viewportFit: "cover" };
+
 export const metadata: Metadata = {
   title: {
     // The landing tab is just the brand; inner pages read "Kuas Meda • <Page>".
@@ -77,6 +82,7 @@ export default async function RootLayout({
             <SiteHeader />
             <div className="flex-1">{children}</div>
             <GlobalFooter />
+            <GuestTabBar />
           </AuthProvider>
         </ThemeProvider>
       </body>
