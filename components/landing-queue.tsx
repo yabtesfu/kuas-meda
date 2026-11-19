@@ -80,9 +80,6 @@ export function LandingQueue({ fields }: { fields: LandingField[] }) {
           <span className={styles.queueStripes} />
           <span className={cn(styles.flow, styles.queueGlowA)} />
           <span className={cn(styles.flow, styles.queueGlowB)} />
-          <span className={styles.sheen} />
-          <span className={cn(styles.pulse, styles.queuePulse)} />
-          <span className={cn(styles.pulse, styles.queuePulse, styles.pulseLate)} />
           <span className={styles.queuePitch}>
             <span />
             <span />

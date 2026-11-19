@@ -132,7 +132,7 @@ export function LandingEntry({ fields }: { fields: LandingField[] }) {
     const row = rowRef.current;
     if (!row) return;
     const cards = [...row.querySelectorAll<HTMLElement>("[data-card]")];
-    // Below 960px the cards fold into the deck below instead.
+    // Below 960px the cards stack into the deck below instead.
     if (window.innerWidth < 960) {
       cards.forEach((card) => {
         card.style.translate = "";
@@ -149,11 +149,10 @@ export function LandingEntry({ fields }: { fields: LandingField[] }) {
     });
   });
 
-  // On a phone the cards fold into a deck. Each one sticks to the bottom of
-  // the screen showing only its title until the page reaches it, then to the
-  // top just under the previous card's title once it has been read, so the
-  // row collects itself and spreads out again on the way back up. The sticky
-  // offsets come from the measured titles and card heights.
+  // On a phone the cards stack into a deck, the fields card first. Each one
+  // sticks to the top just under the previous card's title once it has been
+  // read, so the row collects itself and spreads out again on the way back
+  // up. The sticky offsets come from the measured titles and card heights.
   useEffect(() => {
     const row = rowRef.current;
     if (!row) return;
@@ -171,7 +170,6 @@ export function LandingEntry({ fields }: { fields: LandingField[] }) {
     const layout = () => {
       if (!phone.matches) {
         cards.forEach((card) => card.style.removeProperty("--deck-top"));
-        cards.forEach((card) => card.style.removeProperty("--deck-bottom"));
         cards.forEach((card) => card.style.removeProperty("--deck-lift"));
         return;
       }
@@ -181,16 +179,13 @@ export function LandingEntry({ fields }: { fields: LandingField[] }) {
       const room = document.querySelector<HTMLElement>(".gtab-room")?.offsetHeight ?? 0;
       let top = head + 8;
       cards.forEach((card, i) => {
-        const folded = peeks.slice(i).reduce((sum, peek) => sum + peek, 0);
-        // A card taller than the room between its slot and the folded titles
-        // of the cards after it would be covered before its foot shows, so on
-        // a short screen it sticks once its foot meets those titles instead.
-        const below = folded - peeks[i];
-        const fit = Math.min(top, window.innerHeight - room - below - card.offsetHeight - 12);
+        // A card taller than the room under its slot would be covered before
+        // its foot shows, so on a short screen it sticks once its foot meets
+        // the tab bar instead.
+        const fit = Math.min(top, window.innerHeight - room - card.offsetHeight - 12);
         card.style.setProperty("--deck-top", `${fit}px`);
         // How far the card rises while the header is away (landing-hero.tsx).
         card.style.setProperty("--deck-lift", `${fit - Math.min(fit, top - head)}px`);
-        card.style.setProperty("--deck-bottom", `${folded + 12 + room - card.offsetHeight}px`);
         top += peeks[i];
       });
     };

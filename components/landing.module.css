@@ -23,8 +23,6 @@
   --km-pitch-line: rgba(255, 255, 255, 0.16);
   --km-ripple-a: rgba(255, 255, 255, 0.18);
   --km-ripple-b: rgba(217, 249, 157, 0.2);
-  --km-sheen: rgba(255, 255, 255, 0.2);
-  --km-pulse: rgba(255, 255, 255, 0.4);
   --km-glow-border: rgba(34, 197, 94, 0.55);
   --km-glow-shadow: 0 0 0 4px rgba(134, 239, 172, 0.28), 0 0 44px -8px rgba(74, 222, 128, 0.55),
     0 30px 60px -30px rgba(22, 163, 74, 0.35);
@@ -57,8 +55,6 @@
   --km-flow-op: 0.85;
   --km-ripple-a: rgba(134, 239, 172, 0.14);
   --km-ripple-b: rgba(94, 234, 212, 0.1);
-  --km-sheen: rgba(134, 239, 172, 0.07);
-  --km-pulse: rgba(134, 239, 172, 0.22);
   --km-pitch-line: rgba(255, 255, 255, 0.07);
   --km-glow-border: rgba(34, 197, 94, 0.35);
   --km-glow-shadow: 0 0 0 4px rgba(20, 83, 45, 0.45), 0 0 46px -6px rgba(22, 101, 52, 0.65),
@@ -123,8 +119,8 @@
   color: #f4f8fc;
   /* Tuck under the sticky site header so the photo runs to the very top. */
   margin-top: -5.3rem;
-  /* On a phone the hero leaves the bottom of the first screen to the folded
-     entry cards. The copy centres in what is left and the buttons and slide
+  /* On a phone the hero leaves the bottom of the first screen to the fields
+     card. The copy centres in what is left and the buttons and slide
      dashes stand on its floor. */
   display: flex;
   flex-direction: column;
@@ -1557,14 +1553,13 @@
   }
 }
 
-/* Below 960px the cards stack and fold into a deck (landing-entry.tsx sets
-   the sticky offsets). */
+/* Below 960px the cards stack into a deck (landing-entry.tsx sets the
+   sticky offsets). */
 @media (max-width: 959px) {
   .mid,
   .side {
     position: sticky;
     top: var(--deck-top, auto);
-    bottom: var(--deck-bottom, auto);
     box-shadow: 0 -16px 32px -18px rgba(3, 7, 10, 0.6);
     transition: top 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -1669,12 +1664,12 @@
   padding: clamp(1.5rem, 3vw, 2.5rem) clamp(0.75rem, 3vw, 2rem) 0;
 }
 
-/* The queue sits on a rounded pitch green panel, the fields band's green:
-   mowed stripes and pitch lines that drift, two glows that roam, a sheen
-   that sweeps across, rings pulsing out of the football turning in a
-   corner, all moved by transform and opacity alone. */
+/* The queue sits on a rounded panel: the promise tiles' mint in light under
+   Wise's #163300 type, deep green in dark. Its motion stays quiet: still
+   mowed stripes, two soft glows wandering over half a minute and a
+   football's seams turning over 150s, all by transform alone. */
 .queuePanel {
-  --q-line: rgba(255, 255, 255, 0.16);
+  --q-line: rgba(22, 51, 0, 0.12);
   position: relative;
   isolation: isolate;
   max-width: 1360px;
@@ -1693,9 +1688,7 @@
   z-index: -1;
   overflow: hidden;
   border-radius: inherit;
-  background:
-    radial-gradient(70% 90% at 85% 0%, rgba(190, 242, 100, 0.3), transparent 60%),
-    linear-gradient(165deg, #23a556 0%, #178a45 55%, #116b35 100%);
+  background: radial-gradient(80% 90% at 50% 40%, #e6f7eb, #d6f0de);
 }
 
 :global(.dark) .queueStage {
@@ -1705,9 +1698,7 @@
 .queueStripes {
   position: absolute;
   inset: 0 -12%;
-  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.08) 0 6%, transparent 6% 12%);
-  animation: km-flow 16s ease-in-out infinite alternate;
-  --to: translateX(12%);
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.4) 0 6%, transparent 6% 12%);
 }
 
 :global(.dark) .queueStripes {
@@ -1715,23 +1706,23 @@
 }
 
 .queueGlowA {
-  --to: translate(55%, 30%) scale(1.3);
+  --to: translate(20%, 14%) scale(1.12);
   left: -15%;
   top: -25%;
   width: 70%;
   height: 90%;
-  background: radial-gradient(closest-side, rgba(217, 249, 157, 0.55), rgba(217, 249, 157, 0));
-  animation-duration: 12s;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0));
+  animation-duration: 30s;
 }
 
 .queueGlowB {
-  --to: translate(-50%, -30%) scale(0.8);
+  --to: translate(-18%, -12%) scale(0.92);
   right: -15%;
   bottom: -30%;
   width: 70%;
   height: 90%;
-  background: radial-gradient(closest-side, rgba(45, 212, 191, 0.4), rgba(45, 212, 191, 0));
-  animation-duration: 15s;
+  background: radial-gradient(closest-side, rgba(34, 197, 94, 0.14), rgba(34, 197, 94, 0));
+  animation-duration: 36s;
 }
 
 :global(.dark) .queueGlowA {
@@ -1799,42 +1790,7 @@
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='black' stroke-width='2.2'%3E%3Ccircle cx='100' cy='100' r='96'/%3E%3Cpath d='M100 70 L128.5 90.7 L117.6 124.3 L82.4 124.3 L71.5 90.7Z M100 70L100 40 M128.5 90.7L157.1 81.5 M117.6 124.3L135.3 148.5 M82.4 124.3L64.7 148.5 M71.5 90.7L42.9 81.5 M100 40L43.6 22.3 M100 40L156.4 22.3 M157.1 81.5L156.4 22.3 M157.1 81.5L191.3 129.7 M135.3 148.5L191.3 129.7 M135.3 148.5L100 196 M64.7 148.5L100 196 M64.7 148.5L8.7 129.7 M42.9 81.5L8.7 129.7 M42.9 81.5L43.6 22.3'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='black' stroke-width='2.2'%3E%3Ccircle cx='100' cy='100' r='96'/%3E%3Cpath d='M100 70 L128.5 90.7 L117.6 124.3 L82.4 124.3 L71.5 90.7Z M100 70L100 40 M128.5 90.7L157.1 81.5 M117.6 124.3L135.3 148.5 M82.4 124.3L64.7 148.5 M71.5 90.7L42.9 81.5 M100 40L43.6 22.3 M100 40L156.4 22.3 M157.1 81.5L156.4 22.3 M157.1 81.5L191.3 129.7 M135.3 148.5L191.3 129.7 M135.3 148.5L100 196 M64.7 148.5L100 196 M64.7 148.5L8.7 129.7 M42.9 81.5L8.7 129.7 M42.9 81.5L43.6 22.3'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
   opacity: 0.9;
-  animation: km-spin 60s linear infinite;
-}
-
-/* A band of light that sweeps the stage, then rests before the next pass. */
-.sheen {
-  position: absolute;
-  top: -10%;
-  bottom: -10%;
-  left: 0;
-  width: 32%;
-  background: linear-gradient(90deg, transparent, var(--km-sheen) 50%, transparent);
-  animation: km-sheen 7s var(--km-fade) infinite;
-}
-
-/* Rings that swell out and fade, two a cycle. */
-.pulse {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(60rem, 120vw);
-  aspect-ratio: 1;
-  border: 2px solid var(--km-pulse);
-  border-radius: 50%;
-  opacity: 0;
-  animation: km-pulse 6s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
-}
-
-.pulseLate {
-  animation-delay: -3s;
-}
-
-/* The queue's rings spread from its football. */
-.queuePulse {
-  left: 88%;
-  top: 14%;
-  width: min(44rem, 110vw);
+  animation: km-spin 150s linear infinite;
 }
 
 /* Scales from the top, so its scroll rise never pushes the title away from
@@ -1859,10 +1815,15 @@
   max-width: none;
 }
 
-/* White on the pitch green, as on the fields band. */
+/* Deep forest green on the light panel (the Wise reference), white on the
+   dark one. */
 .queueTitle {
   font-size: clamp(1.8rem, 6.4vw, 4.75rem);
   line-height: 0.88;
+  color: #163300;
+}
+
+:global(.dark) .queueTitle {
   color: #ffffff;
 }
 
@@ -1871,7 +1832,7 @@
   max-width: 40rem;
   font-size: clamp(1rem, 1.5vw, 1.2rem);
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.94);
+  color: #163300;
   text-wrap: pretty;
 }
 
@@ -1915,11 +1876,11 @@
   box-shadow: 0 12px 26px -16px rgba(5, 46, 22, 0.45);
 }
 
-/* Book a slot sits on the light panel as a white pill. */
+/* Book a slot is Wise's forest pill on the light panel. */
 :global(html:not(.dark)) .queueBtn {
-  background: #fff;
-  color: #052e16;
-  box-shadow: 0 12px 26px -16px rgba(5, 46, 22, 0.45);
+  background: #163300;
+  color: #9fe870;
+  box-shadow: none;
 }
 
 :global(.dark) .queueLede {
@@ -1937,9 +1898,8 @@
     color: #15803d;
   }
   :global(html:not(.dark)) .queueBtn:hover {
-    background: #f0fdf4;
-    color: #052e16;
-    box-shadow: 0 14px 30px -14px rgba(22, 163, 74, 0.7);
+    background: #1f4708;
+    color: #b8f08f;
   }
 }
 
@@ -3608,30 +3568,6 @@
 @keyframes km-flow {
   to {
     transform: var(--to);
-  }
-}
-
-@keyframes km-sheen {
-  0% {
-    transform: translateX(-120%) skewX(-18deg);
-  }
-  55%,
-  100% {
-    transform: translateX(340%) skewX(-18deg);
-  }
-}
-
-@keyframes km-pulse {
-  0% {
-    transform: translate(-50%, -50%) scale(0.25);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(1.2);
-    opacity: 0;
   }
 }
 
