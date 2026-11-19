@@ -1,7 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { Mail } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Logo } from "@/components/logo";
+import { SOCIAL_LINKS, SocialIcon } from "@/components/social-links";
 import { useSession } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import type { UserRole } from "@/types/database";
@@ -125,28 +130,120 @@ function columnsFor(role: UserRole | undefined): Column[] {
   }
 }
 
+/**
+ * The oversized wordmark under Support's footer. It rises in once on screen,
+ * and with a mouse a metallic shine follows the pointer, eased a tenth of the
+ * way each frame and written straight to the style, so React never renders.
+ */
+function Wordmark() {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const box = boxRef.current;
+    const text = textRef.current;
+    if (!box || !text) return;
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        box.dataset.in = "";
+        seen.disconnect();
+      },
+      { threshold: 0.1 },
+    );
+    seen.observe(box);
+
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!fine || reduce) return () => seen.disconnect();
+
+    let x = 50;
+    let y = 30;
+    let toX = 50;
+    let toY = 30;
+    let hovering = false;
+    let frame = 0;
+    const paint = () => {
+      x += (toX - x) * 0.1;
+      y += (toY - y) * 0.1;
+      text.style.setProperty("--sx", `${x.toFixed(1)}%`);
+      text.style.setProperty("--sy", `${y.toFixed(1)}%`);
+      const moving = Math.abs(toX - x) > 0.05 || Math.abs(toY - y) > 0.05;
+      frame = hovering || moving ? requestAnimationFrame(paint) : 0;
+    };
+    const move = (event: PointerEvent) => {
+      const r = text.getBoundingClientRect();
+      toX = ((event.clientX - r.left) / r.width) * 100;
+      toY = ((event.clientY - r.top) / r.height) * 100;
+      hovering = true;
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+    const leave = () => {
+      hovering = false;
+      toX = 50;
+      toY = 30;
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+    box.addEventListener("pointermove", move);
+    box.addEventListener("pointerleave", leave);
+    return () => {
+      seen.disconnect();
+      cancelAnimationFrame(frame);
+      box.removeEventListener("pointermove", move);
+      box.removeEventListener("pointerleave", leave);
+    };
+  }, []);
+
+  return (
+    <div ref={boxRef} aria-hidden className="site-footer-wordmark">
+      <span ref={textRef}>KuasMeda</span>
+    </div>
+  );
+}
+
 export function SiteFooter() {
   const { user } = useSession();
   const t = useT();
   const columns = columnsFor(user?.role);
+  // Support closes on its own darker template: a heading in place of the
+  // logo and the oversized wordmark under the legal line, in the same layout.
+  const support = usePathname() === "/support";
 
   return (
-    <footer className="site-footer-surface">
+    <footer className={cn("site-footer-surface", support && "site-footer--support")}>
       <div className="relative mx-auto w-full max-w-[1760px] px-4 py-12 sm:px-8 sm:py-14 lg:px-12">
         <div className="site-footer-grid">
           <div className="max-w-sm">
-            <Logo className="site-footer-logo" markClassName="h-7 w-7" wordClassName="text-base" />
+            {support ? (
+              <h2 className="site-footer-heading-lg">{t("Still stuck? We're around.")}</h2>
+            ) : (
+              <Logo className="site-footer-logo" markClassName="h-7 w-7" wordClassName="text-base" />
+            )}
             <p className="mt-4 text-sm leading-6 opacity-60">
               {t(
                 "Find nearby football fields, join open groups, and book fair time slots across Addis Ababa. Built for players, organizers, and field operators.",
               )}
             </p>
+            <ul aria-label={t("Kuas Meda on social media")} className="site-footer-icons">
+              {SOCIAL_LINKS.map((s) => (
+                <li key={s.key}>
+                  <a
+                    href={s.href}
+                    aria-label={s.label}
+                    title={s.label}
+                    {...(s.key === "email" ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+                  >
+                    {s.key === "email" ? <Mail aria-hidden /> : <SocialIcon name={s.key} />}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
 
           {columns.map((column) => (
             <div key={column.title}>
               <h2 className="site-footer-heading">{t(column.title)}</h2>
-              <ul className="mt-4 space-y-2.5 text-sm">
+              <ul className="site-footer-list mt-4 space-y-2.5 text-sm">
                 {column.links.map((link) => (
                   <li key={`${column.title}-${link.label}`}>
                     <Link href={link.href} className="site-footer-link">
@@ -160,10 +257,12 @@ export function SiteFooter() {
         </div>
 
         <div className="site-footer-bottom">
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <p className="site-footer-legal">
             <span>© 2026 Kuas Meda.</span>
-            <span aria-hidden>·</span>
-            <span>{t("All rights reserved.")}</span>
+            <span className="site-footer-rights">
+              <span aria-hidden>·</span>
+              <span>{t("All rights reserved.")}</span>
+            </span>
             <span aria-hidden>·</span>
             <span>{t("Built for Addis Ababa.")}</span>
             <span aria-hidden>·</span>
@@ -182,6 +281,7 @@ export function SiteFooter() {
           </div>
         </div>
       </div>
+      {support && <Wordmark />}
     </footer>
   );
 }

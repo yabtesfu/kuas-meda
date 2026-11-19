@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import {
   Send,
 } from "lucide-react";
@@ -69,12 +68,9 @@ function FloatingPin() {
 
 /**
  * The support page: contact details, a floating pin, and the request form on
- * one dark canvas, then the FAQ and this page's own footer.
+ * one dark canvas, then the FAQ. The site footer closes it, as on every
+ * marketing page.
  *
- * The footer here replaces the site wide one for this route only (see
- * <GlobalFooter />), which is why the markup is duplicated rather than reused.
- */
-/**
  * `embedded` renders the page as one block inside a console shell (the
  * operator's /dashboard/operator/support and the player's /support): a <div>
  * rather than a second <main>, no negative top margin, rounded corners, and
@@ -127,34 +123,6 @@ export function SupportTemplate({
       a: t(
         "Support runs Mon to Sat, 8:00 to 20:00 EAT. Most requests get a reply within one business day.",
       ),
-    },
-  ];
-
-  const footerColumns = [
-    {
-      title: t("Explore"),
-      links: [
-        { href: "/fields", label: t("Browse fields") },
-        { href: "/groups", label: t("Open groups") },
-        { href: "/about", label: t("About") },
-        { href: "/support", label: t("Support") },
-      ],
-    },
-    {
-      title: t("Account"),
-      links: [
-        { href: "/signup", label: t("Get started") },
-        { href: "/login", label: t("Log in") },
-        { href: "/forgot-password", label: t("Forgot password") },
-      ],
-    },
-    {
-      title: t("Play"),
-      links: [
-        { href: "/fields", label: t("Find a time slot") },
-        { href: "/groups", label: t("Join a game") },
-        { href: "/support", label: t("Help center") },
-      ],
     },
   ];
 
@@ -508,53 +476,6 @@ export function SupportTemplate({
         </div>
       </section>
 
-      <footer className={styles.footer}>
-        <div className={styles.wrap}>
-          <div className={styles.footGrid}>
-            <div className={styles.footBrand}>
-              <h3 className={styles.h3}>
-                {t("Still stuck? We're around.")}
-              </h3>
-              <p>
-                {t(
-                  "Find nearby football fields, join open groups, and book fair time slots across Addis Ababa. Built for players, organizers, and field operators.",
-                )}
-              </p>
-              <a href="mailto:ethiookuasmeda@gmail.com" className={styles.btnGhost}>
-                {t("Email support")}
-              </a>
-            </div>
-
-            {footerColumns.map((column) => (
-              <div key={column.title} className={styles.footCol}>
-                <div className={styles.label}>{column.title}</div>
-                {column.links.map((link) => (
-                  <Link key={`${column.title}-${link.href}`} href={link.href}>
-                    {link.label}
-                  </Link>
-                ))}
-              </div>
-            ))}
-          </div>
-
-          <div className={styles.footBar}>
-            <div>
-              {t(
-                "© 2026 Kuas Meda · All rights reserved · Built for Addis Ababa",
-              )}
-            </div>
-            <div className={styles.links}>
-              <a href="mailto:ethiookuasmeda@gmail.com">
-                {t("Contact us @")} ethiookuasmeda@gmail.com
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <div aria-hidden className={styles.wordmark}>
-          <span>KuasMeda</span>
-        </div>
-      </footer>
     </Root>
   );
 }
