@@ -2598,3 +2598,244 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---- phone scale --------------------------------------------------------- */
+
+/* Below 640px the page runs about a third smaller than its desktop sizes:
+   boxes, titles and controls shrink most, running text a little, and the
+   search field keeps 16px text so iOS does not zoom in on it. The ticket and
+   the price deck are drawn pieces, so they scale whole. */
+@media (max-width: 639px) {
+  .hero {
+    padding-top: 6rem;
+    padding-bottom: 1.5rem;
+  }
+  .crumbs {
+    margin-bottom: 0.75rem;
+    font-size: 0.75rem;
+  }
+  .title {
+    font-size: 8.6vw;
+  }
+  .lead {
+    margin-top: 0.75rem;
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+  .searchCard {
+    gap: 0.5rem;
+    margin-top: 1.1rem;
+    padding: 0.45rem;
+    border-radius: 1.35rem;
+  }
+  .search {
+    min-height: 44px;
+    gap: 0.6rem;
+    padding: 0 0.35rem;
+  }
+  .search input {
+    font-size: 16px;
+  }
+  .searchIcon {
+    width: 32px;
+    height: 32px;
+  }
+  .searchIcon svg {
+    width: 15px;
+    height: 15px;
+  }
+  .pill {
+    min-height: 34px;
+    padding: 0 0.8rem;
+    font-size: 0.8rem;
+  }
+  .pill svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .results {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+  .countNum {
+    font-size: 1.25rem;
+  }
+  .countOf,
+  .openNow {
+    font-size: 0.8rem;
+  }
+  .row {
+    grid-template-columns: 4rem minmax(0, 1fr) auto;
+    gap: 0.15rem 0.65rem;
+    padding: 0.65rem 0.1rem;
+  }
+  .thumb {
+    width: 4rem;
+    height: 4rem;
+    border-radius: 0.8rem;
+  }
+  .rowName {
+    font-size: 0.88rem;
+  }
+  .rowArea,
+  .rowMeta {
+    font-size: 0.74rem;
+  }
+  .areaPin {
+    width: 12px;
+    height: 12px;
+  }
+  .rowPrice strong {
+    font-size: 0.88rem;
+  }
+  .rowPrice > span {
+    font-size: 0.68rem;
+  }
+  .rowStatus .openPill {
+    padding: 0.15rem 0.5rem;
+    font-size: 0.66rem;
+  }
+  .rowTags > span {
+    padding: 0.12rem 0.5rem;
+    font-size: 0.66rem;
+  }
+
+  .sheetHead {
+    padding: 0.5rem 1rem 0.7rem;
+  }
+  .sheetHeading {
+    font-size: 1.25rem;
+  }
+  .iconBtn {
+    width: 36px;
+    height: 36px;
+  }
+  .sheetBody {
+    gap: 1rem;
+    padding: 0.85rem 1rem 1rem;
+  }
+  .sheetFoot {
+    padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom));
+  }
+  .sheetClear,
+  .sheetShow {
+    min-height: 44px;
+    font-size: 12px;
+  }
+  .sheetFoot .previewBook {
+    min-height: 46px;
+    font-size: 12.5px;
+  }
+  .peekThumb {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+  .peekTitle strong {
+    font-size: 0.95rem;
+  }
+  .peekTitle span {
+    font-size: 0.74rem;
+  }
+  .peekFacts {
+    font-size: 0.76rem;
+  }
+  .peekFacts .size {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.72rem;
+  }
+  .peekPrice strong {
+    font-size: 0.95rem;
+  }
+  .previewLabel {
+    font-size: 0.8rem;
+  }
+  .slot {
+    padding: 0.25rem 0.55rem;
+    font-size: 0.74rem;
+  }
+  .previewNote {
+    font-size: 0.8rem;
+  }
+  .optCard {
+    min-height: 3.1rem;
+    gap: 0.5rem;
+    padding: 0.45rem 0.5rem;
+    border-radius: 0.85rem;
+  }
+  .optIcon {
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 0.6rem;
+  }
+  .optLabel {
+    font-size: 0.78rem;
+  }
+  .optHint {
+    font-size: 0.68rem;
+  }
+
+  .ops {
+    padding-top: 2.25rem;
+    padding-bottom: 2.25rem;
+  }
+  .split {
+    gap: 1.5rem;
+  }
+  .tag {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.76rem;
+  }
+  .opsTitle {
+    font-size: 1.65rem;
+  }
+  .opsLead {
+    font-size: 0.84rem;
+  }
+  .deepBtn {
+    min-height: 42px;
+    padding: 0 1.25rem;
+    font-size: 12px;
+  }
+  .opsBox {
+    min-height: 0;
+    padding-top: 8.5rem;
+    border-radius: 1.4rem;
+  }
+  .ticket {
+    zoom: 0.82;
+  }
+
+  .players {
+    padding-top: 1.75rem;
+    padding-bottom: 1rem;
+  }
+  .playersInner {
+    gap: 1.25rem;
+  }
+  .playersHead {
+    gap: 0.6rem;
+  }
+  .playersTitle {
+    font-size: 1.45rem;
+  }
+  .playersLead {
+    font-size: 0.82rem;
+  }
+  .perks li {
+    padding: 0.5rem 0.3rem;
+    font-size: 0.6rem;
+  }
+  .perks svg {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+  .playersBtn {
+    min-height: 40px;
+    padding: 10px 18px;
+    font-size: 12px;
+  }
+  .deckStage {
+    zoom: 0.8;
+  }
+}
