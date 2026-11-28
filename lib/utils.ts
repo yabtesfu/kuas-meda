@@ -126,3 +126,11 @@ export function initials(name: string) {
 export function hhmm(time: string) {
   return /^\d{2}:\d{2}:\d{2}/.test(time) ? time.slice(0, 5) : time;
 }
+
+/**
+ * A field photo through the site's own image resizer, so a card loads a small
+ * copy instead of the uploaded original (often a few megabytes).
+ */
+export function resizedPhoto(url: string, width: 256 | 640 | 1080 = 640): string {
+  return `/_next/image?url=${encodeURIComponent(url)}&w=${width}&q=75`;
+}

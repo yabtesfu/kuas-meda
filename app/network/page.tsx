@@ -25,7 +25,7 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
       friends={friends}
       counts={counts}
       network={network}
-      myGroup={myGroup ? { id: myGroup.id, title: myGroup.title } : null}
+      myGroup={myGroup ? { id: myGroup.id, title: myGroup.title, current_players: myGroup.current_players, max_players: myGroup.max_players } : null}
       initialView={VIEWS.includes(view as NetworkView) ? (view as NetworkView) : "home"}
     />
   );

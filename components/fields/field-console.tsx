@@ -6,7 +6,7 @@ import { GroupCard } from "@/components/group-card";
 import { FieldReviews, OperatorFeedback } from "@/components/field-reviews";
 import { BookingPanel } from "@/components/fields/booking-panel";
 import { FieldLocationMap } from "@/components/fields/field-location-map";
-import { ChromeBell, ChromeMenu } from "@/components/player/player-shell";
+import { ChromeBell } from "@/components/player/player-shell";
 import { formatBirr, initials } from "@/lib/utils";
 import { getServerT } from "@/lib/i18n-server";
 import { isFieldBookable, fieldStatusMeta } from "@/lib/auth/roles";
@@ -98,7 +98,6 @@ export async function FieldConsole({
           </Link>
           <span className="pk-fd__chrome">
             <ChromeBell />
-            <ChromeMenu />
           </span>
         </div>
         <span className="pk-fd__status">

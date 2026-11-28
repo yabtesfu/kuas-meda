@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Users } from "lucide-react";
 import { getServerT } from "@/lib/i18n-server";
 import { getUserWithProfile } from "@/lib/auth/get-user";
 import { getFieldsForBrowse } from "@/lib/data/fields";
@@ -91,7 +91,7 @@ export default async function FieldsPage({
           title={t("Browse fields")}
           actions={
             <Link href="/groups" className="pk-btn pk-btn--primary pk-pagehead__cta">
-              <Plus className="h-4 w-4" />
+              <Users className="h-4 w-4" aria-hidden />
               {t("Find groups")}
             </Link>
           }

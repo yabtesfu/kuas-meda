@@ -10,7 +10,7 @@
 
 import { useState, type ReactNode } from "react";
 import { CalendarDays, Check, Clock3, Handshake, Lock, Phone, Star, Users, X, Zap } from "lucide-react";
-import { ChromeBell, ChromeMenu, PlayerShell } from "@/components/player/player-shell";
+import { ChromeBell, PlayerShell } from "@/components/player/player-shell";
 import { StoryViewer } from "@/components/profile-stories";
 import { MatchRows } from "@/components/player/match-history";
 import { SKILL_LABEL } from "@/components/group-card";
@@ -130,7 +130,6 @@ export function PlayerPageClient({
             <span className="pk-pf__chrome">
               <ChromeBell />
             </span>
-            <ChromeMenu />
           </span>
         </div>
       </section>

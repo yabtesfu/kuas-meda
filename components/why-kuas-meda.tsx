@@ -59,7 +59,7 @@ function photo(name: string, theme: "light" | "dark") {
 /** Height a fixed bottom bar covers (the guest tab bar or the player's), or 0. */
 function bottomRoom() {
   let room = 0;
-  document.querySelectorAll<HTMLElement>(".gtab-bar, .pk-bottomnav").forEach((bar) => {
+  document.querySelectorAll<HTMLElement>(".gtab-bar, .pk-bottomnav, .pk-tabbar").forEach((bar) => {
     const box = bar.getBoundingClientRect();
     if (box.height) room = Math.max(room, window.innerHeight - box.top);
   });

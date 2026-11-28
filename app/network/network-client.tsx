@@ -1,17 +1,20 @@
 "use client";
 
 // ---------------------------------------------------------------------------
-// My network: friends and groups in one place. A "Manage your connections"
-// panel on the left (chips on a phone) opens the full lists; the main column
-// holds one search for players and groups, what is waiting on the player,
-// people they may know, and groups around them. Events are the open matches
-// nearby that still need players.
+// My network: friends and groups in one place, after Network.dc.html in the
+// 2026-11-28 console export. A "Manage your connections" list on the left
+// (Discover, Friends, Groups, Events, each with its own hue) switches the
+// panel on the right, with the player's group under it. Discover holds one
+// search for players and groups, what is waiting on the player, people they
+// may know, and groups around them. Events are the open matches nearby that
+// still need players.
 // ---------------------------------------------------------------------------
 
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, Loader2, MapPin, Search, Sparkles, UserPlus, Users, X } from "lucide-react";
+import type { CSSProperties } from "react";
+import { ArrowRight, CalendarDays, ChevronRight, Loader2, MapPin, Search, Shield, UserPlus, Users, X } from "lucide-react";
 import { PlayerPageHead, PlayerShell } from "@/components/player/player-shell";
 import { FriendRow, FriendsSetupNotice } from "@/components/player/friends";
 import { FriendButton, MessageButton } from "@/components/player/chat-buttons";
@@ -39,7 +42,7 @@ export function NetworkClient({
   friends: FriendRows;
   counts: ConsoleCounts;
   network: Network;
-  myGroup: { id: string; title: string } | null;
+  myGroup: { id: string; title: string; current_players: number; max_players: number } | null;
   initialView: NetworkView;
 }) {
   const t = useT();
@@ -54,10 +57,11 @@ export function NetworkClient({
   };
 
   const groupCount = (myGroup ? 1 : 0) + network.groups.filter((g) => g.reason === "previous").length;
-  const panel: [NetworkView, string, number, typeof Users][] = [
-    ["friends", t("Friends"), friends.friends.length, Users],
-    ["groups", t("Groups"), groupCount, Sparkles],
-    ["events", t("Events"), network.events.length, CalendarDays],
+  const panel: { key: NetworkView; label: string; sub: string; count: number | null; Icon: typeof Users; hue: string }[] = [
+    { key: "home", label: t("Discover"), sub: t("Search and requests"), count: null, Icon: Search, hue: "56, 189, 248" },
+    { key: "friends", label: t("Friends"), sub: t("People you play with"), count: friends.friends.length, Icon: Users, hue: "34, 197, 94" },
+    { key: "groups", label: t("Groups"), sub: t("Your group and past ones"), count: groupCount, Icon: Shield, hue: "167, 139, 250" },
+    { key: "events", label: t("Events"), sub: t("Open matches near you"), count: network.events.length, Icon: CalendarDays, hue: "245, 158, 11" },
   ];
   const waiting = friends.incoming.length + network.invites.length;
 
@@ -77,29 +81,44 @@ export function NetworkClient({
       />
 
       <div className="pk-net">
-        <aside className="pk-net__side" aria-label={t("Manage your connections")}>
-          <section className="pk-card pk-net__panel">
-            <h2 className="pk-net__paneltitle">{t("Manage your connections")}</h2>
-            <nav className="pk-net__links">
-              <button type="button" className={cn("pk-net__link", view === "home" && "is-on")} onClick={() => pick("home")} aria-current={view === "home" ? "page" : undefined}>
-                <Search className="h-4 w-4" />
-                <span>{t("Discover")}</span>
+        <aside className="pk-net__side">
+          <nav className="pk-net__panel" aria-labelledby="net-panel">
+            <p id="net-panel" className="pk-net__paneltitle">
+              {t("Manage your connections")}
+            </p>
+            {panel.map(({ key, label, sub, count, Icon, hue }) => (
+              <button
+                key={key}
+                type="button"
+                className={cn("pk-net__link", view === key && "is-on")}
+                onClick={() => pick(key)}
+                aria-pressed={view === key}
+              >
+                <span className="pk-hue" style={{ "--row-hue": hue } as CSSProperties}>
+                  <Icon className="h-5 w-5" aria-hidden />
+                </span>
+                <span className="pk-net__linktext">
+                  <b>{label}</b>
+                  <small>{sub}</small>
+                </span>
+                {count !== null && <span className="pk-net__linkcount">{count}</span>}
+                <ChevronRight className="pk-net__chev h-4 w-4" aria-hidden />
               </button>
-              {panel.map(([key, label, n, Icon]) => (
-                <button key={key} type="button" className={cn("pk-net__link", view === key && "is-on")} onClick={() => pick(key)} aria-current={view === key ? "page" : undefined}>
-                  <Icon className="h-4 w-4" />
-                  <span>{label}</span>
-                  <b>{n}</b>
-                </button>
-              ))}
-            </nav>
-            {myGroup && (
-              <Link href={`/groups/${myGroup.id}`} className="pk-net__mine">
+            ))}
+          </nav>
+          {myGroup && (
+            <Link href={`/groups/${myGroup.id}`} className="pk-net__mine">
+              <span className="pk-net__mineicon">
+                <Users className="h-[22px] w-[22px]" aria-hidden />
+              </span>
+              <span className="pk-net__minetext">
                 <small>{t("Your group")}</small>
-                <span>{myGroup.title}</span>
-              </Link>
-            )}
-          </section>
+                <b>{myGroup.title}</b>
+                <span>{t(`${myGroup.current_players} of ${myGroup.max_players} players`)}</span>
+              </span>
+              <ArrowRight className="h-5 w-5 flex-shrink-0 opacity-70" aria-hidden />
+            </Link>
+          )}
         </aside>
 
         <div className="pk-net__main">
@@ -107,9 +126,7 @@ export function NetworkClient({
 
           {view === "home" && (
             <>
-              <section className="pk-card">
-                <NetworkSearch />
-              </section>
+              <NetworkSearch />
               <Pending friends={friends} network={network} />
               <Suggestions people={network.suggestions} />
               <GroupsCard groups={network.groups} />
@@ -174,8 +191,8 @@ function NetworkSearch() {
   const nothing = people && people.length === 0 && groups.length === 0 && !searching;
   return (
     <div className="pk-fsearch">
-      <label className="pk-fb__input">
-        {searching ? <Loader2 className="h-4 w-4 flex-shrink-0 animate-spin" /> : <Search className="h-4 w-4 flex-shrink-0" />}
+      <label className="pk-fb__input pk-net__search">
+        {searching ? <Loader2 className="h-5 w-5 flex-shrink-0 animate-spin" /> : <Search className="h-5 w-5 flex-shrink-0" />}
         <input
           type="search"
           value={query}
@@ -283,7 +300,7 @@ function Pending({ friends, network }: { friends: FriendRows; network: Network }
         {friends.outgoing.map(({ friendship, player }) => (
           <FriendRow key={friendship.id} player={player}>
             <span className="pk-net__kind">{t("Request sent")}</span>
-            <FriendButton otherId={player.id} state="pending" friendshipId={friendship.id} />
+            <FriendButton otherId={player.id} state="pending" friendshipId={friendship.id} statusPill />
           </FriendRow>
         ))}
         {network.applications.map((app) => (
@@ -323,34 +340,41 @@ function reasonFor(p: Suggestion, t: (s: string) => string): string {
 
 function Suggestions({ people }: { people: Suggestion[] }) {
   const t = useT();
+  if (people.length === 0) {
+    return (
+      <section className="pk-card pk-net__know">
+        <span className="pk-hue pk-net__knowicon" style={{ "--row-hue": "56, 189, 248" } as CSSProperties}>
+          <UserPlus className="h-6 w-6" aria-hidden />
+        </span>
+        <div>
+          <h2 className="pk-subtitle pk-fr__title">{t("People you may know")}</h2>
+          <p className="pk-fr__hint">{t("Play a match, join a group or add a friend, and players around you show up here.")}</p>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="pk-card pk-fr__section">
       <h2 className="pk-subtitle pk-fr__title">{t("People you may know")}</h2>
-      {people.length === 0 ? (
-        <p className="pk-fr__hint">
-          {t("Play a match, join a group or add a friend, and players around you show up here.")}
-        </p>
-      ) : (
-        <div className="pk-net__people">
-          {people.map((p) => (
-            <article key={p.id} className="pk-net__person">
-              <Link href={`/players/${p.username ?? p.id}`} className="pk-net__avatar" aria-label={p.full_name}>
-                {p.avatar_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.avatar_url} alt="" />
-                ) : (
-                  initials(p.full_name)
-                )}
-              </Link>
-              <Link href={`/players/${p.username ?? p.id}`} className="pk-net__name">
-                {p.full_name}
-              </Link>
-              <small className="pk-net__why">{reasonFor(p, t)}</small>
-              <FriendButton otherId={p.id} state="none" friendshipId={null} />
-            </article>
-          ))}
-        </div>
-      )}
+      <div className="pk-net__people">
+        {people.map((p) => (
+          <article key={p.id} className="pk-net__person">
+            <Link href={`/players/${p.username ?? p.id}`} className="pk-net__avatar" aria-label={p.full_name}>
+              {p.avatar_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={p.avatar_url} alt="" />
+              ) : (
+                initials(p.full_name)
+              )}
+            </Link>
+            <Link href={`/players/${p.username ?? p.id}`} className="pk-net__name">
+              {p.full_name}
+            </Link>
+            <small className="pk-net__why">{reasonFor(p, t)}</small>
+            <FriendButton otherId={p.id} state="none" friendshipId={null} />
+          </article>
+        ))}
+      </div>
     </section>
   );
 }
@@ -453,7 +477,12 @@ function EventsList({ events }: { events: NetworkEvent[] }) {
         <span className="pk-fr__count">{events.length}</span>
       </h2>
       {events.length === 0 ? (
-        <p className="pk-fr__hint">{t("No match near you needs players right now. Check back after the weekend fills up.")}</p>
+        <div className="pk-net__empty">
+          <span className="pk-net__emptyicon">
+            <CalendarDays className="h-6 w-6" aria-hidden />
+          </span>
+          <p>{t("No match near you needs players right now. Check back after the weekend fills up.")}</p>
+        </div>
       ) : (
         <div className="pk-net__grouplist">
           {events.map((e) => (

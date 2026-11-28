@@ -35,7 +35,7 @@ export const playerNav: DashboardNavItem[] = [
   { href: "/dashboard/player/matches", label: "Matches", icon: CalendarDays },
 ];
 
-/** The player's More menu, behind the three line button at the end of the rail and tab bar. */
+/** The doors the player's More page lists besides the account rows: /more, the last chip in the rail and tab bar. */
 export const playerMore: DashboardNavItem[] = [
   { href: "/dashboard/player/payments", label: "Payments", icon: Wallet },
   { href: "/network?view=events", label: "Events", icon: Trophy },
@@ -106,7 +106,7 @@ export const iconMap = {
  * the same URLs a guest can open, and only the role decides which surface they
  * get, so those two do have to wait for the session.
  */
-const PLAYER_ONLY_ROUTES = ["/dashboard/player", "/applications", "/messages", "/players", "/friends", "/network"];
+const PLAYER_ONLY_ROUTES = ["/dashboard/player", "/applications", "/messages", "/players", "/friends", "/network", "/more"];
 const PLAYER_SHARED_ROUTES = ["/profile", "/fields", "/groups", "/support", "/about"];
 
 const owns = (pathname: string, href: string) =>

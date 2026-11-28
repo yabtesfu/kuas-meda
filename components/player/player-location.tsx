@@ -101,6 +101,8 @@ interface LocationValue {
   live: Fix | null;
   /** The sub city the point is in, in the app's own spelling. */
   area: string;
+  /** What the pill reads: the saved place, the address or the area. */
+  label: string;
   open: () => void;
 }
 
@@ -110,7 +112,6 @@ interface LocationState extends LocationValue {
   place: Place | null;
   saved: SavedPlace | null;
   finding: boolean;
-  label: string;
   note: string;
   tone: string;
   isOpen: boolean;

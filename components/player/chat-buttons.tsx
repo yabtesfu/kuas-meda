@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, Loader2, MessageCircle, UserCheck, UserPlus, X } from "lucide-react";
+import { Check, Clock3, Loader2, MessageCircle, UserCheck, UserPlus, X } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import {
@@ -54,11 +54,14 @@ export function FriendButton({
   state: initialState,
   friendshipId: initialId,
   className,
+  statusPill = false,
 }: {
   otherId: string;
   state: FriendState;
   friendshipId: string | null;
   className?: string;
+  /** Show a sent request as a Pending status pill beside its own cancel button. */
+  statusPill?: boolean;
 }) {
   const t = useT();
   const [state, setState] = useState(initialState);
@@ -86,6 +89,22 @@ export function FriendButton({
         <button type="button" className="pk-btn pk-btn--secondary pk-btn--sm" disabled={pending} onClick={() => run(() => removeFriendship(id), "none")} aria-label={t("Decline")}>
           <X className="h-3.5 w-3.5" />
         </button>
+      </span>
+    );
+  }
+  if (statusPill && state === "pending" && id) {
+    return (
+      <span className="inline-flex flex-col items-end gap-1">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="pk-pill pk-pill--warn pk-pill--status">
+            <Clock3 className="h-3 w-3" aria-hidden />
+            {t("Pending")}
+          </span>
+          <button type="button" className="pk-btn pk-btn--secondary pk-btn--sm pk-btn--icon" disabled={pending} onClick={() => run(() => removeFriendship(id), "none")} aria-label={t("Cancel request")} title={t("Cancel request")}>
+            {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-3.5 w-3.5" />}
+          </button>
+        </span>
+        {error && <small className="pk-fd__error">{error}</small>}
       </span>
     );
   }

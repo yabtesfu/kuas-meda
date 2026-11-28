@@ -21,21 +21,23 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
-  ArrowUpRight,
   Banknote,
-  ChevronDown,
+  CalendarCheck,
+  CalendarDays,
   ChevronRight,
+  FileText,
   Search,
   SlidersHorizontal,
   Star,
   X,
   Users,
 } from "lucide-react";
-import { ChromeBell, ChromeMenu, PlayerShell } from "@/components/player/player-shell";
+import { ChromeBell, PlayerShell } from "@/components/player/player-shell";
 import { fmtKm, kmTo, LocationPill, usePlayerLocation } from "@/components/player/player-location";
 import { StoryRail } from "@/components/player/player-stories";
+import { DisplayTitle } from "@/components/display-title";
 import { useLanguage } from "@/lib/i18n";
-import { formatBirr, initials } from "@/lib/utils";
+import { formatBirr, initials, resizedPhoto } from "@/lib/utils";
 import { addDays, todayInAddis } from "@/lib/fields/availability";
 import { computeMatchScore } from "@/lib/match-score";
 import type { FieldWithWeek } from "@/lib/data/fields";
@@ -95,7 +97,6 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
   const day = (iso: string, opts: Intl.DateTimeFormatOptions) =>
     new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale, { ...opts, timeZone: "UTC" });
   const hm = (time: string) => time.slice(0, 5);
-  const city = t("Addis Ababa, Ethiopia");
   const todayIso = todayInAddis();
 
   // ---- location ------------------------------------------------------------
@@ -258,7 +259,6 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
     });
   }
   const upShown = upRows.slice(0, 4);
-  const nextMatch = stats.upcoming[0];
 
   // ---- the rail's picks ----------------------------------------------------
   const takenIds = new Set([
@@ -306,245 +306,221 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
       : t(`Applied ${days} day${days === 1 ? "" : "s"} ago`);
   };
 
-  const photo = (name: string) =>
-    ({ "--pk-photo": `url(/player-home/${name}.webp)` }) as React.CSSProperties;
   const latestApp = applications[0];
   const heldBookings = bookings.filter((b) => b.slot && b.slot.date >= todayIso);
   const nextHeld = heldBookings[0];
   const paidByGroup = new Map(bookings.map((b) => [b.group_id, b.payment_status]));
   const todayLabel = day(todayIso, { weekday: "long", month: "short", day: "numeric" });
+  const groupPct = myGroup ? Math.min(100, Math.round((myGroup.current_players / Math.max(1, myGroup.max_players)) * 100)) : 0;
+  const fieldsWord = (n: number) => t(`${n} field${n === 1 ? "" : "s"}`);
 
   return (
     <>
-      {/* ---- the top row: a greeting and the controls, two shapes ---- */}
-      <div className="pk-pagehead pk-hm-head">
-        <div className="min-w-0">
-          <p className="pk-pagehead__eyebrow">
-            {todayLabel}
-            {area && ` · ${area}`}
-          </p>
-          <h2 lang="tr" className="pk-pagehead__title">
-            {greetWord}, {firstName}!
-          </h2>
-        </div>
-        <div className="pk-pagehead__actions">
-            <LocationPill />
-          <ChromeBell />
-          <div className="pk-headstories">
-            <StoryRail stories={stories} />
-          </div>
-        </div>
-      </div>
-      <div className="pk-hm-phonehead">
-        <div className="pk-hm-phonehead__who">
-          <ChromeMenu />
+      {/* ---- the hero: greeting, bell and stories over the floodlit pitch, then one search bar ---- */}
+      <header className="pk-hm-hero">
+        <svg className="pk-hm-hero__lines" viewBox="0 0 1200 320" preserveAspectRatio="xMaxYMid slice" aria-hidden>
+          <line x1="880" y1="-10" x2="880" y2="330" />
+          <circle cx="880" cy="160" r="104" />
+          <rect x="1090" y="50" width="140" height="220" />
+        </svg>
+        <div className="pk-hm-hero__top">
           <div className="min-w-0">
-            <p className="pk-hm-phonehead__hi">{greetWord},</p>
-            <p className="pk-hm-phonehead__name">{profile.full_name}</p>
+            <p className="pk-hm-hero__eyebrow">
+              {todayLabel}
+              {area && ` · ${area}`}
+            </p>
+            <DisplayTitle text={`${greetWord}, ${firstName}!`} className="pk-hm-hero__title" />
           </div>
-        </div>
-        <div className="pk-hm-phonehead__end">
-          <ChromeBell />
-          <div className="pk-headstories">
-            <StoryRail stories={stories} />
-          </div>
-        </div>
-      </div>
-      <div className="pk-hm-phonegeo">
-            <LocationPill note />
-      </div>
-
-      <div className="pk-homerow">
-        <div className="pk-homecol">
-          {/* ---- fields near you ---- */}
-          <section className="pk-near">
-            <div className="pk-toolbar">
-              <div className={`pk-hsearch ${searchOpen && q ? "is-open" : ""}`}>
-                <label className="pk-hsearch__box">
-                  <Search className="h-4 w-4 flex-shrink-0" />
-                  <input
-                    value={query}
-                    onChange={(e) => {
-                      setQuery(e.target.value);
-                      setSearchOpen(true);
-                    }}
-                    onFocus={() => setSearchOpen(true)}
-                    onBlur={() => window.setTimeout(() => setSearchOpen(false), 150)}
-                    placeholder={t("Search fields by name or area")}
-                  />
-                  {query && (
-                    <button
-                      type="button"
-                      onClick={() => setQuery("")}
-                      className="pk-hsearch__clear"
-                      aria-label={t("Clear")}
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  )}
-                </label>
-                {searchOpen && q && (
-                  <div className="pk-hsearch__drop">
-                    {results.map(({ field, km }) => (
-                      <Link
-                        key={field.id}
-                        href={`/fields/${field.id}`}
-                        onMouseDown={(e) => e.preventDefault()}
-                        className="pk-hsearch__row"
-                      >
-                        <span
-                          className="pk-hsearch__thumb"
-                          style={field.image_url ? { backgroundImage: `url(${field.image_url})` } : undefined}
-                        />
-                        <span className="min-w-0 flex-1">
-                          <span className="pk-hsearch__name">{field.name}</span>
-                          <span className="pk-hsearch__meta">
-                            {field.sub_city}
-                            {km != null && ` · ${fmtKm(km)}`} · {formatBirr(field.price_per_hour)}
-                            {t("/hr")}
-                          </span>
-                        </span>
-                        <span className="pk-hsearch__slots">{slotsLabel(field.open_slots)}</span>
-                      </Link>
-                    ))}
-                    {results.length === 0 && (
-                      <p className="pk-hsearch__empty">
-                        {t("No fields match")} &ldquo;{query.trim()}&rdquo;
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <div ref={filterRef} className="pk-filter">
-                <button
-                  type="button"
-                  onClick={() => setFilterOpen((v) => !v)}
-                  className={`pk-filter__btn ${filterOpen || filterCount ? "is-on" : ""}`}
-                  aria-expanded={filterOpen}
-                >
-                  <SlidersHorizontal className="h-4 w-4" />
-                  {t("Filter")}
-                  {filterCount > 0 && <span className="pk-filter__count">{filterCount}</span>}
-                  <ChevronDown className="h-3.5 w-3.5 opacity-60" />
-                </button>
-                {filterOpen && (
-                  <div className="pk-filter__pop">
-                    <p className="pk-filter__label">{t("Sort by")}</p>
-                    <div className="pk-filter__chips">
-                      {(
-                        [
-                          ["nearest", t("Nearest")],
-                          ["cheapest", t("Cheapest")],
-                          ["rating", t("Top rated")],
-                          ["slots", t("Most open slots")],
-                        ] as [SortKey, string][]
-                      ).map(([k, label]) => (
-                        <button
-                          key={k}
-                          type="button"
-                          onClick={() => setSortKey(k)}
-                          className={`pk-areachip ${sortKey === k ? "is-on" : ""}`}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                    <p className="pk-filter__label">{t("Sub city")}</p>
-                    <div className="pk-filter__chips">
-                      {["all", ...areas].map((a) => (
-                        <button
-                          key={a}
-                          type="button"
-                          onClick={() => setSubCity(a)}
-                          className={`pk-areachip ${subCity === a ? "is-on" : ""}`}
-                        >
-                          {a === "all" ? t("All") : a}
-                        </button>
-                      ))}
-                    </div>
-                    <p className="pk-filter__label">{t("Availability")}</p>
-                    <div className="pk-filter__chips">
-                      {(
-                        [
-                          ["all", t("All")],
-                          ["open", t("Unbooked")],
-                          ["booked", t("Booked")],
-                        ] as [Avail, string][]
-                      ).map(([k, label]) => (
-                        <button
-                          key={k}
-                          type="button"
-                          onClick={() => setAvail(k)}
-                          className={`pk-areachip ${avail === k ? "is-on" : ""}`}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                    <div className="pk-filter__foot">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSortKey("nearest");
-                          setSubCity("all");
-                          setAvail("all");
-                        }}
-                        className="pk-filter__reset"
-                      >
-                        {t("Reset")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setFilterOpen(false)}
-                        className="pk-btn pk-btn--primary pk-btn--sm"
-                      >
-                        {t("Done")}
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
+          <div className="pk-hm-hero__actions">
+            <ChromeBell />
+            <div className="pk-headstories">
+              <StoryRail stories={stories} />
             </div>
+          </div>
+        </div>
 
-            <div className="pk-sec__head">
-              <h3 className="pk-sec__title">{t("Fields near you")}</h3>
-              <span className="pk-sec__note">
-                {t(`${near.length} field${near.length === 1 ? "" : "s"}`)} · {sortLabel[sortKey]}
+        <div className="pk-hm-bar">
+          <LocationPill className="pk-hm-bar__loc" note />
+          <div className={`pk-hsearch ${searchOpen && q ? "is-open" : ""}`}>
+            <label className="pk-hsearch__box">
+              <Search className="h-[18px] w-[18px] flex-shrink-0" aria-hidden />
+              <span className="sr-only">{t("Search fields")}</span>
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setSearchOpen(true);
+                }}
+                onFocus={() => setSearchOpen(true)}
+                onBlur={() => window.setTimeout(() => setSearchOpen(false), 150)}
+                placeholder={t("Search fields by name or area")}
+              />
+              {query && (
+                <button type="button" onClick={() => setQuery("")} className="pk-hsearch__clear" aria-label={t("Clear")}>
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </label>
+            {searchOpen && q && (
+              <div className="pk-hsearch__drop">
+                {results.map(({ field, km }) => (
+                  <Link
+                    key={field.id}
+                    href={`/fields/${field.id}`}
+                    onMouseDown={(e) => e.preventDefault()}
+                    className="pk-hsearch__row"
+                  >
+                    <span
+                      className="pk-hsearch__thumb"
+                      style={field.image_url ? { backgroundImage: `url(${resizedPhoto(field.image_url, 256)})` } : undefined}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="pk-hsearch__name">{field.name}</span>
+                      <span className="pk-hsearch__meta">
+                        {field.sub_city}
+                        {km != null && ` · ${fmtKm(km)}`} · {formatBirr(field.price_per_hour)}
+                        {t("/hr")}
+                      </span>
+                    </span>
+                    <span className="pk-hsearch__slots">{slotsLabel(field.open_slots)}</span>
+                  </Link>
+                ))}
+                {results.length === 0 && (
+                  <p className="pk-hsearch__empty">
+                    {t("No fields match")} &ldquo;{query.trim()}&rdquo;
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div ref={filterRef} className="pk-filter">
+            <button
+              type="button"
+              onClick={() => setFilterOpen((v) => !v)}
+              className={`pk-filter__btn ${filterOpen || filterCount ? "is-on" : ""}`}
+              aria-expanded={filterOpen}
+            >
+              <SlidersHorizontal className="h-4 w-4" aria-hidden />
+              {t("Filter")}
+              {filterCount > 0 && <span className="pk-filter__count">{filterCount}</span>}
+            </button>
+            {filterOpen && (
+              <div className="pk-filter__pop">
+                <p className="pk-filter__label">{t("Sort by")}</p>
+                <div className="pk-filter__chips">
+                  {(
+                    [
+                      ["nearest", t("Nearest")],
+                      ["cheapest", t("Cheapest")],
+                      ["rating", t("Top rated")],
+                      ["slots", t("Most open slots")],
+                    ] as [SortKey, string][]
+                  ).map(([k, label]) => (
+                    <button
+                      key={k}
+                      type="button"
+                      aria-pressed={sortKey === k}
+                      onClick={() => setSortKey(k)}
+                      className={`pk-areachip ${sortKey === k ? "is-on" : ""}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <p className="pk-filter__label">{t("Sub city")}</p>
+                <div className="pk-filter__chips">
+                  {["all", ...areas].map((a) => (
+                    <button
+                      key={a}
+                      type="button"
+                      aria-pressed={subCity === a}
+                      onClick={() => setSubCity(a)}
+                      className={`pk-areachip ${subCity === a ? "is-on" : ""}`}
+                    >
+                      {a === "all" ? t("All") : a}
+                    </button>
+                  ))}
+                </div>
+                <p className="pk-filter__label">{t("Availability")}</p>
+                <div className="pk-filter__chips">
+                  {(
+                    [
+                      ["all", t("All")],
+                      ["open", t("Unbooked")],
+                      ["booked", t("Booked")],
+                    ] as [Avail, string][]
+                  ).map(([k, label]) => (
+                    <button
+                      key={k}
+                      type="button"
+                      aria-pressed={avail === k}
+                      onClick={() => setAvail(k)}
+                      className={`pk-areachip ${avail === k ? "is-on" : ""}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <div className="pk-filter__foot">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSortKey("nearest");
+                      setSubCity("all");
+                      setAvail("all");
+                    }}
+                    className="pk-filter__reset"
+                  >
+                    {t("Reset")}
+                  </button>
+                  <button type="button" onClick={() => setFilterOpen(false)} className="pk-btn pk-btn--primary pk-btn--sm">
+                    {t("Done")}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <div className="pk-hm-grid">
+        <div className="pk-hm-main">
+          {/* ---- fields near you ---- */}
+          <section className="pk-hm-near" aria-labelledby="hm-near">
+            <div className="pk-hm-sechead">
+              <DisplayTitle id="hm-near" text={t("Fields near you")} className="pk-hm-sectitle" />
+              <span className="pk-hm-secnote">
+                {fieldsWord(near.length)}, {sortLabel[sortKey]}
+                <Link href="/fields" className="pk-hm-seclink">
+                  {t("See all")} <span aria-hidden>↗</span>
+                </Link>
               </span>
-              <Link href="/fields" className="pk-sec__link">
-                {t("See all")} <span aria-hidden>→</span>
-              </Link>
             </div>
             {near.length > 0 ? (
-              <div ref={stripRef} className="pk-ftiles">
+              <div ref={stripRef} className="pk-hm-cards">
                 {near.slice(0, 6).map(({ field, km }) => (
-                  <Link key={field.id} href={`/fields/${field.id}`} className="pk-ftile">
-                    {field.image_url && (
-                      <span
-                        role="img"
-                        aria-label={field.name}
-                        className="pk-ftile__img"
-                        style={{ backgroundImage: `url(${field.image_url})` }}
-                      />
-                    )}
-                    <span aria-hidden className="pk-ftile__scrim" />
-                    <span className="pk-ftile__chip">
+                  <Link
+                    key={field.id}
+                    href={`/fields/${field.id}`}
+                    className="pk-hm-fcard pk-onphoto"
+                    style={field.image_url ? ({ "--img": `url(${resizedPhoto(field.image_url)})` } as React.CSSProperties) : undefined}
+                  >
+                    <span aria-hidden className="pk-hm-fcard__scrim" />
+                    <span className="pk-hm-fcard__chip">
                       {km != null ? `${fmtKm(km)} · ${field.sub_city}` : field.sub_city}
                     </span>
-                    <span className="pk-ftile__foot">
-                      <span className="min-w-0">
-                        <span className="pk-ftile__name">{field.name}</span>
-                        <span className="pk-ftile__meta">
-                          {formatBirr(field.price_per_hour)}
-                          {t("/hr")} ·{" "}
-                          <b className={field.open_slots > 0 ? "" : "is-full"}>{slotsLabel(field.open_slots)}</b>
+                    <span className="pk-hm-fcard__foot">
+                      <span className="pk-hm-fcard__name">{field.name}</span>
+                      <span className="pk-hm-fcard__meta">
+                        {formatBirr(field.price_per_hour)}
+                        {t("/hr")}
+                        <span className={`pk-pill pk-pill--${field.open_slots > 0 ? "ok" : "warn"}`}>
+                          {field.open_slots > 0 ? slotsLabel(field.open_slots) : t("Fully booked")}
                         </span>
                       </span>
-                      <span className="pk-ftile__go" aria-hidden>
-                        <ArrowUpRight className="h-[18px] w-[18px]" />
-                      </span>
-                      <span className="pk-ftile__book">{t("Book")}</span>
+                      <span className="pk-btn pk-btn--primary pk-hm-fcard__book">{t("Book")}</span>
                     </span>
                   </Link>
                 ))}
@@ -554,186 +530,135 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
             )}
           </section>
 
-          {/* ---- picked for you beside payments ---- */}
-          <div className="pk-midgrid">
-            <section
-              className="pk-card pk-photo pk-pick"
-              style={pick?.group.field?.image_url ? ({ "--pk-photo": `url(${pick.group.field.image_url})` } as React.CSSProperties) : photo("picks")}
-            >
-              <div className="pk-pick__top">
-                <h3 lang="tr" className="pk-card__anton">
-                  {t("Picked for you")}
-                </h3>
-                {pick && (
-                  <span className="pk-pick__score">
-                    {t(`${pick.score}% match`)}
-                  </span>
-                )}
-              </div>
+          {/* ---- picked for you ---- */}
+          <section className="pk-hm-card pk-hm-pick" aria-labelledby="hm-pick">
+            <div className="pk-hm-sechead">
+              <DisplayTitle id="hm-pick" text={t("Picked for you")} className="pk-hm-sectitle" />
               {pick ? (
-                <>
-                  <div className="pk-pick__body">
-                    <p className="pk-pick__title">{pick.group.title}</p>
-                    <p className="pk-pick__meta">
-                      {day(pick.group.slot!.date, { weekday: "short" })} · {hm(pick.group.slot!.start_time)}{" "}
-                      {t("to")} {hm(pick.group.slot!.end_time)} · {pick.group.field!.name} ·{" "}
-                      {formatBirr(pick.group.price_per_player)} {t("per player")}
-                    </p>
-                    <p className="pk-pick__why">
-                      {t(
-                        "Based on your area, usual time, and reliability.",
-                      )}{" "}
-                      {t(
-                        `${pick.group.current_players} of ${pick.group.max_players} already joined.`,
-                      )}
-                    </p>
-                  </div>
-                  <div className="pk-pick__foot">
-                    <span className="pk-stack" aria-hidden>
-                      {pickNames.slice(0, 2).map((n, i) => (
-                        <span key={i} className="pk-stack__i">
-                          {initials(n)}
-                        </span>
-                      ))}
-                      {pickExtra > 0 && <span className="pk-stack__i pk-stack__i--more">+{pickExtra}</span>}
-                    </span>
-                    <Link href={`/groups/${pick.group.id}`} className="pk-btn pk-btn--primary pk-btn--sm">
-                      {t("View and apply")}
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  </div>
-                  <Link href={`/groups/${pick.group.id}`} className="pk-pick__go" aria-label={t("View and apply")}>
-                    <ArrowUpRight className="h-5 w-5" />
-                  </Link>
-                </>
-              ) : fieldRec ? (
-                <>
-                  <div className="pk-pick__body">
-                    <p className="pk-pick__title">{fieldRec.name}</p>
-                    <p className="pk-pick__meta">
-                      {fieldRec.sub_city} ·{" "}
-                      {t(
-                        `${fieldRec.open_slots} slot${fieldRec.open_slots === 1 ? "" : "s"} open this week`,
-                      )}
-                    </p>
-                    <p className="pk-pick__why">
-                      {t("No open group fits you yet, so here is a field with room.")}
-                    </p>
-                  </div>
-                  <div className="pk-pick__foot">
-                    <span />
-                    <Link href={`/fields/${fieldRec.id}`} className="pk-btn pk-btn--primary pk-btn--sm">
-                      {t("Book")}
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  </div>
-                  <Link href={`/fields/${fieldRec.id}`} className="pk-pick__go" aria-label={t("Book")}>
-                    <ArrowUpRight className="h-5 w-5" />
-                  </Link>
-                </>
+                <span className="pk-pill pk-pill--ok">{t(`${pick.score}% match`)}</span>
               ) : (
-                <p className="pk-pick__why">
-                  {t("Nothing to pick right now. New groups open daily.")}
-                </p>
+                <Link href="/groups" className="pk-hm-seclink">
+                  {t("Find a group")} <span aria-hidden>→</span>
+                </Link>
               )}
-            </section>
-
-            <section className="pk-card pk-photo pk-pay" style={photo("payments")}>
-              <h3 lang="tr" className="pk-card__anton">
-                {t("Payments")}
-              </h3>
-              <div className="pk-pay__due">
-                <span>
-                  <span className="pk-pay__label">{t("Due now")}</span>
-                  <span className="pk-pay__amount">
-                    <small>Br</small>
-                    {dueTotal.toLocaleString("en-US")}
+            </div>
+            {pick ? (
+              <Link href={`/groups/${pick.group.id}`} className="pk-hm-pickrow">
+                <span
+                  className="pk-hm-pickrow__img"
+                  style={pick.group.field?.image_url ? { backgroundImage: `url(${resizedPhoto(pick.group.field.image_url, 256)})` } : undefined}
+                />
+                <span className="pk-hm-pickrow__body">
+                  <b>{pick.group.title}</b>
+                  <small>
+                    {day(pick.group.slot!.date, { weekday: "short" })} · {hm(pick.group.slot!.start_time)} {t("to")}{" "}
+                    {hm(pick.group.slot!.end_time)} · {pick.group.field!.name} · {formatBirr(pick.group.price_per_player)}{" "}
+                    {t("per player")}
+                  </small>
+                  <small>
+                    {t("Based on your area, usual time, and reliability.")}{" "}
+                    {t(`${pick.group.current_players} of ${pick.group.max_players} already joined.`)}
+                  </small>
+                </span>
+                <span className="pk-hm-pickrow__end">
+                  <span className="pk-stack" aria-hidden>
+                    {pickNames.slice(0, 2).map((n, i) => (
+                      <span key={i} className="pk-stack__i">
+                        {initials(n)}
+                      </span>
+                    ))}
+                    {pickExtra > 0 && <span className="pk-stack__i pk-stack__i--more">+{pickExtra}</span>}
+                  </span>
+                  <span className="pk-btn pk-btn--primary pk-btn--sm">
+                    {t("View and apply")}
+                    <ArrowRight className="h-4 w-4" aria-hidden />
                   </span>
                 </span>
-                <Link href="/dashboard/player/payments" className="pk-btn pk-btn--primary pk-btn--sm">
-                  {t("Pay now")}
-                </Link>
-              </div>
-              <p className="pk-pay__label">{t("Recent transactions")}</p>
-              {transactions.length > 0 ? (
-                transactions.map((tx) => (
-                  <p key={tx.key} className="pk-pay__line">
-                    {day(tx.date, { month: "short", day: "numeric" })} · {tx.title} · {formatBirr(tx.amount)} ·{" "}
-                    <b className={`is-${tx.tone}`}>{tx.status}</b>
-                  </p>
-                ))
-              ) : (
-                <p className="pk-pay__line">{t("Nothing owed, nothing paid yet.")}</p>
-              )}
-            </section>
-          </div>
+              </Link>
+            ) : fieldRec ? (
+              <Link href={`/fields/${fieldRec.id}`} className="pk-hm-pickrow">
+                <span
+                  className="pk-hm-pickrow__img"
+                  style={fieldRec.image_url ? { backgroundImage: `url(${resizedPhoto(fieldRec.image_url, 256)})` } : undefined}
+                />
+                <span className="pk-hm-pickrow__body">
+                  <b>{fieldRec.name}</b>
+                  <small>
+                    {fieldRec.sub_city} ·{" "}
+                    {t(`${fieldRec.open_slots} slot${fieldRec.open_slots === 1 ? "" : "s"} open this week`)}
+                  </small>
+                  <small>{t("No open group fits you yet, so here is a field with room.")}</small>
+                </span>
+                <span className="pk-hm-pickrow__end">
+                  <span className="pk-btn pk-btn--primary pk-btn--sm">
+                    {t("Book")}
+                    <ArrowRight className="h-4 w-4" aria-hidden />
+                  </span>
+                </span>
+              </Link>
+            ) : (
+              <>
+                <div className="pk-hm-ghosts" aria-hidden>
+                  <span />
+                  <span />
+                  <span />
+                </div>
+                <p className="pk-hm-muted">{t("Nothing to pick right now. New groups open daily.")}</p>
+              </>
+            )}
+          </section>
         </div>
 
-        {/* ---- the rail ---- */}
-        <aside className="pk-homerail">
-          {myGroup ? (
-            <Link href={`/groups/${myGroup.id}`} className="pk-card pk-mygroup">
-              <span className="pk-mygroup__icon">
-                <Users className="h-[18px] w-[18px]" />
+        <aside className="pk-hm-side">
+          {/* ---- your group ---- */}
+          <Link href={myGroup ? `/groups/${myGroup.id}` : "/network?view=groups"} className="pk-hm-card pk-hm-group">
+            <span className="pk-hm-group__top">
+              <span className="pk-hue pk-hm-group__ico">
+                <Users className="h-[22px] w-[22px]" aria-hidden />
               </span>
-              <span className="min-w-0 flex-1">
+              <span className="pk-hm-group__who">
                 <small>{t("Your group")}</small>
-                <b>{myGroup.title}</b>
-                <span>
-                  {t(`${myGroup.current_players} of ${myGroup.max_players} players`)} ·{" "}
-                  {myGroup.next_match?.slot
-                    ? t(`Next ${myGroup.next_match.slot.date.slice(5).replace("-", "/")} ${myGroup.next_match.slot.start_time.slice(0, 5)}`)
-                    : t("No match booked yet")}
+                <b>{myGroup ? myGroup.title : t("Not in a group yet")}</b>
+              </span>
+              <ArrowRight className="pk-hm-group__go h-5 w-5" aria-hidden />
+            </span>
+            {myGroup ? (
+              <>
+                <span className="pk-hm-group__meta">
+                  <span>{t(`${myGroup.current_players} of ${myGroup.max_players} players`)}</span>
+                  <span>
+                    {myGroup.next_match?.slot
+                      ? t(`Next ${myGroup.next_match.slot.date.slice(5).replace("-", "/")} ${myGroup.next_match.slot.start_time.slice(0, 5)}`)
+                      : t("No match booked yet")}
+                  </span>
                 </span>
-              </span>
-              <span aria-hidden className="pk-mygroup__go">→</span>
-            </Link>
-          ) : (
-            <Link href="/network?view=groups" className="pk-card pk-mygroup">
-              <span className="pk-mygroup__icon">
-                <Users className="h-[18px] w-[18px]" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <small>{t("Your group")}</small>
-                <b>{t("Not in a group yet")}</b>
+                <span className="pk-hm-bar__track" aria-hidden>
+                  <span style={{ width: `${groupPct}%` }} />
+                </span>
+              </>
+            ) : (
+              <span className="pk-hm-group__meta">
                 <span>{t("Find one near you in My network")}</span>
               </span>
-              <span aria-hidden className="pk-mygroup__go">→</span>
-            </Link>
-          )}
-          <section className="pk-card pk-photo pk-rcard" style={photo("applications")}>
-            <h3 lang="tr" className="pk-card__anton">
-              {t("My applications")}
-            </h3>
-            <p className="pk-rcard__text">
-              {latestApp ? (
-                <>
-                  {latestApp.group?.title} · <b className={`is-${appTone[latestApp.status]}`}>{appLabel[latestApp.status]}</b>,{" "}
-                  {appMeta(latestApp).toLowerCase()}.{" "}
-                  {applications.length > 1 && (
-                    <Link href="/dashboard/player/matches?tab=applications">
-                      {t(`All ${applications.length}`)}
-                    </Link>
-                  )}
-                  {applications.length === 1 && <Link href="/groups">{t("Find a group")}</Link>}
-                </>
-              ) : (
-                <>
-                  {t("No applications yet.")} <Link href="/groups">{t("Find a group")}</Link>
-                </>
-              )}
-            </p>
-          </section>
+            )}
+          </Link>
 
-          <section className="pk-card pk-photo pk-rcard pk-up" style={photo("upcoming")}>
-            <div className="pk-up__head">
-              <h3 lang="tr" className="pk-card__anton">
-                {t("Upcoming")}
-              </h3>
-              <span className="pk-sec__note">{t("Matches, payments, reminders")}</span>
-            </div>
-            {upShown.length > 0 ? (
-              <div className="pk-up__rows">
+          {/* ---- your board ---- */}
+          <section className="pk-hm-card pk-hm-board" aria-labelledby="hm-board">
+            <DisplayTitle id="hm-board" text={t("Your board")} className="pk-hm-sectitle pk-hm-board__title" />
+            <Link href="/dashboard/player/matches" className="pk-hm-brow">
+              <span className="pk-hue" style={{ "--row-hue": "56, 189, 248" } as React.CSSProperties}>
+                <CalendarDays className="h-5 w-5" aria-hidden />
+              </span>
+              <span className="pk-hm-brow__text">
+                <b>{t("Upcoming")}</b>
+                <small>{t("Matches, payments, reminders")}</small>
+              </span>
+              <span className="pk-hm-brow__n">{upRows.length}</span>
+              <ChevronRight className="pk-hm-brow__chev h-4 w-4" aria-hidden />
+            </Link>
+            {upShown.length > 0 && (
+              <div className="pk-hm-uprows">
                 {upShown.map((row) => (
                   <Link key={row.key} href={row.href} className={`pk-uprow pk-uprow--${row.kind}`}>
                     <span className="pk-dblock">
@@ -748,53 +673,95 @@ function Home({ profile, stats, stories, applications, bookings, fields, openGro
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="pk-uprow__title">{row.title}</span>
-                      <span className="pk-uprow__meta">
-                        {[row.field, row.time, row.note].filter(Boolean).join(" · ")}
-                      </span>
+                      <span className="pk-uprow__meta">{[row.field, row.time, row.note].filter(Boolean).join(" · ")}</span>
                     </span>
                     {row.kind === "match" && paidByGroup.has(row.key.slice(2)) && (
                       <span className={`pk-pill pk-pill--${payTone[paidByGroup.get(row.key.slice(2))!]}`}>
                         {payLabel[paidByGroup.get(row.key.slice(2))!]}
                       </span>
                     )}
-                    {row.kind === "match" && !paidByGroup.has(row.key.slice(2)) && (
-                      <ChevronRight className="h-4 w-4 opacity-60" />
-                    )}
                     {row.amount != null && <span className="pk-uprow__amount">{formatBirr(row.amount)}</span>}
                     {row.kind === "rate" && <span className="pk-uprow__rate">{t("Rate")}</span>}
                   </Link>
                 ))}
               </div>
-            ) : (
-              <p className="pk-rcard__text">
-                {t("Nothing on the board.")} <Link href="/groups">{t("Join a group")}</Link>
-              </p>
             )}
+            <Link href={nextHeld ? "/dashboard/player/matches" : "/fields"} className="pk-hm-brow">
+              <span className="pk-hue">
+                <CalendarCheck className="h-5 w-5" aria-hidden />
+              </span>
+              <span className="pk-hm-brow__text">
+                <b>{t("My bookings")}</b>
+                <small>
+                  {nextHeld
+                    ? `${t(`${heldBookings.length} slot${heldBookings.length === 1 ? "" : "s"} held`)} · ${nextHeld.field?.name} · ${day(nextHeld.slot!.date, { weekday: "short" })} ${hm(nextHeld.slot!.start_time)}`
+                    : t("No bookings yet. Browse fields")}
+                </small>
+              </span>
+              <span className="pk-hm-brow__n">{heldBookings.length}</span>
+              <ChevronRight className="pk-hm-brow__chev h-4 w-4" aria-hidden />
+            </Link>
+            <Link
+              href={applications.length > 0 ? "/dashboard/player/matches?tab=applications" : "/groups"}
+              className="pk-hm-brow"
+            >
+              <span className="pk-hue" style={{ "--row-hue": "167, 139, 250" } as React.CSSProperties}>
+                <FileText className="h-5 w-5" aria-hidden />
+              </span>
+              <span className="pk-hm-brow__text">
+                <b>{t("My applications")}</b>
+                <small>
+                  {latestApp ? (
+                    <>
+                      {latestApp.group?.title} · <b className={`is-${appTone[latestApp.status]}`}>{appLabel[latestApp.status]}</b>,{" "}
+                      {appMeta(latestApp).toLowerCase()}
+                    </>
+                  ) : (
+                    t("No applications yet. Find a group")
+                  )}
+                </small>
+              </span>
+              <span className="pk-hm-brow__n">{applications.length}</span>
+              <ChevronRight className="pk-hm-brow__chev h-4 w-4" aria-hidden />
+            </Link>
           </section>
 
-          <section className="pk-card pk-photo pk-rcard" style={photo("bookings")}>
-            <h3 lang="tr" className="pk-card__anton">
-              {t("My bookings")}
-            </h3>
-            <p className="pk-rcard__text">
-              {nextHeld ? (
-                <>
-                  {t(
-                    `${heldBookings.length} slot${heldBookings.length === 1 ? "" : "s"} held`,
-                  )}{" "}
-                  · {nextHeld.field?.name} · {day(nextHeld.slot!.date, { weekday: "short" })} {hm(nextHeld.slot!.start_time)}.{" "}
-                  <Link href="/dashboard/player/matches">{t("See the calendar")}</Link>
-                </>
-              ) : (
-                <>
-                  {t("No bookings yet.")} <Link href="/fields">{t("Browse fields")}</Link>
-                </>
-              )}
-            </p>
+          {/* ---- payments, always on the ink ground ---- */}
+          <section className="pk-hm-pay pk-onphoto" aria-labelledby="hm-pay">
+            <DisplayTitle id="hm-pay" text={t("Payments")} className="pk-hm-sectitle" />
+            <div className="pk-hm-pay__due">
+              <span className="pk-hm-pay__col">
+                <span className="pk-hm-pay__label">{t("Due now")}</span>
+                <span className="pk-hm-pay__amount">
+                  {dueTotal.toLocaleString("en-US")}
+                  <small>Br</small>
+                </span>
+              </span>
+              <Link href="/dashboard/player/payments" className="pk-btn pk-btn--primary pk-btn--sm">
+                {t("Pay now")}
+              </Link>
+            </div>
+            <span className="pk-hm-pay__label">{t("Recent transactions")}</span>
+            {transactions.length > 0 ? (
+              transactions.map((tx) => (
+                <div key={tx.key} className="pk-hm-tx">
+                  <span className="pk-hm-tx__date">
+                    <small>{day(tx.date, { month: "short" })}</small>
+                    <b>{day(tx.date, { day: "numeric" })}</b>
+                  </span>
+                  <span className="pk-hm-tx__text">
+                    <b>{tx.title}</b>
+                    <small>{formatBirr(tx.amount)}</small>
+                  </span>
+                  <span className={`pk-pill pk-pill--${tx.tone === "bad" ? "bad" : tx.tone}`}>{tx.status}</span>
+                </div>
+              ))
+            ) : (
+              <p className="pk-hm-pay__none">{t("Nothing owed, nothing paid yet.")}</p>
+            )}
           </section>
         </aside>
       </div>
-
     </>
   );
 }

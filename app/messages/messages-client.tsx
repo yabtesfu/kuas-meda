@@ -1,16 +1,18 @@
 "use client";
 
 // ---------------------------------------------------------------------------
-// Messages: the conversation list beside the open thread on desktop, one or
-// the other on a phone. New messages arrive over Supabase Realtime, which
+// Messages: one two pane card after Messages.dc.html (2026-11-28), the
+// conversation list (a search over names and last messages, and All, Groups
+// and Direct chips) beside the open thread on desktop, one or the other on a
+// phone. New messages arrive over Supabase Realtime, which
 // hands each browser only the rows its session may read, and the list
 // refreshes on any insert so unread counts and previews stay current.
 // ---------------------------------------------------------------------------
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, MessageCircle, Users } from "lucide-react";
+import { ArrowLeft, Info, MessageCircle, Search, Users, X } from "lucide-react";
 import { PlayerShell, PlayerPageHead } from "@/components/player/player-shell";
 import { ChatStream } from "@/components/player/group-chat";
 import { createClient } from "@/lib/supabase/client";
@@ -66,77 +68,124 @@ export function MessagesClient({
     });
   const title = (c: ConversationRow) => (c.kind === "group" ? c.group?.title ?? t("Squad chat") : c.other?.full_name ?? t("Player"));
 
+  const [query, setQuery] = useState("");
+  const [show, setShow] = useState<"all" | "group" | "direct">("all");
+  const q = query.trim().toLowerCase();
+  const shown = conversations.filter(
+    (c) =>
+      (show === "all" || c.kind === show) &&
+      (!q || `${title(c)} ${c.last?.body.split("|")[0] ?? ""}`.toLowerCase().includes(q)),
+  );
+  const chips: ["all" | "group" | "direct", string, number][] = [
+    ["all", t("All"), conversations.length],
+    ["group", t("Groups"), conversations.filter((c) => c.kind === "group").length],
+    ["direct", t("Direct"), conversations.filter((c) => c.kind === "direct").length],
+  ];
+
   return (
     <PlayerShell profile={profile} duesOwed={duesOwed} notifCount={notifCount} unreadMessages={unreadMessages} friendRequests={friendRequests} title="Messages">
-      <div className={cn("pk-msg", active && "has-thread")}>
-        <div className="pk-msg__list">
-          <PlayerPageHead
-            eyebrow={unread > 0 ? t(`${unread} unread`) : t("Friends and squads")}
-            title={t("Messages")}
-            phoneAccount
-          />
-          {blocked && (
-            <p className="pk-msg__blocked">
-              {t(
-                "You can message friends, squad mates and organizers you applied to.",
-              )}
-            </p>
-          )}
-          {conversations.length === 0 ? (
-            <div className="pk-empty pk-empty--roomy">
-              <span className="pk-empty__icon">
-                <MessageCircle className="h-5 w-5" />
-              </span>
-              <p className="pk-empty__title">{t("No conversations yet")}</p>
-              <p className="pk-empty__sub">
-                {t(
-                  "Message an organizer from a group page, or a friend from your profile.",
-                )}
-              </p>
-              <Link href="/groups" className="pk-btn pk-btn--primary pk-btn--sm">
-                {t("Find groups")}
-              </Link>
-            </div>
-          ) : (
-            <div className="pk-msg__rows">
-              {conversations.map((c) => (
-                <Link
-                  key={c.id}
-                  href={`/messages/${c.id}`}
-                  className={cn("pk-msg__row", active?.conversation.id === c.id && "is-on", c.unread > 0 && "is-unread")}
-                >
-                  <Avatar conversation={c} />
-                  <span className="min-w-0 flex-1">
-                    <span className="pk-msg__name">{title(c)}</span>
-                    <span className="pk-msg__preview">
-                      {c.last
-                        ? c.last.sender_id === null
-                          ? // A system line ("X joined", a call up) is stored as "English|Amharic".
-                            c.last.kind === "callup"
-                            ? t("Match call up")
-                            : c.last.body.split("|")[0]
-                          : `${c.last.sender_id === profile.id ? t("You") + ": " : ""}${c.last.body}`
-                        : t("Say hello")}
-                    </span>
-                  </span>
-                  <span className="pk-msg__end">
-                    {c.last && <small>{when(c.last.created_at)}</small>}
-                    {c.unread > 0 && <b>{c.unread}</b>}
-                  </span>
+      <div className={cn("pk-msgpage", active && "has-thread")}>
+        <PlayerPageHead
+          eyebrow={unread > 0 ? t(`${unread} unread`) : t("Friends and groups")}
+          title={t("Messages")}
+          phoneAccount
+        />
+        {blocked && (
+          <p className="pk-msg__blocked">
+            {t(
+              "You can message friends, group mates and organizers you applied to.",
+            )}
+          </p>
+        )}
+        <div className={cn("pk-msg", active && "has-thread")}>
+          <div className="pk-msg__list">
+            {conversations.length === 0 ? (
+              <div className="pk-empty pk-empty--roomy">
+                <span className="pk-empty__icon">
+                  <MessageCircle className="h-5 w-5" />
+                </span>
+                <p className="pk-empty__title">{t("No conversations yet")}</p>
+                <p className="pk-empty__sub">
+                  {t(
+                    "Message an organizer from a group page, or a friend from your profile.",
+                  )}
+                </p>
+                <Link href="/groups" className="pk-btn pk-btn--primary pk-btn--sm">
+                  {t("Find groups")}
                 </Link>
-              ))}
+              </div>
+            ) : (
+              <>
+                <label className="pk-msg__search">
+                  <Search className="h-[18px] w-[18px] flex-shrink-0" aria-hidden />
+                  <span className="sr-only">{t("Search conversations")}</span>
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder={t("Search conversations")}
+                    autoComplete="off"
+                  />
+                  {query && (
+                    <button type="button" className="pk-msg__clear" aria-label={t("Clear")} onClick={() => setQuery("")}>
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
+                </label>
+                <div className="pk-msg__chips" role="group" aria-label={t("Show")}>
+                  {chips.map(([key, label, n]) => (
+                    <button key={key} type="button" aria-pressed={show === key} onClick={() => setShow(key)}>
+                      {label} <span>{n}</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="pk-msg__rows">
+                  {shown.map((c) => (
+                    <Link
+                      key={c.id}
+                      href={`/messages/${c.id}`}
+                      aria-current={active?.conversation.id === c.id ? "page" : undefined}
+                      className={cn("pk-msg__row", active?.conversation.id === c.id && "is-on", c.unread > 0 && "is-unread")}
+                    >
+                      <Avatar conversation={c} />
+                      <span className="min-w-0 flex-1">
+                        <span className="pk-msg__rowtop">
+                          <span className="pk-msg__name">{title(c)}</span>
+                          {c.last && <small>{when(c.last.created_at)}</small>}
+                        </span>
+                        <span className="pk-msg__rowbottom">
+                          <span className="pk-msg__preview">
+                            {c.last
+                              ? c.last.sender_id === null
+                                ? // A system line ("X joined", a call up) is stored as "English|Amharic".
+                                  c.last.kind === "callup"
+                                  ? t("Match call up")
+                                  : c.last.body.split("|")[0]
+                                : `${c.last.sender_id === profile.id ? t("You") + ": " : ""}${c.last.body}`
+                              : t("Say hello")}
+                          </span>
+                          {c.unread > 0 && <b>{c.unread}</b>}
+                        </span>
+                      </span>
+                    </Link>
+                  ))}
+                  {shown.length === 0 && <p className="pk-msg__none">{t("No conversation matches that")}</p>}
+                </div>
+              </>
+            )}
+          </div>
+
+          {active ? (
+            <Thread key={active.conversation.id} viewerId={profile.id} conversation={active.conversation} initial={active.messages} title={title(active.conversation)} when={when} />
+          ) : (
+            <div className="pk-msg__thread pk-msg__thread--empty">
+              <span className="pk-msg__emptyicon">
+                <MessageCircle className="h-6 w-6" aria-hidden />
+              </span>
+              <p>{t("Pick a conversation")}</p>
             </div>
           )}
         </div>
-
-        {active ? (
-          <Thread key={active.conversation.id} viewerId={profile.id} conversation={active.conversation} initial={active.messages} title={title(active.conversation)} when={when} />
-        ) : (
-          <div className="pk-msg__thread pk-msg__thread--empty">
-            <MessageCircle className="h-6 w-6" />
-            <p>{t("Pick a conversation")}</p>
-          </div>
-        )}
       </div>
     </PlayerShell>
   );
@@ -195,17 +244,21 @@ function Thread({
           )}
           <span className="pk-msg__preview">
             {conversation.kind === "group"
-              ? t(`${conversation.members.length} in the squad chat`)
+              ? t(`Group, ${conversation.members.length} in the chat`)
               : conversation.other?.username
                 ? `@${conversation.other.username}`
                 : t("Direct message")}
           </span>
         </span>
-        {conversation.kind === "group" && conversation.group_id && (
-          <Link href={`/groups/${conversation.group_id}`} className="pk-ghostbtn">
-            {t("Group")}
+        {conversation.kind === "group" && conversation.group_id ? (
+          <Link href={`/groups/${conversation.group_id}`} className="pk-msg__details" aria-label={t("Open the group")} title={t("Open the group")}>
+            <Info className="h-[18px] w-[18px]" aria-hidden />
           </Link>
-        )}
+        ) : conversation.other ? (
+          <Link href={`/players/${conversation.other.username ?? conversation.other.id}`} className="pk-msg__details" aria-label={t("Open their profile")} title={t("Open their profile")}>
+            <Info className="h-[18px] w-[18px]" aria-hidden />
+          </Link>
+        ) : null}
       </header>
 
       <ChatStream

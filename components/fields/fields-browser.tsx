@@ -26,6 +26,9 @@ import {
   ArrowUpRight,
   Check,
   ChevronDown as ChevronDownIcon,
+  LayoutGrid,
+  List,
+  MapPin,
   Search,
 } from "lucide-react";
 import { HeroCollage } from "./hero-collage";
@@ -154,6 +157,7 @@ export function FieldsBrowser({
   const [segment, setSegment] = useState<Segment>("any");
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [layout, setLayout] = useState<"grid" | "list">("grid");
   const resultsRef = useRef<HTMLDivElement>(null);
 
   // The console's header search lands on this same route with a new ?q=, and
@@ -419,92 +423,113 @@ export function FieldsBrowser({
       ...consoleMenus,
     ];
 
+    // How many of the filters the player has set, for the result line.
+    const activeCount =
+      Number(query.trim() !== "") + Number(area !== "all") + Number(size !== "all") +
+      Number(band !== "all") + Number(sort !== "rec") + Number(segment !== "any");
+    const fieldsWord = t(`${results.length} field${results.length === 1 ? "" : "s"}`);
+
     return (
       <div className="pk-fb">
-        {/* ---- the week beside the time of day ---- */}
-        <div data-calendar className="pk-fb__bar">
-          <div className="pk-fb__days">
-            {week.map((d, i) => {
-              const on = i === dayIndex;
-              const weekend = d.weekday === 0 || d.weekday === 6;
-              return (
+        {/* ---- one filter deck: when, then what ---- */}
+        <section className="pk-fb__deck" aria-label={t("Filters")}>
+          <div data-calendar className="pk-fb__bar">
+            <div className="pk-fb__days" role="group" aria-label={t("Day")}>
+              {week.map((d, i) => {
+                const on = i === dayIndex;
+                const weekend = d.weekday === 0 || d.weekday === 6;
+                return (
+                  <button
+                    key={d.iso}
+                    type="button"
+                    onClick={() => setDayIndex(i)}
+                    aria-pressed={on}
+                    title={`${d.label} · ${openByDay[i]} ${t("open")}`}
+                    className={`pk-fb__day ${on ? "is-on" : ""} ${weekend ? "is-weekend" : ""}`}
+                  >
+                    <small>{dayName(d, i)}</small>
+                    <b>{d.dayOfMonth}</b>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="pk-fb__chips" role="group" aria-label={t("Time of day")}>
+              {SEGMENT_OPTIONS.map((seg) => (
                 <button
-                  key={d.iso}
+                  key={seg.value}
                   type="button"
-                  onClick={() => setDayIndex(i)}
-                  aria-pressed={on}
-                  title={`${d.label} · ${openByDay[i]} ${t("open")}`}
-                  className={`pk-fb__day ${on ? "is-on" : ""} ${weekend ? "is-weekend" : ""}`}
+                  onClick={() => setSegment(seg.value)}
+                  aria-pressed={segment === seg.value}
+                  className={`pk-fb__chip ${segment === seg.value ? "is-on" : ""}`}
                 >
-                  <small>{dayName(d, i)}</small>
-                  <b>{d.dayOfMonth}</b>
+                  {t(seg.label)}
                 </button>
-              );
-            })}
+              ))}
+            </div>
           </div>
-          <div className="pk-fb__chips">
-            {SEGMENT_OPTIONS.map((seg) => (
-              <button
-                key={seg.value}
-                type="button"
-                onClick={() => setSegment(seg.value)}
-                aria-pressed={segment === seg.value}
-                className={`pk-fb__chip ${segment === seg.value ? "is-on" : ""}`}
-              >
-                {t(seg.label)}
-              </button>
-            ))}
-          </div>
-        </div>
 
-        {/* ---- search and the filter menus ---- */}
-        <div className="pk-fb__search">
-          <label className="pk-fb__input">
-            <Search className="h-4 w-4 flex-shrink-0" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={copy.searchPlaceholder}
-              aria-label={copy.searchPlaceholder}
-            />
-          </label>
-          <div className="pk-fb__menus">
-            {consoleMenus.map((menu) => (
-              <FilterMenu
-                key={menu.id}
-                {...menu}
-                embedded
-                open={openMenu === menu.id}
-                onToggle={() => setOpenMenu(openMenu === menu.id ? null : menu.id)}
+          <div className="pk-fb__search">
+            <label className="pk-fb__input">
+              <Search className="h-[18px] w-[18px] flex-shrink-0" aria-hidden />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={copy.searchPlaceholder}
+                aria-label={copy.searchPlaceholder}
               />
-            ))}
+            </label>
+            <div className="pk-fb__menus">
+              {consoleMenus.map((menu) => (
+                <FilterMenu
+                  key={menu.id}
+                  {...menu}
+                  embedded
+                  open={openMenu === menu.id}
+                  onToggle={() => setOpenMenu(openMenu === menu.id ? null : menu.id)}
+                />
+              ))}
+            </div>
+            <FilterSheet
+              menus={sheetMenus}
+              open={sheetOpen}
+              active={filtersActive || segment !== "any"}
+              onToggle={() => setSheetOpen((v) => !v)}
+              onClear={() => {
+                clearFilters();
+                setSegment("any");
+              }}
+              label={copy.clearFilters}
+              embedded
+            />
           </div>
-          <FilterSheet
-            menus={sheetMenus}
-            open={sheetOpen}
-            active={filtersActive || segment !== "any"}
-            onToggle={() => setSheetOpen((v) => !v)}
-            onClear={() => {
-              clearFilters();
-              setSegment("any");
-            }}
-            label={copy.clearFilters}
-            embedded
-          />
-        </div>
+        </section>
 
-        {/* ---- the count, then the tiles ---- */}
+        {/* ---- the result line with the grid and list switch ---- */}
         <div ref={resultsRef} className="pk-fb__count scroll-mt-20">
-          <span>
-            {t(`${results.length} field${results.length === 1 ? "" : "s"}`)} ·{" "}
-            <b>{t(`${openToday} open ${whenLine}`)}</b>
-            {segment !== "any" && ` · ${t(`${SEGMENT_OPTIONS.find((o) => o.value === segment)!.label.toLowerCase()} only`)}`}
-          </span>
-          <span className="pk-fb__date">{dateLine}</span>
+          <p>
+            <b>
+              {activeCount > 0
+                ? t(`${activeCount} filter${activeCount === 1 ? "" : "s"} active, ${fieldsWord} shown`)
+                : fieldsWord}
+            </b>{" "}
+            · <span className="pk-fb__open">{t(`${openToday} open ${whenLine}`)}</span>
+          </p>
+          <div className="pk-fb__countend">
+            <span className="pk-fb__date">{dateLine}</span>
+            <div className="pk-fb__layout" role="group" aria-label={t("Layout")}>
+              <button type="button" aria-label={t("Grid view")} aria-pressed={layout === "grid"} onClick={() => setLayout("grid")}>
+                <LayoutGrid className="h-4 w-4" aria-hidden />
+              </button>
+              <button type="button" aria-label={t("List view")} aria-pressed={layout === "list"} onClick={() => setLayout("list")}>
+                <List className="h-4 w-4" aria-hidden />
+              </button>
+            </div>
+          </div>
         </div>
 
         {results.length > 0 ? (
-          <div className="pk-fb__grid">
+          <div className={layout === "grid" ? "pk-fb__grid" : "pk-fb__list"}>
             {tonight.length > 0 && (
               <button
                 type="button"
@@ -531,16 +556,14 @@ export function FieldsBrowser({
                 </span>
               </button>
             )}
-            {results.map(({ field, todaySlots, next }, i) => (
-              <FieldTile
-                key={field.id}
-                field={field}
-                slots={todaySlots.length}
-                next={next ? `${dayName(week[next.index], next.index)} ${next.time}` : null}
-                say={say}
-                eager={i < 4}
-              />
-            ))}
+            {results.map(({ field, todaySlots, next }, i) => {
+              const nextLabel = next ? `${dayName(week[next.index], next.index)} ${next.time}` : null;
+              return layout === "grid" ? (
+                <FieldTile key={field.id} field={field} slots={todaySlots.length} next={nextLabel} say={say} eager={i < 4} />
+              ) : (
+                <FieldRow key={field.id} field={field} slots={todaySlots.length} next={nextLabel} say={say} eager={i < 6} />
+              );
+            })}
           </div>
         ) : (
           <div className="pk-empty">
@@ -997,6 +1020,15 @@ function FilterMenu({
 /* -------------------------------------------------------------------------- */
 
 /** The console's photo tile: size chip, name, area and price, status and an arrow. */
+/** What a console tile or row says about a field on the picked day, and in which pill tone. */
+function fieldStatus(field: FieldWithWeek, slots: number, next: string | null, say: Say) {
+  const paused = field.status !== "available" ? PAUSED_LABEL[field.status] : null;
+  if (paused) return { label: say(paused[0]), tone: "warn", bookable: false };
+  if (slots > 0) return { label: say(`${slots} open slot${slots === 1 ? "" : "s"}`), tone: "ok", bookable: true };
+  if (next) return { label: say(`Next ${next}`), tone: "muted", bookable: false };
+  return { label: say("Fully booked"), tone: "warn", bookable: false };
+}
+
 function FieldTile({
   field, slots, next, say, eager = false,
 }: {
@@ -1008,10 +1040,9 @@ function FieldTile({
   say: Say;
   eager?: boolean;
 }) {
-  const paused = field.status !== "available" ? PAUSED_LABEL[field.status] : null;
-  const bookable = !paused && slots > 0;
+  const status = fieldStatus(field, slots, next, say);
   return (
-    <Link href={`/fields/${field.id}`} className="pk-ftile pk-fbt">
+    <Link href={`/fields/${field.id}`} className="pk-ftile pk-fbt pk-onphoto">
       {field.image_url ? (
         <Image
           src={field.image_url}
@@ -1020,7 +1051,7 @@ function FieldTile({
           fill
           draggable={false}
           loading={eager ? "eager" : undefined}
-          sizes="(max-width: 820px) 50vw, 280px"
+          sizes="(max-width: 560px) 100vw, (max-width: 860px) 50vw, 340px"
           className="pk-fbt__img object-cover"
         />
       ) : null}
@@ -1033,19 +1064,64 @@ function FieldTile({
           {say("/hr")}
         </span>
         <span className="pk-fbt__row">
-          {paused ? (
-            <span className="pk-fbt__status is-full">{say(paused[0])}</span>
-          ) : slots > 0 ? (
-            <span className="pk-fbt__status">{say(`${slots} open slot${slots === 1 ? "" : "s"}`)}</span>
-          ) : next ? (
-            <span className="pk-fbt__status is-next">{say(`Next ${next}`)}</span>
-          ) : (
-            <span className="pk-fbt__status is-full">{say("Fully booked")}</span>
-          )}
-          <span className={`pk-fbt__go ${bookable ? "" : "is-dim"}`} aria-hidden>
+          <span className={`pk-pill pk-pill--${status.tone}`}>{status.label}</span>
+          <span className={`pk-fbt__go ${status.bookable ? "" : "is-dim"}`} aria-hidden>
             <ArrowUpRight className="h-[18px] w-[18px]" />
           </span>
         </span>
+      </span>
+    </Link>
+  );
+}
+
+/** The list view's row: thumbnail, name and address, size and sub city, price and status. */
+function FieldRow({
+  field, slots, next, say, eager = false,
+}: {
+  field: FieldWithWeek;
+  slots: number;
+  next: string | null;
+  say: Say;
+  eager?: boolean;
+}) {
+  const status = fieldStatus(field, slots, next, say);
+  return (
+    <Link href={`/fields/${field.id}`} className="pk-frow">
+      <span className="pk-frow__thumb">
+        {field.image_url ? (
+          <Image
+            src={field.image_url}
+            alt=""
+            aria-hidden
+            fill
+            draggable={false}
+            loading={eager ? "eager" : undefined}
+            sizes="96px"
+            className="object-cover"
+          />
+        ) : null}
+      </span>
+      <span className="pk-frow__body">
+        <span className="pk-frow__name">{field.name}</span>
+        <span className="pk-frow__addr">
+          <MapPin className="h-3.5 w-3.5 flex-shrink-0" aria-hidden />
+          <span>{field.location_name}</span>
+        </span>
+        <span className="pk-frow__tags">
+          <span className="pk-frow__tag pk-frow__tag--size">{field.field_type}</span>
+          <span className="pk-frow__tag">{field.sub_city}</span>
+          <span className={`pk-pill pk-pill--${status.tone} pk-frow__phone`}>{status.label}</span>
+        </span>
+      </span>
+      <span className="pk-frow__price">
+        <span>
+          <b>{field.price_per_hour.toLocaleString("en-US")}</b>
+          <small>{say("Br/hr")}</small>
+        </span>
+        <span className={`pk-pill pk-pill--${status.tone}`}>{status.label}</span>
+      </span>
+      <span className="pk-frow__go" aria-hidden>
+        <ArrowUpRight className="h-[18px] w-[18px]" />
       </span>
     </Link>
   );

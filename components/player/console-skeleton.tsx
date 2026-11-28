@@ -23,19 +23,17 @@ function Ghost({
 
 export function ConsoleSkeleton() {
   return (
-    <div className="pk pk-skel" aria-busy="true">
-      <div className="pk-sidewrap">
-        <div className="pk-rail" style={{ alignItems: "center", gap: "10px" }}>
+    <div className="pk pk--player pk-skel" aria-busy="true">
+      <div className="pk-prail-wrap">
+        <div className="pk-prail" style={{ alignItems: "center" }}>
+          <Ghost w="46px" h="46px" r="50%" />
           <Ghost w="40px" h="40px" r="50%" />
-          <span style={{ height: "14px" }} />
-          {Array.from({ length: 8 }).map((_, i) => (
-            <Ghost key={i} w="44px" h="44px" r="14px" />
+          <span style={{ height: "8px" }} />
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Ghost key={i} w="var(--pk-rail-cell)" h="var(--pk-rail-cell)" r="50%" />
           ))}
           <span style={{ flex: 1 }} />
-          {Array.from({ length: 3 }).map((_, i) => (
-            <Ghost key={i} w="44px" h="44px" r="14px" />
-          ))}
-          <Ghost w="40px" h="40px" r="50%" />
+          <Ghost w="60px" h="60px" r="50%" />
         </div>
       </div>
       <div className="pk-body">

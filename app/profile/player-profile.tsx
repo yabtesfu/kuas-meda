@@ -1,14 +1,16 @@
 "use client";
 
 // ---------------------------------------------------------------------------
-// Player profile, from the Profile template.
+// Player profile, after Profile.dc.html (2026-11-28).
 //
-// The washed cover carries the Anton title and the glass buttons; the ringed
-// avatar wearing the rating, the name line and Edit profile sit over its foot,
-// then four stat tiles and a row of tab chips. Overview holds the stories,
-// the Consistency card beside the top achievements, and the match history;
-// Games, Stats, Friends, Awards and Groups each take the space below the tabs
-// on their own.
+// The cover (the player's photo, or a floodlit pitch until one is set) carries
+// the Anton title, the cover button and the bell; the ringed avatar with the
+// rating overlaps its foot beside the Anton name, the handle line, the bio
+// and Edit profile; then one four cell ledger and segmented tabs with counts.
+// Overview holds the stories, the dark Consistency card beside the awards,
+// and the match history with its filters; Stats opens on the games played by
+// period. Games, Friends, Awards and Groups each take the space below the
+// tabs on their own.
 // ---------------------------------------------------------------------------
 
 import { useRef, useState, useTransition, type ReactNode } from "react";
@@ -31,7 +33,8 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { ChromeBell, ChromeMenu, PlayerShell } from "@/components/player/player-shell";
+import { ChromeBell, PlayerShell } from "@/components/player/player-shell";
+import { DisplayTitle } from "@/components/display-title";
 import { AddStoryBadge, HighlightsRow } from "@/components/player/player-stories";
 import { EditProfileModal } from "@/components/player/edit-profile-modal";
 import { matchDateLabel, MatchRows } from "@/components/player/match-history";
@@ -65,6 +68,19 @@ import type { Profile, Story } from "@/types/database";
 
 type Tab = "overview" | "games" | "stats" | "friends" | "awards" | "clubs";
 export type GameFilter = "all" | "month" | "upcoming" | "attended";
+type HistoryFilter = "all" | "upcoming" | "played" | "weekend";
+
+/** Monday of the week an Addis date falls in, as yyyy-mm-dd. */
+const mondayOf = (iso: string) => {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - weekdayOf(iso));
+  return d.toISOString().slice(0, 10);
+};
+const shiftDays = (iso: string, days: number) => {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+};
 
 const TABS: [Tab, string][] = [
   ["overview", "Overview"],
@@ -116,6 +132,7 @@ export function PlayerProfile({
   const [tab, setTab] = useState<Tab>(initialTab);
   const [awardsOpen, setAwardsOpen] = useState(false);
   const [gameFilter, setGameFilter] = useState<GameFilter>("all");
+  const [historyFilter, setHistoryFilter] = useState<HistoryFilter>("all");
   const [coverUrl, setCoverUrl] = useState(profile.cover_url ?? null);
   const [coverError, setCoverError] = useState<string | null>(null);
   const [coverBusy, startCover] = useTransition();
@@ -132,6 +149,44 @@ export function PlayerProfile({
   const friendCount = friends.friends.length;
   const weekend = stats.history.filter((m) => m.status === "attended" && weekdayOf(m.date) >= 5).length;
   const weekendPct = pct(weekend, stats.matchesPlayed);
+  const doneCount = achievements.filter(isDone).length;
+
+  // Match history: the overview's filters, all on the player's own record.
+  const historyShown = stats.history.filter((m) =>
+    historyFilter === "upcoming"
+      ? m.status === "upcoming"
+      : historyFilter === "played"
+        ? m.status === "attended"
+        : historyFilter === "weekend"
+          ? weekdayOf(m.date) >= 5
+          : true,
+  );
+
+  // Games played by period, counted from the attended matches.
+  const today = todayInAddis();
+  const thisWeek = mondayOf(today);
+  const lastWeek = shiftDays(thisWeek, -7);
+  const lastMonth = (() => {
+    const d = new Date(`${today.slice(0, 7)}-01T12:00:00Z`);
+    d.setUTCMonth(d.getUTCMonth() - 1);
+    return d.toISOString().slice(0, 7);
+  })();
+  const monthName = (ym: string) =>
+    new Date(`${ym}-01T12:00:00Z`).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
+  const attended = stats.history.filter((m) => m.status === "attended");
+  const played: [string, number][] = [
+    [t("This week"), attended.filter((m) => m.date >= thisWeek).length],
+    [t("Last week"), attended.filter((m) => m.date >= lastWeek && m.date < thisWeek).length],
+    [monthName(today.slice(0, 7)), attended.filter((m) => m.date.startsWith(today.slice(0, 7))).length],
+    [monthName(lastMonth), attended.filter((m) => m.date.startsWith(lastMonth)).length],
+    [today.slice(0, 4), attended.filter((m) => m.date.startsWith(today.slice(0, 4))).length],
+    [t("All time"), stats.matchesPlayed],
+  ];
+  const tabCount: Partial<Record<Tab, number>> = {
+    friends: friendCount,
+    awards: doneCount,
+    clubs: stats.memberships.length,
+  };
 
   const uploadCover = (file: File | undefined) => {
     if (!file) return;
@@ -172,19 +227,29 @@ export function PlayerProfile({
       friendRequests={stats.friendRequests}
       title="My profile"
     >
-      {/* ---- the cover and the head over its foot ---- */}
-      <section className="pk-pf__cover">
-        <span aria-hidden className="pk-pf__media">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={coverUrl ?? "/player-home/picks.webp"} alt="" className="pk-pf__photo" />
-          <span className="pk-pf__tint" />
-          <span className="pk-pf__scrim" />
-        </span>
-        <div className="pk-pf__top">
-          <h2 lang="tr" className="pk-pf__title">
-            {t("My profile")}
-          </h2>
-          <span className="pk-pf__tools">
+      {/* ---- the cover, then the identity over its foot ---- */}
+      <section className={cn("pk-pro__cover", !coverUrl && "is-pitch")}>
+        {coverUrl && (
+          <span aria-hidden className="pk-pro__media">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={coverUrl} alt="" />
+          </span>
+        )}
+        {!coverUrl && (
+          <svg className="pk-pro__lines" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" aria-hidden>
+            <line x1="840" y1="-10" x2="840" y2="310" />
+            <circle cx="840" cy="150" r="96" />
+            <rect x="1080" y="40" width="140" height="220" />
+            <rect x="1150" y="100" width="70" height="100" />
+          </svg>
+        )}
+        <span aria-hidden className="pk-pro__scrim" />
+        <div className="pk-pro__top">
+          <div className="min-w-0">
+            <p className="pk-pro__eyebrow">{t("Player profile")}</p>
+            <DisplayTitle text={t("My profile")} className="pk-pro__title" />
+          </div>
+          <span className="pk-pro__tools">
             <input
               ref={coverInput}
               type="file"
@@ -195,73 +260,67 @@ export function PlayerProfile({
                 e.target.value = "";
               }}
             />
-            <button
-              type="button"
-              className="pk-fd__glass"
-              onClick={() => setStudio(true)}
-              aria-label={t("Edit cover photo")}
-            >
-              {coverBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-[16px] w-[16px]" />}
+            <button type="button" className="pk-pro__glass" onClick={() => setStudio(true)} aria-label={t("Change cover photo")}>
+              {coverBusy ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImagePlus className="h-5 w-5" />}
             </button>
-            <span className="pk-pf__chrome">
-              <ChromeBell />
-            </span>
-            <ChromeMenu />
+            <ChromeBell />
           </span>
         </div>
       </section>
 
-      <div className="pk-pf__head">
-        <div className="pk-pf__who">
-          <span className="pk-pf__avatar">
+      <section className="pk-pro__id" aria-label={t("Player")}>
+        <div className="pk-pro__who">
+          <span className="pk-pro__avatar">
             {profile.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={profile.avatar_url} alt="" />
             ) : (
               initials
             )}
-            <span className="pk-pf__rating">
-              <Star className="h-[11px] w-[11px] fill-current" />
-              {profile.rating.toFixed(1)}
-            </span>
-            <AddStoryBadge />
           </span>
-          <div className="min-w-0 pb-1.5">
-            <p className="pk-pf__name">{profile.full_name}</p>
-            <p className="pk-pf__line">
-              {handle}
-              {stats.location && ` · ${stats.location}`} · {skillLabel} ·{" "}
-              <button type="button" className="pk-pf__friendlink" onClick={() => setTab("friends")}>
-                {t(friendCount === 1 ? "1 friend" : `${friendCount} friends`)}
-              </button>
-            </p>
-            {profile.bio?.trim() && <p className="pk-pf__bio">{profile.bio.trim()}</p>}
-            {coverError && <p className="pk-help pk-help--error">{coverError}</p>}
-          </div>
+          <AddStoryBadge />
+          <span className="pk-pro__rating">
+            <Star className="h-3.5 w-3.5 fill-current" aria-hidden />
+            {profile.rating.toFixed(1)}
+            <span className="sr-only"> {t("player rating")}</span>
+          </span>
         </div>
-        <button type="button" onClick={() => setEditing(true)} className="pk-btn pk-btn--primary pk-pf__edit">
+        <div className="pk-pro__text">
+          <DisplayTitle as="p" text={profile.full_name} className="pk-pro__name" />
+          <p className="pk-pro__line">
+            <b>{handle}</b>
+            {stats.location && <span>{stats.location}</span>}
+            <span className="pk-pro__level">{skillLabel}</span>
+            <button type="button" className="pk-pro__friends" onClick={() => setTab("friends")}>
+              {t(friendCount === 1 ? "1 friend" : `${friendCount} friends`)}
+            </button>
+          </p>
+          {profile.bio?.trim() && <p className="pk-pro__bio">{profile.bio.trim()}</p>}
+          {coverError && <p className="pk-help pk-help--error">{coverError}</p>}
+        </div>
+        <button type="button" onClick={() => setEditing(true)} className="pk-btn pk-btn--primary pk-pro__edit">
           {t("Edit profile")}
         </button>
-      </div>
+      </section>
 
-      <div className="pk-pf__tiles">
-        <div className="pk-pf__tile">
+      <section className="pk-pro__ledger" aria-label={t("Profile numbers")}>
+        <div>
           <b>{stats.matchesPlayed}</b>
-          <small>{t("Matches")}</small>
+          <small>{t("Matches played")}</small>
         </div>
-        <div className="pk-pf__tile">
+        <div>
           <b className="is-green">{stats.attendancePct}%</b>
           <small>{t("On time")}</small>
         </div>
-        <div className="pk-pf__tile">
+        <div>
           <b>{stats.fieldsVisited}</b>
-          <small>{t("Fields")}</small>
+          <small>{t("Fields played")}</small>
         </div>
-        <div className="pk-pf__tile">
+        <div>
           <b>{memberSince}</b>
           <small>{t("Joined")}</small>
         </div>
-      </div>
+      </section>
 
       {studio && (
         <CoverStudio
@@ -275,82 +334,123 @@ export function PlayerProfile({
       )}
 
       {/* ---- the six tabs ---- */}
-      <nav aria-label={t("Profile sections")} className="pk-fb__chips pk-pf__tabs">
+      <div className="pk-pro__tabs" role="tablist" aria-label={t("Profile sections")}>
         {TABS.map(([key, en]) => (
           <button
             key={key}
             type="button"
-            className={cn("pk-fb__chip", tab === key && "is-on")}
-            aria-pressed={tab === key}
+            role="tab"
+            aria-selected={tab === key}
+            className={cn(tab === key && "is-on")}
             onClick={() => setTab(key)}
           >
             {t(en)}
+            {tabCount[key] != null && <span>{tabCount[key]}</span>}
           </button>
         ))}
-      </nav>
+      </div>
 
       {tab === "overview" && (
         <>
           <HighlightsRow stories={stories} archive={archive} />
-          <div className="pk-pf__grid">
-            <section className="pk-card pk-photo pk-pf__cons" style={{ "--pk-photo": "url(/player-home/chart.webp)" } as React.CSSProperties}>
-              <div className="pk-pf__cons-head">
-                <span className="pk-pf__cons-icon">
-                  <Zap className="h-5 w-5" />
+          <div className="pk-pro__grid">
+            <section className="pk-pro__cons" aria-labelledby="pro-cons">
+              <div className="pk-pro__conshead">
+                <span className="pk-pro__consicon">
+                  <Zap className="h-5 w-5" aria-hidden />
                 </span>
                 <div>
-                  <p className="pk-pf__cons-title">{t("Consistency")}</p>
-                  <p className="pk-pf__cons-sub">{t("What organizers see before they approve you")}</p>
+                  <DisplayTitle as="h3" id="pro-cons" text={t("Consistency")} className="pk-pro__h3" />
+                  <p>{t("What organizers see before they approve you")}</p>
                 </div>
               </div>
               {(
                 [
-                  [<Clock3 key="a" className="h-4 w-4" />, t("Attendance on time"), stats.attendancePct],
-                  [<Check key="b" className="h-4 w-4" />, t("Dues paid on time"), stats.paymentsPct],
-                  [<CalendarDays key="c" className="h-4 w-4" />, t("Weekend games"), weekendPct],
-                ] as [ReactNode, string, number][]
-              ).map(([icon, label, value]) => (
-                <div key={label} className="pk-pf__bar">
-                  <span className="pk-pf__bar-icon">{icon}</span>
-                  <span className="min-w-0">
-                    <span className="pk-pf__track">
-                      <span style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
-                    </span>
-                    <span className="pk-pf__bar-label">{label}</span>
+                  [<Clock3 key="a" className="h-4 w-4" aria-hidden />, t("Attendance on time"), stats.attendancePct, true],
+                  [<Check key="b" className="h-4 w-4" aria-hidden />, t("Dues paid on time"), stats.paymentsPct, true],
+                  [<CalendarDays key="c" className="h-4 w-4" aria-hidden />, t("Weekend games"), weekendPct, stats.matchesPlayed > 0],
+                ] as [ReactNode, string, number, boolean][]
+              ).map(([icon, label, value, live]) => (
+                <div key={label} className="pk-pro__rate">
+                  <span className="pk-pro__ratelabel">
+                    {icon}
+                    {label}
                   </span>
-                  <b>{value}%</b>
+                  <b className={live ? undefined : "is-dim"}>{value}%</b>
+                  <span className="pk-pro__track">
+                    <span style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
+                  </span>
+                  {!live && <small>{t("Play one weekend match to start this score.")}</small>}
                 </div>
               ))}
             </section>
 
-            <section className="pk-pf__ach">
-              <div className="pk-sec__head">
-                <h3 className="pk-fd__h2">{t("Achievements")}</h3>
-                <button type="button" onClick={() => setTab("awards")} className="pk-pf__achlink">
-                  {t(`${achievements.filter(isDone).length} of ${achievements.length} unlocked`)}
-                </button>
+            <section className="pk-pro__card pk-pro__awards" aria-labelledby="pro-aw">
+              <div className="pk-pro__cardhead">
+                <DisplayTitle as="h3" id="pro-aw" text={t("Awards")} className="pk-pro__h3" />
+                <span className="pk-pro__note">{t(`${doneCount} of ${achievements.length} unlocked`)}</span>
               </div>
-              <div className="pk-pf__medals">
+              <div className="pk-pro__medals">
                 {[...achievements].sort((x, y) => progress(y) - progress(x)).slice(0, 3).map((a) => (
-                  <div key={a.key} className={cn("pk-pf__medal", isDone(a) && "is-done")}>
-                    <span className="pk-pf__medal-ring">
+                  <div key={a.key} className={cn("pk-pro__medal", isDone(a) && "is-done")}>
+                    <span className="pk-pro__medalring">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={a.image} alt="" />
                     </span>
-                    <span className="pk-pf__medal-title">{a.title[0]}</span>
-                    <span className="pk-pf__track pk-pf__track--thin">
-                      <span style={{ width: `${Math.round(progress(a) * 100)}%` }} />
-                    </span>
-                    <small>{a.count ?? `${a.current} ${t("of")} ${a.target}`}</small>
+                    <b>{a.title[0]}</b>
+                    <span className={`pk-pill pk-pill--${isDone(a) ? "ok" : "muted"}`}>{a.count ?? `${a.current} ${t("of")} ${a.target}`}</span>
                   </div>
                 ))}
               </div>
+              <span className="pk-pro__track pk-pro__track--soft" aria-hidden>
+                <span style={{ width: `${pct(doneCount, achievements.length)}%` }} />
+              </span>
+              <button type="button" onClick={() => setTab("awards")} className="pk-btn pk-btn--secondary pk-btn--sm pk-pro__seeall">
+                {t(`See all ${achievements.length} awards`)}
+              </button>
+            </section>
+
+            <section className="pk-pro__card pk-pro__history" aria-labelledby="pro-mh">
+              <div className="pk-pro__cardhead">
+                <DisplayTitle as="h3" id="pro-mh" text={t("Match history")} className="pk-pro__h3" />
+                <div className="pk-pro__filters" role="group" aria-label={t("Filter matches")}>
+                  {(
+                    [
+                      ["all", t("All")],
+                      ["upcoming", t("Upcoming")],
+                      ["played", t("Played")],
+                      ["weekend", t("Weekend")],
+                    ] as [HistoryFilter, string][]
+                  ).map(([key, label]) => (
+                    <button key={key} type="button" aria-pressed={historyFilter === key} onClick={() => setHistoryFilter(key)}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <p className="pk-pro__note">
+                {historyFilter === "all"
+                  ? t(`${stats.history.length} game${stats.history.length === 1 ? "" : "s"} on record`)
+                  : t(`1 filter active, ${historyShown.length} game${historyShown.length === 1 ? "" : "s"} shown`)}
+              </p>
+              {historyShown.length > 0 ? (
+                <div className="pk-mt-hist">
+                  <MatchRows rows={historyShown.slice(0, 6)} />
+                </div>
+              ) : (
+                <div className="pk-pro__empty">
+                  <span className="pk-pro__emptyicon">
+                    <Trophy className="h-6 w-6" aria-hidden />
+                  </span>
+                  <b>{t("No games on record yet")}</b>
+                  <p>{t("Book a field or join a group, and every match you play lands here with the pitch, the time and who played.")}</p>
+                  <Link href="/fields" className="pk-btn pk-btn--secondary pk-btn--sm">
+                    {t("Browse fields")}
+                  </Link>
+                </div>
+              )}
             </section>
           </div>
-          <section className="pk-card pk-mt-hist">
-            <h3 className="pk-mt-hist__title">{t("Match history")}</h3>
-            <MatchRows rows={stats.history.slice(0, 6)} />
-          </section>
         </>
       )}
 
@@ -362,6 +462,19 @@ export function PlayerProfile({
         <GamesCard history={stats.history} filter={gameFilter} onFilter={setGameFilter} />
       )}
 
+      {tab === "stats" && (
+        <section className="pk-pro__card" aria-labelledby="pro-played">
+          <DisplayTitle as="h3" id="pro-played" text={t("Games played")} className="pk-pro__h3" />
+          <div className="pk-pro__played">
+            {played.map(([label, n]) => (
+              <div key={label}>
+                <b>{n}</b>
+                <small>{label}</small>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
       {tab === "stats" && (
         <div className="pk-grid pk-grid--stats">
           <RecordCard stats={stats} />
