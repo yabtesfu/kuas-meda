@@ -419,7 +419,7 @@ function ScheduledCard({ entry: e }: { entry: Entry }) {
       )}
 
       {/* Controls */}
-      {b && b.status !== "completed" && (
+      {b && b.status !== "completed" && b.status !== "no_show" && (
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {b.payment_status !== "paid" && (
             <Button

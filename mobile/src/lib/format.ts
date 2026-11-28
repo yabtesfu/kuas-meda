@@ -14,6 +14,11 @@ export function todayInAddis() {
   return new Date(Date.now() + ADDIS_OFFSET_MS).toISOString().slice(0, 10);
 }
 
+/** Now in Addis Ababa as "yyyy-mm-dd hh:mm". */
+export function nowInAddis() {
+  return new Date(Date.now() + ADDIS_OFFSET_MS).toISOString().slice(0, 16).replace("T", " ");
+}
+
 export function addDays(date: string, days: number) {
   const d = new Date(`${date}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);

@@ -828,7 +828,9 @@ function BookingRow({ booking: b }: { booking: BookingWithRelations }) {
         ? t("Cancelled")
         : s === "completed"
           ? t("Completed")
-          : t("Pending");
+          : s === "no_show"
+            ? t("No show")
+            : t("Pending");
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
@@ -862,7 +864,7 @@ function BookingRow({ booking: b }: { booking: BookingWithRelations }) {
           variant={
             b.status === "approved"
               ? "success"
-              : b.status === "cancelled"
+              : b.status === "cancelled" || b.status === "no_show"
                 ? "danger"
                 : b.status === "completed"
                   ? "navy"

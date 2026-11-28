@@ -1,14 +1,28 @@
-import * as WebBrowser from "expo-web-browser";
 import { Hourglass } from "lucide-react-native";
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { useState } from "react";
+import { ActivityIndicator, Alert, Platform, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { PillButton, StatusPill, Txt } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
+import { setBookingStatus, type DeskStep } from "@/lib/booking";
 import { useOperatorDesk, type DeskBooking, type DeskField } from "@/lib/bookings";
 import { dayLabel, fullDate, hhmm, todayInAddis } from "@/lib/format";
-import { SITE_URL } from "@/lib/supabase";
 import { fonts, radius, space, useColors } from "@/theme";
+
+type Action = { label: string; step: DeskStep; kind?: "primary" | "outline"; confirm?: string };
+
+const APPROVE: Action[] = [
+  { label: "Approve", step: "approved" },
+  { label: "Decline", step: "cancelled", kind: "outline", confirm: "Decline this request? The hour goes back on your open list." },
+];
+const CANCEL: Action[] = [
+  { label: "Cancel game", step: "cancelled", kind: "outline", confirm: "Cancel this game? The player sees it as cancelled." },
+];
+const MARK: Action[] = [
+  { label: "Played", step: "completed" },
+  { label: "No show", step: "no_show", kind: "outline", confirm: "Mark a no show? It lowers the player's reliability." },
+];
 
 export default function Today() {
   const c = useColors();
@@ -17,6 +31,16 @@ export default function Today() {
   const { data, error, refreshing, refresh } = useOperatorDesk(account!.id);
   const fieldName = (id: string) => data?.fields.find((f) => f.id === id)?.name ?? "";
   const manyFields = (data?.fields.length ?? 0) > 1;
+  const row = (b: DeskBooking, actions: Action[], showDay = false) => (
+    <Row
+      key={b.id}
+      booking={b}
+      field={manyFields ? fieldName(b.field_id) : null}
+      showDay={showDay}
+      actions={actions}
+      onDone={refresh}
+    />
+  );
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: c.canvas }]} edges={["top"]}>
@@ -51,17 +75,7 @@ export default function Today() {
                 {data.waiting.length === 0 ? (
                   <Txt variant="muted">No booking needs your approval.</Txt>
                 ) : (
-                  <>
-                    {data.waiting.map((b) => (
-                      <Row key={b.id} booking={b} field={manyFields ? fieldName(b.field_id) : null} showDay />
-                    ))}
-                    {/* Approving in the app comes with the operator tools milestone. */}
-                    <PillButton
-                      label="Approve on the website"
-                      kind="outline"
-                      onPress={() => WebBrowser.openBrowserAsync(`${SITE_URL}/dashboard/operator`)}
-                    />
-                  </>
+                  data.waiting.map((b) => row(b, APPROVE, true))
                 )}
               </View>
 
@@ -70,11 +84,24 @@ export default function Today() {
                 {data.today.length === 0 ? (
                   <Txt variant="muted">No games booked on your fields today.</Txt>
                 ) : (
-                  data.today.map((b) => (
-                    <Row key={b.id} booking={b} field={manyFields ? fieldName(b.field_id) : null} />
-                  ))
+                  data.today.map((b) => row(b, b.status === "approved" ? CANCEL : []))
                 )}
               </View>
+
+              {data.coming.length > 0 && (
+                <View style={styles.block}>
+                  <Txt variant="section">Coming up</Txt>
+                  {data.coming.map((b) => row(b, CANCEL, true))}
+                </View>
+              )}
+
+              {data.toMark.length > 0 && (
+                <View style={styles.block}>
+                  <Txt variant="section">{`Did they show up? · ${data.toMark.length}`}</Txt>
+                  <Txt variant="muted">Marking each game keeps players&apos; reliability honest.</Txt>
+                  {data.toMark.map((b) => row(b, MARK, true))}
+                </View>
+              )}
             </>
           )
         )}
@@ -91,25 +118,77 @@ function FieldsLine({ fields }: { fields: DeskField[] }) {
   );
 }
 
-function Row({ booking, field, showDay }: { booking: DeskBooking; field: string | null; showDay?: boolean }) {
+function Row({
+  booking,
+  field,
+  showDay,
+  actions,
+  onDone,
+}: {
+  booking: DeskBooking;
+  field: string | null;
+  showDay?: boolean;
+  actions: Action[];
+  onDone: () => void;
+}) {
   const c = useColors();
   const { slot } = booking;
   const who = booking.group?.title ?? booking.booker?.full_name ?? "A player";
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const run = async (step: DeskStep) => {
+    setBusy(true);
+    const result = await setBookingStatus(booking.id, step);
+    setBusy(false);
+    setError(result);
+    if (!result) onDone();
+  };
+  const press = (a: Action) => {
+    if (!a.confirm || Platform.OS === "web") return run(a.step);
+    Alert.alert(a.confirm, undefined, [
+      { text: "Go back", style: "cancel" },
+      { text: a.label, style: "destructive", onPress: () => run(a.step) },
+    ]);
+  };
+
   return (
     <View style={[styles.row, { backgroundColor: c.card, borderColor: c.hairline }]}>
-      <View style={styles.time}>
-        <Txt style={[styles.clock, { color: c.ink }]}>{slot ? hhmm(slot.start_time) : "--:--"}</Txt>
-        {showDay && slot && <Txt variant="caption">{dayLabel(slot.date)}</Txt>}
+      <View style={styles.rowTop}>
+        <View style={styles.time}>
+          <Txt style={[styles.clock, { color: c.ink }]}>{slot ? hhmm(slot.start_time) : "--:--"}</Txt>
+          {showDay && slot && <Txt variant="caption">{dayLabel(slot.date)}</Txt>}
+        </View>
+        <View style={styles.rowText}>
+          <Txt variant="title" numberOfLines={1}>
+            {who}
+          </Txt>
+          <Txt variant="muted" numberOfLines={1}>
+            {[field, booking.payment_status === "paid" ? "Paid" : "Not paid yet"].filter(Boolean).join(" · ")}
+          </Txt>
+        </View>
+        <StatusPill status={booking.status} />
       </View>
-      <View style={styles.rowText}>
-        <Txt variant="title" numberOfLines={1}>
-          {who}
+      {error && (
+        <Txt variant="caption" style={{ color: c.bad }}>
+          {error}
         </Txt>
-        <Txt variant="muted" numberOfLines={1}>
-          {[field, booking.payment_status === "paid" ? "Paid" : "Not paid yet"].filter(Boolean).join(" · ")}
-        </Txt>
-      </View>
-      <StatusPill status={booking.status} />
+      )}
+      {actions.length > 0 && (
+        <View style={styles.actions}>
+          {actions.map((a) => (
+            <PillButton
+              key={a.step}
+              label={a.label}
+              kind={a.kind}
+              small
+              disabled={busy}
+              onPress={() => press(a)}
+              style={styles.flex}
+            />
+          ))}
+        </View>
+      )}
     </View>
   );
 }
@@ -131,16 +210,12 @@ const styles = StyleSheet.create({
   head: { gap: space.xs, marginTop: space.sm },
   loading: { marginTop: 48 },
   block: { gap: space.sm },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.md,
-    borderWidth: 1,
-    borderRadius: radius.card,
-    padding: space.md,
-  },
-  time: { width: 64 },
+  row: { borderWidth: 1, borderRadius: radius.card, padding: space.md, gap: space.sm },
+  rowTop: { flexDirection: "row", alignItems: "center", gap: space.md },
+  time: { width: 88 },
   clock: { fontFamily: fonts.bold, fontSize: 18 },
   rowText: { flex: 1, gap: 2 },
+  actions: { flexDirection: "row", gap: space.sm },
+  flex: { flex: 1 },
   notice: { borderWidth: 1, borderRadius: radius.card, padding: space.lg, gap: space.sm },
 });

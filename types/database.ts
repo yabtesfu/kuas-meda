@@ -32,7 +32,8 @@ export type GroupStatus = "recruiting" | "closed" | "deleted" | "open" | "full" 
 export type GroupRole = "captain" | "admin" | "player";
 export type MemberStatus = "active" | "removed" | "left";
 export type ApplicationStatus = "pending" | "accepted" | "rejected" | "expired" | "withdrawn";
-export type BookingStatus = "pending" | "approved" | "cancelled" | "completed";
+/** "held": being paid for online; it keeps the slot but is not yet a request. */
+export type BookingStatus = "held" | "pending" | "approved" | "cancelled" | "completed" | "no_show";
 export type PaymentStatus = "unpaid" | "partially_paid" | "paid" | "refunded";
 export type DuesStatus = "unpaid" | "paid" | "waived";
 export type AccountStatus = "active" | "banned";
@@ -289,27 +290,52 @@ export interface GroupDue {
   created_at: string;
 }
 
-/** One attempt to pay a booking or a due online. Amounts are in santim. */
+/** What a booking or a due owes online. Amounts are in santim. */
 export interface Payment {
   id: string;
-  tx_ref: string;
-  provider: "chapa";
-  provider_ref: string | null;
   payer_id: string | null;
   booking_id: string | null;
   due_id: string | null;
   field_id: string | null;
   amount_santim: number;
-  paid_santim: number | null;
-  fee_santim: number | null;
   currency: "ETB";
-  status: "initiated" | "pending" | "succeeded" | "failed" | "expired" | "refund_pending" | "refunded";
+  status: PaymentState;
+  description: string;
+  paid_santim: number | null;
   method: string | null;
-  checkout_url: string | null;
-  note: string;
-  hold_expires_at: string;
+  /** True once this payment marked its booking or due paid. */
+  applied: boolean;
+  /** Money owed back to the payer; refunds against it are in payment_refunds. */
+  refund_due_santim: number;
+  failure_reason: string | null;
+  metadata: Record<string, unknown>;
+  expires_at: string;
   paid_at: string | null;
-  refunded_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type PaymentState =
+  | "created"
+  | "pending"
+  | "under_review"
+  | "paid"
+  | "failed"
+  | "expired"
+  | "cancelled"
+  | "refunded"
+  | "partially_refunded";
+
+/** One provider checkout under a payment. */
+export interface PaymentAttempt {
+  id: string;
+  payment_id: string;
+  provider: "payo" | "chapa";
+  reference: string;
+  provider_order_id: string | null;
+  status: Exclude<PaymentState, "refunded" | "partially_refunded">;
+  checkout_url: string | null;
+  expires_at: string | null;
   created_at: string;
   updated_at: string;
 }

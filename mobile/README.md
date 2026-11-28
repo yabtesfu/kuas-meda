@@ -59,8 +59,17 @@ each player's rating and reliability. It uses the database rules the website
 already has (`respond_to_application()` and the application policies), so it
 needs no new SQL.
 
-Sign up, password reset and approving a booking still open the website. The
-operator tools and push come next, in the order the decision document sets.
+Operator tools: Today lists the requests waiting for approval (Approve,
+Decline), today's games and the confirmed games coming up (Cancel game), and
+the games of the last week whose hour has started (Played, No show). Each step
+goes through `set_booking_status()` in `supabase/migration-operator-bookings.sql`,
+which allows only pending to approved or cancelled and approved to completed,
+no show or cancelled, books or frees the slot, and keeps each player's
+reliability as the share of their finished bookings they showed up for. That
+file has to be run on the live project once.
+
+Sign up and password reset still open the website. Push notifications and the
+store requirements come next, in the order the decision document sets.
 
 Field photos load through the website's image endpoint
 (`/_next/image`, see `photoUrl` in src/lib/supabase.ts), which turns a 3 MB
