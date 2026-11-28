@@ -50,9 +50,17 @@ unpaid. Both go through database functions in
 `supabase/migration-mobile-booking.sql`, which has to be run on the live
 project once.
 
-Sign up, password reset and approving a booking still open the website.
-Groups, the operator tools and push come next, in the order the decision
-document sets.
+Groups: a Groups tab lists the player's own group, their waiting requests and
+every group looking for players (spots open, skill, price each, positions
+needed). A group's page shows its field, next match, players and what it is
+looking for; a player asks to join with an optional note and can withdraw the
+request, and the owner or an admin accepts or declines requests there, seeing
+each player's rating and reliability. It uses the database rules the website
+already has (`respond_to_application()` and the application policies), so it
+needs no new SQL.
+
+Sign up, password reset and approving a booking still open the website. The
+operator tools and push come next, in the order the decision document sets.
 
 Field photos load through the website's image endpoint
 (`/_next/image`, see `photoUrl` in src/lib/supabase.ts), which turns a 3 MB

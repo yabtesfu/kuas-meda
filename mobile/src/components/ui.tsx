@@ -43,6 +43,7 @@ export function PillButton({
   icon,
   style,
   disabled,
+  small,
 }: {
   label: string;
   onPress: () => void;
@@ -50,6 +51,7 @@ export function PillButton({
   icon?: ReactNode;
   style?: StyleProp<ViewStyle>;
   disabled?: boolean;
+  small?: boolean;
 }) {
   const c = useColors();
   return (
@@ -60,6 +62,7 @@ export function PillButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.pill,
+        small && styles.pillSmall,
         kind === "primary"
           ? { backgroundColor: pressed ? c.accentPressed : c.accent }
           : { borderWidth: 1.5, borderColor: c.hairline, backgroundColor: pressed ? c.raised : "transparent" },
@@ -71,7 +74,7 @@ export function PillButton({
       <Text
         style={{
           fontFamily: fonts.heavy,
-          fontSize: 15,
+          fontSize: small ? 13.5 : 15,
           color: kind === "primary" ? c.onAccent : c.ink,
         }}>
         {label}
@@ -187,6 +190,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
+  pillSmall: { minHeight: 38, paddingHorizontal: 16 },
   chip: {
     height: 36,
     borderRadius: radius.pill,

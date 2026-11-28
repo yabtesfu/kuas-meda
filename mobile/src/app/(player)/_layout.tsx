@@ -1,5 +1,5 @@
 import { Tabs } from "expo-router";
-import { CalendarDays, CircleUser, Goal } from "lucide-react-native";
+import { CalendarDays, CircleUser, Goal, Users } from "lucide-react-native";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -14,6 +14,10 @@ export default function PlayerTabs() {
       <Tabs.Screen
         name="explore"
         options={{ title: "Fields", tabBarIcon: ({ color }) => <Goal size={22} color={color} strokeWidth={2} /> }}
+      />
+      <Tabs.Screen
+        name="groups"
+        options={{ title: "Groups", tabBarIcon: ({ color }) => <Users size={22} color={color} strokeWidth={2} /> }}
       />
       <Tabs.Screen
         name="matches"

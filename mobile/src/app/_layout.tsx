@@ -57,6 +57,7 @@ function Screens() {
       </Stack.Protected>
       <Stack.Protected guard={account?.role === "player"}>
         <Stack.Screen name="(player)" />
+        <Stack.Screen name="groups/[id]" />
       </Stack.Protected>
       <Stack.Protected guard={account?.role === "field_operator"}>
         <Stack.Screen name="(operator)" />
