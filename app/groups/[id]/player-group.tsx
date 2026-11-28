@@ -11,7 +11,6 @@ import { getConversation, getFriendships, getFriendStates } from "@/lib/data/mes
 import { getBookableFieldsWithAvailableSlots } from "@/lib/data/fields";
 import { getConsoleCounts } from "@/lib/data/player";
 import { getPreferences } from "@/lib/data/preferences";
-import { computeMatchBreakdown, computeMatchScore } from "@/lib/match-score";
 import type { CallupInfo } from "@/components/player/group-chat";
 import type { GroupMatch, Profile } from "@/types/database";
 import { GroupTabs, type GroupTab } from "./group-tabs";
@@ -82,11 +81,8 @@ export async function PlayerGroupPage({ id, profile, tab }: { id: string; profil
   };
   const callups = Object.fromEntries([...page.upcoming, ...page.played, ...page.cancelled].map((m) => [m.id, callup(m)]));
 
-  const next = page.upcoming[0] ?? null;
+  // The match is worked out in the browser, which knows where the player is.
   const { prefs } = await getPreferences(profile.id);
-  const matchContext = { prefs, startTime: next?.slot?.start_time ?? null, field: group.field };
-  const score = computeMatchScore(profile, group, matchContext);
-  const breakdown = computeMatchBreakdown(profile, group, matchContext);
   const names = Object.fromEntries(page.members.map((m) => [m.player_id, m.player?.full_name ?? ""]));
 
   return (
@@ -109,9 +105,8 @@ export async function PlayerGroupPage({ id, profile, tab }: { id: string; profil
         applicantRatings={applicantRatings}
         myRatings={groupRatings.filter((r) => r.rated_by === profile.id)}
         myApplication={page.applications.find((a) => a.player_id === profile.id) ?? null}
-        inAnotherGroup={!!myGroup && myGroup.id !== group.id}
-        score={score}
-        breakdown={breakdown}
+        otherGroupId={myGroup && myGroup.id !== group.id ? myGroup.id : null}
+        prefs={prefs}
         chat={chat ? { conversationId: chat.conversation.id, messages: chat.messages, names } : null}
       />
     </PlayerShell>

@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import Image from "next/image";
-import { ChevronRight, Loader2, Plus, RotateCcw, Search, Sparkles, Users } from "lucide-react";
+import { Banknote, CalendarDays, ChevronRight, Loader2, MapPin, Plus, RotateCcw, Search, Signal, Sparkles, Users } from "lucide-react";
 import { GroupCard, SKILL_LABEL } from "@/components/group-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,12 +12,15 @@ import { FilterSheet } from "@/components/fields/fields-browser";
 import { FriendButton } from "@/components/player/chat-buttons";
 import { FriendRow } from "@/components/player/friends";
 import { searchPlayers } from "@/app/messages/actions";
-import { shortTime } from "@/lib/fields/availability";
+import { fmtKm, kmTo, usePlayerLocation } from "@/components/player/player-location";
+import { POSITION_LABEL } from "@/components/player/positions-needed";
+import { addDays, shortTime, todayInAddis } from "@/lib/fields/availability";
 import { useLanguage } from "@/lib/i18n";
-import { formatBirr, initials } from "@/lib/utils";
+import { computeMatchScore } from "@/lib/match-score";
+import { cn, formatBirr, resizedPhoto } from "@/lib/utils";
 import type { PlayerSearchHit } from "@/lib/data/messages";
 import type { ExploreGroup } from "@/lib/data/groups";
-import type { GroupWithRelations, SkillLevel } from "@/types/database";
+import { POSITIONS, type GroupWithRelations, type PlayerPreferences, type Position, type Profile, type SkillLevel } from "@/types/database";
 
 // The console filters. Picks inside one group are OR, groups are AND, so
 // Weekend plus Saturday plus Evening means Saturday evening.
@@ -31,7 +33,9 @@ const TIMES: [string, string][] = [
   ["morning", "Morning"], ["afternoon", "Afternoon"], ["evening", "Evening"], ["night", "Night"],
 ];
 const PRICES = [100, 200, 300, 500];
-type Sort = "match" | "soon" | "cheap" | "spots";
+const DISTANCES = [2, 5, 10];
+type Sort = "match" | "soon" | "near" | "cheap" | "spots";
+type When = "today" | "week" | "any";
 
 const dayOf = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay();
 const timeOf = (time: string) => {
@@ -46,6 +50,8 @@ export function GroupsBrowser({
   myGroup = null,
   playerName,
   playerSkill,
+  profile = null,
+  prefs = null,
   embedded = false,
 }: {
   groups: GroupWithRelations[];
@@ -53,10 +59,13 @@ export function GroupsBrowser({
   myGroup?: ExploreGroup | null;
   playerName: string;
   playerSkill: SkillLevel;
+  /** The viewer and their preferences: the console scores each group with them. */
+  profile?: Profile | null;
+  prefs?: PlayerPreferences | null;
   /**
-   * Rendered inside the player console, from the Find groups template: a
-   * search pill and a chip row, the best match as the organizer's card and
-   * the rest as compact rows.
+   * Rendered inside the player console, after the player experience
+   * reference: a search pill with the filters, a Today, This week and Any
+   * time row, then one card per group.
    */
   embedded?: boolean;
 }) {
@@ -73,9 +82,13 @@ export function GroupsBrowser({
   const [areas, setAreas] = useState<string[]>([]);
   const [priceMax, setPriceMax] = useState<number | null>(null);
   const [spots, setSpots] = useState(false);
+  const [positions, setPositions] = useState<Position[]>([]);
+  const [maxKm, setMaxKm] = useState<number | null>(null);
+  const [when, setWhen] = useState<When>("any");
   const [sort, setSort] = useState<Sort>("match");
   const [hits, setHits] = useState<PlayerSearchHit[]>([]);
   const [searching, setSearching] = useState(false);
+  const loc = usePlayerLocation();
 
   // Players turn up in the same box as groups, after a pause in typing.
   useEffect(() => {
@@ -134,27 +147,48 @@ export function GroupsBrowser({
 
   if (embedded) {
     const q = query.toLowerCase();
+    const today = todayInAddis();
+    const weekEnd = addDays(today, 6);
+    const point = loc?.point ?? null;
+    const kmOf = (g: GroupWithRelations) =>
+      point && g.field?.latitude != null && g.field?.longitude != null ? kmTo(point, g.field.latitude, g.field.longitude) : null;
     const sizeOptions = [...new Set(groups.map((g) => g.field?.field_type).filter((x) => x != null))].sort();
     const areaOptions = [...new Set(groups.map((g) => g.field?.sub_city).filter((x) => x != null))].sort();
-    const rows = groups
-      .filter((g) => {
+    const needOf = (g: GroupWithRelations, p: Position) => (g.positions_needed?.[p] ?? 0) > 0;
+    const myPositions = [profile?.preferred_position, profile?.secondary_position].filter((p): p is Position => !!p);
+    // Scored here rather than on the server: only the browser knows where the player is.
+    const cards = groups.map((g) => {
+      const km = kmOf(g);
+      const score = profile
+        ? computeMatchScore(profile, g, { km, prefs, startTime: g.slot?.start_time ?? null, field: g.field })
+        : (g.match_score ?? 0);
+      return { g, km, score };
+    });
+    const rows = cards
+      .filter(({ g, km }) => {
+        const date = g.slot?.date;
+        if (when === "today" && date !== today) return false;
+        if (when === "week" && !(date && date >= today && date <= weekEnd)) return false;
         if (q && !g.title.toLowerCase().includes(q) && !g.field?.name.toLowerCase().includes(q) && !g.field?.sub_city.toLowerCase().includes(q)) return false;
         if (days.length && !(g.slot && days.includes(dayOf(g.slot.date)))) return false;
         if (times.length && !(g.slot && times.includes(timeOf(g.slot.start_time)))) return false;
         if (sizes.length && !(g.field && sizes.includes(g.field.field_type))) return false;
         if (skills.length && !skills.includes(g.skill_level)) return false;
         if (areas.length && !(g.field && areas.includes(g.field.sub_city))) return false;
+        if (positions.length && !positions.some((p) => needOf(g, p))) return false;
+        if (maxKm != null && !(km != null && km <= maxKm)) return false;
         if (priceMax != null && Number(g.price_per_player) > priceMax) return false;
-        if (spots && !(g.max_players - g.current_players > 0 && g.status === "open")) return false;
+        if (spots && !(g.max_players - g.current_players > 0 && g.status !== "closed")) return false;
         return true;
       })
       .sort((a, b) => {
-        if (sort === "soon") return `${a.slot?.date ?? "9"}${a.slot?.start_time ?? ""}`.localeCompare(`${b.slot?.date ?? "9"}${b.slot?.start_time ?? ""}`);
-        if (sort === "cheap") return Number(a.price_per_player) - Number(b.price_per_player);
-        if (sort === "spots") return b.max_players - b.current_players - (a.max_players - a.current_players);
-        return (b.match_score ?? 0) - (a.match_score ?? 0);
+        if (sort === "soon") return `${a.g.slot?.date ?? "9"}${a.g.slot?.start_time ?? ""}`.localeCompare(`${b.g.slot?.date ?? "9"}${b.g.slot?.start_time ?? ""}`);
+        if (sort === "near") return (a.km ?? Infinity) - (b.km ?? Infinity);
+        if (sort === "cheap") return Number(a.g.price_per_player) - Number(b.g.price_per_player);
+        if (sort === "spots") return b.g.max_players - b.g.current_players - (a.g.max_players - a.g.current_players);
+        return b.score - a.score;
       });
-    const active = [days.length > 0, times.length > 0, sizes.length > 0, skills.length > 0, areas.length > 0, priceMax != null, spots, sort !== "match"];
+    const active = [days.length > 0, times.length > 0, sizes.length > 0, skills.length > 0, areas.length > 0, positions.length > 0, maxKm != null, priceMax != null, spots, sort !== "match"];
     const count = active.filter(Boolean).length;
     const filtering = count > 0;
     const reset = () => {
@@ -163,6 +197,8 @@ export function GroupsBrowser({
       setSizes([]);
       setSkills([]);
       setAreas([]);
+      setPositions([]);
+      setMaxKm(null);
       setPriceMax(null);
       setSpots(false);
       setSort("match");
@@ -171,14 +207,6 @@ export function GroupsBrowser({
     const weekdaysOn = hasAll(days, WEEKDAYS);
     const toggleDays = (set: number[], on: boolean) =>
       setDays((d) => (on ? d.filter((x) => !set.includes(x)) : [...d.filter((x) => !set.includes(x)), ...set]));
-    // The chip row and the sheet drive the same picks.
-    const chips: [string, boolean, () => void][] = [
-      [t("All"), !filtering, reset],
-      ...sizeOptions.map((sz) => [sz, sizes.includes(sz), () => setSizes((v) => toggle(v, sz))] as [string, boolean, () => void]),
-      [t("Evening"), times.includes("evening"), () => setTimes((v) => toggle(v, "evening"))],
-      [t("Weekend"), weekendOn, () => toggleDays(WEEKEND, weekendOn)],
-      [t("Has spots"), spots, () => setSpots((v) => !v)],
-    ];
     const sheetMenus = [
       {
         id: "day",
@@ -201,19 +229,42 @@ export function GroupsBrowser({
         ],
       },
       { id: "time", title: t("Time"), values: times, onPick: (v: string) => setTimes((x) => toggle(x, v)), options: TIMES.map(([v, en]) => ({ value: v, label: t(en) })) },
-      { id: "size", title: t("Field size"), values: sizes, onPick: (v: string) => setSizes((x) => toggle(x, v)), options: sizeOptions.map((sz) => ({ value: sz, label: sz })) },
+      { id: "area", title: t("Location"), values: areas, onPick: (v: string) => setAreas((x) => toggle(x, v)), options: areaOptions.map((a) => ({ value: a, label: a })) },
+      ...(point
+        ? [{ id: "distance", title: t("Distance"), value: maxKm == null ? "all" : String(maxKm), onPick: (v: string) => setMaxKm(v === "all" ? null : Number(v)), options: [{ value: "all", label: t("Any distance") }, ...DISTANCES.map((n) => ({ value: String(n), label: t(`Within ${n} km`) }))] }]
+        : []),
       { id: "skill", title: t("Skill level"), values: skills, onPick: (v: string) => setSkills((x) => toggle(x, v)), options: Object.entries(SKILL_LABEL).map(([k, v]) => ({ value: k, label: t(v) })) },
-      { id: "area", title: t("Area"), values: areas, onPick: (v: string) => setAreas((x) => toggle(x, v)), options: areaOptions.map((a) => ({ value: a, label: a })) },
+      { id: "position", title: t("Position needed"), values: positions, onPick: (v: string) => setPositions((x) => toggle(x, v as Position)), options: POSITIONS.map((p) => ({ value: p, label: t(myPositions.includes(p) ? `${POSITION_LABEL[p]} (yours)` : POSITION_LABEL[p]) })) },
+      { id: "size", title: t("Field size"), values: sizes, onPick: (v: string) => setSizes((x) => toggle(x, v)), options: sizeOptions.map((sz) => ({ value: sz, label: sz })) },
       { id: "price", title: t("Price per player"), value: priceMax == null ? "all" : String(priceMax), onPick: (v: string) => setPriceMax(v === "all" ? null : Number(v)), options: [{ value: "all", label: t("Any price") }, ...PRICES.map((n) => ({ value: String(n), label: t(`Up to ${formatBirr(n)}`) }))] },
       { id: "spots", title: t("Spots"), values: spots ? ["open"] : [], onPick: () => setSpots((v) => !v), options: [{ value: "open", label: t("Has open spots") }] },
-      { id: "sort", title: t("Sort by"), value: sort, onPick: (v: string) => setSort(v as Sort), options: [{ value: "match", label: t("Best match") }, { value: "soon", label: t("Soonest") }, { value: "cheap", label: t("Cheapest") }, { value: "spots", label: t("Most spots") }] },
+      {
+        id: "sort",
+        title: t("Sort by"),
+        value: sort,
+        onPick: (v: string) => setSort(v as Sort),
+        options: [
+          { value: "match", label: t("Best match") },
+          { value: "soon", label: t("Soonest") },
+          ...(point ? [{ value: "near", label: t("Closest") }] : []),
+          { value: "cheap", label: t("Cheapest") },
+          { value: "spots", label: t("Most spots") },
+        ],
+      },
     ].filter((m) => m.options.length > 0);
-    const [lead, ...rest] = rows;
+    const windows: [When, string][] = [
+      ["today", t("Today")],
+      ["week", t("This week")],
+      ["any", t("Any time")],
+    ];
     const day = (iso: string, opts: Intl.DateTimeFormatOptions) =>
       new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { ...opts, timeZone: "UTC" });
+    const whenText = (g: GroupWithRelations) => {
+      if (!g.slot) return t("No match booked yet");
+      const d = g.slot.date === today ? t("Today") : g.slot.date === addDays(today, 1) ? t("Tomorrow") : day(g.slot.date, { weekday: "short", month: "short", day: "numeric" });
+      return `${d} · ${shortTime(g.slot.start_time)}`;
+    };
     const level = (g: GroupWithRelations) => (SKILL_LABEL[g.skill_level] ? t(SKILL_LABEL[g.skill_level]) : g.skill_level);
-    const names = (g: GroupWithRelations) =>
-      (g.members ?? []).filter((m) => m.status === "active" && m.player?.full_name).map((m) => m.player!.full_name);
 
     return (
       <div className="pk-gb">
@@ -247,8 +298,8 @@ export function GroupsBrowser({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("Search groups, fields or areas")}
-              aria-label={t("Search groups")}
+              placeholder={t("Search groups, fields, areas or players")}
+              aria-label={t("Search groups and players")}
             />
           </label>
           <FilterSheet
@@ -263,9 +314,9 @@ export function GroupsBrowser({
             always
           />
         </div>
-        <div className="pk-fb__chips pk-gb__chips">
-          {chips.map(([label, on, pick]) => (
-            <button key={label} type="button" onClick={pick} aria-pressed={on} className={`pk-fb__chip ${on ? "is-on" : ""}`}>
+        <div className="pk-gb__when" role="radiogroup" aria-label={t("When")}>
+          {windows.map(([key, label]) => (
+            <button key={key} type="button" role="radio" aria-checked={when === key} onClick={() => setWhen(key)} className={cn("pk-fb__chip", when === key && "is-on")}>
               {label}
             </button>
           ))}
@@ -289,133 +340,79 @@ export function GroupsBrowser({
           </section>
         )}
 
-        {lead ? (
-          <div className="pk-gb__grid">
-            <article className="pk-gb__lead">
-              <div className="pk-gb__org">
-                <div className="pk-gb__who">
-                  <span className="pk-gb__avatar">{initials(lead.organizer?.full_name ?? lead.title)}</span>
-                  <div className="min-w-0">
-                    <p className="pk-gb__name">
-                      {lead.organizer ? (
-                        <Link href={`/players/${lead.organizer.id}`} className="pk-playerlink">
-                          {lead.organizer.full_name}
-                        </Link>
+        {rows.length > 0 ? (
+          <ul className="pk-gc__list">
+            {rows.map(({ g, km, score }) => {
+              const left = Math.max(0, g.max_players - g.current_players);
+              const mine = myGroup?.id === g.id;
+              const wanted = myPositions.find((p) => needOf(g, p));
+              return (
+                <li key={g.id}>
+                  <Link href={`/groups/${g.id}`} className="pk-gc">
+                    <span className="pk-gc__photo" aria-hidden>
+                      {g.field?.image_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={resizedPhoto(g.field.image_url, 256)} alt="" loading="lazy" decoding="async" />
                       ) : (
-                        t("Organizer")
+                        <Users className="h-6 w-6" />
                       )}
-                    </p>
-                    <p className="pk-gb__sub">
-                      {t("Organizer")}
-                      {lead.organizer ? ` · ${t(`${lead.organizer.reliability_score}% reliable`)}` : ""}
-                      {" · "}
-                      {level(lead)}
-                    </p>
-                  </div>
-                </div>
-                {myGroup?.id === lead.id ? (
-                  <Link href={`/groups/${lead.id}`} className="pk-btn pk-btn--secondary pk-gb__apply">
-                    {t("Your group")}
-                  </Link>
-                ) : myGroup ? (
-                  <span className="pk-btn pk-btn--secondary pk-gb__apply is-disabled" aria-disabled="true">
-                    {t("You're in another group")}
-                  </span>
-                ) : (
-                  <Link href={`/groups/${lead.id}`} className="pk-btn pk-btn--primary pk-gb__apply">
-                    {t("Apply")}
-                  </Link>
-                )}
-              </div>
-              <Link href={`/groups/${lead.id}`} className="pk-gb__photo">
-                {lead.field?.image_url ? (
-                  <Image src={lead.field.image_url} alt="" fill sizes="(max-width: 820px) 100vw, 560px" className="pk-fbt__img object-cover" />
-                ) : null}
-                <span aria-hidden className="pk-gb__scrim" />
-                <span className="pk-gb__when">
-                  {lead.slot
-                    ? `${day(lead.slot.date, { weekday: "short" })} · ${shortTime(lead.slot.start_time)} ${t("to")} ${shortTime(lead.slot.end_time)}`
-                    : t("No match booked yet")}
-                </span>
-                <span className="pk-gb__caption">
-                  <b>{lead.title}</b>
-                  <small>
-                    {lead.field?.name} · {lead.field?.sub_city} · {formatBirr(lead.price_per_player)} {t("per player")}
-                  </small>
-                </span>
-              </Link>
-              <div className="pk-gb__foot">
-                <div className="pk-gb__joined">
-                  {names(lead).length > 0 && (
-                    <span className="pk-stack pk-stack--sm" aria-hidden>
-                      {names(lead).slice(0, 2).map((n, i) => (
-                        <span key={i} className="pk-stack__i">{initials(n)}</span>
-                      ))}
-                      {lead.current_players > 2 && <span className="pk-stack__i pk-stack__i--more">+{lead.current_players - 2}</span>}
                     </span>
-                  )}
-                  <span>
-                    {t(`${lead.current_players} of ${lead.max_players} joined`)} ·{" "}
-                    <b>{t(`${lead.max_players - lead.current_players} spot${lead.max_players - lead.current_players === 1 ? "" : "s"} left`)}</b>
-                  </span>
-                </div>
-                <span className="pk-ring" title={t("Match score")}>
-                  <svg viewBox="0 0 46 46" aria-hidden>
-                    <circle className="pk-ring__track" cx="23" cy="23" r="19" />
-                    <circle className="pk-ring__fill" cx="23" cy="23" r="19" style={{ strokeDasharray: `${(((lead.match_score ?? 0) / 100) * 119.4).toFixed(1)} 119.4` }} />
-                  </svg>
-                  <small>{lead.match_score ?? 0}%</small>
-                </span>
-              </div>
-            </article>
-
-            {rest.length > 0 && (
-              <div className="pk-gb__rows">
-                {rest.map((g) => {
-                  const spots = g.max_players - g.current_players;
-                  return (
-                    <Link key={g.id} href={`/groups/${g.id}`} className="pk-gb__row">
-                      <span className={`pk-dblock pk-dblock--tint ${spots > 0 ? "" : "is-muted"}`}>
-                        {g.slot ? (
-                          <>
-                            <span>{day(g.slot.date, { weekday: "short" })}</span>
-                            <b>{day(g.slot.date, { day: "numeric" })}</b>
-                          </>
-                        ) : (
-                          <Users className="h-5 w-5" />
-                        )}
+                    <span className="pk-gc__body">
+                      <span className="pk-gc__title">{g.title}</span>
+                      <span className="pk-gc__line">
+                        <CalendarDays aria-hidden />
+                        {whenText(g)}
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="pk-gb__title">{g.title}</span>
-                        <span className="pk-gb__meta">
-                          {g.field?.name}
-                          {g.slot ? ` · ${shortTime(g.slot.start_time)} ${t("to")} ${shortTime(g.slot.end_time)}` : ` · ${t("No match booked yet")}`} · {formatBirr(g.price_per_player)}
-                        </span>
-                        <span className="pk-gb__line">
-                          <b>{t(`${g.match_score ?? 0}% match`)}</b> · {level(g)} ·{" "}
-                          {t(`${g.current_players} of ${g.max_players}`)}
+                      <span className="pk-gc__line">
+                        <MapPin aria-hidden />
+                        <span className="pk-gc__where">
+                          {g.field?.name ?? t("Field")}
+                          {g.field?.field_type ? ` · ${g.field.field_type}` : ""}
+                          {km != null ? ` · ${fmtKm(km)}` : ""}
                         </span>
                       </span>
-                      <span className="pk-gb__go" aria-hidden>
-                        <ChevronRight className="h-[18px] w-[18px]" />
+                    </span>
+                    <span className="pk-gc__tags">
+                      <span className="pk-gc__tag">
+                        <Users aria-hidden />
+                        <span className="sr-only">{t("Players")}</span>
+                        {g.current_players} / {g.max_players}
                       </span>
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+                      <span className="pk-gc__tag">
+                        <Signal aria-hidden />
+                        {level(g)}
+                      </span>
+                      <span className="pk-gc__tag">
+                        <Banknote aria-hidden />
+                        {t(`${formatBirr(g.price_per_player)} / player`)}
+                      </span>
+                      {wanted && <span className="pk-gc__tag is-need">{t(`Needs a ${POSITION_LABEL[wanted].toLowerCase()}`)}</span>}
+                    </span>
+                    <span className="pk-gc__side">
+                      {mine ? <span className="pk-gc__score is-mine">{t("Your group")}</span> : <span className="pk-gc__score">{t(`${score}% match`)}</span>}
+                      <span className={cn("pk-gc__spots", left === 0 && "is-full")}>
+                        {left > 0 ? t(`${left} spot${left === 1 ? "" : "s"} left`) : t("Full")}
+                      </span>
+                      <ChevronRight className="pk-gc__go" aria-hidden />
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         ) : (
           <div className="pk-empty">
-            <p className="pk-empty__title">{t("No groups match your filters yet.")}</p>
+            <p className="pk-empty__title">
+              {when === "today" && !filtering && !query ? t("No group plays today") : t("No groups match your filters yet.")}
+            </p>
             <p className="pk-empty__sub">
-              {query || filtering
+              {query || filtering || when !== "any"
                 ? t("Widen the search, or start the game yourself.")
                 : t("Nothing is open right now. New groups go up daily.")}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2">
-              {(query || filtering) && (
-                <button type="button" onClick={() => { setQuery(""); reset(); }} className="pk-btn pk-btn--secondary pk-btn--sm">
+              {(query || filtering || when !== "any") && (
+                <button type="button" onClick={() => { setQuery(""); setWhen("any"); reset(); }} className="pk-btn pk-btn--secondary pk-btn--sm">
                   <RotateCcw className="h-3.5 w-3.5" />
                   {t("Clear filters")}
                 </button>

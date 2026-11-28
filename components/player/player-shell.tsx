@@ -262,12 +262,15 @@ export function HeroSparks() {
 export function PlayerPageHead({
   eyebrow,
   title,
+  lead,
   actions,
   location = false,
   phoneAccount = false,
 }: {
   eyebrow?: ReactNode;
   title: string;
+  /** One short line under the title. */
+  lead?: ReactNode;
   actions?: ReactNode;
   /** Draw the location pill: pages whose content depends on where the player is. */
   location?: boolean;
@@ -279,6 +282,7 @@ export function PlayerPageHead({
       <div className="min-w-0">
         {eyebrow && <p className="pk-pagehead__eyebrow">{eyebrow}</p>}
         <DisplayTitle text={title} className="pk-pagehead__title" />
+        {lead && <p className="pk-pagehead__lead">{lead}</p>}
       </div>
       <div className="pk-pagehead__actions">
         {location && <LocationPill className="pk-pagehead__loc" />}

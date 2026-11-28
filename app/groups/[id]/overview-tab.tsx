@@ -4,13 +4,18 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
+  Banknote,
   BellRing,
   CalendarClock,
+  CalendarDays,
   CalendarPlus,
   Check,
   ChevronDown,
+  CircleCheck,
+  Clock,
   Crown,
-  Info,
+  Hourglass,
+  LayoutGrid,
   Loader2,
   LogOut,
   MapPin,
@@ -18,16 +23,19 @@ import {
   Pencil,
   Phone,
   Shield,
+  ShieldCheck,
+  Shirt,
+  Signal,
   Trash2,
   UserPlus,
-  Users,
   X,
 } from "lucide-react";
 import { ApplyToGroup } from "@/components/apply-to-group";
 import { FriendButton, MessageButton } from "@/components/player/chat-buttons";
 import { FriendRow } from "@/components/player/friends";
 import { SKILL_LABEL } from "@/components/group-card";
-import { PositionsNeededField } from "@/components/player/positions-needed";
+import { POSITION_LABEL, PositionsNeededField } from "@/components/player/positions-needed";
+import { fmtKm, kmTo, usePlayerLocation } from "@/components/player/player-location";
 import {
   bookMatch,
   cancelInvite,
@@ -41,11 +49,13 @@ import {
   setMemberRole,
   transferOwnership,
   updateGroup,
+  withdrawApplication,
 } from "@/app/groups/actions";
 import { groupErrorCopy } from "@/lib/groups/errors";
 import { useLanguage } from "@/lib/i18n";
-import { cn, formatBirr } from "@/lib/utils";
-import type { GroupMember, Profile } from "@/types/database";
+import { computeMatchBreakdown, computeMatchScore } from "@/lib/match-score";
+import { cn, formatBirr, initials } from "@/lib/utils";
+import { POSITIONS, type GroupMember, type Position, type Profile } from "@/types/database";
 import type { GroupTab, GroupTabsProps } from "./group-tabs";
 
 type Panel = null | "invite" | "book" | "edit" | "delete" | "leave";
@@ -78,6 +88,7 @@ export function OverviewTab(props: GroupTabsProps & { onTab: (tab: GroupTab) => 
   const next = page.upcoming[0] ?? null;
   const nextCall = next ? callups[next.id] : null;
   const [panel, setPanel] = useState<Panel>(null);
+  const [showMembers, setShowMembers] = useState(manager);
   const act = useAct();
   const toggle = (p: Panel) => {
     act.setError(null);
@@ -91,261 +102,475 @@ export function OverviewTab(props: GroupTabsProps & { onTab: (tab: GroupTab) => 
       day: "numeric",
       timeZone: "UTC",
     });
+  const shortDay = (iso: string) =>
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
   const members = page.members
     .filter((m) => m.status === "active")
     .sort((a, b) => rank(a) - rank(b) || (a.player?.full_name ?? "").localeCompare(b.player?.full_name ?? ""));
+  const captain = members.find((m) => m.role_in_group === "captain");
+  const others = members.filter((m) => m !== captain);
   const skill = SKILL_LABEL[group.skill_level] ? t(SKILL_LABEL[group.skill_level]) : group.skill_level;
-  const spots = group.max_players - group.current_players;
+  const spots = Math.max(0, group.max_players - group.current_players);
+  const field = next?.field ?? group.field;
+  const needs = POSITIONS.filter((p) => (group.positions_needed?.[p] ?? 0) > 0);
+  const mine = (p: Position) => p === viewer.preferred_position || p === viewer.secondary_position;
 
-  return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)]">
-      <div className="grid min-w-0 gap-5">
-        {/* ---- the next match ---- */}
-        <section className="pk-card">
-          <div className="pk-card__head pk-card__head--between">
-            <div>
-              <span className="pk-card__icon">
-                <CalendarClock className="h-3.5 w-3.5" />
-              </span>
-              <div>
-                <h2 className="pk-card__title">{t("Next match")}</h2>
-                <p className="pk-card__desc">
-                  {next?.slot
-                    ? `${day(next.slot.date)} · ${next.slot.start_time.slice(0, 5)} ${t("to")} ${next.slot.end_time.slice(0, 5)}`
-                    : t("No match booked yet")}
-                </p>
-              </div>
-            </div>
-            {next?.booking && (
-              <span className={cn("pk-badge", next.booking.status === "approved" ? "pk-badge--success" : "pk-badge--warning")}>
-                {next.booking.status === "approved" ? t("Confirmed") : t("Waiting for the field")}
-              </span>
-            )}
-          </div>
-
-          {next && nextCall ? (
+  // What a member or the owner can do here; it sits in the side card.
+  const manage =
+    !deleted && role ? (
+      <>
+        <div className="pk-gp__actions">
+          {manager && (
             <>
-              <p className="pk-gp__line">
-                <MapPin className="h-4 w-4" aria-hidden />
-                <Link href={`/fields/${next.field?.id ?? group.field_id}`} className="pk-playerlink">
-                  {next.field?.name ?? group.field?.name}
-                </Link>
-                <span>·</span>
-                <span>
-                  {t(
-                    `${nextCall.inCount} in, ${nextCall.outCount} out, ${Math.max(0, nextCall.memberCount - nextCall.inCount - nextCall.outCount)} not answered`,
-                  )}
-                </span>
-              </p>
-              <div className="pk-gp__row">
-                {role && !nextCall.started && (
-                  <span className="inline-flex gap-2" role="group" aria-label={t("Are you coming?")}>
-                    <button
-                      type="button"
-                      className={cn("pk-btn pk-btn--sm", nextCall.mine === "in" ? "pk-btn--primary" : "pk-btn--secondary")}
-                      aria-pressed={nextCall.mine === "in"}
-                      disabled={act.pending}
-                      onClick={() => act.run(() => respondToMatch(group.id, next.id, "in"))}
-                    >
-                      <Check className="h-3.5 w-3.5" />
-                      {t("I'm in")}
-                    </button>
-                    <button
-                      type="button"
-                      className={cn("pk-btn pk-btn--sm", nextCall.mine === "out" ? "pk-btn--danger" : "pk-btn--secondary")}
-                      aria-pressed={nextCall.mine === "out"}
-                      disabled={act.pending}
-                      onClick={() => act.run(() => respondToMatch(group.id, next.id, "out"))}
-                    >
-                      <X className="h-3.5 w-3.5" />
-                      {t("I'm out")}
-                    </button>
-                  </span>
-                )}
-                {manager && !nextCall.started && (
-                  <>
-                    {nextCall.memberCount - nextCall.inCount - nextCall.outCount > 0 && (
-                      <button type="button" className="pk-ghostbtn" disabled={act.pending} onClick={() => act.run(() => remindCallup(group.id, next.id))}>
-                        <BellRing className="h-3.5 w-3.5" />
-                        {t("Remind the rest")}
-                      </button>
-                    )}
-                    <button type="button" className="pk-ghostbtn" disabled={act.pending} onClick={() => act.run(() => cancelMatch(group.id, next.id))}>
-                      {t("Cancel match")}
-                    </button>
-                  </>
-                )}
-              </div>
+              <button type="button" className={cn("pk-btn pk-btn--sm", panel === "book" ? "pk-btn--primary" : "pk-btn--secondary")} aria-expanded={panel === "book"} onClick={() => toggle("book")}>
+                <CalendarPlus className="h-3.5 w-3.5" />
+                {t("Book a match")}
+              </button>
+              <button type="button" className={cn("pk-btn pk-btn--sm", panel === "invite" ? "pk-btn--primary" : "pk-btn--secondary")} aria-expanded={panel === "invite"} onClick={() => toggle("invite")}>
+                <UserPlus className="h-3.5 w-3.5" />
+                {t("Invite friends")}
+              </button>
             </>
-          ) : (
-            <p className="pk-help !mt-1">
-              {manager
-                ? t("Book a slot below and everyone in the group gets the call up.")
-                : t("The owner or an admin books the group's matches.")}
-            </p>
           )}
-          {page.upcoming.length > 1 && (
-            <button type="button" className="pk-gp__more" onClick={() => props.onTab("matches")}>
-              {t(`${page.upcoming.length - 1} more booked`)} <span aria-hidden>→</span>
+          {owner && (
+            <button type="button" className={cn("pk-btn pk-btn--sm", panel === "edit" ? "pk-btn--primary" : "pk-btn--secondary")} aria-expanded={panel === "edit"} onClick={() => toggle("edit")}>
+              <Pencil className="h-3.5 w-3.5" />
+              {t("Edit")}
             </button>
           )}
-        </section>
+          {role && !owner && (
+            <button type="button" className="pk-btn pk-btn--sm pk-btn--secondary" aria-expanded={panel === "leave"} onClick={() => toggle("leave")}>
+              <LogOut className="h-3.5 w-3.5" />
+              {t("Leave group")}
+            </button>
+          )}
+          {owner && (
+            <button type="button" className="pk-btn pk-btn--sm pk-btn--secondary pk-gp__danger" aria-expanded={panel === "delete"} onClick={() => toggle("delete")}>
+              <Trash2 className="h-3.5 w-3.5" />
+              {t("Delete group")}
+            </button>
+          )}
+        </div>
 
-        {/* ---- what this viewer can do ---- */}
-        {!deleted && (
-          <section className="pk-card">
-            <div className="pk-gp__actions">
-              {manager && (
-                <>
-                  <button type="button" className={cn("pk-btn pk-btn--sm", panel === "book" ? "pk-btn--primary" : "pk-btn--secondary")} aria-expanded={panel === "book"} onClick={() => toggle("book")}>
-                    <CalendarPlus className="h-3.5 w-3.5" />
-                    {t("Book a match")}
-                  </button>
-                  <button type="button" className={cn("pk-btn pk-btn--sm", panel === "invite" ? "pk-btn--primary" : "pk-btn--secondary")} aria-expanded={panel === "invite"} onClick={() => toggle("invite")}>
-                    <UserPlus className="h-3.5 w-3.5" />
-                    {t("Invite friends")}
-                  </button>
-                </>
+        {panel === "book" && <BookPanel {...props} act={act} onDone={() => setPanel(null)} />}
+        {panel === "invite" && <InvitePanel {...props} />}
+        {panel === "edit" && <EditPanel group={group} act={act} onDone={() => setPanel(null)} />}
+        {panel === "leave" && (
+          <div className="pk-gp__panel">
+            <p className="pk-help !mt-0">
+              {t(
+                "You can join another group once you leave. Any dues you owe here must be paid first.",
               )}
-              {owner && (
-                <button type="button" className={cn("pk-btn pk-btn--sm", panel === "edit" ? "pk-btn--primary" : "pk-btn--secondary")} aria-expanded={panel === "edit"} onClick={() => toggle("edit")}>
-                  <Pencil className="h-3.5 w-3.5" />
-                  {t("Edit")}
-                </button>
-              )}
-              {role && !owner && (
-                <button type="button" className="pk-btn pk-btn--sm pk-btn--secondary" aria-expanded={panel === "leave"} onClick={() => toggle("leave")}>
-                  <LogOut className="h-3.5 w-3.5" />
-                  {t("Leave group")}
-                </button>
-              )}
-              {owner && (
-                <button type="button" className="pk-btn pk-btn--sm pk-btn--secondary pk-gp__danger" aria-expanded={panel === "delete"} onClick={() => toggle("delete")}>
-                  <Trash2 className="h-3.5 w-3.5" />
-                  {t("Delete group")}
-                </button>
-              )}
-              {!role && <JoinControls {...props} />}
-            </div>
-
-            {panel === "book" && <BookPanel {...props} act={act} onDone={() => setPanel(null)} />}
-            {panel === "invite" && <InvitePanel {...props} />}
-            {panel === "edit" && <EditPanel group={group} act={act} onDone={() => setPanel(null)} />}
-            {panel === "leave" && (
-              <div className="pk-gp__panel">
-                <p className="pk-help !mt-0">
-                  {t(
-                    "You can join another group once you leave. Any dues you owe here must be paid first.",
-                  )}
-                </p>
-                <button type="button" className="pk-btn pk-btn--sm pk-btn--danger" disabled={act.pending} onClick={() => act.run(() => leaveGroup(group.id))}>
-                  {act.pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  {t("Leave the group")}
-                </button>
-              </div>
-            )}
-            {panel === "delete" && <DeletePanel title={group.title} groupId={group.id} act={act} />}
-            {act.error && <p className="pk-fd__error" role="alert">{act.error}</p>}
-          </section>
+            </p>
+            <button type="button" className="pk-btn pk-btn--sm pk-btn--danger" disabled={act.pending} onClick={() => act.run(() => leaveGroup(group.id))}>
+              {act.pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              {t("Leave the group")}
+            </button>
+          </div>
         )}
+        {panel === "delete" && <DeletePanel title={group.title} groupId={group.id} act={act} />}
+        {act.error && <p className="pk-fd__error" role="alert">{act.error}</p>}
+      </>
+    ) : null;
 
-        {/* ---- the members ---- */}
-        <section className="pk-card">
-          <div className="pk-card__head">
-            <span className="pk-card__icon">
-              <Users className="h-3.5 w-3.5" />
-            </span>
-            <h2 className="pk-card__title">
-              {t(`Members ${members.length} of ${group.max_players}`)}
-            </h2>
+  return (
+    <div className="pk-gd">
+      <div className="pk-gd__top">
+        <dl className="pk-gd__facts">
+          <div>
+            <CalendarDays aria-hidden />
+            <dt className="sr-only">{t("When")}</dt>
+            <dd>
+              <b>{next?.slot ? shortDay(next.slot.date) : t("No match booked")}</b>
+              <small>
+                {next?.slot
+                  ? `${next.slot.start_time.slice(0, 5)} ${t("to")} ${next.slot.end_time.slice(0, 5)}`
+                  : t("The owner books matches")}
+              </small>
+            </dd>
           </div>
-          <div className="pk-friends pk-gp__members">
-            {members.map((m) => (
-              <MemberRow
-                key={m.id}
-                member={m}
-                viewer={viewer}
-                groupId={group.id}
-                viewerRole={role}
-                friendStates={props.friendStates}
-                phone={page.phones?.[m.player_id]}
-                // can_message: squad mates, friends, or an applicant and the owner.
-                canMessage={
-                  !!role ||
-                  props.friendStates[m.player_id]?.state === "friends" ||
-                  (m.role_in_group === "captain" && props.myApplication?.status === "pending")
-                }
-              />
-            ))}
-          </div>
-        </section>
-      </div>
-
-      {/* ---- about ---- */}
-      <aside className="grid min-w-0 gap-5">
-        <section className="pk-card">
-          <div className="pk-card__head">
-            <span className="pk-card__icon">
-              <Info className="h-3.5 w-3.5" />
-            </span>
-            <h2 className="pk-card__title">{t("About this group")}</h2>
-          </div>
-          {group.description && <p className="pk-gp__about">{group.description}</p>}
-          <dl className="pk-gp__facts">
-            <div>
-              <dt>{t("Field")}</dt>
-              <dd>
-                <Link href={`/fields/${group.field_id}`} className="pk-playerlink">
-                  {group.field?.name} · {group.field?.sub_city}
+          <div>
+            <MapPin aria-hidden />
+            <dt className="sr-only">{t("Where")}</dt>
+            <dd>
+              <b>
+                <Link href={`/fields/${field?.id ?? group.field_id}`} className="pk-playerlink">
+                  {field?.name ?? t("Field")}
                 </Link>
-              </dd>
-            </div>
-            <div>
-              <dt>{t("Level")}</dt>
-              <dd>{skill}</dd>
-            </div>
-            <div>
-              <dt>{t("Per player")}</dt>
-              <dd>{formatBirr(group.price_per_player)}</dd>
-            </div>
-            <div>
-              <dt>{t("Spots")}</dt>
-              <dd>{spots > 0 ? t(`${spots} open`) : t("Full")}</dd>
-            </div>
-          </dl>
-          {!role && (
-            <div className="pk-gp__score">
-              <span className="pk-ring" title={t("Match score")}>
-                <svg viewBox="0 0 46 46" aria-hidden>
-                  <circle className="pk-ring__track" cx="23" cy="23" r="19" />
-                  <circle className="pk-ring__fill" cx="23" cy="23" r="19" style={{ strokeDasharray: `${((props.score / 100) * 119.4).toFixed(1)} 119.4` }} />
-                </svg>
-                <small>{props.score}%</small>
-              </span>
-              <span className="pk-help !mt-0">
-                {t("Your match score: distance, skill, reliability and timing.")}
-              </span>
+              </b>
+              <small>{field?.sub_city}</small>
+            </dd>
+          </div>
+          <div>
+            <Shirt aria-hidden />
+            <dt className="sr-only">{t("Format and level")}</dt>
+            <dd>
+              <b>{field?.field_type ?? t("Any size")}</b>
+              <small>{skill}</small>
+            </dd>
+          </div>
+          <div>
+            <Banknote aria-hidden />
+            <dt className="sr-only">{t("Price")}</dt>
+            <dd>
+              <b>{formatBirr(group.price_per_player)}</b>
+              <small>{t("Per player")}</small>
+            </dd>
+          </div>
+        </dl>
+
+        {/* ---- the players ---- */}
+        <section className="pk-card pk-gd__players" aria-labelledby="gd-players">
+          <div className="pk-gd__sechead">
+            <h2 id="gd-players" className="pk-gd__sectitle">{t("Players")}</h2>
+            <span className="pk-gd__tally">
+              <b>
+                {group.current_players} / {group.max_players}
+              </b>
+              {spots > 0 && !deleted ? ` · ${t(`${spots} spot${spots === 1 ? "" : "s"} open`)}` : ""}
+            </span>
+          </div>
+          <div className="pk-gd__squad">
+            {captain && (
+              <Link href={playerHref(captain)} className="pk-gd__cap">
+                <span className="pk-gd__av is-cap">
+                  <Crown className="pk-gd__crown" aria-hidden />
+                  <Face member={captain} />
+                </span>
+                <b>{firstName(captain)}</b>
+                <small>{t("Captain")}</small>
+              </Link>
+            )}
+            {others.length > 0 && (
+              <>
+                <span className="pk-gd__rule" aria-hidden />
+                <span className="pk-gd__faces">
+                  {others.slice(0, FACES).map((m) => (
+                    <Link key={m.id} href={playerHref(m)} className="pk-gd__av" title={m.player?.full_name} aria-label={m.player?.full_name ?? t("Player")}>
+                      <Face member={m} />
+                    </Link>
+                  ))}
+                  {others.length > FACES && (
+                    <button
+                      type="button"
+                      className="pk-gd__av pk-gd__extra"
+                      aria-expanded={showMembers}
+                      aria-controls="gd-members"
+                      aria-label={t(`Show all ${members.length} players`)}
+                      onClick={() => setShowMembers(true)}
+                    >
+                      +{others.length - FACES}
+                    </button>
+                  )}
+                </span>
+              </>
+            )}
+          </div>
+          <button type="button" className="pk-gp__more" aria-expanded={showMembers} aria-controls="gd-members" onClick={() => setShowMembers((v) => !v)}>
+            {showMembers ? t("Hide the list") : t("See everyone")}
+          </button>
+          {showMembers && (
+            <div id="gd-members">
+              <div className="pk-friends pk-gp__members">
+                {members.map((m) => (
+                  <MemberRow
+                    key={m.id}
+                    member={m}
+                    viewer={viewer}
+                    groupId={group.id}
+                    viewerRole={role}
+                    friendStates={props.friendStates}
+                    phone={page.phones?.[m.player_id]}
+                    // can_message: squad mates, friends, or an applicant and the owner.
+                    canMessage={
+                      !!role ||
+                      props.friendStates[m.player_id]?.state === "friends" ||
+                      (m.role_in_group === "captain" && props.myApplication?.status === "pending")
+                    }
+                  />
+                ))}
+              </div>
             </div>
           )}
         </section>
+
+        {needs.length > 0 && (
+          <section className="pk-card pk-gd__needs" aria-labelledby="gd-needs">
+            <h2 id="gd-needs" className="pk-gd__sectitle">{t("Positions needed")}</h2>
+            <ul className="pk-gd__chips">
+              {needs.map((p) => (
+                <li key={p} className={cn("pk-gd__need", mine(p) && "is-mine")}>
+                  {t(`${POSITION_LABEL[p]} (${group.positions_needed?.[p]})`)}
+                  {mine(p) && <span className="sr-only">{t(", one of your positions")}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+
+      <aside className="pk-gd__side">
+        <DecisionCard {...props} manage={manage} />
       </aside>
+
+      <div className="pk-gd__rest">
+        {role && (
+          <section className="pk-card">
+            <div className="pk-card__head pk-card__head--between">
+              <div>
+                <span className="pk-card__icon">
+                  <CalendarClock className="h-3.5 w-3.5" />
+                </span>
+                <div>
+                  <h2 className="pk-card__title">{t("Next match")}</h2>
+                  <p className="pk-card__desc">
+                    {next?.slot
+                      ? `${day(next.slot.date)} · ${next.slot.start_time.slice(0, 5)} ${t("to")} ${next.slot.end_time.slice(0, 5)}`
+                      : t("No match booked yet")}
+                  </p>
+                </div>
+              </div>
+              {next?.booking && (
+                <span className={cn("pk-badge", next.booking.status === "approved" ? "pk-badge--success" : "pk-badge--warning")}>
+                  {next.booking.status === "approved" ? t("Confirmed") : t("Waiting for the field")}
+                </span>
+              )}
+            </div>
+
+            {next && nextCall ? (
+              <>
+                <p className="pk-gp__line">
+                  <MapPin className="h-4 w-4" aria-hidden />
+                  <Link href={`/fields/${next.field?.id ?? group.field_id}`} className="pk-playerlink">
+                    {next.field?.name ?? group.field?.name}
+                  </Link>
+                  <span>·</span>
+                  <span>
+                    {t(
+                      `${nextCall.inCount} in, ${nextCall.outCount} out, ${Math.max(0, nextCall.memberCount - nextCall.inCount - nextCall.outCount)} not answered`,
+                    )}
+                  </span>
+                </p>
+                <div className="pk-gp__row">
+                  {role && !nextCall.started && (
+                    <span className="inline-flex gap-2" role="group" aria-label={t("Are you coming?")}>
+                      <button
+                        type="button"
+                        className={cn("pk-btn pk-btn--sm", nextCall.mine === "in" ? "pk-btn--primary" : "pk-btn--secondary")}
+                        aria-pressed={nextCall.mine === "in"}
+                        disabled={act.pending}
+                        onClick={() => act.run(() => respondToMatch(group.id, next.id, "in"))}
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                        {t("I'm in")}
+                      </button>
+                      <button
+                        type="button"
+                        className={cn("pk-btn pk-btn--sm", nextCall.mine === "out" ? "pk-btn--danger" : "pk-btn--secondary")}
+                        aria-pressed={nextCall.mine === "out"}
+                        disabled={act.pending}
+                        onClick={() => act.run(() => respondToMatch(group.id, next.id, "out"))}
+                      >
+                        <X className="h-3.5 w-3.5" />
+                        {t("I'm out")}
+                      </button>
+                    </span>
+                  )}
+                  {manager && !nextCall.started && (
+                    <>
+                      {nextCall.memberCount - nextCall.inCount - nextCall.outCount > 0 && (
+                        <button type="button" className="pk-ghostbtn" disabled={act.pending} onClick={() => act.run(() => remindCallup(group.id, next.id))}>
+                          <BellRing className="h-3.5 w-3.5" />
+                          {t("Remind the rest")}
+                        </button>
+                      )}
+                      <button type="button" className="pk-ghostbtn" disabled={act.pending} onClick={() => act.run(() => cancelMatch(group.id, next.id))}>
+                        {t("Cancel match")}
+                      </button>
+                    </>
+                  )}
+                </div>
+              </>
+            ) : (
+              <p className="pk-help !mt-1">
+                {manager
+                  ? t("Book a slot below and everyone in the group gets the call up.")
+                  : t("The owner or an admin books the group's matches.")}
+              </p>
+            )}
+            {page.upcoming.length > 1 && (
+              <button type="button" className="pk-gp__more" onClick={() => props.onTab("matches")}>
+                {t(`${page.upcoming.length - 1} more booked`)} <span aria-hidden>→</span>
+              </button>
+            )}
+          </section>
+
+        )}
+
+        {group.description && (
+          <section className="pk-card">
+            <h2 className="pk-gd__sectitle">{t("About this group")}</h2>
+            <p className="pk-gp__about !mb-0 mt-2">{group.description}</p>
+          </section>
+        )}
+      </div>
     </div>
   );
 }
 
 const rank = (m: GroupMember) => (m.role_in_group === "captain" ? 0 : m.role_in_group === "admin" ? 1 : 2);
+/** Faces drawn beside the captain before the rest fold into a count. */
+const FACES = 5;
+type Member = GroupMember & { player?: Profile };
+const playerHref = (m: Member) => `/players/${m.player?.username ?? m.player_id}`;
+const firstName = (m: Member) => (m.player?.full_name ?? "").split(" ")[0];
 
-function JoinControls({ page, myApplication, inAnotherGroup }: GroupTabsProps) {
+function Face({ member }: { member: Member }) {
+  return member.player?.avatar_url ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={member.player.avatar_url} alt="" />
+  ) : (
+    <>{initials(member.player?.full_name ?? "?")}</>
+  );
+}
+
+/**
+ * How the group fits the viewer and the one action their state allows; for a
+ * member or the owner, their place in it and what they can do.
+ */
+function DecisionCard({
+  page,
+  viewer,
+  myApplication,
+  otherGroupId,
+  prefs,
+  manage,
+}: GroupTabsProps & { manage: React.ReactNode }) {
   const { t } = useLanguage();
-  const { group } = page;
-  if (inAnotherGroup) {
-    return <span className="pk-help !mt-0">{t("You're in another group. Leave it to join this one.")}</span>;
+  const router = useRouter();
+  const [withdrawing, startWithdraw] = useTransition();
+  const loc = usePlayerLocation();
+  const { group, role } = page;
+  const next = page.upcoming[0] ?? null;
+  const field = group.field;
+
+  if (group.status === "deleted") {
+    return (
+      <section className="pk-card pk-gd__decide">
+        <p className="pk-gd__state is-off">{t("This group closed down")}</p>
+      </section>
+    );
   }
-  if (myApplication?.status === "pending") {
-    return <span className="pk-badge pk-badge--warning">{t("Application sent")}</span>;
+
+  if (role) {
+    return (
+      <section className="pk-card pk-gd__decide">
+        <p className="pk-gd__state is-in">
+          <CircleCheck aria-hidden />
+          {role === "captain" ? t("You own this group") : role === "admin" ? t("You're an admin here") : t("You're in")}
+        </p>
+        {manage}
+      </section>
+    );
   }
-  const full = group.current_players >= group.max_players || group.status !== "recruiting";
-  return <ApplyToGroup groupId={group.id} full={full} embedded />;
+
+  const km =
+    loc?.point && field?.latitude != null && field?.longitude != null ? kmTo(loc.point, field.latitude, field.longitude) : null;
+  const ctx = { km, prefs, startTime: next?.slot?.start_time ?? null, field };
+  const b = computeMatchBreakdown(viewer, group, ctx);
+  const score = computeMatchScore(viewer, group, ctx);
+  const grade = (v: number) => (v >= 95 ? t("Excellent") : v >= 80 ? t("Good") : v >= 60 ? t("Close") : t("A stretch"));
+  const cells: { icon: typeof Signal; label: string; value: string }[] = [
+    { icon: Signal, label: t("Skill match"), value: grade(b.skill) },
+  ];
+  if (b.distance != null)
+    cells.push({ icon: MapPin, label: t("Distance"), value: km != null ? fmtKm(km) : b.distance >= 85 ? t("In your areas") : t("Outside your areas") });
+  if (b.availability != null) cells.push({ icon: Clock, label: t("Time fit"), value: b.availability >= 100 ? t("Excellent") : t("Outside your times") });
+  if (b.position != null)
+    cells.push({ icon: Shirt, label: t("Position"), value: b.position >= 100 ? t("Needed") : b.position >= 75 ? t("Your second") : t("Not needed") });
+  if (b.format != null) cells.push({ icon: LayoutGrid, label: t("Field size"), value: b.format >= 100 ? t("Your size") : t("Not your size") });
+  cells.push({ icon: ShieldCheck, label: t("Your reliability"), value: `${b.reliability}%` });
+  const missing = b.distance == null || (next && b.availability == null);
+
+  const full = group.current_players >= group.max_players;
+  let action: React.ReactNode;
+  if (otherGroupId) {
+    action = (
+      <>
+        <Link href={`/groups/${otherGroupId}`} className="pk-btn pk-btn--secondary pk-btn--block">
+          {t("Open your group")}
+        </Link>
+        <p className="pk-help text-center">{t("You're in another group. Leave it to join this one.")}</p>
+      </>
+    );
+  } else if (myApplication?.status === "pending") {
+    action = (
+      <>
+        <p className="pk-gd__state is-wait">
+          <Hourglass aria-hidden />
+          {t("Application pending")}
+        </p>
+        <p className="pk-help text-center">{t("The owner answers it. You'll get a notification either way.")}</p>
+        <button
+          type="button"
+          className="pk-ghostbtn mx-auto"
+          disabled={withdrawing}
+          onClick={() =>
+            startWithdraw(async () => {
+              await withdrawApplication(myApplication.id);
+              router.refresh();
+            })
+          }
+        >
+          {withdrawing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+          {t("Withdraw application")}
+        </button>
+      </>
+    );
+  } else if (group.status !== "recruiting") {
+    action = <p className="pk-gd__state is-off">{t("Not taking applications")}</p>;
+  } else if (full) {
+    action = (
+      <>
+        <p className="pk-gd__state is-off">{t("Group full")}</p>
+        <button type="button" className="pk-btn pk-btn--secondary pk-btn--block" disabled>
+          {t("Join waitlist")}
+        </button>
+        <p className="pk-help text-center">{t("Waitlists open soon. Until then, check back when a spot frees up.")}</p>
+      </>
+    );
+  } else {
+    action = <ApplyToGroup groupId={group.id} full={false} embedded />;
+  }
+
+  return (
+    <section className="pk-card pk-gd__decide" aria-labelledby="gd-match">
+      <div className="pk-gd__sechead">
+        <h2 id="gd-match" className="pk-gd__sectitle">{t("Your match")}</h2>
+        <span className="pk-gd__score">{t(`${score}% match`)}</span>
+      </div>
+      <ul className="pk-gd__fit">
+        {cells.map(({ icon: Icon, label, value }) => (
+          <li key={label}>
+            <Icon aria-hidden />
+            <span>
+              <small>{label}</small>
+              <b>{value}</b>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {missing && (
+        <p className="pk-help">
+          {t("Share your location and set your play times to see more. ")}
+          <Link href="/settings?tab=football" className="pk-playerlink">
+            {t("Football preferences")}
+          </Link>
+        </p>
+      )}
+      <div className="pk-gd__act">{action}</div>
+    </section>
+  );
 }
 
 function MemberRow({

@@ -11,7 +11,6 @@ import {
   PlayerShell,
   PlayerPageHead,
 } from "@/components/player/player-shell";
-import { SKILL_LABEL } from "@/components/group-card";
 import { GroupsBrowser } from "./groups-browser";
 
 export const metadata = { title: "Groups" };
@@ -73,12 +72,13 @@ export default async function GroupsPage() {
         duesOwed={duesOwed}
         notifCount={notifCount}
         friendRequests={friendRequests}
-        title="Groups"
+        title="Find groups"
       >
         <PlayerPageHead
           location
-          eyebrow={`${t("Matched to your level")} · ${SKILL_LABEL[profile.skill_level] ? t(SKILL_LABEL[profile.skill_level]) : profile.skill_level}`}
-          title={t("Groups")}
+          eyebrow={t("Join a match")}
+          title={t("Find groups")}
+          lead={t("Open games and groups looking for players near you.")}
           actions={
             myGroup ? undefined : (
               <Link href="/groups/create" className="pk-btn pk-btn--primary pk-pagehead__cta pk-pagehead__cta--icon">
@@ -93,6 +93,8 @@ export default async function GroupsPage() {
           myGroup={myGroup}
           playerName={profile.full_name}
           playerSkill={profile.skill_level}
+          profile={profile}
+          prefs={prefs}
           embedded
         />
       </PlayerShell>
