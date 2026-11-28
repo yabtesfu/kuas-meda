@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import type { Payment, PaymentReconciliation } from "@/types/database";
+import type { Payment, PaymentAttempt, PaymentReconciliation } from "@/types/database";
 
 /**
  * Whether a field's operator takes payment online. False when the payments
@@ -18,21 +18,24 @@ export async function onlineFieldIds(fieldIds: string[]): Promise<string[]> {
   return ids.filter((_, i) => answers[i]);
 }
 
-/** One of the signed in player's own payments (RLS keeps it to theirs). */
-export async function getMyPayment(txRef: string) {
+export type MyPayment = Payment & { field: { id: string; name: string } | null };
+
+/** The payment behind one of the signed in player's attempts (RLS keeps it to theirs). */
+export async function getMyPayment(reference: string) {
   const supabase = await createClient();
   if (!supabase) return null;
   const { data } = await supabase
-    .from("payments")
-    .select("*, field:fields(id, name)")
-    .eq("tx_ref", txRef)
-    .maybeSingle();
-  return data as (Payment & { field: { id: string; name: string } | null }) | null;
+    .from("payment_attempts")
+    .select("provider, status, payment:payments(*, field:fields(id, name))")
+    .eq("reference", reference)
+    .maybeSingle<{ provider: PaymentAttempt["provider"]; status: PaymentAttempt["status"]; payment: MyPayment | null }>();
+  return data?.payment ?? null;
 }
 
 export type AdminPayment = Payment & {
   field: { name: string } | null;
   payer: { full_name: string; username: string | null } | null;
+  attempts: Pick<PaymentAttempt, "provider" | "reference" | "provider_order_id" | "status" | "created_at">[];
 };
 
 /** The latest payments and reconciliation runs, for the admin console. */
@@ -46,15 +49,16 @@ export async function getAdminPayments(): Promise<{
   const [paymentsRes, runsRes] = await Promise.all([
     supabase
       .from("payments")
-      .select("*, field:fields(name), payer:profiles(full_name, username)")
+      .select("*, field:fields(name), payer:profiles(full_name, username), attempts:payment_attempts(provider, reference, provider_order_id, status, created_at)")
       .order("created_at", { ascending: false })
       .limit(200),
     supabase.from("payment_reconciliations").select("*").order("ran_at", { ascending: false }).limit(10),
   ]);
-  // PGRST205: the table is not in the schema cache, i.e. the migration has not run.
+  // PGRST205: the table is not in the schema cache; PGRST200: payment_attempts
+  // is missing. Either way a migration has not run.
   return {
     payments: (paymentsRes.data as AdminPayment[] | null) ?? [],
     runs: (runsRes.data as PaymentReconciliation[] | null) ?? [],
-    needsMigration: paymentsRes.error?.code === "PGRST205" || paymentsRes.error?.code === "42P01",
+    needsMigration: ["PGRST205", "PGRST200", "42P01"].includes(paymentsRes.error?.code ?? ""),
   };
 }

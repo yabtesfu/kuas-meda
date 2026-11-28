@@ -17,15 +17,14 @@ const ERRORS: Record<string, string> = {
   "slot in the past": "That slot has already started.",
   "online payment unavailable": "This field takes payment at the pitch only.",
   "nothing to pay": "There is nothing left to pay here.",
+  "payment closed": "That payment has ended. Start again.",
   "not allowed": "You can't pay for this.",
 };
 
 const explain = (message: string) =>
   Object.entries(ERRORS).find(([key]) => message.includes(key))?.[1] ?? "The payment could not start. Try again.";
 
-type Started = { payment_id: string; tx_ref: string; amount_santim: number; checkout_url: string | null };
-
-/** Pay for an open slot: holds it with a pending booking, then opens the checkout. */
+/** Pay for an open slot: holds it with a held booking, then opens the checkout. */
 export async function payForSlot(_prev: PayState, formData: FormData): Promise<PayState> {
   return pay(formData, "slot");
 }
@@ -45,61 +44,62 @@ async function pay(formData: FormData, kind: "slot" | "due"): Promise<PayState> 
   const provider = getProvider();
   if (!supabase || !admin || !provider) return { ok: false, error: "Online payment isn't set up yet." };
 
-  const { data, error } = await (kind === "slot"
+  // The amount comes from the slot or the due in the database, never the form.
+  const { data: started, error } = await (kind === "slot"
     ? supabase.rpc("start_slot_payment", { slot: id })
     : supabase.rpc("start_due_payment", { due: id })
-  ).single<Started>();
-  if (error || !data) return { ok: false, error: explain(error?.message ?? "") };
-  if (data.checkout_url) redirect(data.checkout_url);
+  ).single<{ payment_id: string; amount_santim: number }>();
+  if (error || !started) return { ok: false, error: explain(error?.message ?? "") };
+
+  const { data: attempt, error: attemptError } = await admin
+    .rpc("open_payment_attempt", { p_payment: started.payment_id, p_provider: provider.name })
+    .single<{ attempt_id: string; reference: string; checkout_url: string | null }>();
+  if (attemptError || !attempt) return { ok: false, error: explain(attemptError?.message ?? "") };
+  if (attempt.checkout_url) redirect(attempt.checkout_url);
 
   const { data: payment } = await admin
     .from("payments")
-    .select("field:fields(operator_id)")
-    .eq("tx_ref", data.tx_ref)
-    .maybeSingle<{ field: { operator_id: string | null } | null }>();
-  const { data: account } = await admin
-    .from("operator_payout_accounts")
-    .select("subaccount_id")
-    .eq("operator_id", payment?.field?.operator_id ?? "")
-    .eq("active", true)
-    .maybeSingle<{ subaccount_id: string }>();
-
-  if (!account) {
-    await release(admin, data.tx_ref);
-    return { ok: false, error: ERRORS["online payment unavailable"] };
+    .select("description, field:fields(operator_id)")
+    .eq("id", started.payment_id)
+    .maybeSingle<{ description: string; field: { operator_id: string | null } | null }>();
+  let subaccountId: string | null = null;
+  if (provider.name === "chapa") {
+    const { data: account } = await admin
+      .from("operator_payout_accounts")
+      .select("subaccount_id")
+      .eq("operator_id", payment?.field?.operator_id ?? "")
+      .eq("provider", "chapa")
+      .eq("active", true)
+      .maybeSingle<{ subaccount_id: string | null }>();
+    subaccountId = account?.subaccount_id ?? null;
   }
 
   const [firstName, ...rest] = (profile.full_name || "Kuas Meda player").trim().split(/\s+/);
-  const init = await provider.initialize({
-    txRef: data.tx_ref,
-    amountSantim: Number(data.amount_santim),
+  const checkout = await provider.createPayment({
+    reference: attempt.reference,
+    amountSantim: Number(started.amount_santim),
     email: user.email ?? "",
     firstName,
     lastName: rest.join(" ") || firstName,
-    description: kind === "slot" ? "Field booking" : "Group dues",
-    callbackUrl: `${SITE}/api/payments/chapa`,
-    returnUrl: `${SITE}/dashboard/player/payments/return?tx_ref=${data.tx_ref}`,
-    subaccountId: account.subaccount_id,
+    description: `Kuas Meda, ${payment?.description || (kind === "slot" ? "field booking" : "group dues")}`,
+    callbackUrl: provider.name === "payo" ? `${SITE}/api/payments/payo/webhook` : `${SITE}/api/payments/chapa`,
+    returnUrl: `${SITE}/dashboard/player/payments/return?ref=${attempt.reference}`,
+    subaccountId,
   });
-  if (!init.ok) {
-    await release(admin, data.tx_ref);
-    console.error("payments: checkout did not open", data.tx_ref, init.error, init.raw);
+  if (!checkout.ok) {
+    // Let the slot go at once rather than at the end of the hold.
+    await admin.rpc("attempt_failed", { p_attempt: attempt.attempt_id, p_reason: checkout.error, p_raw: checkout.raw ?? {} });
+    await supabase.rpc("cancel_payment", { payment: started.payment_id });
+    console.error("payments: checkout did not open", attempt.reference, checkout.error);
     return { ok: false, error: "The payment page did not open. Try again, or pay at the pitch." };
   }
 
-  await admin.rpc("payment_opened", { p_tx_ref: data.tx_ref, p_checkout_url: init.checkoutUrl, p_provider_ref: null });
-  redirect(init.checkoutUrl);
-}
-
-/** Fails an attempt whose checkout never opened, which frees its slot at once. */
-async function release(admin: NonNullable<ReturnType<typeof createAdminClient>>, txRef: string) {
-  await admin.rpc("settle_payment", {
-    p_tx_ref: txRef,
-    p_result: "failed",
-    p_paid_santim: null,
-    p_currency: null,
-    p_provider_ref: null,
-    p_method: null,
-    p_fee_santim: null,
+  await admin.rpc("attempt_opened", {
+    p_attempt: attempt.attempt_id,
+    p_provider_order_id: checkout.orderId,
+    p_checkout_url: checkout.checkoutUrl,
+    p_expires_at: checkout.expiresAt,
+    p_raw: checkout.raw ?? {},
   });
+  redirect(checkout.checkoutUrl);
 }

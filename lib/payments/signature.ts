@@ -60,3 +60,17 @@ export async function chapaSignatureOk(secret: string, rawBody: string, signatur
     return false;
   }
 }
+
+/**
+ * Payo's `x-pygate-signature`: `sha256=` and the hex HMAC SHA256 of the raw
+ * body. payment.et says the signing key is the project API key, and the
+ * dashboard also issues a webhook secret, so each key given is tried.
+ */
+export async function payoSignatureOk(secrets: string[], rawBody: string, signature: string | null): Promise<boolean> {
+  if (!signature) return false;
+  const hex = signature.trim().replace(/^sha256=/i, "");
+  for (const secret of secrets) {
+    if (secret && (await hmacMatches(secret, rawBody, hex))) return true;
+  }
+  return false;
+}

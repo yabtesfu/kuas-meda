@@ -1,10 +1,11 @@
 import "server-only";
 
-import type { GatewayAnswer, PaymentProvider } from "./provider";
+import type { PaymentProvider } from "./provider";
 import { chapaSignatureOk } from "./signature";
 
 // https://developer.chapa.co/integrations/accept-payments and the pages next
-// to it. Amounts go out as birr strings and come back as birr numbers.
+// to it. Amounts go out as birr strings and come back as birr numbers. Chapa
+// knows an attempt by our reference (its tx_ref), so that is the order id.
 const API = "https://api.chapa.co/v1";
 
 const headers = () => ({
@@ -33,7 +34,7 @@ async function call(path: string, init?: RequestInit): Promise<{ status: number;
 export const chapa: PaymentProvider = {
   name: "chapa",
 
-  async initialize(input) {
+  async createPayment(input) {
     const res = await call("/transaction/initialize", {
       method: "POST",
       body: JSON.stringify({
@@ -42,15 +43,17 @@ export const chapa: PaymentProvider = {
         email: input.email,
         first_name: input.firstName,
         last_name: input.lastName,
-        tx_ref: input.txRef,
+        tx_ref: input.reference,
         callback_url: input.callbackUrl,
         return_url: input.returnUrl,
-        subaccounts: { id: input.subaccountId },
+        ...(input.subaccountId ? { subaccounts: { id: input.subaccountId } } : {}),
         customization: { title: "Kuas Meda", description: input.description },
       }),
     });
     const data = res?.body.data as { checkout_url?: string } | undefined;
-    if (res && res.status < 300 && data?.checkout_url) return { ok: true, checkoutUrl: data.checkout_url };
+    if (res && res.status < 300 && data?.checkout_url) {
+      return { ok: true, orderId: input.reference, checkoutUrl: data.checkout_url, expiresAt: null, raw: res.body };
+    }
     const message = res?.body.message;
     return {
       ok: false,
@@ -59,48 +62,48 @@ export const chapa: PaymentProvider = {
     };
   },
 
-  async verify(txRef) {
-    const res = await call(`/transaction/verify/${encodeURIComponent(txRef)}`);
+  async lookup({ reference }) {
+    const res = await call(`/transaction/verify/${encodeURIComponent(reference)}`);
     // 401 and 403 mean our key is wrong, which says nothing about the payment.
     if (!res || res.status >= 500 || res.status === 401 || res.status === 403) return null;
     const data = (res.body.data ?? {}) as Record<string, unknown>;
     const status = String(data.status ?? "").toLowerCase();
-    // A tx_ref Chapa does not know yet (checkout never opened) is not paid.
-    const result: GatewayAnswer["result"] =
+    // A reference Chapa does not know yet (checkout never opened) is not paid.
+    const result =
       res.status >= 400 ? "pending"
-      : ["success", "successful", "refunded", "reversed"].includes(status) ? "success"
+      : ["success", "successful", "refunded", "reversed"].includes(status) ? "paid"
       : ["failed", "cancelled", "canceled"].includes(status) ? "failed"
       : "pending";
     return {
       result,
       paidSantim: toSantim(data.amount),
       currency: typeof data.currency === "string" ? data.currency : null,
-      providerRef: typeof data.reference === "string" ? data.reference : null,
       method: typeof data.method === "string" ? data.method : typeof data.payment_method === "string" ? data.payment_method : null,
-      feeSantim: toSantim(data.charge),
       raw: res.body,
     };
   },
 
-  async refund(txRef, amountSantim, reason) {
-    const res = await call(`/refund/${encodeURIComponent(txRef)}`, {
-      method: "POST",
-      body: JSON.stringify({ reason, amount: birr(amountSantim), reference: `${txRef}_r` }),
-    });
-    return { ok: !!res && res.status < 300 && res.body.status === "success", raw: res?.body ?? null };
-  },
-
-  async verifyWebhook(rawBody, requestHeaders) {
+  // Chapa's body is not trusted for the outcome: the route asks lookup.
+  async readWebhook(rawBody, requestHeaders) {
     const secret = process.env.CHAPA_WEBHOOK_SECRET ?? "";
-    const ok = await chapaSignatureOk(secret, rawBody, requestHeaders.get("x-chapa-signature"));
-    let txRef: string | null = null;
+    if (!(await chapaSignatureOk(secret, rawBody, requestHeaders.get("x-chapa-signature")))) return null;
+    let body: Record<string, unknown> = {};
     try {
-      const body = JSON.parse(rawBody) as Record<string, unknown>;
-      const ref = body.tx_ref ?? body.trx_ref;
-      txRef = typeof ref === "string" ? ref : null;
+      body = JSON.parse(rawBody) as Record<string, unknown>;
     } catch {
-      txRef = null;
+      return null;
     }
-    return { ok, txRef };
+    const ref = body.tx_ref ?? body.trx_ref;
+    return {
+      deliveryId: null,
+      event: typeof body.event === "string" ? body.event : null,
+      orderId: null,
+      reference: typeof ref === "string" ? ref : null,
+      result: null,
+      paidSantim: null,
+      currency: null,
+      method: null,
+      body,
+    };
   },
 };

@@ -7,21 +7,25 @@ import { adminNav } from "@/lib/nav";
 import { useT } from "@/lib/i18n";
 import { formatBirr, formatDateTime } from "@/lib/utils";
 import type { AdminPayment } from "@/lib/data/payments";
-import type { Payment, PaymentReconciliation } from "@/types/database";
+import type { PaymentReconciliation, PaymentState } from "@/types/database";
 
 type T = ReturnType<typeof useT>;
 
-function statusBadge(t: T, status: Payment["status"]): { label: string; variant: BadgeProps["variant"] } {
+function statusBadge(t: T, status: PaymentState): { label: string; variant: BadgeProps["variant"] } {
   switch (status) {
-    case "succeeded": return { label: t("Paid"), variant: "success" };
-    case "initiated":
+    case "paid": return { label: t("Paid"), variant: "success" };
+    case "created":
     case "pending": return { label: t("Open"), variant: "warning" };
+    case "under_review": return { label: t("Under review"), variant: "warning" };
     case "failed": return { label: t("Failed"), variant: "danger" };
     case "expired": return { label: t("Expired"), variant: "muted" };
-    case "refund_pending": return { label: t("Refund waiting"), variant: "warning" };
+    case "cancelled": return { label: t("Cancelled"), variant: "muted" };
+    case "partially_refunded": return { label: t("Part refunded"), variant: "muted" };
     case "refunded": return { label: t("Refunded"), variant: "muted" };
   }
 }
+
+const OPEN: PaymentState[] = ["created", "pending", "under_review"];
 
 const birr = (santim: number | null) => formatBirr((santim ?? 0) / 100);
 
@@ -35,16 +39,16 @@ export default function AdminPaymentsClient({
   needsMigration: boolean;
 }) {
   const t = useT();
-  const paid = payments.filter((p) => p.status === "succeeded");
-  const refunds = payments.filter((p) => p.status === "refund_pending");
-  const open = payments.filter((p) => p.status === "initiated" || p.status === "pending");
+  const paid = payments.filter((p) => p.applied && (p.status === "paid" || p.status === "partially_refunded"));
+  const refunds = payments.filter((p) => p.refund_due_santim > 0 && (p.status === "paid" || p.status === "partially_refunded"));
+  const open = payments.filter((p) => OPEN.includes(p.status));
   const last = runs[0];
 
   return (
     <DashboardShell
       title={t("Payments")}
       editorial
-      description={t("Online payments for bookings and dues, refunds waiting, and how the ledger matches the gateway.")}
+      description={t("Online payments for bookings and dues, money owed back, and how the ledger matches the provider.")}
       nav={adminNav}
       allow={["admin"]}
     >
@@ -52,15 +56,15 @@ export default function AdminPaymentsClient({
         <div className="rounded-2xl border border-dashed border-border p-10 text-center">
           <p className="font-semibold">{t("Online payments aren't set up yet")}</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {t("Run supabase/migration-payments.sql in the Supabase SQL editor.")}
+            {t("Run supabase/migration-payments-payo-1.sql and then -2.sql in the Supabase SQL editor.")}
           </p>
         </div>
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-3">
             <Stat label={t("Paid, last 200")} value={birr(paid.reduce((a, p) => a + (p.paid_santim ?? 0), 0))} sub={t(paid.length === 1 ? "1 payment" : `${paid.length} payments`)} />
-            <Stat label={t("Refunds waiting")} value={String(refunds.length)} sub={birr(refunds.reduce((a, p) => a + (p.paid_santim ?? 0), 0))} />
-            <Stat label={t("Open checkouts")} value={String(open.length)} sub={t("Held for 15 minutes each")} />
+            <Stat label={t("Refunds owed")} value={String(refunds.length)} sub={birr(refunds.reduce((a, p) => a + p.refund_due_santim, 0))} />
+            <Stat label={t("Open checkouts")} value={String(open.length)} sub={t("Held 15 minutes, a receipt under review up to a day")} />
           </div>
 
           <Card className="mt-6">
@@ -130,6 +134,7 @@ function Stat({ label, value, sub }: { label: string; value: string; sub: string
 function PaymentRow({ payment: p }: { payment: AdminPayment }) {
   const t = useT();
   const badge = statusBadge(t, p.status);
+  const attempt = [...p.attempts].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
   return (
     <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4">
       <div className="min-w-0">
@@ -141,10 +146,12 @@ function PaymentRow({ payment: p }: { payment: AdminPayment }) {
           </span>
         </div>
         <p className="mt-1 text-xs text-muted-foreground">
-          <code>{p.tx_ref}</code>
+          {attempt ? <code>{attempt.provider_order_id ?? attempt.reference}</code> : null}
+          {attempt ? ` · ${attempt.provider}` : ""}
           {p.method ? ` · ${p.method}` : ""}
           {` · ${formatDateTime(p.created_at)}`}
-          {p.note ? ` · ${p.note}` : ""}
+          {p.failure_reason ? ` · ${p.failure_reason}` : ""}
+          {p.refund_due_santim > 0 ? ` · ${t(`${birr(p.refund_due_santim)} owed back`)}` : ""}
         </p>
       </div>
       <div className="text-right">

@@ -1,41 +1,76 @@
 import "server-only";
 
 import { chapa } from "./chapa";
+import { payo } from "./payo";
 
-/** The gateway's own answer about one payment. */
-export type GatewayAnswer = {
-  result: "success" | "failed" | "pending";
-  paidSantim: number | null;
-  currency: string | null;
-  providerRef: string | null;
-  method: string | null;
-  feeSantim: number | null;
-  raw: unknown;
-};
+export type ProviderName = "payo" | "chapa";
+
+/** The app's own payment states a provider answer maps onto. */
+export type PaymentResult = "pending" | "under_review" | "paid" | "failed" | "expired" | "cancelled";
 
 export type CheckoutRequest = {
-  txRef: string;
+  /** Kuas Meda's reference for this attempt (km_ and 20 hex characters). */
+  reference: string;
   amountSantim: number;
+  description: string;
   email: string;
   firstName: string;
   lastName: string;
-  description: string;
   callbackUrl: string;
   returnUrl: string;
-  subaccountId: string;
+  /** Chapa only: the operator's subaccount the money is split to. */
+  subaccountId: string | null;
+};
+
+export type CheckoutResult =
+  | { ok: true; orderId: string; checkoutUrl: string; expiresAt: string | null; raw: unknown }
+  | { ok: false; error: string; raw: unknown };
+
+/** The provider's own answer about one attempt. */
+export type ProviderAnswer = {
+  result: PaymentResult;
+  paidSantim: number | null;
+  currency: string | null;
+  method: string | null;
+  raw: unknown;
+};
+
+/** A webhook whose signature checked out. */
+export type WebhookEvent = {
+  deliveryId: string | null;
+  event: string | null;
+  orderId: string | null;
+  reference: string | null;
+  /** Null when the event is stored but not applied. */
+  result: PaymentResult | null;
+  paidSantim: number | null;
+  currency: string | null;
+  method: string | null;
+  body: unknown;
 };
 
 export interface PaymentProvider {
-  name: "chapa";
-  initialize(input: CheckoutRequest): Promise<{ ok: true; checkoutUrl: string } | { ok: false; error: string; raw: unknown }>;
-  /** Null when the gateway could not be reached. */
-  verify(txRef: string): Promise<GatewayAnswer | null>;
-  refund(txRef: string, amountSantim: number, reason: string): Promise<{ ok: boolean; raw: unknown }>;
-  /** Checks the signature only; the body is never trusted for the outcome. */
-  verifyWebhook(rawBody: string, headers: Headers): Promise<{ ok: boolean; txRef: string | null }>;
+  name: ProviderName;
+  createPayment(input: CheckoutRequest): Promise<CheckoutResult>;
+  /** Asks the provider about one attempt. Absent when it has no lookup; null when unreachable. */
+  lookup?(attempt: { reference: string; orderId: string | null }): Promise<ProviderAnswer | null>;
+  /** Null when the signature does not check out. */
+  readWebhook(rawBody: string, headers: Headers): Promise<WebhookEvent | null>;
 }
 
-/** Null when no gateway key is configured. */
-export function getProvider(): PaymentProvider | null {
-  return process.env.CHAPA_SECRET_KEY ? chapa : null;
+const configured: Record<ProviderName, () => boolean> = {
+  payo: () => !!process.env.PAYO_API_KEY,
+  chapa: () => !!process.env.CHAPA_SECRET_KEY,
+};
+const providers: Record<ProviderName, PaymentProvider> = { payo, chapa };
+
+/**
+ * The provider new payments go through (PAYMENT_PROVIDER, else whichever has
+ * a key), or a named one, for its webhook and lookups. Null when it has no key.
+ */
+export function getProvider(name?: ProviderName): PaymentProvider | null {
+  const wanted = process.env.PAYMENT_PROVIDER;
+  const pick: ProviderName | undefined =
+    name ?? (wanted === "payo" || wanted === "chapa" ? wanted : configured.payo() ? "payo" : configured.chapa() ? "chapa" : undefined);
+  return pick && configured[pick]() ? providers[pick] : null;
 }
