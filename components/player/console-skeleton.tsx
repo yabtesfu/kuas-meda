@@ -25,15 +25,14 @@ export function ConsoleSkeleton() {
   return (
     <div className="pk pk--player pk-skel" aria-busy="true">
       <div className="pk-prail-wrap">
-        <div className="pk-prail" style={{ alignItems: "center" }}>
-          <Ghost w="46px" h="46px" r="50%" />
-          <Ghost w="40px" h="40px" r="50%" />
-          <span style={{ height: "8px" }} />
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Ghost key={i} w="var(--pk-rail-cell)" h="var(--pk-rail-cell)" r="50%" />
+        <div className="pk-prail" style={{ gap: "4px" }}>
+          <Ghost w="44px" h="44px" r="50%" />
+          <span style={{ height: "24px" }} />
+          {Array.from({ length: 9 }).map((_, i) => (
+            <Ghost key={i} w="100%" h="46px" r="999px" />
           ))}
           <span style={{ flex: 1 }} />
-          <Ghost w="60px" h="60px" r="50%" />
+          <Ghost w="40px" h="40px" r="50%" />
         </div>
       </div>
       <div className="pk-body">

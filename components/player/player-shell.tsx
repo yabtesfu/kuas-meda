@@ -1,23 +1,22 @@
 "use client";
 
 // ---------------------------------------------------------------------------
-// PlayerShell: the player console chrome, from the 2026-11-28 console export
-// (Rail.dc.html and Foot.dc.html in .claude/kuas-meda-design-sources 2).
+// PlayerShell: the player console chrome, after the 2026-11-28 player
+// experience reference.
 //
-// Left: a 96px rail card of round icon chips: the logo over the expand
-// button, the five sections and More, and the player's avatar at the foot,
-// which opens the profile. The expand button opens the card to 320px with
-// labels and moves the page over; layout.tsx restores that choice before
-// hydration. There is no header band: every page opens with PlayerPageHead
-// or its own top row, and the shell hands the bell down through a context.
-// The footer runs under the rail and the page. Below 1060px the rail hides
-// and a tab bar of the same seven doors docks to the foot of the screen.
+// A white sidebar holds the logo, the nine sections with their icons and
+// labels, the current one a deep green pill, and who is signed in at its
+// foot. Below 1280px it narrows to a rail of icons with short labels under
+// them, the current section still the green pill, and it stays at every
+// width, phones included. There is no header band: every page opens with
+// PlayerPageHead or its own top row, and the shell hands the bell down
+// through a context. The footer runs under the sidebar and the page.
 // ---------------------------------------------------------------------------
 
 import Link from "next/link";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, PanelLeftClose, PanelLeftOpen, type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { DisplayTitle } from "@/components/display-title";
 import { NotificationPanel, notificationText } from "@/components/player/notification-panel";
@@ -25,7 +24,7 @@ import { getBellContents } from "@/app/messages/actions";
 import { createClient } from "@/lib/supabase/client";
 import { LocationPill, LocationProvider, LocationSheet } from "@/components/player/player-location";
 import { SOCIAL_LINKS } from "@/components/social-links";
-import { playerMore, playerNav } from "@/lib/nav";
+import { playerNav } from "@/lib/nav";
 import { useLanguage } from "@/lib/i18n";
 import { cn, initials as toInitials } from "@/lib/utils";
 import type { Notification, Profile } from "@/types/database";
@@ -60,7 +59,6 @@ export function PlayerShell({
   const pathname = usePathname();
   const router = useRouter();
   const { t } = useLanguage();
-  const [pinned, setPinned] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [bellKey, setBellKey] = useState(0);
   const [toast, setToast] = useState<Notification | null>(null);
@@ -95,25 +93,6 @@ export function PlayerShell({
     return () => window.clearTimeout(id);
   }, [toast]);
 
-  // The class also comes back here, since a root hydration error re-renders <html> without it.
-  useEffect(() => {
-    let open = false;
-    try {
-      open = localStorage.getItem("km-rail") === "open";
-    } catch {}
-    document.documentElement.classList.toggle("km-rail-open", open);
-    setPinned(open);
-  }, []);
-
-  const togglePin = () => {
-    const next = !pinned;
-    document.documentElement.classList.toggle("km-rail-open", next);
-    try {
-      localStorage.setItem("km-rail", next ? "open" : "closed");
-    } catch {}
-    setPinned(next);
-  };
-
   const owns = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   // Longest matching href wins, so Home doesn't glow on every subpage.
   const activeHref = playerNav.reduce<string | null>((best, item) => {
@@ -121,16 +100,15 @@ export function PlayerShell({
     return best && best.length >= item.href.length ? best : item.href;
   }, null);
 
-  const handle = profile.username ? `@${profile.username}` : profile.full_name;
   const avatarNode = profile.avatar_url ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={profile.avatar_url} alt="" />
   ) : (
     toInitials(profile.full_name)
   );
-  // More owns its own page and the doors it lists.
-  const moreActive = owns("/more") || playerMore.some((m) => owns(m.href.split("?")[0]));
-  const profileActive = owns("/profile");
+  // "Yabetse T.": the first name and the last name's initial.
+  const parts = profile.full_name.trim().split(/\s+/);
+  const shortName = parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : parts[0];
 
   const bell = <NotificationPanel count={notifCount} open={bellOpen} onOpenChange={setBellOpen} refreshKey={bellKey} />;
   // The toast opens the panel where the bell is drawn; elsewhere it goes to Friends.
@@ -146,7 +124,6 @@ export function PlayerShell({
       active: item.href === activeHref,
       badge: item.href === "/messages" ? unreadMessages : item.href === "/network" ? friendRequests : 0,
     })),
-    { href: "/more", label: t("More"), icon: Menu, active: moreActive && !activeHref, badge: 0 },
   ];
 
   const social = (key: string) => SOCIAL_LINKS.find((l) => l.key === key)!.href;
@@ -158,38 +135,19 @@ export function PlayerShell({
           <div className="pk-row">
             <div className="pk-prail-wrap">
               <aside className="pk-prail" aria-label={t("Player sections")}>
-                <div className="pk-prail__head">
-                  <Link href="/dashboard/player" className="pk-prail__brand notranslate" translate="no" aria-label="Kuas Meda">
-                    <LogoMark className="pk-prail__mark" idPrefix="pk-prail" />
-                    <span className="pk-prail__word" aria-hidden>
-                      Kuas<span>Meda</span>
-                    </span>
-                  </Link>
-                  <button
-                    type="button"
-                    className="pk-prail__pin"
-                    aria-expanded={pinned}
-                    aria-label={pinned ? t("Collapse menu") : t("Expand menu")}
-                    title={pinned ? t("Collapse menu") : t("Expand menu")}
-                    onClick={togglePin}
-                  >
-                    {pinned ? <PanelLeftClose className="h-[22px] w-[22px]" /> : <PanelLeftOpen className="h-[22px] w-[22px]" />}
-                  </button>
-                </div>
+                <Link href="/dashboard/player" className="pk-prail__brand notranslate" translate="no" aria-label="Kuas Meda">
+                  <LogoMark className="pk-prail__mark" idPrefix="pk-rail" />
+                </Link>
                 <nav className="pk-prail__nav" aria-label={t("Main menu")}>
-                  <p className="pk-prail__section" aria-hidden>
-                    {t("Main menu")}
-                  </p>
                   {doors.map(({ href, label, icon: Icon, active, badge }) => (
                     <Link
                       key={href}
                       href={href}
-                      title={label}
                       aria-current={active ? "page" : undefined}
                       className={cn("pk-prail__item", active && "is-active")}
                     >
                       <span className="pk-prail__icon">
-                        <Icon className="h-[22px] w-[22px]" />
+                        <Icon className="h-5 w-5" aria-hidden />
                         {badge > 0 && <span className="pk-prail__badge">{badge}</span>}
                       </span>
                       <span className="pk-prail__label">{label}</span>
@@ -197,18 +155,13 @@ export function PlayerShell({
                   ))}
                 </nav>
                 <span className="pk-prail__fill" />
-                <Link
-                  href="/profile"
-                  title={t("My profile")}
-                  aria-current={profileActive ? "page" : undefined}
-                  className={cn("pk-prail__me", profileActive && "is-active")}
-                >
+                <div className="pk-prail__me">
                   <span className="pk-prail__avatar">{avatarNode}</span>
-                  <span className="pk-prail__label">
-                    <b>{profile.full_name}</b>
-                    <small>{handle}</small>
+                  <span className="pk-prail__who">
+                    <b>{shortName}</b>
+                    <small>{t("Player")}</small>
                   </span>
-                </Link>
+                </div>
               </aside>
             </div>
 
@@ -234,29 +187,6 @@ export function PlayerShell({
               </span>
             </div>
           </footer>
-
-          <nav aria-label={t("Player sections")} className="pk-tabbar">
-            {doors.map(({ href, label, icon: Icon, active, badge }) => (
-              <Link
-                key={href}
-                href={href}
-                aria-label={label}
-                aria-current={active ? "page" : undefined}
-                className={cn("pk-tabbar__link", active && "is-active")}
-              >
-                <Icon className="h-5 w-5" />
-                {badge > 0 && <span className="pk-prail__badge">{badge}</span>}
-              </Link>
-            ))}
-            <Link
-              href="/profile"
-              aria-label={t("My profile")}
-              aria-current={profileActive ? "page" : undefined}
-              className={cn("pk-tabbar__link pk-tabbar__me", profileActive && "is-active")}
-            >
-              <span className="pk-prail__avatar">{avatarNode}</span>
-            </Link>
-          </nav>
 
           <LocationSheet />
 

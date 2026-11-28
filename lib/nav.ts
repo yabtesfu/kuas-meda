@@ -15,8 +15,9 @@ import {
   MessageCircle,
   History,
   UserPlus,
-  LifeBuoy,
-  Info,
+  ReceiptText,
+  Settings,
+  Shield,
 } from "lucide-react";
 import type { UserRole } from "@/types/database";
 import type { DashboardNavItem } from "@/components/dashboard-shell";
@@ -27,20 +28,21 @@ import type { DashboardNavItem } from "@/components/dashboard-shell";
  * an admin works out of the admin section rather than the player pages.
  */
 
+/**
+ * The player's nine sections, in the order of the 2026-11-28 player experience
+ * reference. Matches is the open group feed (/groups); Schedule is the
+ * player's own calendar of matches, bookings and applications.
+ */
 export const playerNav: DashboardNavItem[] = [
   { href: "/dashboard/player", label: "Home", icon: Home },
-  { href: "/network", label: "My network", mobileLabel: "Network", icon: Users },
-  { href: "/fields", label: "Browse fields", mobileLabel: "Fields", icon: MapPin },
+  { href: "/network", label: "Network", icon: Users },
+  { href: "/fields", label: "Fields", icon: MapPin },
+  { href: "/groups", label: "Matches", icon: Shield },
   { href: "/messages", label: "Messages", icon: MessageCircle },
-  { href: "/dashboard/player/matches", label: "Matches", icon: CalendarDays },
-];
-
-/** The doors the player's More page lists besides the account rows: /more, the last chip in the rail and tab bar. */
-export const playerMore: DashboardNavItem[] = [
-  { href: "/dashboard/player/payments", label: "Payments", icon: Wallet },
-  { href: "/network?view=events", label: "Events", icon: Trophy },
-  { href: "/support", label: "Support", icon: LifeBuoy },
-  { href: "/about", label: "About us", icon: Info },
+  { href: "/dashboard/player/matches", label: "Schedule", icon: CalendarDays },
+  { href: "/dashboard/player/payments", label: "Payments", icon: ReceiptText },
+  { href: "/profile", label: "Profile", icon: UserRound },
+  { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 export const operatorNav: DashboardNavItem[] = [
@@ -106,7 +108,7 @@ export const iconMap = {
  * the same URLs a guest can open, and only the role decides which surface they
  * get, so those two do have to wait for the session.
  */
-const PLAYER_ONLY_ROUTES = ["/dashboard/player", "/applications", "/messages", "/players", "/friends", "/network", "/more"];
+const PLAYER_ONLY_ROUTES = ["/dashboard/player", "/applications", "/messages", "/players", "/friends", "/network", "/settings", "/more"];
 const PLAYER_SHARED_ROUTES = ["/profile", "/fields", "/groups", "/support", "/about"];
 
 const owns = (pathname: string, href: string) =>

@@ -58,7 +58,7 @@ export default async function GroupsPage() {
 
   const [explore, myGroup] = await Promise.all([getExploreGroups(), getMyGroup(user.id)]);
   const groups = explore
-    .map((g) => ({ ...g, match_score: computeMatchScore(profile, g, g.next_match?.slot_id ?? null) }))
+    .map((g) => ({ ...g, match_score: computeMatchScore(profile, g) }))
     .sort((a, b) => (b.match_score ?? 0) - (a.match_score ?? 0));
 
   if (profile.role === "player") {

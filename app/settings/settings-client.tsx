@@ -16,7 +16,6 @@ import {
   Trophy,
   UserRound,
   Users,
-  Wallet,
   type LucideIcon,
 } from "lucide-react";
 import { PlayerPageHead, PlayerShell } from "@/components/player/player-shell";
@@ -84,7 +83,7 @@ function Row({
   );
 }
 
-export function MoreClient({
+export function SettingsClient({
   profile,
   attendancePct,
   matchesPlayed,
@@ -114,9 +113,9 @@ export function MoreClient({
       notifCount={notifCount}
       unreadMessages={unreadMessages}
       friendRequests={friendRequests}
-      title="More"
+      title="Settings"
     >
-      <PlayerPageHead eyebrow={t("Account, community and help")} title={t("More")} phoneAccount />
+      <PlayerPageHead eyebrow={t("Account, community and help")} title={t("Settings")} phoneAccount />
 
       <Link href="/profile" className="pk-mo__me">
         <span className="pk-mo__avatar">
@@ -155,7 +154,6 @@ export function MoreClient({
             </span>
             <ChevronRight className="pk-mo__chev h-4 w-4" aria-hidden />
           </button>
-          <Row href="/dashboard/player/payments" icon={Wallet} hue="amber" label={t("Payments")} sub={t("Dues and bookings")} />
           <Row href="/profile/archive" icon={Archive} hue="plain" label={t("Archive")} sub={t("Your past stories")} />
           <div className="pk-mo__item is-static">
             <RowIcon hue="violet">

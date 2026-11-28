@@ -82,8 +82,8 @@ export async function PlayerGroupPage({ id, profile, tab }: { id: string; profil
   const callups = Object.fromEntries([...page.upcoming, ...page.played, ...page.cancelled].map((m) => [m.id, callup(m)]));
 
   const next = page.upcoming[0] ?? null;
-  const score = computeMatchScore(profile, group, next?.slot_id ?? null);
-  const breakdown = computeMatchBreakdown(profile, group, next?.slot_id ?? null);
+  const score = computeMatchScore(profile, group);
+  const breakdown = computeMatchBreakdown(profile, group);
   const names = Object.fromEntries(page.members.map((m) => [m.player_id, m.player?.full_name ?? ""]));
 
   return (

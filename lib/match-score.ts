@@ -1,29 +1,31 @@
 // ---------------------------------------------------------------------------
-// Kuas Meda - match score (placeholder)
+// Kuas Meda match score: how well an open group fits a player, 0 to 100.
 //
-// Produces a 0-100 "match score" for how well a group fits a given player.
-// The weights & signals here are intentionally simple/mock so the UI can show
-// meaningful numbers today, but the shape is designed to be replaced by real
-// logic (geo distance, historical reliability, live availability) later.
-//
-// Note: players don't pick positions in Kuas Meda - teams are balanced at game
-// time - so the score is based on distance, skill fit, reliability and timing.
+// Only real signals count. Skill fit and the player's reliability are always
+// known; distance counts only where the browser has told us where the player
+// is. Time fit waits for the play times players will save in Settings, so it
+// is left out (null) rather than guessed, and the score is the weighted mean
+// of whatever is known.
 // ---------------------------------------------------------------------------
 
 import type { Group, Profile, SkillLevel } from "@/types/database";
 
 export interface MatchBreakdown {
-  distance: number; // 0-100 - closeness of the field (mocked)
-  skill: number; // 0-100 - skill level compatibility
-  reliability: number; // 0-100 - player's reliability score
-  availability: number; // 0-100 - time-slot fit (mocked)
+  /** Skill level compatibility, 0 to 100. */
+  skill: number;
+  /** The player's own reliability score. */
+  reliability: number;
+  /** Closeness of the field, or null when the player's position is unknown. */
+  distance: number | null;
+  /** Time fit, null until play time preferences exist. */
+  availability: number | null;
 }
 
 const WEIGHTS: Record<keyof MatchBreakdown, number> = {
-  distance: 0.25,
-  skill: 0.3,
+  skill: 0.4,
+  distance: 0.35,
   reliability: 0.25,
-  availability: 0.2,
+  availability: 0.25,
 };
 
 function skillCompatibility(player: SkillLevel, group: SkillLevel): number {
@@ -33,50 +35,35 @@ function skillCompatibility(player: SkillLevel, group: SkillLevel): number {
   const pi = order.indexOf(player);
   const gi = order.indexOf(group);
   if (pi < 0 || gi < 0) return 70;
-  const diff = Math.abs(pi - gi);
-  return diff === 1 ? 65 : 40;
+  return Math.abs(pi - gi) === 1 ? 65 : 40;
 }
 
-/**
- * Deterministic pseudo-distance so demo numbers are stable per (player, group)
- * without needing real coordinates yet.
- */
-function mockDistanceScore(playerId: string, group: Group): number {
-  const seed = (playerId + group.field_id)
-    .split("")
-    .reduce((acc, c) => acc + c.charCodeAt(0), 0);
-  return 55 + (seed % 45); // 55-99
+/** Full marks within a kilometre, nothing past fifteen. */
+function distanceScore(km: number): number {
+  return Math.round(Math.max(0, Math.min(100, 100 - ((km - 1) / 14) * 100)));
 }
 
-function mockAvailabilityScore(playerId: string, group: Group, slotId: string | null): number {
-  const seed = (playerId + (slotId ?? group.id))
-    .split("")
-    .reduce((acc, c) => acc + c.charCodeAt(0), 0);
-  return 60 + (seed % 40); // 60-99
-}
-
-/** `slotId` is the group's next match's slot, when it has one booked. */
-export function computeMatchBreakdown(
-  player: Profile,
-  group: Group,
-  slotId: string | null = null,
-): MatchBreakdown {
+/** `km` is the distance from the player to the group's field, when known. */
+export function computeMatchBreakdown(player: Profile, group: Group, km: number | null = null): MatchBreakdown {
   return {
-    distance: mockDistanceScore(player.id, group),
     skill: skillCompatibility(player.skill_level, group.skill_level),
-    reliability: player.reliability_score,
-    availability: mockAvailabilityScore(player.id, group, slotId),
+    reliability: Math.round(Number(player.reliability_score) || 0),
+    distance: km == null ? null : distanceScore(km),
+    availability: null,
   };
 }
 
-export function computeMatchScore(player: Profile, group: Group, slotId: string | null = null): number {
-  const b = computeMatchBreakdown(player, group, slotId);
-  const score =
-    b.distance * WEIGHTS.distance +
-    b.skill * WEIGHTS.skill +
-    b.reliability * WEIGHTS.reliability +
-    b.availability * WEIGHTS.availability;
-  return Math.round(score);
+export function computeMatchScore(player: Profile, group: Group, km: number | null = null): number {
+  const b = computeMatchBreakdown(player, group, km);
+  let sum = 0;
+  let weight = 0;
+  for (const key of Object.keys(WEIGHTS) as (keyof MatchBreakdown)[]) {
+    const value = b[key];
+    if (value == null) continue;
+    sum += value * WEIGHTS[key];
+    weight += WEIGHTS[key];
+  }
+  return weight > 0 ? Math.round(sum / weight) : 0;
 }
 
 export function matchScoreLabel(score: number): {

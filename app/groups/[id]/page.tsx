@@ -114,12 +114,13 @@ export default async function GroupDetailPage({
     [...members.map((m) => m.player_id), ...pendingApplicants.map((a) => a.player_id), group.created_by].filter((id) => id !== profile.id),
   );
 
+  // Distance and time fit stay hidden until they are known.
   const breakdownRows = [
     { label: t("Distance"), value: breakdown.distance },
     { label: t("Skill match"), value: breakdown.skill },
     { label: t("Reliability"), value: breakdown.reliability },
     { label: t("Time fit"), value: breakdown.availability },
-  ];
+  ].filter((r): r is { label: string; value: number } => r.value != null);
 
   const body = (
     <div className="container py-8">
