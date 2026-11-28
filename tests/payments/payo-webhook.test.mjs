@@ -9,7 +9,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { hmacHex, payoSignatureOk } from "../../lib/payments/signature.ts";
-import { readPayoEvent } from "../../lib/payments/payo-events.ts";
+import { readPayoEvent, readPayoOrder } from "../../lib/payments/payo-events.ts";
 
 const SECRET = "km-test-payo-webhook-secret";
 const API_KEY = "pgk_test_key";
@@ -87,4 +87,40 @@ test("a body without an order id or amount reads as unknown", () => {
   const e = readPayoEvent({ status: "APPROVED", amount: "lots" }, null);
   assert.equal(e.orderId, null);
   assert.equal(e.paidSantim, null);
+});
+
+test("amountMinor, when Payo sends it, is taken as santim", () => {
+  assert.equal(readPayoEvent({ ...approved, amountMinor: 25000 }, null).paidSantim, 25000);
+});
+
+// Payo's answer to POST /v1/orders, recorded on 2026-11-28.
+const order = {
+  orderId: "lavormnk5dnl4lcqwo0yreg3",
+  paymentUrl: "https://checkout.payment.et/pay/lavormnk5dnl4lcqwo0yreg3",
+  expiresInSeconds: 600,
+  expiresAt: "2026-11-28T21:42:39.194Z",
+  amount: 10,
+  amountMinor: 1000,
+  currency: "ETB",
+  description: "Kuas Meda test order",
+};
+
+test("an order Payo opened for our amount gives its link and expiry", () => {
+  assert.deepEqual(readPayoOrder(order, 1000), {
+    ok: true,
+    orderId: "lavormnk5dnl4lcqwo0yreg3",
+    checkoutUrl: "https://checkout.payment.et/pay/lavormnk5dnl4lcqwo0yreg3",
+    expiresAt: "2026-11-28T21:42:39.194Z",
+  });
+});
+
+test("an order for another amount or currency is refused", () => {
+  assert.equal(readPayoOrder(order, 1200).ok, false);
+  assert.equal(readPayoOrder({ ...order, currency: "USD" }, 1000).ok, false);
+});
+
+test("an answer without an order id or an https link is refused", () => {
+  assert.equal(readPayoOrder({ ...order, orderId: "" }, 1000).ok, false);
+  assert.equal(readPayoOrder({ ...order, paymentUrl: "http://checkout.payment.et/pay/x" }, 1000).ok, false);
+  assert.deepEqual(readPayoOrder({ error: "Invalid amount" }, 1000), { ok: false, error: "Invalid amount" });
 });
