@@ -5,9 +5,11 @@ import { useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { BookSheet } from "@/components/book-sheet";
 import { GuestSheet } from "@/components/guest-sheet";
 import { PillButton, Tag, Txt } from "@/components/ui";
 import { dayLabel, formatBirr, hhmm } from "@/lib/format";
+import { useAuth } from "@/lib/auth";
 import { lineup, useField, type FieldSlot } from "@/lib/fields";
 import { photoUrl } from "@/lib/supabase";
 import { fonts, radius, space, useColors } from "@/theme";
@@ -20,7 +22,11 @@ export default function FieldDetailScreen() {
   const { width } = useWindowDimensions();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { field, error } = useField(id);
+  const { account } = useAuth();
+  const isPlayer = account?.role === "player";
   const [sheet, setSheet] = useState(false);
+  const [selected, setSelected] = useState<FieldSlot | null>(null);
+  const [confirming, setConfirming] = useState(false);
 
   const days = useMemo(() => {
     const byDay = new Map<string, FieldSlot[]>();
@@ -28,7 +34,7 @@ export default function FieldDetailScreen() {
     return [...byDay.entries()];
   }, [field]);
 
-  const back = () => (router.canGoBack() ? router.back() : router.replace("/fields"));
+  const back = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
   if (field === undefined && !error) {
     return (
@@ -102,6 +108,7 @@ export default function FieldDetailScreen() {
           <Txt variant="section" style={styles.sectionTitle}>
             Open hours this week
           </Txt>
+          {isPlayer && days.length > 0 && <Txt variant="muted">Tap an hour to request it.</Txt>}
           {days.length === 0 ? (
             <Txt variant="muted">No open hours in the next seven days.</Txt>
           ) : (
@@ -109,14 +116,29 @@ export default function FieldDetailScreen() {
               <View key={date} style={styles.day}>
                 <Txt variant="title">{dayLabel(date)}</Txt>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.slots}>
-                  {slots.map((s) => (
-                    <View key={s.id} style={[styles.slot, { borderColor: c.hairline, backgroundColor: c.card }]}>
-                      <Txt style={{ fontFamily: fonts.semibold, fontSize: 14, color: c.ink }}>
-                        {hhmm(s.start_time)} to {hhmm(s.end_time)}
-                      </Txt>
-                      <Txt variant="caption">{formatBirr(s.price || field.price_per_hour)}</Txt>
-                    </View>
-                  ))}
+                  {slots.map((s) => {
+                    const on = selected?.id === s.id;
+                    return (
+                      <Pressable
+                        key={s.id}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: on }}
+                        onPress={() => (isPlayer ? setSelected(on ? null : s) : setSheet(true))}
+                        style={({ pressed }) => [
+                          styles.slot,
+                          {
+                            borderColor: on ? c.accent : c.hairline,
+                            backgroundColor: on ? c.accentTint : c.card,
+                          },
+                          pressed && { transform: [{ scale: 0.98 }] },
+                        ]}>
+                        <Txt style={{ fontFamily: fonts.semibold, fontSize: 14, color: on ? c.accentInk : c.ink }}>
+                          {hhmm(s.start_time)} to {hhmm(s.end_time)}
+                        </Txt>
+                        <Txt variant="caption">{formatBirr(s.price || field.price_per_hour)}</Txt>
+                      </Pressable>
+                    );
+                  })}
                 </ScrollView>
               </View>
             ))
@@ -146,14 +168,44 @@ export default function FieldDetailScreen() {
           styles.bar,
           { backgroundColor: c.card, borderColor: c.hairline, paddingBottom: space.md + insets.bottom },
         ]}>
-        <View>
-          <Txt variant="caption">From</Txt>
-          <Txt variant="title">{formatBirr(field.price_per_hour)}/hr</Txt>
-        </View>
-        <PillButton label="Book this field" onPress={() => setSheet(true)} style={styles.flex} />
+        {isPlayer && selected ? (
+          <View>
+            <Txt variant="caption">{dayLabel(selected.date)}</Txt>
+            <Txt variant="title">
+              {hhmm(selected.start_time)} · {formatBirr(selected.price || field.price_per_hour)}
+            </Txt>
+          </View>
+        ) : (
+          <View>
+            <Txt variant="caption">From</Txt>
+            <Txt variant="title">{formatBirr(field.price_per_hour)}/hr</Txt>
+          </View>
+        )}
+        {isPlayer ? (
+          <PillButton
+            label={selected ? "Request this hour" : days.length ? "Pick an hour" : "No open hours"}
+            onPress={() => setConfirming(true)}
+            disabled={!selected}
+            style={styles.flex}
+          />
+        ) : (
+          <PillButton label="Book this field" onPress={() => setSheet(true)} style={styles.flex} />
+        )}
       </View>
 
       <GuestSheet visible={sheet} onClose={() => setSheet(false)} />
+      <BookSheet
+        fieldName={field.name}
+        slot={confirming ? selected : null}
+        price={selected ? selected.price || field.price_per_hour : 0}
+        players={players}
+        onClose={() => setConfirming(false)}
+        onBooked={() => {
+          setConfirming(false);
+          setSelected(null);
+          router.navigate("/matches");
+        }}
+      />
     </View>
   );
 }

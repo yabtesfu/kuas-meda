@@ -5,13 +5,13 @@ import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, Sty
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { FieldRow } from "@/components/field-row";
-import { GuestSheet } from "@/components/guest-sheet";
 import { Chip, PillButton, Txt } from "@/components/ui";
 import { areaName, useArea } from "@/lib/area";
 import { useFields } from "@/lib/fields";
 import { fonts, space, useColors } from "@/theme";
 
-export default function Fields() {
+/** The fields list, shown to guests at /fields and to players as their Fields tab. */
+export function FieldsScreen({ guest = false }: { guest?: boolean }) {
   const c = useColors();
   const [saved, setArea] = useArea();
   const area = saved ?? "all";
@@ -19,7 +19,6 @@ export default function Fields() {
   const [openOnly, setOpenOnly] = useState(false);
   const [size, setSize] = useState<string | null>(null);
   const [cheapest, setCheapest] = useState(false);
-  const [sheet, setSheet] = useState(false);
 
   const sizes = useMemo(
     () => [...new Set((fields ?? []).map((f) => f.field_type))].sort((a, b) => parseInt(a) - parseInt(b)),
@@ -65,9 +64,11 @@ export default function Fields() {
                 </Txt>
                 <ChevronDown size={20} color={c.ink} strokeWidth={2.2} />
               </Pressable>
-              <Pressable onPress={() => setSheet(true)} accessibilityRole="button" style={styles.login}>
-                <Txt style={{ fontFamily: fonts.semibold, fontSize: 15, color: c.accentInk }}>Log in</Txt>
-              </Pressable>
+              {guest && (
+                <Pressable onPress={() => router.push("/login")} accessibilityRole="button" style={styles.login}>
+                  <Txt style={{ fontFamily: fonts.semibold, fontSize: 15, color: c.accentInk }}>Log in</Txt>
+                </Pressable>
+              )}
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
               <Chip label="Open this week" active={openOnly} onPress={() => setOpenOnly(!openOnly)} />
@@ -115,7 +116,6 @@ export default function Fields() {
           )
         }
       />
-      <GuestSheet visible={sheet} onClose={() => setSheet(false)} />
     </SafeAreaView>
   );
 }

@@ -13,12 +13,12 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { useColorScheme } from "react-native";
 
+import { AuthProvider, useAuth } from "@/lib/auth";
 import { useColors } from "@/theme";
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const c = useColors();
   const scheme = useColorScheme();
   const [loaded, error] = useFonts({
     SpaceGrotesk_400Regular,
@@ -29,16 +29,41 @@ export default function RootLayout() {
     Inter_900Black,
   });
 
-  useEffect(() => {
-    if (loaded || error) SplashScreen.hideAsync();
-  }, [loaded, error]);
-
   if (!loaded && !error) return null;
 
   return (
-    <>
+    <AuthProvider>
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.canvas } }} />
-    </>
+      <Screens />
+    </AuthProvider>
+  );
+}
+
+function Screens() {
+  const c = useColors();
+  const { loading, account } = useAuth();
+
+  useEffect(() => {
+    if (!loading) SplashScreen.hideAsync();
+  }, [loading]);
+
+  if (loading) return null;
+
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.canvas } }}>
+      <Stack.Screen name="index" />
+      <Stack.Protected guard={!account}>
+        <Stack.Screen name="login" />
+      </Stack.Protected>
+      <Stack.Protected guard={account?.role === "player"}>
+        <Stack.Screen name="(player)" />
+      </Stack.Protected>
+      <Stack.Protected guard={account?.role === "field_operator"}>
+        <Stack.Screen name="(operator)" />
+      </Stack.Protected>
+      <Stack.Screen name="area" />
+      <Stack.Screen name="fields/index" />
+      <Stack.Screen name="fields/[id]" />
+    </Stack>
   );
 }

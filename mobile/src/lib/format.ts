@@ -25,6 +25,11 @@ export function dayLabel(date: string) {
   const today = todayInAddis();
   if (date === today) return "Today";
   if (date === addDays(today, 1)) return "Tomorrow";
+  return fullDate(date);
+}
+
+/** "Friday, Nov 27" for a yyyy-mm-dd date. */
+export function fullDate(date: string) {
   const d = new Date(`${date}T00:00:00Z`);
   return `${DAYS[d.getUTCDay()]}, ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
 }

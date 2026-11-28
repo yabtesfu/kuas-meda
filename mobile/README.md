@@ -32,9 +32,27 @@ The guest path, on live data:
   full lineup, the open hours of the next seven days, the description, and
   Book this field.
 
-Book this field, Get started and Log in open the website's sign up and log in
-pages for now; the app's own sign in, the player and operator tabs, booking and
-push come next, in the order the decision document sets.
+Log in, with the role deciding where it lands:
+
+- **Players** get three tabs: Fields (the list above), Matches (their upcoming
+  and past bookings with status and payment) and Profile (rating and
+  reliability as separate figures, Edit profile, Support, Log out).
+- **Field operators** get Today (their fields, bookings waiting for approval
+  and today's games) and Account.
+- **Admins** and suspended accounts are signed out with a message; admins use
+  the website. Sessions end after the same time as on the website: 30 days for
+  a player, 7 for an operator, counted from the last log in.
+
+Booking: a player taps an open hour on a field's page, sees the price and each
+player's share, and sends the request; it shows in Matches as waiting until
+the operator confirms, and can be withdrawn while it is still pending and
+unpaid. Both go through database functions in
+`supabase/migration-mobile-booking.sql`, which has to be run on the live
+project once.
+
+Sign up, password reset and approving a booking still open the website.
+Groups, the operator tools and push come next, in the order the decision
+document sets.
 
 Field photos load through the website's image endpoint
 (`/_next/image`, see `photoUrl` in src/lib/supabase.ts), which turns a 3 MB

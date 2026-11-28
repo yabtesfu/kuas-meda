@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -7,13 +8,17 @@ import { fonts, radius, useColors } from "@/theme";
 
 import { PillButton, Txt } from "./ui";
 
-// Sign up and log in open the website until the app has its own auth screens.
+// Sign up opens the website until the app has its own sign up screen.
 export function GuestSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const c = useColors();
   const insets = useSafeAreaInsets();
-  const open = (path: string) => {
+  const signUp = () => {
     onClose();
-    WebBrowser.openBrowserAsync(`${SITE_URL}${path}`);
+    WebBrowser.openBrowserAsync(`${SITE_URL}/signup`);
+  };
+  const logIn = () => {
+    onClose();
+    router.push("/login");
   };
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -23,8 +28,8 @@ export function GuestSheet({ visible, onClose }: { visible: boolean; onClose: ()
         <Txt variant="title" style={styles.heading}>
           Book a pitch, fill a group and split the price fairly
         </Txt>
-        <PillButton label="Get started" onPress={() => open("/signup")} />
-        <Pressable onPress={() => open("/login")} accessibilityRole="link" style={styles.login}>
+        <PillButton label="Get started" onPress={signUp} />
+        <Pressable onPress={logIn} accessibilityRole="link" style={styles.login}>
           <Txt variant="muted">
             Already have an account?{" "}
             <Txt variant="muted" style={{ fontFamily: fonts.semibold, color: c.accentInk }}>
