@@ -9,6 +9,7 @@ import { FieldLocationMap } from "@/components/fields/field-location-map";
 import { ChromeBell } from "@/components/player/player-shell";
 import { formatBirr, initials } from "@/lib/utils";
 import { getServerT } from "@/lib/i18n-server";
+import { takesOnlinePayment } from "@/lib/data/payments";
 import { isFieldBookable, fieldStatusMeta } from "@/lib/auth/roles";
 import type {
   Field,
@@ -70,6 +71,7 @@ export async function FieldConsole({
   pausedNote: string | null;
 }) {
   const { lang, t } = await getServerT();
+  const payOnline = canBook && (await takesOnlinePayment(field.id));
   const bookable = isFieldBookable(field.status);
   const statusMeta = fieldStatusMeta(field.status);
   const weekOpen = slots.filter((s) => s.status === "available").length;
@@ -188,6 +190,7 @@ export async function FieldConsole({
             todayIso={todayIso}
             bookable={bookable}
             canBook={canBook}
+            payOnline={payOnline}
             loginHref="/login"
             groups={groupsHere.filter((g) => g.slot_id).map((g) => ({
               slotId: g.slot_id as string,

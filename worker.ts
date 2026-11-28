@@ -31,6 +31,8 @@ async function cachedImage(request: Request, env: unknown, ctx: Ctx): Promise<Re
   return kept;
 }
 
+type Env = { PAYMENTS_CRON_SECRET?: string; NEXT_PUBLIC_SITE_URL?: string };
+
 export default {
   async fetch(request: Request, env: unknown, ctx: Ctx) {
     const url = new URL(request.url);
@@ -38,5 +40,16 @@ export default {
       return cachedImage(request, env, ctx);
     }
     return handler.fetch(request, env, ctx);
+  },
+
+  // The cron in wrangler.jsonc: checks payments against the gateway.
+  async scheduled(_event: unknown, env: Env, ctx: Ctx) {
+    if (!env.PAYMENTS_CRON_SECRET) return;
+    const site = env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "https://kuas-meda.yabtesfu.workers.dev";
+    const request = new Request(`${site}/api/payments/reconcile`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${env.PAYMENTS_CRON_SECRET}` },
+    });
+    ctx.waitUntil(handler.fetch(request, env, ctx));
   },
 };

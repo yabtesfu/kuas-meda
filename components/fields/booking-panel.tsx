@@ -21,6 +21,7 @@ import { useActionState, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { bookSlot } from "@/app/fields/actions";
+import { payForSlot } from "@/app/payments/actions";
 import { useLanguage } from "@/lib/i18n";
 import type { FieldSlot } from "@/types/database";
 import {
@@ -43,6 +44,8 @@ type BookingPanelProps = {
   console?: boolean;
   /** Open groups on this field, so a slot row can show whose game it is. */
   groups?: { slotId: string; title: string; current: number; max: number }[];
+  /** The field's operator takes payment online (console only). */
+  payOnline?: boolean;
 };
 
 const MONTHS = [
@@ -59,11 +62,13 @@ export function BookingPanel({
   loginHref,
   console: inConsole = false,
   groups = [],
+  payOnline = false,
 }: BookingPanelProps) {
   const { lang, t } = useLanguage();
   const [dayIndex, setDayIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [state, formAction, pending] = useActionState(bookSlot, { ok: false });
+  const [payState, payAction, paying] = useActionState(payForSlot, { ok: false });
 
   const week = useMemo(() => bookableWeek(todayIso), [todayIso]);
   const selected = week[dayIndex] ?? week[0];
@@ -179,7 +184,24 @@ export function BookingPanel({
           )}
         </div>
         {bookable && current && (
-          canBook ? (
+          canBook && payOnline ? (
+            <div className="pk-fd__request pk-fd__pay">
+              <form action={payAction}>
+                <input type="hidden" name="slot_id" value={current.id} />
+                <button type="submit" disabled={paying || pending || state.ok} className="pk-btn pk-btn--primary pk-btn--block">
+                  {paying ? t("Opening the payment page") : t(`Pay ${formatBirr(current.price)} and book`)}
+                  {!paying && <ArrowRight className="h-4 w-4" />}
+                </button>
+              </form>
+              <form action={formAction}>
+                <input type="hidden" name="slot_id" value={current.id} />
+                <button type="submit" disabled={paying || pending || state.ok} className="pk-btn pk-btn--secondary pk-btn--block">
+                  {state.ok ? t("Requested, pay at the pitch") : pending ? t("Sending") : t("Request and pay at the pitch")}
+                </button>
+              </form>
+              {payState.error || state.error ? <p className="pk-fd__error">{payState.error ?? state.error}</p> : null}
+            </div>
+          ) : canBook ? (
             <form action={formAction} className="pk-fd__request">
               <input type="hidden" name="slot_id" value={current.id} />
               <button type="submit" disabled={pending || state.ok} className="pk-btn pk-btn--primary pk-btn--block">
@@ -199,9 +221,9 @@ export function BookingPanel({
           )
         )}
         <p className="pk-fd__hint">
-          {t(
-            "Requests go to the operator. The slot is held for you once they approve.",
-          )}
+          {payOnline && canBook
+            ? t("Telebirr, CBE Birr, M-Pesa or a card. If the operator declines, you get the money back.")
+            : t("Requests go to the operator. The slot is held for you once they approve.")}
         </p>
       </div>
     );

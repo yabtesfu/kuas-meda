@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { History, Info, PanelLeftClose, PanelLeftOpen, Settings } from "lucide-react";
+import { History, Info, PanelLeftClose, PanelLeftOpen, Settings, Wallet } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { NotificationBell } from "@/components/admin/notification-bell";
 import { ConsoleFooter } from "@/components/console-footer";
@@ -16,6 +16,7 @@ import type { AdminNotification } from "@/lib/data/notifications";
 
 const PROFILE_HREF = "/dashboard/admin/profile";
 const ACTIVITY_HREF = "/dashboard/admin/activity";
+const PAYMENTS_HREF = "/dashboard/admin/payments";
 const ABOUT_HREF = "/dashboard/admin/about";
 
 export function AdminShell({
@@ -60,7 +61,7 @@ export function AdminShell({
         return best && best.length >= item.href.length ? best : item.href;
       }, null);
   const bottomNav = adminNav.filter(
-    (item) => item.href !== PROFILE_HREF && item.href !== ACTIVITY_HREF,
+    (item) => item.href !== PROFILE_HREF && item.href !== ACTIVITY_HREF && item.href !== PAYMENTS_HREF,
   );
   const menu = (
     <ConsoleMenu
@@ -73,6 +74,7 @@ export function AdminShell({
       viewHref={PROFILE_HREF}
       theme
       items={[
+        { href: PAYMENTS_HREF, icon: Wallet, label: t("Payments"), phoneOnly: true },
         { href: ACTIVITY_HREF, icon: History, label: t("Activity log"), phoneOnly: true },
         { href: ABOUT_HREF, icon: Info, label: t("About us"), phoneOnly: true },
         { href: `${PROFILE_HREF}?edit=1`, icon: Settings, label: t("Settings") },

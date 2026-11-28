@@ -935,6 +935,8 @@ function PaymentsCard({ rows }: { rows: TransactionRow[] }) {
       <span className="pk-badge pk-badge--warning">{t("Part paid")}</span>
     ) : status === "cancelled" ? (
       <span className="pk-badge pk-badge--muted">{t("Cancelled")}</span>
+    ) : status === "refunded" ? (
+      <span className="pk-badge pk-badge--muted">{t("Refunded")}</span>
     ) : (
       <span className="pk-badge pk-badge--muted">{t("Waived")}</span>
     );

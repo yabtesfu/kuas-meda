@@ -14,6 +14,8 @@
   },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "kuas-meda" }],
   "images": { "binding": "IMAGES" },
+  // Payment reconciliation (worker.ts `scheduled`).
+  "triggers": { "crons": ["*/10 * * * *"] },
   // Variables are set in the dashboard. Without this, every deploy would
   // delete the ones that are not secrets.
   "keep_vars": true,

@@ -12,6 +12,7 @@
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "test:overflow": "playwright test tests/overflow.spec.ts",
     "test:sql": "sh supabase/tests/run.sh",
+    "test:payments": "node --test tests/payments/webhook.test.mjs",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {

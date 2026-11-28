@@ -817,7 +817,9 @@ function BookingRow({ booking: b }: { booking: BookingWithRelations }) {
       ? t("Paid")
       : s === "partially_paid"
         ? t("Part paid")
-        : t("Unpaid");
+        : s === "refunded"
+          ? t("Refunded")
+          : t("Unpaid");
 
   const bookingStatusLabel = (s: string) =>
     s === "approved"

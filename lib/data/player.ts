@@ -52,7 +52,7 @@ export interface TransactionRow {
   /** HH:MM for a booking, null for dues. */
   time: string | null;
   amount: number;
-  status: "paid" | "unpaid" | "partially_paid" | "waived" | "cancelled";
+  status: "paid" | "unpaid" | "partially_paid" | "waived" | "cancelled" | "refunded";
   /** yyyy-mm-dd the line is sorted by: when it was marked or made. */
   date: string;
 }
@@ -371,7 +371,7 @@ export async function getPlayerStats(
   type BookingLine = {
     id: string;
     status: string;
-    payment_status: "unpaid" | "partially_paid" | "paid";
+    payment_status: "unpaid" | "partially_paid" | "paid" | "refunded";
     created_at: string;
     field: { name: string } | null;
     slot: { date: string; start_time: string; price: number } | null;
@@ -395,7 +395,7 @@ export async function getPlayerStats(
       period: b.slot?.date ?? b.created_at.slice(0, 10),
       time: b.slot?.start_time?.slice(0, 5) ?? null,
       amount: Number(b.slot?.price ?? 0),
-      status: b.status === "cancelled" ? ("cancelled" as const) : b.payment_status,
+      status: b.payment_status === "refunded" ? ("refunded" as const) : b.status === "cancelled" ? ("cancelled" as const) : b.payment_status,
       date: b.created_at.slice(0, 10),
     })),
   ].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));

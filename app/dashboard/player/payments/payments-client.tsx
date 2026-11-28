@@ -1,5 +1,6 @@
 "use client";
 
+import { useActionState } from "react";
 import Link from "next/link";
 import { AlertCircle, CalendarRange, ShieldCheck, Users, Wallet } from "lucide-react";
 import {
@@ -11,6 +12,7 @@ import { formatBirr, formatMonth } from "@/lib/utils";
 import type { PlayerStats } from "@/lib/data/player";
 import type { PlayerDue } from "@/lib/data/groups";
 import type { Profile } from "@/types/database";
+import { payDue } from "@/app/payments/actions";
 
 /** Percentage, clamped and rounded, safe when the denominator is zero. */
 const pct = (part: number, whole: number) =>
@@ -20,10 +22,13 @@ export default function PaymentsClient({
   profile,
   stats,
   dues,
+  onlineFields,
 }: {
   profile: Profile;
   stats: PlayerStats;
   dues: PlayerDue[];
+  /** Fields whose operator takes dues online. */
+  onlineFields: string[];
 }) {
   const { t } = useLanguage();
   const owed = dues.filter((d) => d.status === "unpaid");
@@ -112,9 +117,9 @@ export default function PaymentsClient({
               )}
             </p>
             <p className="m-0 mt-0.5 opacity-90">
-              {t(
-                "Settle it with the field operator in person. They mark it paid.",
-              )}
+              {owed.some((d) => onlineFields.includes(d.field_id))
+                ? t("Pay online below, or settle it with the field operator in person.")
+                : t("Settle it with the field operator in person. They mark it paid.")}
             </p>
           </div>
         </div>
@@ -160,8 +165,9 @@ export default function PaymentsClient({
                 </span>
               </span>
               <span className="flex shrink-0 items-center gap-3">
-                {badge(d.status)}
+                {d.status === "unpaid" && onlineFields.includes(d.field_id) ? null : badge(d.status)}
                 <span className="font-bold">{formatBirr(d.amount)}</span>
+                {d.status === "unpaid" && onlineFields.includes(d.field_id) && <PayDue dueId={d.id} />}
               </span>
             </div>
           ))
@@ -169,5 +175,19 @@ export default function PaymentsClient({
       </section>
 
     </PlayerShell>
+  );
+}
+
+function PayDue({ dueId }: { dueId: string }) {
+  const { t } = useLanguage();
+  const [state, action, pending] = useActionState(payDue, { ok: false });
+  return (
+    <form action={action} className="flex flex-col items-end">
+      <input type="hidden" name="due_id" value={dueId} />
+      <button type="submit" disabled={pending} className="pk-btn pk-btn--primary pk-btn--sm">
+        {pending ? t("Opening") : t("Pay")}
+      </button>
+      {state.error ? <span className="mt-1 max-w-[14rem] text-right text-[0.72rem] font-semibold text-red-600 dark:text-red-400">{state.error}</span> : null}
+    </form>
   );
 }

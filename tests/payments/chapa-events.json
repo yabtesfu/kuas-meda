@@ -1,0 +1,35 @@
+[
+  {
+    "event": "charge.success",
+    "first_name": "Abebe",
+    "last_name": "Bikila",
+    "email": "abebe@example.com",
+    "mobile": "0900123456",
+    "currency": "ETB",
+    "amount": "1200.00",
+    "charge": "42.00",
+    "status": "success",
+    "mode": "test",
+    "reference": "AP634JWZ",
+    "created_at": "2026-11-28T10:00:00.000000Z",
+    "updated_at": "2026-11-28T10:00:05.000000Z",
+    "type": "API",
+    "tx_ref": "km_0123456789abcdef0123",
+    "payment_method": "telebirr",
+    "customization": { "title": "Kuas Meda", "description": "Field booking", "logo": null },
+    "meta": null
+  },
+  {
+    "event": "charge.failed/cancelled",
+    "first_name": "Abebe",
+    "last_name": "Bikila",
+    "email": "abebe@example.com",
+    "currency": "ETB",
+    "amount": "300.00",
+    "status": "failed",
+    "mode": "test",
+    "reference": "AP634JX1",
+    "tx_ref": "km_fedcba9876543210fedc",
+    "payment_method": "cbebirr"
+  }
+]
