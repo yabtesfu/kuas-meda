@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import {
   Archive,
-  ArrowRight,
   ChevronRight,
   FileText,
   Info,
@@ -24,11 +23,11 @@ import { DisplayTitle } from "@/components/display-title";
 import { LogoutButton } from "@/components/logout-button";
 import { useTheme } from "@/components/theme-provider";
 import { SocialIcon, SOCIAL_LINKS } from "@/components/social-links";
-import { SKILL_LABEL } from "@/components/group-card";
 import { CONTACT_EMAIL } from "@/components/console-footer";
 import { useT } from "@/lib/i18n";
-import { cn, initials } from "@/lib/utils";
-import type { Profile } from "@/types/database";
+import { cn } from "@/lib/utils";
+import type { PlayerPreferences, Profile } from "@/types/database";
+import { FootballPreferences } from "./football-preferences";
 
 /** Row kinds by hue, as RGB triples for --row-hue. */
 const HUE = { green: "34, 197, 94", sky: "56, 189, 248", violet: "167, 139, 250", amber: "245, 158, 11" } as const;
@@ -83,18 +82,22 @@ function Row({
   );
 }
 
+export type SettingsTab = "account" | "football";
+
 export function SettingsClient({
   profile,
-  attendancePct,
-  matchesPlayed,
+  prefs,
+  needsMigration,
+  initialTab,
   duesOwed,
   notifCount,
   unreadMessages,
   friendRequests,
 }: {
   profile: Profile;
-  attendancePct: number;
-  matchesPlayed: number;
+  prefs: PlayerPreferences;
+  needsMigration: boolean;
+  initialTab: SettingsTab;
   duesOwed: number;
   notifCount: number;
   unreadMessages: number;
@@ -105,6 +108,14 @@ export function SettingsClient({
   const { theme, setTheme } = useTheme();
   const handle = profile.username ? `@${profile.username}` : profile.full_name;
   const social = (key: string) => SOCIAL_LINKS.find((l) => l.key === key)!.href;
+  const [tab, setTab] = useState<SettingsTab>(initialTab);
+  const pick = (next: SettingsTab) => {
+    setTab(next);
+    const url = new URL(window.location.href);
+    if (next === "account") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", next);
+    window.history.replaceState(null, "", url);
+  };
 
   return (
     <PlayerShell
@@ -115,30 +126,25 @@ export function SettingsClient({
       friendRequests={friendRequests}
       title="Settings"
     >
-      <PlayerPageHead eyebrow={t("Account, community and help")} title={t("Settings")} phoneAccount />
+      <PlayerPageHead eyebrow={t("Account, preferences and help")} title={t("Settings")} phoneAccount />
 
-      <Link href="/profile" className="pk-mo__me">
-        <span className="pk-mo__avatar">
-          {profile.avatar_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={profile.avatar_url} alt="" />
-          ) : (
-            initials(profile.full_name)
-          )}
-        </span>
-        <span className="pk-mo__who">
-          <DisplayTitle as="span" text={profile.full_name} className="pk-mo__name" />
-          <span className="pk-mo__line">
-            {handle}
-            {profile.skill_level && <span className="pk-mo__level">{t(SKILL_LABEL[profile.skill_level] ?? profile.skill_level)}</span>}
-            {matchesPlayed > 0 ? t(`${attendancePct}% on time`) : t("No matches yet")}
-          </span>
-        </span>
-        <span className="pk-mo__view">
-          {t("View profile")}
-          <ArrowRight className="h-4 w-4" aria-hidden />
-        </span>
-      </Link>
+      <div className="pk-set__tabs" role="tablist" aria-label={t("Settings sections")}>
+        {(
+          [
+            ["account", t("Account")],
+            ["football", t("Football preferences")],
+          ] as [SettingsTab, string][]
+        ).map(([key, label]) => (
+          <button key={key} type="button" role="tab" aria-selected={tab === key} className={cn(tab === key && "is-on")} onClick={() => pick(key)}>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "football" && <FootballPreferences profile={profile} prefs={prefs} needsMigration={needsMigration} />}
+
+      {tab === "account" && (
+      <>
 
       <div className="pk-mo__cols">
         <section className="pk-mo__card" aria-labelledby="mo-account">
@@ -202,6 +208,8 @@ export function SettingsClient({
           {t("Log out")}
         </LogoutButton>
       </div>
+      </>
+      )}
     </PlayerShell>
   );
 }

@@ -5,6 +5,7 @@ import { getServerT } from "@/lib/i18n-server";
 import { getUserWithProfile } from "@/lib/auth/get-user";
 import { getExploreGroups, getMyGroup } from "@/lib/data/groups";
 import { getConsoleCounts } from "@/lib/data/player";
+import { getPreferences } from "@/lib/data/preferences";
 import { computeMatchScore } from "@/lib/match-score";
 import {
   PlayerShell,
@@ -56,9 +57,12 @@ export default async function GroupsPage() {
     );
   }
 
-  const [explore, myGroup] = await Promise.all([getExploreGroups(), getMyGroup(user.id)]);
+  const [explore, myGroup, { prefs }] = await Promise.all([getExploreGroups(), getMyGroup(user.id), getPreferences(user.id)]);
   const groups = explore
-    .map((g) => ({ ...g, match_score: computeMatchScore(profile, g) }))
+    .map((g) => ({
+      ...g,
+      match_score: computeMatchScore(profile, g, { prefs, startTime: g.next_match?.slot?.start_time ?? null, field: g.field }),
+    }))
     .sort((a, b) => (b.match_score ?? 0) - (a.match_score ?? 0));
 
   if (profile.role === "player") {

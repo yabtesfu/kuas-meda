@@ -61,6 +61,7 @@ export const adminNav: DashboardNavItem[] = [
   { href: "/dashboard/admin/fields", label: "Fields", icon: Building2 },
   { href: "/dashboard/admin/users", label: "Users", icon: Users },
   { href: "/dashboard/admin/reports", label: "Disputes", icon: ShieldAlert },
+  { href: "/dashboard/admin/payments", label: "Payments", icon: Wallet },
   { href: "/dashboard/admin/activity", label: "Activity log", icon: History },
   // Inside the console, not the shared /profile route: an admin landing on
   // /profile dropped out of the console chrome into the public site header.

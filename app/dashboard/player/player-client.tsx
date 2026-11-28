@@ -43,16 +43,17 @@ import { searchGroups, type GroupHit } from "@/app/network/actions";
 import { useLanguage } from "@/lib/i18n";
 import { cn, formatBirr, resizedPhoto } from "@/lib/utils";
 import { addDays, todayInAddis } from "@/lib/fields/availability";
-import { computeMatchScore } from "@/lib/match-score";
+import { computeMatchScore, partOfDay } from "@/lib/match-score";
 import type { FieldWithWeek } from "@/lib/data/fields";
 import type { PlayerStats } from "@/lib/data/player";
 import type { ExploreGroup } from "@/lib/data/groups";
-import type { ApplicationWithRelations, BookingWithRelations, Profile, Story } from "@/types/database";
+import type { ApplicationWithRelations, BookingWithRelations, PlayerPreferences, Profile } from "@/types/database";
 
 type HomeProps = {
   profile: Profile;
   stats: PlayerStats;
-  stories: Story[];
+  /** The player's saved football preferences, for the picks. */
+  prefs: PlayerPreferences;
   applications: ApplicationWithRelations[];
   bookings: BookingWithRelations[];
   fields: FieldWithWeek[];
@@ -79,7 +80,7 @@ export default function PlayerDashboard(props: HomeProps) {
 }
 
 /** The page itself, inside the shell so it can read the player's location. */
-function Home({ profile, stats, applications, bookings, fields, openGroups, myGroup }: HomeProps) {
+function Home({ profile, stats, prefs, applications, bookings, fields, openGroups, myGroup }: HomeProps) {
   const { t } = useLanguage();
 
   const firstName = profile.full_name.trim().split(/\s+/)[0];
@@ -230,8 +231,8 @@ function Home({ profile, stats, applications, bookings, fields, openGroups, myGr
   }
   const matchCount = upRows.filter((r) => r.kind === "match").length;
 
-  const payTone = { paid: "ok", partially_paid: "warn", unpaid: "bad" } as const;
-  const payLabel = { paid: t("Paid"), partially_paid: t("Partially paid"), unpaid: t("Unpaid") };
+  const payTone = { paid: "ok", partially_paid: "warn", unpaid: "bad", refunded: "muted" } as const;
+  const payLabel = { paid: t("Paid"), partially_paid: t("Partially paid"), unpaid: t("Unpaid"), refunded: t("Refunded") };
   const paidByGroup = new Map(bookings.map((b) => [b.group_id, b.payment_status]));
   const unpaidBookings = bookings.filter((b) => b.payment_status !== "paid" && b.slot);
   const dueTotal = stats.duesOwed + unpaidBookings.reduce((sum, b) => sum + Number(b.slot!.price), 0);
@@ -266,13 +267,21 @@ function Home({ profile, stats, applications, bookings, fields, openGroups, myGr
     .filter((g) => !takenIds.has(g.id) && g.current_players < g.max_players)
     .map((g) => {
       const km = kmToField(g.field);
-      return { group: g, km, score: computeMatchScore(profile, g, km) };
+      const startTime = g.next_match?.slot?.start_time ?? null;
+      return { group: g, km, score: computeMatchScore(profile, g, { km, prefs, startTime, field: g.field }) };
     })
     .sort((a, b) => b.score - a.score)
     .slice(0, 3);
   const reasonsFor = (g: ExploreGroup, km: number | null) => {
     const out: string[] = [];
+    const needs = g.positions_needed ?? {};
+    const wants = (p?: string | null) => !!p && (needs[p as keyof typeof needs] ?? 0) > 0;
+    if (wants(profile.preferred_position)) out.push(t(`Needs a ${profile.preferred_position}`));
+    else if (wants(profile.secondary_position)) out.push(t(`Needs a ${profile.secondary_position}`));
     if (km != null) out.push(t(`${fmtKm(km)} away`));
+    else if (g.field?.sub_city && prefs.sub_cities.includes(g.field.sub_city)) out.push(t(`In ${g.field.sub_city}, one of your areas`));
+    const start = g.next_match?.slot?.start_time;
+    if (start && prefs.play_times.includes(partOfDay(start))) out.push(t(`Fits your ${partOfDay(start)}s`));
     if (g.skill_level === "mixed") out.push(t("Every level welcome"));
     else if (g.skill_level === profile.skill_level) out.push(t(`${SKILL_LABEL[g.skill_level]}, your level`));
     const slot = g.next_match?.slot;
@@ -583,9 +592,9 @@ function Home({ profile, stats, applications, bookings, fields, openGroups, myGr
           </Link>
         </div>
         <p className="pk-hm2__why">
-          {point
-            ? t("Scored on your level, your reliability and how far the field is.")
-            : t("Scored on your level and your reliability. Share your location to add distance.")}
+          {prefs.play_times.length || prefs.sub_cities.length || profile.preferred_position
+            ? t("Scored on your level, reliability, position, play times and areas.")
+            : t("Scored on your level and reliability. Add your positions and play times in Settings for better picks.")}
         </p>
         {picks.length > 0 ? (
           <div className="pk-hm2__picklist">
