@@ -72,9 +72,13 @@ Kuas Meda design system/
 template/
 reference/
 .claude/
-# Private instructions and local agent skills stay on this machine.
+# Private instructions, agent notes and local agent tools stay on this machine.
 /CLAUDE.md
+/AGENTS.md
+/PRODUCT.md
 /.agents/
+.impeccable/
+configs/
 # A third party Claude plugin cloned here as a tool. Nothing in the app imports it.
 scroll-world/
 # Generated test output and local browser sessions.

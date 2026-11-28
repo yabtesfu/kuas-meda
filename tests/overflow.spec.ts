@@ -10,7 +10,7 @@ import { test, expect, devices, type Browser } from "@playwright/test";
  */
 const PUBLIC_ROUTES = ["/", "/about", "/fields", "/login", "/signup", "/forgot-password", "/support", "/terms", "/privacy"];
 // Console sessions use fictional accounts on an isolated local app. Keep the
-// saved session in tests/.auth/ and set STORAGE_STATE to it (see TESTING.md).
+// saved session in tests/.auth/ and set STORAGE_STATE to it (see docs/TESTING.md).
 // MOCK_ROLE lets a build with a mock session cover the other consoles.
 const PLAYER_ROUTES = ["/dashboard/player", "/dashboard/player/matches", "/dashboard/player/payments", "/applications", "/messages", "/profile", "/groups", "/support", "/about"];
 const OPERATOR_ROUTES = ["/dashboard/operator", "/dashboard/operator/calendar", "/dashboard/operator/groups", "/dashboard/operator/reports", "/dashboard/operator/profile", "/dashboard/operator/support", "/dashboard/operator/about"];

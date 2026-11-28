@@ -66,7 +66,7 @@ npm run build
 
 You need a Supabase project; see sections 3 and 4.
 
-Before creating, changing or running tests, read [TESTING.md](TESTING.md).
+Before creating, changing or running tests, read [docs/TESTING.md](docs/TESTING.md).
 It records the standing rules for fictional fixtures, local execution,
 credentials and generated output.
 
@@ -159,7 +159,7 @@ everything else still works; the admin just uses *Promote a user* instead.
 
 Supabase sends the confirmation and password reset emails itself, but its stock
 mailer only delivers to your own team members. Follow
-[`EMAIL-SETUP.md`](EMAIL-SETUP.md) to wire **Brevo custom SMTP** into Supabase
+[`docs/EMAIL-SETUP.md`](docs/EMAIL-SETUP.md) to wire **Brevo custom SMTP** into Supabase
 Auth with a single verified sender and no domain purchase. The photo rich
 templates to paste into the Supabase dashboard live in
 `supabase/email-templates/`, and their images are served from `public/email/`.
@@ -253,9 +253,8 @@ supabase/seed-fields.sql      # the three real fields + their galleries
 supabase/seed-slots.sql       # a rolling week of demo slots, insert only
 supabase/migration-username.sql   # adds usernames to databases created earlier
 supabase/email-templates/     # paste these into Supabase Auth email templates
-EMAIL-SETUP.md                # Brevo custom SMTP walkthrough, no domain needed
-scroll-world/                 # vendored agent skill used while building the
-                              # landing scroll scenes; a dev tool, not shipped
+docs/EMAIL-SETUP.md           # Brevo custom SMTP walkthrough, no domain needed
+docs/TESTING.md               # the test policy every contributor and agent follows
 ```
 
 ## 8. How authorization is layered

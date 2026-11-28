@@ -3,7 +3,7 @@ import { defineConfig } from "@playwright/test";
 /**
  * Layout checks against the Worker build. `npm run test:overflow` builds and
  * serves its own isolated preview. A
- * separately started server must use fictional test data (see TESTING.md).
+ * separately started server must use fictional test data (see docs/TESTING.md).
  * Browsers come from `npx playwright install webkit chromium` once.
  */
 if (process.env.CI && process.env.KUAS_ALLOW_CI_TESTS !== "1") {
@@ -17,7 +17,7 @@ if (
   !["localhost", "127.0.0.1", "[::1]"].includes(target.hostname) ||
   target.username || target.password
 ) {
-  throw new Error("Browser tests require a loopback URL without credentials. See TESTING.md.");
+  throw new Error("Browser tests require a loopback URL without credentials. See docs/TESTING.md.");
 }
 
 export default defineConfig({
