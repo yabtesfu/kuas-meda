@@ -5961,7 +5961,8 @@ html:not(.dark) .about-hero__ring--dashed {
   color: var(--pk-green);
 }
 .pk-pagehead__title {
-  margin: 4px 0 0;
+  /* Room above for the dot of a dotted İ. */
+  margin: 10px 0 0;
   font-family: var(--font-stack-editorial);
   font-weight: 400;
   font-size: clamp(2.4rem, 5vw, 4.4rem);

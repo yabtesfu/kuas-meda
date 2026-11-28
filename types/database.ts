@@ -33,7 +33,7 @@ export type GroupRole = "captain" | "admin" | "player";
 export type MemberStatus = "active" | "removed" | "left";
 export type ApplicationStatus = "pending" | "accepted" | "rejected" | "expired" | "withdrawn";
 export type BookingStatus = "pending" | "approved" | "cancelled" | "completed";
-export type PaymentStatus = "unpaid" | "partially_paid" | "paid";
+export type PaymentStatus = "unpaid" | "partially_paid" | "paid" | "refunded";
 export type DuesStatus = "unpaid" | "paid" | "waived";
 export type AccountStatus = "active" | "banned";
 export type OperatorStatus =
@@ -67,6 +67,22 @@ export const SUB_CITIES = [
 ] as const;
 export type SubCity = (typeof SUB_CITIES)[number];
 
+/** Football positions, for players' preferences and a group's open spots. */
+export const POSITIONS = ["goalkeeper", "defender", "midfielder", "forward"] as const;
+export type Position = (typeof POSITIONS)[number];
+
+/** Parts of the day, split as the fields page splits them. */
+export const PLAY_TIMES = ["morning", "afternoon", "evening"] as const;
+export type PlayTime = (typeof PLAY_TIMES)[number];
+
+/** A player's private football preferences (player_preferences). */
+export interface PlayerPreferences {
+  field_size: FieldType | null;
+  sub_cities: string[];
+  play_times: PlayTime[];
+  max_distance_km: number;
+}
+
 export const AVAILABILITY_STATUSES = ["available", "busy", "away"] as const;
 export type AvailabilityStatus = (typeof AVAILABILITY_STATUSES)[number];
 
@@ -85,6 +101,9 @@ export interface Profile {
   username_changed_at?: string | null;
   role: UserRole;
   skill_level: SkillLevel;
+  /** Public, shown under the player's name. Null until they pick one. */
+  preferred_position?: Position | null;
+  secondary_position?: Position | null;
   rating: number; // 0 - 5
   rating_count: number;
   reliability_score: number; // 0 - 100
@@ -180,6 +199,8 @@ export interface Group {
   current_players: number;
   price_per_player: number;
   status: GroupStatus;
+  /** Open spots by position, such as { goalkeeper: 1 }; empty when any position will do. */
+  positions_needed?: Partial<Record<Position, number>> | null;
   created_at: string;
   deleted_at?: string | null;
 }
@@ -266,6 +287,40 @@ export interface GroupDue {
   marked_by: string | null;
   marked_at: string | null;
   created_at: string;
+}
+
+/** One attempt to pay a booking or a due online. Amounts are in santim. */
+export interface Payment {
+  id: string;
+  tx_ref: string;
+  provider: "chapa";
+  provider_ref: string | null;
+  payer_id: string | null;
+  booking_id: string | null;
+  due_id: string | null;
+  field_id: string | null;
+  amount_santim: number;
+  paid_santim: number | null;
+  fee_santim: number | null;
+  currency: "ETB";
+  status: "initiated" | "pending" | "succeeded" | "failed" | "expired" | "refund_pending" | "refunded";
+  method: string | null;
+  checkout_url: string | null;
+  note: string;
+  hold_expires_at: string;
+  paid_at: string | null;
+  refunded_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PaymentReconciliation {
+  id: number;
+  ran_at: string;
+  checked: number;
+  drifted: number;
+  remaining: number;
+  details: { tx_ref: string; ledger: string; gateway: string; note: string }[];
 }
 
 /** A player reviewing a team-mate. */

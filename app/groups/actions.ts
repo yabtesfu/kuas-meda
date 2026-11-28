@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/require-role";
-import type { SkillLevel } from "@/types/database";
+import { POSITIONS, type Position, type SkillLevel } from "@/types/database";
 
 /** `bookError` is set when the group was made but its first match could not be booked. */
 export type CreateGroupState = { ok: boolean; error?: string; groupId?: string; bookError?: string };
@@ -21,6 +21,24 @@ const SKILL_LEVELS: SkillLevel[] = [
  * auth.uid() and the player role. The creator is seated as the owner; the
  * first match is booked afterwards with bookMatch.
  */
+/**
+ * The need_<position> fields of the group forms as { goalkeeper: 1, ... },
+ * whole counts from 1 to 20 only; null when the form had none of them.
+ */
+function readPositionsNeeded(formData: FormData): Partial<Record<Position, number>> | null {
+  if (!POSITIONS.some((p) => formData.has(`need_${p}`))) return null;
+  const out: Partial<Record<Position, number>> = {};
+  for (const p of POSITIONS) {
+    const n = Math.round(Number(formData.get(`need_${p}`) ?? 0));
+    if (Number.isFinite(n) && n > 0) out[p] = Math.min(n, 20);
+  }
+  return out;
+}
+
+const POSITIONS_MIGRATION =
+  "Positions needed aren't set up on this server yet: supabase/migration-football-preferences.sql has to run in the Supabase SQL editor.";
+const missingColumn = (code?: string) => code === "42703" || code === "PGRST204";
+
 export async function createGroup(
   _prev: CreateGroupState,
   formData: FormData,
@@ -43,6 +61,7 @@ export async function createGroup(
     : "intermediate";
   const max_players = Number(formData.get("max_players") ?? 10);
   const price_per_player = Number(formData.get("price_per_player") ?? 0);
+  const positions_needed = readPositionsNeeded(formData);
 
   if (!field_id) return { ok: false, error: "Please choose a field." };
   // One group at a time: say so before creating anything.
@@ -69,11 +88,14 @@ export async function createGroup(
       current_players: 1,
       price_per_player: Number.isFinite(price_per_player) ? price_per_player : 0,
       status: "recruiting",
+      // Only sent when set, so groups still open before the migration runs.
+      ...(positions_needed && Object.keys(positions_needed).length > 0 ? { positions_needed } : {}),
     })
     .select("id")
     .single();
 
   if (error || !group) {
+    if (missingColumn(error?.code)) return { ok: false, error: POSITIONS_MIGRATION };
     return { ok: false, error: error?.message ?? "Could not create the group." };
   }
 
@@ -255,6 +277,7 @@ export async function updateGroup(groupId: string, formData: FormData): Promise<
   const skillRaw = String(formData.get("skill_level") ?? "");
   const max_players = Number(formData.get("max_players") ?? 0);
   const recruiting = formData.get("recruiting") === "on";
+  const positions_needed = readPositionsNeeded(formData);
   if (!title) return { ok: false, error: "Group title is required." };
   if (!Number.isInteger(max_players) || max_players < 2) return { ok: false, error: "Max players must be at least 2." };
 
@@ -271,9 +294,10 @@ export async function updateGroup(groupId: string, formData: FormData): Promise<
       ...(SKILL_LEVELS.includes(skillRaw as SkillLevel) ? { skill_level: skillRaw } : {}),
       max_players,
       status: recruiting ? "recruiting" : "closed",
+      ...(positions_needed ? { positions_needed } : {}),
     })
     .eq("id", groupId);
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: missingColumn(error.code) ? POSITIONS_MIGRATION : error.message };
   revalidatePath(`/groups/${groupId}`);
   revalidatePath("/groups");
   return { ok: true };

@@ -8,7 +8,6 @@ import {
   Loader2,
   AlertCircle,
   ChevronDown,
-  Scale,
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,6 +21,7 @@ import { useLanguage } from "@/lib/i18n";
 import { groupErrorCopy } from "@/lib/groups/errors";
 import type { Field, FieldSlot } from "@/types/database";
 import { createGroup, type CreateGroupState } from "@/app/groups/actions";
+import { PositionsNeededField } from "@/components/player/positions-needed";
 
 const INITIAL: CreateGroupState = { ok: false };
 
@@ -277,14 +277,7 @@ export function CreateGroupForm({
             )}
           </div>
 
-          <p className="flex items-start gap-2 rounded-[0.75rem] bg-[var(--pk-input)] px-3 py-2.5 text-[0.75rem] leading-relaxed text-[var(--pk-muted)]">
-            <Scale className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--pk-green)]" />
-            <span>
-              {t(
-                "No need to pick positions, players just join, and teams are balanced fairly at game time.",
-              )}
-            </span>
-          </p>
+          <PositionsNeededField />
 
           <button type="submit" className="pk-btn pk-btn--primary pk-btn--block" disabled={pending}>
             {pending && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -469,11 +462,7 @@ export function CreateGroupForm({
                 </div>
               </div>
 
-              <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
-                {t(
-                  "No need to pick positions, players just join, and teams are balanced fairly at game time.",
-                )}
-              </p>
+              <PositionsNeededField />
 
               <Button type="submit" size="lg" className="w-full" disabled={pending}>
                 {pending && <Loader2 className="h-4 w-4 animate-spin" />}

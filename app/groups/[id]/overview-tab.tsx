@@ -27,6 +27,7 @@ import { ApplyToGroup } from "@/components/apply-to-group";
 import { FriendButton, MessageButton } from "@/components/player/chat-buttons";
 import { FriendRow } from "@/components/player/friends";
 import { SKILL_LABEL } from "@/components/group-card";
+import { PositionsNeededField } from "@/components/player/positions-needed";
 import {
   bookMatch,
   cancelInvite,
@@ -617,6 +618,7 @@ function EditPanel({
           <input id="ed-max" name="max_players" type="number" min={Math.max(2, group.current_players)} max={40} className="pk-input" defaultValue={group.max_players} />
         </div>
       </div>
+      <PositionsNeededField initial={group.positions_needed} />
       <label className="pk-switchrow">
         <span className="min-w-0">
           <span className="pk-switchrow__label">{t("Accepting applications")}</span>
