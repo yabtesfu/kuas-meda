@@ -2,8 +2,9 @@ import "server-only";
 
 import { chapa } from "./chapa";
 import { payo } from "./payo";
+import { transfer, receivingAccount } from "./transfer";
 
-export type ProviderName = "payo" | "chapa";
+export type ProviderName = "payo" | "chapa" | "transfer";
 
 /** The app's own payment states a provider answer maps onto. */
 export type PaymentResult = "pending" | "under_review" | "paid" | "failed" | "expired" | "cancelled";
@@ -61,16 +62,17 @@ export interface PaymentProvider {
 const configured: Record<ProviderName, () => boolean> = {
   payo: () => !!process.env.PAYO_API_KEY,
   chapa: () => !!process.env.CHAPA_SECRET_KEY,
+  transfer: () => receivingAccount() !== null,
 };
-const providers: Record<ProviderName, PaymentProvider> = { payo, chapa };
+const providers: Record<ProviderName, PaymentProvider> = { payo, chapa, transfer };
+const NAMES = Object.keys(providers) as ProviderName[];
 
 /**
  * The provider new payments go through (PAYMENT_PROVIDER, else whichever has
  * a key), or a named one, for its webhook and lookups. Null when it has no key.
  */
 export function getProvider(name?: ProviderName): PaymentProvider | null {
-  const wanted = process.env.PAYMENT_PROVIDER;
-  const pick: ProviderName | undefined =
-    name ?? (wanted === "payo" || wanted === "chapa" ? wanted : configured.payo() ? "payo" : configured.chapa() ? "chapa" : undefined);
+  const wanted = NAMES.find((n) => n === process.env.PAYMENT_PROVIDER);
+  const pick: ProviderName | undefined = name ?? wanted ?? NAMES.find((n) => configured[n]());
   return pick && configured[pick]() ? providers[pick] : null;
 }

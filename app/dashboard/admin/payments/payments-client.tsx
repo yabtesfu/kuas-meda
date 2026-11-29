@@ -1,12 +1,17 @@
 "use client";
 
+import { useActionState } from "react";
+import { ExternalLink } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { adminNav } from "@/lib/nav";
 import { useT } from "@/lib/i18n";
 import { formatBirr, formatDateTime } from "@/lib/utils";
-import type { AdminPayment } from "@/lib/data/payments";
+import type { AdminPayment, ReviewReceipt } from "@/lib/data/payments";
+import { reviewReceipt, type ReviewState } from "./actions";
 import type { PaymentReconciliation, PaymentState } from "@/types/database";
 
 type T = ReturnType<typeof useT>;
@@ -31,10 +36,12 @@ const birr = (santim: number | null) => formatBirr((santim ?? 0) / 100);
 
 export default function AdminPaymentsClient({
   payments,
+  receipts,
   runs,
   needsMigration,
 }: {
   payments: AdminPayment[];
+  receipts: ReviewReceipt[];
   runs: PaymentReconciliation[];
   needsMigration: boolean;
 }) {
@@ -66,6 +73,24 @@ export default function AdminPaymentsClient({
             <Stat label={t("Refunds owed")} value={String(refunds.length)} sub={birr(refunds.reduce((a, p) => a + p.refund_due_santim, 0))} />
             <Stat label={t("Open checkouts")} value={String(open.length)} sub={t("Held 15 minutes, a receipt under review up to a day")} />
           </div>
+
+          {receipts.length > 0 && (
+            <Card className="mt-6">
+              <CardContent className="p-0">
+                <div className="px-5 pt-5">
+                  <h2 className="text-sm font-semibold">{t("Receipts to check")}</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {t("The server could not ask the bank about these. Open each on the bank's page, then approve it with the amount shown there or refuse it.")}
+                  </p>
+                </div>
+                <div className="mt-3 divide-y divide-border border-t border-border">
+                  {receipts.map((r) => (
+                    <ReceiptRow key={r.id} receipt={r} />
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           <Card className="mt-6">
             <CardContent className="p-5">
@@ -160,6 +185,66 @@ function PaymentRow({ payment: p }: { payment: AdminPayment }) {
           <p className="text-xs text-muted-foreground">{t(`asked ${birr(p.amount_santim)}`)}</p>
         )}
       </div>
+    </div>
+  );
+}
+
+/** The bank's own page for a receipt, which an admin can open from Ethiopia. Null for an FT reference. */
+function bankPage(r: ReviewReceipt): string | null {
+  if (r.bank === "telebirr") return `https://transactioninfo.ethiotelecom.et/receipt/${encodeURIComponent(r.receipt_ref)}`;
+  return /^FT/i.test(r.receipt_ref) ? null : `https://mbreciept.cbe.com.et/${encodeURIComponent(r.receipt_ref)}`;
+}
+
+function ReceiptRow({ receipt: r }: { receipt: ReviewReceipt }) {
+  const t = useT();
+  const [state, action, saving] = useActionState<ReviewState, FormData>(reviewReceipt, { ok: false });
+  const page = bankPage(r);
+  const owed = r.payment?.amount_santim ?? 0;
+  return (
+    <div className="px-5 py-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="warning">{r.bank === "cbe" ? "CBE" : "Telebirr"}</Badge>
+            <span className="font-semibold">{r.payment?.payer?.full_name ?? t("Deleted account")}</span>
+            <span className="text-sm text-muted-foreground">{r.payment?.description}</span>
+          </div>
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+            <code>{r.receipt_ref}</code>
+            {page ? (
+              <a href={page} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 rounded-full font-semibold text-pitch underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pitch">
+                {t("Open on the bank's page")}
+                <ExternalLink className="h-3 w-3" aria-hidden />
+              </a>
+            ) : (
+              <span>{t("Check it in the CBE statement")}</span>
+            )}
+            <span>{`· ${formatDateTime(r.created_at)}`}</span>
+            {r.note ? <span>{`· ${r.note}`}</span> : null}
+          </p>
+        </div>
+        <p className="text-right font-bold">{t(`${birr(owed)} owed`)}</p>
+      </div>
+      {state.ok ? (
+        <p className="mt-3 text-sm font-semibold">
+          {state.done === "rejected" ? t("Refused. The slot is free again.") : state.done === "refund_due" ? t("Approved. Some of it is owed back.") : t("Approved and paid.")}
+        </p>
+      ) : (
+        <form action={action} className="mt-3 flex flex-wrap items-end gap-2">
+          <input type="hidden" name="receipt_id" value={r.id} />
+          <label className="grid gap-1 text-xs font-semibold text-muted-foreground">
+            {t("Amount on the bank's page (Br)")}
+            <Input name="amount" inputMode="decimal" defaultValue={String(owed / 100)} className="w-36" />
+          </label>
+          <label className="grid min-w-[12rem] flex-1 gap-1 text-xs font-semibold text-muted-foreground">
+            {t("Note (needed to refuse)")}
+            <Input name="note" maxLength={200} placeholder={t("No such transfer to our account")} />
+          </label>
+          <Button type="submit" name="decision" value="approve" size="sm" disabled={saving}>{t("Approve")}</Button>
+          <Button type="submit" name="decision" value="refuse" size="sm" variant="outline" disabled={saving}>{t("Refuse")}</Button>
+          {state.error ? <p className="w-full text-sm text-red-600 dark:text-red-400" role="alert">{state.error}</p> : null}
+        </form>
+      )}
     </div>
   );
 }

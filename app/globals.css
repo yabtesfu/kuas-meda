@@ -5844,6 +5844,142 @@ html:not(.dark) .about-hero__ring--dashed {
 .pk-alert--warning { border-color: rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.1); color: #b45309; }
 .dark .pk-alert--warning { color: #fbbf24; }
 
+/* ---- pay by transfer: the account to send to, then the receipt ---- */
+.pk-xfer { display: grid; gap: 1rem; max-width: 64rem; }
+@media (min-width: 960px) {
+  .pk-xfer { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; }
+  .pk-xfer__cancel { grid-column: 1 / -1; }
+}
+.pk-xfer__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+.pk-xfer__eyebrow {
+  margin: 0;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pk-faint);
+}
+.pk-xfer__amount {
+  margin: 0.2rem 0 0.15rem;
+  font-family: var(--font-stack-heavy);
+  font-size: clamp(2rem, 7vw, 2.6rem);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--pk-ink);
+}
+.pk-xfer__hold { display: inline-flex; align-items: center; gap: 0.3rem; flex: 0 0 auto; padding: 0.3rem 0.75rem; font-size: 0.74rem; font-variant-numeric: tabular-nums; }
+.pk-xfer__steps { list-style: none; margin: 1.4rem 0 0; padding: 0; display: grid; gap: 1.3rem; counter-reset: xfer; }
+.pk-xfer__steps > li { counter-increment: xfer; position: relative; padding-left: 2.3rem; min-width: 0; }
+.pk-xfer__steps > li::before {
+  content: counter(xfer);
+  position: absolute;
+  left: 0;
+  top: -0.15rem;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  background: linear-gradient(150deg, #22c55e, #15803d);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.pk-xfer__step { margin: 0 0 0.6rem; font-size: 0.95rem; font-weight: 700; color: var(--pk-ink-2); }
+.pk-xfer__rows { margin: 0; border: 1px solid var(--pk-line); border-radius: 1rem; }
+.pk-xfer__rows > div { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.65rem 0.9rem; }
+.pk-xfer__rows > div + div { border-top: 1px solid var(--pk-line); }
+.pk-xfer__rows dt { display: flex; align-items: center; gap: 0.4rem; flex: 0 0 auto; font-size: 0.78rem; font-weight: 600; color: var(--pk-muted); }
+.pk-xfer__rows dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-width: 0;
+  text-align: right;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--pk-ink);
+  overflow-wrap: anywhere;
+}
+.pk-xfer__mono { font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.pk-xfer__num { white-space: nowrap; }
+.pk-xfer__hint { margin: 0.55rem 0 0; font-size: 0.76rem; color: var(--pk-faint); }
+.pk-xfer__code {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.45rem 0.5rem 0.45rem 1.05rem;
+  border-radius: 999px;
+  border: 1px dashed rgba(34, 197, 94, 0.55);
+  background: rgba(34, 197, 94, 0.08);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--pk-ink);
+}
+.pk-xfer__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  border: 1px solid var(--pk-line-2);
+  background: var(--pk-card);
+  color: var(--pk-muted);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  padding: 0.28rem 0.65rem;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.pk-xfer__copy:active { scale: 0.98; }
+.pk-xfer__copy:focus-visible { outline: 2px solid var(--kx-pitch); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .pk-xfer__copy:hover { border-color: rgba(34, 197, 94, 0.5); color: var(--pk-ink); }
+}
+.pk-xfer__found {
+  min-height: 1.25rem;
+  margin: 0.4rem 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #047857;
+  overflow-wrap: anywhere;
+}
+.dark .pk-xfer__found { color: #34d399; }
+.pk-xfer__actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem; margin-top: 0.4rem; }
+.pk-xfer__scan { margin: 0.6rem 0 0; font-size: 0.78rem; color: var(--pk-muted); overflow-wrap: anywhere; }
+.pk-xfer__scan.is-bad { color: #b45309; }
+.dark .pk-xfer__scan.is-bad { color: #fbbf24; }
+.pk-xfer__trust {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 1.2rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--pk-line);
+  font-size: 0.76rem;
+  color: var(--pk-faint);
+}
+.pk-xfer__trust svg { flex: 0 0 auto; color: #059669; }
+.dark .pk-xfer__trust svg { color: #34d399; }
+.pk-xfer__cancel { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; font-size: 0.76rem; color: var(--pk-faint); }
+/* On a phone the label sits over its value, so the number and its Copy share a line. */
+@media (max-width: 639px) {
+  .pk-xfer__steps > li { padding-left: 2rem; }
+  .pk-xfer__rows > div { flex-direction: column; align-items: stretch; gap: 0.2rem; padding: 0.6rem 0.75rem; }
+  .pk-xfer__rows dd { justify-content: space-between; flex-wrap: nowrap; text-align: left; }
+  .pk-xfer__mono { letter-spacing: 0.02em; }
+  .pk-xfer__actions > .pk-btn { flex: 1 1 100%; }
+}
+
 /* ---- application rows: a hairline list, the note quoted off a rule ---- */
 .pk-appl {
   display: flex;

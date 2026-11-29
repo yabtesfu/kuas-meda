@@ -326,11 +326,32 @@ export type PaymentState =
   | "refunded"
   | "partially_refunded";
 
+/** A bank transfer receipt handed in for a payment, with what the bank said. */
+export interface PaymentReceipt {
+  id: string;
+  payment_id: string;
+  attempt_id: string;
+  submitted_by: string | null;
+  bank: "cbe" | "telebirr";
+  receipt_ref: string;
+  transaction_ref: string | null;
+  status: "verified" | "under_review" | "rejected";
+  amount_santim: number | null;
+  payer_name: string | null;
+  receiver_name: string | null;
+  receiver_account: string | null;
+  paid_at: string | null;
+  note: string;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+}
+
 /** One provider checkout under a payment. */
 export interface PaymentAttempt {
   id: string;
   payment_id: string;
-  provider: "payo" | "chapa";
+  provider: "payo" | "chapa" | "transfer";
   reference: string;
   provider_order_id: string | null;
   status: Exclude<PaymentState, "refunded" | "partially_refunded">;

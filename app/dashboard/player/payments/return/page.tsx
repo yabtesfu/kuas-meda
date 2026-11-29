@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { CheckCircle2, Clock, RotateCcw, XCircle } from "lucide-react";
 import { requireRole } from "@/lib/auth/require-role";
 import { getConsoleCounts } from "@/lib/data/player";
@@ -37,6 +38,8 @@ export default async function PaymentReturnPage({
     : { href: "/dashboard/player/payments", label: t("Back to payments") };
 
   const open = payment?.status === "created" || payment?.status === "pending";
+  // An open bank transfer still needs its receipt, which its own page takes.
+  if (open && payment?.provider === "transfer") redirect(`/dashboard/player/payments/transfer?ref=${ref}`);
   const view = !payment
     ? { icon: XCircle, tone: "danger", title: t("We can't find this payment"), body: t("If money left your account, it shows on your payments page within a few minutes.") }
     : payment.refund_due_santim > 0 && payment.status === "paid"

@@ -12,7 +12,7 @@
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "test:overflow": "playwright test tests/overflow.spec.ts",
     "test:sql": "sh supabase/tests/run.sh",
-    "test:payments": "node --test tests/payments/webhook.test.mjs tests/payments/payo-webhook.test.mjs",
+    "test:payments": "node --test tests/payments/webhook.test.mjs tests/payments/payo-webhook.test.mjs tests/payments/receipts.test.mjs",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
@@ -22,6 +22,7 @@
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
     "eslint-config-next": "16.4.2",
+    "jsqr": "1.4.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.454.0",
     "next": "16.4.2",
