@@ -1,19 +1,3 @@
--- ===========================================================================
--- Kuas Meda: phone numbers and friendships stay private (2026-11-08)
--- ---------------------------------------------------------------------------
--- profiles is readable by every signed in user, so a phone number kept there
--- was readable by everyone. It moves to profile_contacts, which the database
--- shows only to the person, platform admins, their friends, and the owner and
--- admins of a group they play in. An operator's number is never shown to a
--- player: bookings go through Kuas Meda, not around it.
---
--- are_friends() is no longer callable by players, so nobody can ask whether
--- two other people are friends; platform admins may read friendships.
---
--- Run after the code that reads profile_contacts is deployed. Idempotent:
--- safe to run again.
--- ===========================================================================
-
 create table if not exists profile_contacts (
   id uuid primary key references profiles(id) on delete cascade,
   phone_number text not null default '',

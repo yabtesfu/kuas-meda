@@ -1,13 +1,3 @@
-// Reads a Payo webhook body that already passed its signature check. No
-// imports, so the webhook tests can load this file straight from Node.
-//
-// payment.et documents one body, for payment.approved:
-//   { "orderId": "ord_8h2k9f", "status": "APPROVED", "amount": 250, "currency": "ETB" }
-// and says a rejected receipt leaves the order PENDING: the customer can
-// upload another until the 10 minute timer ends. So payment.rejected is
-// stored and changes nothing. Anything else is stored and not applied until
-// Payo documents it.
-
 export type PayoResult = "paid" | "pending";
 
 export type PayoEvent = {

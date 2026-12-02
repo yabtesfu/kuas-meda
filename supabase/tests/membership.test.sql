@@ -1,7 +1,4 @@
 \set ON_ERROR_STOP on
--- Membership in a lasting group: capacity, one group at a time, leaving with
--- a due, roles, ownership, deleting. Seeds run as the superuser; each act
--- switches to the authenticated role with a player's id.
 
 select test.player('Owen Owner') as o \gset
 select test.player('Ada Admin') as a \gset

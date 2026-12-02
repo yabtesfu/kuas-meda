@@ -1,27 +1,3 @@
--- ===========================================================================
--- Kuas Meda - Supabase schema
---
--- The whole schema, in one file, applied as one unit. It is idempotent: safe
--- on a brand new project and safe to apply again over the previous version of
--- itself, migrating the old `field_status` values and adding the new columns,
--- tables, triggers and policies in place.
---
--- Authorization model
--- -------------------
---   player          self-serve. Browses fields & groups, joins groups, books
---                   slots, rates teammates / fields / operators.
---   field_operator  created and approved BY AN ADMIN. Never signs up, never
---                   creates a field, never browses other people's fields.
---                   Controls the status of the fields assigned to them, tracks
---                   each player's monthly dues, removes non-payers, and
---                   escalates conflicts to an admin.
---   admin           seeded. Creates & approves operators, registers fields and
---                   assigns them to operators, bans users, resolves disputes.
---
--- Role can never be self-assigned: a trigger forces every self-created profile
--- to 'player'. Only an admin can promote someone.
--- ===========================================================================
-
 -- --- Extensions ------------------------------------------------------------
 create extension if not exists "pgcrypto";
 

@@ -1,7 +1,5 @@
 import { useColorScheme } from "react-native";
 
-// Values from the brand guidelines in the 2026-11-28 design source pack,
-// which copies them from the website's globals.css.
 const light = {
   canvas: "#f5faf6",
   card: "#ffffff",

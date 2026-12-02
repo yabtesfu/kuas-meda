@@ -10,9 +10,6 @@ import { HowItWorks } from "@/components/how-it-works";
 import { WhyKuasMeda } from "@/components/why-kuas-meda";
 import { getServerT } from "@/lib/i18n-server";
 
-// The landing's title face, for this page's section titles. Walpay carries
-// capitals only; with no generated Arial fallback, its digits and lower case
-// fall through to Anton next in each stack.
 const walpay = localFont({
   src: "../app/fonts/walpay-tight.woff2",
   variable: "--font-walpay",

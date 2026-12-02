@@ -1,7 +1,3 @@
-// Kuas Meda's own channels, shared by the landing hero and the footer.
-// Lucide carries no brand marks, so the four logos are drawn inline; email
-// uses lucide's Mail at the call site.
-
 export const SOCIAL_LINKS = [
   { key: "instagram", label: "Instagram", href: "https://www.instagram.com/ethiookuasmeda/" },
   { key: "facebook", label: "Facebook", href: "https://web.facebook.com/profile.php?id=61595717963267" },

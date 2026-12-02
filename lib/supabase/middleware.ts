@@ -4,19 +4,6 @@ import type { UserRole, AccountStatus } from "@/types/database";
 import { canRoleAccess, dashboardPathForRole } from "@/lib/auth/roles";
 import { sessionExpired } from "@/lib/auth/session-limits";
 
-/**
- * Runs on every matched request and does three things:
- *
- *   1. Keeps the Supabase auth cookie fresh (Server Components can't write
- *      cookies, so the token refresh has to happen here).
- *   2. Keeps signed-out visitors off private routes.
- *   3. Keeps each ROLE on its own surface, a signed-in admin or field operator
- *      never lands on the player's browsing pages, and nobody lands on the
- *      marketing home page once they have an account.
- *
- * This is a fast edge-side redirect for UX. It is NOT the security boundary:
- * every page still calls requireRole() server-side, and RLS backs that up.
- */
 const isSupabaseEnabled =
   process.env.NEXT_PUBLIC_USE_SUPABASE === "true" &&
   !!process.env.NEXT_PUBLIC_SUPABASE_URL &&

@@ -1,15 +1,5 @@
 "use client";
 
-// Full-screen logo reveal that plays on the first full page load of a browser
-// session, then stands down (sessionStorage flag, mirrored by the inline
-// script in app/layout.tsx so repeat loads never hide the page). The pin
-// draws itself in the centre over a solid (theme-aware) backdrop, then the
-// whole lockup flies toward the top-left corner and fades, handing off to the
-// real header logo underneath. The animation begins after two painted frames
-// so a busy mobile browser cannot consume the opening beats before they are
-// visible. CSS owns the sequence; this component only handles setup and
-// cleanup.
-
 import * as React from "react";
 
 const DESKTOP_FALLBACK_MS = 4100;

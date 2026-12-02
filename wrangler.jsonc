@@ -1,7 +1,3 @@
-// Cloudflare Workers, through the OpenNext adapter. `npm run deploy` builds
-// and uploads; Workers Builds runs the same from GitHub. The Worker name in
-// the Cloudflare dashboard has to match `name` here. worker.ts wraps the
-// entry OpenNext generates.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "kuas-meda",
@@ -14,11 +10,7 @@
   },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "kuas-meda" }],
   "images": { "binding": "IMAGES" },
-  // Payment reconciliation (worker.ts `scheduled`).
   "triggers": { "crons": ["*/10 * * * *"] },
-  // Variables are set in the dashboard. Without this, every deploy would
-  // delete the ones that are not secrets.
   "keep_vars": true,
-  // console.error from the app shows up under the Worker's Logs tab.
   "observability": { "enabled": true }
 }

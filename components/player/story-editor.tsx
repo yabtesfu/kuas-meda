@@ -1,16 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// The story editor: pick a photo, dress it, share it.
-//
-// The photo fills a 9:16 stage. On top of it the player can drop text in six
-// ink colors, icon stickers, and a location pill that either reads the phone's
-// position or searches by name (both through OpenStreetMap's free geocoder).
-// Every layer drags anywhere with one pointer. Share flattens the stage onto a
-// 1080x1920 canvas and posts it through the same action stories always used,
-// so nothing downstream changes.
-// ---------------------------------------------------------------------------
-
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {

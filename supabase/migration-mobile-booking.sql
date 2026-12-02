@@ -1,18 +1,3 @@
--- Booking from the phone app (2026-11-28). Run in the Supabase SQL editor
--- after migration-payments.sql; safe to run again.
---
--- The website booked by inserting a pending row, with the field's status
--- checked only in TypeScript. The app talks to the database directly, so the
--- rule moves here:
---   * book_slot(slot): a player requests a slot alone. The slot is locked, the
---     slot and its field must be open, the slot must not have started, and a
---     second live request for it fails as "slot not available".
---   * cancel_my_booking(booking): the player withdraws their own request while
---     it is still pending, unpaid and has no payment in flight. An approved or
---     paid booking goes through the operator.
---   * the insert policy "bookings: player books alone" also requires an open
---     field, so a direct insert cannot skip the check.
-
 create or replace function public.book_slot(slot uuid)
 returns uuid
 language plpgsql

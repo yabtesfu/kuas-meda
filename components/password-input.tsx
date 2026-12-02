@@ -8,15 +8,6 @@ import { PASSWORD_RULES } from "@/lib/auth/password-policy";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-/**
- * A password field with the show/hide eye on the label bar (left side, right
- * beside the label) and an optional live policy checklist beneath it.
- *
- * The eye is a toggle: one press shows the password, the next hides it again.
- * It is kept OUT of the tab order so tabbing goes label-input-next-field, and
- * the input keeps a real autocomplete role so password managers (iPhone,
- * Google, browsers) offer to save and autofill.
- */
 export function PasswordInput({
   id,
   label,

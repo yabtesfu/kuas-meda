@@ -1,8 +1,4 @@
 \set ON_ERROR_STOP on
--- An operator moves a booking on their own field through set_booking_status(),
--- along a fixed set of steps; a direct update is held to the same steps, a
--- played or no show mark waits for the hour to start, and a player's
--- reliability is the share of their finished solo bookings they showed up for.
 
 select test.ok(exists (select 1 from pg_enum e join pg_type t on t.oid = e.enumtypid
   where t.typname = 'booking_status' and e.enumlabel = 'no_show'), 'booking_status has no_show');

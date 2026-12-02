@@ -10,11 +10,6 @@ import { LogoutButton } from "@/components/logout-button";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/lib/i18n";
 
-/**
- * The TOTP prompt behind requireRole("admin")'s AAL2 redirect. Verifying
- * upgrades the session to AAL2, after which the server lets the console
- * render again.
- */
 export default function AdminVerifyClient() {
   const t = useT();
   const router = useRouter();

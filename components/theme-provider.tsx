@@ -1,9 +1,5 @@
 "use client";
 
-// Light / dark theme applied as a `.dark` class on <html>. layout.tsx renders
-// THEME_SCRIPT inline to set the class before hydration (no flash); this
-// provider keeps it reactive and persists the choice.
-
 import * as React from "react";
 
 export type Theme = "light" | "dark";

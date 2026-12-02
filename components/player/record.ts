@@ -1,6 +1,3 @@
-// Folds of the match history that the Matches sheets and the profile's record,
-// stats and clubs tabs all read.
-
 import type { MatchRow } from "@/lib/data/player";
 
 export interface FieldPlayed {

@@ -1,10 +1,5 @@
 "use client";
 
-// A client boundary around KmMap so the field page (a Server Component) can
-// show the map without importing Leaflet on the server - `ssr: false` is only
-// legal inside a client component, and Leaflet reaches for `window` the moment
-// it is imported.
-
 import dynamic from "next/dynamic";
 import type { MapField } from "./km-map";
 

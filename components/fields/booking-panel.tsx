@@ -1,22 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// BookingPanel - the "Book a slot" rail on a field page.
-//
-// A month calendar showing how many slots are open on each of the next seven
-// days, and the slot list for whichever day is selected. Requesting a slot
-// posts to the `bookSlot` server action, which files a pending booking for the
-// operator to approve; the row flips to "Requested" as soon as that succeeds.
-//
-// Row-level security only ever hands a player `available` slots, so a day with
-// no rows means nothing is open - not that the operator published nothing.
-// The copy is worded accordingly.
-//
-// Inside the console the panel takes the Field detail template's shape: a day
-// strip, the day's slots as rows with a fill ring (a group's seats taken, or
-// full once booked), the picked row in pitch green and one Request button.
-// ---------------------------------------------------------------------------
-
 import { useActionState, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";

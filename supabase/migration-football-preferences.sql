@@ -1,15 +1,3 @@
--- ===========================================================================
--- Football preferences and positions (supabase/migration-football-preferences.sql)
--- ---------------------------------------------------------------------------
--- What a player plays, and where and when they like to play, so the match
--- score can weigh position, time and place; and the positions an open group
--- still needs. Positions are public (they show under a player's name);
--- preferences are private to the player. Safe to run more than once.
--- ===========================================================================
-
--- A player's positions. The live database already has preferred_position,
--- which "if not exists" keeps; the check judges new writes only (not valid),
--- so an older value never blocks the migration.
 alter table public.profiles add column if not exists preferred_position text;
 alter table public.profiles add column if not exists secondary_position text;
 

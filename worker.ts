@@ -1,8 +1,3 @@
-// The Worker entry. It wraps the one OpenNext generates so resized images
-// are kept: OpenNext runs every /_next/image request through the IMAGES
-// binding again (half a second or more each) and sends photos from public/
-// with no Cache-Control, so nothing ever reused them.
-
 // @ts-ignore .open-next/worker.js exists only after `opennextjs-cloudflare build`
 import { default as handler } from "./.open-next/worker.js";
 

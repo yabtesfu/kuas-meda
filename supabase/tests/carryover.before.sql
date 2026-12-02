@@ -1,7 +1,4 @@
 \set ON_ERROR_STOP on
--- Old style data, loaded before the lasting groups migration runs: groups
--- tied to one slot, statuses open, completed and cancelled, a rating, and a
--- player in two open groups (allowed then).
 
 do $$
 declare

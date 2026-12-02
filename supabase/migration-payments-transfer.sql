@@ -1,13 +1,3 @@
--- Bank transfers checked against the bank's own receipt (CBE and Telebirr).
--- Run after supabase/migration-payments-payo-2.sql. Safe to run again.
---
--- The player sends the money to Kuas Meda's account and hands in the receipt
--- link, transaction number or the receipt's QR code. The server asks the
--- bank for that receipt and records what it said here. A receipt the bank
--- confirmed for the right account and amount pays at once; one the bank
--- could not be asked about waits for an admin. One bank transaction pays
--- once, whoever hands it in.
-
 do $$
 begin
   if to_regprocedure('public.apply_payment_result(text, text, text, text, bigint, text, text)') is null then

@@ -1,13 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// The banner studio. Opening it shows the current cover large with three
-// choices: Edit, Change, Delete. Edit is LinkedIn's image editor in miniature:
-// drag to reposition inside the frame, zoom, straighten, quarter turns and
-// flips, a few filters, and brightness and contrast. Save redraws the frame
-// at 2400 by 750 and hands back a WebP for the usual cover upload.
-// ---------------------------------------------------------------------------
-
 import { useEffect, useRef, useState } from "react";
 import {
   Check,

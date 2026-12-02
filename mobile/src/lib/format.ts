@@ -1,5 +1,3 @@
-// Addis Ababa is UTC+3 all year, so wall clock dates are computed by offset
-// rather than through Intl time zones, which Hermes does not fully support.
 const ADDIS_OFFSET_MS = 3 * 60 * 60 * 1000;
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

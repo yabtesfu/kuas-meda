@@ -4,8 +4,6 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n";
 
-// What a browser throws when a page's scripts are gone: a tab opened before
-// a deploy asks for files the new build no longer has.
 const STALE_BUILD = /ChunkLoadError|Loading (CSS )?chunk|dynamically imported module|Importing a module script failed/i;
 const RELOADED_AT = "km-stale-reload";
 

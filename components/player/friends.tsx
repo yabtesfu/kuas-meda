@@ -1,8 +1,5 @@
 "use client";
 
-// The friend rows and the player search, shared by the Friends page, the
-// profile's Friends tab and the Find groups search.
-
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { Loader2, Search, X } from "lucide-react";

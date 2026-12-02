@@ -6,18 +6,6 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
 
-/**
- * Google Maps for a field location.
- *
- * We geocode by the field's real place name / address (`query`) rather than raw
- * coordinates, so the pin lands on the actual landmark Google knows (e.g. "Bole
- * Medhanialem, Addis Ababa") instead of an approximate lat/lng. Coordinates are
- * used only as a fallback when no place text is available.
- *
- * By default this uses Google's keyless embed (`output=embed`) so the demo
- * shows a real, interactive Google map with a pin without any API key. Set
- * NEXT_PUBLIC_GOOGLE_MAPS_API_KEY to upgrade to the official Maps Embed API.
- */
 export function FieldMap({
   latitude,
   longitude,

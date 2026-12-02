@@ -1,12 +1,3 @@
--- ===========================================================================
--- Kuas Meda - RLS hardening for groups, members, bookings, and ratings
---
--- Apply this migration to databases that already run supabase/schema.sql.
--- The same functions, triggers, and policies also live in schema.sql so fresh
--- databases receive the hardened rules without applying this file separately.
--- Every object below is replaced idempotently.
--- ===========================================================================
-
 -- --- Guard immutable group-member columns ---------------------------------
 -- SECURITY INVOKER on purpose: is_service_role() must inspect the real caller.
 create or replace function public.enforce_member_columns()

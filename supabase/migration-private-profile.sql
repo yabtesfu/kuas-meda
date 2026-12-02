@@ -1,19 +1,3 @@
--- ===========================================================================
--- Kuas Meda: ban details, account status and the username clock stay private
--- (2026-11-08)
--- ---------------------------------------------------------------------------
--- profiles is readable by every signed in user, so whether someone is banned,
--- why, by whom, and when they last changed their username were readable by
--- everyone. They move to profile_private: the person and platform admins read
--- it, only admins write it, and every ban check reads it through
--- is_banned(), is_approved_operator() and account_is_active(). The username
--- clock is kept by the database: a change stamps it, and a second change
--- within 15 days is refused ("username cooldown").
---
--- Run after the code that reads profile_private is deployed. Idempotent:
--- safe to run again.
--- ===========================================================================
-
 create table if not exists profile_private (
   id uuid primary key references profiles(id) on delete cascade,
   account_status account_status not null default 'active',

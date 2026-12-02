@@ -1,11 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// A group's page in the player console: the head, then Overview, Matches,
-// Chat and (for the owner and admins) Requests. The tab lives in ?tab= so a
-// bell row or a toast can open the right one.
-// ---------------------------------------------------------------------------
-
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";

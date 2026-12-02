@@ -8,13 +8,6 @@ import { LogoIntro } from "@/components/logo-intro";
 import { ThemeProvider, THEME_SCRIPT } from "@/components/theme-provider";
 import { AuthProvider } from "@/lib/auth";
 
-// Three Latin faces, each with one job. Space Grotesk carries every piece of
-// running text (nav, body, cards, footer). Anton is the uppercase editorial
-// tier. Inter exists for one reason: the brand sets every button in weight 900,
-// and Space Grotesk stops at 700, so asking it for 900 clamps rather than
-// getting heavier. No `weight` array on the two variable faces, on purpose,
-// which is what makes next/font serve the variable file and buy the whole
-// range for one download.
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-sans",

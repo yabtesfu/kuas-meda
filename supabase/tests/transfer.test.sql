@@ -1,9 +1,4 @@
 \set ON_ERROR_STOP on
--- Bank transfers checked against the bank's receipt: only the service role
--- records what the bank said, one bank transaction pays once, money above
--- the price is owed back, and a receipt the server could not check waits for
--- an admin, who approves it with the amount read on the bank's page or
--- refuses it with a reason.
 
 select test.operator('Transfer Operator') as op \gset
 select test.player('Transfer Alice') as alice \gset

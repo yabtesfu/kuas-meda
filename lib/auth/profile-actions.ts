@@ -6,20 +6,6 @@ import { savePhone } from "@/lib/data/contacts";
 import { sendWelcomeEmail } from "@/lib/email/welcome";
 import type { UserRole } from "@/types/database";
 
-/**
- * Cross-device fallback for account setup.
- *
- * When the confirmation link is opened in a different browser than signup, the
- * PKCE verifier isn't present, so /auth/callback can't run and the profile row
- * isn't created there. The email is still confirmed, so the user's next sign-in
- * lands here to create the profile from their signup metadata.
- *
- * This mirrors the callback exactly, including the welcome email: because the
- * upsert ignores duplicates, a row comes back only on the FIRST insert, so the
- * welcome fires exactly once per account no matter which path creates the row.
- * It runs entirely server-side and only ever emails the *signed-in* user's own
- * address, so it can't be used to send mail to anyone else.
- */
 export async function ensureProfileForCurrentUser(): Promise<{ ok: boolean }> {
   const supabase = await createClient();
   if (!supabase) return { ok: false };

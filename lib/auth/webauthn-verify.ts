@@ -2,17 +2,6 @@ import "server-only";
 
 import { createHash, createPublicKey, verify as cryptoVerify } from "node:crypto";
 
-/**
- * Minimal WebAuthn ceremony verification, dependency-free on purpose (the
- * repo adds no npm packages for this).
- *
- * Registration accepts the credential like every consumer passkey deployment
- * does (attestation "none": the attestation statement is not chained to a
- * vendor CA), but everything that matters for LOGIN security is enforced
- * here: challenge, origin, RP ID hash, user-presence/verification flags, and
- * on every assertion a real signature check against the stored public key.
- */
-
 // --- CBOR (the subset WebAuthn uses: uint, bytes, text, array, map, neg) ---
 type Cbor = number | string | Uint8Array | Cbor[] | Map<number | string, Cbor>;
 

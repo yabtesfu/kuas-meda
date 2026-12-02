@@ -1,9 +1,4 @@
 \set ON_ERROR_STOP on
--- Online payments: one payment per booking or due, provider attempts under
--- it, a fixed set of transitions, and only the service role applies a
--- provider's answer. A slot being paid for is held. A replayed webhook
--- changes nothing, and money that moved is corrected by a recorded refund,
--- never by a flag.
 
 select test.ok(exists (select 1 from pg_enum e join pg_type t on t.oid = e.enumtypid
   where t.typname = 'booking_status' and e.enumlabel = 'held'), 'booking_status has held');

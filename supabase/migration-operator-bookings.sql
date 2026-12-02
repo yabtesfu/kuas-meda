@@ -1,20 +1,3 @@
--- Operator booking steps (2026-11-28). Run in the Supabase SQL editor after
--- migration-mobile-booking.sql; safe to run again.
---
--- A booking's status changed by plain update with no rules, and a no show
--- could not be recorded at all. This file:
---   * adds the no_show booking status;
---   * holds every direct update (website or app) to the allowed steps:
---     pending to approved or cancelled, approved to completed, no_show or
---     cancelled. Database functions are trusted and pass;
---   * adds set_booking_status(booking, next) for the field's operator or an
---     admin: approving books the slot, cancelling frees it if the hour has not
---     started, completed and no_show wait for the hour to start, and only an
---     admin turns a no show into played or back;
---   * keeps profiles.reliability_score in step: the share of the player's
---     finished solo bookings (completed or no_show) they showed up for, 100
---     while there are none.
-
 alter type public.booking_status add value if not exists 'no_show';
 
 create or replace function public.bookings_transition()

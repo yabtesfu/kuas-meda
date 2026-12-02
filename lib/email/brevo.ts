@@ -1,13 +1,5 @@
 import "server-only";
 
-/**
- * Sends one transactional email through Brevo's HTTP API. The SMTP relay that
- * Supabase Auth uses is the same account, but a Cloudflare Worker cannot open
- * an SMTP connection, so the app posts to the API instead. Never throws: it
- * returns false when the key is not set (local dev) or Brevo refuses, so a
- * caller decides what a missed email means. `tag` names the email in the
- * logs. The message itself is never logged.
- */
 export async function sendEmail({
   tag,
   to,

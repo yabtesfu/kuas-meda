@@ -1,14 +1,3 @@
-/**
- * Pure date helpers for the operator console (dashboard mini calendar and the
- * full Calendar page). No "use client" or "server-only" so both sides can use
- * them.
- *
- * Every date in the product is a `yyyy-mm-dd` key in Addis Ababa wall clock
- * time. All arithmetic here runs on UTC midnight of that key, so the calendar
- * date never drifts whichever runtime time zone the code happens to run in
- * (a UTC server during SSR, a UTC+3 phone in the browser).
- */
-
 export const WEEKDAYS: { en: string; }[] = [
   { en: "Mon", },
   { en: "Tue", },

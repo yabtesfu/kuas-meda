@@ -1,8 +1,3 @@
-// ---------------------------------------------------------------------------
-// Kuas Meda - shared domain & database types
-// These mirror the Supabase SQL schema (see supabase/schema.sql) exactly.
-// ---------------------------------------------------------------------------
-
 export type UserRole = "player" | "field_operator" | "admin";
 export type SkillLevel = "beginner" | "intermediate" | "advanced" | "mixed";
 export const FIELD_TYPES = [

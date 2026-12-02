@@ -7,18 +7,6 @@ import { usernameFromName } from "@/lib/auth/username-shared";
 import { sendWelcomeEmail } from "@/lib/email/welcome";
 import type { UserRole } from "@/types/database";
 
-/**
- * Auth callback: the link in a confirmation email lands here with a
- * `token_hash`, and the way back from Google lands here with a `code`.
- *
- * 1. Turn whichever one arrived into a session (sets the auth cookies). The
- *    email links carry a token hash rather than a PKCE code on purpose: a
- *    code can only be exchanged by the browser that started the signup, and
- *    people open their email on a phone or in another window all the time.
- * 2. Create the user's profile row explicitly (upsert, ignore-if-exists) from
- *    the metadata captured at signup, the DB trigger was removed on purpose.
- * 3. Redirect to the role's dashboard (or a safe `next` path).
- */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");

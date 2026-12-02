@@ -9,11 +9,6 @@ import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
 import type { FieldImage } from "@/types/database";
 
-/**
- * Photo gallery for a field: one large image with thumbnails underneath, and
- * a tap on the large one opens the full screen lightbox to look closer.
- * Falls back to the card image alone when a field has no gallery yet.
- */
 export function FieldGallery({
   name,
   cover,

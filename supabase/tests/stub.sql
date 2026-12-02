@@ -1,7 +1,3 @@
--- The parts of a Supabase project that schema.sql expects but plain
--- Postgres lacks: the API roles, auth.users and auth.uid(), the extensions
--- and cron schemas, and the realtime publication.
-
 do $$ begin create role anon nologin; exception when duplicate_object then null; end $$;
 do $$ begin create role authenticated nologin; exception when duplicate_object then null; end $$;
 do $$ begin create role service_role nologin bypassrls; exception when duplicate_object then null; end $$;

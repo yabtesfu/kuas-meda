@@ -1,14 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// AvatarCropModal - pick which part of the photo becomes the profile picture.
-//
-// The image sits under a fixed circular window: drag to pan, use the slider
-// (or mouse wheel) to zoom, then Apply renders exactly what's inside the
-// circle to a 512x512 JPEG and hands it back as a File for upload. No
-// dependencies - one pointer handler, one canvas draw.
-// ---------------------------------------------------------------------------
-
 import { useEffect, useRef, useState } from "react";
 import { Check, Loader2, X, ZoomIn } from "lucide-react";
 import { Button } from "@/components/ui/button";

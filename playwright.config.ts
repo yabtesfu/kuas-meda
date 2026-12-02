@@ -1,11 +1,5 @@
 import { defineConfig } from "@playwright/test";
 
-/**
- * Layout checks against the Worker build. `npm run test:overflow` builds and
- * serves its own isolated preview. A
- * separately started server must use fictional test data (see docs/TESTING.md).
- * Browsers come from `npx playwright install webkit chromium` once.
- */
 if (process.env.CI && process.env.KUAS_ALLOW_CI_TESTS !== "1") {
   throw new Error("Tests run locally. CI requires explicit user authorization and KUAS_ALLOW_CI_TESTS=1.");
 }

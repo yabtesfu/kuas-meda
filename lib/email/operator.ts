@@ -2,14 +2,6 @@ import "server-only";
 
 import { sendEmail } from "./brevo";
 
-/**
- * The two emails an admin's "Add a field operator" form sends: the login for a
- * freshly created operator, and a note to a player who was promoted. Same
- * shell as the Auth templates in supabase/email-templates, built here because
- * the values are per operator. Both return whether the email went out, so the
- * form can tell the admin to pass the login on by hand when it did not.
- */
-
 // A trusted base, never the request's origin (see lib/email/welcome.ts).
 const SITE =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||

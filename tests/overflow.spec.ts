@@ -1,17 +1,5 @@
 import { test, expect, devices, type Browser } from "@playwright/test";
-
-/**
- * No public route may be wider than the viewport, on real WebKit and on
- * Chromium, at phone, tablet and desktop widths, in portrait and landscape.
- * iOS grows its layout viewport to the document's width, so even a block
- * that only waits off screen to slide in shows up as blank space on pinch.
- * The check runs right after load, before any scroll entrance has played,
- * and again after scrolling the page through.
- */
 const PUBLIC_ROUTES = ["/", "/about", "/fields", "/login", "/signup", "/forgot-password", "/support", "/terms", "/privacy"];
-// Console sessions use fictional accounts on an isolated local app. Keep the
-// saved session in tests/.auth/ and set STORAGE_STATE to it (see docs/TESTING.md).
-// MOCK_ROLE lets a build with a mock session cover the other consoles.
 const PLAYER_ROUTES = ["/dashboard/player", "/dashboard/player/matches", "/dashboard/player/payments", "/applications", "/messages", "/profile", "/groups", "/support", "/about"];
 const OPERATOR_ROUTES = ["/dashboard/operator", "/dashboard/operator/calendar", "/dashboard/operator/groups", "/dashboard/operator/reports", "/dashboard/operator/profile", "/dashboard/operator/support", "/dashboard/operator/about"];
 const ADMIN_ROUTES = ["/dashboard/admin", "/dashboard/admin/fields", "/dashboard/admin/operators", "/dashboard/admin/users", "/dashboard/admin/reports", "/dashboard/admin/activity", "/dashboard/admin/profile", "/dashboard/admin/about"];
@@ -29,8 +17,6 @@ const SIZES: [number, number][] = [
 
 const iphone = devices["iPhone 13"];
 
-// Runs in the page: the document overflow and the unclipped elements past the
-// viewport, so a failure names the culprit instead of a number.
 function measure() {
   const vw = document.documentElement.clientWidth;
   const over = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - vw;
@@ -84,7 +70,6 @@ for (const route of ROUTES) {
       const page = await context.newPage();
       await page.goto(`${baseURL}${route}`, { waitUntil: "load" });
       await page.waitForTimeout(400);
-      // A page measured without its stylesheet says nothing about layout.
       if ((await page.evaluate(() => document.styleSheets.length)) === 0) {
         await page.reload({ waitUntil: "load" });
         await page.waitForTimeout(400);

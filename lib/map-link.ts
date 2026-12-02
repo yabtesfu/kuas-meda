@@ -1,10 +1,3 @@
-/**
- * Pulls a pinned coordinate out of a pasted map link (or bare "lat, lng").
- * Shared by the admin form (instant client-side parse) and the server action
- * that expands shortened links (maps.app.goo.gl etc.), so both sides agree on
- * what counts as a location.
- */
-
 import type { SubCity } from "@/types/database";
 
 export type MapPoint = { lat: number; lng: number };

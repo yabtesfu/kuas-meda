@@ -1,15 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// Kuas Meda - client auth
-//
-// A real Supabase-backed session for Client Components. Exposes the same
-// `useSession()` shape the app already consumed from the demo layer
-// ({ user: { id, full_name, role }, loading }), so consumers didn't change, 
-// only what's underneath did. Server Components should use lib/auth/get-user
-// and lib/auth/require-role instead of this.
-// ---------------------------------------------------------------------------
-
 import * as React from "react";
 import type { UserRole } from "@/types/database";
 import { createClient } from "@/lib/supabase/client";

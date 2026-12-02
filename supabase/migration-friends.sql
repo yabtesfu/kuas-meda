@@ -1,16 +1,3 @@
--- ---------------------------------------------------------------------------
--- Friend search and notifications. Idempotent: run it in the Supabase SQL
--- editor on the live project; schema.sql carries the same block for fresh
--- databases.
---
---   * search_players() finds players by name or @username with spelling
---     mistakes (pg_trgm), returns public columns only, and says where the
---     caller stands with each one
---   * notifications holds what a player's bell shows; the database writes
---     the rows from friendships, a player reads only their own and may only
---     mark them read, and realtime delivers inserts to the open app
--- ---------------------------------------------------------------------------
-
 create extension if not exists pg_trgm with schema extensions;
 
 -- --- search ----------------------------------------------------------------

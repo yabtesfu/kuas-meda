@@ -1,27 +1,3 @@
--- ===========================================================================
--- Payments for Payo, file 2 of 2. Run supabase/migration-payments-payo-1.sql
--- first.
---
--- A payment is now one obligation (a booking or a monthly due) and each
--- provider checkout is an attempt under it, so a player who retries still has
--- one payment. Statuses are the app's own (created, pending, under_review,
--- paid, failed, expired, cancelled, refunded, partially_refunded); each
--- provider adapter maps its states onto them. Payo sends money to one
--- merchant account and has no refund API, so refunds are recorded by an admin
--- in payment_refunds, and a field takes online payment when its operator has
--- agreed how they are paid out (operator_payout_accounts, provider payo or
--- chapa).
---
--- A slot being paid for is held: its booking is 'held' and the slot reads
--- booked, so nobody else sees it open and the operator cannot approve it. A
--- receipt waiting for Payo's human review keeps the hold for up to 24 hours.
---
--- Signed in users (operators and admins included) cannot change a booking's
--- or a due's payment state while a payment is open, nor once money arrived
--- online, nor set a booking refunded; only the functions below do that.
--- Idempotent: safe to run again.
--- ===========================================================================
-
 do $$
 begin
   if not exists (select 1 from pg_enum e join pg_type t on t.oid = e.enumtypid

@@ -3,12 +3,6 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { BookingWithRelations, Field } from "@/types/database";
 
-/**
- * Bookings connected to an operator's own fields, with field/slot/group
- * embedded. RLS also limits bookings to the operator's fields, but we scope by
- * the operator's field ids so the operator's own bookings as a player (made on
- * other people's fields) don't leak into this list.
- */
 export async function getBookingsForOperator(
   operatorId: string,
 ): Promise<BookingWithRelations[]> {

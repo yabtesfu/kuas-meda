@@ -1,14 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// ChangeEmailModal - the "Change email" dialog off the Edit profile screen.
-//
-// Two beats: the new address plus proof it is really them (their password,
-// and the authenticator code when the account has one enrolled), then a
-// confirmation notice. Nothing switches here; Supabase mails a link and the
-// sign in email moves only after it is clicked from the new inbox.
-// ---------------------------------------------------------------------------
-
 import { useEffect, useState, useTransition } from "react";
 import { Loader2, MailCheck, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";

@@ -1,15 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import type { Notification, Profile, SupportRequest } from "@/types/database";
 
-/**
- * What lands in a console bell.
- *
- * Admin: the three places work arrives from, the public support form, the
- * operator roster, and disputes filed by players or operators.
- *
- * Field operator: booking requests on their pitches, new groups forming on
- * them, and the admin's rulings on what they escalated.
- */
 export type AdminNotificationKind =
   | "support"
   | "operator"

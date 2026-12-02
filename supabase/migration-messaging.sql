@@ -1,19 +1,3 @@
--- ---------------------------------------------------------------------------
--- Friends and messaging. Idempotent: run it in the Supabase SQL editor on the
--- live project; schema.sql carries the same block for fresh databases.
---
--- Who may talk to whom is decided in the database, never in the app:
---   * a direct chat opens only through open_direct_conversation(), which
---     refuses unless the two players are friends, share an active squad, or
---     one has applied to a group the other organizes
---   * a squad chat opens only through open_group_conversation(), for the
---     organizer and active members, and membership follows group_members
---   * every read and write on conversations and messages is gated by
---     conversation membership through RLS
---   * messages are immutable, capped at 2,000 characters, refused from
---     banned accounts and from anyone sending more than 30 in a minute
--- ---------------------------------------------------------------------------
-
 do $$ begin
   create type friendship_status as enum ('pending', 'accepted');
 exception when duplicate_object then null; end $$;

@@ -1,17 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// ProfileStories - Instagram/Telegram-style stories on the owner's profile
-// dashboard, plus permanent highlights.
-//
-// Two ringed rows: green-ringed stories that live for 24 hours, and
-// amber-ringed HIGHLIGHTS that stay on the profile forever. "+ Add story"
-// opens a composer (photo + optional caption, previewed before posting, with
-// a "keep as highlight" switch). Tiles open a fullscreen viewer with
-// per-story progress bars, 5s auto-advance, tap/arrow navigation, a star
-// button to promote/demote a highlight, and delete.
-// ---------------------------------------------------------------------------
-
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {

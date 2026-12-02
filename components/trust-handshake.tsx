@@ -1,11 +1,3 @@
-// The "Built on trust" handshake, drawn by the user's kuas-meda-built-on-trust
-// template: two arms, a green kit and a black one with a white sweatband,
-// dap with a fist bump, then lock into a handshake and pump twice, a 6.4s
-// loop in CSS on these groups. The paths are copied from the template as
-// they are; the contact distances in the keyframes are tuned to them. The
-// pitch, its markings and the outlined word take their colours from the
-// module per theme (CSS outranks the presentation attributes kept here).
-
 import type { CSSProperties } from "react";
 import s from "./trust-handshake.module.css";
 

@@ -1,21 +1,3 @@
--- ===========================================================================
--- Kuas Meda: the network page (2026-11-08)
--- ---------------------------------------------------------------------------
--- Four reads for "My network", each a security definer function that checks
--- the caller itself and returns public columns only:
---   * suggest_players(): people you may know, from mutual friends, matches
---     and groups played together, and the sub cities you play in;
---   * network_groups(): groups your friends are in, recruiting groups in
---     your area, and groups you left;
---   * network_events(): upcoming matches that still need players, in your
---     area or in your friends' groups;
---   * find_player_by_contact(): a player whose exact phone number or email
---     you already have, unless they turned that off (profiles.find_by_contact),
---     capped at 20 lookups an hour so nobody can walk through numbers.
--- A player's areas are the sub cities of the fields of the groups they are or
--- were in and of the fields they booked. Idempotent: safe to run again.
--- ===========================================================================
-
 alter table profiles add column if not exists find_by_contact boolean not null default true;
 
 -- Who looked up whom, only for the hourly cap. No policies: definer use only.

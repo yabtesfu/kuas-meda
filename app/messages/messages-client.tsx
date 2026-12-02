@@ -1,14 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// Messages: one two pane card after Messages.dc.html (2026-11-28), the
-// conversation list (a search over names and last messages, and All, Groups
-// and Direct chips) beside the open thread on desktop, one or the other on a
-// phone. New messages arrive over Supabase Realtime, which
-// hands each browser only the rows its session may read, and the list
-// refreshes on any insert so unread counts and previews stay current.
-// ---------------------------------------------------------------------------
-
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";

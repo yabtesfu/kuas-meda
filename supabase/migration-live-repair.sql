@@ -1,16 +1,3 @@
--- ===========================================================================
--- Kuas Meda: bring the live database in line with schema.sql (2026-11-08)
--- ---------------------------------------------------------------------------
--- A check of the live catalog against schema.sql found what never reached
--- it: migration-rls-hardening.sql (c048e18) did not finish there, and the
--- stories highlight column from migration-profile-stories.sql is missing.
--- Rerunning those old files would overwrite newer rules from the lasting
--- groups migration, so this file applies only the missing pieces.
--- Idempotent: safe to run again.
--- ===========================================================================
-
--- Players no longer seat themselves in a group; joining goes through an
--- accepted application or invite (respond_to_application, respond_to_invite).
 drop policy if exists "members: player joins self" on group_members;
 drop policy if exists "members: removal by self, captain, operator or admin" on group_members;
 

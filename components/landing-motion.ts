@@ -1,8 +1,3 @@
-/**
- * Where an element's middle sits against the screen's: 1 at the bottom edge,
- * 0 centred, -1 at the top edge, clamped. Measured from layout rather than the
- * element's own box, so a transform written from it never feeds back.
- */
 export function screenSpot(el: HTMLElement) {
   const top = (el.offsetParent?.getBoundingClientRect().top ?? 0) + el.offsetTop;
   const half = window.innerHeight / 2;

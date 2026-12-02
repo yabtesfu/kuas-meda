@@ -1,11 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-// Phone numbers live in profile_contacts (supabase/migration-private-contacts.sql),
-// not on profiles. The database decides who may read one: the person,
-// platform admins, friends, and the owner and admins of their group. A read
-// that is not allowed simply returns no row. Until that migration has run the
-// table is missing, and these helpers return nothing rather than fail.
-
 /** The phone numbers the caller may read, by profile id. */
 export async function getPhones(
   supabase: SupabaseClient,

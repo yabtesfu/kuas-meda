@@ -1,20 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// The two bare story surfaces, no card chrome around either.
-//
-// StoryRail is the overview's right hand column: a plus ring that goes
-// straight to the picker and into the editor, then the live stories.
-//
-// AddStoryBadge is the plus on the profile photo that posts a story.
-//
-// HighlightsRow is the profile's row under the stats (shown only when it has
-// reels or live stories), Instagram's shape: New
-// opens a name prompt and then the owner's whole story archive to choose
-// from; each named reel stands as a circle with its cover and name, and live
-// stories follow. Viewing reuses the story viewer that already existed.
-// ---------------------------------------------------------------------------
-
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Loader2, Plus, X } from "lucide-react";

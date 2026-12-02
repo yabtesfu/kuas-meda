@@ -2,11 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/**
- * Animates an integer from 0 to `value` the first time it renders (and again
- * whenever `value` changes). Respects prefers-reduced-motion by jumping
- * straight to the final number.
- */
 export function CountUp({ value, duration = 900 }: { value: number; duration?: number }) {
   const [shown, setShown] = useState(0);
   const rafRef = useRef(0);

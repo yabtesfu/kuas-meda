@@ -1,18 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// Where the player is, for every page of the console. PlayerShell provides it,
-// the pill in each page head and the home's greeting row show it, and the
-// home and Browse fields measure distances from it.
-//
-// The position comes from a high accuracy watch that keeps the tightest fix,
-// with a quick network fix alongside so a phone shows something while GPS
-// warms up. It is named by reverse geocoding (OpenStreetMap's Nominatim) and
-// kept for the browser session, so moving between pages reuses it. A player
-// can instead pick a place from a real place search or a sub city, and save
-// a place, with its coordinates, for when location is off.
-// ---------------------------------------------------------------------------
-
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft,

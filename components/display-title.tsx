@@ -1,20 +1,6 @@
 import { Fragment, type ElementType } from "react";
 import { cn } from "@/lib/utils";
 
-/**
- * The Anton editorial heading, our seven brand-voice titles and nothing else.
- *
- * The signature is the dotted capital İ: CSS `text-transform: uppercase` is
- * language-sensitive, so under `lang="tr"` a lowercase "i" uppercases to U+0130
- * (İ) instead of "I". That gives us BUİLT / PİTCH / MATCHİNG for free, straight
- * from the normal sentence-case source string, no hand-typed glyphs to keep in
- * sync with the Amharic translations.
- *
- * The catch: `lang="tr"` also tells a screen reader "read this as Turkish",
- * which would mangle every English heading on the site. So the visual layer is
- * `aria-hidden` and a `sr-only` twin carries the real text in the page's own
- * language. Assistive tech hears English; eyes see the İ.
- */
 export function DisplayTitle({
   text,
   accent,

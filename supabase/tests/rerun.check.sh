@@ -1,6 +1,4 @@
 #!/bin/sh
-# Running file 2 again leaves the answers of a match played after the
-# migration alone: someone who never said In is not made In.
 set -e
 q() { docker exec -i "$NAME" psql -U postgres -d km -v ON_ERROR_STOP=1 -qtA "$@"; }
 mid=$(q <<'SQL'

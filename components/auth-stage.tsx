@@ -1,11 +1,5 @@
 import Image from "next/image";
 
-/**
- * The auth screens' stage: a washed pitch photograph with the sky and the
- * stands fading into the canvas, concentric rings behind the card, and the
- * card centred on it. The photo already carries the house wash (see
- * public/Images/hero), so nothing is filtered live.
- */
 export function AuthStage({
   children,
   wide = false,

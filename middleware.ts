@@ -1,12 +1,6 @@
 import { type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 
-/**
- * Root Next.js middleware.
- *
- * Phase 1: keep the Supabase session cookie fresh on every request.
- * Later phases hang route/role protection off this same entry point.
- */
 export async function middleware(request: NextRequest) {
   return await updateSession(request);
 }

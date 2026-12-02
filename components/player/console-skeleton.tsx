@@ -1,12 +1,3 @@
-// ---------------------------------------------------------------------------
-// Instant loading frames. Next streams these the moment a link is clicked,
-// before any data query runs, which is what makes navigation feel immediate.
-//
-// ConsoleSkeleton draws the player console's own bones (icon rail, title row, tiles)
-// for routes only a player can reach. PageGhost is the neutral version for
-// URLs guests share, where guessing at chrome would flash the wrong one.
-// ---------------------------------------------------------------------------
-
 function Ghost({
   w,
   h,

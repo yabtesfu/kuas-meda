@@ -1,9 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// The player's applications, shown as a tab inside Matches.
-// ---------------------------------------------------------------------------
-
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import {

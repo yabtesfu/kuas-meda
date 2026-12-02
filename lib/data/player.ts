@@ -5,12 +5,6 @@ import { todayInAddis } from "@/lib/fields/availability";
 import { getUnreadMessageCount } from "@/lib/data/messages";
 import type { GroupDue, GroupRole, GroupStatus, GroupWithRelations } from "@/types/database";
 
-/**
- * Everything the player console's numbers are made of - matches, groups,
- * fields, attendance, money - computed from the player's own rows. Every
- * query runs through the player's session, so RLS keeps it to their data.
- */
-
 export interface MatchRow {
   /** The match's id. */
   id: string;

@@ -1,20 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// TiltCard - premium pointer-reactive motion wrapper.
-//
-// - Follows a mouse/trackpad cursor with a subtle 3D tilt.
-// - On touch screens, bends once as it enters view and responds to a press.
-// - `rest` gives the card a slightly "crooked" resting angle that straightens
-//   as you hover, so a grid of them feels hand-placed rather than rigid.
-// - A soft glare highlight tracks the pointer.
-// - Lifts + scales a touch on hover; springs smoothly back on leave.
-// - Fully disabled under prefers-reduced-motion.
-//
-// All motion is driven through CSS custom properties (see .tilt in globals.css)
-// so the browser compositor does the work - no per-frame React re-renders.
-// ---------------------------------------------------------------------------
-
 import * as React from "react";
 import { cn } from "@/lib/utils";
 

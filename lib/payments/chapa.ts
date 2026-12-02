@@ -3,9 +3,6 @@ import "server-only";
 import type { PaymentProvider } from "./provider";
 import { chapaSignatureOk } from "./signature";
 
-// https://developer.chapa.co/integrations/accept-payments and the pages next
-// to it. Amounts go out as birr strings and come back as birr numbers. Chapa
-// knows an attempt by our reference (its tx_ref), so that is the order id.
 const API = "https://api.chapa.co/v1";
 
 const headers = () => ({

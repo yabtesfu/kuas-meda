@@ -22,8 +22,6 @@ import type { PlayerSearchHit } from "@/lib/data/messages";
 import type { ExploreGroup } from "@/lib/data/groups";
 import { POSITIONS, type GroupWithRelations, type PlayerPreferences, type Position, type Profile, type SkillLevel } from "@/types/database";
 
-// The console filters. Picks inside one group are OR, groups are AND, so
-// Weekend plus Saturday plus Evening means Saturday evening.
 const DAYS: [number, string][] = [
   [1, "Mon"], [2, "Tue"], [3, "Wed"], [4, "Thu"], [5, "Fri"], [6, "Sat"], [0, "Sun"],
 ];

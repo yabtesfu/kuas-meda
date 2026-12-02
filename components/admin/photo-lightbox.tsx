@@ -5,11 +5,6 @@ import { ChevronLeft, ChevronRight, Download, Loader2, X } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-/**
- * Full-screen gallery for a set of photos: arrows, keyboard, a filmstrip, and
- * a save button. Used for field photos, where there is usually more than one
- * shot and the admin wants to look at all of them.
- */
 export function PhotoLightbox({
   photos,
   index,

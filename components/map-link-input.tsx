@@ -1,16 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// MapLinkInput - paste a map link, get a pinned preview.
-//
-// The admin pastes a Google Maps / Apple Maps / OpenStreetMap link (or bare
-// "lat, lng"). Full links parse instantly in the browser; shortened ones
-// (maps.app.goo.gl) are expanded by the resolveMapLink server action. A found
-// location renders as an embedded map pinned on the spot, and the parsed
-// coordinates ride along as hidden latitude/longitude form fields. A link
-// that resolves to nothing shows "Location not found on map".
-// ---------------------------------------------------------------------------
-
 import { useEffect, useRef, useState } from "react";
 import { AlertCircle, Loader2, MapPin } from "lucide-react";
 import { Input } from "@/components/ui/input";

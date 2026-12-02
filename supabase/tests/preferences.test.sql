@@ -1,7 +1,4 @@
 \set ON_ERROR_STOP on
--- Football preferences are the player's own: only they read or write them.
--- Positions take known values only, and a group's positions needed are
--- known positions with whole counts.
 
 select test.player('Pref Self') as me \gset
 select test.player('Pref Other') as other \gset

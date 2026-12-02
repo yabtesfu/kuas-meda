@@ -7,10 +7,6 @@ import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n";
 import type { OperatorStatus } from "@/types/database";
 
-/**
- * What a field operator sees before an admin has approved them (or after being
- * rejected/suspended). They keep their login; the field controls stay locked.
- */
 export default function OperatorPendingNotice({
   status,
 }: {

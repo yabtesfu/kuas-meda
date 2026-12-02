@@ -1,7 +1,4 @@
 \set ON_ERROR_STOP on
--- Findings from the final review: group admins read applications, operators
--- follow the fields a group plays on, nobody removes an owner who still has
--- members, and a saved rating cannot be pointed elsewhere.
 
 select test.player('Rev Owner') as o \gset
 select test.player('Rev Admin') as a \gset

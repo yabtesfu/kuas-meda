@@ -7,11 +7,6 @@ import { getServerT } from "@/lib/i18n-server";
 import { cn, formatBirr } from "@/lib/utils";
 import styles from "./landing.module.css";
 
-/**
- * Get the app: a frosted card over a slowly drifting pitch, with the store
- * buttons, a QR code to the site and two phones showing a real field and the
- * sign in screen.
- */
 export async function LandingApp({ field }: { field: LandingField }) {
   const { t } = await getServerT();
   const times = field.slots.filter((s) => s.day === field.slots[0]?.day).slice(0, 3);

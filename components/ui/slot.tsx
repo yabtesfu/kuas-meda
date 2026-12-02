@@ -1,10 +1,5 @@
 import * as React from "react";
 
-/**
- * Minimal `asChild` slot implementation - merges the parent's props/className
- * onto its single child so we can render buttons as links, etc., without
- * pulling in the full Radix dependency.
- */
 export const Slot = React.forwardRef<
   HTMLElement,
   React.HTMLAttributes<HTMLElement> & { children?: React.ReactNode }

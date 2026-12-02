@@ -1,6 +1,4 @@
 \set ON_ERROR_STOP on
--- The group chat: events and call ups written by the database, the pinned
--- notice, a deleted group's chat, and ratings per played match.
 
 select test.player('Cy Owner') as o \gset
 select test.player('Cleo Admin') as a \gset

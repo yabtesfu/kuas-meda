@@ -1,7 +1,4 @@
 \set ON_ERROR_STOP on
--- Who reads a phone number: the person, platform admins, friends, and the
--- owner and admins of a group the person plays in. Never an operator's
--- number for players, and nobody learns who is friends with whom.
 
 select test.ok(not exists (select 1 from information_schema.columns
   where table_schema = 'public' and table_name = 'profiles' and column_name = 'phone_number'),

@@ -1,6 +1,4 @@
 \set ON_ERROR_STOP on
--- Invites, and what an acceptance does to a player's other applications and
--- invites.
 
 select test.player('Iris Owner') as o \gset
 select test.player('Ivan Friend') as fr \gset

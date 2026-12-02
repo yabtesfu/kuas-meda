@@ -1,19 +1,3 @@
-  -- ---------------------------------------------------------------------------
-  -- Application expiry, applied once. Every statement is idempotent.
-  --
-  -- A pending application to a group whose match has already been played (or
-  -- whose group was completed or cancelled) is dead: nobody can be seated for
-  -- a game that is over. Until now such rows stayed "pending" forever when the
-  -- organizer never answered. This adds an `expired` status, a sweep that
-  -- moves stale rows onto it, a trigger that refuses to seat or accept anyone
-  -- for a played match, and a pg_cron job so the sweep also runs when nobody
-  -- is looking. The app calls the sweep before it reads applications, so a
-  -- database without pg_cron still expires them on the next visit.
-  --
-  -- The same statements live in supabase/schema.sql, so a database created from
-  -- the schema already has all of this.
-  -- ---------------------------------------------------------------------------
-
   alter type application_status add value if not exists 'expired';
 
   -- Slot times are Addis Ababa wall clock, so the comparison is made there too.

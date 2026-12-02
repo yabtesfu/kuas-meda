@@ -1,8 +1,5 @@
 "use client";
 
-// Client side copy helpers. The site is English only, so t() returns its
-// text; the hook stays so every call site reads the same way.
-
 import { DEFAULT_LANG, type Lang } from "@/lib/i18n-shared";
 
 type Ctx = {

@@ -6,11 +6,6 @@ import { getFriendships } from "@/lib/data/messages";
 import { ProfileForm } from "./profile-form";
 import { PlayerProfile } from "./player-profile";
 
-/**
- * My profile. Any signed-in role may view their own profile; the read is the
- * real Supabase profile row (via requireUser), and edits go through the
- * updateProfile server action.
- */
 export default async function ProfilePage({
   searchParams,
 }: {

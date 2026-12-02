@@ -1,10 +1,5 @@
 "use client";
 
-// Player matches, from the Matches templates: the four season counters, the
-// first in pitch green, that open a sheet; the month calendar on a photograph
-// with a dot on every match day; the next match as a photo card; and the
-// match history as rows with a date block.
-
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Clock3, MapPin, Plus, ShieldCheck, Trophy, X } from "lucide-react";

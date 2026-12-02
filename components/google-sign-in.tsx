@@ -6,14 +6,6 @@ import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/lib/i18n";
 
-/**
- * "Continue with Google", for players. Supabase runs the exchange and sends
- * the browser back to /auth/callback, which creates the profile the same way
- * an email confirmation does and turns operator and admin accounts away.
- *
- * The G is Google's own mark, which their branding rules require unaltered.
- * It is the one icon in the product that is not lucide.
- */
 export function GoogleSignIn({
   next,
   disabled,

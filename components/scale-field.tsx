@@ -1,23 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// ScaleField - the matchboard's fish-scale texture, made physical.
-//
-// Touch devices (no hover) get an autonomous "ambient" mode - a virtual
-// pointer wanders the panel while it is on screen, a finger drag steers the
-// ripple directly, and a tap makes it burst from the tap point. Desktop
-// pointer behavior is unchanged. The loop still idles completely when the
-// panel is off-screen or the tab is hidden.
-//
-// The resting pattern is rasterised once into an offscreen cache; each frame
-// repaints only the patch the ripple touches, and lifted scales are stamped
-// from pre-baked sprites (punch / flat / glow / shadow) - zero path building
-// in the hot loop. Physics run on fixed 60fps steps with catch-up, so a slow
-// frame covers more ground instead of slow motion and 120Hz screens don't run
-// double speed. Colours come from CSS custom properties on the parent panel
-// and re-bake on a theme switch. Fully skipped under prefers-reduced-motion.
-// ---------------------------------------------------------------------------
-
 import { useEffect, useRef } from "react";
 
 type Scale = {

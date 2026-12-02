@@ -1,7 +1,4 @@
 #!/bin/sh
-# File 2 run before file 1, as one transaction (the way the Supabase SQL
-# editor runs it), must stop with a message that says what to do.
-# Run by supabase/tests/run.sh with $NAME and $OUT set.
 
 set -e
 docker exec "$NAME" psql -U postgres -q -c "drop database if exists km_order" -c "create database km_order" >/dev/null

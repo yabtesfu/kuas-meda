@@ -1,9 +1,5 @@
 import type { FieldStatus, UserRole } from "@/types/database";
 
-/**
- * Where each role's home dashboard lives. Single source of truth, safe to
- * import from both Server and Client Components (no "server-only"/"use client").
- */
 export function dashboardPathForRole(role: UserRole): string {
   switch (role) {
     case "field_operator":

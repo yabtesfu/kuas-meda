@@ -1,10 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import type { FriendState } from "@/lib/data/messages";
 
-// Reads for the network page. Suggestions, groups and open matches come from
-// security definer functions in supabase/migration-network.sql, which return
-// public columns only; until that file has run, `needsMigration` says so.
-
 export interface Suggestion {
   id: string;
   full_name: string;

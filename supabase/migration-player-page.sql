@@ -1,17 +1,3 @@
--- ---------------------------------------------------------------------------
--- Another player's profile page. Idempotent: run it in the Supabase SQL
--- editor on the live project; schema.sql carries the same block for fresh
--- databases.
---
---   * profiles.is_private: a player's own switch, off by default
---   * are_friends() says whether two players have an accepted friendship
---   * get_player_page() is the only read the page makes: it returns the
---     public card to any signed in active player and the rest (stories,
---     matches, ratings) only when the profile is public, the two are friends
---     or it is the caller's own. Dues, applications, payments, phone and
---     email are never in it.
--- ---------------------------------------------------------------------------
-
 alter table profiles add column if not exists is_private boolean not null default false;
 
 create or replace function public.are_friends(a uuid, b uuid)

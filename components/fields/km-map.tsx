@@ -1,23 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// KmMap - the satellite map used on the fields directory.
-//
-// Plain Leaflet rather than react-leaflet: the design only needs custom
-// divIcon pins, a popup, and a bounds fit, and driving Leaflet directly keeps
-// the map out of React's render path entirely. Panning or hovering never
-// re-renders a component.
-//
-// Two modes:
-//   mini   - a decorative square in the hero collage. Every interaction is
-//            disabled and the pin is a glowing dot.
-//   normal - price-pill pins, popups, and a scroll-wheel zoom that only arms
-//            itself after a click, so scrolling the page over the map doesn't
-//            zoom it by accident.
-//
-// Must be loaded with `ssr: false` - Leaflet touches `window` at import time.
-// ---------------------------------------------------------------------------
-
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";

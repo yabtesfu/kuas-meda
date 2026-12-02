@@ -1,7 +1,4 @@
 \set ON_ERROR_STOP on
--- Ban details, account status and the username change date are read only by
--- the person and platform admins, written only by admins, and still drive
--- every ban check.
 
 select test.ok(not exists (select 1 from information_schema.columns
   where table_schema = 'public' and table_name = 'profiles'

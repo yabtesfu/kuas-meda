@@ -13,8 +13,6 @@ import { getFieldsForBrowse } from "@/lib/data/fields";
 import { ADDIS_TZ, todayInAddis } from "@/lib/fields/availability";
 import { LANDING_FIELDS, toLandingFields } from "@/lib/landing-content";
 
-// The user's own display face, metrics rebuilt so its capitals set tight.
-// It carries A to Z only; punctuation falls through to Inter 900.
 const walpay = localFont({
   src: "./fonts/walpay-tight.woff2",
   variable: "--font-walpay",

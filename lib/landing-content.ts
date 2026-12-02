@@ -1,7 +1,3 @@
-// The landing page reads the live fields and their open hours (guests may read
-// both through the anon policies). LANDING_FIELDS mirrors
-// supabase/seed-fields.sql and stands in when Supabase is not configured.
-
 import { addDays, describeDay } from "@/lib/fields/availability";
 import type { Field, FieldSlot, FieldType } from "@/types/database";
 

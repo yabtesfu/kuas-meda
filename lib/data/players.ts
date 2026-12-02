@@ -6,12 +6,6 @@ import type { FriendState } from "@/lib/data/messages";
 import type { MatchRow } from "@/lib/data/player";
 import type { Story } from "@/types/database";
 
-/**
- * Another player's page, read through get_player_page() so the database
- * decides what the viewer may see: the card always, the rest only when the
- * profile is public, the two are friends, or it is the viewer's own.
- */
-
 export interface PlayerCard {
   id: string;
   full_name: string;

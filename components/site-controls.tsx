@@ -6,12 +6,6 @@ import { Moon, Sun } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
 
-/**
- * Flips the theme. Where the browser has view transitions, the new theme
- * spreads out from `from` over the old one, like daylight coming up; the swap
- * underneath is still one class change, and the reveal runs on the
- * compositor as a clip of two page snapshots.
- */
 export function revealTheme(from: HTMLElement, toggle: () => void) {
   if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     toggle();

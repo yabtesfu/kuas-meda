@@ -1,12 +1,4 @@
 #!/bin/sh
-# Runs the SQL tests on Postgres 16 in Docker: the Supabase stub, schema.sql
-# (without pg_cron), each migration in $MIGRATIONS twice as one transaction
-# each (the Supabase SQL editor runs a script that way), then every
-# supabase/tests/*.test.sql. Prints PASS, or the first FAIL and exits 1.
-#
-#   npm run test:sql
-#   MIGRATIONS="" npm run test:sql          # schema.sql only
-#   TESTS="membership" npm run test:sql     # one test file
 
 set -e
 cd "$(dirname "$0")/../.."

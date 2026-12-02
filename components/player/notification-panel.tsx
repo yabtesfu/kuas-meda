@@ -1,13 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// The player's bell. The chip shows how much is waiting; opening it lists the
-// rows the database wrote (friend requests, with Accept and Decline right in
-// the row, and acceptances) above the standing reminders (dues, applications,
-// unread messages). The list is fetched when the panel opens and again when
-// the shell hears a new row, so pages pass nothing but the count.
-// ---------------------------------------------------------------------------
-
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";

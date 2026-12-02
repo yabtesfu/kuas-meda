@@ -6,10 +6,6 @@ import { Button, type ButtonProps } from "@/components/ui/button";
 import { logout } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 
-/**
- * Reusable "Log out" button. Signs the user out via Supabase, then sends them
- * home and refreshes so Server Components re-render without a session.
- */
 export function LogoutButton({
   onLoggedOut,
   children,

@@ -1,27 +1,3 @@
--- ---------------------------------------------------------------------------
--- Audit log. Idempotent: run it in the Supabase SQL editor on the live
--- project; schema.sql carries the same block for fresh databases.
---
--- Every insert, update and delete on the tables that hold the platform's
--- records lands in audit_log, written by an AFTER trigger in the database, so
--- a change is recorded whichever way it arrives: the app, the SQL editor, the
--- service role key or pg_cron. The log records:
---   * who: the signed in user from the request's JWT (nobody for a guest), or
---     for a service role request the user the server names in the x-km-actor
---     header (trusted only when the JWT really is the service role); the SQL
---     editor, pg_cron, the auth server and the expiry sweep are the system
---   * what: the whole row for an insert or a delete, and for an update only
---     the columns that changed, before and after
---   * columns the database keeps in step by itself (ratings, reliability,
---     a group's player count) are left out, and an update that touched only
---     those is not logged at all
--- Only an admin can read the log, and nobody can edit or delete it through
--- the API. Messages, conversations and read markers are not audited: they
--- are private, immutable or rewritten on every read.
--- Sign ins, password and email changes happen in Supabase Auth, which keeps
--- its own log (Authentication, Logs in the dashboard).
--- ---------------------------------------------------------------------------
-
 create table if not exists audit_log (
   id bigint generated always as identity primary key,
   at timestamptz not null default now(),

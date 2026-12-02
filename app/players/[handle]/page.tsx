@@ -4,10 +4,6 @@ import { getPlayerPage } from "@/lib/data/players";
 import { getConsoleCounts } from "@/lib/data/player";
 import { PlayerPageClient } from "./player-page";
 
-/**
- * Another player's profile. The handle is a username or an account id; the
- * database decides how much of the page this viewer gets.
- */
 export default async function PlayerPage({ params }: { params: Promise<{ handle: string }> }) {
   const { user, profile } = await requireRole("player");
   const { handle } = await params;

@@ -5,12 +5,6 @@ import { Download, Loader2, Star, X } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-/**
- * Bits shared by the admin's two profile views (a user's, an operator's).
- * They started as duplicates inside the user profile; both screens show the
- * same star row and the same tap-to-enlarge avatar, so they live here once.
- */
-
 /** Five stars, filled to `score` (rounded). */
 export function Stars({
   score,

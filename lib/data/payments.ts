@@ -1,10 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import type { Payment, PaymentAttempt, PaymentReceipt, PaymentReconciliation } from "@/types/database";
 
-/**
- * Whether a field's operator takes payment online. False when the payments
- * migration has not run yet, so the page falls back to paying at the pitch.
- */
 export async function takesOnlinePayment(fieldId: string): Promise<boolean> {
   const supabase = await createClient();
   if (!supabase) return false;

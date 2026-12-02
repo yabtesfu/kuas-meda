@@ -1,14 +1,3 @@
-// ---------------------------------------------------------------------------
-// Client side image preparation, the way the big photo apps do it: scale to a
-// sane resolution in halving steps with high quality resampling, then encode
-// WebP. One oversized phone photo becomes a small, sharp upload instead of a
-// heavy original the browser later squeezes badly.
-//
-// Halving matters: a single drawImage from 4000px to 500px lets the sampler
-// skip pixels, which is exactly the mush the small avatars showed. Stepping
-// down by factors of two keeps every pixel in play at each stage.
-// ---------------------------------------------------------------------------
-
 const WEBP_QUALITY = 0.88;
 
 async function decode(file: File): Promise<ImageBitmap | HTMLImageElement> {

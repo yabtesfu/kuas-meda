@@ -1,7 +1,4 @@
 #!/bin/sh
-# A fresh database built from the full schema.sql must hold the same public
-# functions, tables, columns and policies as the one migrated in run.sh.
-# Run by supabase/tests/run.sh with $NAME and $OUT set.
 
 set -e
 

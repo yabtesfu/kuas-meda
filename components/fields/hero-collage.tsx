@@ -1,21 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// HeroCollage - the draggable pile of pieces in the fields hero.
-//
-// Seven pieces (a live calendar, two photos, a satellite square, three icon
-// chips) drift on their own sine paths. Grab any of them and it follows the
-// pointer with smoothing and tilts into the direction of travel; let go and its
-// leftover velocity plus a soft spring send it looping back to its home point.
-//
-// One rAF loop drives every piece by writing CSS custom properties, so React
-// re-renders exactly never while a piece is moving. The only React state here
-// is the calendar's, which belongs to the browser above.
-//
-// A drag must not fire the click underneath: the pointer has to travel 6px
-// before it counts as a drag, and a real drag swallows the click that follows.
-// ---------------------------------------------------------------------------
-
 import {
   useEffect,
   useRef,

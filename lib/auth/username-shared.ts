@@ -1,11 +1,3 @@
-/**
- * Username rules, shared by the signup form (live feedback) and the server
- * actions (authoritative check). Client-safe: no server imports.
- *
- * Shape: 3-20 characters, lowercase letters / digits / underscores / dots,
- * must start with a letter or digit, no consecutive or trailing dots -- the
- * same envelope Instagram and Telegram handles live in.
- */
 export const USERNAME_MIN = 3;
 export const USERNAME_MAX = 20;
 

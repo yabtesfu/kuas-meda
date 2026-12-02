@@ -1,9 +1,5 @@
 "use client";
 
-// The Football preferences tab: what the player plays and where and when they
-// like to play. The positions and skill sit on the profile; the rest is
-// private (player_preferences). All of it feeds the match score.
-
 import { useState, useTransition } from "react";
 import { Check, Loader2, X } from "lucide-react";
 import { SelectMenu } from "@/components/ui/select-menu";

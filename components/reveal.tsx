@@ -3,10 +3,6 @@
 import { type TransitionEvent, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
-/**
- * Scroll-reveal wrapper. Children fade + rise into view the first time they
- * enter the viewport. Respects prefers-reduced-motion (handled in globals.css).
- */
 export function Reveal({
   children,
   className,

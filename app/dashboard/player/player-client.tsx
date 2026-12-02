@@ -1,20 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// Player home, after the 2026-11-28 player experience reference.
-//
-// It answers four questions in order: where can I play, who can I play with,
-// what am I doing next, and what needs me. The date, the area and the
-// greeting sit over one search for fields and groups and three quick
-// actions; beside them the next match, then four rows that open in place
-// (applications, upcoming activity, bookings, payments). Below come the
-// three nearest fields with their real availability, and the open groups
-// picked for the player, each with the reasons it was picked.
-//
-// Every number is real. Distances appear once the browser knows where the
-// player is; the match score uses only what is known (see lib/match-score).
-// ---------------------------------------------------------------------------
-
 import Link from "next/link";
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
 import {

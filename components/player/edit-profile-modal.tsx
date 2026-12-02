@@ -1,16 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// EditProfileModal - the "Edit profile" dialog from the Player Profile
-// artboard: photo, cover, full name, @username (15-day cooldown), phone with a
-// dial code, a Security block for a new password, and the danger zone. Saving
-// runs updateProfile, then changePassword when a new one was typed.
-//
-// Deleting asks twice: the first press arms the button for three and a half
-// seconds and it disarms itself if nothing follows, so the row that closes an
-// account can never be reached by one stray tap.
-// ---------------------------------------------------------------------------
-
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ImagePlus, Loader2, X } from "lucide-react";

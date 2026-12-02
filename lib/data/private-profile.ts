@@ -1,12 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AccountStatus } from "@/types/database";
 
-// Account status, ban details and the username clock live in profile_private
-// (supabase/migration-private-profile.sql), which only the person and
-// platform admins can read. Until that migration has run the table is
-// missing and the values are still on profiles, so these helpers then leave
-// the rows as they are.
-
 export interface PrivateDetails {
   account_status: AccountStatus;
   ban_reason: string | null;

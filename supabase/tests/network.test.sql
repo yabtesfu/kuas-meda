@@ -1,6 +1,4 @@
 \set ON_ERROR_STOP on
--- The network page's reads: people you may know, groups around you, open
--- matches nearby, and finding someone by their exact phone or email.
 
 select test.player('Net Me') as me \gset
 select test.player('Net Friend') as f1 \gset

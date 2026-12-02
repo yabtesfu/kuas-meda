@@ -1,10 +1,3 @@
-// Bank transfer receipts: reading what the player hands in, reading what the
-// bank answers, and checking the money reached Kuas Meda. No imports, so the
-// tests load this file straight from Node.
-//
-// The bank's own record is the only proof. A screenshot, an SMS or a QR code
-// only says which receipt to ask the bank for; anyone can draw one.
-//
 // The Telebirr QR decoder and the receipt formats follow cheki
 // (github.com/1RB/cheki, MIT, Copyright (c) 2026 cheki contributors); the
 // masked account comparison follows verifier-api (github.com/Vixen878/verifier-api, MIT).

@@ -1,8 +1,3 @@
-/**
- * What an operator may raise with the admin from the "Reach the admin" page.
- * Shared by the server action (validation) and the form (options), so it has
- * no "use server" or "use client" directive.
- */
 export const REACH_ADMIN_TOPICS = [
   { value: "dispute", label: "Dispute between players", },
   { value: "ban_appeal", label: "Ban appeal", },

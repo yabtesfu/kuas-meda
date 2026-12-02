@@ -1,17 +1,3 @@
--- ---------------------------------------------------------------------------
--- Groups that last, part 2 of 2. Run supabase/migration-lasting-groups-1.sql
--- first. Idempotent: safe to run again. schema.sql carries the same blocks
--- for fresh databases.
---
---   * a group keeps its members, admins and chat across many matches until
---     its owner deletes it
---   * one active group per player; capacity is checked under a lock, so two
---     accepts cannot fill the last spot twice
---   * a member cannot leave while they owe an unpaid due in that group
---   * membership changes go through the functions below, which check the
---     caller's role in the group themselves
--- ---------------------------------------------------------------------------
-
 do $$
 begin
   if not exists (

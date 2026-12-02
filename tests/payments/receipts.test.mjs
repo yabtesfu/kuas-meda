@@ -1,10 +1,3 @@
-// Bank transfer receipts: finding the receipt in what a player pastes or
-// scans, reading CBE's and Telebirr's answers, and checking the money went to
-// Kuas Meda's account. Every reference, name and account here is made up;
-// never put a real receipt in this file.
-//
-//   npm run test:payments
-
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -19,8 +12,6 @@ import {
   telebirrQrReference,
 } from "../../lib/payments/receipts.ts";
 
-// A Telebirr receipt QR built the way the real one is (cheki's docs/telebirr-qr.md):
-// base64 of hex TLV, tag 81 holding 00 0A <transaction number>, tag 63 the CRC.
 function telebirrQr(ref, { crc } = {}) {
   const refHex = Buffer.from(ref, "latin1").toString("hex");
   const inner = `000A${refHex}`;

@@ -1,15 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// My network: friends and groups in one place, after Network.dc.html in the
-// 2026-11-28 console export. A "Manage your connections" list on the left
-// (Discover, Friends, Groups, Events, each with its own hue) switches the
-// panel on the right, with the player's group under it. Discover holds one
-// search for players and groups, what is waiting on the player, people they
-// may know, and groups around them. Events are the open matches nearby that
-// still need players.
-// ---------------------------------------------------------------------------
-
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";

@@ -1,6 +1,4 @@
 \set ON_ERROR_STOP on
--- Booking a group's matches, the call up, and what the operator's answer
--- does to the match and the slot.
 
 select test.player('Mo Owner') as o \gset
 select test.player('Meg Admin') as a \gset

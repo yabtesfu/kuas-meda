@@ -1,20 +1,3 @@
--- ===========================================================================
--- Kuas Meda - real Addis Ababa fields
---
--- Follows schema.sql. Safe to apply again: every row is keyed on a fixed id
--- and upserted.
---
--- Coordinates come from the Google Maps place links for each venue.
--- Photos live in the repo under public/fields/<slug>/ and are served by Next,
--- so no storage bucket is required.
---
--- Prices and monthly fees below are placeholders. The real numbers are set
--- per field from Admin, Fields, Edit.
---
--- fields.operator_id is left NULL: an admin assigns each field to a field
--- operator from the admin dashboard after creating that operator's login.
--- ===========================================================================
-
 insert into fields (
   id, operator_id, name, description, location_name, city, sub_city,
   latitude, longitude, price_per_hour, monthly_fee_per_player,

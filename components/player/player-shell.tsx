@@ -1,18 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// PlayerShell: the player console chrome, after the 2026-11-28 player
-// experience reference.
-//
-// A white sidebar holds the logo, the nine sections with their icons and
-// labels, the current one a deep green pill, and who is signed in at its
-// foot. Below 1280px it narrows to a rail of icons with short labels under
-// them, the current section still the green pill, and it stays at every
-// width, phones included. There is no header band: every page opens with
-// PlayerPageHead or its own top row, and the shell hands the bell down
-// through a context. The footer runs under the sidebar and the page.
-// ---------------------------------------------------------------------------
-
 import Link from "next/link";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";

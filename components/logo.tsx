@@ -1,12 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-/**
- * Kuas Meda mark: a map pin whose face is a football pitch (rounded card +
- * halfway line) with a ball at the centre spot. Transparent background so it
- * drops onto any surface / the reveal animation cleanly. `idPrefix` keeps the
- * gradient/clip ids unique when several marks render on one page.
- */
 export function LogoMark({
   className,
   idPrefix = "km",

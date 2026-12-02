@@ -1,16 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// PointerGlow - a container that tells its children where the pointer is.
-//
-// One delegated listener writes `--mx` / `--my` onto whichever `[data-glow]`
-// child is under the cursor, so CSS can paint a spotlight that tracks it. The
-// children stay server-rendered; only this wrapper is a client component.
-//
-// Does nothing under prefers-reduced-motion - the fallback is simply a static
-// hover state.
-// ---------------------------------------------------------------------------
-
 import * as React from "react";
 
 type PointerGlowProps = {

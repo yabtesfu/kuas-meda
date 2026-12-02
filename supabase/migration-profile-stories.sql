@@ -1,21 +1,3 @@
--- ---------------------------------------------------------------------------
--- Profile upgrades, applied once. Every statement is idempotent.
---
--- 1. avatar_url - databases created from an older schema predate this column
---    ("create table if not exists" never adds columns), so it's added here.
--- 2. Username change cooldown - the app allows one username change per
---    15 days; the timestamp of the last change lives on the profile.
--- 3. Stories - Instagram/Telegram-style 24-hour stories, shown on the
---    owner's profile dashboard. Photos live in the "stories" storage bucket
---    (created automatically on first post); non-highlight rows expire after
---    24 hours and are purged next time the owner opens their profile.
--- 4. Highlights - a story the owner stars is permanent (is_highlight) and
---    never expires.
---
--- The same statements live in supabase/schema.sql, so a database created from
--- the schema already has all of this.
--- ---------------------------------------------------------------------------
-
 alter table profiles add column if not exists avatar_url text;
 
 -- Named highlights: stories sharing a highlight_name form one highlight reel.

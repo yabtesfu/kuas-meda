@@ -1,14 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// PhoneInput - country dial code + local number, normalized as you type.
-//
-// The local part keeps digits only and drops the trunk "0" prefix, so typing
-// 0966331110 after +251 becomes 966331110 and the stored value is
-// +251966331110 (shown live under the input). The combined number rides in a
-// hidden phone_number field, so the server action stays a one-field consumer.
-// ---------------------------------------------------------------------------
-
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { SelectMenu } from "@/components/ui/select-menu";

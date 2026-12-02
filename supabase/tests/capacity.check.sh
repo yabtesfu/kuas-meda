@@ -1,7 +1,4 @@
 #!/bin/sh
-# Two owners' sessions accept different players into a group's last spot at
-# the same moment. Exactly one may win; the other must be told the group is
-# full. Run by supabase/tests/run.sh with $NAME set to its container.
 
 set -e
 q() { docker exec -i "$NAME" psql -U postgres -d km -v ON_ERROR_STOP=1 -qtA "$@"; }

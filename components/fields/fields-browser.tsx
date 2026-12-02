@@ -1,24 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// FieldsBrowser: the /fields directory.
-//
-// The whole week ships with the page, so changing day, time of day, or any
-// filter derives the cards again instantly with no round trip. The hero calendar
-// and the filter bar write to the same state the cards read.
-//
-// Two skins share this state. Guests get the marketing directory on the kmf
-// tokens; a signed in player gets the same directory inside the console on
-// the pk tokens, from the player templates: a week strip beside the time
-// chips, a search pill with the filter menus, then every field as a photo
-// tile with a Tonight tile up front, a four column grid on desktop and a two
-// column bento on a phone.
-//
-// Copy arrives already translated from the server component, which is where
-// getServerT lives. The console skin translates its own chrome, because that
-// text never reaches the guest page.
-// ---------------------------------------------------------------------------
-
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";

@@ -1,11 +1,3 @@
-// Replays Payo webhook bodies against the signature check and the event
-// reader the webhook route uses. The approved body is the one payment.et
-// shows; replace these with bodies recorded from Payo once real deliveries
-// arrive. Duplicate deliveries and what each result does to a payment are
-// covered in supabase/tests/payments.test.sql.
-//
-//   npm run test:payments
-
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { hmacHex, payoSignatureOk } from "../../lib/payments/signature.ts";

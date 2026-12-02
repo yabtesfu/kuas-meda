@@ -1,15 +1,3 @@
-// ---------------------------------------------------------------------------
-// Day and slot helpers shared by the server queries and the browse UI.
-//
-// Deliberately NOT "server-only": the browser re-derives chips, counts and
-// calendar badges as the player changes day or time-of-day, and it has to agree
-// with what the server fetched. One implementation, both sides.
-//
-// Everything is anchored to Addis Ababa (UTC+3, no DST). A server in UTC would
-// otherwise roll over to "tomorrow" at 21:00 local, hiding the evening slots
-// players are most likely to be booking.
-// ---------------------------------------------------------------------------
-
 import type { FieldSlot } from "@/types/database";
 
 export const ADDIS_TZ = "Africa/Addis_Ababa";

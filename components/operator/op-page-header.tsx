@@ -2,11 +2,6 @@
 
 import { useLanguage } from "@/lib/i18n";
 
-/**
- * The header every operator screen opens with: the editorial title (Anton
- * for English through the lang="tr" trick, Balderas for Amharic), the growing
- * accent bar, and room for a page action on the right.
- */
 export function OpPageHeader({
   titleEn,
   description,

@@ -1,13 +1,5 @@
 "use client";
 
-// The guest /fields page, built from the user's "Kuas Meda Fields Page"
-// template: a hero on a pitch photo, a search card that overlaps it, the
-// directory as rows with a preview beside them (a bottom sheet below 900px),
-// then one section for operators and one for players.
-//
-// Every number comes from the fields and slots the page was rendered with;
-// distance appears only once the guest shares a location.
-
 import Image, { type ImageLoader } from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";

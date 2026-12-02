@@ -2,13 +2,6 @@
 
 import { type RefObject, useEffect, useRef } from "react";
 
-/**
- * Calls `apply` with an eased copy of the page scroll, so scroll linked motion
- * glides toward the real position instead of stepping with each wheel notch.
- * Runs only while `ref` is on screen, stops once settled, and never runs under
- * reduced motion. `ease` is the share of the gap closed per 60fps frame,
- * scaled by frame time so a slow device trails no further behind.
- */
 export function useEasedScroll(
   ref: RefObject<HTMLElement | null>,
   apply: (y: number) => void,

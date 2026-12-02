@@ -10,8 +10,6 @@ import { useEasedScroll } from "@/lib/use-eased-scroll";
 import { cn } from "@/lib/utils";
 import styles from "./landing.module.css";
 
-// Icon, background, ink, where it goes and what it says: one between each
-// pair of field photos.
 const BADGES: [LucideIcon, string, string, string, string][] = [
   [MapPin, "#bbf7d0", "#052e16", "/fields?filter=area", "Filter fields by sub city"],
   [Users, "#67e8f9", "#083344", "/login", "Join Kuas Meda"],

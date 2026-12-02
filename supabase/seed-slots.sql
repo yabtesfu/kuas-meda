@@ -1,19 +1,3 @@
--- ---------------------------------------------------------------------------
--- Kuas Meda - demo availability for the seeded fields.
---
--- Follows schema.sql and seed-fields.sql. Safe to apply again: it only inserts
--- slots that are not already there, so slots an operator created are never
--- touched or duplicated.
---
--- Publishes a rolling 7 days from today for the three seeded pitches:
---   weekdays  17:00-22:00  (after-work football)
---   weekends  08:00-12:00 and 15:00-21:00
---
--- Roughly 40% of slots land as 'booked' so the directory shows a realistic
--- mix of open and taken. The choice is deterministic (hashed from field id +
--- date + hour), so re-running gives the same board rather than reshuffling.
--- ---------------------------------------------------------------------------
-
 insert into field_slots (field_id, date, start_time, end_time, price, status)
 select
   f.id,

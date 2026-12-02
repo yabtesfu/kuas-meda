@@ -8,24 +8,6 @@ import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/lib/i18n";
 import { MAX_SESSION_MS } from "@/lib/auth/session-limits";
 
-/**
- * The admin console's session UX layer:
- *
- *  - 15 minutes idle → warn for the final 60 seconds, then sign out and send
- *    the admin back to /login.
- *  - 8 hours session age → sign out from this tab too.
- *
- * This component is deliberately just the POLITE half. The actual controls
- * live server-side in requireRole("admin") (lib/auth/require-role.ts), which
- * refuses admin pages and admin server actions for sessions that are past
- * the 8 hour age limit or still AAL1 when TOTP is enrolled (redirecting to
- * /dashboard/admin/verify for the step-up). Nothing here is load-bearing for
- * security; deleting it in devtools changes nothing the server will accept.
- *
- * Renders nothing in the happy path; mounted by the admin layout so every
- * /dashboard/admin screen is covered. Does nothing in mock (no-Supabase) mode.
- */
-
 const IDLE_LIMIT_MS = 15 * 60 * 1000;
 const WARN_BEFORE_MS = 60 * 1000;
 const CHECK_EVERY_MS = 1000;

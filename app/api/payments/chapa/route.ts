@@ -2,8 +2,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getProvider } from "@/lib/payments/provider";
 import { checkWithProvider } from "@/lib/payments/settle";
 
-// Chapa's webhook. The signature is checked and the body kept, but the
-// outcome comes from asking Chapa again (checkWithProvider), never from the body.
 export async function POST(request: Request) {
   const chapa = getProvider("chapa");
   const admin = createAdminClient();

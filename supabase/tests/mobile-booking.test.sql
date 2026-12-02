@@ -1,8 +1,4 @@
 \set ON_ERROR_STOP on
--- A player books a slot alone through book_slot(), which checks the slot and
--- its field under a lock, and withdraws a request with cancel_my_booking()
--- while it is still pending and unpaid. Writing the row directly is held to
--- the same field check.
 
 select test.operator('Book Operator') as op \gset
 select test.player('Book Alice') as alice \gset

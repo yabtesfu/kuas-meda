@@ -1,13 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// Another player's profile, on the own profile's skin so the two read as
-// siblings: the cover, the head with the friend and Message pills where the
-// own page has Edit profile, the four tiles, then the tabs. The database
-// has already decided what this viewer may see; when the rest is locked a
-// single card says so under the tiles.
-// ---------------------------------------------------------------------------
-
 import { useState, type ReactNode } from "react";
 import { CalendarDays, Check, Clock3, Handshake, Lock, Phone, Star, Users, X, Zap } from "lucide-react";
 import { ChromeBell, PlayerShell } from "@/components/player/player-shell";

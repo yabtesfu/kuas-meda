@@ -1,13 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// A conversation's messages and composer, shared by the Messages thread and a
-// group's Chat tab. In a group chat the database also posts events (joined,
-// left, match cancelled) and call up cards; both arrive through the same
-// realtime channel and are drawn here. The database writes their body as
-// "English|Amharic"; only the English half is shown.
-// ---------------------------------------------------------------------------
-
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarClock, Check, Loader2, Pin, PinOff, SendHorizontal, X } from "lucide-react";

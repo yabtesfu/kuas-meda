@@ -5,18 +5,6 @@ import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types/database";
 import { PRIVATE_SELECT, type PrivateDetails } from "@/lib/data/private-profile";
 
-/**
- * Server-side auth reads for Kuas Meda.
- *
- * These run in Server Components, Route Handlers, and Server Actions. They
- * always resolve the user from `auth.getUser()` (which validates the token
- * against Supabase) rather than trusting a cached session, never use
- * `getSession()` for authorization decisions on the server.
- *
- * Everything returns null (instead of throwing) when Supabase isn't configured
- * or nobody is signed in, so callers can decide how to react.
- */
-
 /** The authenticated Supabase user, or null. */
 export async function getUser(): Promise<User | null> {
   const supabase = await createClient();

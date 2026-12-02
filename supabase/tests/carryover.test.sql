@@ -1,6 +1,4 @@
 \set ON_ERROR_STOP on
--- What the migration made of the old style data in carryover.before.sql
--- (after running twice).
 
 select id as g_open from groups where title = 'Old open' \gset
 select id as g_done from groups where title = 'Old done' \gset

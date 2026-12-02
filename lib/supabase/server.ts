@@ -1,13 +1,6 @@
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 
-/**
- * Server-side Supabase client (used inside Server Components, Route Handlers,
- * and Server Actions).
- *
- * Returns `null` when Supabase env vars are not configured so the app can run
- * fully on the mock-data layer during the demo phase.
- */
 export const isSupabaseEnabled =
   process.env.NEXT_PUBLIC_USE_SUPABASE === "true" &&
   !!process.env.NEXT_PUBLIC_SUPABASE_URL &&

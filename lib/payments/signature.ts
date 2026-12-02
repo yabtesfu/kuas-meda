@@ -1,6 +1,3 @@
-// Web Crypto only, so it runs on the Worker. No imports, so the webhook
-// tests can load this file straight from Node.
-
 const encoder = new TextEncoder();
 
 function hexToBytes(hex: string): Uint8Array<ArrayBuffer> | null {

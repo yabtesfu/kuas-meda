@@ -1,6 +1,3 @@
--- Assertions and identities for the *.test.sql files. A failed assertion
--- raises, so the run stops at the first one and names it.
-
 create schema if not exists test;
 grant usage on schema test to anon, authenticated, service_role;
 

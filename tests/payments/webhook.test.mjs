@@ -1,10 +1,3 @@
-// Replays Chapa webhook bodies against the signature check the webhook
-// route uses. The bodies follow the charge.success sample on
-// https://developer.chapa.co/integrations/webhooks; replace them with bodies
-// recorded from sandbox once the test keys are in place.
-//
-//   npm run test:payments
-
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

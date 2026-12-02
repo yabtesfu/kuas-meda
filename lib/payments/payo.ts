@@ -4,10 +4,6 @@ import type { PaymentProvider } from "./provider";
 import { payoSignatureOk } from "./signature";
 import { readPayoEvent, readPayoOrder } from "./payo-events";
 
-// Payo (payment.et): receipt based bank transfers into Kuas Meda's merchant
-// account. Webhooks are the only source of truth it documents; there is no
-// documented order lookup or refund. The API answers on dashboard.payment.et
-// (the api.pygate.et host on payment.et's homepage does not resolve).
 const API = (process.env.PAYO_API_BASE_URL || "https://dashboard.payment.et/api").replace(/\/+$/, "");
 
 export const payo: PaymentProvider = {

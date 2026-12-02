@@ -1,9 +1,3 @@
-/**
- * The password policy, in one place: at least 8 characters with an uppercase
- * letter, a lowercase letter, a digit, and a special character. The signup
- * and reset forms render these as a live checklist; `passwordPolicyOk` is the
- * submit gate.
- */
 export type PolicyRule = {
   key: string;
   en: string;

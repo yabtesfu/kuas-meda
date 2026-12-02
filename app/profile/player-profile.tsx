@@ -1,18 +1,5 @@
 "use client";
 
-// ---------------------------------------------------------------------------
-// Player profile, after Profile.dc.html (2026-11-28).
-//
-// The cover (the player's photo, or a floodlit pitch until one is set) carries
-// the Anton title, the cover button and the bell; the ringed avatar with the
-// rating overlaps its foot beside the Anton name, the handle line, the bio
-// and Edit profile; then one four cell ledger and segmented tabs with counts.
-// Overview holds the stories, the dark Consistency card beside the awards,
-// and the match history with its filters; Stats opens on the games played by
-// period. Games, Friends, Awards and Groups each take the space below the
-// tabs on their own.
-// ---------------------------------------------------------------------------
-
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";

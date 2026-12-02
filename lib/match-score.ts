@@ -1,19 +1,3 @@
-// ---------------------------------------------------------------------------
-// Kuas Meda match score: how well an open group fits a player, 0 to 100.
-//
-// Only real signals count, each 0 to 100, and the score is the weighted mean
-// of the ones that are known; an unknown one is null and left out, never
-// guessed.
-//   skill        the player's level against the group's
-//   reliability  the player's own reliability score
-//   distance     km to the field when the browser knows where the player is
-//                (marked down past their maximum travel distance), else
-//                whether the field is in one of their preferred sub cities
-//   availability whether the next match falls in a part of the day they play
-//   position     whether the group needs their preferred or second position
-//   format       whether the field is the size they prefer
-// ---------------------------------------------------------------------------
-
 import type { Group, PlayerPreferences, PlayTime, Profile, SkillLevel } from "@/types/database";
 
 export interface MatchBreakdown {

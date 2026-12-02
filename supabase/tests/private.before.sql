@@ -1,6 +1,4 @@
 \set ON_ERROR_STOP on
--- A banned player and a recent username change, saved on profiles before
--- these details moved to profile_private.
 do $$
 declare
   banned uuid := test.player('Priv Banned');

@@ -2,22 +2,7 @@ import "server-only";
 
 import { sendEmail } from "./brevo";
 
-/**
- * One-time "welcome" email, sent app-side the first time a profile is created
- * (Supabase handles confirm-signup and password-reset itself; a welcome is not
- * one of its built-in templates, so we send it ourselves over the same Brevo
- * SMTP that Supabase Auth already uses).
- *
- * Everything here is best-effort: if SMTP isn't configured (e.g. local dev) or
- * anything fails, we log and return, signup must never break because a
- * courtesy email couldn't be sent.
- */
-
-// The designed HTML lives in /public/email/welcome-email.html (single source of
-// truth, also used for previews). Fetch it over HTTP so this works the same in
-// dev and on serverless (where /public isn't on the fs). Use a TRUSTED base, 
-// never the request's own origin, which comes from a spoofable Host header and
-// would otherwise let a forged Host swap in attacker-controlled email content.
+// A trusted base, never the request's origin: the Host header can be forged.
 const TEMPLATE_BASE =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
   "https://kuas-meda.yabtesfu.workers.dev";

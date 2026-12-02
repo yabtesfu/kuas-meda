@@ -2,11 +2,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getProvider } from "@/lib/payments/provider";
 import { applyResult } from "@/lib/payments/settle";
 
-// Payo's webhook. The body is trusted only after x-pygate-signature checks
-// out against the raw bytes; each delivery is stored once under its
-// x-pygate-delivery-id, and the database checks the order id, amount and
-// currency before a payment or booking changes. Payo retries anything that
-// is not a 2xx.
 export async function POST(request: Request) {
   const payo = getProvider("payo");
   const admin = createAdminClient();
