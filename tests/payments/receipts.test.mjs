@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   accountMatches,
   crc16CcittFalse,
+  decideReceipt,
   namesMatch,
   parseCbeReceipt,
   parseTelebirrReceipt,
@@ -158,4 +159,29 @@ test("the payment code is short and comes from the reference", () => {
   assert.equal(paymentCode("km_3f9a21c0ffee00112233"), "KM3F9A21");
 });
 
-test.todo("decideReceipt: the rules for what pays on its own");
+const expected = { amountSantim: 125000, createdAt: "2026-11-29T07:10:00Z", code: "KM3F9A21", to: ours };
+const now = new Date("2026-11-29T07:20:00Z");
+
+test("a completed transfer to our account after the payment started pays on its own", () => {
+  assert.deepEqual(decideReceipt(parseCbeReceipt(cbeBody), expected, now), { result: "paid" });
+  assert.deepEqual(decideReceipt(parseTelebirrReceipt(telebirrPage), { ...expected, amountSantim: 500 }, now), { result: "paid" });
+});
+
+test("the amount does not decide: the database owes back too much or too little", () => {
+  assert.equal(decideReceipt({ ...parseCbeReceipt(cbeBody), amountSantim: 100 }, expected, now).result, "paid");
+});
+
+test("a transfer to another account, unfinished or in another currency is refused", () => {
+  const cbe = parseCbeReceipt(cbeBody);
+  assert.equal(decideReceipt({ ...cbe, receiverAccount: "1****9999" }, expected, now).result, "reject");
+  assert.equal(decideReceipt({ ...cbe, status: "Pending" }, expected, now).result, "reject");
+  assert.equal(decideReceipt({ ...cbe, currency: "USD" }, expected, now).result, "reject");
+});
+
+test("an old transfer is refused, and an odd time goes to an admin", () => {
+  const cbe = parseCbeReceipt(cbeBody);
+  assert.equal(decideReceipt({ ...cbe, paidAt: "2026-11-28T10:00:00+03:00" }, expected, now).result, "reject");
+  assert.equal(decideReceipt({ ...cbe, paidAt: "2026-11-29T10:05:00+03:00" }, expected, now).result, "paid");
+  assert.equal(decideReceipt({ ...cbe, paidAt: null }, expected, now).result, "review");
+  assert.equal(decideReceipt({ ...cbe, paidAt: "2026-11-30T10:00:00+03:00" }, expected, now).result, "review");
+});

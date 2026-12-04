@@ -347,7 +347,20 @@ export type Decision =
  * already paid.
  */
 export function decideReceipt(r: BankReceipt, expected: Expected, now = new Date()): Decision {
-  // TODO(you): the rules that decide what pays on its own. See the handover.
-  void r; void expected; void now;
-  return { result: "review", note: "Not checked automatically yet" };
+  if (r.status && !/^completed$/i.test(r.status)) {
+    return { result: "reject", message: `That transfer is ${r.status.toLowerCase()}, not completed.` };
+  }
+  if ((r.currency ?? "ETB") !== "ETB") return { result: "reject", message: "That transfer is not in birr." };
+  if (!paidToUs(r, expected.to)) {
+    return { result: "reject", message: "That transfer went to another account. Send it to the account shown here." };
+  }
+  // Ten minutes either way covers a bank clock that runs off ours.
+  const paid = r.paidAt ? Date.parse(r.paidAt) : NaN;
+  const slack = 10 * 60_000;
+  if (Number.isNaN(paid)) return { result: "review", note: "The receipt shows no time" };
+  if (paid < Date.parse(expected.createdAt) - slack) {
+    return { result: "reject", message: "That transfer was made before this payment started. Send a new one for this booking." };
+  }
+  if (paid > now.getTime() + slack) return { result: "review", note: "The receipt's time is in the future" };
+  return { result: "paid" };
 }
