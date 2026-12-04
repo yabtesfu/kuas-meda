@@ -121,6 +121,34 @@ test("Telebirr's page reads as a receipt, with the bank account it was sent to",
   assert.equal(parseTelebirrReceipt("<html><body>Something else</body></html>"), null);
 });
 
+// The live page as served on 2026-12-04, with made up values: its label cells
+// are never closed and the bank account sits in a <label>.
+const telebirrLivePage = `<html><body><div>telebirr Transaction information</div><table>
+<tr><td style="width: 300px;">የከፋይ ስም/Payer Name
+<td style="text-align: left">Abebe Kebede</td></tr>
+<tr><td class="auto-style2">የገንዘብ ተቀባይ ቴሌብር ቁ./Credited party account no
+</td><td class="auto-style3" style="text-align: left"> 0003 </td></tr>
+<tr><td style="text-align: left; width: 300px;">የክፍያው ሁኔታ/transaction status
+<td style="text-align: left">Completed</td></tr>
+<tr id="referencenumber"><td style="text-align: left; width: 300px;">የባንክ አካውንት ቁጥር/Bank account number
+<td style="text-align: left"><label id="paid_reference_number">1000000006171   KUAS MEDA TEST ACCOUNT</label></td></tr>
+</table><table>
+<tr><td>የክፍያ ቁጥር/Invoice No.</td><td>የክፍያ ቀን/Payment date</td><td>የተከፈለው መጠን/Settled Amount</td></tr>
+<tr><td>ABC1D2E3F4</td><td>29-11-2026 10:15:00</td><td>5 Birr</td></tr>
+</table><table>
+<tr><td>የደንበኛ መልዕክት/Customer Note</td><td>KM3F9A21</td></tr>
+</table></body></html>`;
+
+test("the live Telebirr page, with its unclosed cells, reads the bank account and status", () => {
+  const r = parseTelebirrReceipt(telebirrLivePage);
+  assert.equal(r.receiverAccount, "1000000006171");
+  assert.equal(r.receiverName, "KUAS MEDA TEST ACCOUNT");
+  assert.equal(r.status, "Completed");
+  assert.equal(r.amountSantim, 500);
+  assert.equal(r.transactionRef, "ABC1D2E3F4");
+  assert.equal(r.paidAt, "2026-11-29T10:15:00+03:00");
+});
+
 const ours = { cbeAccount: "1000000006171", name: "Kuas Meda Test Account", telebirrPhone: null };
 
 test("accounts match in full, masked, or as a phone", () => {

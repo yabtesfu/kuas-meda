@@ -93,14 +93,21 @@ async function lookupCbe(ref: string): Promise<Lookup> {
 // `${relay}${ref}`; without one the Worker asks Telebirr directly, and a
 // timeout sends the receipt to an admin.
 async function lookupTelebirr(ref: string): Promise<Lookup> {
-  const relay = process.env.TELEBIRR_RELAY_URL?.trim();
-  const url = relay ? `${relay}${encodeURIComponent(ref)}` : `https://transactioninfo.ethiotelecom.et/receipt/${encodeURIComponent(ref)}`;
+  // Telebirr only answers from inside Ethiopia; the relay (scripts/telebirr-relay.mjs) runs there.
+  const relay = process.env.TELEBIRR_RELAY_URL?.trim().replace(/\/+$/, "");
+  const url = relay
+    ? `${relay}/receipt/${encodeURIComponent(ref)}`
+    : `https://transactioninfo.ethiotelecom.et/receipt/${encodeURIComponent(ref)}`;
   let res: Response;
   try {
     res = await fetch(url, {
-      headers: { Accept: "text/html", "User-Agent": CBE_HEADERS["User-Agent"] },
+      headers: {
+        Accept: "text/html",
+        "User-Agent": CBE_HEADERS["User-Agent"],
+        ...(relay ? { "x-relay-key": process.env.TELEBIRR_RELAY_KEY ?? "" } : {}),
+      },
       cache: "no-store",
-      signal: AbortSignal.timeout(8_000),
+      signal: AbortSignal.timeout(relay ? 15_000 : 8_000),
     });
   } catch (error) {
     return { kind: "unreachable", why: `Telebirr did not answer (${error instanceof Error ? error.name : "error"})` };

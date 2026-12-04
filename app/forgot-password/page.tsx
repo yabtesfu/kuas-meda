@@ -128,17 +128,37 @@ export default function ForgotPasswordPage() {
     );
     if (!reqError) return { ok: true };
 
-    const status = (reqError as { status?: number }).status;
     const message = reqError.message || "";
     const secMatch = message.match(/(\d+)\s*second/i);
-    const rateLimited =
-      status === 429 || /you can only request|rate limit/i.test(message);
-    return {
-      ok: false,
-      rateLimited,
-      seconds: secMatch ? Number(secMatch[1]) : undefined,
-      message,
-    };
+    // Only the per address cooldown means a code went out a moment ago. The
+    // project's hourly email cap answers 429 too, and then nothing was sent.
+    if (secMatch || /you can only request/i.test(message)) {
+      return {
+        ok: false,
+        rateLimited: true,
+        seconds: secMatch ? Number(secMatch[1]) : undefined,
+      };
+    }
+    if (/rate limit/i.test(message)) {
+      return {
+        ok: false,
+        message: t(
+          "We're sending a lot of emails right now and couldn't send your code. Please try again in a few minutes.",
+        ),
+      };
+    }
+    const status = (reqError as { status?: number }).status ?? 0;
+    // A failed hand off to the mail server arrives as a 500 whose message can
+    // be a bare "{}".
+    if (status >= 500 || /sending/i.test(message)) {
+      return {
+        ok: false,
+        message: t(
+          "Our email service didn't accept the code just now. Please try again in a few minutes, or contact support if it keeps happening.",
+        ),
+      };
+    }
+    return { ok: false, message: message.startsWith("{") ? undefined : message };
   }
 
   async function handleResend() {

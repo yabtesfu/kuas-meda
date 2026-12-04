@@ -199,11 +199,13 @@ const decodeEntities = (s: string) =>
   s.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"');
 
 /** The text of every table cell, in order. */
+// Telebirr's page leaves its label cells open (<td>label <td>value</td>), so a
+// cell runs from one <td> to the next cell, row or table tag, closed or not.
 function cells(html: string): string[] {
   const out: string[] = [];
-  for (const m of html.slice(0, 400_000).matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)) {
-    out.push(decodeEntities(m[1].replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim());
-    if (out.length > 600) break;
+  for (const part of html.slice(0, 400_000).split(/<t[dh]\b[^>]*>/i).slice(1, 601)) {
+    const inner = part.split(/<\/t[dh]>|<\/?tr\b|<\/?table\b/i)[0];
+    out.push(decodeEntities(inner.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim());
   }
   return out;
 }
