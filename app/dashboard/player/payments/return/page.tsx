@@ -46,7 +46,7 @@ export default async function PaymentReturnPage({
       ? { icon: RotateCcw, tone: "info", title: t(`${amount} is owed back to you`), body: payment.failure_reason || t("Kuas Meda sends it back to the account you paid from.") }
       : payment.status === "paid"
         ? payment.booking_id
-          ? { icon: CheckCircle2, tone: "success", title: t("Payment confirmed"), body: t("The operator still approves the booking. If they decline, you get the money back.") }
+          ? { icon: CheckCircle2, tone: "success", title: t("Booking confirmed"), body: t("Your slot is booked and paid. See you on the pitch.") }
           : { icon: CheckCircle2, tone: "success", title: t("Payment confirmed"), body: t("Your due is marked paid.") }
         : open
           ? { icon: Clock, tone: "warning", title: t("Confirming your payment..."), body: t("This can take a minute. Check again in a moment.") }

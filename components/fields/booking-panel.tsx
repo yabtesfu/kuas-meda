@@ -205,7 +205,7 @@ export function BookingPanel({
         )}
         <p className="pk-fd__hint">
           {payOnline && canBook
-            ? t("Pay by Telebirr or CBE transfer, checked with the bank. If the operator declines, you get the money back.")
+            ? t("Pay by Telebirr or CBE transfer. Once the bank confirms it, your slot is booked.")
             : t("Requests go to the operator. The slot is held for you once they approve.")}
         </p>
       </div>

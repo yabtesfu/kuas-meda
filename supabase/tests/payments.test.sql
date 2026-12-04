@@ -114,8 +114,8 @@ select test.ok((select processed from public.record_payment_event('payo', 'webho
   'a redelivery after processing reports processed');
 reset role;
 select test.ok((select status = 'paid' and paid_santim = 120000 and method = 'cbe' and applied from payments where id = :'p1'), 'the payment is paid');
-select test.ok((select b.status = 'pending' and b.payment_status = 'paid' from payments p join bookings b on b.id = p.booking_id where p.id = :'p1'),
-  'the booking becomes a paid request for the operator');
+select test.ok((select b.status = 'approved' and b.payment_status = 'paid' from payments p join bookings b on b.id = p.booking_id where p.id = :'p1'),
+  'a paid booking is confirmed with no operator step');
 select test.ok((select status = 'booked' from field_slots where id = :'s1'), 'the slot stays booked');
 select paid_at as first_paid from payments where id = :'p1' \gset
 set role service_role;

@@ -61,8 +61,8 @@ select test.ok((select status = 'pending' from payments where id = :'p1'), 'a re
 -- A verified receipt pays
 select test.ok((select outcome from public.record_transfer_receipt(:'r1', :'alice', 'cbe', 'fHCxAlicePaid1', 'FT26PAID01', 'verified', 120000,
   'ALICE', 'KUAS MEDA', '1****2292', now(), '', '{"id": "FT26PAID01"}')) = 'paid', 'a verified receipt for the price pays');
-select test.ok((select p.status = 'paid' and p.applied and p.method = 'CBE' and b.status = 'pending' and b.payment_status = 'paid'
-  from payments p join bookings b on b.id = p.booking_id where p.id = :'p1'), 'the booking becomes a paid request');
+select test.ok((select p.status = 'paid' and p.applied and p.method = 'CBE' and b.status = 'approved' and b.payment_status = 'paid'
+  from payments p join bookings b on b.id = p.booking_id where p.id = :'p1'), 'a paid booking is confirmed at once');
 select test.fails(format($q$select public.record_transfer_receipt(%L, %L, 'cbe', 'fHCxAgain0001', 'FT26AGAIN', 'verified', 120000, null, null, null, now(), '', '{}')$q$, :'r1', :'alice'),
   'already paid', 'a paid payment takes no second receipt');
 
