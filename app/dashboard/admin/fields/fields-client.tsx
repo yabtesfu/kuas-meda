@@ -4,6 +4,7 @@ import {
   useActionState,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useTransition,
 } from "react";
@@ -11,28 +12,46 @@ import {
   Plus,
   MapPin,
   Loader2,
-  AlertCircle,
+  Building2,
+  CalendarCheck,
+  CalendarClock,
   Camera,
   CheckCircle2,
+  LayoutGrid,
+  List,
+  Pencil,
+  RotateCcw,
   Search,
-  SlidersHorizontal,
   Trash2,
+  UserX,
   X,
 } from "lucide-react";
 import { DisplayTitle } from "@/components/display-title";
 import { MapLinkInput } from "@/components/map-link-input";
 import { AreaInput } from "@/components/places/area-input";
-import { placeAt } from "@/lib/locations";
+import { AREA_PREFIX, PLACES, fieldInPlace, fieldPlace, neighbourhoodsIn, placeAt, placeText } from "@/lib/locations";
 import type { MapPoint } from "@/lib/map-link";
 import { FieldPhotosInput } from "@/components/field-photos-input";
 import { PhotoLightbox } from "@/components/admin/photo-lightbox";
-import { Button } from "@/components/ui/button";
+import { FilterMenu } from "@/components/admin/filter-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { StatusButton } from "@/components/ui/action-buttons";
+import {
+  ConfirmDialog,
+  DialogBody,
+  DialogCancel,
+  DialogFoot,
+  FormDialog,
+  FormField,
+  FormNotice,
+  FormSection,
+  MoneyInput,
+  RadioTiles,
+  type TileOption,
+} from "@/components/ui/form-dialog";
 import { SelectMenu } from "@/components/ui/select-menu";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { FieldStatusBadge } from "@/components/status-badges";
 import { useT } from "@/lib/i18n";
 import { nearestSubCity } from "@/lib/map-link";
 import { cn, formatBirr } from "@/lib/utils";
@@ -70,6 +89,17 @@ function bucket(status: FieldStatus): StatusBucket {
 
 type Draft = { operator?: string; status?: FieldStatus };
 
+/** The quick views above the toolbar. */
+type Tab = "all" | "available" | "bookable" | "unassigned" | "down";
+
+function inTab(field: AdminFieldRow, tab: Tab) {
+  if (tab === "available") return field.status === "available";
+  if (tab === "bookable") return bookable(field);
+  if (tab === "unassigned") return !field.operator_id;
+  if (tab === "down") return bucket(field.status) === "down";
+  return true;
+}
+
 export default function AdminFieldsClient({
   fields,
   operators,
@@ -90,9 +120,9 @@ export default function AdminFieldsClient({
   const [subCities, setSubCities] = useState<string[]>([]);
   const [statuses, setStatuses] = useState<StatusBucket[]>([]);
   const [types, setTypes] = useState<FieldType[]>([]);
-  const [unassignedOnly, setUnassignedOnly] = useState(false);
-  const [sort, setSort] = useState<"price-asc" | "price-desc" | "name">("price-asc");
-  const [showFilters, setShowFilters] = useState(false);
+  const [tab, setTab] = useState<Tab>("all");
+  const [sort, setSort] = useState<"price-asc" | "price-desc" | "slots" | "name">("price-asc");
+  const [view, setView] = useState<"grid" | "list">("grid");
 
   // Selection + staged edits. Operator and status changes sit in a draft per
   // field until Save commits them, so two edits become one deliberate action.
@@ -101,6 +131,8 @@ export default function AdminFieldsClient({
   const [saved, setSaved] = useState(false);
   const [busy, startTransition] = useTransition();
   const [detailOpen, setDetailOpen] = useState(Boolean(initialFieldId));
+  /** The side panel was closed with its X; picking a field opens it again. */
+  const [panelShut, setPanelShut] = useState(false);
 
   const [showCreate, setShowCreate] = useState(initialCreate);
   const [editing, setEditing] = useState(false);
@@ -126,9 +158,26 @@ export default function AdminFieldsClient({
 
   const available = fields.filter((f) => f.status === "available").length;
   const unassigned = fields.filter((f) => !f.operator_id).length;
+  const bookableCount = fields.filter(bookable).length;
+  const openSlots = fields.reduce((sum, f) => sum + f.open_slots, 0);
+  const totalSlots = fields.reduce((sum, f) => sum + f.total_slots, 0);
 
-  const subCityList = useMemo(
-    () => [...new Set(fields.map((f) => f.sub_city))].sort((a, b) => a.localeCompare(b)),
+  // Every sub city with its neighbourhoods under it, so a filter can be as wide as Lemi Kura or as
+  // narrow as Ayat; counts say how many fields each holds.
+  const placeOptions = useMemo(
+    () =>
+      [...SUB_CITIES]
+        .map((c) => ({ c, n: fields.filter((f) => f.sub_city === c).length }))
+        .sort((a, b) => b.n - a.n || a.c.localeCompare(b.c))
+        .flatMap(({ c, n }) => [
+          { value: c, label: c, count: n },
+          ...neighbourhoodsIn(c)
+            .map((a) => {
+              const count = fields.filter((f) => fieldInPlace(f, `${AREA_PREFIX}${a.id}`)).length;
+              return { value: `${AREA_PREFIX}${a.id}`, label: a.name, indent: true, count, searchOnly: count === 0 };
+            })
+            .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)),
+        ]),
     [fields],
   );
 
@@ -142,23 +191,25 @@ export default function AdminFieldsClient({
   const filtered = useMemo(() => {
     const list = fields.filter(
       (f) =>
-        (subCities.length === 0 || subCities.includes(f.sub_city)) &&
+        (subCities.length === 0 || subCities.some((v) => fieldInPlace(f, v))) &&
         (statuses.length === 0 || statuses.includes(bucket(f.status))) &&
         (types.length === 0 || types.includes(f.field_type)) &&
-        (!unassignedOnly || !f.operator_id) &&
+        inTab(f, tab) &&
         (!q ||
           f.name.toLowerCase().includes(q) ||
           f.location_name.toLowerCase().includes(q) ||
-          f.sub_city.toLowerCase().includes(q)),
+          placeText(f).toLowerCase().includes(q)),
     );
     return [...list].sort((a, b) =>
       sort === "price-asc"
         ? a.price_per_hour - b.price_per_hour
         : sort === "price-desc"
           ? b.price_per_hour - a.price_per_hour
-          : a.name.localeCompare(b.name),
+          : sort === "slots"
+            ? b.open_slots - a.open_slots
+            : a.name.localeCompare(b.name),
     );
-  }, [fields, subCities, statuses, types, unassignedOnly, q, sort]);
+  }, [fields, subCities, statuses, types, tab, q, sort]);
 
   const sel = fields.find((f) => f.id === selId) ?? fields[0] ?? null;
   const draft: Draft = sel ? (drafts[sel.id] ?? {}) : {};
@@ -170,10 +221,6 @@ export default function AdminFieldsClient({
   function setDraft(fieldId: string, patch: Draft) {
     setDrafts((prev) => ({ ...prev, [fieldId]: { ...prev[fieldId], ...patch } }));
     setSaved(false);
-  }
-
-  function toggle<T>(list: T[], set: (next: T[]) => void, value: T) {
-    set(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
   }
 
   function save() {
@@ -217,387 +264,333 @@ export default function AdminFieldsClient({
     });
   }
 
-  const activeFilters =
-    subCities.length + statuses.length + types.length + (unassignedOnly ? 1 : 0);
+  const activeFilters = subCities.length + statuses.length + types.length + (q ? 1 : 0);
 
-  const filterRail = (
-    <div className="flex h-full flex-col gap-6">
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={t("Search fields")}
-          className="pl-9"
-          aria-label={t("Search fields")}
-        />
-      </div>
+  function resetFilters() {
+    setSearch("");
+    setSubCities([]);
+    setStatuses([]);
+    setTypes([]);
+    setTab("all");
+  }
 
-      <div>
-        <p className="mb-2 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-          {t("Sort")}
-        </p>
-        <SelectMenu
-          aria-label={t("Sort fields")}
-          value={sort}
-          onChange={(v) => setSort(v as typeof sort)}
-          options={[
-            { value: "price-asc", label: t("Price: low to high") },
-            { value: "price-desc", label: t("Price: high to low") },
-            { value: "name", label: t("Name") },
-          ]}
-          className="h-9 text-[0.8rem]"
-        />
-      </div>
+  function openField(id: string) {
+    setSelId(id);
+    setDetailOpen(true);
+    setPanelShut(false);
+    setSaved(false);
+  }
 
-      <div>
-        <p className="mb-2 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-          {t("Sub city")}
-        </p>
-        {subCityList.map((c) => (
-          <CheckRow
-            key={c}
-            label={c}
-            count={fields.filter((f) => f.sub_city === c).length}
-            checked={subCities.includes(c)}
-            onToggle={() => toggle(subCities, setSubCities, c)}
-          />
-        ))}
-      </div>
+  function closeDetails() {
+    setDetailOpen(false);
+    setPanelShut(true);
+  }
 
-      <div>
-        <p className="mb-2 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-          {t("Status")}
-        </p>
-        {statusBuckets.map((st) => (
-          <CheckRow
-            key={st.key}
-            label={st.label}
-            count={fields.filter((f) => bucket(f.status) === st.key).length}
-            checked={statuses.includes(st.key)}
-            onToggle={() => toggle(statuses, setStatuses, st.key)}
-          />
-        ))}
-      </div>
-
-      <div>
-        <p className="mb-2.5 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-          {t("Field type")}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {FIELD_TYPES.map((ty) => {
-            const on = types.includes(ty);
-            return (
-              <button
-                key={ty}
-                type="button"
-                aria-pressed={on}
-                onClick={() => toggle(types, setTypes, ty)}
-                className={cn(
-                  "rounded-[0.6rem] px-3.5 py-1.5 text-[0.8rem] font-semibold transition-colors",
-                  on
-                    ? "bg-[rgba(34,197,94,0.14)] text-pitch-dark shadow-[inset_0_0_0_1px_rgba(34,197,94,0.4)] dark:text-pitch-light"
-                    : "bg-card text-foreground shadow-[inset_0_0_0_1px_hsl(var(--border))] hover:bg-muted",
-                )}
-              >
-                {ty}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div>
-        <p className="mb-2 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-          {t("Assignment")}
-        </p>
-        <CheckRow
-          label={t("Unassigned only")}
-          count={unassigned}
-          checked={unassignedOnly}
-          onToggle={() => setUnassignedOnly((v) => !v)}
-        />
-      </div>
-    </div>
-  );
+  const tabs: { key: Tab; label: string }[] = [
+    { key: "all", label: t("All fields") },
+    { key: "available", label: t("Available") },
+    { key: "bookable", label: t("Bookable now") },
+    { key: "unassigned", label: t("Unassigned") },
+    { key: "down", label: t("Down") },
+  ];
 
   const detailPanel = sel && (
-    <div className="flex h-full flex-col gap-4">
-      <div className="space-y-2">
+    <>
+      <div className="af-panel__head">
+        <p>{t("Field details")}</p>
+        <button type="button" className="af-icon" aria-label={t("Close details")} onClick={closeDetails}>
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div className="af-panel__body ax-scroll">
         <button
           type="button"
           onClick={() => sel.images.length > 0 && setShot(0)}
           aria-label={t("Open photos")}
-          className="relative block aspect-[16/10] w-full overflow-hidden rounded-xl bg-muted"
+          className="af-panel__hero"
         >
-          {sel.image_url && (
+          {sel.image_url ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={sel.image_url}
-              alt={sel.name}
-              className="h-full w-full object-cover"
-            />
+            <img src={sel.image_url} alt={sel.name} />
+          ) : (
+            <Camera className="h-6 w-6" />
           )}
           {sel.images.length > 1 && (
-            <span className="absolute bottom-2 right-2 z-[1] flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[0.7rem] font-semibold text-white">
+            <span className="af-photo-count">
               <Camera className="h-3 w-3" />
               {sel.images.length}
             </span>
           )}
         </button>
         {sel.images.length > 1 && (
-          <div className="flex flex-wrap gap-1.5">
+          <div className="af-panel__thumbs">
             {sel.images.map((url, i) => (
-              <button
-                key={url}
-                type="button"
-                onClick={() => setShot(i)}
-                aria-label={t("Photo") + " " + String(i + 1)}
-                className="h-12 w-16 shrink-0 overflow-hidden rounded-lg border border-border"
-              >
+              <button key={url} type="button" onClick={() => setShot(i)} aria-label={t("Photo") + " " + String(i + 1)}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={url} alt="" className="h-full w-full object-cover" />
+                <img src={url} alt="" />
               </button>
             ))}
           </div>
         )}
-      </div>
 
-      <div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Badge variant="navy">{sel.field_type}</Badge>
-          <FieldStatusBadge status={sel.status} />
-          {!sel.operator_id && (
-            <Badge variant="warning">{t("Unassigned")}</Badge>
-          )}
+        <div className="af-panel__tags">
+          <span className={`af-state af-state--${bucket(sel.status)}`}>{t(fieldStatusMeta(sel.status).label)}</span>
+          <span className="af-tag">{sel.field_type}</span>
+          {!sel.operator_id && <span className="af-tag af-tag--warn">{t("Unassigned")}</span>}
         </div>
-        <h2 className="mt-2.5 text-lg font-bold tracking-tight">{sel.name}</h2>
-        <p className="mt-1 flex items-center gap-1.5 text-[0.82rem] text-muted-foreground">
+        <h2 className="af-panel__name">{sel.name}</h2>
+        <p className="af-loc">
           <MapPin className="h-3.5 w-3.5 shrink-0" />
-          {sel.sub_city} · {sel.location_name}
+          {fieldPlace(sel)}, {sel.location_name}
         </p>
-      </div>
 
-      <div className="grid grid-cols-3 gap-2">
-        <div className="rounded-[0.6rem] border border-border bg-card px-1 py-2.5 text-center">
-          <p className="text-[0.86rem] font-extrabold text-pitch">
-            {formatBirr(sel.price_per_hour)}
-          </p>
-          <p className="mt-1 text-[0.58rem] font-bold uppercase tracking-[0.1em] text-muted-foreground">
-            {t("Per hour")}
-          </p>
-        </div>
-        <div className="rounded-[0.6rem] border border-border bg-card px-1 py-2.5 text-center">
-          <p className="text-[0.86rem] font-extrabold">
-            {formatBirr(sel.monthly_fee_per_player)}
-          </p>
-          <p className="mt-1 text-[0.58rem] font-bold uppercase tracking-[0.1em] text-muted-foreground">
-            {t("Monthly / player")}
-          </p>
-        </div>
-        <div className="rounded-[0.6rem] border border-border bg-card px-1 py-2.5 text-center">
-          <p className="text-[0.86rem] font-extrabold">
-            {sel.open_slots}/{sel.total_slots}
-          </p>
-          <p className="mt-1 text-[0.58rem] font-bold uppercase tracking-[0.1em] text-muted-foreground">
-            {t("Open slots")}
-          </p>
-        </div>
-      </div>
-
-      <div>
-        <Label htmlFor="sel-op" className="text-[0.8rem]">
-          {t("Assigned operator")}
-        </Label>
-        <SelectMenu
-          id="sel-op"
-          disabled={busy}
-          value={operatorDraft}
-          onChange={(v) => setDraft(sel.id, { operator: v })}
-          options={[
-            { value: "", label: t("No operator") },
-            ...operators.map((o) => ({
-              value: o.id,
-              label: o.full_name,
-              hint: o.operator_sub_city ?? undefined,
-            })),
-          ]}
-        />
-      </div>
-
-      <div>
-        <Label htmlFor="sel-st" className="text-[0.8rem]">
-          {t("Status (admin override)")}
-        </Label>
-        <SelectMenu
-          id="sel-st"
-          disabled={busy}
-          value={statusDraft}
-          onChange={(v) => setDraft(sel.id, { status: v as FieldStatus })}
-          options={FIELD_STATUS_OPTIONS.map((o) => ({
-            value: o.value,
-            label: t(o.label),
-          }))}
-        />
-        <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-          {t(fieldStatusMeta(statusDraft).description)}
+        <dl className="af-numbers">
+          <div>
+            <dt>{t("Per hour")}</dt>
+            <dd className="text-[var(--pk-pitch-ink)]">{formatBirr(sel.price_per_hour)}</dd>
+          </div>
+          <div>
+            <dt>{t("Monthly / player")}</dt>
+            <dd>{formatBirr(sel.monthly_fee_per_player)}</dd>
+          </div>
+          <div>
+            <dt>{t("Open slots")}</dt>
+            <dd>
+              {sel.open_slots}/{sel.total_slots}
+            </dd>
+          </div>
+        </dl>
+        <p className={cn("af-bookable", bookable(sel) && "is-on")}>
+          <CalendarCheck className="h-4 w-4 shrink-0" />
+          {t(bookingLine(sel))}
         </p>
+
+        <p className="af-panel__section">{t("Management")}</p>
+        <div className="af-panel__control">
+          <Label htmlFor="sel-op">{t("Assigned operator")}</Label>
+          <SelectMenu
+            id="sel-op"
+            disabled={busy}
+            value={operatorDraft}
+            onChange={(v) => setDraft(sel.id, { operator: v })}
+            options={[
+              { value: "", label: t("No operator") },
+              ...operators.map((o) => ({
+                value: o.id,
+                label: o.full_name,
+                hint: o.operator_sub_city ?? undefined,
+              })),
+            ]}
+          />
+        </div>
+        <div className="af-panel__control">
+          <Label htmlFor="sel-st">{t("Status (admin override)")}</Label>
+          <SelectMenu
+            id="sel-st"
+            disabled={busy}
+            value={statusDraft}
+            onChange={(v) => setDraft(sel.id, { status: v as FieldStatus })}
+            options={FIELD_STATUS_OPTIONS.map((o) => ({
+              value: o.value,
+              label: t(o.label),
+            }))}
+          />
+          <p className="af-panel__help">{t(fieldStatusMeta(statusDraft).description)}</p>
+        </div>
       </div>
 
-      <div className="mt-auto grid gap-2 pt-2">
-        <Button
-          variant="secondary"
-          className="w-full"
-          disabled={!dirty || busy}
-          onClick={save}
-        >
+      <div className="af-panel__foot">
+        <button type="button" className="pk-btn pk-btn--primary w-full" disabled={!dirty || busy} onClick={save}>
           {busy && <Loader2 className="h-4 w-4 animate-spin" />}
           {saved ? t("Saved") : t("Save changes")}
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="w-full"
-          onClick={() => setEditing(true)}
-        >
-          {t("Edit field details")}
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="w-full text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300"
-          onClick={() => {
-            setDeleteError(null);
-            setConfirmingDelete(true);
-          }}
-        >
-          <Trash2 className="h-4 w-4" /> {t("Delete field")}
-        </Button>
+        </button>
+        <div className="af-panel__row">
+          <button type="button" className="pk-btn pk-btn--secondary" onClick={() => setEditing(true)}>
+            <Pencil className="h-4 w-4" />
+            {t("Edit details")}
+          </button>
+          <button
+            type="button"
+            className="af-danger"
+            onClick={() => {
+              setDeleteError(null);
+              setConfirmingDelete(true);
+            }}
+          >
+            <Trash2 className="h-4 w-4" />
+            {t("Delete")}
+          </button>
+        </div>
       </div>
-    </div>
+    </>
   );
 
+  const showPanel = Boolean(sel) && !panelShut;
+
   return (
-    <div className="py-4 lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[190px_minmax(0,1fr)_380px] 2xl:grid-cols-[200px_minmax(0,1fr)_420px]">
-      <aside className="hidden lg:block lg:self-start lg:sticky lg:top-6">
-        {filterRail}
-      </aside>
-
-      <main className="min-w-0">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <DisplayTitle as="h1" text={t("Fields")} className="ax-title" />
-            <p className="ax-lead">
-              {t(
-                `${fields.length} fields · ${available} available · ${unassigned} unassigned`,
-              )}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="lg:hidden"
-              onClick={() => setShowFilters((v) => !v)}
-            >
-              <SlidersHorizontal className="h-4 w-4" />
-              {t("Filters")}
-              {activeFilters > 0 && (
-                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-pitch px-1 text-[0.68rem] font-bold text-white">
-                  {activeFilters}
-                </span>
-              )}
-            </Button>
-            <Button onClick={() => setShowCreate(true)}>
-              <Plus className="h-4 w-4" /> {t("Register field")}
-            </Button>
-          </div>
+    <div className="af py-4">
+      <div className="ax-head">
+        <div className="min-w-0">
+          <DisplayTitle as="h1" text={t("Fields")} className="ax-title" />
+          <p className="ax-lead">{t("Manage football fields, availability and operator assignments.")}</p>
         </div>
+        <button type="button" className="pk-btn pk-btn--primary" onClick={() => setShowCreate(true)}>
+          <Plus className="h-4 w-4" /> {t("Register field")}
+        </button>
+      </div>
 
-        {notice && (
-          <div className="mt-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{notice}</span>
-          </div>
-        )}
-
-        {showFilters && (
-          <div className="mt-4 rounded-2xl border border-border bg-card p-4 lg:hidden">
-            {filterRail}
-          </div>
-        )}
-
-        {fields.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-border p-10 text-center">
-            <p className="font-semibold">{t("No fields yet")}</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t(
-                "Register the first pitch: operators can't create their own.",
-              )}
-            </p>
-            <Button className="mt-4" onClick={() => setShowCreate(true)}>
-              <Plus className="h-4 w-4" /> {t("Register field")}
-            </Button>
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-border p-10 text-center">
-            <p className="font-semibold">
-              {t("No fields match these filters")}
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t("Clear a filter or search differently.")}
-            </p>
-          </div>
-        ) : (
-          <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4">
-            {filtered.map((f) => (
-              <FieldCard
-                key={f.id}
-                field={f}
-                selected={f.id === (sel?.id ?? null)}
-                onSelect={() => {
-                  setSelId(f.id);
-                  setDetailOpen(true);
-                  setSaved(false);
-                }}
-              />
-            ))}
-          </div>
-        )}
-      </main>
-
-      {/* Desktop detail column */}
-      {sel && (
-        <aside className="hidden xl:block xl:self-start xl:sticky xl:top-6">
-          <div className="ax-scroll flex max-h-[calc(100vh-3rem)] min-h-[calc(100vh-6rem)] flex-col overflow-y-auto rounded-2xl border border-border bg-card p-5">
-            {detailPanel}
-          </div>
-        </aside>
+      {notice && (
+        <div className="mt-5 flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{notice}</span>
+        </div>
       )}
 
-      {/* Below xl the same panel opens as a dialog when a card is tapped. */}
+      <dl className="af-stats">
+        <div>
+          <Building2 className="af-stats__icon" />
+          <dt>{t("Total fields")}</dt>
+          <dd>{fields.length}</dd>
+        </div>
+        <div>
+          <CheckCircle2 className="af-stats__icon" />
+          <dt>{t("Available")}</dt>
+          <dd className="text-[var(--pk-pitch-ink)]">{available}</dd>
+          <dd className="af-stats__sub">{t(`${bookableCount} bookable now`)}</dd>
+        </div>
+        <div>
+          <UserX className="af-stats__icon" />
+          <dt>{t("Unassigned")}</dt>
+          <dd className={unassigned > 0 ? "text-[var(--pk-warn-ink)]" : undefined}>{unassigned}</dd>
+        </div>
+        <div>
+          <CalendarClock className="af-stats__icon" />
+          <dt>{t("Open slots")}</dt>
+          <dd>{openSlots}</dd>
+          <dd className="af-stats__sub">{t(`of ${totalSlots} upcoming`)}</dd>
+        </div>
+      </dl>
+
+      <nav className="af-tabs" aria-label={t("Quick views")}>
+        {tabs.map((x) => (
+          <button key={x.key} type="button" aria-pressed={tab === x.key} className="af-tab" onClick={() => setTab(x.key)}>
+            {x.label}
+            <span>{fields.filter((f) => inTab(f, x.key)).length}</span>
+          </button>
+        ))}
+      </nav>
+
+      <div className="af-toolbar">
+        <label className="af-search">
+          <Search className="h-4 w-4 shrink-0" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t("Search by field or location")}
+            aria-label={t("Search fields")}
+          />
+        </label>
+        <FilterMenu
+          label={t("Location")}
+          options={placeOptions}
+          values={subCities}
+          onChange={setSubCities}
+        />
+        <FilterMenu
+          label={t("Status")}
+          options={statusBuckets.map((s) => ({ value: s.key, label: s.label, count: fields.filter((f) => bucket(f.status) === s.key).length }))}
+          values={statuses}
+          onChange={(v) => setStatuses(v as StatusBucket[])}
+        />
+        <FilterMenu
+          label={t("Field type")}
+          options={FIELD_TYPES.map((ty) => ({ value: ty, label: ty, count: fields.filter((f) => f.field_type === ty).length }))}
+          values={types}
+          onChange={(v) => setTypes(v as FieldType[])}
+        />
+        <div className="af-sort">
+          <SelectMenu
+            aria-label={t("Sort fields")}
+            value={sort}
+            onChange={(v) => setSort(v as typeof sort)}
+            options={[
+              { value: "price-asc", label: t("Price: low to high") },
+              { value: "price-desc", label: t("Price: high to low") },
+              { value: "slots", label: t("Most open slots") },
+              { value: "name", label: t("Name") },
+            ]}
+          />
+        </div>
+        {(activeFilters > 0 || tab !== "all") && (
+          <button type="button" className="af-reset" onClick={resetFilters}>
+            <RotateCcw className="h-3.5 w-3.5" />
+            {t("Reset")}
+          </button>
+        )}
+        <div className="af-view" role="group" aria-label={t("Layout")}>
+          <button type="button" aria-pressed={view === "grid"} aria-label={t("Grid view")} title={t("Grid view")} onClick={() => setView("grid")}>
+            <LayoutGrid className="h-4 w-4" />
+          </button>
+          <button type="button" aria-pressed={view === "list"} aria-label={t("List view")} title={t("List view")} onClick={() => setView("list")}>
+            <List className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+
+      <div className="af-results">
+        <span>{t(`Showing ${filtered.length} of ${fields.length} fields`)}</span>
+        <span>{t("Prices in birr")}</span>
+      </div>
+
+      <div className={cn("af-work", showPanel && "has-panel")}>
+        <div className="min-w-0">
+          {fields.length === 0 ? (
+            <div className="af-empty">
+              <p className="font-semibold">{t("No fields yet")}</p>
+              <p className="mt-1 text-sm text-[var(--pk-muted)]">
+                {t("Register the first pitch: operators can't create their own.")}
+              </p>
+              <button type="button" className="pk-btn pk-btn--primary mt-4" onClick={() => setShowCreate(true)}>
+                <Plus className="h-4 w-4" /> {t("Register field")}
+              </button>
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="af-empty">
+              <p className="font-semibold">{t("No fields match these filters")}</p>
+              <p className="mt-1 text-sm text-[var(--pk-muted)]">{t("Clear a filter or search differently.")}</p>
+              <button type="button" className="pk-btn pk-btn--secondary mt-4" onClick={resetFilters}>
+                {t("Reset filters")}
+              </button>
+            </div>
+          ) : (
+            <div className={cn("af-grid", view === "list" && "af-grid--list")}>
+              {filtered.map((f) => (
+                <FieldCard key={f.id} field={f} selected={showPanel && f.id === sel?.id} onSelect={() => openField(f.id)} />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {showPanel && (
+          <aside className="af-panel af-panel--side" aria-label={t("Field details")}>
+            {detailPanel}
+          </aside>
+        )}
+      </div>
+
+      {/* Below 1280px the same panel slides in from the right. */}
       {sel && detailOpen && (
-        <div
-          className="admin-overlay fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-4 xl:hidden"
-          onClick={() => setDetailOpen(false)}
-        >
-          <div
+        <div className="admin-overlay af-drawer" onClick={() => setDetailOpen(false)}>
+          <aside
             role="dialog"
             aria-modal="true"
             aria-label={sel.name}
+            className="af-panel af-panel--drawer"
             onClick={(e) => e.stopPropagation()}
-            className="admin-overlay__panel relative my-auto w-full max-w-sm rounded-2xl border border-border bg-card p-4 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)]"
           >
-            <button
-              type="button"
-              onClick={() => setDetailOpen(false)}
-              aria-label={t("Close")}
-              className="absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-black/40 text-white transition-colors hover:bg-black/60"
-            >
-              <X className="h-4 w-4" />
-            </button>
             {detailPanel}
-          </div>
+          </aside>
         </div>
       )}
 
@@ -630,90 +623,37 @@ export default function AdminFieldsClient({
       )}
 
       {confirmingDelete && sel && (
-        <div
-          className="admin-overlay fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-4"
-          onClick={() => !deleting && setConfirmingDelete(false)}
-        >
-          <div
-            role="alertdialog"
-            aria-modal="true"
-            aria-label={t("Delete this field?")}
-            onClick={(e) => e.stopPropagation()}
-            className="admin-overlay__panel my-auto w-full max-w-sm rounded-2xl border border-border bg-card p-5 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)]"
-          >
-            <h2 className="text-lg font-bold">
-              {t("Delete this field?")}
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {t(
-                `${sel.name} goes away for good, and its photos, time slots, groups and their bookings go with it. This cannot be undone.`,
-              )}
-            </p>
-            {deleteError && (
-              <div
-                role="alert"
-                className="mt-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
-              >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{deleteError}</span>
-              </div>
-            )}
-            <div className="mt-4 flex gap-2">
-              <Button variant="destructive" disabled={deleting} onClick={deleteField}>
-                {deleting && <Loader2 className="h-4 w-4 animate-spin" />}
-                {t("Delete field")}
-              </Button>
-              <Button
-                variant="ghost"
-                disabled={deleting}
-                onClick={() => setConfirmingDelete(false)}
-              >
-                {t("Cancel")}
-              </Button>
-            </div>
-          </div>
-        </div>
+        <ConfirmDialog
+          title={t("Delete this field?")}
+          body={t(
+            `${sel.name} goes away for good, and its photos, time slots, groups and their bookings go with it. This cannot be undone.`,
+          )}
+          confirmLabel={t("Hold to delete")}
+          icon={Trash2}
+          hold
+          busy={deleting}
+          error={deleteError}
+          onConfirm={deleteField}
+          onCancel={() => setConfirmingDelete(false)}
+        />
       )}
     </div>
   );
 }
 
-// --- Filter checkbox row ---------------------------------------------------
+// --- One field card --------------------------------------------------------
 
-function CheckRow({
-  label,
-  count,
-  checked,
-  onToggle,
-}: {
-  label: string;
-  count: number;
-  checked: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="checkbox"
-      aria-checked={checked}
-      onClick={onToggle}
-      className="flex w-full items-center gap-2.5 py-1.5 text-left text-sm text-foreground"
-    >
-      <span
-        className={cn(
-          "h-4 w-4 shrink-0 rounded border transition-all",
-          checked
-            ? "border-pitch bg-pitch shadow-[inset_0_0_0_3px_hsl(var(--card))]"
-            : "border-border bg-card",
-        )}
-      />
-      <span className="min-w-0 flex-1 truncate">{label}</span>
-      <span className="text-xs text-muted-foreground">{count}</span>
-    </button>
-  );
+/** Players can book it right now: open for play and at least one free slot. */
+function bookable(field: AdminFieldRow) {
+  return field.status === "available" && field.open_slots > 0;
 }
 
-// --- One field card --------------------------------------------------------
+function bookingLine(field: AdminFieldRow) {
+  if (field.status !== "available") return "Closed to bookings while its status is not Available.";
+  if (field.total_slots === 0) return "Available, but no slots are set up, so players cannot book it yet.";
+  if (field.open_slots === 0) return "Available, but every upcoming slot is taken.";
+  return `Players can book ${field.open_slots} open ${field.open_slots === 1 ? "slot" : "slots"}.`;
+}
 
 function FieldCard({
   field,
@@ -725,98 +665,88 @@ function FieldCard({
   onSelect: () => void;
 }) {
   const t = useT();
+  const slots =
+    field.total_slots === 0
+      ? t("No slots set up")
+      : t(`${field.open_slots} of ${field.total_slots} slots open`);
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      aria-pressed={selected}
-      className="hover-lift relative overflow-hidden rounded-2xl border border-border bg-card text-left shadow-sm"
-    >
-      <div className="relative aspect-[16/10] overflow-hidden bg-muted">
-        {field.image_url && (
+    <button type="button" onClick={onSelect} aria-pressed={selected} className={cn("af-card", selected && "is-selected")}>
+      <span className="af-card__photo">
+        {field.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={field.image_url}
-            alt={field.name}
-            className="h-full w-full object-cover"
-          />
+          <img src={field.image_url} alt="" loading="lazy" />
+        ) : (
+          <Camera className="h-5 w-5" />
         )}
-        <span className="absolute left-2.5 top-2.5">
-          <Badge variant="navy">{field.field_type}</Badge>
-        </span>
-        <span className="absolute right-2.5 top-2.5">
-          <FieldStatusBadge status={field.status} />
-        </span>
-      </div>
-      <div className="px-4 pb-4 pt-3.5">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="min-w-0 text-[0.95rem] font-bold leading-snug">{field.name}</h3>
-          <span className="whitespace-nowrap text-[0.85rem] font-bold text-pitch">
-            {formatBirr(field.price_per_hour)}
-            <span className="text-[0.72rem] font-normal text-muted-foreground">
-              {t("/hr")}
-            </span>
+        <span className="af-card__type">{field.field_type}</span>
+        {field.images.length > 1 && (
+          <span className="af-photo-count">
+            <Camera className="h-3 w-3" />
+            {field.images.length}
           </span>
-        </div>
-        <p className="mt-1 truncate text-[0.8rem] text-muted-foreground">
-          {field.sub_city} · {field.location_name}
-        </p>
-        <div className="mt-3 flex items-center justify-between gap-2 text-xs">
-          <span className="font-medium text-pitch-dark dark:text-pitch-light">
-            {t(
-              `${field.open_slots} of ${field.total_slots} slots open`,
-            )}
+        )}
+      </span>
+      <span className="af-card__body">
+        <span className="af-card__id">
+          <span className="af-card__name">{field.name}</span>
+          <span className="af-loc">
+            <MapPin className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{fieldPlace(field)}, {field.location_name}</span>
           </span>
+        </span>
+        <span className="af-card__price">
+          {formatBirr(field.price_per_hour)}
+          <small>{t("per hour")}</small>
+        </span>
+        <span className={cn("af-card__slots", bookable(field) && "is-on")}>
+          <CalendarCheck className="h-3.5 w-3.5 shrink-0" />
+          {slots}
+        </span>
+        <span className="af-card__meta">
+          <span className={`af-state af-state--${bucket(field.status)}`}>{t(fieldStatusMeta(field.status).label)}</span>
           {field.operator_id ? (
-            <span className="truncate text-muted-foreground">
-              {field.operator?.full_name}
-            </span>
+            <span className="af-card__op">{field.operator?.full_name}</span>
           ) : (
-            <Badge variant="warning">{t("Unassigned")}</Badge>
+            <span className="af-tag af-tag--warn">{t("Unassigned")}</span>
           )}
-        </div>
-      </div>
-      {selected && (
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-0 rounded-2xl border-2 border-pitch"
-        />
-      )}
+        </span>
+      </span>
     </button>
   );
 }
 
 // --- Forms -----------------------------------------------------------------
 
-/** Field type as a chip row; the picked value rides along as a hidden input. */
-function TypePicker({
-  value,
-  onChange,
-}: {
-  value: FieldType;
-  onChange: (type: FieldType) => void;
-}) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {FIELD_TYPES.map((ty) => (
-        <button
-          key={ty}
-          type="button"
-          aria-pressed={value === ty}
-          onClick={() => onChange(ty)}
-          className={cn(
-            "rounded-[0.6rem] px-3.5 py-1.5 text-[0.8rem] font-semibold transition-colors",
-            value === ty
-              ? "bg-[rgba(34,197,94,0.14)] text-pitch-dark shadow-[inset_0_0_0_1px_rgba(34,197,94,0.4)] dark:text-pitch-light"
-              : "bg-card text-foreground shadow-[inset_0_0_0_1px_hsl(var(--border))] hover:bg-muted",
-          )}
-        >
-          {ty}
-        </button>
-      ))}
-      <input type="hidden" name="field_type" value={value} />
-    </div>
-  );
+/** Each sub city names its best known neighbourhoods (those with the most places inside). */
+const SUB_CITY_OPTIONS = SUB_CITIES.map((c) => ({
+  value: c,
+  label: c,
+  hint: neighbourhoodsIn(c)
+    .map((a) => ({ name: a.name, kids: PLACES.areas.filter((x) => x.parent === a.id).length }))
+    .filter((a) => a.name !== c)
+    .sort((a, b) => b.kids - a.kids)
+    .slice(0, 4)
+    .map((a) => a.name)
+    .join(", "),
+}));
+
+const TYPE_OPTIONS: TileOption<FieldType>[] = FIELD_TYPES.map((ty) => ({
+  value: ty,
+  label: ty,
+  hint: `${parseInt(ty, 10) * 2} players`,
+}));
+
+/** Required text must hold more than spaces. */
+const NOT_BLANK = ".*\\S.*";
+
+/** Checks the named inputs inside `scope`; returns one message per invalid field. */
+function invalidFields(scope: Element | null, required: string) {
+  const found: Record<string, string> = {};
+  scope?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input[name], textarea[name]").forEach((el) => {
+    if (el.type === "hidden" || el.checkValidity()) return;
+    found[el.name] = el.validity.valueMissing || el.validity.patternMismatch ? required : el.validationMessage;
+  });
+  return found;
 }
 
 // Cards and the field page show photos at most about 1,100px wide, and an
@@ -864,7 +794,39 @@ function CreateFieldForm({
   const [submitting, setSubmitting] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [step, setStep] = useState(0);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [review, setReview] = useState<Record<string, string>>({});
+  const formRef = useRef<HTMLFormElement>(null);
   const busy = submitting || uploading;
+  const steps = [t("Field and location"), t("Pricing and operator"), t("Photos and review")];
+
+  // Each step is checked before the next one opens; the first problem gets the focus.
+  function checkStep(at: number) {
+    const found = invalidFields(formRef.current?.querySelector(`[data-step="${at}"]`) ?? null, t("This is required."));
+    setErrors(found);
+    const first = Object.keys(found)[0];
+    if (first) formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+    return !first;
+  }
+
+  function next() {
+    if (!checkStep(step)) return;
+    if (step === 1 && formRef.current) {
+      const data = new FormData(formRef.current);
+      const operator = operators.find((o) => o.id === data.get("operator_id"));
+      setReview({
+        name: String(data.get("name") ?? "").trim(),
+        type: String(data.get("field_type") ?? ""),
+        place: [String(data.get("location_name") ?? "").trim(), String(data.get("sub_city") ?? "")].filter(Boolean).join(", "),
+        pin: data.get("latitude") ? t("Pinned on the map") : t("No map pin"),
+        price: formatBirr(Number(data.get("price_per_hour") || 0)),
+        fee: formatBirr(Number(data.get("monthly_fee_per_player") || 0)),
+        operator: operator?.full_name ?? t("Assign later"),
+      });
+    }
+    setStep((n) => n + 1);
+  }
 
   async function submit(formData: FormData) {
     setSubmitError(null);
@@ -940,113 +902,129 @@ function CreateFieldForm({
   }
 
   return (
-    <div
-      className="admin-overlay fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-4"
-      onClick={onDone}
+    <FormDialog
+      title={t("Register a field")}
+      description={t("Only an admin registers fields. The operator can be assigned now or later.")}
+      icon={MapPin}
+      steps={steps}
+      step={step}
+      dirty={photos.length > 0 || pin !== null}
+      busy={busy}
+      onClose={onDone}
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("Register a field")}
-        onClick={(e) => e.stopPropagation()}
-        className="admin-overlay__panel my-auto w-full max-w-2xl rounded-2xl border border-border bg-card p-5 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)]"
+      <form
+        ref={formRef}
+        action={submit}
+        noValidate
+        onSubmit={(e) => {
+          // Enter in a field moves on a step instead of registering early.
+          if (step < steps.length - 1) {
+            e.preventDefault();
+            next();
+          }
+        }}
+        onChange={(e) => {
+          const name = (e.target as unknown as HTMLInputElement).name;
+          if (errors[name]) setErrors(({ [name]: _gone, ...rest }) => rest);
+        }}
       >
-        <h2 className="text-lg font-bold">{t("Register a field")}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t(
-            "Only an admin registers fields. Assign the operator now or later.",
-          )}
-        </p>
+        <DialogBody>
+          <FormNotice error={submitError ?? state.error} />
 
-        <form action={submit} className="mt-4 grid gap-4 sm:grid-cols-2">
-          <FormFeedback state={submitError ? { ok: false, error: submitError } : state} />
-
-          <div>
-            <Label htmlFor="f-name">{t("Field name")}</Label>
-            <Input id="f-name" name="name" required />
-          </div>
-          <div>
-            <Label htmlFor="f-loc">{t("Location / landmark")}</Label>
-            <Input id="f-loc" name="location_name" required />
-          </div>
-          <div>
-            <Label htmlFor="f-sub">{t("Sub city")}</Label>
-            <SelectMenu
-              id="f-sub"
-              name="sub_city"
-              value={subCity}
-              onChange={setSubCity}
-              options={SUB_CITIES.map((c) => ({ value: c, label: c }))}
-            />
-          </div>
-          <div>
-            <Label htmlFor="f-op">{t("Operator")}</Label>
-            <SelectMenu
-              id="f-op"
-              name="operator_id"
-              defaultValue=""
-              options={[
-                { value: "", label: t("Assign later") },
-                ...operators.map((o) => ({
-                  value: o.id,
-                  label: o.full_name,
-                  hint: o.operator_sub_city ?? undefined,
-                })),
-              ]}
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label htmlFor="f-price">{t("Price/hr")}</Label>
-              <Input id="f-price" name="price_per_hour" type="number" min={0} defaultValue={1200} />
-            </div>
-            <div>
-              <Label htmlFor="f-fee">{t("Monthly/player")}</Label>
-              <Input
-                id="f-fee"
-                name="monthly_fee_per_player"
-                type="number"
-                min={0}
-                defaultValue={500}
+          <div data-step="0" hidden={step !== 0}>
+            <FormSection title={t("Field information")} description={t("What players see on the field's card.")}>
+              <FormField label={t("Field name")} htmlFor="f-name" error={errors.name} wide>
+                <Input id="f-name" name="name" required pattern={NOT_BLANK} placeholder={t("Bole Arena")} aria-invalid={!!errors.name} />
+              </FormField>
+              <RadioTiles legend={t("Pitch size")} name="field_type" value={fieldType} onChange={setFieldType} options={TYPE_OPTIONS} />
+              <FormField label={t("Description")} htmlFor="f-desc" optional wide>
+                <Textarea id="f-desc" name="description" placeholder={t("Surface, lights, changing rooms, parking")} />
+              </FormField>
+            </FormSection>
+            <FormSection title={t("Location")} description={t("Paste a map link and the sub city fills itself in.")}>
+              <MapLinkInput
+                onPoint={(p) => {
+                  setPin(p);
+                  placeAt(p)
+                    .then((r) => setSubCity(r.subCity?.name ?? nearestSubCity(p) ?? subCity))
+                    .catch(() => setSubCity(nearestSubCity(p) ?? subCity));
+                }}
               />
-            </div>
+              <FormField label={t("Landmark")} htmlFor="f-loc" error={errors.location_name} help={t("Where players say it is, like behind Edna Mall.")}>
+                <Input id="f-loc" name="location_name" required pattern={NOT_BLANK} aria-invalid={!!errors.location_name} />
+              </FormField>
+              <FormField label={t("Sub city")} htmlFor="f-sub">
+                <SelectMenu id="f-sub" name="sub_city" value={subCity} onChange={setSubCity} options={SUB_CITY_OPTIONS} hintInTrigger={false} menuMinWidth={300} />
+              </FormField>
+              <AreaInput id="f-area" subCity={subCity} onSubCity={setSubCity} point={pin} />
+            </FormSection>
           </div>
-          <div className="sm:col-span-2">
-            <Label>{t("Type")}</Label>
-            <TypePicker value={fieldType} onChange={setFieldType} />
+
+          <div data-step="1" hidden={step !== 1}>
+            <FormSection title={t("Pricing")} description={t("Players see these prices before they book or join.")}>
+              <FormField label={t("Price per hour")} htmlFor="f-price" error={errors.price_per_hour}>
+                <MoneyInput id="f-price" name="price_per_hour" defaultValue={1200} required />
+              </FormField>
+              <FormField label={t("Monthly fee per player")} htmlFor="f-fee" error={errors.monthly_fee_per_player}>
+                <MoneyInput id="f-fee" name="monthly_fee_per_player" defaultValue={500} required />
+              </FormField>
+            </FormSection>
+            <FormSection title={t("Operator")} description={t("The operator runs bookings and slots for this field.")}>
+              <FormField label={t("Field operator")} htmlFor="f-op" help={t("Leave it for later and the field waits in Unassigned.")} wide>
+                <SelectMenu
+                  id="f-op"
+                  name="operator_id"
+                  defaultValue=""
+                  options={[
+                    { value: "", label: t("Assign later") },
+                    ...operators.map((o) => ({ value: o.id, label: o.full_name, hint: o.operator_sub_city ?? undefined })),
+                  ]}
+                />
+              </FormField>
+            </FormSection>
           </div>
-          <MapLinkInput
-            onPoint={(p) => {
-              setPin(p);
-              placeAt(p)
-                .then((r) => setSubCity(r.subCity?.name ?? nearestSubCity(p) ?? subCity))
-                .catch(() => setSubCity(nearestSubCity(p) ?? subCity));
-            }}
-          />
-          <AreaInput id="f-area" subCity={subCity} onSubCity={setSubCity} point={pin} />
-          <FieldPhotosInput photos={photos} onChange={setPhotos} />
-          <div className="sm:col-span-2">
-            <Label htmlFor="f-desc">{t("Description")}</Label>
-            <Textarea id="f-desc" name="description" />
+
+          <div data-step="2" hidden={step !== 2}>
+            <FormSection title={t("Photos")} description={t("Up to eight photos. The first one is the cover.")}>
+              <FieldPhotosInput photos={photos} onChange={setPhotos} />
+            </FormSection>
+            <FormSection title={t("Review")}>
+              <dl className="kf-review kf-wide">
+                <div><dt>{t("Field")}</dt><dd>{review.name}</dd></div>
+                <div><dt>{t("Pitch size")}</dt><dd>{review.type}</dd></div>
+                <div><dt>{t("Location")}</dt><dd>{review.place}</dd></div>
+                <div><dt>{t("Map")}</dt><dd>{review.pin}</dd></div>
+                <div><dt>{t("Price per hour")}</dt><dd>{review.price}</dd></div>
+                <div><dt>{t("Monthly fee")}</dt><dd>{review.fee}</dd></div>
+                <div><dt>{t("Operator")}</dt><dd>{review.operator}</dd></div>
+                <div><dt>{t("Photos")}</dt><dd>{photos.length ? t(`${photos.length} selected`) : t("None yet")}</dd></div>
+              </dl>
+            </FormSection>
           </div>
-          <div className="flex gap-2 sm:col-span-2">
-            <Button type="submit" disabled={busy}>
-              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+        </DialogBody>
+        <DialogFoot start={<DialogCancel />}>
+          {step > 0 && (
+            <button type="button" className="pk-btn pk-btn--secondary" disabled={busy} onClick={() => setStep((n) => n - 1)}>
+              {t("Back")}
+            </button>
+          )}
+          {step < steps.length - 1 ? (
+            <button key="next" type="button" className="pk-btn pk-btn--primary" onClick={next}>
+              {t("Continue")}
+            </button>
+          ) : (
+            <button key="register" type="submit" className="pk-btn pk-btn--primary" disabled={busy}>
+              {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
               {uploading
-                ? t(
-                    `Uploading photos ${uploadProgress}/${photos.length}…`,
-                  )
+                ? t(`Uploading photos ${uploadProgress}/${photos.length}`)
                 : submitting
-                  ? t("Registering field…")
+                  ? t("Registering field")
                   : t("Register field")}
-            </Button>
-            <Button type="button" variant="ghost" onClick={onDone} disabled={busy}>
-              {t("Cancel")}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+            </button>
+          )}
+        </DialogFoot>
+      </form>
+    </FormDialog>
   );
 }
 
@@ -1061,122 +1039,80 @@ function EditFieldForm({
   const [state, formAction, pending] = useActionState(updateFieldAsAdmin, INITIAL);
   const [fieldType, setFieldType] = useState<FieldType>(field.field_type);
   const [subCity, setSubCity] = useState<string>(field.sub_city);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const formRef = useRef<HTMLFormElement>(null);
+  const id = field.id;
 
   return (
-    <div
-      className="admin-overlay fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-4"
-      onClick={onDone}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("Edit field details")}
-        onClick={(e) => e.stopPropagation()}
-        className="admin-overlay__panel my-auto w-full max-w-2xl rounded-2xl border border-border bg-card p-5 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)]"
+    <FormDialog title={t("Edit field details")} description={t("Changes show on the field's page as soon as you save.")} icon={Pencil} busy={pending} onClose={onDone}>
+      <form
+        ref={formRef}
+        action={formAction}
+        noValidate
+        onSubmit={(e) => {
+          const found = invalidFields(formRef.current, t("This is required."));
+          setErrors(found);
+          const first = Object.keys(found)[0];
+          if (first) {
+            e.preventDefault();
+            formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+          }
+        }}
       >
-        <h2 className="text-lg font-bold">{t("Edit field details")}</h2>
-        <form action={formAction} className="mt-4 grid gap-4 sm:grid-cols-2">
-          <input type="hidden" name="field_id" value={field.id} />
-          <FormFeedback state={state} />
-
-          <div>
-            <Label htmlFor={`e-name-${field.id}`}>{t("Field name")}</Label>
-            <Input id={`e-name-${field.id}`} name="name" defaultValue={field.name} required />
+        <input type="hidden" name="field_id" value={id} />
+        <DialogBody>
+          <FormNotice error={state.error} message={state.ok ? state.message : null} />
+          <div className="kf-context">
+            {field.image_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={field.image_url} alt="" />
+            ) : (
+              <span className="kf-context__blank" aria-hidden>
+                <Camera />
+              </span>
+            )}
+            <p>
+              <b>{field.name}</b>
+              <small>{[field.location_name, field.sub_city].filter(Boolean).join(", ")}</small>
+            </p>
           </div>
-          <div>
-            <Label htmlFor={`e-loc-${field.id}`}>{t("Location")}</Label>
-            <Input
-              id={`e-loc-${field.id}`}
-              name="location_name"
-              defaultValue={field.location_name}
-              required
+          <FormSection title={t("Field information")}>
+            <FormField label={t("Field name")} htmlFor={`e-name-${id}`} error={errors.name} wide>
+              <Input id={`e-name-${id}`} name="name" defaultValue={field.name} required pattern={NOT_BLANK} aria-invalid={!!errors.name} />
+            </FormField>
+            <RadioTiles legend={t("Pitch size")} name="field_type" value={fieldType} onChange={setFieldType} options={TYPE_OPTIONS} />
+            <FormField label={t("Description")} htmlFor={`e-desc-${id}`} optional wide>
+              <Textarea id={`e-desc-${id}`} name="description" defaultValue={field.description} />
+            </FormField>
+          </FormSection>
+          <FormSection title={t("Location")}>
+            <FormField label={t("Landmark")} htmlFor={`e-loc-${id}`} error={errors.location_name}>
+              <Input id={`e-loc-${id}`} name="location_name" defaultValue={field.location_name} required pattern={NOT_BLANK} aria-invalid={!!errors.location_name} />
+            </FormField>
+            <FormField label={t("Sub city")} htmlFor={`e-sub-${id}`}>
+              <SelectMenu id={`e-sub-${id}`} name="sub_city" value={subCity} onChange={setSubCity} options={SUB_CITY_OPTIONS} hintInTrigger={false} menuMinWidth={300} />
+            </FormField>
+            <AreaInput
+              id={`e-area-${id}`}
+              defaultArea={field.area}
+              subCity={subCity}
+              onSubCity={setSubCity}
+              point={field.latitude != null && field.longitude != null ? { lat: field.latitude, lng: field.longitude } : null}
             />
-          </div>
-          <div>
-            <Label htmlFor={`e-sub-${field.id}`}>{t("Sub city")}</Label>
-            <SelectMenu
-              id={`e-sub-${field.id}`}
-              name="sub_city"
-              value={subCity}
-              onChange={setSubCity}
-              options={SUB_CITIES.map((c) => ({ value: c, label: c }))}
-            />
-          </div>
-          <AreaInput
-            id={`e-area-${field.id}`}
-            defaultArea={field.area}
-            subCity={subCity}
-            onSubCity={setSubCity}
-            point={field.latitude != null && field.longitude != null ? { lat: field.latitude, lng: field.longitude } : null}
-          />
-          <div className="sm:col-span-2">
-            <Label>{t("Type")}</Label>
-            <TypePicker value={fieldType} onChange={setFieldType} />
-          </div>
-          <div>
-            <Label htmlFor={`e-price-${field.id}`}>{t("Price/hr")}</Label>
-            <Input
-              id={`e-price-${field.id}`}
-              name="price_per_hour"
-              type="number"
-              min={0}
-              defaultValue={field.price_per_hour}
-            />
-          </div>
-          <div>
-            <Label htmlFor={`e-fee-${field.id}`}>
-              {t("Monthly fee per player")}
-            </Label>
-            <Input
-              id={`e-fee-${field.id}`}
-              name="monthly_fee_per_player"
-              type="number"
-              min={0}
-              defaultValue={field.monthly_fee_per_player}
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <Label htmlFor={`e-desc-${field.id}`}>{t("Description")}</Label>
-            <Textarea
-              id={`e-desc-${field.id}`}
-              name="description"
-              defaultValue={field.description}
-            />
-          </div>
-          <div className="flex gap-2 sm:col-span-2">
-            <Button type="submit" size="sm" disabled={pending}>
-              {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-              {t("Save")}
-            </Button>
-            <Button type="button" size="sm" variant="ghost" onClick={onDone}>
-              {t("Cancel")}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+          </FormSection>
+          <FormSection title={t("Pricing")}>
+            <FormField label={t("Price per hour")} htmlFor={`e-price-${id}`} error={errors.price_per_hour}>
+              <MoneyInput id={`e-price-${id}`} name="price_per_hour" defaultValue={field.price_per_hour} />
+            </FormField>
+            <FormField label={t("Monthly fee per player")} htmlFor={`e-fee-${id}`} error={errors.monthly_fee_per_player}>
+              <MoneyInput id={`e-fee-${id}`} name="monthly_fee_per_player" defaultValue={field.monthly_fee_per_player} />
+            </FormField>
+          </FormSection>
+        </DialogBody>
+        <DialogFoot start={<DialogCancel />}>
+          <StatusButton type="submit" pending={pending} saved={state.ok ? state : null} label={t("Save changes")} />
+        </DialogFoot>
+      </form>
+    </FormDialog>
   );
-}
-
-function FormFeedback({ state }: { state: ActionState }) {
-  if (state.error) {
-    return (
-      <div
-        role="alert"
-        className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300 sm:col-span-2"
-      >
-        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-        <span>{state.error}</span>
-      </div>
-    );
-  }
-  if (state.ok && state.message) {
-    return (
-      <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 sm:col-span-2">
-        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-        <span>{state.message}</span>
-      </div>
-    );
-  }
-  return null;
 }

@@ -61,6 +61,22 @@ export function formatDateTime(iso: string) {
   });
 }
 
+/** A timestamp's time of day: "9:11 PM". */
+export function formatClock(iso: string) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: ADDIS_TZ });
+}
+
+/** The heading for a day of entries: "Today", "Yesterday" or "Fri, Dec 4". */
+export function formatDayHeading(key: string, today: string) {
+  if (key === today) return "Today";
+  const d = new Date(`${today}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  if (key === d.toISOString().slice(0, 10)) return "Yesterday";
+  return formatDate(key);
+}
+
 /**
  * A timestamp as a plain calendar date: "Aug 12, 2026". For "joined" and
  * "started" labels, where the time of day is noise.

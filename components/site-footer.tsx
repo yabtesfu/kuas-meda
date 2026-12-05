@@ -131,7 +131,7 @@ const CONSOLE_COLUMNS: Column[] = [
   {
     title: "Play",
     links: [
-      { href: "/fields#schedule", label: "Find a time slot" },
+      { href: "/fields#fields", label: "Find a time slot" },
       { href: "/groups", label: "Join a game" },
       { href: "/support", label: "Help center" },
     ],
@@ -156,7 +156,7 @@ function columnsFor(role: UserRole | undefined): Column[] {
  * and with a mouse a metallic shine follows the pointer, eased a tenth of the
  * way each frame and written straight to the style, so React never renders.
  */
-function Wordmark() {
+function Wordmark({ text = "KuasMeda" }: { text?: string }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
 
@@ -217,16 +217,27 @@ function Wordmark() {
 
   return (
     <div ref={boxRef} aria-hidden className="site-footer-wordmark">
-      <span ref={textRef}>KuasMeda</span>
+      <span ref={textRef}>{text}</span>
     </div>
   );
 }
 
-export function SiteFooter({ console: inConsole = false }: { console?: boolean } = {}) {
+export function SiteFooter({
+  console: inConsole = false,
+  wordmark,
+  role: consoleRole,
+}: {
+  console?: boolean;
+  /** The console's role, so its columns hold before the session loads. */
+  role?: UserRole;
+  /** The oversized word under the legal line, such as ADMIN in the admin console. */
+  wordmark?: string;
+} = {}) {
   const { user } = useSession();
   const t = useT();
   const router = useRouter();
-  const columns = inConsole ? CONSOLE_COLUMNS : columnsFor(user?.role);
+  const role = consoleRole ?? user?.role;
+  const columns = inConsole && role !== "admin" ? CONSOLE_COLUMNS : columnsFor(role);
   // Support closes on its own darker template: a heading in place of the
   // logo and the oversized wordmark under the legal line, in the same layout.
   const support = usePathname() === "/support";
@@ -239,7 +250,7 @@ export function SiteFooter({ console: inConsole = false }: { console?: boolean }
             {support ? (
               <h2 className="site-footer-heading-lg">{t("Still stuck? We're around.")}</h2>
             ) : (
-              <Logo className="site-footer-logo" markClassName="h-7 w-7" wordClassName="text-base" />
+              <Logo className="site-footer-logo" markClassName="h-7 w-7" wordClassName="text-base" idPrefix="site-foot" />
             )}
             <p className="mt-4 text-sm leading-6 opacity-60">
               {t(
@@ -317,7 +328,7 @@ export function SiteFooter({ console: inConsole = false }: { console?: boolean }
           </div>
         </div>
       </div>
-      {support && <Wordmark />}
+      {support ? <Wordmark /> : wordmark ? <Wordmark text={wordmark} /> : null}
     </footer>
   );
 }

@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { PLACES, areaById, areasNear, searchAreas, subCityOf, type Area, type Point } from "@/lib/locations";
+import { PLACES, areaById, areasNear, neighbourhoodsIn, searchAreas, subCityOf, type Area, type Point } from "@/lib/locations";
 
 const describe = (a: Area) => {
   const parent = a.parent ? PLACES.areas.find((p) => p.id === a.parent)?.name : null;
@@ -46,7 +46,11 @@ export function AreaInput({
     }
   }, [subCity, area]);
 
-  const matches = useMemo(() => (open && text.trim() && text !== area?.name ? searchAreas(text, 8) : []), [open, text, area]);
+  // Typing searches every place; an empty box lists the chosen sub city's neighbourhoods.
+  const matches = useMemo(() => {
+    if (!open || (area && text === area.name)) return [];
+    return text.trim() ? searchAreas(text, 8) : neighbourhoodsIn(subCity);
+  }, [open, text, area, subCity]);
   const near = useMemo(() => (point ? areasNear(point, { limit: 4, maxKm: 3 }) : []), [point]);
 
   const choose = (a: Area) => {
@@ -112,7 +116,7 @@ export function AreaInput({
           </button>
         )}
         {matches.length > 0 && (
-          <ul id={listId} role="listbox" aria-label={t("Neighbourhoods")} className="absolute left-0 right-0 top-[calc(100%+6px)] z-20 max-h-72 overflow-y-auto rounded-xl border border-border bg-card p-1.5 shadow-[0_24px_48px_-20px_rgba(11,18,32,0.45)]">
+          <ul id={listId} role="listbox" aria-label={t("Neighbourhoods")} className="kx-sel__list kx-area-list ax-scroll">
             {matches.map((a, i) => (
               <li
                 key={a.id}
@@ -122,10 +126,12 @@ export function AreaInput({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => choose(a)}
                 onMouseEnter={() => setActive(i)}
-                className={cn("flex cursor-pointer items-baseline justify-between gap-3 rounded-full px-3 py-2 text-sm", i === active && "bg-muted")}
+                className={cn("kx-sel__opt", i === active && "is-active")}
               >
-                <span className="font-semibold">{a.name}</span>
-                <span className="truncate text-xs text-muted-foreground">{describe(a)}</span>
+                <span className="kx-sel__text">
+                  <span>{a.name}</span>
+                  <small>{describe(a)}</small>
+                </span>
               </li>
             ))}
           </ul>

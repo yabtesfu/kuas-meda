@@ -59,7 +59,7 @@ export function FieldPhotosInput({
       <Label>
         {t("Field photos")}{" "}
         <span className="font-normal text-muted-foreground">
-          {t("the first photo is the card")}
+          {t("the first photo is the cover")}
         </span>
       </Label>
 
@@ -89,7 +89,8 @@ export function FieldPhotosInput({
           addFiles(e.dataTransfer.files);
         }}
         className={cn(
-          "mt-1 flex w-full flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed px-4 py-7 text-sm transition-colors",
+          "kf-drop mt-1 flex w-full flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed px-4 py-7 text-sm transition-colors",
+          dragging && "is-over",
           dragging
             ? "border-pitch bg-pitch/10 text-pitch"
             : "border-border text-muted-foreground hover:border-pitch/60 hover:text-foreground",
@@ -111,11 +112,11 @@ export function FieldPhotosInput({
       )}
 
       {photos.length > 0 && (
-        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="kf-shots mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {photos.map((photo, i) => (
             <figure
               key={`${photo.name}-${photo.size}`}
-              className="group relative overflow-hidden rounded-xl border border-border"
+              className="kf-shot group relative overflow-hidden rounded-xl border border-border"
             >
               {/* Object URLs need a plain <img>; next/image can't optimise blobs. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -125,8 +126,8 @@ export function FieldPhotosInput({
                 className="aspect-video w-full object-cover"
               />
               {i === 0 && (
-                <span className="absolute left-1.5 top-1.5 rounded-full bg-pitch px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-                  {t("Card")}
+                <span className="absolute bottom-1.5 left-1.5 rounded-full bg-pitch px-2 py-0.5 text-[11px] font-semibold text-white">
+                  {t("Cover")}
                 </span>
               )}
               <div className="absolute right-1.5 top-1.5 flex gap-1">
@@ -135,7 +136,8 @@ export function FieldPhotosInput({
                     type="button"
                     onClick={() => makeCard(i)}
                     title={t("Use as card image")}
-                    className="rounded-full bg-black/60 p-1.5 text-white opacity-0 transition-opacity hover:bg-pitch group-hover:opacity-100"
+                    aria-label={t("Use as card image")}
+                    className="rounded-full bg-black/60 p-1.5 text-white opacity-0 transition-opacity hover:bg-pitch focus-visible:opacity-100 group-hover:opacity-100"
                   >
                     <Star className="h-3 w-3" />
                   </button>
@@ -144,7 +146,8 @@ export function FieldPhotosInput({
                   type="button"
                   onClick={() => removeAt(i)}
                   title={t("Remove")}
-                  className="rounded-full bg-black/60 p-1.5 text-white opacity-0 transition-opacity hover:bg-red-600 group-hover:opacity-100"
+                  aria-label={t("Remove")}
+                  className="rounded-full bg-black/60 p-1.5 text-white opacity-0 transition-opacity hover:bg-red-600 focus-visible:opacity-100 group-hover:opacity-100"
                 >
                   <X className="h-3 w-3" />
                 </button>

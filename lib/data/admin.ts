@@ -14,6 +14,7 @@ import type {
   Profile,
   ReportStatus,
   ReportWithRelations,
+  SkillLevel,
   Story,
 } from "@/types/database";
 
@@ -75,6 +76,33 @@ export interface AdminOverview {
   };
   /** The fields query failed, so the board is empty for that reason. */
   failed: boolean;
+  /** This period against the one before, for the overview's tiles. */
+  trend: {
+    bookingsYesterday: number;
+    usersThisMonth: number;
+    usersLastMonth: number;
+    bookingsThisWeek: number;
+    bookingsLastWeek: number;
+  };
+  /** Bookings made on each of the last 30 days, Addis Ababa dates, oldest first. */
+  bookingDays: { date: string; booked: number; cancelled: number }[];
+  /** Players per skill level. */
+  skills: { level: SkillLevel; count: number }[];
+  /** Newest first: disputes, operators to approve or place, fresh bookings and new fields. */
+  attention: AttentionItem[];
+}
+
+export type AttentionKind = "dispute" | "approve" | "unplaced" | "booking" | "new_field";
+
+export interface AttentionItem {
+  id: string;
+  kind: AttentionKind;
+  /** ISO time the thing happened. */
+  at: string;
+  title: string;
+  detail: string;
+  href: string;
+  avatar: string | null;
 }
 
 const EMPTY_STATS: AdminStats = {
@@ -109,6 +137,10 @@ export async function getAdminOverview(): Promise<AdminOverview> {
     board: [],
     today: { date: todayKey(), time: "", bookings: 0, openSlots: 0, bookedSlots: 0, activePlayers: 0, newPlayers: 0 },
     failed: false,
+    trend: { bookingsYesterday: 0, usersThisMonth: 0, usersLastMonth: 0, bookingsThisWeek: 0, bookingsLastWeek: 0 },
+    bookingDays: [],
+    skills: [],
+    attention: [],
   };
 
   const supabase = await createClient();
@@ -119,6 +151,8 @@ export async function getAdminOverview(): Promise<AdminOverview> {
   } = await supabase.auth.getUser();
 
   const today = todayKey();
+  const DAY = 86_400_000;
+  const yesterday = todayKey(new Date(Date.now() - DAY));
   const [profilesRes, fieldsRes, groupsRes, bookingsRes, reportsRes, slotsRes] =
     await Promise.all([
       supabase.from("profiles").select("*").order("created_at", { ascending: false }),
@@ -128,7 +162,10 @@ export async function getAdminOverview(): Promise<AdminOverview> {
         .order("sub_city", { ascending: true })
         .order("name", { ascending: true }),
       supabase.from("groups").select("id, status"),
-      supabase.from("bookings").select("id, status, slot_id"),
+      supabase
+        .from("bookings")
+        .select("id, status, slot_id, field_id, booked_by, created_at")
+        .order("created_at", { ascending: false }),
       supabase
         .from("reports")
         .select(
@@ -142,7 +179,7 @@ export async function getAdminOverview(): Promise<AdminOverview> {
       supabase
         .from("field_slots")
         .select("id, field_id, date, start_time, end_time, status")
-        .gte("date", today),
+        .gte("date", yesterday),
     ]);
 
   const profiles = await attachPrivate(supabase, (profilesRes.data as Profile[] | null) ?? []);
@@ -150,7 +187,7 @@ export async function getAdminOverview(): Promise<AdminOverview> {
     (fieldsRes.data as (Field & { operator: { full_name: string } | null })[] | null) ?? [];
   const groups = (groupsRes.data as { id: string; status: string }[] | null) ?? [];
   const bookings =
-    (bookingsRes.data as { id: string; status: string; slot_id: string }[] | null) ?? [];
+    (bookingsRes.data as { id: string; status: string; slot_id: string; field_id: string; booked_by: string; created_at: string }[] | null) ?? [];
   const reports = (reportsRes.data as ReportWithRelations[] | null) ?? [];
   const slots =
     (slotsRes.data as Pick<FieldSlot, "id" | "field_id" | "date" | "start_time" | "end_time" | "status">[] | null) ?? [];
@@ -166,7 +203,12 @@ export async function getAdminOverview(): Promise<AdminOverview> {
   const slotCounts = new Map<string, { open: number; booked: number }>();
   const playingNow = new Set<string>();
   const todaySlots = new Set<string>();
+  const yesterdaySlots = new Set<string>();
   for (const s of slots) {
+    if (s.date === yesterday) {
+      yesterdaySlots.add(s.id);
+      continue;
+    }
     const entry = slotCounts.get(s.field_id) ?? { open: 0, booked: 0 };
     if (s.status === "available") entry.open += 1;
     if (s.status === "booked") entry.booked += 1;
@@ -199,6 +241,94 @@ export async function getAdminOverview(): Promise<AdminOverview> {
   }));
 
   const players = profiles.filter((p) => p.role === "player");
+  const live = (status: string) => status !== "cancelled" && status !== "no_show";
+  const dayOf = (iso: string) => todayKey(new Date(iso));
+  const ago = (iso: string) => Date.now() - Date.parse(iso);
+
+  const month = today.slice(0, 7);
+  const lastMonth = todayKey(new Date(Date.parse(`${month}-01T12:00:00Z`) - 15 * DAY)).slice(0, 7);
+  const bookingDays = Array.from({ length: 30 }, (_, i) => ({
+    date: todayKey(new Date(Date.now() - (29 - i) * DAY)),
+    booked: 0,
+    cancelled: 0,
+  }));
+  const dayIndex = new Map(bookingDays.map((d, i) => [d.date, i]));
+  for (const b of bookings) {
+    const i = dayIndex.get(dayOf(b.created_at));
+    if (i === undefined) continue;
+    if (live(b.status)) bookingDays[i].booked += 1;
+    else bookingDays[i].cancelled += 1;
+  }
+
+  const levels: SkillLevel[] = ["beginner", "intermediate", "advanced", "mixed"];
+  const byId = new Map(profiles.map((p) => [p.id, p]));
+  const fieldById = new Map(fields.map((f) => [f.id, f]));
+  const fieldsPerOperator = new Map<string, number>();
+  for (const f of fields) {
+    if (f.operator_id) fieldsPerOperator.set(f.operator_id, (fieldsPerOperator.get(f.operator_id) ?? 0) + 1);
+  }
+
+  const attention: AttentionItem[] = [
+    ...reports
+      .filter((r) => r.status === "pending")
+      .slice(0, 6)
+      .map((r) => ({
+        id: `r-${r.id}`,
+        kind: "dispute" as const,
+        at: r.created_at,
+        title: r.reporter?.full_name ?? "A player",
+        detail: r.reason,
+        href: "/dashboard/admin/reports",
+        avatar: r.reporter?.avatar_url ?? null,
+      })),
+    ...profiles
+      .filter((p) => p.role === "field_operator" && p.operator_status === "pending")
+      .map((p) => ({
+        id: `a-${p.id}`,
+        kind: "approve" as const,
+        at: p.created_at,
+        title: p.full_name,
+        detail: "Operator waiting for approval",
+        href: "/dashboard/admin/operators",
+        avatar: p.avatar_url ?? null,
+      })),
+    ...profiles
+      .filter((p) => p.role === "field_operator" && p.operator_status === "approved" && !fieldsPerOperator.has(p.id))
+      .map((p) => ({
+        id: `u-${p.id}`,
+        kind: "unplaced" as const,
+        at: p.created_at,
+        title: p.full_name,
+        detail: p.operator_sub_city ? `${p.operator_sub_city} operator with no field` : "Operator with no field",
+        href: "/dashboard/admin/fields",
+        avatar: p.avatar_url ?? null,
+      })),
+    ...bookings
+      .filter((b) => live(b.status) && ago(b.created_at) < 14 * DAY)
+      .slice(0, 6)
+      .map((b) => ({
+        id: `b-${b.id}`,
+        kind: "booking" as const,
+        at: b.created_at,
+        title: fieldById.get(b.field_id)?.name ?? "A field",
+        detail: `Booked by ${byId.get(b.booked_by)?.full_name ?? "a player"}`,
+        href: `/dashboard/admin/fields?field=${b.field_id}`,
+        avatar: null,
+      })),
+    ...fields
+      .filter((f) => ago(f.created_at) < 30 * DAY)
+      .map((f) => ({
+        id: `f-${f.id}`,
+        kind: "new_field" as const,
+        at: f.created_at,
+        title: f.name,
+        detail: f.operator ? `${f.sub_city}, run by ${f.operator.full_name}` : `${f.sub_city}, no operator yet`,
+        href: `/dashboard/admin/fields?field=${f.id}`,
+        avatar: null,
+      })),
+  ]
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
+    .slice(0, 16);
 
   return {
     stats: {
@@ -221,19 +351,29 @@ export async function getAdminOverview(): Promise<AdminOverview> {
     },
     // Everyone except the viewing admin, their own account isn't "news".
     // Other admins still show, so a team of admins can see each other join.
-    recentUsers: profiles.filter((p) => p.id !== viewer?.id).slice(0, 8),
+    recentUsers: profiles.filter((p) => p.id !== viewer?.id).slice(0, 24),
     recentReports: reports.filter((r) => r.status === "pending").slice(0, 5),
     board,
     today: {
       date: today,
       time: now,
-      bookings: bookings.filter((b) => todaySlots.has(b.slot_id) && b.status !== "cancelled").length,
+      bookings: bookings.filter((b) => todaySlots.has(b.slot_id) && live(b.status)).length,
       openSlots: board.reduce((sum, f) => sum + f.open_slots, 0),
       bookedSlots: board.reduce((sum, f) => sum + f.booked_slots, 0),
       activePlayers: players.filter((p) => p.account_status === "active").length,
       newPlayers: players.filter((p) => Date.now() - Date.parse(p.created_at) < 7 * 86_400_000).length,
     },
     failed: Boolean(fieldsRes.error),
+    trend: {
+      bookingsYesterday: bookings.filter((b) => yesterdaySlots.has(b.slot_id) && live(b.status)).length,
+      usersThisMonth: profiles.filter((p) => dayOf(p.created_at).startsWith(month)).length,
+      usersLastMonth: profiles.filter((p) => dayOf(p.created_at).startsWith(lastMonth)).length,
+      bookingsThisWeek: bookings.filter((b) => live(b.status) && ago(b.created_at) < 7 * DAY).length,
+      bookingsLastWeek: bookings.filter((b) => live(b.status) && ago(b.created_at) >= 7 * DAY && ago(b.created_at) < 14 * DAY).length,
+    },
+    bookingDays,
+    skills: levels.map((level) => ({ level, count: players.filter((p) => p.skill_level === level).length })),
+    attention,
   };
 }
 

@@ -23,6 +23,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { ConfirmDialog } from "@/components/ui/form-dialog";
 import { AvatarLightbox, Stars } from "@/components/admin/profile-media";
 import {
   OperatorStatusBadge,
@@ -406,6 +407,7 @@ function ModerationCard({
   email: string | null;
 }) {
   const t = useT();
+  const [demoting, setDemoting] = useState(false);
   const [busy, startTransition] = useTransition();
   const [draftEmail, setDraftEmail] = useState(email ?? "");
   const [emailNote, setEmailNote] = useState<{ ok: boolean; text: string } | null>(null);
@@ -513,23 +515,24 @@ function ModerationCard({
             <Play /> {t("Reinstate")}
           </Button>
         )}
-        <Button
-          variant="ghost"
-          disabled={busy}
-          onClick={() => {
-            if (
-              confirm(
-                t(
-                  `Demote ${profile.full_name} to a player? Their fields will be left unassigned.`,
-                ),
-              )
-            ) {
-              startTransition(() => demoteOperator(profile.id));
-            }
-          }}
-        >
+        <Button variant="ghost" disabled={busy} onClick={() => setDemoting(true)}>
           {t("Demote to player")}
         </Button>
+        {demoting && (
+          <ConfirmDialog
+            title={t(`Demote ${profile.full_name}?`)}
+            body={t("They become a player again and their fields are left unassigned until you give them to another operator.")}
+            confirmLabel={t("Demote to player")}
+            busy={busy}
+            onCancel={() => setDemoting(false)}
+            onConfirm={() =>
+              startTransition(async () => {
+                await demoteOperator(profile.id);
+                setDemoting(false);
+              })
+            }
+          />
+        )}
       </div>
     </Card>
   );

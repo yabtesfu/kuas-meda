@@ -1,4 +1,5 @@
 import { requireRole } from "@/lib/auth/require-role";
+import { todayKey } from "@/lib/utils";
 import { getAuditLog } from "@/lib/data/admin";
 import AdminActivityClient from "./activity-client";
 
@@ -16,5 +17,5 @@ export default async function AdminActivityPage({
   await requireRole("admin");
   const { table, actor, before } = await searchParams;
   const page = await getAuditLog({ table, actor, before: Number(before) || undefined });
-  return <AdminActivityClient page={page} table={table ?? ""} actor={actor ?? ""} />;
+  return <AdminActivityClient page={page} table={table ?? ""} actor={actor ?? ""} today={todayKey()} />;
 }

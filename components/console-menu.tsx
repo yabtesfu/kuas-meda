@@ -35,6 +35,8 @@ export function ConsoleMenu({
   viewHref,
   items,
   theme = false,
+  logout = true,
+  closeOnLeave = false,
 }: {
   /** What the chip shows: avatar, name, whatever the console wants. */
   chip: ReactNode;
@@ -49,14 +51,20 @@ export function ConsoleMenu({
   items: ConsoleMenuItem[];
   /** Adds the dark mode switch. */
   theme?: boolean;
+  /** False where the console draws its own log out control beside the chip. */
+  logout?: boolean;
+  /** Closes when the mouse leaves the chip and its menu, for the desktop rail. */
+  closeOnLeave?: boolean;
 }) {
   const pathname = usePathname();
   const { t } = useLanguage();
   const { theme: mode, toggle: toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const leaveTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
@@ -74,7 +82,16 @@ export function ConsoleMenu({
   }, [open]);
 
   return (
-    <div ref={ref} className="pk-me">
+    <div
+      ref={ref}
+      className="pk-me"
+      onPointerLeave={(e) => {
+        if (!closeOnLeave || !open || e.pointerType !== "mouse") return;
+        // A short grace period so crossing the gap between chip and menu keeps it open.
+        leaveTimer.current = window.setTimeout(() => setOpen(false), 220);
+      }}
+      onPointerEnter={() => window.clearTimeout(leaveTimer.current)}
+    >
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -138,15 +155,19 @@ export function ConsoleMenu({
             </button>
           )}
 
-          <div className="pk-me__rule" />
-          <LogoutButton
-            variant="ghost"
-            className="pk-me__item pk-me__item--out"
-            onLoggedOut={() => setOpen(false)}
-          >
-            <LogOut />
-            {t("Sign out")}
-          </LogoutButton>
+          {logout && (
+            <>
+              <div className="pk-me__rule" />
+              <LogoutButton
+                variant="ghost"
+                className="pk-me__item pk-me__item--out"
+                onLoggedOut={() => setOpen(false)}
+              >
+                <LogOut />
+                {t("Sign out")}
+              </LogoutButton>
+            </>
+          )}
         </div>
       )}
     </div>

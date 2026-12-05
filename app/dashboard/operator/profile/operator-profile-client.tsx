@@ -5,19 +5,20 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import { useRouter } from "next/navigation";
 import {
   Activity,
-  AlertCircle,
   BarChart3,
   Bell,
   Camera,
   CalendarCheck,
-  CheckCircle2,
+  KeyRound,
   Loader2,
+  Mail,
   MapPin,
   ShieldAlert,
   ShieldCheck,
+  UserRound,
 } from "lucide-react";
 import { Reveal } from "@/components/reveal";
-import { Button } from "@/components/ui/button";
+import { DialogBody, DialogCancel, DialogFoot, FormDialog, FormField, FormNotice } from "@/components/ui/form-dialog";
 import { Input } from "@/components/ui/input";
 import { PhoneInput } from "@/components/phone-input";
 import { OperatorStatusBadge } from "@/components/status-badges";
@@ -646,108 +647,96 @@ function EditPanel({
   onClose: () => void;
 }) {
   const t = useT();
-  const [profileState, profileAction, profilePending] = useActionState(
-    updateOperatorProfile,
-    INITIAL,
-  );
-  const [emailState, emailAction, emailPending] = useActionState(
-    updateOperatorEmail,
-    INITIAL,
-  );
-  const [passwordState, passwordAction, passwordPending] = useActionState(
-    updateOperatorPassword,
-    INITIAL,
-  );
+  const [tab, setTab] = useState<"details" | "email" | "password">("details");
+  const [profileState, profileAction, profilePending] = useActionState(updateOperatorProfile, INITIAL);
+  const [emailState, emailAction, emailPending] = useActionState(updateOperatorEmail, INITIAL);
+  const [passwordState, passwordAction, passwordPending] = useActionState(updateOperatorPassword, INITIAL);
+  const pending = profilePending || emailPending || passwordPending;
 
-  const label = "text-[0.68rem] font-bold uppercase tracking-[0.14em] text-[var(--pk-dim)]";
+  const tabs = [
+    { key: "details", label: t("Details"), icon: UserRound },
+    { key: "email", label: t("Email"), icon: Mail },
+    { key: "password", label: t("Password"), icon: KeyRound },
+  ] as const;
 
   return (
-    <section className="fo-card mb-6 p-5" style={{ animation: "fo-up 0.4s var(--kx-ease-out) backwards" }}>
-      <form action={profileAction} className="grid gap-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-1.5">
-          <span className={label}>{t("Responsible person")}</span>
-          <Input name="full_name" defaultValue={profile.full_name} required maxLength={120} className="bg-transparent" />
-        </label>
-        <div className="flex flex-col gap-1.5">
-          <span className={label}>{t("Phone")}</span>
-          <PhoneInput id="op-phone" defaultValue={profile.phone_number} />
-        </div>
-        <div className="flex items-center gap-2.5 sm:col-span-2">
-          <Button type="submit" size="sm" disabled={profilePending}>
-            {profilePending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            {t("Save changes")}
-          </Button>
-          <Button type="button" size="sm" variant="ghost" onClick={onClose}>
-            {t("Close")}
-          </Button>
-          <ActionNote state={profileState} />
-        </div>
-      </form>
+    <FormDialog title={t("Edit profile")} description={t("Your contact details, login email and password.")} icon={UserRound} size="sm" busy={pending} onClose={onClose}>
+      <div role="tablist" aria-label={t("Edit profile")} className="kf-seg kf-seg--head">
+        {tabs.map((item) => (
+          <button key={item.key} type="button" role="tab" aria-selected={tab === item.key} onClick={() => setTab(item.key)}>
+            <item.icon aria-hidden />
+            {item.label}
+          </button>
+        ))}
+      </div>
 
-      <form
-        action={emailAction}
-        className="mt-5 flex flex-wrap items-end gap-2.5 border-t border-[var(--pk-line)] pt-4"
-      >
-        <label className="flex min-w-[220px] flex-1 flex-col gap-1.5">
-          <span className={label}>{t("Email")}</span>
-          <Input name="email" type="email" defaultValue={email} className="bg-transparent" />
-        </label>
-        <Button type="submit" size="sm" variant="outline" disabled={emailPending}>
-          {emailPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          {t("Change email")}
-        </Button>
-        <p className="w-full text-[0.74rem] text-[var(--pk-faint)]">
-          {t(
-            "The change only lands after you confirm it from the new address.",
-          )}
-        </p>
-        <ActionNote state={emailState} className="w-full" />
-      </form>
+      {tab === "details" && (
+        <form action={profileAction}>
+          <DialogBody>
+            <FormNotice error={profileState.error} message={profileState.ok ? profileState.message : null} />
+            <div className="kf-grid">
+              <FormField label={t("Responsible person")} htmlFor="opp-name" wide>
+                <Input id="opp-name" name="full_name" defaultValue={profile.full_name} required maxLength={120} />
+              </FormField>
+              <FormField label={t("Phone")} htmlFor="op-phone" wide>
+                <PhoneInput id="op-phone" defaultValue={profile.phone_number} />
+              </FormField>
+            </div>
+          </DialogBody>
+          <DialogFoot start={<DialogCancel />}>
+            <button type="submit" className="pk-btn pk-btn--primary" disabled={profilePending}>
+              {profilePending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+              {t("Save changes")}
+            </button>
+          </DialogFoot>
+        </form>
+      )}
 
-      <form
-        action={passwordAction}
-        className="mt-5 grid gap-4 border-t border-[var(--pk-line)] pt-4 sm:grid-cols-3"
-      >
-        <label className="flex flex-col gap-1.5">
-          <span className={label}>{t("Current password")}</span>
-          <Input name="current_password" type="password" autoComplete="current-password" className="bg-transparent" />
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className={label}>{t("New password")}</span>
-          <Input name="new_password" type="password" autoComplete="new-password" className="bg-transparent" />
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className={label}>{t("Confirm password")}</span>
-          <Input name="confirm_password" type="password" autoComplete="new-password" className="bg-transparent" />
-        </label>
-        <div className="flex items-center gap-2.5 sm:col-span-3">
-          <Button type="submit" size="sm" variant="outline" disabled={passwordPending}>
-            {passwordPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            {t("Change password")}
-          </Button>
-          <ActionNote state={passwordState} />
-        </div>
-      </form>
-    </section>
+      {tab === "email" && (
+        <form action={emailAction}>
+          <DialogBody>
+            <FormNotice error={emailState.error} message={emailState.ok ? emailState.message : null} />
+            <div className="kf-grid">
+              <FormField label={t("Email")} htmlFor="opp-email" wide help={t("The change only lands after you confirm it from the new address.")}>
+                <Input id="opp-email" name="email" type="email" defaultValue={email} />
+              </FormField>
+            </div>
+          </DialogBody>
+          <DialogFoot start={<DialogCancel />}>
+            <button type="submit" className="pk-btn pk-btn--primary" disabled={emailPending}>
+              {emailPending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+              {t("Change email")}
+            </button>
+          </DialogFoot>
+        </form>
+      )}
+
+      {tab === "password" && (
+        <form action={passwordAction}>
+          <DialogBody>
+            <FormNotice error={passwordState.error} message={passwordState.ok ? passwordState.message : null} />
+            <div className="kf-grid">
+              <FormField label={t("Current password")} htmlFor="opp-current" wide>
+                <Input id="opp-current" name="current_password" type="password" autoComplete="current-password" />
+              </FormField>
+              <FormField label={t("New password")} htmlFor="opp-new">
+                <Input id="opp-new" name="new_password" type="password" autoComplete="new-password" />
+              </FormField>
+              <FormField label={t("Confirm password")} htmlFor="opp-confirm">
+                <Input id="opp-confirm" name="confirm_password" type="password" autoComplete="new-password" />
+              </FormField>
+            </div>
+          </DialogBody>
+          <DialogFoot start={<DialogCancel />}>
+            <button type="submit" className="pk-btn pk-btn--primary" disabled={passwordPending}>
+              {passwordPending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+              {t("Change password")}
+            </button>
+          </DialogFoot>
+        </form>
+      )}
+    </FormDialog>
   );
-}
-
-function ActionNote({ state, className }: { state: AccountState; className?: string }) {
-  if (state.error) {
-    return (
-      <p className={cn("flex items-center gap-1.5 text-sm text-red-600 dark:text-red-400", className)}>
-        <AlertCircle className="h-4 w-4 shrink-0" /> {state.error}
-      </p>
-    );
-  }
-  if (state.ok && state.message) {
-    return (
-      <p className={cn("flex items-center gap-1.5 text-sm text-emerald-700 dark:text-emerald-400", className)}>
-        <CheckCircle2 className="h-4 w-4 shrink-0" /> {state.message}
-      </p>
-    );
-  }
-  return null;
 }
 
 // --- Notification switches -----------------------------------------------------

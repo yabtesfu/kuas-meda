@@ -58,11 +58,14 @@ export function Logo({
   href = "/",
   markClassName = "h-9 w-9",
   wordClassName = "text-lg",
+  idPrefix,
 }: {
   className?: string;
   href?: string;
   markClassName?: string;
   wordClassName?: string;
+  /** Needed when another mark with the default ids is on the page, even a hidden one. */
+  idPrefix?: string;
 }) {
   return (
     <Link
@@ -71,7 +74,7 @@ export function Logo({
       translate="no"
       className={cn("notranslate group inline-flex items-center gap-2 font-extrabold", className)}
     >
-      <LogoMark className={cn("shrink-0", markClassName)} />
+      <LogoMark className={cn("shrink-0", markClassName)} idPrefix={idPrefix} />
       <span className="inline-flex flex-col leading-none">
         <span className={cn("tracking-tight", wordClassName)}>
           Kuas<span className="text-pitch">Meda</span>

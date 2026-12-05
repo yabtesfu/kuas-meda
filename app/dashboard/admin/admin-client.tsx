@@ -1,479 +1,475 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { Check, ChevronRight, ChevronsUpDown, Search } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  CalendarCheck,
+  CalendarDays,
+  ChevronRight,
+  Eye,
+  Gauge,
+  History,
+  MapPin,
+  Phone,
+  ShieldAlert,
+  UserPlus,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { DisplayTitle } from "@/components/display-title";
-import { RoleBadge, AccountStatusBadge } from "@/components/status-badges";
+import { useSession } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
-import { cn, formatBirr, formatDate, formatDateTime, initials } from "@/lib/utils";
-import type { AdminOverview, BoardField, BoardState } from "@/lib/data/admin";
+import { cn, formatDateTime, initials } from "@/lib/utils";
+import type { AdminOverview, AttentionItem, AttentionKind } from "@/lib/data/admin";
+import type { Profile, SkillLevel, UserRole } from "@/types/database";
 
-const STATES: { state: BoardState; label: string }[] = [
-  { state: "available", label: "Available" },
-  { state: "occupied", label: "Occupied" },
-  { state: "maintenance", label: "Maintenance" },
-  { state: "inactive", label: "Inactive" },
+/** The landing hero's photo set, public/img/hero/layered/, opening on a daylight one. */
+const HERO_PHOTOS = ["day-throw", "team1", "white", "couch", "running", "team2", "tegbared"];
+
+const ROLE_LABEL: Record<UserRole, string> = { player: "Player", field_operator: "Operator", admin: "Admin" };
+
+const LEVELS: { level: SkillLevel; label: string; color: string }[] = [
+  { level: "beginner", label: "Beginner", color: "#38bdf8" },
+  { level: "intermediate", label: "Intermediate", color: "#22c55e" },
+  { level: "advanced", label: "Advanced", color: "#f59e0b" },
+  { level: "mixed", label: "Mixed", color: "#a78bfa" },
 ];
 
-type Filter = "all" | "unassigned" | "down";
-type SortKey = "name" | "sub_city" | "price";
+const KINDS: { kind: AttentionKind | "all"; label: string }[] = [
+  { kind: "all", label: "All" },
+  { kind: "dispute", label: "Disputes" },
+  { kind: "approve", label: "Operators" },
+  { kind: "booking", label: "Bookings" },
+  { kind: "new_field", label: "Fields" },
+];
 
-const PAGE_SIZE = 12;
-const fieldHref = (id: string) => `/dashboard/admin/fields?field=${id}`;
+const TAG: Record<AttentionKind, string> = {
+  dispute: "Dispute",
+  approve: "Approve",
+  unplaced: "No field",
+  booking: "Booked",
+  new_field: "New field",
+};
+
+const KIND_ICON: Record<AttentionKind, LucideIcon> = {
+  dispute: ShieldAlert,
+  approve: UserPlus,
+  unplaced: Users,
+  booking: CalendarCheck,
+  new_field: MapPin,
+};
+
+/** "+12% than last week", or the raw difference when there is nothing to compare with. */
+function change(now: number, before: number) {
+  if (before === 0) return { up: now >= 0, text: now === 0 ? "0" : `+${now}` };
+  const pct = Math.round(((now - before) / before) * 100);
+  return { up: pct >= 0, text: `${pct >= 0 ? "+" : ""}${pct}%` };
+}
 
 export default function AdminOverviewClient({
   stats,
   recentUsers,
-  board,
   today,
-  failed,
+  trend,
+  bookingDays,
+  skills,
+  attention,
 }: AdminOverview) {
   const t = useT();
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<Filter>("all");
-  const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: "sub_city", desc: false });
-  const [page, setPage] = useState(0);
-  const searchRef = useRef<HTMLInputElement>(null);
+  const { user } = useSession();
+  const firstName = user?.full_name?.trim().split(/\s+/)[0] || t("admin");
 
-  // "/" jumps to the field search from anywhere on the page.
+  // The landing's seven photos turn behind the hero; only the shown and the next one load.
+  const [photo, setPhoto] = useState(0);
+  const heroRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
-      const target = e.target as HTMLElement | null;
-      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
-      e.preventDefault();
-      searchRef.current?.focus();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let seen = true;
+    const io = new IntersectionObserver(([e]) => (seen = e.isIntersecting));
+    if (heroRef.current) io.observe(heroRef.current);
+    const id = window.setInterval(() => {
+      if (seen && !document.hidden) setPhoto((p) => (p + 1) % HERO_PHOTOS.length);
+    }, 7000);
+    return () => {
+      window.clearInterval(id);
+      io.disconnect();
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const count = (state: BoardState) => board.filter((f) => f.state === state).length;
-  const operational = count("available") + count("occupied");
-  const subCities = new Set(board.map((f) => f.sub_city)).size;
   const upcoming = today.openSlots + today.bookedSlots;
   const occupancy = upcoming > 0 ? Math.round((today.bookedSlots / upcoming) * 100) : 0;
-
-  const unassigned = board.filter((f) => !f.operator);
-  const down = board.filter((f) => f.state === "maintenance" || f.state === "inactive");
-  const bySubCity = new Map<string, number>();
-  for (const f of unassigned) bySubCity.set(f.sub_city, (bySubCity.get(f.sub_city) ?? 0) + 1);
-  const unassignedWhere = [...bySubCity.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .map(([name, n]) => `${name} ${n}`)
-    .join(", ");
-
-  const q = query.trim().toLowerCase();
-  const rows = (filter === "unassigned" ? unassigned : filter === "down" ? down : board)
-    .filter(
-      (f) =>
-        !q ||
-        f.name.toLowerCase().includes(q) ||
-        f.sub_city.toLowerCase().includes(q) ||
-        f.location_name.toLowerCase().includes(q) ||
-        (f.operator ?? "").toLowerCase().includes(q),
-    )
-    .sort((a, b) => {
-      const diff =
-        sort.key === "price"
-          ? a.price_per_hour - b.price_per_hour
-          : sort.key === "name"
-            ? a.name.localeCompare(b.name)
-            : a.sub_city.localeCompare(b.sub_city) || a.name.localeCompare(b.name);
-      return sort.desc ? -diff : diff;
-    });
-  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
-  const current = Math.min(page, pages - 1);
-  const shown = rows.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
-
-  const sortBy = (key: SortKey) => {
-    setSort((s) => ({ key, desc: s.key === key ? !s.desc : false }));
-    setPage(0);
-  };
-  const ariaSort = (key: SortKey) =>
-    sort.key === key ? (sort.desc ? "descending" : "ascending") : undefined;
-
-  const tasks = [
-    unassigned.length > 0 && {
-      tone: "warn",
-      title: t(`${unassigned.length} field${unassigned.length > 1 ? "s have" : " has"} no operator`),
-      detail: unassignedWhere,
-      cta: t("Assign operators"),
-      href: "/dashboard/admin/fields",
+  const week = bookingDays.slice(-7);
+  const weekTop = Math.max(1, ...week.map((d) => d.booked));
+  const tiles: { value: string; label: string; icon: LucideIcon; hue: string; delta?: ReturnType<typeof change>; note: string; art: ReactNode }[] = [
+    {
+      value: String(today.bookings),
+      label: t("Today's bookings"),
+      icon: CalendarDays,
+      hue: "sky",
+      delta: change(today.bookings, trend.bookingsYesterday),
+      note: t("than yesterday"),
+      art: (
+        <span className="ov2-tile__orb" aria-hidden>
+          <i />
+        </span>
+      ),
     },
-    stats.operators === 0 && {
-      tone: "warn",
-      title: t("No operator logins yet"),
-      detail: t("Operators never sign up: you create their login."),
-      cta: t("Create operator"),
-      href: "/dashboard/admin/operators",
+    {
+      value: String(trend.usersThisMonth),
+      label: t("New users this month"),
+      icon: Users,
+      hue: "violet",
+      delta: change(trend.usersThisMonth, trend.usersLastMonth),
+      note: t("than last month"),
+      art: (
+        <span className="ov2-tile__faces" aria-hidden>
+          {recentUsers.slice(0, 3).map((u) => (
+            <i key={u.id}>{initials(u.full_name)}</i>
+          ))}
+        </span>
+      ),
     },
-    stats.pendingOperators > 0 && {
-      tone: "warn",
-      title: t(`${stats.pendingOperators} operator${stats.pendingOperators > 1 ? "s are" : " is"} waiting for approval`),
-      detail: t("Approve them before they can run a field."),
-      cta: t("Review"),
-      href: "/dashboard/admin/operators",
+    {
+      value: String(trend.bookingsThisWeek),
+      label: t("Bookings this week"),
+      icon: CalendarCheck,
+      hue: "green",
+      delta: change(trend.bookingsThisWeek, trend.bookingsLastWeek),
+      note: t("than last week"),
+      art: (
+        <span className="ov2-tile__week" aria-hidden>
+          {week.map((d) => (
+            <i key={d.date} style={{ height: `${Math.max(10, (d.booked / weekTop) * 100)}%` }} />
+          ))}
+        </span>
+      ),
     },
-    stats.pendingReports > 0 && {
-      tone: "bad",
-      title: t(`${stats.pendingReports} dispute${stats.pendingReports > 1 ? "s need" : " needs"} a ruling`),
-      detail: t("Reports from players and escalations from field operators."),
-      cta: t("Investigate"),
-      href: "/dashboard/admin/reports",
+    {
+      value: `${occupancy}%`,
+      label: t("Slot occupancy"),
+      icon: Gauge,
+      hue: "amber",
+      note: upcoming > 0 ? t(`${today.bookedSlots} of ${upcoming} upcoming slots booked`) : t("No upcoming slots published"),
+      art: (
+        <svg className="ov2-tile__ring" viewBox="0 0 48 48" aria-hidden>
+          <circle cx="24" cy="24" r="19" />
+          <circle cx="24" cy="24" r="19" pathLength={100} strokeDasharray={`${occupancy} 100`} />
+        </svg>
+      ),
     },
-  ].filter(Boolean) as { tone: "warn" | "bad"; title: string; detail: string; cta: string; href: string }[];
+  ];
 
   return (
-    <div className="flex flex-col gap-10 pb-6">
-      <header className="ax-head">
-        <div className="min-w-0">
-          <DisplayTitle as="h1" text={t("Overview")} className="ax-title" />
-          <p className="ax-lead">
-            {tasks.length > 0
-              ? t(`Selam, admin. ${tasks.length} thing${tasks.length > 1 ? "s are" : " is"} waiting on your ruling.`)
-              : t("Selam, admin. Nothing is waiting on you.")}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/dashboard/admin/fields?new=1" className="pk-btn pk-btn--secondary">
-            {t("Register field")}
-          </Link>
-          <Link href="/dashboard/admin/operators?new=1" className="pk-btn pk-btn--primary">
-            {t("Create operator")} <span aria-hidden>→</span>
-          </Link>
-        </div>
-      </header>
-
-      <section aria-labelledby="ov-ops" className="ov-panel">
-        <div className="ov-panel__main">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <h2 id="ov-ops" className="ax-h2">{t("City wide operations")}</h2>
-            <p className="text-[0.875rem] text-[var(--pk-faint)]">
-              {[
-                formatDate(today.date),
-                today.time ? t(`updated ${today.time}`) : "",
-                subCities > 0 ? t(`${subCities} sub cit${subCities > 1 ? "ies" : "y"}`) : "",
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
+    <div className="ov2">
+      <section ref={heroRef} aria-labelledby="ov2-hello" className="ov2-hero">
+        {HERO_PHOTOS.map((name, k) => {
+          const near = k === photo || k === (photo + 1) % HERO_PHOTOS.length;
+          return (
+            <span
+              key={name}
+              aria-hidden
+              className={cn("pk-hm3__photo", k === photo && "is-on")}
+              style={
+                near
+                  ? ({
+                      "--photo": `image-set(url(/img/hero/layered/${name}-1280.webp) 1x, url(/img/hero/layered/${name}-1920.webp) 2x)`,
+                      "--photo-phone": `url(/img/hero/layered/${name}-phone-1080.webp)`,
+                    } as CSSProperties)
+                  : undefined
+              }
+            />
+          );
+        })}
+        <div className="ov2-hero__copy">
+          <p className="ov2-hero__hello">{t(`Welcome back, ${firstName}`)}</p>
+          <div id="ov2-hello">
+            <DisplayTitle as="h1" text={t("What's happening on the pitches today")} className="ov2-hero__title" />
           </div>
-          <div>
-            <p className="ov-count">
-              {operational}
-              <span>/ {board.length}</span>
-            </p>
-            <p className="mt-2 text-[1rem] text-[var(--pk-muted)]">
-              {t("registered fields are operational right now")}
-            </p>
-          </div>
-
-          {failed ? (
-            <p role="alert" className="text-sm font-semibold text-[var(--pk-danger)]">
-              {t("Could not load fields. Refresh the page to try again.")}
-            </p>
-          ) : board.length === 0 ? (
-            <div className="flex flex-wrap items-center gap-4">
-              <p className="text-sm text-[var(--pk-muted)]">{t("No fields registered yet.")}</p>
-              <Link href="/dashboard/admin/fields?new=1" className="pk-btn pk-btn--secondary">
-                {t("Register a field")}
-              </Link>
-            </div>
-          ) : (
-            <>
-              <ul className="ov-sqgrid" aria-label={t("Registered fields, one square each")}>
-                {board.map((f, i) => (
-                  <li key={f.id} className={i >= board.length / 2 ? "ov-sq-end" : undefined}>
-                    <Link href={fieldHref(f.id)} className={cn("ov-sq", `ov-sq--${f.state}`)}>
-                      <span className="sr-only">
-                        {`${f.name}, ${f.sub_city}, ${t(label(f.state))}, ${f.operator ? t(`run by ${f.operator}`) : t("no operator")}`}
-                      </span>
-                    </Link>
-                    <span className="ov-tip" aria-hidden>
-                      <b>{f.name}</b>
-                      <span>{f.location_name ? `${f.sub_city} · ${f.location_name}` : f.sub_city}</span>
-                      <span>
-                        <i className={`ov-tip__state ov-tip__state--${f.state}`}>{t(label(f.state))}</i>
-                        {` · ${f.field_type} · ${formatBirr(f.price_per_hour)}${t("/hr")}`}
-                      </span>
-                      <span className={f.operator ? undefined : "ov-tip__none"}>
-                        {f.operator ? t(`Operator: ${f.operator}`) : t("No operator assigned")}
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <ul className="ov-legend" aria-label={t("Legend")}>
-                {STATES.map(({ state, label }) => (
-                  <li key={state}>
-                    <span aria-hidden className={cn("ov-sq ov-sq--key", `ov-sq--${state}`)} />
-                    {t(label)}
-                    <b className="font-semibold tabular-nums text-[var(--pk-ink)]">{count(state)}</b>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
         </div>
-
-        <dl className="ov-stats ov-panel__side">
-          <div className="ov-stat">
-            <dt>
-              <span>{t("Today's bookings")}</span>
-              <small>{t(`${stats.bookings} all time`)}</small>
-            </dt>
-            <dd>{today.bookings}</dd>
-          </div>
-          <div className="ov-stat">
-            <dt>
-              <span>{t("Field occupancy")}</span>
-              <small>
-                {upcoming > 0
-                  ? t(`${today.bookedSlots} of ${upcoming} upcoming slots booked`)
-                  : t("No upcoming slots published")}
-              </small>
-              {upcoming > 0 && (
-                <span className="ov-meter" aria-hidden>
-                  <span style={{ width: `${occupancy}%` }} />
+        <ul className="ov2-tiles">
+          {tiles.map((tile) => (
+            <li key={tile.label} className={`ov2-tile ov2-tile--${tile.hue}`}>
+              <span className="ov2-tile__shape" aria-hidden />
+              <div className="ov2-tile__top">
+                <span className="ov2-tile__badge" aria-hidden>
+                  <tile.icon />
                 </span>
-              )}
-            </dt>
-            <dd>{occupancy}%</dd>
-          </div>
-          <div className="ov-stat">
-            <dt>
-              <span>{t("Active players")}</span>
-              <small>{t(`of ${stats.players} registered, ${today.newPlayers} new this week`)}</small>
-            </dt>
-            <dd>{today.activePlayers}</dd>
-          </div>
-        </dl>
-      </section>
-
-      <section aria-labelledby="ov-wait">
-        <h2 id="ov-wait" className="ax-h2">{t("Waiting on you")}</h2>
-        {tasks.length > 0 ? (
-          <ul className="mt-4 border-t border-[var(--pk-line-2)]">
-            {tasks.map((task) => (
-              <li key={task.title} className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-[var(--pk-line)] py-4">
-                <span aria-hidden className={cn("ov-dot", task.tone === "bad" ? "ov-dot--bad" : "ov-dot--warn")} />
-                <span className="min-w-0 flex-[1_1_18rem]">
-                  <span className="block text-[0.95rem] font-semibold text-[var(--pk-ink)]">{task.title}</span>
-                  <span className="block text-[0.82rem] text-[var(--pk-muted)]">{task.detail}</span>
-                </span>
-                <Link href={task.href} className="pk-btn pk-btn--secondary ov-task-cta">
-                  {task.cta} <span aria-hidden>→</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-4 flex items-center gap-2 border-y border-[var(--pk-line)] py-4 text-sm text-[var(--pk-muted)]">
-            <Check aria-hidden className="h-4 w-4 text-[var(--pk-ok-ink)]" />
-            {t("Nothing is waiting on you.")}
-          </p>
-        )}
-      </section>
-
-      {board.length > 0 && (
-        <section aria-labelledby="ov-board">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 id="ov-board" className="ax-h2">{t("Field board")}</h2>
-            <Link href="/dashboard/admin/fields" className="ov-link">
-              {t("All fields")} <span aria-hidden>→</span>
-            </Link>
-          </div>
-
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <div className="relative min-w-[14rem] flex-[1_1_18rem]">
-              <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--pk-faint)]" />
-              <input
-                ref={searchRef}
-                type="search"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setPage(0);
-                }}
-                placeholder={t("Search fields")}
-                aria-label={t("Search the field board")}
-                className="pk-input ov-search"
-              />
-              <kbd aria-hidden className="ov-kbd">/</kbd>
-            </div>
-            <div className="ov-filters" role="group" aria-label={t("Show")}>
-              {(
-                [
-                  ["all", t("All"), board.length],
-                  ["unassigned", t("Needs an operator"), unassigned.length],
-                  ["down", t("Not bookable"), down.length],
-                ] as const
-              ).map(([value, text, n]) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={filter === value}
-                  onClick={() => {
-                    setFilter(value);
-                    setPage(0);
-                  }}
-                  className="ov-chip"
-                >
-                  {text} <span className="tabular-nums">{n}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="ov-tablebox mt-4">
-            <table className="ov-table">
-              <thead>
-                <tr>
-                  <th scope="col" aria-sort={ariaSort("name")}>
-                    <button type="button" onClick={() => sortBy("name")}>
-                      {t("Field")} <ChevronsUpDown aria-hidden />
-                    </button>
-                  </th>
-                  <th scope="col" aria-sort={ariaSort("sub_city")} className="ov-c-sub">
-                    <button type="button" onClick={() => sortBy("sub_city")}>
-                      {t("Sub city")} <ChevronsUpDown aria-hidden />
-                    </button>
-                  </th>
-                  <th scope="col" className="ov-c-format">{t("Format")}</th>
-                  <th scope="col" className="ov-c-op">{t("Operator")}</th>
-                  <th scope="col" className="ov-c-slots">{t("Upcoming slots")}</th>
-                  <th scope="col" aria-sort={ariaSort("price")} className="text-right">
-                    <button type="button" onClick={() => sortBy("price")} className="ml-auto">
-                      {t("Price")} <ChevronsUpDown aria-hidden />
-                    </button>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {shown.map((f) => (
-                  <BoardRow key={f.id} field={f} />
-                ))}
-                {shown.length === 0 && (
-                  <tr>
-                    <td colSpan={6} className="py-10 text-center text-sm text-[var(--pk-muted)]">
-                      {t("No fields match.")}
-                    </td>
-                  </tr>
+                {tile.art}
+              </div>
+              <p className="ov2-tile__n">{tile.value}</p>
+              <p className="ov2-tile__label">{tile.label}</p>
+              <p className="ov2-tile__note">
+                {tile.delta && (
+                  <span className={cn("ov2-tile__delta", tile.delta.up ? "is-up" : "is-down")}>
+                    {tile.delta.up ? <ArrowUpRight aria-hidden /> : <ArrowDownRight aria-hidden />}
+                    {tile.delta.text}
+                  </span>
                 )}
-              </tbody>
-            </table>
-          </div>
-
-          {pages > 1 && (
-            <nav aria-label={t("Field board pages")} className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[0.82rem] text-[var(--pk-muted)]">
-              <span>
-                {t(`Showing ${current * PAGE_SIZE + 1} to ${Math.min((current + 1) * PAGE_SIZE, rows.length)} of ${rows.length}`)}
-              </span>
-              <span className="flex gap-2">
-                <button type="button" className="pk-btn pk-btn--secondary" disabled={current === 0} onClick={() => setPage(current - 1)}>
-                  {t("Previous")}
-                </button>
-                <button type="button" className="pk-btn pk-btn--secondary" disabled={current >= pages - 1} onClick={() => setPage(current + 1)}>
-                  {t("Next")}
-                </button>
-              </span>
-            </nav>
-          )}
-        </section>
-      )}
-
-      <section aria-labelledby="ov-users">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="ov-users" className="ax-h2">{t("Newest users")}</h2>
-          <Link href="/dashboard/admin/users" className="ov-link">
-            {t("All users")} <span aria-hidden>→</span>
-          </Link>
-        </div>
-        {recentUsers.length > 0 ? (
-          <ul className="mt-4 border-t border-[var(--pk-line-2)]">
-            {recentUsers.map((u) => (
-              <li key={u.id}>
-                <Link href={`/dashboard/admin/users/${u.id}`} className="ov-userrow">
-                  {u.avatar_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={u.avatar_url} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
-                  ) : (
-                    <span aria-hidden className="ov-initials">{initials(u.full_name)}</span>
-                  )}
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-[var(--pk-ink)]">{u.full_name}</span>
-                    <span className="block truncate text-xs text-[var(--pk-faint)]">
-                      {t("Joined")} {formatDateTime(u.created_at)}
-                    </span>
-                  </span>
-                  <span className="flex flex-wrap items-center justify-end gap-1.5">
-                    <RoleBadge role={u.role} />
-                    {u.account_status === "banned" && <AccountStatusBadge status={u.account_status} />}
-                  </span>
-                  <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-[var(--pk-faint)]" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-4 border-y border-[var(--pk-line)] py-4 text-sm text-[var(--pk-muted)]">{t("No users yet.")}</p>
-        )}
+                {tile.note}
+              </p>
+            </li>
+          ))}
+        </ul>
       </section>
+
+      <div className="ov2-grid">
+        <NewUsers users={recentUsers} />
+        <Attention items={attention} />
+        <BookingsChart days={bookingDays} />
+        <LevelsDonut skills={skills} players={stats.players} operators={stats.operators} />
+      </div>
     </div>
   );
 }
 
-function label(state: BoardState) {
-  return STATES.find((s) => s.state === state)?.label ?? state;
+function NewUsers({ users }: { users: Profile[] }) {
+  const t = useT();
+  const shown = users.slice(0, 8);
+  const week = users.filter((u) => Date.now() - Date.parse(u.created_at) < 7 * 86_400_000).length;
+  return (
+    <section aria-labelledby="ov2-new" className="ov2-card ov2-new">
+      <div className="ov2-card__head">
+        <h2 id="ov2-new">
+          {t("New users")}
+          {week > 0 && <span className="ov2-count">{week}</span>}
+        </h2>
+        <Link href="/dashboard/admin/users" className="ov2-more">
+          {t("View all")} <ChevronRight className="h-4 w-4" />
+        </Link>
+      </div>
+      {shown.length === 0 ? (
+        <p className="ov2-empty">{t("No one has signed up yet.")}</p>
+      ) : (
+        <ul className="ov2-people">
+          {shown.map((u) => (
+            <li key={u.id} className="ov2-person">
+              <div className="ov2-person__top">
+                {u.avatar_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={u.avatar_url} alt="" className="ov2-face" />
+                ) : (
+                  <span aria-hidden className="ov2-face">{initials(u.full_name)}</span>
+                )}
+                <div className="min-w-0">
+                  <p className="ov2-person__name">
+                    <span>{u.full_name}</span>
+                    <i className={`ov2-tag ov2-tag--${u.role}`}>{t(ROLE_LABEL[u.role])}</i>
+                  </p>
+                  <p className="ov2-person__when">
+                    <CalendarDays className="h-3.5 w-3.5" aria-hidden />
+                    {formatDateTime(u.created_at)}
+                  </p>
+                </div>
+              </div>
+              <p className="ov2-person__about">{t(about(u))}</p>
+              <div className="ov2-person__acts">
+                <Link href={`/dashboard/admin/users/${u.id}`} className="pk-btn ov2-act ov2-act--sky">
+                  <Eye className="h-4 w-4" /> {t("View")}
+                </Link>
+                {u.role === "field_operator" ? (
+                  <Link href={u.operator_status === "pending" ? "/dashboard/admin/operators" : "/dashboard/admin/fields"} className="pk-btn ov2-act ov2-act--green">
+                    <MapPin className="h-4 w-4" /> {u.operator_status === "pending" ? t("Review") : t("Assign field")}
+                  </Link>
+                ) : u.phone_number ? (
+                  <a href={`tel:${u.phone_number}`} className="pk-btn ov2-act ov2-act--green">
+                    <Phone className="h-4 w-4" /> {t("Call")}
+                  </a>
+                ) : null}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
 }
 
-function BoardRow({ field: f }: { field: BoardField }) {
+function about(u: Profile) {
+  if (u.account_status === "banned") return "Banned from Kuas Meda.";
+  if (u.role === "admin") return "Admin account with full access.";
+  if (u.role === "field_operator") {
+    if (u.operator_status === "pending") return "Signed up as a field operator and waits for your approval.";
+    return u.operator_sub_city ? `Runs fields in ${u.operator_sub_city}.` : "Approved operator with no sub city yet.";
+  }
+  const level = LEVELS.find((l) => l.level === u.skill_level)?.label ?? "New";
+  return u.preferred_position ? `${level} player who likes to play ${u.preferred_position}.` : `${level} player, no position picked yet.`;
+}
+
+function Attention({ items }: { items: AttentionItem[] }) {
   const t = useT();
-  const slots = f.open_slots + f.booked_slots;
+  const [kind, setKind] = useState<AttentionKind | "all">("all");
+  const shown = items.filter(
+    (i) => kind === "all" || i.kind === kind || (kind === "approve" && i.kind === "unplaced"),
+  );
+  const todayIso = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Addis_Ababa" });
+  const when = (iso: string) => {
+    const d = new Date(iso);
+    return d.toLocaleDateString("en-CA", { timeZone: "Africa/Addis_Ababa" }) === todayIso
+      ? d.toLocaleTimeString("en-GB", { timeZone: "Africa/Addis_Ababa", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      : d.toLocaleDateString("en-US", { timeZone: "Africa/Addis_Ababa", month: "short", day: "numeric" });
+  };
   return (
-    <tr>
-      <td>
-        <Link href={fieldHref(f.id)} className="ov-fieldcell">
-          <span aria-hidden className={cn("ov-sq ov-sq--key", `ov-sq--${f.state}`)} />
-          <span className="min-w-0">
-            <b>{f.name}</b>
-            <small>
-              {[f.state === "available" ? "" : t(label(f.state)), f.location_name].filter(Boolean).join(" · ")}
-            </small>
-            <small className="ov-sm">
-              {`${f.sub_city} · ${f.field_type} · `}
-              {f.operator ?? <i>{t("Assign an operator")} <span aria-hidden>→</span></i>}
-            </small>
-          </span>
-        </Link>
-      </td>
-      <td className="ov-c-sub">{f.sub_city}</td>
-      <td className="ov-c-format">{f.field_type}</td>
-      <td className="ov-c-op">
-        {f.operator ?? (
-          <Link href={fieldHref(f.id)} className="ov-pill">
-            {t("Assign")} <span aria-hidden>→</span>
-          </Link>
-        )}
-      </td>
-      <td className="ov-c-slots">
-        {slots > 0 ? (
-          <span className="flex items-center gap-3">
-            <span className="ov-meter ov-meter--row" aria-hidden>
-              <span style={{ width: `${Math.round((f.booked_slots / slots) * 100)}%` }} />
-            </span>
-            <span className="whitespace-nowrap tabular-nums">{t(`${f.booked_slots} of ${slots} booked`)}</span>
-          </span>
-        ) : (
-          <span className="text-[var(--pk-faint)]">{t("None published")}</span>
-        )}
-      </td>
-      <td className="whitespace-nowrap text-right tabular-nums">
-        {formatBirr(f.price_per_hour)}
-        <small className="ml-1 text-[var(--pk-faint)]">{t("/hr")}</small>
-      </td>
-    </tr>
+    <section aria-labelledby="ov2-att" className="ov2-card ov2-att">
+      <div className="ov2-card__head">
+        <h2 id="ov2-att">{t("Needs your eye")}</h2>
+      </div>
+      <div className="ov2-kinds" role="group" aria-label={t("Show")}>
+        {KINDS.map((k) => (
+          <button key={k.kind} type="button" aria-pressed={kind === k.kind} onClick={() => setKind(k.kind)}>
+            {t(k.label)}
+          </button>
+        ))}
+      </div>
+      {shown.length === 0 ? (
+        <p className="ov2-empty">{t("Nothing here right now.")}</p>
+      ) : (
+        <ol className="ov2-feed">
+          {shown.map((item) => {
+            const Icon = KIND_ICON[item.kind];
+            return (
+              <li key={item.id}>
+                <time dateTime={item.at}>{when(item.at)}</time>
+                <span className="ov2-feed__dot" aria-hidden />
+                <Link href={item.href} className="ov2-feed__row">
+                  {item.avatar ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={item.avatar} alt="" className="ov2-feed__face" />
+                  ) : (
+                    <span aria-hidden className={`ov2-feed__face ov2-chip ov2-chip--${item.kind}`}>
+                      <Icon className="h-4 w-4" />
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <b>{item.title}</b>
+                    <small>{t(item.detail)}</small>
+                  </span>
+                  <i className={`ov2-tag ov2-tag--${item.kind}`}>{t(TAG[item.kind])}</i>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      <Link href="/dashboard/admin/activity" className="pk-btn ov2-full">
+        <History className="h-4 w-4" /> {t("Open the activity log")}
+      </Link>
+    </section>
+  );
+}
+
+function BookingsChart({ days }: { days: AdminOverview["bookingDays"] }) {
+  const t = useT();
+  const max = Math.max(1, ...days.map((d) => d.booked + d.cancelled));
+  const booked = days.reduce((s, d) => s + d.booked, 0);
+  const label = (ymd: string) =>
+    new Intl.DateTimeFormat("en", { timeZone: "UTC", month: "short", day: "numeric" }).format(new Date(`${ymd}T12:00:00Z`));
+  return (
+    <section aria-labelledby="ov2-book" className="ov2-card ov2-book">
+      <div className="ov2-card__head">
+        <h2 id="ov2-book">{t("Bookings")}</h2>
+        <span className="ov2-more ov2-more--quiet">{t("Last 30 days")}</span>
+      </div>
+      <ol className="ov2-bars" aria-label={t("Bookings per day")}>
+        {days.map((d, i) => {
+          const total = d.booked + d.cancelled;
+          return (
+            <li key={d.date} title={`${label(d.date)}: ${d.booked} ${t("booked")}, ${d.cancelled} ${t("cancelled")}`}>
+              <span className="ov2-bars__col" style={{ height: `${Math.max(3, (total / max) * 100)}%` }}>
+                {d.cancelled > 0 && <span className="ov2-bars__off" style={{ flexGrow: d.cancelled }} />}
+                {d.booked > 0 && <span className="ov2-bars__on" style={{ flexGrow: d.booked }} />}
+              </span>
+              <span className="sr-only">{`${label(d.date)}: ${d.booked} ${t("booked")}, ${d.cancelled} ${t("cancelled")}`}</span>
+              {i % 7 === 0 && <span className="ov2-bars__day" aria-hidden>{label(d.date)}</span>}
+            </li>
+          );
+        })}
+      </ol>
+      <div className="ov2-book__foot">
+        <p>{t(`${booked} booking${booked === 1 ? "" : "s"} in 30 days`)}</p>
+        <ul className="ov2-key">
+          <li><i className="ov2-key__on" aria-hidden />{t("Booked")}</li>
+          <li><i className="ov2-key__off" aria-hidden />{t("Cancelled")}</li>
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function LevelsDonut({ skills, players, operators }: { skills: AdminOverview["skills"]; players: number; operators: number }) {
+  const t = useT();
+  const total = skills.reduce((s, x) => s + x.count, 0);
+  const r = 62;
+  const c = 2 * Math.PI * r;
+  const gap = total > 0 && skills.filter((x) => x.count > 0).length > 1 ? 14 : 0;
+  let start = 0;
+  const arcs = LEVELS.map((l) => {
+    const n = skills.find((x) => x.level === l.level)?.count ?? 0;
+    const len = total > 0 ? (n / total) * c : 0;
+    const arc = { ...l, n, dash: Math.max(0.1, len - gap), offset: -(start + gap / 2) };
+    start += len;
+    return arc;
+  });
+  const people = players + operators;
+  return (
+    <section aria-labelledby="ov2-lvl" className="ov2-card ov2-lvl">
+      <div className="ov2-card__head">
+        <h2 id="ov2-lvl">{t("Players by level")}</h2>
+        <span className="ov2-more ov2-more--quiet">{t("All time")}</span>
+      </div>
+      <div className="ov2-lvl__body">
+        <div className="ov2-ring">
+          <svg viewBox="0 0 160 160" aria-hidden>
+            <circle cx="80" cy="80" r={r} className="ov2-ring__track" />
+            {arcs.map(
+              (a) =>
+                a.n > 0 && (
+                  <circle
+                    key={a.level}
+                    cx="80"
+                    cy="80"
+                    r={r}
+                    className="ov2-ring__arc"
+                    stroke={a.color}
+                    strokeDasharray={`${a.dash.toFixed(2)} ${c.toFixed(2)}`}
+                    strokeDashoffset={a.offset.toFixed(2)}
+                    transform="rotate(-90 80 80)"
+                  />
+                ),
+            )}
+          </svg>
+          <p>
+            <b>{total}</b>
+            <span>{t("Players")}</span>
+          </p>
+        </div>
+        <ul className="ov2-legend">
+          {arcs.map((a) => (
+            <li key={a.level}>
+              <i style={{ background: a.color }} aria-hidden />
+              {t(a.label)}
+              <b>{a.n}</b>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="ov2-split">
+        <div className="ov2-split__cell ov2-split__cell--sky">
+          <Users className="h-6 w-6" aria-hidden />
+          <p>
+            <b>{people > 0 ? Math.round((players / people) * 100) : 0}%</b>
+            <span>{t(`Players (${players})`)}</span>
+          </p>
+        </div>
+        <div className="ov2-split__cell ov2-split__cell--amber">
+          <MapPin className="h-6 w-6" aria-hidden />
+          <p>
+            <b>{people > 0 ? Math.round((operators / people) * 100) : 0}%</b>
+            <span>{t(`Operators (${operators})`)}</span>
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }

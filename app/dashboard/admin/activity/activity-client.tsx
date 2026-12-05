@@ -2,14 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { History, Minus, Pencil, Plus, X } from "lucide-react";
+import { ArrowRight, ChevronDown, History, Minus, Pencil, Plus, X } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard-shell";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { SelectMenu } from "@/components/ui/select-menu";
 import { adminNav } from "@/lib/nav";
 import { useT } from "@/lib/i18n";
-import { formatDateTime } from "@/lib/utils";
+import { cn, formatClock, formatDateTime, formatDayHeading, todayKey } from "@/lib/utils";
 import type { AuditEntry, AuditPage } from "@/lib/data/admin";
 
 type T = ReturnType<typeof useT>;
@@ -32,6 +30,9 @@ function tableLabel(t: T, table: string) {
     case "stories": return t("Story");
     case "support_requests": return t("Support request");
     case "friendships": return t("Friendship");
+    case "payments": return t("Payment");
+    case "payment_attempts": return t("Payment attempt");
+    case "payment_receipts": return t("Receipt");
     default: return table;
   }
 }
@@ -75,16 +76,26 @@ export default function AdminActivityClient({
   page,
   table,
   actor,
+  today,
 }: {
   page: AuditPage;
   table: string;
   actor: string;
+  today: string;
 }) {
   const t = useT();
   const router = useRouter();
   const actorName = actor
     ? (page.entries.find((e) => e.actor_id === actor)?.actor_name ?? t("this person"))
     : null;
+
+  const days: { key: string; entries: AuditEntry[] }[] = [];
+  for (const entry of page.entries) {
+    const key = todayKey(new Date(entry.at));
+    const day = days[days.length - 1];
+    if (day?.key === key) day.entries.push(entry);
+    else days.push({ key, entries: [entry] });
+  }
 
   return (
     <DashboardShell
@@ -97,67 +108,73 @@ export default function AdminActivityClient({
       allow={["admin"]}
     >
       {page.needsMigration ? (
-        <div className="rounded-2xl border border-dashed border-border p-10 text-center">
-          <p className="font-semibold">{t("The activity log isn't set up yet")}</p>
-          <p className="mt-1 text-sm text-muted-foreground">
+        <div className="pay-empty">
+          <History aria-hidden />
+          <p>{t("The activity log isn't set up yet")}</p>
+          <span>
             {t(
               "Run supabase/migration-audit-log.sql in the Supabase SQL editor, and changes start landing here.",
             )}
-          </p>
+          </span>
         </div>
       ) : (
-        <>
-          <div className="flex flex-wrap items-center gap-3">
-            <SelectMenu
-              aria-label={t("Record type")}
-              value={table}
-              onChange={(v) => router.push(href({ table: v, actor }))}
-              menuMinWidth={220}
-              options={[
-                { value: "", label: t("All records") },
-                ...TABLES.map((name) => ({ value: name, label: tableLabel(t, name) })),
-              ]}
-            />
+        <div className="al">
+          <div className="al-bar">
+            <div className="al-bar__type">
+              <SelectMenu
+                aria-label={t("Record type")}
+                value={table}
+                onChange={(v) => router.push(href({ table: v, actor }))}
+                menuMinWidth={220}
+                options={[
+                  { value: "", label: t("All records") },
+                  ...TABLES.map((name) => ({ value: name, label: tableLabel(t, name) })),
+                ]}
+              />
+            </div>
             {actorName && (
-              <Link
-                href={href({ table })}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pitch"
-              >
+              <Link href={href({ table })} className="al-pill">
                 {t(`Changes by ${actorName}`)}
-                <X className="h-3.5 w-3.5" aria-hidden />
+                <X aria-hidden />
                 <span className="sr-only">{t("Clear")}</span>
               </Link>
             )}
+            <span className="al-bar__legend" aria-hidden>
+              <i className="is-insert" />{t("Created")}
+              <i className="is-update" />{t("Changed")}
+              <i className="is-delete" />{t("Deleted")}
+            </span>
           </div>
 
-          {page.entries.length > 0 ? (
-            <Card className="mt-6">
-              <CardContent className="divide-y divide-border p-0">
-                {page.entries.map((entry) => (
-                  <EntryRow key={entry.id} entry={entry} table={table} />
-                ))}
-              </CardContent>
-            </Card>
+          {days.length > 0 ? (
+            days.map((day) => (
+              <section key={day.key} className="al-day" aria-label={formatDayHeading(day.key, today)}>
+                <div className="al-day__head">
+                  <h2>{t(formatDayHeading(day.key, today))}</h2>
+                  <span>{t(day.entries.length === 1 ? "1 change" : `${day.entries.length} changes`)}</span>
+                </div>
+                <ol className="al-feed">
+                  {day.entries.map((entry) => (
+                    <EntryRow key={entry.id} entry={entry} table={table} />
+                  ))}
+                </ol>
+              </section>
+            ))
           ) : (
-            <div className="mt-6 rounded-2xl border border-dashed border-border p-10 text-center">
-              <p className="font-semibold">{t("Nothing recorded here yet")}</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {t(
-                  "Changes are recorded from the moment the log was set up.",
-                )}
-              </p>
+            <div className="pay-empty">
+              <History aria-hidden />
+              <p>{t("Nothing recorded here yet")}</p>
+              <span>{t("Changes are recorded from the moment the log was set up.")}</span>
             </div>
           )}
 
           {page.next && (
-            <Link
-              href={href({ table, actor, before: page.next })}
-              className="mt-5 inline-flex rounded-full border border-border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pitch"
-            >
-              {t("Older changes")}&nbsp;<span aria-hidden>→</span>
+            <Link href={href({ table, actor, before: page.next })} className="al-pill al-more">
+              {t("Older changes")}
+              <ChevronDown aria-hidden />
             </Link>
           )}
-        </>
+        </div>
       )}
     </DashboardShell>
   );
@@ -177,10 +194,10 @@ function EntryRow({ entry: e, table }: { entry: AuditEntry; table: string }) {
 
   const action =
     e.action === "insert"
-      ? { label: t("Created"), icon: Plus, variant: "success" as const }
+      ? { verb: t("created"), icon: Plus }
       : e.action === "delete"
-        ? { label: t("Deleted"), icon: Minus, variant: "danger" as const }
-        : { label: t("Changed"), icon: Pencil, variant: "outline" as const };
+        ? { verb: t("deleted"), icon: Minus }
+        : { verb: t("changed"), icon: Pencil };
   const Icon = action.icon;
 
   const changes =
@@ -194,62 +211,63 @@ function EntryRow({ entry: e, table }: { entry: AuditEntry; table: string }) {
   const record = e.action === "insert" ? e.new_data : e.action === "delete" ? e.old_data : null;
 
   return (
-    <div className="px-5 py-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={action.variant}>
-          <Icon className="h-3 w-3" aria-hidden />
-          {action.label}
-        </Badge>
-        <span className="font-semibold">{tableLabel(t, e.table_name)}</span>
-        {e.target && <span className="min-w-0 truncate text-muted-foreground">{e.target}</span>}
-      </div>
+    <li className={cn("al-item", `is-${e.action}`)}>
+      <span className="al-node" aria-hidden>
+        <Icon />
+      </span>
+      <div className="al-body">
+        <div className="al-top">
+          <p className="al-what">
+            {e.actor_id ? (
+              <Link href={href({ table, actor: e.actor_id })} className="al-who" title={t(`Only changes by ${who}`)}>
+                {who}
+              </Link>
+            ) : (
+              <span className="al-who">{who}</span>
+            )}{" "}
+            <span className="al-verb">{action.verb}</span>{" "}
+            <span className="al-kind">{tableLabel(t, e.table_name)}</span>
+            {e.target && <span className="al-target">{e.target}</span>}
+          </p>
+          <time className="al-time" dateTime={e.at} title={formatDateTime(e.at)}>
+            {formatClock(e.at)}
+          </time>
+        </div>
+        {role && <p className="al-role">{role}</p>}
 
-      <p className="mt-1.5 text-sm text-muted-foreground">
-        {e.actor_id ? (
-          <Link
-            href={href({ table, actor: e.actor_id })}
-            className="rounded-full font-medium text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pitch"
-          >
-            {who}
-          </Link>
-        ) : (
-          <span className="font-medium text-foreground">{who}</span>
-        )}
-        {role && <> · {role}</>} · <time dateTime={e.at}>{formatDateTime(e.at)}</time>
-      </p>
-
-      {changes.length > 0 && (
-        <ul className="mt-2.5 space-y-1 text-sm">
-          {changes.map((c) => (
-            <li key={c.key} className="break-words">
-              <span className="text-muted-foreground">{columnLabel(c.key)}: </span>
-              <span className="line-through decoration-muted-foreground/60">{formatValue(t, c.from)}</span>
-              <span aria-hidden> → </span>
-              <span className="sr-only"> {t("to")} </span>
-              <span className="font-medium">{formatValue(t, c.to)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {record && (
-        <details className="group mt-2.5 text-sm">
-          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pitch">
-            <History className="h-3.5 w-3.5" aria-hidden />
-            {e.action === "delete"
-              ? t("Show what was deleted")
-              : t("Show the new record")}
-          </summary>
-          <dl className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1 rounded-xl bg-muted/60 p-3 sm:grid-cols-[auto_minmax(0,1fr)]">
-            {Object.entries(record).map(([key, value]) => (
-              <div key={key} className="contents">
-                <dt className="text-muted-foreground">{columnLabel(key)}</dt>
-                <dd className="break-words">{formatValue(t, value)}</dd>
+        {changes.length > 0 && (
+          <dl className="al-diff">
+            {changes.map((c) => (
+              <div key={c.key}>
+                <dt>{columnLabel(c.key)}</dt>
+                <dd>
+                  <del>{formatValue(t, c.from)}</del>
+                  <ArrowRight className="al-diff__arrow" aria-hidden />
+                  <span className="sr-only"> {t("to")} </span>
+                  <ins>{formatValue(t, c.to)}</ins>
+                </dd>
               </div>
             ))}
           </dl>
-        </details>
-      )}
-    </div>
+        )}
+
+        {record && (
+          <details className="al-record">
+            <summary>
+              <ChevronDown aria-hidden />
+              {e.action === "delete" ? t("Show what was deleted") : t("Show the new record")}
+            </summary>
+            <dl>
+              {Object.entries(record).map(([key, value]) => (
+                <div key={key}>
+                  <dt>{columnLabel(key)}</dt>
+                  <dd>{formatValue(t, value)}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        )}
+      </div>
+    </li>
   );
 }

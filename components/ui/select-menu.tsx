@@ -2,7 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Search } from "lucide-react";
+import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export interface SelectMenuOption {
@@ -55,17 +56,23 @@ export function SelectMenu({
   menuMinWidth?: number;
   "aria-label"?: string;
 }) {
+  const t = useT();
   const [inner, setInner] = useState(defaultValue ?? options[0]?.value ?? "");
   const current = value ?? inner;
   const selected = options.find((o) => o.value === current);
 
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const [place, setPlace] = useState<Placement | null>(null);
+  const searchable = options.length > 8;
+  const q = query.trim().toLowerCase();
+  const shown = q ? options.filter((o) => `${o.label} ${o.hint ?? ""}`.toLowerCase().includes(q)) : options;
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
   function close(refocus: boolean) {
     setOpen(false);
+    setQuery("");
     if (refocus) triggerRef.current?.focus();
   }
 
@@ -97,6 +104,11 @@ export function SelectMenu({
   useEffect(() => {
     if (!place) return;
     const list = listRef.current;
+    if (searchable) {
+      list?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
+      list?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
+      return;
+    }
     const target =
       list?.querySelector<HTMLElement>('[aria-selected="true"]') ??
       list?.querySelector<HTMLElement>('[role="option"]');
@@ -139,7 +151,7 @@ export function SelectMenu({
       e.preventDefault();
       const step = e.key === "ArrowDown" ? 1 : -1;
       items[(at + step + items.length) % items.length]?.focus();
-    } else if (e.key === "Home" || e.key === "End") {
+    } else if ((e.key === "Home" || e.key === "End") && at >= 0) {
       e.preventDefault();
       items[e.key === "Home" ? 0 : items.length - 1]?.focus();
     } else if (e.key === "Escape" || e.key === "Tab") {
@@ -168,23 +180,18 @@ export function SelectMenu({
           }
         }}
         className={cn(
-          "flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-input bg-card px-3 text-left text-sm transition-colors hover:border-pitch/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50",
-          open && "border-pitch/60",
+          "kx-sel flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-input bg-card px-3 text-left text-sm transition-colors hover:border-pitch/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50",
+          open && "is-open border-pitch/60",
           className,
         )}
       >
         <span className="min-w-0 truncate">
           {selected?.label}
-          {hintInTrigger && selected?.hint && (
-            <span className="text-muted-foreground"> · {selected.hint}</span>
-          )}
+          {hintInTrigger && selected?.hint && <span className="kx-sel__hint">{selected.hint}</span>}
         </span>
-        <ChevronDown
-          className={cn(
-            "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200",
-            open && "rotate-180 text-pitch",
-          )}
-        />
+        <span className="kx-sel__chev" aria-hidden>
+          <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", open && "rotate-180")} />
+        </span>
       </button>
       {name && <input type="hidden" name={name} value={current} />}
 
@@ -198,32 +205,51 @@ export function SelectMenu({
             aria-labelledby={ariaLabel ? undefined : id}
             onKeyDown={onListKey}
             style={place}
-            className="km-menu-pop ax-scroll fixed z-[70] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-1.5 text-foreground shadow-[0_24px_60px_-24px_rgba(11,18,32,0.45)] dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)]"
+            className="km-menu-pop kx-sel__list"
           >
-            {options.map((o) => {
-              const on = o.value === current;
-              return (
-                <button
-                  key={o.value}
-                  type="button"
-                  role="option"
-                  aria-selected={on}
-                  onClick={() => pick(o.value)}
-                  className={cn(
-                    "flex w-full items-center justify-between gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-[0.84rem] font-semibold outline-none transition-colors hover:bg-muted focus-visible:bg-muted",
-                    on && "text-pitch-dark dark:text-pitch-light",
-                  )}
-                >
-                  <span className="min-w-0 truncate">
-                    {o.label}
-                    {o.hint && (
-                      <span className="font-normal text-muted-foreground"> · {o.hint}</span>
-                    )}
-                  </span>
-                  {on && <Check className="h-3.5 w-3.5 shrink-0" />}
-                </button>
-              );
-            })}
+            {searchable && (
+              <label className="kx-sel__search">
+                <Search className="h-4 w-4 shrink-0" aria-hidden />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowDown") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      listRef.current?.querySelector<HTMLElement>('[role="option"]')?.focus();
+                    } else if (e.key === "Enter" && shown[0]) {
+                      e.preventDefault();
+                      pick(shown[0].value);
+                    }
+                  }}
+                  placeholder={t("Search")}
+                  aria-label={t("Search the list")}
+                />
+              </label>
+            )}
+            <div className="kx-sel__scroll ax-scroll">
+              {shown.map((o) => {
+                const on = o.value === current;
+                return (
+                  <button
+                    key={o.value}
+                    type="button"
+                    role="option"
+                    aria-selected={on}
+                    onClick={() => pick(o.value)}
+                    className="kx-sel__opt"
+                  >
+                    <span className="kx-sel__text">
+                      <span>{o.label}</span>
+                      {o.hint && <small>{o.hint}</small>}
+                    </span>
+                    <Check className="kx-sel__check" aria-hidden />
+                  </button>
+                );
+              })}
+              {shown.length === 0 && <p className="kx-sel__none">{t("Nothing matches")}</p>}
+            </div>
           </div>,
           document.body,
         )}
