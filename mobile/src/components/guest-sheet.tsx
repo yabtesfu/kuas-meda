@@ -1,20 +1,17 @@
 import { router } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { SITE_URL } from "@/lib/supabase";
 import { fonts, radius, useColors } from "@/theme";
 
 import { PillButton, Txt } from "./ui";
 
-// Sign up opens the website until the app has its own sign up screen.
 export function GuestSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const signUp = () => {
     onClose();
-    WebBrowser.openBrowserAsync(`${SITE_URL}/signup`);
+    router.push("/signup");
   };
   const logIn = () => {
     onClose();

@@ -53,7 +53,10 @@ function Screens() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.canvas } }}>
       <Stack.Screen name="index" />
       <Stack.Protected guard={!account}>
+        <Stack.Screen name="welcome" options={{ animation: "fade" }} />
         <Stack.Screen name="login" />
+        <Stack.Screen name="signup/index" />
+        <Stack.Screen name="signup/details" />
       </Stack.Protected>
       <Stack.Protected guard={account?.role === "player"}>
         <Stack.Screen name="(player)" />
@@ -62,6 +65,7 @@ function Screens() {
       <Stack.Protected guard={account?.role === "field_operator"}>
         <Stack.Screen name="(operator)" />
       </Stack.Protected>
+      <Stack.Screen name="support" />
       <Stack.Screen name="area" />
       <Stack.Screen name="fields/index" />
       <Stack.Screen name="fields/[id]" />
