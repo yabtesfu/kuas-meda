@@ -349,7 +349,7 @@ export default async function FieldDetailPage({
         <FieldConsole
           field={field}
           operator={operator}
-          slots={weekSlots}
+          slots={slots.filter((s) => s.date >= todayIso && s.date <= addDays(todayIso, 55))}
           images={images}
           reviews={reviews}
           groupsHere={groupsHere}

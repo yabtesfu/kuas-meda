@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Info,
   ArrowDownNarrowWide,
   ArrowUpDown,
   ArrowUpRight,
@@ -12,9 +11,6 @@ import {
   Banknote,
   CalendarCheck,
   CalendarDays,
-  Check,
-  ChevronDown,
-  ChevronLeft,
   ChevronRight,
   Clock3,
   Coins,
@@ -51,7 +47,6 @@ import type { MatchRow } from "@/lib/data/player";
 import type { BookingWithRelations, FieldSlot, PlayerPreferences, Profile } from "@/types/database";
 import type { PlayerEvent } from "@/lib/data/events";
 import { addPlayerEvent, deletePlayerEvent } from "@/app/dashboard/player/event-actions";
-import { getScheduleWeek } from "@/app/dashboard/player/console-actions";
 
 type Pane = "fields" | "matches";
 type TimeKey = "any" | "morning" | "afternoon" | "evening";
@@ -71,7 +66,9 @@ export interface PlayProps {
   todayIso: string;
   /** The player's own live bookings from today on. */
   bookings: BookingWithRelations[];
-  /** The player's own events this week. */
+  /** Their last bookings that are over or were cancelled, newest first. */
+  recent: BookingWithRelations[];
+  /** The player's own events for the next eight weeks. */
   events: PlayerEvent[];
   /** True until supabase/migration-player-events.sql has run. */
   eventsNeedMigration: boolean;
@@ -84,7 +81,6 @@ const hours = (t: string) => Number(t.slice(0, 2)) + Number(t.slice(3, 5)) / 60;
 const fmtDay = (ymd: string, o: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("en", { ...o, timeZone: "UTC" }).format(new Date(`${ymd}T12:00:00Z`));
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
-const pad = (h: number) => `${String(Math.floor(h) % 24).padStart(2, "0")}:${h % 1 ? "30" : "00"}`;
 const partOf = (t: string): TimeKey => (hours(t) < 12 ? "morning" : hours(t) < 17 ? "afternoon" : "evening");
 
 const HUE = { green: "34, 197, 94", sky: "56, 189, 248", amber: "245, 158, 11", violet: "167, 139, 250" } as const;
@@ -125,7 +121,7 @@ function squadSpots(max: number): { x: number; y: number }[] {
   return order.slice(0, max);
 }
 
-export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, history, prefs, todayIso, bookings, events, eventsNeedMigration, initialPane }: PlayProps) {
+export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, history, prefs, todayIso, bookings, recent, events, eventsNeedMigration, initialPane }: PlayProps) {
   const t = useT();
   const [pane, setPane] = useState<Pane>(initialPane);
   // The sidebar's Fields and Matches links change ?view= on this same page.
@@ -141,7 +137,6 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
     setNowH(hours(s));
   }, []);
   const week = Array.from({ length: 7 }, (_, i) => addDays(todayIso, i));
-  const dow = (ymd: string, i: number) => (i === 0 ? t("Today") : fmtDay(ymd, { weekday: "short" }));
   const isOpen = (s: FieldSlot) => s.status === "available" && (s.date > todayIso || (s.date === todayIso && (nowH == null || hours(s.start_time) >= nowH)));
 
   // ---- the player's matches, and other groups' recruiting ones -------------
@@ -169,7 +164,9 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
     if (searching) searchRef.current?.focus();
   }, [searching]);
 
-  const subs = [...new Set(fields.map((f) => f.sub_city))].sort((a, b) => fields.filter((f) => f.sub_city === b).length - fields.filter((f) => f.sub_city === a).length || a.localeCompare(b));
+  // Every sub city of Addis Ababa, those with fields first, so the list shows the whole city.
+  const subCount = (s: string) => fields.filter((f) => f.sub_city === s).length;
+  const subs = [...new Set([...PLACES.subCities.map((s) => s.name), ...fields.map((f) => f.sub_city)])].sort((a, b) => subCount(b) - subCount(a) || a.localeCompare(b));
   // The neighbourhoods of the chosen sub city that have fields, with their counts.
   const hoods = useMemo(() => {
     const n = new Map<string, number>();
@@ -254,149 +251,28 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
   const spotsLeft = myGroup ? Math.max(0, myGroup.max_players - myGroup.current_players) : 0;
   const groupHref = myGroup ? `/groups/${myGroup.id}` : "/groups";
 
-  // ============================ SCHEDULE ===================================
-  // The week on show, any of the next eight; later weeks load their slots and events once.
-  const [weekOffset, setWeekOffset] = useState(0);
-  const [extra, setExtra] = useState<Record<string, { slots: FieldSlot[]; events: PlayerEvent[] }>>({});
-  const [loadingWeek, setLoadingWeek] = useState(false);
-  const sWeek = Array.from({ length: 7 }, (_, i) => addDays(todayIso, weekOffset * 7 + i));
-  useEffect(() => {
-    if (weekOffset === 0 || extra[sWeek[0]]) return;
-    let live = true;
-    setLoadingWeek(true);
-    getScheduleWeek(sWeek[0])
-      .then((w) => live && setExtra((x) => ({ ...x, [sWeek[0]]: w })))
-      .catch(() => {})
-      .finally(() => live && setLoadingWeek(false));
-    return () => {
-      live = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [weekOffset]);
-  const loaded = weekOffset === 0 ? null : extra[sWeek[0]];
-  const slotsOf = (f: FieldWithWeek, ymd: string): FieldSlot[] =>
-    ymd <= week[6] ? f.week_slots.filter((x) => x.date === ymd) : (loaded?.slots ?? []).filter((x) => x.field_id === f.id && x.date === ymd);
-  const allEvents = [...events, ...Object.values(extra).flatMap((w) => w.events)].filter((e, i, arr) => arr.findIndex((x) => x.id === e.id) === i);
-
-  const [mode, setMode] = useState<"day" | "week">("day");
-  const [day, setDay] = useState(0);
-  const [step, setStep] = useState<"60" | "30">("60");
-  const [pick, setPick] = useState<"near" | "areas" | "open">("near");
-  const [col, setCol] = useState(0);
-  const [sel, setSel] = useState<string | null>(null);
-  const dayIso = sWeek[day];
-  const END = 24;
-  const ranked = [...fields]
-    .filter((f) => f.status === "available")
-    .map((f) => ({ f, km: kmOf(f), openN: slotsOf(f, dayIso).filter(isOpen).length }))
-    .sort((a, b) => {
-      if (pick === "open") return b.openN - a.openN || (a.km ?? Infinity) - (b.km ?? Infinity);
-      if (pick === "areas") return Number(prefs.sub_cities.includes(b.f.sub_city)) - Number(prefs.sub_cities.includes(a.f.sub_city)) || (a.km ?? Infinity) - (b.km ?? Infinity);
-      return (a.km ?? Infinity) - (b.km ?? Infinity) || a.f.name.localeCompare(b.f.name);
-    });
-  const C = Math.max(0, Math.min(col, ranked.length - 4));
-  const cols = ranked.slice(C, C + 4);
-  const [wFieldId, setWFieldId] = useState<string | null>(null);
-  const wField = ranked.find((r) => r.f.id === wFieldId) ?? ranked[0] ?? null;
-  type Kind = "mine" | "pickup" | "taken" | "open";
-  type Block = { key: string; kind: Kind; slot: FieldSlot; field: FieldWithWeek; km: number | null; title: string; group?: ExploreGroup; match?: MatchRow };
-  const blocksFor = (f: FieldWithWeek, km: number | null, ymd: string): Block[] =>
-    slotsOf(f, ymd).map((x) => {
-      const mine = myMatches.find((m) => m.fieldId === f.id && m.date === x.date && hm(m.start) === hm(x.start_time));
-      if (mine) return { key: x.id, kind: "mine" as Kind, slot: x, field: f, km, title: mine.title, match: mine };
-      if (bookings.some((bk) => bk.slot_id === x.id)) return { key: x.id, kind: "mine" as Kind, slot: x, field: f, km, title: t("Your booking") };
-      const pu = pickups.find((p) => p.slot.id === x.id);
-      if (pu) return { key: x.id, kind: "pickup" as Kind, slot: x, field: f, km, title: `${pu.group.current_players} ${t("of")} ${pu.group.max_players}`, group: pu.group };
-      return { key: x.id, kind: (isOpen(x) ? "open" : "taken") as Kind, slot: x, field: f, km, title: isOpen(x) ? t("Open") : t("Booked") };
-    });
-  // Day view: the player's plan beside four fields. Week view: one field across seven days.
-  const colBlocks =
-    mode === "day" ? cols.map(({ f, km }) => blocksFor(f, km, dayIso)) : wField ? sWeek.map((ymd) => blocksFor(wField.f, wField.km, ymd)) : [];
-  const endOf = (x: FieldSlot) => (x.end_time.startsWith("00:00") ? 24 : hours(x.end_time));
-  // The grid opens at 16:00, earlier when a slot or an event of the player starts earlier.
-  const earliest = Math.min(16, ...colBlocks.flat().map((b) => Math.floor(hours(b.slot.start_time))));
-  const START = Math.max(6, earliest);
-  const rowH = step === "60" ? 56 : 112;
-  // The player's own column: their events, their bookings and their group's matches.
-  const [adding, setAdding] = useState<{ start: string } | null>(null);
-  const planFor = (ymd: string): PlanBlock[] => [
-    ...allEvents
-      .filter((e) => e.date === ymd)
-      .map((e) => ({ key: `e:${e.id}`, kind: "event" as const, start: hours(e.start_time), end: e.end_time.startsWith("00:00") ? 24 : hours(e.end_time), title: e.title, sub: e.note, event: e })),
-    ...bookings
-      .filter((b) => b.slot?.date === ymd)
-      .map((b) => ({
-        key: `b:${b.id}`,
-        kind: "booking" as const,
-        start: hours(b.slot!.start_time),
-        end: b.slot!.end_time.startsWith("00:00") ? 24 : hours(b.slot!.end_time),
-        title: b.field?.name ?? t("Your booking"),
-        sub: b.status === "approved" ? t("Booked") : b.status === "held" ? t("Held while you pay") : t("Waiting for the field"),
-        booking: b,
-      })),
-    ...myMatches
-      .filter((m) => m.date === ymd && !bookings.some((b) => b.slot?.date === ymd && hm(b.slot.start_time) === hm(m.start) && b.field_id === m.fieldId))
-      .map((m) => ({ key: `m:${m.id}`, kind: "match" as const, start: hours(m.start), end: m.end.startsWith("00:00") ? 24 : hours(m.end), title: m.title, sub: m.fieldName, match: m })),
-  ].sort((a, b) => a.start - b.start);
-  const plan = planFor(dayIso);
-  const planSelected = plan.find((b) => b.key === sel) ?? null;
-  const allBlocks = colBlocks.flat();
-  const selected = allBlocks.find((b) => b.key === sel) ?? null;
-  const gamesOn = (ymd: string) => myMatches.filter((m) => m.date === ymd).length;
-  const planOn = (ymd: string) => planFor(ymd).length;
-  const pickupsOn = (ymd: string) => pickups.filter((p) => p.slot.date === ymd).length;
-  const openHours = allBlocks.filter((b) => b.kind === "open").length;
-  const range = `${fmtDay(sWeek[0], { month: "short", day: "numeric" })} ${t("to")} ${fmtDay(sWeek[6], sWeek[6].slice(5, 7) === sWeek[0].slice(5, 7) ? { day: "numeric" } : { month: "short", day: "numeric" })}`;
-  const shiftWeek = (n: number) => {
-    setWeekOffset((w) => Math.min(8, Math.max(0, w + n)));
-    setSel(null);
-    setAdding(null);
-  };
-
-  // ============================ PHONE AGENDA ===============================
-  const [mday, setMday] = useState<number | null>(null);
-  const [mchip, setMchip] = useState<"all" | "group" | "pickup">("all");
-  const agendaDays = sWeek.map((ymd, i) => ({
-    ymd,
-    i,
-    fixtures: mchip === "pickup" ? [] : myMatches.filter((m) => m.date === ymd),
-    picks: mchip === "group" ? [] : pickups.filter((p) => p.slot.date === ymd),
-    own: mchip === "pickup" ? [] : planFor(ymd).filter((b) => b.kind !== "match"),
-  }));
-  const visibleDays = mday == null ? agendaDays : agendaDays.filter((d) => d.i === mday);
-  const agendaRows: ({ gap: string } | { day: (typeof agendaDays)[number] })[] = [];
-  let run: string[] = [];
-  const wd = (ymd: string) => `${fmtDay(ymd, { weekday: "short" })} ${fmtDay(ymd, { day: "numeric" })}`;
-  const flush = () => {
-    if (!run.length) return;
-    const a = run[0];
-    const b = run[run.length - 1];
-    agendaRows.push({
-      gap:
-        a === b ? `${wd(a)}, ${t("nothing on")}` : `${wd(a)} ${t("to")} ${wd(b)}, ${t("nothing on")}`,
-    });
-    run = [];
-  };
-  for (const d of visibleDays) {
-    if (d.fixtures.length + d.picks.length + d.own.length === 0) run.push(d.ymd);
-    else {
-      flush();
-      agendaRows.push({ day: d });
-    }
-  }
-  flush();
-  const weekBusy = agendaDays.some((d) => d.fixtures.length + d.picks.length + d.own.length > 0);
-  const [mAdding, setMAdding] = useState(false);
+  // ============================ YOUR PLAN ==================================
+  // Three lists in place of the old schedule: what is coming up (the player's own
+  // events and their group's matches), the fields they booked, and their last bookings.
+  type Coming = { key: string; date: string; start: string; end: string; title: string; line: string; kind: "event" | "match"; href?: string; event?: PlayerEvent };
+  const coming: Coming[] = [
+    ...events
+      .filter((e) => e.date >= todayIso)
+      .map((e) => ({ key: `e:${e.id}`, date: e.date, start: hm(e.start_time), end: e.end_time.startsWith("00:00") ? "24:00" : hm(e.end_time), title: e.title, line: e.note ?? "", kind: "event" as const, event: e })),
+    ...myMatches.map((m) => ({ key: `m:${m.id}`, date: m.date, start: hm(m.start), end: hm(m.end), title: m.title, line: `${m.fieldName}, ${m.subCity}`, kind: "match" as const, href: `/groups/${m.groupId}?tab=matches` })),
+  ].sort((a, b) => `${a.date}${a.start}`.localeCompare(`${b.date}${b.start}`));
+  const booked = [...bookings].sort((a, b) => `${a.slot?.date}${a.slot?.start_time}`.localeCompare(`${b.slot?.date}${b.slot?.start_time}`));
+  const [adding, setAdding] = useState(false);
+  const [allComing, setAllComing] = useState(false);
+  const addDaysList = Array.from({ length: 56 }, (_, i) => addDays(todayIso, i));
   const toFields = () => {
     setPane("fields");
     document.getElementById("fields")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
-
   const relDay = (ymd: string) => {
     const d = daysBetween(todayIso, ymd);
-    return d === 0 ? t("today") : d === 1 ? t("tomorrow") : t(`in ${d} days`);
+    return d === 0 ? t("Today") : d === 1 ? t("Tomorrow") : d < 7 ? fmtDay(ymd, { weekday: "long" }) : t(`In ${d} days`);
   };
-
   // ============================ RENDER =====================================
   const timeLabel: Record<TimeKey, string> = { any: t("Any time"), morning: t("Morning"), afternoon: t("Afternoon"), evening: t("Evening") };
 
@@ -409,8 +285,8 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
         <nav aria-label={t("Location")} className="pk-pl__cats">
           <p className="pk-pl__cathead">{t("Location")}</p>
           <div className="pk-pl__catlist">
-            {[{ key: "all", label: t("All fields"), n: fields.length }, ...subs.map((s) => ({ key: s, label: s, n: fields.filter((f) => f.sub_city === s).length }))].map((c, i) => (
-              <div key={c.key} className="pk-pl__catitem">
+            {[{ key: "all", label: t("All fields"), n: fields.length }, ...subs.map((s) => ({ key: s, label: s, n: subCount(s) }))].map((c, i) => (
+              <div key={c.key} className={cn("pk-pl__catitem", c.n === 0 && "is-empty")}>
                 <button type="button" aria-pressed={sub === c.key && !area} aria-expanded={c.key === "all" ? undefined : sub === c.key} className={cn("pk-pl__cat", sub === c.key && "is-on", sub === c.key && area && "is-parent")} onClick={() => pickSub(c.key)}>
                   <span className="pk-pl__catchip" style={{ "--row-hue": SUB_HUE[i % SUB_HUE.length] } as CSSProperties} aria-hidden>
                     <MapPin className="h-[17px] w-[17px]" strokeWidth={1.8} />
@@ -811,439 +687,155 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
     </section>
   );
 
-  // A slot drawn as a card, after the user's calendar reference: open hours bright with their price,
-  // booked ones receding, the player's own and pickups tagged.
-  const slotCard = (b: Block, top: number, height: number) => {
-    const startH = hm(b.slot.start_time);
-    return (
-      <button
-        key={b.key}
-        type="button"
-        className={cn("pk-sd__blk", `is-${b.kind}`, sel === b.key && "is-sel")}
-        style={{ top, height }}
-        aria-pressed={sel === b.key}
-        aria-label={`${b.kind === "open" ? t("Open") : b.kind === "taken" ? t("Booked") : b.title}, ${b.field.name}, ${startH} ${t("to")} ${pad(endOf(b.slot))}`}
-        onClick={() => {
-          setSel(b.key);
-          setAdding(null);
-        }}
-      >
-        <span className="pk-sd__blktop">
-          <b>{startH}</b>
-          {b.kind === "mine" && <span className="pk-sd__tag">{t("Yours")}</span>}
-          {b.kind === "pickup" && <span className="pk-sd__tag is-pickup">{t("Pickup")}</span>}
-          {b.kind === "taken" && <Info className="h-3.5 w-3.5 pk-sd__info" aria-hidden />}
-        </span>
-        <small>{b.kind === "open" ? `${money(b.slot.price)} Br` : b.kind === "taken" ? t("Booked") : b.title}</small>
-      </button>
-    );
-  };
-  const hourRows = Array.from({ length: END - START }, (_, i) => START + i);
+  const dateTile = (ymd: string) => (
+    <span className="pk-yp__date" aria-hidden>
+      <small>{fmtDay(ymd, { month: "short" })}</small>
+      <b>{fmtDay(ymd, { day: "numeric" })}</b>
+    </span>
+  );
+  const shownComing = allComing ? coming : coming.slice(0, 5);
 
-  const scheduleDesktop = (
-    <section id="schedule" aria-labelledby="pl-h-dsch" className="pk-sd pk-pl__anchor">
-      <div className="pk-sd__head">
-        <h2 id="pl-h-dsch">{t("Schedule")}</h2>
-        <div role="group" aria-label={t("View")} className="pk-pl__seg pk-sd__mode">
-          <button type="button" aria-pressed={mode === "day"} className={cn(mode === "day" && "is-on")} onClick={() => (setMode("day"), setSel(null))}>
-            {t("Daily")}
-          </button>
-          <button type="button" aria-pressed={mode === "week"} className={cn(mode === "week" && "is-on")} onClick={() => (setMode("week"), setSel(null), setAdding(null))}>
-            {t("Weekly")}
-          </button>
-        </div>
-        {mode === "week" ? (
-          <PickMenu
-            label={t("Field")}
-            title={t("Show the week of")}
-            icon={MapPin}
-            value={wField?.f.id ?? ""}
-            onChange={(v) => (setWFieldId(v), setSel(null))}
-            options={ranked.slice(0, 12).map(({ f, km }, i) => ({
-              value: f.id,
-              label: f.name,
-              hint: km != null ? `${f.sub_city}, ${fmtKm(km)}` : f.sub_city,
-              icon: PitchIcon as unknown as LucideIcon,
-              hue: [HUE.green, HUE.sky, HUE.amber, HUE.violet][i % 4],
-            }))}
-          />
-        ) : (
-          <PickMenu
-            label={t("Fields")}
-            title={t("Which fields to show")}
-            icon={MapPin}
-            value={pick}
-            quiet="near"
-            onChange={(v) => (setPick(v), setCol(0))}
-            options={[
-              { value: "near", label: t("Near you"), hint: point ? t("Closest first") : t("Set your location to sort by distance"), icon: Navigation, hue: HUE.sky },
-              { value: "areas", label: t("Your areas"), hint: t("The sub cities in your preferences"), icon: MapPin, hue: HUE.green },
-              { value: "open", label: t("Most open"), hint: t("Fields with the most free hours that day"), icon: CalendarCheck, hue: HUE.amber },
-            ]}
-          />
-        )}
-        <PickMenu
-          label={t("Intervals")}
-          title={t("Row height")}
-          icon={Timer}
-          value={step}
-          quiet="60"
-          onChange={setStep}
-          options={[
-            { value: "60", label: t("1 hr"), hint: t("A row per hour"), icon: Clock3, hue: HUE.green },
-            { value: "30", label: t("30 min"), hint: t("Taller rows, easier to read"), icon: Timer, hue: HUE.sky },
-          ]}
-        />
-        <div className="pk-sd__range" role="group" aria-label={t("Week")}>
-          <button type="button" aria-label={t("Previous week")} disabled={weekOffset === 0} onClick={() => shiftWeek(-1)}>
-            <ChevronLeft className="h-4 w-4" aria-hidden />
-          </button>
-          <span className="pk-sd__rangelabel" aria-live="polite">
-            <CalendarDays className="h-4 w-4" aria-hidden />
-            {range}
-            {loadingWeek && <span className="sr-only">{t("Loading the week")}</span>}
+  const planSection = (
+    <section id="plan" aria-label={t("Your plan")} className="pk-yp pk-pl__anchor">
+      <article className="pk-yp__card" aria-labelledby="pl-h-coming">
+        <header className="pk-yp__head">
+          <span className="pk-yp__ic" style={{ "--hue": HUE.violet } as CSSProperties} aria-hidden>
+            <CalendarDays className="h-4 w-4" />
           </span>
-          <button type="button" aria-label={t("Next week")} disabled={weekOffset >= 8} onClick={() => shiftWeek(1)}>
-            <ChevronRight className="h-4 w-4" aria-hidden />
+          <h2 id="pl-h-coming">{t("Upcoming events")}</h2>
+          <span className="pk-yp__count">{coming.length}</span>
+          <button type="button" className="pk-yp__add" aria-expanded={adding} onClick={() => setAdding((v) => !v)}>
+            {adding ? <X className="h-3.5 w-3.5" aria-hidden /> : <Plus className="h-3.5 w-3.5" aria-hidden />}
+            {adding ? t("Close") : t("Add event")}
           </button>
-        </div>
-        <button
-          type="button"
-          className="pk-kb pk-kb--primary pk-kb--sm pk-kb--noic pk-kb--nogo pk-sd__add"
-          onClick={() => {
-            setSel(null);
-            setMode("day");
-            setAdding({ start: "18:00" });
-          }}
-        >
-          <span className="pk-kb__t">
-            <Plus className="h-4 w-4" aria-hidden /> {t("Add event")}
-          </span>
-        </button>
-      </div>
-
-      {mode === "day" && (
-        <div className="pk-sd__days" role="group" aria-label={t("Pick a day")}>
-          {sWeek.map((ymd, i) => {
-            const n = planOn(ymd);
-            return (
-              <button
-                key={ymd}
-                type="button"
-                aria-pressed={day === i}
-                className={cn(day === i && "is-on")}
-                onClick={() => {
-                  setDay(i);
-                  setSel(null);
-                  setAdding(null);
-                }}
-              >
-                <span>
-                  <small>{ymd === todayIso ? t("Today") : fmtDay(ymd, { weekday: "short" })}</small>
-                  <b>{fmtDay(ymd, { month: "short", day: "numeric" })}</b>
-                </span>
-                {n > 0 && (
-                  <span className="pk-sd__count" aria-label={t(`${n} on your plan`)}>
-                    {n}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      <div className="pk-sd__wrap">
-        <div className={cn("pk-sd__scroll", loadingWeek && "is-loading")}>
-          <div className={cn("pk-sd__grid", mode === "week" ? "is-week" : "is-day")} style={{ "--hh": `${rowH}px`, "--rows": END - START } as CSSProperties}>
-            <div className="pk-sd__corner">
-              {mode === "day" && (
-                <button type="button" aria-label={t("Earlier fields")} disabled={C === 0} onClick={() => setCol(Math.max(0, C - 1))}>
-                  <ChevronLeft className="h-4 w-4" aria-hidden />
-                </button>
-              )}
-            </div>
-            {mode === "day" ? (
-              <>
-                <div className="pk-sd__colhead is-plan">
-                  <span>
-                    <b>{t("Your plan")}</b>
-                    <small>{t("Tap an hour to add")}</small>
-                  </span>
-                </div>
-                {cols.map(({ f, km }, ci) => (
-                  <div key={f.id} className="pk-sd__colhead">
+        </header>
+        {adding && <EventForm days={addDaysList} day={todayIso} start="18:00" disabled={eventsNeedMigration} onDone={() => setAdding(false)} pickDay />}
+        {coming.length ? (
+          <ol className="pk-yp__list">
+            {shownComing.map((c) => {
+              const body = (
+                <>
+                  {dateTile(c.date)}
+                  <span className="pk-yp__text">
+                    <b>{c.title}</b>
                     <span>
-                      <b>{f.name}</b>
-                      <small>{km != null ? `${f.sub_city}, ${fmtKm(km)}` : f.sub_city}</small>
+                      {relDay(c.date)}, {c.start} {t("to")} {c.end}
+                      {c.line ? `, ${c.line}` : ""}
                     </span>
-                    {ci === cols.length - 1 && (
-                      <button type="button" aria-label={t("More fields")} disabled={C + 4 >= ranked.length} onClick={() => setCol(C + 1)}>
-                        <ChevronRight className="h-4 w-4" aria-hidden />
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </>
-            ) : (
-              sWeek.map((ymd) => (
-                <div key={ymd} className={cn("pk-sd__colhead is-day", ymd === todayIso && "is-today")}>
-                  <span>
-                    <b>{`${fmtDay(ymd, { weekday: "short" })} ${fmtDay(ymd, { day: "numeric" })}`}</b>
-                    <small>{ymd === todayIso ? t("Today") : fmtDay(ymd, { month: "short" })}</small>
                   </span>
-                </div>
-              ))
-            )}
-            <div className="pk-sd__hours">
-              {hourRows.map((h, i) => (
-                <span key={h} style={{ top: i * rowH + 8 }}>
-                  {pad(h)}
-                </span>
-              ))}
-            </div>
-            {mode === "day" && (
-              <div
-                className="pk-sd__col is-plan"
-                onClick={(e) => {
-                  if (e.target !== e.currentTarget) return;
-                  const h = Math.min(END - 1, START + Math.floor(e.nativeEvent.offsetY / rowH));
-                  setSel(null);
-                  setAdding({ start: pad(h) });
-                }}
-              >
-                {plan.map((b) => {
-                  const s0 = Math.max(START, b.start);
-                  const e0 = Math.min(END, b.end);
-                  if (e0 <= START || s0 >= END) return null;
-                  return (
-                    <button
-                      key={b.key}
-                      type="button"
-                      className={cn("pk-sd__blk", b.kind === "event" ? "is-event" : "is-mine", sel === b.key && "is-sel")}
-                      style={{ top: (s0 - START) * rowH + 3, height: Math.max(rowH / 2, (e0 - s0) * rowH) - 6 }}
-                      aria-pressed={sel === b.key}
-                      aria-label={`${b.title}, ${pad(b.start)} ${t("to")} ${pad(b.end)}`}
-                      onClick={() => {
-                        setSel(b.key);
-                        setAdding(null);
-                      }}
-                    >
-                      <span className="pk-sd__blktop">
-                        <b>{pad(b.start)}</b>
-                        <span className={cn("pk-sd__tag", b.kind === "event" && "is-event")}>{b.kind === "event" ? t("Event") : t("Yours")}</span>
-                      </span>
-                      <small>{b.title}</small>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-            {colBlocks.map((blocks, ci) => (
-              <div key={mode === "day" ? cols[ci]?.f.id : sWeek[ci]} className={cn("pk-sd__col", mode === "week" && sWeek[ci] === todayIso && "is-today")}>
-                {blocks.map((b) => {
-                  const s0 = Math.max(START, hours(b.slot.start_time));
-                  const e0 = Math.min(END, endOf(b.slot));
-                  if (e0 <= START) return null;
-                  return slotCard(b, (s0 - START) * rowH + 3, (e0 - s0) * rowH - 6);
-                })}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <aside aria-label={t("Details")} className="pk-sd__side">
-          {adding ? (
-            <EventForm days={sWeek} day={dayIso} start={adding.start} disabled={eventsNeedMigration} onDone={() => setAdding(null)} />
-          ) : planSelected ? (
-            <PlanDetails block={planSelected} />
-          ) : selected ? (
-            <SlotDetails block={selected} myGroup={myGroup} profileId={profile.id} />
-          ) : (
-            <>
-              <div className="pk-sd__card">
-                <h3>{mode === "day" ? fmtDay(dayIso, { weekday: "long", month: "short", day: "numeric" }) : wField?.f.name ?? t("This week")}</h3>
-                <dl className="pk-sd__facts">
-                  <div>
-                    <dt>{t("Your plan")}</dt>
-                    <dd>{mode === "day" ? planOn(dayIso) : sWeek.reduce((n, d) => n + planOn(d), 0)}</dd>
-                  </div>
-                  <div>
-                    <dt>{t("Open pickups")}</dt>
-                    <dd>{mode === "day" ? pickupsOn(dayIso) : sWeek.reduce((n, d) => n + pickupsOn(d), 0)}</dd>
-                  </div>
-                  <div>
-                    <dt>{t("Open hours")}</dt>
-                    <dd>{openHours || t("None")}</dd>
-                  </div>
-                  <div>
-                    <dt>{mode === "day" ? t("Fields shown") : t("Week")}</dt>
-                    <dd>{mode === "day" ? cols.length : range}</dd>
-                  </div>
-                </dl>
-              </div>
-              <div className="pk-sd__card">
-                {openHours ? (
-                  <>
-                    <h3>{t(`${openHours} open ${openHours === 1 ? "hour" : "hours"}`)}</h3>
-                    <p>{t("Pick a bright card in the grid to see the hour and book it.")}</p>
-                  </>
-                ) : (
-                  <>
-                    <h3>{t("Nothing free here")}</h3>
-                    <p>{mode === "day" ? t("Every field shown is taken that day. Try another day or another set of fields.") : t("This field is taken all week. Try the next week or another field.")}</p>
-                    {mode === "day" && day < 6 ? (
-                      <button type="button" className="pk-kb pk-kb--soft pk-kb--sm pk-kb--noic pk-kb--nogo" onClick={() => setDay(day + 1)}>
-                        <span className="pk-kb__t">{t("Try the next day")}</span>
-                      </button>
-                    ) : weekOffset < 8 ? (
-                      <button type="button" className="pk-kb pk-kb--soft pk-kb--sm pk-kb--noic pk-kb--nogo" onClick={() => shiftWeek(1)}>
-                        <span className="pk-kb__t">{t("Try the next week")}</span>
-                      </button>
-                    ) : null}
-                  </>
-                )}
-              </div>
-            </>
-          )}
-        </aside>
-      </div>
-    </section>
-  );
-
-  const schedulePhone = (
-    <section aria-labelledby="pl-h-msch" className="pk-pm">
-      <div className="pk-pm__head">
-        <h2 id="pl-h-msch">{weekOffset === 0 ? t("This week") : weekOffset === 1 ? t("Next week") : t(`In ${weekOffset} weeks`)}</h2>
-        <span>
-          <button type="button" className="pk-pm__wk" aria-label={t("Previous week")} disabled={weekOffset === 0} onClick={() => shiftWeek(-1)}>
-            <ChevronLeft className="h-4 w-4" aria-hidden />
-          </button>
-          {range}
-          <button type="button" className="pk-pm__wk" aria-label={t("Next week")} disabled={weekOffset >= 8} onClick={() => shiftWeek(1)}>
-            <ChevronRight className="h-4 w-4" aria-hidden />
-          </button>
-        </span>
-      </div>
-      <div className="pk-pm__days" role="group" aria-label={t("Pick a day")}>
-        {agendaDays.map((d) => (
-          <button
-            key={d.ymd}
-            type="button"
-            aria-pressed={mday === d.i}
-            aria-label={fmtDay(d.ymd, { weekday: "long", month: "short", day: "numeric" })}
-            className={cn(mday === d.i && "is-on")}
-            onClick={() => setMday(mday === d.i ? null : d.i)}
-          >
-            <small>{dow(d.ymd, d.i)}</small>
-            <b>{fmtDay(d.ymd, { day: "numeric" })}</b>
-            <i className={cn((gamesOn(d.ymd) || pickupsOn(d.ymd)) && "is-busy")} aria-hidden />
-          </button>
-        ))}
-      </div>
-      {mAdding && <EventForm days={sWeek} day={sWeek[mday ?? 0]} start="18:00" disabled={eventsNeedMigration} onDone={() => setMAdding(false)} pickDay />}
-      <div className="pk-pm__chips" role="group" aria-label={t("Show")}>
-        <button type="button" className="pk-nchip pk-pm__addchip" aria-expanded={mAdding} onClick={() => setMAdding((v) => !v)}>
-          <Plus className="h-3.5 w-3.5" aria-hidden /> {t("Add event")}
-        </button>
-        {(
-          [
-            ["all", t("All")],
-            ["group", t("Group matches")],
-            ["pickup", t("Pickup")],
-          ] as const
-        ).map(([k, label]) => (
-          <button key={k} type="button" aria-pressed={mchip === k} className={cn("pk-nchip", mchip === k && "is-on")} onClick={() => setMchip(k)}>
-            {label}
-          </button>
-        ))}
-      </div>
-      {!weekBusy ? (
-        <div className="pk-pm__free">
-          <span>{t("Your week is free.")}</span>
-          <button type="button" onClick={toFields} className="pk-kb pk-kb--primary pk-kb--sm pk-kb--noic pk-kb--nogo">
-            <span className="pk-kb__t">{t("Find a field")}</span>
-          </button>
-        </div>
-      ) : (
-        <ol className="pk-pm__agenda">
-          {agendaRows.map((r, i) =>
-            "gap" in r ? (
-              <li key={`g${i}`} className="pk-pm__gap">
-                <span>{r.gap}</span>
-                <i aria-hidden />
-              </li>
-            ) : (
-              <li key={r.day.ymd} className="pk-pm__day">
-                <div className="pk-pm__dayhead">
-                  <DisplayTitle as="h3" text={`${fmtDay(r.day.ymd, { weekday: "short" })} ${fmtDay(r.day.ymd, { day: "numeric" })}`} className="pk-pm__daylabel" />
-                  <span>{relDay(r.day.ymd)}</span>
-                </div>
-                {r.day.fixtures.map((m) => {
-                  const f = fieldById.get(m.fieldId);
-                  const mineGroup = myGroup && m.groupId === myGroup.id ? myGroup : null;
-                  return (
-                    <Link key={m.id} href={`/groups/${m.groupId}?tab=matches`} className="pk-pm__fixture">
-                      <span className="pk-pm__team">
-                        <DisplayTitle as="span" text={m.title} className="pk-pm__teamname" />
-                        {mineGroup && (
-                          <small>
-                            {mineGroup.current_players} {t("of")} {mineGroup.max_players} {t("in")}
-                          </small>
-                        )}
-                      </span>
-                      <span className="pk-pm__kick">
-                        <b>{hm(m.start)}</b>
-                        <small>
-                          {m.fieldName}, {m.subCity}
-                        </small>
-                      </span>
-                      <span className="pk-pm__team is-end">
-                        <DisplayTitle as="span" text={f?.field_type ?? m.subCity} className="pk-pm__teamname" />
-                        {mineGroup && <small>{mineGroup.max_players - mineGroup.current_players > 0 ? t(`${mineGroup.max_players - mineGroup.current_players} spots open`) : t("Full")}</small>}
-                      </span>
+                  <span className={cn("pk-yp__tag", c.kind === "match" ? "is-match" : "is-event")}>{c.kind === "match" ? t("Group match") : t("Your event")}</span>
+                </>
+              );
+              return (
+                <li key={c.key} className="pk-yp__row">
+                  {c.href ? (
+                    <Link href={c.href} className="pk-yp__link">
+                      {body}
                     </Link>
-                  );
-                })}
-                {r.day.own.map((b) => (
-                  <PlanRow key={b.key} block={b} />
-                ))}
-                {r.day.picks.map(({ group, slot, field }) => {
-                  const pct = Math.round((group.current_players / group.max_players) * 100);
-                  const len = endOf(slot) - hours(slot.start_time);
-                  return (
-                    <article key={group.id} className="pk-pm__pickup">
-                      <span className="pk-pm__start">
-                        <b>{hm(slot.start_time)}</b>
-                        <small>{len === 1 ? t("1 hr") : len % 1 ? `${Math.round(len * 60)} min` : t(`${len} hr`)}</small>
+                  ) : (
+                    <div className="pk-yp__link">{body}</div>
+                  )}
+                  {c.event && <RemoveEventIcon id={c.event.id} title={c.title} />}
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          !adding && (
+            <div className="pk-yp__empty">
+              <p>{t("Nothing planned yet")}</p>
+              <p>{t("Add a training run or a game elsewhere, and your group's matches land here too.")}</p>
+            </div>
+          )
+        )}
+        {coming.length > 5 && (
+          <button type="button" className="pk-yp__more" onClick={() => setAllComing((v) => !v)}>
+            {allComing ? t("Show fewer") : t(`Show all ${coming.length}`)}
+          </button>
+        )}
+      </article>
+
+      <article className="pk-yp__card" aria-labelledby="pl-h-booked">
+        <header className="pk-yp__head">
+          <span className="pk-yp__ic" style={{ "--hue": HUE.green } as CSSProperties} aria-hidden>
+            <CalendarCheck className="h-4 w-4" />
+          </span>
+          <h2 id="pl-h-booked">{t("Booked events")}</h2>
+          <span className="pk-yp__count">{booked.length}</span>
+        </header>
+        {booked.length ? (
+          <ol className="pk-yp__list">
+            {booked.map((b) => {
+              const tone = b.status === "approved" ? "ok" : "warn";
+              const label = b.status === "approved" ? t("Booked") : b.status === "held" ? t("Held while you pay") : t("Waiting for the field");
+              return (
+                <li key={b.id} className="pk-yp__row">
+                  <Link href={b.field ? `/fields/${b.field.id}` : "/fields"} className="pk-yp__link">
+                    {b.slot ? dateTile(b.slot.date) : null}
+                    <span className="pk-yp__text">
+                      <b>{b.field?.name ?? t("Your booking")}</b>
+                      <span>
+                        {b.slot ? `${relDay(b.slot.date)}, ${hm(b.slot.start_time)} ${t("to")} ${hm(b.slot.end_time)}` : ""}
+                        {b.payment_status === "paid" ? `, ${t("paid")}` : ""}
                       </span>
-                      <span className="pk-pm__ptext">
-                        <b>
-                          {group.title}
-                          {field ? `, ${field.field_type}` : ""}
-                        </b>
-                        <span>{field ? `${field.name}, ${field.sub_city}` : ""}</span>
-                        <span className="pk-pm__fill">
-                          <i>
-                            <i style={{ width: `${pct}%` }} />
-                          </i>
-                          {group.current_players} {t("of")} {group.max_players} {t("players")}
-                        </span>
+                    </span>
+                    <span className={cn("pk-yp__tag", `is-${tone}`)}>{label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          <div className="pk-yp__empty">
+            <p>{t("No field booked yet")}</p>
+            <p>{t("Pick an open hour on any field and it shows up here.")}</p>
+            <button type="button" onClick={toFields} className="pk-yp__cta">
+              <Search className="h-3.5 w-3.5" aria-hidden />
+              {t("Find a field")}
+            </button>
+          </div>
+        )}
+      </article>
+
+      <article className="pk-yp__card" aria-labelledby="pl-h-recent">
+        <header className="pk-yp__head">
+          <span className="pk-yp__ic" style={{ "--hue": HUE.sky } as CSSProperties} aria-hidden>
+            <Timer className="h-4 w-4" />
+          </span>
+          <h2 id="pl-h-recent">{t("Recent bookings")}</h2>
+          <span className="pk-yp__count">{recent.length}</span>
+        </header>
+        {recent.length ? (
+          <ol className="pk-yp__list">
+            {recent.map((b) => {
+              const label =
+                b.status === "cancelled" ? t("Cancelled") : b.status === "no_show" ? t("No show") : b.status === "completed" || b.status === "approved" ? t("Played") : t("Expired");
+              return (
+                <li key={b.id} className="pk-yp__row">
+                  <Link href={b.field ? `/fields/${b.field.id}` : "/fields"} className="pk-yp__link">
+                    {b.slot ? dateTile(b.slot.date) : null}
+                    <span className="pk-yp__text">
+                      <b>{b.field?.name ?? t("A field")}</b>
+                      <span>
+                        {b.slot ? `${hm(b.slot.start_time)} ${t("to")} ${hm(b.slot.end_time)}` : ""}
+                        {b.field ? `, ${fieldPlace(b.field)}` : ""}
                       </span>
-                      <Link href={`/groups/${group.id}`} className="pk-pm__join" aria-label={t(`Join ${group.title}`)}>
-                        <Plus className="h-5 w-5" aria-hidden />
-                      </Link>
-                    </article>
-                  );
-                })}
-              </li>
-            ),
-          )}
-        </ol>
-      )}
+                    </span>
+                    <span className={cn("pk-yp__tag", b.status === "cancelled" || b.status === "no_show" ? "is-muted" : "is-done")}>{label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          <div className="pk-yp__empty">
+            <p>{t("No past bookings")}</p>
+            <p>{t("Fields you played on show up here, so booking the same one again is one tap.")}</p>
+          </div>
+        )}
+      </article>
     </section>
   );
-
   return (
     <div className="pk-pl">
       <header className="pk-pl__head">
@@ -1255,8 +847,6 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
           </span>
         </div>
       </header>
-
-      {schedulePhone}
 
       <div id="matches" className="pk-pl__switch pk-pl__anchor" role="tablist" aria-label={t("Fields or matches")}>
         <span id="fields" className="pk-pl__anchor" aria-hidden />
@@ -1274,117 +864,10 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
 
       {matchesSection}
       {fieldsSection}
-      {scheduleDesktop}
+      {planSection}
     </div>
   );
 }
-
-function SlotDetails({ block, myGroup, profileId }: { block: { kind: "mine" | "pickup" | "taken" | "open"; slot: FieldSlot; field: FieldWithWeek; km: number | null; title: string; group?: ExploreGroup }; myGroup: ExploreGroup | null; profileId: string }) {
-  const t = useT();
-  const s = block.slot;
-  const end = s.end_time === "00:00" ? "24:00" : hm(s.end_time);
-  const group = block.kind === "mine" ? myGroup : block.group ?? null;
-  const status =
-    block.kind === "mine"
-      ? t("Booked for your group")
-      : block.kind === "pickup" && block.group
-        ? t(`${block.group.max_players - block.group.current_players} spots left`)
-        : block.kind === "open"
-          ? t("Open to book")
-          : t("Taken");
-  const people = (group?.members ?? []).filter((m) => m.status === "active").slice(0, 4);
-  let action: ReactNode = null;
-  if (block.kind === "open")
-    action = (
-      <Link href={`/fields/${block.field.id}`} className="pk-kb pk-kb--primary pk-kb--sm pk-kb--noic pk-kb--nogo">
-        <span className="pk-kb__t">{t("Book this slot")}</span>
-      </Link>
-    );
-  else if (block.kind === "pickup" && block.group)
-    action = (
-      <Link href={`/groups/${block.group.id}`} className="pk-kb pk-kb--primary pk-kb--sm pk-kb--noic pk-kb--nogo">
-        <span className="pk-kb__t">{t("Ask to join")}</span>
-      </Link>
-    );
-  else if (block.kind === "mine" && myGroup)
-    action = (
-      <Link href={`/groups/${myGroup.id}`} className="pk-kb pk-kb--soft pk-kb--sm pk-kb--noic pk-kb--nogo">
-        <span className="pk-kb__t">{t("Invite players")}</span>
-      </Link>
-    );
-  return (
-    <>
-      <div className="pk-sd__card">
-        <h3>{block.kind === "mine" || block.kind === "pickup" ? t("Match") : block.kind === "open" ? t("Open slot") : t("Taken slot")}</h3>
-        <dl className="pk-sd__facts">
-          <div>
-            <dt>{t("Date")}</dt>
-            <dd>{fmtDay(s.date, { weekday: "short", month: "short", day: "numeric" })}</dd>
-          </div>
-          <div>
-            <dt>{t("Time")}</dt>
-            <dd>
-              {hm(s.start_time)} {t("to")} {end}
-            </dd>
-          </div>
-          <div>
-            <dt>{t("Field")}</dt>
-            <dd>{block.field.name}</dd>
-          </div>
-          <div>
-            <dt>{t("Area")}</dt>
-            <dd>{block.km != null ? `${block.field.sub_city}, ${fmtKm(block.km)}` : block.field.sub_city}</dd>
-          </div>
-          <div>
-            <dt>{t("Price")}</dt>
-            <dd>{money(s.price)} Br</dd>
-          </div>
-          <div>
-            <dt>{t("Status")}</dt>
-            <dd>{status}</dd>
-          </div>
-        </dl>
-      </div>
-      {(group || action) && (
-        <div className="pk-sd__card">
-          {group && (
-            <h3 className="is-sm">
-              {group.title}, {group.current_players} {t("of")} {group.max_players} {t("in")}
-            </h3>
-          )}
-          {people.map((m) => (
-            <div key={m.id} className="pk-sd__person">
-              <span className={cn("pk-sd__face", m.player_id === profileId && "is-me")} aria-hidden>
-                {initials(m.player?.full_name ?? "?")}
-              </span>
-              <span>
-                <b>{m.player?.full_name ?? t("Player")}</b>
-                <small>{m.role_in_group === "captain" ? t("Organizer") : m.role_in_group === "admin" ? t("Admin") : t("Player")}</small>
-              </span>
-              {group && Number(group.price_per_player) > 0 && <em>{money(group.price_per_player)} Br</em>}
-            </div>
-          ))}
-          {group && group.current_players > people.length && (
-            <p>{t(`${group.current_players - people.length} more ${group.current_players - people.length === 1 ? "player is" : "players are"} in.`)}</p>
-          )}
-          {action}
-        </div>
-      )}
-    </>
-  );
-}
-
-type PlanBlock = {
-  key: string;
-  kind: "event" | "booking" | "match";
-  start: number;
-  end: number;
-  title: string;
-  sub: string;
-  event?: PlayerEvent;
-  booking?: BookingWithRelations;
-  match?: MatchRow;
-};
 
 const clock = (h: number) => (h >= 24 ? "24:00" : `${String(Math.floor(h)).padStart(2, "0")}:${h % 1 ? "30" : "00"}`);
 const TIMES = Array.from({ length: 36 }, (_, i) => clock(6 + i / 2));
@@ -1421,7 +904,7 @@ function EventForm({ days, day, start, disabled, onDone, pickDay = false }: { da
     });
   return (
     <form
-      className="pk-sd__card pk-ev"
+      className="pk-ev"
       onSubmit={(e) => {
         e.preventDefault();
         save();
@@ -1502,106 +985,7 @@ function EventForm({ days, day, start, disabled, onDone, pickDay = false }: { da
   );
 }
 
-function RemoveEvent({ id }: { id: string }) {
-  const t = useT();
-  const router = useRouter();
-  const [pending, start] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-  return (
-    <>
-      <button
-        type="button"
-        disabled={pending}
-        className="pk-kb pk-kb--soft pk-kb--sm pk-kb--noic pk-kb--nogo pk-ev__remove"
-        onClick={() =>
-          start(async () => {
-            const res = await deletePlayerEvent(id);
-            if (res.ok) router.refresh();
-            else setError(t(res.error ?? "Could not remove the event."));
-          })
-        }
-      >
-        <span className="pk-kb__t">{pending ? t("Removing") : t("Remove event")}</span>
-      </button>
-      {error && <p className="pk-ev__error" role="alert">{error}</p>}
-    </>
-  );
-}
-
-function PlanDetails({ block }: { block: PlanBlock }) {
-  const t = useT();
-  const b = block.booking;
-  const m = block.match;
-  return (
-    <div className="pk-sd__card">
-      <h3>{block.kind === "event" ? t("Your event") : block.kind === "booking" ? t("Your booking") : t("Your match")}</h3>
-      <dl className="pk-sd__facts">
-        <div>
-          <dt>{t("What")}</dt>
-          <dd>{block.title}</dd>
-        </div>
-        <div>
-          <dt>{t("Time")}</dt>
-          <dd>
-            {clock(block.start)} {t("to")} {clock(block.end)}
-          </dd>
-        </div>
-        {b && (
-          <>
-            <div>
-              <dt>{t("Status")}</dt>
-              <dd>{block.sub}</dd>
-            </div>
-            <div>
-              <dt>{t("Payment")}</dt>
-              <dd>{b.payment_status === "paid" ? t("Paid") : b.payment_status === "refunded" ? t("Refunded") : t("Not paid yet")}</dd>
-            </div>
-          </>
-        )}
-        {m && (
-          <div>
-            <dt>{t("Field")}</dt>
-            <dd>
-              {m.fieldName}, {m.subCity}
-            </dd>
-          </div>
-        )}
-      </dl>
-      {block.kind === "event" && block.sub && <p>{block.sub}</p>}
-      {block.event && <RemoveEvent id={block.event.id} />}
-      {b?.field && (
-        <Link href={`/fields/${b.field.id}`} className="pk-kb pk-kb--soft pk-kb--sm pk-kb--noic pk-kb--nogo">
-          <span className="pk-kb__t">{t("Open the field")}</span>
-        </Link>
-      )}
-      {m && (
-        <Link href={`/groups/${m.groupId}?tab=matches`} className="pk-kb pk-kb--soft pk-kb--sm pk-kb--noic pk-kb--nogo">
-          <span className="pk-kb__t">{t("Open the match")}</span>
-        </Link>
-      )}
-    </div>
-  );
-}
-
-/** One of the player's own events or bookings in the phone agenda. */
-function PlanRow({ block }: { block: PlanBlock }) {
-  const t = useT();
-  const len = block.end - block.start;
-  return (
-    <article className={cn("pk-pm__pickup pk-pm__own", block.kind === "event" && "is-event")}>
-      <span className="pk-pm__start">
-        <b>{clock(block.start)}</b>
-        <small>{len === 1 ? t("1 hr") : len % 1 ? `${Math.round(len * 60)} min` : t(`${len} hr`)}</small>
-      </span>
-      <span className="pk-pm__ptext">
-        <b>{block.title}</b>
-        <span>{block.kind === "event" ? block.sub || t("Your event") : block.sub}</span>
-      </span>
-      {block.event && <RemoveEventIcon id={block.event.id} title={block.title} />}
-    </article>
-  );
-}
-
+/** Removes one of the player's own events. */
 function RemoveEventIcon({ id, title }: { id: string; title: string }) {
   const t = useT();
   const router = useRouter();
@@ -1609,7 +993,7 @@ function RemoveEventIcon({ id, title }: { id: string; title: string }) {
   return (
     <button
       type="button"
-      className="pk-pm__join is-quiet"
+      className="pk-yp__remove"
       disabled={pending}
       aria-label={t(`Remove ${title}`)}
       onClick={() =>

@@ -56,7 +56,7 @@ export default async function FieldsPage({
       getMyGroup(user.id),
       getExploreGroups(),
       getBookingsForPlayer(user.id),
-      getPlayerEvents(todayIso, addDays(todayIso, 6)),
+      getPlayerEvents(todayIso, addDays(todayIso, 55)),
     ]);
     return (
       <PlayerShell
@@ -76,6 +76,10 @@ export default async function FieldsPage({
           prefs={prefs}
           todayIso={todayIso}
           bookings={bookings.filter((b) => b.status !== "cancelled" && b.slot && b.slot.date >= todayIso)}
+          recent={bookings
+            .filter((b) => b.slot && (b.slot.date < todayIso || b.status === "cancelled"))
+            .sort((a, b) => `${b.slot!.date}${b.slot!.start_time}`.localeCompare(`${a.slot!.date}${a.slot!.start_time}`))
+            .slice(0, 6)}
           events={events.events}
           eventsNeedMigration={events.needsMigration}
           initialPane={view === "matches" ? "matches" : "fields"}

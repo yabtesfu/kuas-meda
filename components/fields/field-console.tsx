@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { ComponentProps } from "react";
-import { ArrowLeft, MapPin, MessageSquare, Navigation, Star, UserRound, Users } from "lucide-react";
+import { ArrowLeft, CalendarClock, MapPin, MessageSquare, Navigation, ShieldCheck, Star, Users } from "lucide-react";
 import { GroupCard } from "@/components/group-card";
 import { FieldReviews, OperatorFeedback } from "@/components/field-reviews";
 import { BookingPanel } from "@/components/fields/booking-panel";
@@ -22,11 +22,8 @@ import type {
 import { fieldPlace } from "@/lib/locations";
 
 // The shared review forms keep their own primitives, so these descendant rules
-// pull them onto the console tokens without changing what guests see.
-const EMBEDDED_FORM_SKIN = [
-  "[&>div>div:first-child>button]:border-[var(--pk-line-2)]",
-  "[&>div>div:first-child>button]:bg-[var(--pk-card)]",
-  "[&>div>div:first-child>button]:text-[var(--pk-ink)]",
+// pull their fields onto the console tokens without changing what guests see.
+const FORM_FIELDS_SKIN = [
   "[&_form]:rounded-[1rem] [&_form]:border [&_form]:border-[var(--pk-line)]",
   "[&_form]:bg-[var(--pk-input)] [&_form]:p-4",
   "[&_label]:text-[0.78rem] [&_label]:font-semibold [&_label]:text-[var(--pk-muted)]",
@@ -36,12 +33,19 @@ const EMBEDDED_FORM_SKIN = [
   "[&_label+input]:rounded-[0.75rem] [&_label+input]:border-[var(--pk-line-2)]",
   "[&_label+input]:bg-[var(--pk-card)] [&_label+input]:text-[var(--pk-ink)]",
 ].join(" ");
+// The field review form's own toggle buttons as well.
+const EMBEDDED_FORM_SKIN = [
+  "[&>div>div:first-child>button]:border-[var(--pk-line-2)]",
+  "[&>div>div:first-child>button]:bg-[var(--pk-card)]",
+  "[&>div>div:first-child>button]:text-[var(--pk-ink)]",
+  FORM_FIELDS_SKIN,
+].join(" ");
 
 /**
- * A field inside the player console, from the Field detail template: the
- * photo header with the back button and the status pill, the name over it
- * with the next open slot as a pitch blob, the three stats, the description,
- * then the slots and the operator beside the map, the reviews and the groups.
+ * A field inside the player console: the photo with the back button and the
+ * status pill, the name under it beside the next open hour, the three stats,
+ * the description, then the day strip and slots, the operator, the map, the
+ * reviews and the groups.
  */
 export async function FieldConsole({
   field,
@@ -59,7 +63,7 @@ export async function FieldConsole({
 }: {
   field: Field;
   operator: Profile | null;
-  /** This week's slots only. */
+  /** The slots from today up to eight weeks ahead. */
   slots: FieldSlot[];
   images: FieldImage[];
   reviews: FieldRatingWithPlayer[];
@@ -75,10 +79,12 @@ export async function FieldConsole({
   const payOnline = canBook && (await takesOnlinePayment(field.id));
   const bookable = isFieldBookable(field.status);
   const statusMeta = fieldStatusMeta(field.status);
-  const weekOpen = slots.filter((s) => s.status === "available").length;
+  const weekEnd = new Date(Date.parse(`${todayIso}T12:00:00Z`) + 6 * 86_400_000).toISOString().slice(0, 10);
+  const weekOpen = slots.filter((s) => s.status === "available" && s.date <= weekEnd).length;
   const nextOpen = slots
     .filter((s) => s.status === "available")
     .sort((a, b) => a.date.localeCompare(b.date) || a.start_time.localeCompare(b.start_time))[0];
+  const addOne = (iso: string) => new Date(Date.parse(`${iso}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
   const hasCoords = field.latitude != null && field.longitude != null;
   const locale = "en-US";
   const day = (iso: string, opts: Intl.DateTimeFormatOptions) =>
@@ -140,19 +146,34 @@ export async function FieldConsole({
                 </span>
               </div>
             </div>
-            <span className={`pk-fd__blob ${nextOpen && bookable ? "" : "is-off"}`}>
-              {nextOpen && bookable ? (
-                <>
-                  <small>{day(nextOpen.date, { weekday: "short", month: "short", day: "numeric" })}</small>
-                  <b>{nextOpen.start_time.slice(0, 5)}</b>
-                </>
-              ) : (
-                <>
-                  <small>{t("No open slot")}</small>
-                  <b>{t("this week")}</b>
-                </>
-              )}
-            </span>
+            {nextOpen && bookable ? (
+              <a href={`#day-${nextOpen.date}`} className="pk-fd__next">
+                <span className="pk-fd__nextic" aria-hidden>
+                  <CalendarClock className="h-[18px] w-[18px]" strokeWidth={1.8} />
+                </span>
+                <span className="pk-fd__nexttext">
+                  <small>{t("Next open hour")}</small>
+                  <span>
+                    <b>{nextOpen.start_time.slice(0, 5)}</b>
+                    {nextOpen.date === todayIso
+                      ? t("Today")
+                      : nextOpen.date === addOne(todayIso)
+                        ? t("Tomorrow")
+                        : day(nextOpen.date, { weekday: "short", month: "short", day: "numeric" })}
+                  </span>
+                </span>
+              </a>
+            ) : (
+              <span className="pk-fd__next is-off">
+                <span className="pk-fd__nextic" aria-hidden>
+                  <CalendarClock className="h-[18px] w-[18px]" strokeWidth={1.8} />
+                </span>
+                <span className="pk-fd__nexttext">
+                  <small>{t("Next open hour")}</small>
+                  <span>{bookable ? t("None listed yet") : t("Paused")}</span>
+                </span>
+              </span>
+            )}
           </div>
 
           <div className="pk-fd__stats">
@@ -166,7 +187,7 @@ export async function FieldConsole({
             </div>
             <div>
               <p>{weekOpen}</p>
-              <p>{t("Open slots")}</p>
+              <p>{t("Open this week")}</p>
             </div>
           </div>
 
@@ -201,45 +222,36 @@ export async function FieldConsole({
             }))}
           />
 
-          <section className="pk-card pk-fd__card">
-            <div className="pk-card__head">
-              <span className="pk-card__icon">
-                <UserRound className="h-3.5 w-3.5" />
-              </span>
-              <div>
-                <h2 className="pk-card__title">{t("Managed by")}</h2>
-                <p className="pk-card__desc">
-                  {t("Approves every request on this pitch")}
-                </p>
-              </div>
-            </div>
+          <section className="pk-card pk-fd__card pk-op" aria-labelledby="pk-op-title">
+            <h2 id="pk-op-title" className="pk-op__title">{t("Managed by")}</h2>
             {operator ? (
               <>
-                <div className="flex items-center gap-3">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--pk-active)] text-[0.9rem] font-bold text-[var(--pk-green)]">
+                <div className="pk-op__who">
+                  <span className="pk-op__avatar" aria-hidden>
                     {initials(operator.full_name)}
                   </span>
-                  <div className="min-w-0">
-                    <p className="m-0 truncate text-[0.9rem] font-bold text-[var(--pk-ink-2)]">{operator.full_name}</p>
-                    <p className="m-0 text-[0.75rem] text-[var(--pk-faint)]">{t("Field operator")}</p>
-                  </div>
-                </div>
-                {operator.rating_count > 0 ? (
-                  <div className="mt-3 flex items-center gap-1.5">
-                    <PkStars score={operator.rating} size={12} />
-                    <span className="text-[0.8rem] font-semibold text-[var(--pk-muted)]">
-                      {operator.rating.toFixed(1)} ({operator.rating_count})
+                  <span className="pk-op__id">
+                    <b>{operator.full_name}</b>
+                    <span>{t("Field operator")}</span>
+                  </span>
+                  {operator.rating_count > 0 ? (
+                    <span className="pk-op__score" aria-label={t(`Rated ${operator.rating.toFixed(1)} from ${operator.rating_count} players`)}>
+                      <Star className="h-3.5 w-3.5" aria-hidden />
+                      {operator.rating.toFixed(1)}
+                      <small>({operator.rating_count})</small>
                     </span>
-                  </div>
-                ) : null}
-                <div className={`[&>div]:border-[var(--pk-line)] ${EMBEDDED_FORM_SKIN}`}>
-                  <OperatorFeedback operator={operator} fieldId={field.id} canReview={canReview} myReview={myOperatorReview} />
+                  ) : null}
+                </div>
+                <p className="pk-op__note">
+                  <ShieldCheck className="h-4 w-4" aria-hidden />
+                  {t("Approves every request on this pitch")}
+                </p>
+                <div className={FORM_FIELDS_SKIN}>
+                  <OperatorFeedback console operator={operator} fieldId={field.id} canReview={canReview} myReview={myOperatorReview} />
                 </div>
               </>
             ) : (
-              <p className="m-0 text-[0.85rem] text-[var(--pk-faint)]">
-                {t("No operator has been assigned to this pitch yet.")}
-              </p>
+              <p className="pk-op__none">{t("No operator has been assigned to this pitch yet.")}</p>
             )}
           </section>
         </aside>

@@ -14,8 +14,8 @@ import { FriendsPanel } from "@/components/player/friends-panel";
 import { getActivity } from "@/app/dashboard/player/console-actions";
 import type { ActivityFeed } from "@/lib/data/activity";
 import { PitchIcon, PlayerRail } from "@/components/player/player-rail";
-import { AddStoryBadge } from "@/components/player/player-stories";
-import { SiteFooter } from "@/components/site-footer";
+import { PlayerFooter } from "@/components/player/player-footer";
+import { walpay } from "@/components/player/walpay";
 import { DisplayTitle } from "@/components/display-title";
 import {
   NotificationPanel,
@@ -165,7 +165,7 @@ export function PlayerShell({
   return (
     <ChromeContext.Provider value={{ bell }}>
       <LocationProvider>
-        <div className={cn("pk pk--player", bare && "pk--bare")}>
+        <div className={cn("pk pk--player", walpay.variable, bare && "pk--bare")}>
           <div className="pk-row">
             <PlayerRail
               avatar={avatarNode}
@@ -181,75 +181,42 @@ export function PlayerShell({
                 {children}
               </main>
 
-              <nav className="pk-pbar" aria-label={t("Main menu")}>
-                <Link
-                  href="/dashboard/player"
-                  aria-label={t("Home")}
-                  aria-current={active === "home" ? "page" : undefined}
-                  className={cn("pk-pbar__item", active === "home" && "is-on")}
-                >
-                  <LayoutGrid
-                    className="h-[21px] w-[21px]"
-                    strokeWidth={1.6}
-                    aria-hidden
-                  />
-                </Link>
-                <Link
-                  href="/fields"
-                  aria-label={t("Play")}
-                  aria-current={active === "play" ? "page" : undefined}
-                  className={cn("pk-pbar__item", active === "play" && "is-on")}
-                >
-                  <PitchIcon className="h-[21px] w-[21px]" />
-                </Link>
-                <Link
-                  href="/messages"
-                  aria-label={
-                    unreadMessages > 0
-                      ? `${t("Messages")}, ${unreadMessages} ${t("unread")}`
-                      : t("Messages")
-                  }
-                  aria-current={active === "messages" ? "page" : undefined}
-                  className={cn(
-                    "pk-pbar__item",
-                    active === "messages" && "is-on",
-                  )}
-                >
-                  <span className="pk-sb__icwrap">
-                    <MessageCircle
-                      className="h-[21px] w-[21px]"
-                      strokeWidth={1.6}
-                      aria-hidden
-                    />
-                    {unreadMessages > 0 && (
-                      <span
-                        className="pk-sb__badge pk-sb__badge--quiet"
-                        aria-hidden
-                      >
-                        {unreadMessages > 9 ? "9+" : unreadMessages}
-                      </span>
-                    )}
-                  </span>
-                </Link>
-                <span className="pk-pbar__me">
-                  <Link
-                    href="/profile"
-                    aria-label={t("My profile")}
-                    aria-current={active === "profile" ? "page" : undefined}
-                    className={cn(
-                      "pk-pbar__avatar",
-                      active === "profile" && "is-on",
-                    )}
-                  >
-                    {avatarNode}
-                  </Link>
-                  <AddStoryBadge className="pk-storyplus pk-pbar__story" />
-                </span>
-              </nav>
-
-              {!bare && <SiteFooter console />}
             </div>
           </div>
+
+          {!bare && <PlayerFooter />}
+
+          {/* Below 1060px: a tab bar docked full width to the foot of the screen, like the landing's. */}
+          <div aria-hidden className="pk-tabroom" />
+          <nav className="pk-tabs" aria-label={t("Main menu")}>
+            <div className="gtab-bar pk-tabs__bar">
+              <Link href="/dashboard/player" aria-current={active === "home" ? "page" : undefined} data-active={active === "home" ? "" : undefined} className="gtab-link">
+                <LayoutGrid aria-hidden />
+                <span>{t("Home")}</span>
+              </Link>
+              <Link href="/fields" aria-current={active === "play" ? "page" : undefined} data-active={active === "play" ? "" : undefined} className="gtab-link">
+                <PitchIcon />
+                <span>{t("Play")}</span>
+              </Link>
+              <Link href="/messages" aria-current={active === "messages" ? "page" : undefined} data-active={active === "messages" ? "" : undefined} className="gtab-link">
+                <span className="pk-tabs__ic">
+                  <MessageCircle aria-hidden />
+                  {unreadMessages > 0 && (
+                    <span className="pk-nv__badge is-quiet" aria-label={`${unreadMessages} ${t("unread")}`}>
+                      {unreadMessages > 9 ? "9+" : unreadMessages}
+                    </span>
+                  )}
+                </span>
+                <span>{t("Messages")}</span>
+              </Link>
+              <Link href="/profile" aria-current={active === "profile" ? "page" : undefined} data-active={active === "profile" ? "" : undefined} className="gtab-link">
+                <span className="pk-tabs__avatar" aria-hidden>
+                  {avatarNode}
+                </span>
+                <span>{t("Profile")}</span>
+              </Link>
+            </div>
+          </nav>
 
           <LocationSheet />
 

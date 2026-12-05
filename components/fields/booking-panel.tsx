@@ -1,13 +1,14 @@
 "use client";
 
-import { useActionState, useMemo, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CalendarSearch, ChevronLeft as LeftIcon, ChevronRight as RightIcon } from "lucide-react";
 import { bookSlot } from "@/app/fields/actions";
 import { payForSlot } from "@/app/payments/actions";
 import { useLanguage } from "@/lib/i18n";
 import type { FieldSlot } from "@/types/database";
 import {
+  addDays,
   bookableWeek,
   byDate,
   describeDay,
@@ -36,6 +37,8 @@ const MONTHS = [
   "July", "August", "September", "October", "November", "December",
 ];
 const WEEKDAY_INITIALS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+/** How far ahead the console's day strip reaches: eight weeks. */
+const CONSOLE_WEEKS = 8;
 
 export function BookingPanel({
   slots,
@@ -90,45 +93,144 @@ export function BookingPanel({
   const [y, m] = todayIso.split("-").map(Number);
   const daySlots = byDay.get(selected.iso) ?? [];
 
+  // The console's strip: eight weeks, seven days at a time, each day with its open hours.
+  const days = useMemo(
+    () => Array.from({ length: CONSOLE_WEEKS * 7 }, (_, i) => describeDay(addDays(todayIso, i), i)),
+    [todayIso],
+  );
+  const dayStats = useMemo(
+    () =>
+      days.map((d) => {
+        const list = byDay.get(d.iso) ?? [];
+        return { listed: list.length, open: list.filter((x) => x.status === "available").length };
+      }),
+    [days, byDay],
+  );
+  const [page, setPage] = useState(0);
+  const pickDay = (i: number) => {
+    setDayIndex(i);
+    setPage(Math.floor(i / 7));
+    setPicked(null);
+  };
+  // "#day-2026-12-10" (the field page's next open hour links here) picks that day.
+  useEffect(() => {
+    if (!inConsole) return;
+    const read = () => {
+      const m = /^#day-(\d{4}-\d{2}-\d{2})$/.exec(window.location.hash);
+      const i = m ? days.findIndex((d) => d.iso === m[1]) : -1;
+      if (i < 0) return;
+      setDayIndex(i);
+      setPage(Math.floor(i / 7));
+      setPicked(null);
+      document.getElementById("book")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, [inConsole, days]);
+
   if (inConsole) {
-    const open = daySlots.filter((sl) => sl.status === "available");
-    const current = daySlots.find((sl) => sl.id === picked) ?? open[0] ?? null;
+    const sel = days[dayIndex] ?? days[0];
+    const consoleSlots = byDay.get(sel.iso) ?? [];
+    const open = consoleSlots.filter((sl) => sl.status === "available");
+    const current = consoleSlots.find((sl) => sl.id === picked) ?? open[0] ?? null;
     const groupOn = (slotId: string) => groups.find((g) => g.slotId === slotId);
-    const dayLabel = new Date(`${selected.iso}T12:00:00Z`).toLocaleDateString(
-      "en-US",
-      { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" },
-    );
+    const fmt = (iso: string, o: Intl.DateTimeFormatOptions) =>
+      new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { ...o, timeZone: "UTC" });
+    const shown = days.slice(page * 7, page * 7 + 7);
+    const first = shown[0].iso;
+    const last = shown[shown.length - 1].iso;
+    const monthLabel =
+      first.slice(0, 7) === last.slice(0, 7)
+        ? fmt(first, { month: "long", year: "numeric" })
+        : `${fmt(first, { month: "short" })} ${t("to")} ${fmt(last, { month: "short", year: "numeric" })}`;
+    const nextOpen = dayStats.findIndex((d, i) => i > dayIndex && d.open > 0);
+    const stat = dayStats[dayIndex];
     return (
-      <div className="pk-fd__slots">
-        <div className="pk-fb__days pk-fd__days">
-          {week.map((d, i) => (
-            <button
-              key={d.iso}
-              type="button"
-              onClick={() => {
-                setDayIndex(i);
-                setPicked(null);
-              }}
-              aria-pressed={i === dayIndex}
-              title={`${d.label} · ${openCount.get(d.iso) ?? 0} ${t("open")}`}
-              className={`pk-fb__day ${i === dayIndex ? "is-on" : ""}`}
-            >
-              <small>{i === 0 ? t("Today") : d.short}</small>
-              <b>{d.dayOfMonth}</b>
-            </button>
-          ))}
+      <div className="pk-fd__slots" id="book">
+        <div className="pk-dstrip">
+          <div className="pk-dstrip__head">
+            <h2 className="pk-dstrip__month">{monthLabel}</h2>
+            <span className="pk-dstrip__nav">
+              <button type="button" aria-label={t("Previous week")} disabled={page === 0} onClick={() => pickDay((page - 1) * 7)}>
+                <LeftIcon className="h-4 w-4" aria-hidden />
+              </button>
+              <button type="button" aria-label={t("Next week")} disabled={page === CONSOLE_WEEKS - 1} onClick={() => pickDay((page + 1) * 7)}>
+                <RightIcon className="h-4 w-4" aria-hidden />
+              </button>
+            </span>
+          </div>
+          <div className="pk-dstrip__days" role="group" aria-label={t("Pick a day")}>
+            {shown.map((d) => {
+              const st = dayStats[d.index];
+              const state = st.open > 0 ? "is-open" : st.listed > 0 ? "is-full" : "is-none";
+              return (
+                <button
+                  key={d.iso}
+                  type="button"
+                  id={`day-${d.iso}`}
+                  onClick={() => pickDay(d.index)}
+                  aria-pressed={d.index === dayIndex}
+                  aria-label={`${fmt(d.iso, { weekday: "long", month: "long", day: "numeric" })}, ${
+                    st.open > 0 ? t(`${st.open} open`) : st.listed > 0 ? t("fully booked") : t("no hours listed")
+                  }`}
+                  className={`pk-dstrip__day ${state} ${d.index === dayIndex ? "is-on" : ""}`}
+                >
+                  <small>{d.index === 0 ? t("Today") : d.short}</small>
+                  <b>{d.dayOfMonth}</b>
+                  <i>
+                    {st.open > 0 ? (
+                      <>
+                        {st.open}
+                        <span className="pk-dstrip__u"> {t("open")}</span>
+                      </>
+                    ) : st.listed > 0 ? (
+                      t("Full")
+                    ) : null}
+                  </i>
+                </button>
+              );
+            })}
+          </div>
+          <div className="pk-dstrip__weeks" role="group" aria-label={t("Weeks ahead")}>
+            {Array.from({ length: CONSOLE_WEEKS }, (_, w) => {
+              const n = dayStats.slice(w * 7, w * 7 + 7).reduce((a, d) => a + d.open, 0);
+              return (
+                <button
+                  key={w}
+                  type="button"
+                  aria-pressed={w === page}
+                  aria-label={`${t("Week of")} ${fmt(days[w * 7].iso, { month: "short", day: "numeric" })}, ${t(`${n} open`)}`}
+                  className={`${w === page ? "is-on" : ""} ${n > 0 ? "has-open" : ""}`}
+                  onClick={() => pickDay(w * 7)}
+                >
+                  <i />
+                </button>
+              );
+            })}
+          </div>
         </div>
-        <div className="pk-sec__head">
-          <h2 className="pk-fd__h2">{dayIndex === 0 ? t("Slots today") : t(`Slots on ${selected.short}`)}</h2>
-          <span className="pk-fb__date">{dayLabel}</span>
+        <div className="pk-dstrip__dayhead">
+          <h2 className="pk-fd__h2">
+            {dayIndex === 0 ? t("Today's hours") : fmt(sel.iso, { weekday: "long", month: "short", day: "numeric" })}
+          </h2>
+          {stat.open > 0 && <span className="pk-dstrip__count">{t(`${stat.open} open`)}</span>}
         </div>
         <div className="pk-fd__rows">
           {!bookable ? (
             <p className="pk-railempty">{t("This pitch is not accepting bookings right now.")}</p>
-          ) : daySlots.length === 0 ? (
-            <p className="pk-railempty">{t("No open slots for this day.")}</p>
+          ) : consoleSlots.length === 0 || open.length === 0 ? (
+            <div className="pk-dstrip__empty">
+              <p>{consoleSlots.length === 0 ? t("No hours listed for this day yet.") : t("Every hour on this day is booked.")}</p>
+              {nextOpen > 0 && (
+                <button type="button" className="pk-dstrip__jump" onClick={() => pickDay(nextOpen)}>
+                  <CalendarSearch className="h-3.5 w-3.5" aria-hidden />
+                  {t("Next open")} {fmt(days[nextOpen].iso, { weekday: "short", month: "short", day: "numeric" })}
+                </button>
+              )}
+            </div>
           ) : (
-            daySlots.map((sl) => {
+            consoleSlots.map((sl) => {
               const taken = sl.status !== "available";
               const g = groupOn(sl.id);
               const pct = taken ? 100 : g ? Math.round((g.current / g.max) * 100) : 0;

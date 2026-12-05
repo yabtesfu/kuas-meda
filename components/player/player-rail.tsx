@@ -5,9 +5,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   CircleHelp,
   Info,
   LayoutGrid,
@@ -15,7 +12,6 @@ import {
   MapPin,
   Menu,
   MessageCircle,
-  Plus,
   Settings,
   Users,
   X,
@@ -43,17 +39,9 @@ export function PitchIcon({ className }: { className?: string }) {
   );
 }
 
-const PIN_KEY = "km-rail-pinned";
-
 // Every page draws its own shell, so the rail remounts on each navigation;
 // the summary is kept here for a minute instead of being asked for each time.
 let summaryCache: { at: number; value: RailSummary } | null = null;
-
-const PLAY_KIDS = [
-  { hash: "fields", label: "Fields", href: "/fields#fields" },
-  { hash: "matches", label: "Matches", href: "/fields?view=matches#matches" },
-  { hash: "schedule", label: "Schedule", href: "/fields#schedule" },
-];
 
 function shortDate(ymd: string) {
   return new Intl.DateTimeFormat("en", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" }).format(
@@ -61,11 +49,26 @@ function shortDate(ymd: string) {
   );
 }
 
+/** One door: an icon on the page, opening into a pill with its name on hover or keyboard focus. */
+function Door({ icon, label, sub, badge }: { icon: ReactNode; label: string; sub?: string; badge?: ReactNode }) {
+  return (
+    <>
+      <span className={cn("pk-nv__pill", sub && "has-sub")}>
+        <span className="pk-nv__ic">{icon}</span>
+        <span className="pk-nv__label">
+          {label}
+          {sub && <small>{sub}</small>}
+        </span>
+      </span>
+      {badge}
+    </>
+  );
+}
+
 /**
- * The desktop sidebar: a pitch seen from above, icons only until the pointer
- * or keyboard focus arrives, when it stretches over the page. The edge button
- * pins it open, which pushes the page instead. Notifications slide out beside
- * it and fold it back to icons while they are open.
+ * The desktop sidebar: a column of bare icons on the page, no panel behind
+ * them. Each icon opens into a pill with its name on hover or keyboard
+ * focus, over the page. Notifications slide out beside the column.
  */
 export function PlayerRail({
   avatar,
@@ -79,22 +82,14 @@ export function PlayerRail({
   const t = useT();
   const pathname = usePathname();
   const router = useRouter();
-  const [pinned, setPinned] = useState(false);
   const [menu, setMenu] = useState(false);
   const [notif, setNotif] = useState(false);
   const [view, setView] = useState<"list" | "friends">("list");
-  const [playOpen, setPlayOpen] = useState(pathname.startsWith("/fields"));
   const [summary, setSummary] = useState<RailSummary | null>(summaryCache?.value ?? null);
   const [feed, setFeed] = useState<ActivityFeed | null>(null);
   const navRef = useRef<HTMLElement>(null);
   const bellRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    try {
-      setPinned(localStorage.getItem(PIN_KEY) === "1");
-    } catch {}
-  }, []);
 
   useEffect(() => {
     setMenu(false);
@@ -166,16 +161,6 @@ export function PlayerRail({
     return () => window.removeEventListener("km:friends", open);
   }, []);
 
-  const togglePin = () => {
-    const next = !pinned;
-    setPinned(next);
-    setNotif(false);
-    setMenu(false);
-    try {
-      localStorage.setItem(PIN_KEY, next ? "1" : "0");
-    } catch {}
-  };
-
   const owns = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const active = owns("/dashboard/player")
     ? "home"
@@ -191,195 +176,88 @@ export function PlayerRail({
   const field = summary?.field;
   const groupLine = group
     ? `${group.count} ${t("of")} ${group.max}, ${group.nextDate ? `${t("next")} ${shortDate(group.nextDate)}` : t("no match yet")}`
-    : "";
+    : t("Find one to join");
 
   return (
-    <div className={cn("pk-sbslot", pinned && !notif && "is-pinned")}>
-      <nav
-        ref={navRef}
-        aria-label={t("Main menu")}
-        className={cn("pk-sb", pinned && "is-pinned", menu && "is-menu", notif && "is-notif")}
-      >
-        <svg aria-hidden viewBox="0 0 300 1000" preserveAspectRatio="xMidYMin slice" className="pk-sb__art">
-          <g fill="currentColor" className="pk-sb__stripes">
-            {[0, 168, 336, 504, 672, 840].map((y) => (
-              <rect key={y} x="0" y={y} width="300" height="84" />
-            ))}
-          </g>
-          <g fill="none" stroke="currentColor" strokeWidth="1.6" className="pk-sb__lines">
-            <rect x="14" y="-4" width="272" height="1100" />
-            <rect x="62" y="-4" width="176" height="116" />
-            <rect x="108" y="-4" width="84" height="66" />
-            <path d="M118 112 A 40 40 0 0 0 182 112" />
-            <path d="M14 18 A 18 18 0 0 0 32 -4" />
-            <path d="M268 -4 A 18 18 0 0 0 286 18" />
-            <line x1="14" y1="1000" x2="286" y2="1000" />
-            <circle cx="150" cy="1000" r="92" />
-          </g>
-          <g fill="currentColor" className="pk-sb__lines">
-            <circle cx="150" cy="88" r="3" />
-            <circle cx="150" cy="1000" r="4" />
-          </g>
-        </svg>
+    <div className="pk-nvslot">
+      <nav ref={navRef} aria-label={t("Main menu")} className={cn("pk-nv", menu && "is-menu", notif && "is-notif")}>
+        <Link href="/dashboard/player" aria-label={t("Kuas Meda home")} className="pk-nv__logo notranslate" translate="no">
+          <LogoMark className="h-10 w-10" idPrefix="pk-nv" />
+        </Link>
 
-        <div className="pk-sb__brand">
-          <Link href="/dashboard/player" aria-label={t("Kuas Meda home")} className="pk-sb__logo notranslate" translate="no">
-            <LogoMark className="h-10 w-10" idPrefix="pk-sb" />
+        <div className="pk-nv__items">
+          <Link href="/dashboard/player" aria-current={active === "home" ? "page" : undefined} className={cn("pk-nv__item", active === "home" && "is-on")}>
+            <Door icon={<LayoutGrid className="h-[21px] w-[21px]" strokeWidth={1.7} aria-hidden />} label={t("Home")} />
           </Link>
-        </div>
-        <button
-          type="button"
-          className="pk-sb__pin"
-          onClick={togglePin}
-          aria-label={pinned ? t("Unpin menu") : t("Keep menu open")}
-          aria-pressed={pinned}
-        >
-          {pinned ? <ChevronLeft className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-        </button>
-
-        <div className="pk-sb__items">
-          <Link href="/dashboard/player" aria-current={active === "home" ? "page" : undefined} className={cn("pk-sb__item", active === "home" && "is-on")}>
-            <LayoutGrid className="pk-sb__ic" strokeWidth={1.6} aria-hidden />
-            <span className="pk-sb__label">{t("Home")}</span>
+          <Link href="/fields" aria-current={active === "play" ? "page" : undefined} className={cn("pk-nv__item", active === "play" && "is-on")}>
+            <Door icon={<PitchIcon className="h-[22px] w-[22px]" />} label={t("Play")} />
           </Link>
-
-          <div className={cn("pk-sb__play", active === "play" && "is-on")}>
-            <Link href="/fields" aria-current={active === "play" ? "page" : undefined} className="pk-sb__item">
-              <PitchIcon className="pk-sb__ic" />
-              <span className="pk-sb__label">{t("Play")}</span>
-            </Link>
-            <button
-              type="button"
-              className="pk-sb__caret"
-              onClick={() => setPlayOpen((v) => !v)}
-              aria-expanded={playOpen}
-              aria-label={playOpen ? t("Hide Play sections") : t("Show Play sections")}
-            >
-              <ChevronDown className={cn("h-4 w-4 transition-transform", playOpen && "rotate-180")} aria-hidden />
-            </button>
-          </div>
-          {playOpen && (
-            <div className="pk-sb__tree">
-              {PLAY_KIDS.map((k) => (
-                <div key={k.hash} className="pk-sb__twig">
-                  <Link href={k.href} className="pk-sb__kid">
-                    {t(k.label)}
-                  </Link>
-                </div>
-              ))}
-            </div>
-          )}
-
           <button
             ref={bellRef}
             type="button"
-            className={cn("pk-sb__item", notif && "is-on")}
+            className={cn("pk-nv__item", notif && "is-on")}
             aria-expanded={notif}
             aria-controls="pk-notif-drawer"
-            aria-label={notifCount > 0 ? `${t("Notifications")}, ${notifCount} ${t("unread")}` : t("Notifications")}
             onClick={() => {
               setMenu(false);
               setView("list");
               setNotif((v) => !v);
             }}
           >
-            <span className="pk-sb__icwrap">
-              <Bell className="pk-sb__ic" strokeWidth={1.6} aria-hidden />
-              {notifCount > 0 && (
-                <span className="pk-sb__badge" aria-hidden>
-                  {notifCount > 9 ? "9+" : notifCount}
-                </span>
-              )}
-            </span>
-            <span className="pk-sb__label">{t("Notifications")}</span>
+            <Door
+              icon={<Bell className="h-[21px] w-[21px]" strokeWidth={1.7} aria-hidden />}
+              label={t("Notifications")}
+              badge={
+                notifCount > 0 && (
+                  <span className="pk-nv__badge" aria-label={`${notifCount} ${t("unread")}`}>
+                    {notifCount > 9 ? "9+" : notifCount}
+                  </span>
+                )
+              }
+            />
           </button>
-
-          <Link href="/messages" aria-current={active === "messages" ? "page" : undefined} className={cn("pk-sb__item", active === "messages" && "is-on")}>
-            <span className="pk-sb__icwrap">
-              <MessageCircle className="pk-sb__ic" strokeWidth={1.6} aria-hidden />
-              {unreadMessages > 0 && (
-                <span className="pk-sb__badge pk-sb__badge--quiet" aria-hidden>
-                  {unreadMessages > 9 ? "9+" : unreadMessages}
-                </span>
-              )}
-            </span>
-            <span className="pk-sb__label">
-              {t("Messages")}
-              {unreadMessages > 0 && <span className="sr-only">, {unreadMessages} {t("unread")}</span>}
-            </span>
+          <Link href="/messages" aria-current={active === "messages" ? "page" : undefined} className={cn("pk-nv__item", active === "messages" && "is-on")}>
+            <Door
+              icon={<MessageCircle className="h-[21px] w-[21px]" strokeWidth={1.7} aria-hidden />}
+              label={t("Messages")}
+              badge={
+                unreadMessages > 0 && (
+                  <span className="pk-nv__badge is-quiet" aria-label={`${unreadMessages} ${t("unread")}`}>
+                    {unreadMessages > 9 ? "9+" : unreadMessages}
+                  </span>
+                )
+              }
+            />
           </Link>
-
-          <div className="pk-sb__me">
-            <Link href="/profile" aria-current={active === "profile" ? "page" : undefined} className={cn("pk-sb__item", active === "profile" && "is-on")}>
-              <span className={cn("pk-sb__avatar", active === "profile" && "is-on")}>{avatar}</span>
-              <span className="pk-sb__label">{t("Profile")}</span>
+          <span className="pk-nv__me">
+            <Link href="/profile" aria-current={active === "profile" ? "page" : undefined} className={cn("pk-nv__item", active === "profile" && "is-on")}>
+              <Door icon={<span className="pk-nv__avatar">{avatar}</span>} label={t("Profile")} />
             </Link>
-            <AddStoryBadge className="pk-storyplus pk-sb__story" />
-          </div>
+            <AddStoryBadge className="pk-storyplus pk-nv__story" />
+          </span>
+
+          <span className="pk-nv__sep" aria-hidden />
+
+          <Link href={group ? `/groups/${group.id}` : "/groups"} className="pk-nv__item is-tile">
+            <Door
+              icon={<Users className="h-[19px] w-[19px]" strokeWidth={1.8} aria-hidden />}
+              label={group ? group.title : t("No group yet")}
+              sub={groupLine}
+              badge={group && !group.nextDate ? <span className="pk-nv__dot" aria-hidden /> : undefined}
+            />
+          </Link>
+          <Link href={field ? `/fields/${field.id}` : "/fields"} className="pk-nv__item is-tile is-field">
+            <Door
+              icon={<MapPin className="h-[19px] w-[19px]" strokeWidth={1.8} aria-hidden />}
+              label={field ? field.name : t("No field yet")}
+              sub={field ? field.subCity : t("Book your first one")}
+            />
+          </Link>
         </div>
 
-        <div className="pk-sb__rule" />
+        <div className="pk-nv__fill" />
 
-        <div className="pk-sb__head">
-          <span>{t("Groups")}</span>
-          <Link href="/groups" className="pk-sb__add" aria-label={group ? t("Find another group") : t("Find a group")}>
-            <Plus className="h-4 w-4" strokeWidth={1.8} aria-hidden />
-          </Link>
-        </div>
-        {group ? (
-          <Link href={`/groups/${group.id}`} className="pk-sb__row" aria-label={`${group.title}, ${groupLine}`}>
-            <span className="pk-sb__tile">
-              <Users className="h-4 w-4" strokeWidth={1.8} aria-hidden />
-              {!group.nextDate && <span className="pk-sb__tiledot" aria-hidden />}
-            </span>
-            <span className="pk-sb__rowtext">
-              <span>{group.title}</span>
-              <small>{groupLine}</small>
-            </span>
-          </Link>
-        ) : (
-          <Link href="/groups" className="pk-sb__row is-empty" aria-label={t("No group yet, find one to join")}>
-            <span className="pk-sb__tile is-dashed">
-              <Users className="h-4 w-4" strokeWidth={1.8} aria-hidden />
-            </span>
-            <span className="pk-sb__rowtext">
-              <span>{t("No group yet")}</span>
-              <small>{t("Find one to join")}</small>
-            </span>
-          </Link>
-        )}
-
-        <div className="pk-sb__head pk-sb__head--gap">
-          <span>{t("Fields")}</span>
-          <Link href="/fields" className="pk-sb__add" aria-label={t("Find a field")}>
-            <Plus className="h-4 w-4" strokeWidth={1.8} aria-hidden />
-          </Link>
-        </div>
-        {field ? (
-          <Link href={`/fields/${field.id}`} className="pk-sb__row" aria-label={`${field.name}, ${field.subCity}`}>
-            <span className="pk-sb__tile is-field">
-              <MapPin className="h-4 w-4" strokeWidth={1.8} aria-hidden />
-            </span>
-            <span className="pk-sb__rowtext">
-              <span>{field.name}</span>
-              <small>{field.subCity}</small>
-            </span>
-          </Link>
-        ) : (
-          <Link href="/fields" className="pk-sb__row is-empty" aria-label={t("No field booked yet, book your first field")}>
-            <span className="pk-sb__tile is-dashed">
-              <MapPin className="h-4 w-4" strokeWidth={1.8} aria-hidden />
-            </span>
-            <span className="pk-sb__rowtext">
-              <span>{t("No field yet")}</span>
-              <small>{t("Book your first one")}</small>
-            </span>
-          </Link>
-        )}
-
-        <div className="pk-sb__fill" />
-
-        <div className="pk-sb__more">
+        <div className="pk-nv__more">
           {menu && (
             <div role="menu" aria-label={t("More")} className="pk-sb__menu">
               <Link role="menuitem" href="/settings" className="pk-sb__mitem">
@@ -412,7 +290,7 @@ export function PlayerRail({
           )}
           <button
             type="button"
-            className={cn("pk-sb__item", menu && "is-on")}
+            className={cn("pk-nv__item", menu && "is-on")}
             aria-haspopup="menu"
             aria-expanded={menu}
             onClick={() => {
@@ -420,8 +298,7 @@ export function PlayerRail({
               setMenu((v) => !v);
             }}
           >
-            <Menu className="pk-sb__ic" strokeWidth={1.6} aria-hidden />
-            <span className="pk-sb__label">{t("More")}</span>
+            <Door icon={<Menu className="h-[21px] w-[21px]" strokeWidth={1.7} aria-hidden />} label={t("More")} />
           </button>
         </div>
 

@@ -9,6 +9,8 @@ import {
   CheckCircle2,
   ShieldAlert,
   Send,
+  Star,
+  Flag,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -156,11 +158,14 @@ export function OperatorFeedback({
   fieldId,
   canReview,
   myReview,
+  console: inConsole = false,
 }: {
   operator: Profile;
   fieldId: string;
   canReview: boolean;
   myReview: { score: number; comment: string } | null;
+  /** The player console's own pills in place of the shared buttons. */
+  console?: boolean;
 }) {
   const t = useT();
   const [tab, setTab] = useState<"rate" | "report" | null>(null);
@@ -173,28 +178,41 @@ export function OperatorFeedback({
   if (!canReview) return null;
 
   return (
-    <div className="mt-4 border-t border-border pt-4">
-      <div className="flex flex-wrap gap-2">
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => setTab(tab === "rate" ? null : "rate")}
-        >
-          {myReview
-            ? t("Edit your rating")
-            : t("Rate this operator")}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => setTab(tab === "report" ? null : "report")}
-        >
-          <ShieldAlert className="h-4 w-4" /> {t("Report")}
-        </Button>
-      </div>
+    <div className={inConsole ? "pk-opfb" : "mt-4 border-t border-border pt-4"}>
+      {inConsole ? (
+        <div className="pk-opfb__acts">
+          <button type="button" className="pk-opfb__btn is-rate" aria-expanded={tab === "rate"} onClick={() => setTab(tab === "rate" ? null : "rate")}>
+            <Star className="h-3.5 w-3.5" aria-hidden />
+            {myReview ? t("Edit your rating") : t("Rate this operator")}
+          </button>
+          <button type="button" className="pk-opfb__btn is-report" aria-expanded={tab === "report"} onClick={() => setTab(tab === "report" ? null : "report")}>
+            <Flag className="h-3.5 w-3.5" aria-hidden />
+            {t("Report")}
+          </button>
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setTab(tab === "rate" ? null : "rate")}
+          >
+            {myReview
+              ? t("Edit your rating")
+              : t("Rate this operator")}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setTab(tab === "report" ? null : "report")}
+          >
+            <ShieldAlert className="h-4 w-4" /> {t("Report")}
+          </Button>
+        </div>
+      )}
 
       {tab === "rate" && (
-        <form action={rateAction} className="mt-4 grid gap-3 rounded-xl bg-muted/50 p-4">
+        <form action={rateAction} className={inConsole ? "pk-opfb__form" : "mt-4 grid gap-3 rounded-xl bg-muted/50 p-4"}>
           <input type="hidden" name="operator_id" value={operator.id} />
           <input type="hidden" name="field_id" value={fieldId} />
           <Feedback state={rateState} />
@@ -233,7 +251,7 @@ export function OperatorFeedback({
       )}
 
       {tab === "report" && (
-        <form action={reportAction} className="mt-4 grid gap-3 rounded-xl bg-muted/50 p-4">
+        <form action={reportAction} className={inConsole ? "pk-opfb__form" : "mt-4 grid gap-3 rounded-xl bg-muted/50 p-4"}>
           <input type="hidden" name="operator_id" value={operator.id} />
           <input type="hidden" name="field_id" value={fieldId} />
           <Feedback state={reportState} />

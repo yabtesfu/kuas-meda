@@ -187,10 +187,10 @@ function Home({ profile, stats, prefs, fields, myGroup, friends, lastWord, activ
   ].filter((s): s is NonNullable<typeof s> => !!s);
   const [slide, setSlide] = useState(0);
   // The landing's seven hero photos turn behind the slides on their own clock; a slide change moves them on too.
+  // Reduced motion still turns them, as a plain swap with no crossfade (the CSS drops the transition).
   const [photo, setPhoto] = useState(0);
   const heroRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let seen = true;
     const io = new IntersectionObserver(([e]) => (seen = e.isIntersecting));
     if (heroRef.current) io.observe(heroRef.current);
@@ -207,7 +207,6 @@ function Home({ profile, stats, prefs, fields, myGroup, friends, lastWord, activ
     setSlide((n + slides.length) % slides.length);
     setPhoto((p) => (p + 1) % HERO_PHOTOS.length);
   };
-  const SlideIcon = cur.icon;
 
   // ---- one search for fields, groups and players ---------------------------
   const [query, setQuery] = useState("");
@@ -370,20 +369,13 @@ function Home({ profile, stats, prefs, fields, myGroup, friends, lastWord, activ
             <DisplayTitle as="h1" text={cur.title} className="pk-hm3__herotitle" />
             <p>{cur.body}</p>
             <div className="pk-hm3__heroacts">
-              <Link href={cur.ctaHref} className="pk-kb pk-kb--primary">
-                <span className="pk-kb__ic">
-                  <SlideIcon className="h-[18px] w-[18px]" aria-hidden />
-                </span>
-                <span className="pk-kb__t">{cur.cta}</span>
-                <span className="pk-kb__go">
-                  <ChevronRight className="h-[15px] w-[15px]" strokeWidth={2.4} aria-hidden />
-                </span>
+              <Link href={cur.ctaHref} className="pk-glass is-solid">
+                {cur.cta}
+                <span aria-hidden>↗</span>
               </Link>
-              <Link href={cur.altHref} className="pk-hm3__alt">
-                <span aria-hidden>
-                  <ChevronRight className="h-[13px] w-[13px]" strokeWidth={2.4} />
-                </span>
+              <Link href={cur.altHref} className="pk-glass">
                 {cur.alt}
+                <span aria-hidden>↗</span>
               </Link>
             </div>
           </div>
@@ -423,18 +415,12 @@ function Home({ profile, stats, prefs, fields, myGroup, friends, lastWord, activ
               </Link>
             </div>
             <div className="pk-hm3__rec">
-              {recommended.map(({ field, km }, i) => (
+              {recommended.map(({ field }, i) => (
                 <Link key={field.id} href={`/fields/${field.id}`} className="pk-hm3__card" aria-label={field.name}>
                   <FieldArt field={field} lx={LX[i % LX.length]} />
                   <span className="pk-hm3__cardfade" aria-hidden />
                   <span className="pk-hm3__size">{field.field_type}</span>
-                  <span className="pk-hm3__cardtext">
-                    <b>{field.name}</b>
-                    <span>
-                      <em>{money(field.price_per_hour)} Br/hr</em>
-                      {where(field, km)}
-                    </span>
-                  </span>
+                  <b className="pk-hm3__cardname">{field.name}</b>
                 </Link>
               ))}
             </div>
