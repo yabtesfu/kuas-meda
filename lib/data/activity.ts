@@ -6,6 +6,15 @@ import { achievementsFor, isDone } from "@/components/player/achievements";
 import { todayInAddis } from "@/lib/fields/availability";
 import type { Notification, Profile } from "@/types/database";
 
+export interface FriendEntry {
+  /** The player's id; `name` and the rest describe them. */
+  id: string;
+  friendshipId: string;
+  name: string;
+  username: string | null;
+  avatar: string | null;
+}
+
 export type ActivityKind = "people" | "group" | "money" | "award";
 
 export interface ActivityItem {
@@ -29,7 +38,11 @@ export interface ActivityItem {
 export interface ActivityFeed {
   items: ActivityItem[];
   /** Friend requests the player sent that wait for an answer. */
-  sent: { id: string; name: string; avatar: string | null }[];
+  sent: FriendEntry[];
+  /** Friend requests waiting on the player. */
+  incoming: FriendEntry[];
+  /** Accepted friends. */
+  friends: FriendEntry[];
   needsMigration: boolean;
 }
 
@@ -92,7 +105,7 @@ export async function getActivityFeed(
           ? `/players/${n.actor.username ?? n.actor.id}`
           : n.group
             ? `/groups/${n.group.id}`
-            : "/network",
+            : "/dashboard/player?panel=friends",
       action: n.kind === "friend_accepted" ? "Message" : n.group && n.kind !== "group_invite" ? "View" : undefined,
       notification: n,
     });
@@ -146,10 +159,20 @@ export async function getActivityFeed(
 
   return {
     items,
-    sent: friends.outgoing.map((f) => ({ id: f.player.id, name: f.player.full_name, avatar: f.player.avatar_url ?? null })),
+    sent: friends.outgoing.map(entry),
+    incoming: friends.incoming.map(entry),
+    friends: friends.friends.map(entry),
     needsMigration: notes.needsMigration,
   };
 }
+
+const entry = (f: FriendRows["friends"][number]): FriendEntry => ({
+  id: f.player.id,
+  friendshipId: f.friendship.id,
+  name: f.player.full_name,
+  username: f.player.username ?? null,
+  avatar: f.player.avatar_url ?? null,
+});
 
 /** The player's group, when nothing is booked for it this week. */
 function groupWithoutMatch(group: ExploreGroup | null): ActivityItem | null {

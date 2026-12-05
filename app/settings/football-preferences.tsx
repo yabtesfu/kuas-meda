@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, Loader2, X } from "lucide-react";
-import { SelectMenu } from "@/components/ui/select-menu";
+import { Check, Gauge, LayoutGrid, Loader2, MapPin, Shirt, X } from "lucide-react";
+import { PickMenu } from "@/components/player/pick-menu";
 import { saveFootballPreferences } from "./actions";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -52,7 +52,7 @@ export function FootballPreferences({
   const [saving, start] = useTransition();
 
   const positionOptions = (other: string) => [
-    { value: "", label: t("No preference") },
+    { value: "", label: t("No preference"), hint: t("Any position suits you") },
     ...POSITIONS.filter((p) => p !== other).map((p) => ({ value: p, label: t(POSITION_LABEL[p]) })),
   ];
   const touched = () => setStatus(null);
@@ -86,10 +86,12 @@ export function FootballPreferences({
 
       <div className="pk-set__rows">
         <div className="pk-set__row">
-          <label htmlFor="pref-position">{t("Preferred position")}</label>
-          <SelectMenu
-            className="pk-set__select"
-            id="pref-position"
+          <span className="pk-set__rowlabel">{t("Preferred position")}</span>
+          <PickMenu
+            className="pk-set__pick"
+            label={t("Preferred position")}
+            title={t("Where you like to play")}
+            icon={Shirt}
             value={preferred}
             options={positionOptions(secondary)}
             onChange={(v) => {
@@ -99,10 +101,12 @@ export function FootballPreferences({
           />
         </div>
         <div className="pk-set__row">
-          <label htmlFor="pref-second">{t("Secondary position")}</label>
-          <SelectMenu
-            className="pk-set__select"
-            id="pref-second"
+          <span className="pk-set__rowlabel">{t("Secondary position")}</span>
+          <PickMenu
+            className="pk-set__pick"
+            label={t("Secondary position")}
+            title={t("Where else you can play")}
+            icon={Shirt}
             value={secondary}
             options={positionOptions(preferred)}
             onChange={(v) => {
@@ -112,15 +116,17 @@ export function FootballPreferences({
           />
         </div>
         <div className="pk-set__row">
-          <label htmlFor="pref-skill">{t("Skill level")}</label>
-          <SelectMenu
-            className="pk-set__select"
-            id="pref-skill"
+          <span className="pk-set__rowlabel">{t("Skill level")}</span>
+          <PickMenu
+            className="pk-set__pick"
+            label={t("Skill level")}
+            title={t("How you play")}
+            icon={Gauge}
             value={skill}
             options={[
-              { value: "beginner", label: t("Beginner") },
-              { value: "intermediate", label: t("Intermediate") },
-              { value: "advanced", label: t("Advanced") },
+              { value: "beginner", label: t("Beginner"), hint: t("New to the game or getting back into it") },
+              { value: "intermediate", label: t("Intermediate"), hint: t("Plays most weeks") },
+              { value: "advanced", label: t("Advanced"), hint: t("Fast, sharp, plays to win") },
             ]}
             onChange={(v) => {
               setSkill(v as SkillLevel);
@@ -129,10 +135,12 @@ export function FootballPreferences({
           />
         </div>
         <div className="pk-set__row">
-          <label htmlFor="pref-size">{t("Preferred field size")}</label>
-          <SelectMenu
-            className="pk-set__select"
-            id="pref-size"
+          <span className="pk-set__rowlabel">{t("Preferred field size")}</span>
+          <PickMenu
+            className="pk-set__pick"
+            label={t("Preferred field size")}
+            title={t("The size you like")}
+            icon={LayoutGrid}
             value={fieldSize}
             options={[{ value: "", label: t("Any size") }, ...FIELD_TYPES.map((f) => ({ value: f, label: f }))]}
             onChange={(v) => {
@@ -164,9 +172,11 @@ export function FootballPreferences({
             </button>
           ))}
           {areas.length < SUB_CITIES.length && (
-            <SelectMenu
-              className="pk-set__select pk-set__add"
-              aria-label={t("Add a sub city")}
+            <PickMenu
+              className="pk-set__pick pk-set__add"
+              label={t("Add a sub city")}
+              title={t("Where you like to play")}
+              icon={MapPin}
               value=""
               options={[
                 { value: "", label: areas.length ? t("Add another") : t("Add a sub city") },

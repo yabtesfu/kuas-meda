@@ -1,5 +1,6 @@
 "use client";
 
+import { FriendsLink } from "@/components/player/friends-panel";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -762,7 +763,7 @@ function InvitePanel({ page, inviteFriends }: GroupTabsProps) {
     return (
       <p className="pk-help">
         {t("Invites go to your friends. ")}
-        <Link href="/network" className="pk-playerlink">{t("Find friends")}</Link>
+        <FriendsLink className="pk-playerlink">{t("Find friends")}</FriendsLink>
       </p>
     );
   }

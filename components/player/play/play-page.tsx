@@ -4,19 +4,40 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
+  Info,
+  ArrowDownNarrowWide,
+  ArrowUpDown,
   ArrowUpRight,
+  ArrowUpWideNarrow,
+  Banknote,
+  CalendarCheck,
+  CalendarDays,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Clock3,
+  Coins,
+  Gem,
   LayoutGrid,
   List,
   MapPin,
+  Moon,
+  Navigation,
   Plus,
   Search,
+  Shapes,
+  Sparkles,
+  Star,
+  Sun,
+  Sunrise,
+  Timer,
   X,
+  type LucideIcon,
 } from "lucide-react";
 import { ChromeBell } from "@/components/player/player-shell";
+import { PickMenu } from "@/components/player/pick-menu";
+import { PitchIcon } from "@/components/player/player-rail";
 import { DisplayTitle } from "@/components/display-title";
 import { FieldArt } from "@/components/player/field-art";
 import { fmtKm, kmTo, LocationPill, usePlayerLocation } from "@/components/player/player-location";
@@ -30,6 +51,7 @@ import type { MatchRow } from "@/lib/data/player";
 import type { BookingWithRelations, FieldSlot, PlayerPreferences, Profile } from "@/types/database";
 import type { PlayerEvent } from "@/lib/data/events";
 import { addPlayerEvent, deletePlayerEvent } from "@/app/dashboard/player/event-actions";
+import { getScheduleWeek } from "@/app/dashboard/player/console-actions";
 
 type Pane = "fields" | "matches";
 type TimeKey = "any" | "morning" | "afternoon" | "evening";
@@ -65,6 +87,14 @@ const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00
 const pad = (h: number) => `${String(Math.floor(h) % 24).padStart(2, "0")}:${h % 1 ? "30" : "00"}`;
 const partOf = (t: string): TimeKey => (hours(t) < 12 ? "morning" : hours(t) < 17 ? "afternoon" : "evening");
 
+const HUE = { green: "34, 197, 94", sky: "56, 189, 248", amber: "245, 158, 11", violet: "167, 139, 250" } as const;
+const TIME_LOOK: Record<TimeKey, { icon: LucideIcon; hue: string; hint: string }> = {
+  any: { icon: Clock3, hue: HUE.green, hint: "Every hour of the day" },
+  morning: { icon: Sunrise, hue: HUE.amber, hint: "Before noon" },
+  afternoon: { icon: Sun, hue: HUE.sky, hint: "Noon to 17:00" },
+  evening: { icon: Moon, hue: HUE.violet, hint: "From 17:00" },
+};
+
 const SUB_HUE = ["34, 197, 94", "56, 189, 248", "34, 197, 94", "167, 139, 250", "245, 158, 11", "56, 189, 248", "34, 197, 94", "167, 139, 250", "245, 158, 11", "56, 189, 248"];
 const LX = ["18%", "50%", "82%", "30%", "68%"];
 
@@ -95,67 +125,6 @@ function squadSpots(max: number): { x: number; y: number }[] {
   return order.slice(0, max);
 }
 
-/** A small menu under a pill: one choice, closed by Escape or a click elsewhere. */
-function MiniMenu<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-  className,
-  prefix,
-}: {
-  label: string;
-  value: T;
-  options: { value: T; label: string }[];
-  onChange: (v: T) => void;
-  className?: string;
-  prefix?: string;
-}) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const down = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
-    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", down);
-    window.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("mousedown", down);
-      window.removeEventListener("keydown", key);
-    };
-  }, [open]);
-  const current = options.find((o) => o.value === value)?.label ?? "";
-  return (
-    <div ref={ref} className="pk-mm">
-      <button type="button" className={cn("pk-pl__pill", className)} aria-haspopup="menu" aria-expanded={open} aria-label={`${label}: ${current}`} onClick={() => setOpen((v) => !v)}>
-        {prefix && <span className="pk-pl__pillpre">{prefix}</span>}
-        <span className={cn(prefix && "pk-pl__pillval")}>{current}</span>
-        <ChevronDown className="h-3.5 w-3.5" aria-hidden />
-      </button>
-      {open && (
-        <div role="menu" aria-label={label} className="pk-mm__menu">
-          {options.map((o) => (
-            <button
-              key={o.value}
-              type="button"
-              role="menuitemradio"
-              aria-checked={o.value === value}
-              className="pk-mm__item"
-              onClick={() => {
-                onChange(o.value);
-                setOpen(false);
-              }}
-            >
-              {o.label}
-              {o.value === value && <Check className="h-4 w-4" aria-hidden />}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
 export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, history, prefs, todayIso, bookings, events, eventsNeedMigration, initialPane }: PlayProps) {
   const t = useT();
   const [pane, setPane] = useState<Pane>(initialPane);
@@ -182,7 +151,7 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
   const myGroupIds = new Set(myMatches.map((m) => m.groupId));
   if (myGroup) myGroupIds.add(myGroup.id);
   const pickups = openGroups
-    .filter((g) => !myGroupIds.has(g.id) && g.current_players < g.max_players && g.next_match?.slot && g.next_match.slot.date >= todayIso && g.next_match.slot.date <= week[6])
+    .filter((g) => !myGroupIds.has(g.id) && g.current_players < g.max_players && g.next_match?.slot && g.next_match.slot.date >= todayIso)
     .map((g) => ({ group: g, slot: g.next_match!.slot!, field: g.field ?? fieldById.get(g.next_match!.slot!.field_id) ?? null }));
 
   // ============================ FIELDS =====================================
@@ -286,19 +255,40 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
   const groupHref = myGroup ? `/groups/${myGroup.id}` : "/groups";
 
   // ============================ SCHEDULE ===================================
+  // The week on show, any of the next eight; later weeks load their slots and events once.
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [extra, setExtra] = useState<Record<string, { slots: FieldSlot[]; events: PlayerEvent[] }>>({});
+  const [loadingWeek, setLoadingWeek] = useState(false);
+  const sWeek = Array.from({ length: 7 }, (_, i) => addDays(todayIso, weekOffset * 7 + i));
+  useEffect(() => {
+    if (weekOffset === 0 || extra[sWeek[0]]) return;
+    let live = true;
+    setLoadingWeek(true);
+    getScheduleWeek(sWeek[0])
+      .then((w) => live && setExtra((x) => ({ ...x, [sWeek[0]]: w })))
+      .catch(() => {})
+      .finally(() => live && setLoadingWeek(false));
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [weekOffset]);
+  const loaded = weekOffset === 0 ? null : extra[sWeek[0]];
+  const slotsOf = (f: FieldWithWeek, ymd: string): FieldSlot[] =>
+    ymd <= week[6] ? f.week_slots.filter((x) => x.date === ymd) : (loaded?.slots ?? []).filter((x) => x.field_id === f.id && x.date === ymd);
+  const allEvents = [...events, ...Object.values(extra).flatMap((w) => w.events)].filter((e, i, arr) => arr.findIndex((x) => x.id === e.id) === i);
+
+  const [mode, setMode] = useState<"day" | "week">("day");
   const [day, setDay] = useState(0);
   const [step, setStep] = useState<"60" | "30">("60");
   const [pick, setPick] = useState<"near" | "areas" | "open">("near");
   const [col, setCol] = useState(0);
   const [sel, setSel] = useState<string | null>(null);
-  const [tab, setTab] = useState<"details" | "chat">("details");
-  const dayIso = week[day];
-  const START = 16;
+  const dayIso = sWeek[day];
   const END = 24;
-  const rowH = step === "60" ? 56 : 112;
   const ranked = [...fields]
     .filter((f) => f.status === "available")
-    .map((f) => ({ f, km: kmOf(f), openN: f.week_slots.filter((s) => s.date === dayIso && isOpen(s)).length }))
+    .map((f) => ({ f, km: kmOf(f), openN: slotsOf(f, dayIso).filter(isOpen).length }))
     .sort((a, b) => {
       if (pick === "open") return b.openN - a.openN || (a.km ?? Infinity) - (b.km ?? Infinity);
       if (pick === "areas") return Number(prefs.sub_cities.includes(b.f.sub_city)) - Number(prefs.sub_cities.includes(a.f.sub_city)) || (a.km ?? Infinity) - (b.km ?? Infinity);
@@ -306,25 +296,31 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
     });
   const C = Math.max(0, Math.min(col, ranked.length - 4));
   const cols = ranked.slice(C, C + 4);
+  const [wFieldId, setWFieldId] = useState<string | null>(null);
+  const wField = ranked.find((r) => r.f.id === wFieldId) ?? ranked[0] ?? null;
   type Kind = "mine" | "pickup" | "taken" | "open";
   type Block = { key: string; kind: Kind; slot: FieldSlot; field: FieldWithWeek; km: number | null; title: string; group?: ExploreGroup; match?: MatchRow };
   const blocksFor = (f: FieldWithWeek, km: number | null, ymd: string): Block[] =>
-    f.week_slots
-      .filter((s) => s.date === ymd && hours(s.end_time === "00:00" ? "24:00" : s.end_time) > START && hours(s.start_time) < END)
-      .map((s) => {
-        const mine = myMatches.find((m) => m.fieldId === f.id && m.date === s.date && hm(m.start) === hm(s.start_time));
-        if (mine) return { key: s.id, kind: "mine" as Kind, slot: s, field: f, km, title: mine.title, match: mine };
-        const pu = pickups.find((p) => p.slot.id === s.id);
-        if (pu) return { key: s.id, kind: "pickup" as Kind, slot: s, field: f, km, title: `${pu.group.title}, ${pu.group.current_players} ${t("of")} ${pu.group.max_players}`, group: pu.group };
-        return { key: s.id, kind: (isOpen(s) ? "open" : "taken") as Kind, slot: s, field: f, km, title: isOpen(s) ? t("Open") : t("Taken") };
-      });
-  const colBlocks = cols.map(({ f, km }) => blocksFor(f, km, dayIso).map((b) =>
-    b.kind === "taken" && bookings.some((bk) => bk.slot_id === b.slot.id) ? { ...b, kind: "mine" as Kind, title: t("Your booking") } : b,
-  ));
+    slotsOf(f, ymd).map((x) => {
+      const mine = myMatches.find((m) => m.fieldId === f.id && m.date === x.date && hm(m.start) === hm(x.start_time));
+      if (mine) return { key: x.id, kind: "mine" as Kind, slot: x, field: f, km, title: mine.title, match: mine };
+      if (bookings.some((bk) => bk.slot_id === x.id)) return { key: x.id, kind: "mine" as Kind, slot: x, field: f, km, title: t("Your booking") };
+      const pu = pickups.find((p) => p.slot.id === x.id);
+      if (pu) return { key: x.id, kind: "pickup" as Kind, slot: x, field: f, km, title: `${pu.group.current_players} ${t("of")} ${pu.group.max_players}`, group: pu.group };
+      return { key: x.id, kind: (isOpen(x) ? "open" : "taken") as Kind, slot: x, field: f, km, title: isOpen(x) ? t("Open") : t("Booked") };
+    });
+  // Day view: the player's plan beside four fields. Week view: one field across seven days.
+  const colBlocks =
+    mode === "day" ? cols.map(({ f, km }) => blocksFor(f, km, dayIso)) : wField ? sWeek.map((ymd) => blocksFor(wField.f, wField.km, ymd)) : [];
+  const endOf = (x: FieldSlot) => (x.end_time.startsWith("00:00") ? 24 : hours(x.end_time));
+  // The grid opens at 16:00, earlier when a slot or an event of the player starts earlier.
+  const earliest = Math.min(16, ...colBlocks.flat().map((b) => Math.floor(hours(b.slot.start_time))));
+  const START = Math.max(6, earliest);
+  const rowH = step === "60" ? 56 : 112;
   // The player's own column: their events, their bookings and their group's matches.
   const [adding, setAdding] = useState<{ start: string } | null>(null);
   const planFor = (ymd: string): PlanBlock[] => [
-    ...events
+    ...allEvents
       .filter((e) => e.date === ymd)
       .map((e) => ({ key: `e:${e.id}`, kind: "event" as const, start: hours(e.start_time), end: e.end_time.startsWith("00:00") ? 24 : hours(e.end_time), title: e.title, sub: e.note, event: e })),
     ...bookings
@@ -350,12 +346,17 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
   const planOn = (ymd: string) => planFor(ymd).length;
   const pickupsOn = (ymd: string) => pickups.filter((p) => p.slot.date === ymd).length;
   const openHours = allBlocks.filter((b) => b.kind === "open").length;
-  const endOf = (s: FieldSlot) => (s.end_time === "00:00" ? 24 : hours(s.end_time));
+  const range = `${fmtDay(sWeek[0], { month: "short", day: "numeric" })} ${t("to")} ${fmtDay(sWeek[6], sWeek[6].slice(5, 7) === sWeek[0].slice(5, 7) ? { day: "numeric" } : { month: "short", day: "numeric" })}`;
+  const shiftWeek = (n: number) => {
+    setWeekOffset((w) => Math.min(8, Math.max(0, w + n)));
+    setSel(null);
+    setAdding(null);
+  };
 
   // ============================ PHONE AGENDA ===============================
   const [mday, setMday] = useState<number | null>(null);
   const [mchip, setMchip] = useState<"all" | "group" | "pickup">("all");
-  const agendaDays = week.map((ymd, i) => ({
+  const agendaDays = sWeek.map((ymd, i) => ({
     ymd,
     i,
     fixtures: mchip === "pickup" ? [] : myMatches.filter((m) => m.date === ymd),
@@ -403,9 +404,6 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
     <section aria-labelledby="pl-h-fields" className="pk-pl__fields" hidden={pane !== "fields"}>
       <div className="pk-pl__fhead">
         <h2 id="pl-h-fields">{t("Fields")}</h2>
-        <span>
-          {t("Showing open slots for")} <b>{fmtDay(todayIso, { weekday: "short", month: "short", day: "numeric" })}</b>
-        </span>
       </div>
       <div className="pk-pl__fgrid">
         <nav aria-label={t("Location")} className="pk-pl__cats">
@@ -474,11 +472,25 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
                   </button>
                   <span className="pk-pl__sep" aria-hidden />
                   <div role="group" aria-label={t("Time of day")} className="pk-pl__times">
-                    {(Object.keys(timeLabel) as TimeKey[]).map((k) => (
-                      <button key={k} type="button" aria-pressed={time === k} className={cn("pk-pl__time", time === k && "is-on")} onClick={() => setTime(k)}>
-                        {timeLabel[k]}
-                      </button>
-                    ))}
+                    {(Object.keys(timeLabel) as TimeKey[]).map((k) => {
+                      const { icon: TIcon, hue, hint } = TIME_LOOK[k];
+                      return (
+                        <button
+                          key={k}
+                          type="button"
+                          aria-pressed={time === k}
+                          className={cn("pk-pl__time", time === k && "is-on")}
+                          style={{ "--hue": hue } as CSSProperties}
+                          onClick={() => setTime(k)}
+                          title={t(hint)}
+                        >
+                          <span className="pk-pl__timeic" aria-hidden>
+                            <TIcon className="h-3.5 w-3.5" strokeWidth={2} />
+                          </span>
+                          {timeLabel[k]}
+                        </button>
+                      );
+                    })}
                   </div>
                 </>
               )}
@@ -487,33 +499,40 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
               <div role="group" aria-label={t("Pitch size")} className="pk-pl__seg">
                 {["all", ...sizes].map((z) => (
                   <button key={z} type="button" aria-pressed={size === z} className={cn(size === z && "is-on")} onClick={() => setSize(z)}>
+                    {z === "all" ? <Shapes className="h-3.5 w-3.5" aria-hidden /> : <PitchIcon className="h-3.5 w-3.5" />}
                     {z === "all" ? t("All sizes") : z}
                   </button>
                 ))}
               </div>
               <span className="pk-pl__sep" aria-hidden />
-              <MiniMenu
+              <PickMenu
                 label={t("Price")}
+                title={t("Price per hour")}
+                icon={Banknote}
                 value={price}
+                quiet="any"
                 onChange={setPrice}
                 options={[
-                  { value: "any", label: t("Any price") },
-                  { value: "under1000", label: t("Under 1,000 Br/hr") },
-                  { value: "1000to1500", label: t("1,000 to 1,500 Br/hr") },
-                  { value: "over1500", label: t("Over 1,500 Br/hr") },
+                  { value: "any", label: t("Any price"), hint: t("Every field"), icon: Banknote, hue: HUE.green },
+                  { value: "under1000", label: t("Under 1,000 Br/hr"), hint: t("The cheapest pitches"), icon: Coins, hue: HUE.sky },
+                  { value: "1000to1500", label: t("1,000 to 1,500 Br/hr"), hint: t("Most fields sit here"), icon: Coins, hue: HUE.amber },
+                  { value: "over1500", label: t("Over 1,500 Br/hr"), hint: t("Bigger or premium pitches"), icon: Gem, hue: HUE.violet },
                 ]}
               />
-              <MiniMenu
+              <PickMenu
                 label={t("Sort")}
+                title={t("Sort fields by")}
+                icon={ArrowUpDown}
                 value={sort}
+                quiet="recommended"
                 onChange={setSort}
                 options={[
-                  { value: "recommended", label: t("Recommended") },
-                  { value: "closest", label: t("Closest") },
-                  { value: "available", label: t("Most available") },
-                  { value: "price-asc", label: t("Price, low to high") },
-                  { value: "price-desc", label: t("Price, high to low") },
-                  { value: "rating", label: t("Highest rated") },
+                  { value: "recommended", label: t("Recommended"), hint: t("Open hours, your areas, then distance"), icon: Sparkles, hue: HUE.green },
+                  { value: "closest", label: t("Closest"), hint: point ? t("From where you are") : t("Set your location first"), icon: Navigation, hue: HUE.sky },
+                  { value: "available", label: t("Most available"), hint: t("Most open hours today"), icon: CalendarCheck, hue: HUE.green },
+                  { value: "price-asc", label: t("Price, low to high"), hint: t("Cheapest first"), icon: ArrowDownNarrowWide, hue: HUE.amber },
+                  { value: "price-desc", label: t("Price, high to low"), hint: t("Priciest first"), icon: ArrowUpWideNarrow, hue: HUE.amber },
+                  { value: "rating", label: t("Highest rated"), hint: t("What players thought"), icon: Star, hue: HUE.violet },
                 ]}
               />
               <div role="group" aria-label={t("Layout")} className="pk-pl__seg pk-pl__layout">
@@ -792,32 +811,108 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
     </section>
   );
 
+  // A slot drawn as a card, after the user's calendar reference: open hours bright with their price,
+  // booked ones receding, the player's own and pickups tagged.
+  const slotCard = (b: Block, top: number, height: number) => {
+    const startH = hm(b.slot.start_time);
+    return (
+      <button
+        key={b.key}
+        type="button"
+        className={cn("pk-sd__blk", `is-${b.kind}`, sel === b.key && "is-sel")}
+        style={{ top, height }}
+        aria-pressed={sel === b.key}
+        aria-label={`${b.kind === "open" ? t("Open") : b.kind === "taken" ? t("Booked") : b.title}, ${b.field.name}, ${startH} ${t("to")} ${pad(endOf(b.slot))}`}
+        onClick={() => {
+          setSel(b.key);
+          setAdding(null);
+        }}
+      >
+        <span className="pk-sd__blktop">
+          <b>{startH}</b>
+          {b.kind === "mine" && <span className="pk-sd__tag">{t("Yours")}</span>}
+          {b.kind === "pickup" && <span className="pk-sd__tag is-pickup">{t("Pickup")}</span>}
+          {b.kind === "taken" && <Info className="h-3.5 w-3.5 pk-sd__info" aria-hidden />}
+        </span>
+        <small>{b.kind === "open" ? `${money(b.slot.price)} Br` : b.kind === "taken" ? t("Booked") : b.title}</small>
+      </button>
+    );
+  };
+  const hourRows = Array.from({ length: END - START }, (_, i) => START + i);
+
   const scheduleDesktop = (
     <section id="schedule" aria-labelledby="pl-h-dsch" className="pk-sd pk-pl__anchor">
       <div className="pk-sd__head">
         <h2 id="pl-h-dsch">{t("Schedule")}</h2>
-        <MiniMenu label={t("Intervals")} prefix={t("Intervals")} value={step} onChange={setStep} className="is-card" options={[{ value: "60", label: t("1 hr") }, { value: "30", label: t("30 min") }]} />
-        <MiniMenu
-          label={t("Fields")}
-          prefix={t("Fields")}
-          value={pick}
-          className="is-card"
-          onChange={(v) => {
-            setPick(v);
-            setCol(0);
-          }}
+        <div role="group" aria-label={t("View")} className="pk-pl__seg pk-sd__mode">
+          <button type="button" aria-pressed={mode === "day"} className={cn(mode === "day" && "is-on")} onClick={() => (setMode("day"), setSel(null))}>
+            {t("Daily")}
+          </button>
+          <button type="button" aria-pressed={mode === "week"} className={cn(mode === "week" && "is-on")} onClick={() => (setMode("week"), setSel(null), setAdding(null))}>
+            {t("Weekly")}
+          </button>
+        </div>
+        {mode === "week" ? (
+          <PickMenu
+            label={t("Field")}
+            title={t("Show the week of")}
+            icon={MapPin}
+            value={wField?.f.id ?? ""}
+            onChange={(v) => (setWFieldId(v), setSel(null))}
+            options={ranked.slice(0, 12).map(({ f, km }, i) => ({
+              value: f.id,
+              label: f.name,
+              hint: km != null ? `${f.sub_city}, ${fmtKm(km)}` : f.sub_city,
+              icon: PitchIcon as unknown as LucideIcon,
+              hue: [HUE.green, HUE.sky, HUE.amber, HUE.violet][i % 4],
+            }))}
+          />
+        ) : (
+          <PickMenu
+            label={t("Fields")}
+            title={t("Which fields to show")}
+            icon={MapPin}
+            value={pick}
+            quiet="near"
+            onChange={(v) => (setPick(v), setCol(0))}
+            options={[
+              { value: "near", label: t("Near you"), hint: point ? t("Closest first") : t("Set your location to sort by distance"), icon: Navigation, hue: HUE.sky },
+              { value: "areas", label: t("Your areas"), hint: t("The sub cities in your preferences"), icon: MapPin, hue: HUE.green },
+              { value: "open", label: t("Most open"), hint: t("Fields with the most free hours that day"), icon: CalendarCheck, hue: HUE.amber },
+            ]}
+          />
+        )}
+        <PickMenu
+          label={t("Intervals")}
+          title={t("Row height")}
+          icon={Timer}
+          value={step}
+          quiet="60"
+          onChange={setStep}
           options={[
-            { value: "near", label: t("Near you") },
-            { value: "areas", label: t("Your areas") },
-            { value: "open", label: t("Most open") },
+            { value: "60", label: t("1 hr"), hint: t("A row per hour"), icon: Clock3, hue: HUE.green },
+            { value: "30", label: t("30 min"), hint: t("Taller rows, easier to read"), icon: Timer, hue: HUE.sky },
           ]}
         />
+        <div className="pk-sd__range" role="group" aria-label={t("Week")}>
+          <button type="button" aria-label={t("Previous week")} disabled={weekOffset === 0} onClick={() => shiftWeek(-1)}>
+            <ChevronLeft className="h-4 w-4" aria-hidden />
+          </button>
+          <span className="pk-sd__rangelabel" aria-live="polite">
+            <CalendarDays className="h-4 w-4" aria-hidden />
+            {range}
+            {loadingWeek && <span className="sr-only">{t("Loading the week")}</span>}
+          </span>
+          <button type="button" aria-label={t("Next week")} disabled={weekOffset >= 8} onClick={() => shiftWeek(1)}>
+            <ChevronRight className="h-4 w-4" aria-hidden />
+          </button>
+        </div>
         <button
           type="button"
           className="pk-kb pk-kb--primary pk-kb--sm pk-kb--noic pk-kb--nogo pk-sd__add"
           onClick={() => {
             setSel(null);
-            setTab("details");
+            setMode("day");
             setAdding({ start: "18:00" });
           }}
         >
@@ -825,250 +920,191 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
             <Plus className="h-4 w-4" aria-hidden /> {t("Add event")}
           </span>
         </button>
-        <span className="pk-sd__legend">
-          <span>
-            <i className="is-mine" />
-            {t("Yours")}
-          </span>
-          <span>
-            <i className="is-event" />
-            {t("Your events")}
-          </span>
-          <span>
-            <i className="is-pickup" />
-            {t("Pickup")}
-          </span>
-          <span>
-            <i className="is-open" />
-            {t("Open")}
-          </span>
-          <span>
-            <i className="pk-sd__taken" />
-            {t("Taken")}
-          </span>
-        </span>
       </div>
-      <div className="pk-sd__days" role="group" aria-label={t("Pick a day")}>
-        {week.map((ymd, i) => {
-          const n = planOn(ymd);
-          return (
-            <button
-              key={ymd}
-              type="button"
-              aria-pressed={day === i}
-              className={cn(day === i && "is-on")}
-              onClick={() => {
-                setDay(i);
-                setSel(null);
-                setAdding(null);
-              }}
-            >
-              <span>
-                <small>{dow(ymd, i)}</small>
-                <b>{fmtDay(ymd, { month: "short", day: "numeric" })}</b>
-              </span>
-              {n > 0 && (
-                <span className="pk-sd__count" aria-label={t(`${n} on your plan`)}>
-                  {n}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-      <div className="pk-sd__wrap">
-        <div className="pk-sd__scroll">
-          <div className="pk-sd__grid" style={{ "--rows": END - START, "--hh": `${rowH}px` } as CSSProperties}>
-            <div className="pk-sd__corner">
-              <button type="button" aria-label={t("Earlier fields")} disabled={C === 0} onClick={() => setCol(Math.max(0, C - 1))}>
-                <ChevronLeft className="h-4 w-4" aria-hidden />
-              </button>
-            </div>
-            <div className="pk-sd__colhead is-plan">
-              <span>
-                <b>{t("Your plan")}</b>
-                <small>{t("Tap an hour to add")}</small>
-              </span>
-            </div>
-            {cols.map(({ f, km }, ci) => (
-              <div key={f.id} className="pk-sd__colhead">
+
+      {mode === "day" && (
+        <div className="pk-sd__days" role="group" aria-label={t("Pick a day")}>
+          {sWeek.map((ymd, i) => {
+            const n = planOn(ymd);
+            return (
+              <button
+                key={ymd}
+                type="button"
+                aria-pressed={day === i}
+                className={cn(day === i && "is-on")}
+                onClick={() => {
+                  setDay(i);
+                  setSel(null);
+                  setAdding(null);
+                }}
+              >
                 <span>
-                  <b>{f.name}</b>
-                  <small>{km != null ? `${f.sub_city}, ${fmtKm(km)}` : f.sub_city}</small>
+                  <small>{ymd === todayIso ? t("Today") : fmtDay(ymd, { weekday: "short" })}</small>
+                  <b>{fmtDay(ymd, { month: "short", day: "numeric" })}</b>
                 </span>
-                {ci === cols.length - 1 && (
-                  <button type="button" aria-label={t("More fields")} disabled={C + 4 >= ranked.length} onClick={() => setCol(C + 1)}>
-                    <ChevronRight className="h-4 w-4" aria-hidden />
-                  </button>
+                {n > 0 && (
+                  <span className="pk-sd__count" aria-label={t(`${n} on your plan`)}>
+                    {n}
+                  </span>
                 )}
-              </div>
-            ))}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="pk-sd__wrap">
+        <div className={cn("pk-sd__scroll", loadingWeek && "is-loading")}>
+          <div className={cn("pk-sd__grid", mode === "week" ? "is-week" : "is-day")} style={{ "--hh": `${rowH}px`, "--rows": END - START } as CSSProperties}>
+            <div className="pk-sd__corner">
+              {mode === "day" && (
+                <button type="button" aria-label={t("Earlier fields")} disabled={C === 0} onClick={() => setCol(Math.max(0, C - 1))}>
+                  <ChevronLeft className="h-4 w-4" aria-hidden />
+                </button>
+              )}
+            </div>
+            {mode === "day" ? (
+              <>
+                <div className="pk-sd__colhead is-plan">
+                  <span>
+                    <b>{t("Your plan")}</b>
+                    <small>{t("Tap an hour to add")}</small>
+                  </span>
+                </div>
+                {cols.map(({ f, km }, ci) => (
+                  <div key={f.id} className="pk-sd__colhead">
+                    <span>
+                      <b>{f.name}</b>
+                      <small>{km != null ? `${f.sub_city}, ${fmtKm(km)}` : f.sub_city}</small>
+                    </span>
+                    {ci === cols.length - 1 && (
+                      <button type="button" aria-label={t("More fields")} disabled={C + 4 >= ranked.length} onClick={() => setCol(C + 1)}>
+                        <ChevronRight className="h-4 w-4" aria-hidden />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </>
+            ) : (
+              sWeek.map((ymd) => (
+                <div key={ymd} className={cn("pk-sd__colhead is-day", ymd === todayIso && "is-today")}>
+                  <span>
+                    <b>{`${fmtDay(ymd, { weekday: "short" })} ${fmtDay(ymd, { day: "numeric" })}`}</b>
+                    <small>{ymd === todayIso ? t("Today") : fmtDay(ymd, { month: "short" })}</small>
+                  </span>
+                </div>
+              ))
+            )}
             <div className="pk-sd__hours">
-              {Array.from({ length: END - START }, (_, i) => (
-                <span key={i} style={{ top: i * rowH + 8 }}>
-                  {pad(START + i)}
-                  <small>30</small>
+              {hourRows.map((h, i) => (
+                <span key={h} style={{ top: i * rowH + 8 }}>
+                  {pad(h)}
                 </span>
               ))}
             </div>
-            <div
-              className="pk-sd__col is-plan"
-              onClick={(e) => {
-                if (e.target !== e.currentTarget) return;
-                const y = e.nativeEvent.offsetY;
-                const h = Math.min(END - 1, START + Math.floor(y / rowH));
-                setSel(null);
-                setTab("details");
-                setAdding({ start: pad(h) });
-              }}
-            >
-              {plan.map((b) => {
-                const s0 = Math.max(START, b.start);
-                const e0 = Math.min(END, b.end);
-                if (e0 <= START || s0 >= END) return null;
-                return (
-                  <button
-                    key={b.key}
-                    type="button"
-                    className={cn("pk-sd__blk", b.kind === "event" ? "is-event" : "is-mine", sel === b.key && "is-sel")}
-                    style={{ top: (s0 - START) * rowH + 4, height: Math.max(rowH / 2, (e0 - s0) * rowH) - 8 }}
-                    aria-pressed={sel === b.key}
-                    aria-label={`${b.title}, ${pad(b.start)} ${t("to")} ${pad(b.end)}`}
-                    onClick={() => {
-                      setSel(b.key);
-                      setAdding(null);
-                      setTab("details");
-                    }}
-                  >
-                    <b>{b.title}</b>
-                    <small>
-                      {pad(b.start)} {t("to")} {b.end === 24 ? "24:00" : pad(b.end)}
-                    </small>
-                  </button>
-                );
-              })}
-            </div>
-            {colBlocks.map((blocks, ci) => (
-              <div key={cols[ci].f.id} className="pk-sd__col">
-                {blocks.map((b) => {
-                  const s = Math.max(START, hours(b.slot.start_time));
-                  const e = Math.min(END, endOf(b.slot));
-                  const range = `${hm(b.slot.start_time)} ${t("to")} ${pad(endOf(b.slot))}`;
+            {mode === "day" && (
+              <div
+                className="pk-sd__col is-plan"
+                onClick={(e) => {
+                  if (e.target !== e.currentTarget) return;
+                  const h = Math.min(END - 1, START + Math.floor(e.nativeEvent.offsetY / rowH));
+                  setSel(null);
+                  setAdding({ start: pad(h) });
+                }}
+              >
+                {plan.map((b) => {
+                  const s0 = Math.max(START, b.start);
+                  const e0 = Math.min(END, b.end);
+                  if (e0 <= START || s0 >= END) return null;
                   return (
                     <button
                       key={b.key}
                       type="button"
-                      className={cn("pk-sd__blk", `is-${b.kind}`, b.kind === "taken" && "pk-sd__taken", sel === b.key && "is-sel")}
-                      style={{ top: (s - START) * rowH + 4, height: (e - s) * rowH - 8 }}
+                      className={cn("pk-sd__blk", b.kind === "event" ? "is-event" : "is-mine", sel === b.key && "is-sel")}
+                      style={{ top: (s0 - START) * rowH + 3, height: Math.max(rowH / 2, (e0 - s0) * rowH) - 6 }}
                       aria-pressed={sel === b.key}
-                      aria-label={`${b.title}, ${b.field.name}, ${range}`}
-                      title={`${b.title}, ${range}`}
+                      aria-label={`${b.title}, ${pad(b.start)} ${t("to")} ${pad(b.end)}`}
                       onClick={() => {
                         setSel(b.key);
                         setAdding(null);
-                        setTab("details");
                       }}
                     >
-                      {b.kind !== "taken" && (
-                        <>
-                          <b>{b.title}</b>
-                          <small>{range}</small>
-                        </>
-                      )}
+                      <span className="pk-sd__blktop">
+                        <b>{pad(b.start)}</b>
+                        <span className={cn("pk-sd__tag", b.kind === "event" && "is-event")}>{b.kind === "event" ? t("Event") : t("Yours")}</span>
+                      </span>
+                      <small>{b.title}</small>
                     </button>
                   );
+                })}
+              </div>
+            )}
+            {colBlocks.map((blocks, ci) => (
+              <div key={mode === "day" ? cols[ci]?.f.id : sWeek[ci]} className={cn("pk-sd__col", mode === "week" && sWeek[ci] === todayIso && "is-today")}>
+                {blocks.map((b) => {
+                  const s0 = Math.max(START, hours(b.slot.start_time));
+                  const e0 = Math.min(END, endOf(b.slot));
+                  if (e0 <= START) return null;
+                  return slotCard(b, (s0 - START) * rowH + 3, (e0 - s0) * rowH - 6);
                 })}
               </div>
             ))}
           </div>
         </div>
 
-        <aside aria-label={t("Slot details")} className="pk-sd__side">
-          <div role="tablist" aria-label={t("Slot")} className="pk-sd__tabs">
-            <button type="button" role="tab" aria-selected={tab === "details"} className={cn(tab === "details" && "is-on")} onClick={() => setTab("details")}>
-              {t("Details")}
-            </button>
-            <button type="button" role="tab" aria-selected={tab === "chat"} className={cn(tab === "chat" && "is-on")} onClick={() => setTab("chat")}>
-              {t("Chat")}
-            </button>
-          </div>
-          {tab === "details" ? (
-            adding ? (
-              <EventForm
-                days={week}
-                day={dayIso}
-                start={adding.start}
-                disabled={eventsNeedMigration}
-                onDone={() => setAdding(null)}
-              />
-            ) : planSelected ? (
-              <PlanDetails block={planSelected} />
-            ) : selected ? (
-              <SlotDetails block={selected} myGroup={myGroup} profileId={profile.id} />
-            ) : (
-              <>
-                <div className="pk-sd__card">
-                  <h3>{fmtDay(dayIso, { weekday: "short", month: "short", day: "numeric" })}</h3>
-                  <dl className="pk-sd__facts">
-                    <div>
-                      <dt>{t("Your games")}</dt>
-                      <dd>{gamesOn(dayIso)}</dd>
-                    </div>
-                    <div>
-                      <dt>{t("Open pickups")}</dt>
-                      <dd>{pickupsOn(dayIso)}</dd>
-                    </div>
-                    <div>
-                      <dt>{t("Fields shown")}</dt>
-                      <dd>
-                        {cols.length} {pick === "near" ? t("near you") : pick === "areas" ? t("in your areas") : t("most open")}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>{t("Open slots")}</dt>
-                      <dd>{openHours ? openHours : t(`None, ${pad(START)} to 24:00`)}</dd>
-                    </div>
-                  </dl>
-                </div>
-                <div className="pk-sd__card">
-                  {openHours ? (
-                    <>
-                      <h3>{t(`${openHours} open ${openHours === 1 ? "hour" : "hours"} tonight`)}</h3>
-                      <p>{t("Pick an open block in the grid to see it and book it.")}</p>
-                    </>
-                  ) : (
-                    <>
-                      <h3>{t(day === 0 ? "Nothing free tonight" : "Nothing free that evening")}</h3>
-                      <p>{t("Every field shown is taken this evening. Try another day, or another set of fields.")}</p>
-                      {day < 6 && (
-                        <button type="button" className="pk-kb pk-kb--soft pk-kb--sm pk-kb--noic pk-kb--nogo" onClick={() => setDay(day + 1)}>
-                          <span className="pk-kb__t">{day === 0 ? t("Try tomorrow") : t("Try the next day")}</span>
-                        </button>
-                      )}
-                    </>
-                  )}
-                </div>
-              </>
-            )
+        <aside aria-label={t("Details")} className="pk-sd__side">
+          {adding ? (
+            <EventForm days={sWeek} day={dayIso} start={adding.start} disabled={eventsNeedMigration} onDone={() => setAdding(null)} />
+          ) : planSelected ? (
+            <PlanDetails block={planSelected} />
+          ) : selected ? (
+            <SlotDetails block={selected} myGroup={myGroup} profileId={profile.id} />
           ) : (
-            <div className="pk-sd__card">
-              <p>
-                {selected?.kind === "mine" || (!selected && myGroup)
-                  ? t(`Plan the game with ${myGroup?.title ?? "your group"} in its group chat.`)
-                  : selected?.kind === "pickup"
-                    ? t("The group's chat opens once its organizer accepts you.")
-                    : t("Chat opens for games you are in. Your direct messages are a tap away.")}
-              </p>
-              {myGroup && (selected?.kind === "mine" || !selected) ? (
-                <Link href={`/groups/${myGroup.id}?tab=chat`} className="pk-kb pk-kb--soft pk-kb--sm pk-kb--noic pk-kb--nogo">
-                  <span className="pk-kb__t">{t("Open the group chat")}</span>
-                </Link>
-              ) : (
-                <Link href="/messages" className="pk-kb pk-kb--soft pk-kb--sm pk-kb--noic pk-kb--nogo">
-                  <span className="pk-kb__t">{t("Open messages")}</span>
-                </Link>
-              )}
-            </div>
+            <>
+              <div className="pk-sd__card">
+                <h3>{mode === "day" ? fmtDay(dayIso, { weekday: "long", month: "short", day: "numeric" }) : wField?.f.name ?? t("This week")}</h3>
+                <dl className="pk-sd__facts">
+                  <div>
+                    <dt>{t("Your plan")}</dt>
+                    <dd>{mode === "day" ? planOn(dayIso) : sWeek.reduce((n, d) => n + planOn(d), 0)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("Open pickups")}</dt>
+                    <dd>{mode === "day" ? pickupsOn(dayIso) : sWeek.reduce((n, d) => n + pickupsOn(d), 0)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("Open hours")}</dt>
+                    <dd>{openHours || t("None")}</dd>
+                  </div>
+                  <div>
+                    <dt>{mode === "day" ? t("Fields shown") : t("Week")}</dt>
+                    <dd>{mode === "day" ? cols.length : range}</dd>
+                  </div>
+                </dl>
+              </div>
+              <div className="pk-sd__card">
+                {openHours ? (
+                  <>
+                    <h3>{t(`${openHours} open ${openHours === 1 ? "hour" : "hours"}`)}</h3>
+                    <p>{t("Pick a bright card in the grid to see the hour and book it.")}</p>
+                  </>
+                ) : (
+                  <>
+                    <h3>{t("Nothing free here")}</h3>
+                    <p>{mode === "day" ? t("Every field shown is taken that day. Try another day or another set of fields.") : t("This field is taken all week. Try the next week or another field.")}</p>
+                    {mode === "day" && day < 6 ? (
+                      <button type="button" className="pk-kb pk-kb--soft pk-kb--sm pk-kb--noic pk-kb--nogo" onClick={() => setDay(day + 1)}>
+                        <span className="pk-kb__t">{t("Try the next day")}</span>
+                      </button>
+                    ) : weekOffset < 8 ? (
+                      <button type="button" className="pk-kb pk-kb--soft pk-kb--sm pk-kb--noic pk-kb--nogo" onClick={() => shiftWeek(1)}>
+                        <span className="pk-kb__t">{t("Try the next week")}</span>
+                      </button>
+                    ) : null}
+                  </>
+                )}
+              </div>
+            </>
           )}
         </aside>
       </div>
@@ -1078,9 +1114,15 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
   const schedulePhone = (
     <section aria-labelledby="pl-h-msch" className="pk-pm">
       <div className="pk-pm__head">
-        <h2 id="pl-h-msch">{t("This week")}</h2>
+        <h2 id="pl-h-msch">{weekOffset === 0 ? t("This week") : weekOffset === 1 ? t("Next week") : t(`In ${weekOffset} weeks`)}</h2>
         <span>
-          {fmtDay(week[0], { month: "short", day: "numeric" })} {t("to")} {fmtDay(week[6], { day: "numeric" })}
+          <button type="button" className="pk-pm__wk" aria-label={t("Previous week")} disabled={weekOffset === 0} onClick={() => shiftWeek(-1)}>
+            <ChevronLeft className="h-4 w-4" aria-hidden />
+          </button>
+          {range}
+          <button type="button" className="pk-pm__wk" aria-label={t("Next week")} disabled={weekOffset >= 8} onClick={() => shiftWeek(1)}>
+            <ChevronRight className="h-4 w-4" aria-hidden />
+          </button>
         </span>
       </div>
       <div className="pk-pm__days" role="group" aria-label={t("Pick a day")}>
@@ -1099,7 +1141,7 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
           </button>
         ))}
       </div>
-      {mAdding && <EventForm days={week} day={week[mday ?? 0]} start="18:00" disabled={eventsNeedMigration} onDone={() => setMAdding(false)} pickDay />}
+      {mAdding && <EventForm days={sWeek} day={sWeek[mday ?? 0]} start="18:00" disabled={eventsNeedMigration} onDone={() => setMAdding(false)} pickDay />}
       <div className="pk-pm__chips" role="group" aria-label={t("Show")}>
         <button type="button" className="pk-nchip pk-pm__addchip" aria-expanded={mAdding} onClick={() => setMAdding((v) => !v)}>
           <Plus className="h-3.5 w-3.5" aria-hidden /> {t("Add event")}
@@ -1395,46 +1437,49 @@ function EventForm({ days, day, start, disabled, onDone, pickDay = false }: { da
             <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} required placeholder={t("Training run, a friendly elsewhere")} />
           </label>
           {pickDay ? (
-            <label className="pk-ev__field">
+            <div className="pk-ev__field">
               <span>{t("Day")}</span>
-              <select value={date} onChange={(e) => setDate(e.target.value)}>
-                {days.map((d) => (
-                  <option key={d} value={d}>
-                    {fmtDay(d, { weekday: "long", month: "short", day: "numeric" })}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <PickMenu
+                label={t("Day")}
+                title={t("Which day")}
+                icon={CalendarDays}
+                value={date}
+                onChange={setDate}
+                options={days.map((d) => ({ value: d, label: fmtDay(d, { weekday: "long", month: "short", day: "numeric" }) }))}
+                className="pk-ev__pick"
+              />
+            </div>
           ) : (
             <p className="pk-ev__day">{fmtDay(date, { weekday: "long", month: "short", day: "numeric" })}</p>
           )}
           <div className="pk-ev__times">
-            <label className="pk-ev__field">
+            <div className="pk-ev__field">
               <span>{t("From")}</span>
-              <select
+              <PickMenu
+                label={t("From")}
+                title={t("Starts at")}
+                icon={Clock3}
                 value={from}
-                onChange={(e) => {
-                  setFrom(e.target.value);
-                  if (to !== "00:00" && to <= e.target.value) setTo(TIMES[Math.min(TIMES.length - 1, TIMES.indexOf(e.target.value) + 2)] ?? "00:00");
+                onChange={(v) => {
+                  setFrom(v);
+                  if (to !== "00:00" && to <= v) setTo(TIMES[Math.min(TIMES.length - 1, TIMES.indexOf(v) + 2)] ?? "00:00");
                 }}
-              >
-                {TIMES.map((x) => (
-                  <option key={x} value={x}>
-                    {x}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="pk-ev__field">
+                options={TIMES.map((x) => ({ value: x, label: x }))}
+                className="pk-ev__pick"
+              />
+            </div>
+            <div className="pk-ev__field">
               <span>{t("To")}</span>
-              <select value={to} onChange={(e) => setTo(e.target.value)}>
-                {ends.map((x) => (
-                  <option key={x} value={x}>
-                    {x === "00:00" ? t("Midnight") : x}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <PickMenu
+                label={t("To")}
+                title={t("Ends at")}
+                icon={Clock3}
+                value={to}
+                onChange={setTo}
+                options={ends.map((x) => ({ value: x, label: x === "00:00" ? t("Midnight") : x }))}
+                className="pk-ev__pick"
+              />
+            </div>
           </div>
           <label className="pk-ev__field">
             <span>{t("Note")}</span>

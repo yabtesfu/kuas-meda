@@ -1,5 +1,6 @@
 "use client";
 
+import { FriendsLink } from "@/components/player/friends-panel";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -83,9 +84,9 @@ export function MessagesClient({
         <div className="pk-ms__list">
           <div className="pk-ms__top">
             <span className="pk-ms__handle">{profile.username ?? profile.full_name.split(" ")[0]}</span>
-            <Link href="/network?view=friends" className="pk-ms__compose" aria-label={t("New message")} title={t("New message")}>
+            <FriendsLink className="pk-ms__compose" aria-label={t("New message")} title={t("New message")}>
               <SquarePen className="h-[21px] w-[21px]" strokeWidth={1.8} aria-hidden />
-            </Link>
+            </FriendsLink>
           </div>
           <label className="pk-ms__search">
             <Search className="h-4 w-4 flex-shrink-0" aria-hidden />
@@ -126,7 +127,7 @@ export function MessagesClient({
           </div>
           <div className="pk-ms__label">
             <h2>{t("Messages")}</h2>
-            <Link href="/network?view=friends">{t("Requests")}</Link>
+            <FriendsLink>{t("Requests")}</FriendsLink>
           </div>
           {conversations.length === 0 ? (
             <p className="pk-ms__none">{t("No conversations yet. Message a friend, or your group once you join one.")}</p>
@@ -168,9 +169,9 @@ export function MessagesClient({
             </span>
             <h2>{t("Your messages")}</h2>
             <p>{t("Message a friend or your group to plan the next game.")}</p>
-            <Link href="/network?view=friends" className="pk-kb pk-kb--primary pk-kb--sm pk-kb--noic pk-kb--nogo">
+            <FriendsLink className="pk-kb pk-kb--primary pk-kb--sm pk-kb--noic pk-kb--nogo">
               <span className="pk-kb__t">{t("Send message")}</span>
-            </Link>
+            </FriendsLink>
           </div>
         )}
       </div>

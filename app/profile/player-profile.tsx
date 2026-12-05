@@ -1,5 +1,6 @@
 "use client";
 
+import { FriendsLink } from "@/components/player/friends-panel";
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
@@ -211,10 +212,10 @@ export function PlayerProfile({
                   <b>{stats.matchesPlayed}</b>
                   <small>{t(stats.matchesPlayed === 1 ? "match" : "matches")}</small>
                 </span>
-                <Link href="/network?view=friends">
+                <FriendsLink>
                   <b>{friendCount}</b>
                   <small>{t(friendCount === 1 ? "friend" : "friends")}</small>
-                </Link>
+                </FriendsLink>
                 <Link href="/groups">
                   <b>{groupCount}</b>
                   <small>{t(groupCount === 1 ? "group" : "groups")}</small>
@@ -237,9 +238,9 @@ export function PlayerProfile({
             <button type="button" onClick={share} className="pk-kb pk-kb--soft pk-kb--sm pk-kb--noic pk-kb--nogo">
               <span className="pk-kb__t">{t("Share profile")}</span>
             </button>
-            <Link href="/network" aria-label={t("Add a friend")} className="pk-pr__ibtn">
+            <FriendsLink aria-label={t("Add a friend")} className="pk-pr__ibtn">
               <UserPlus className="h-5 w-5" aria-hidden />
-            </Link>
+            </FriendsLink>
           </div>
           {highlights}
           {tabs}
@@ -265,9 +266,9 @@ export function PlayerProfile({
                 <span>
                   <b>{stats.matchesPlayed}</b> {t(stats.matchesPlayed === 1 ? "match" : "matches")}
                 </span>
-                <Link href="/network?view=friends">
+                <FriendsLink>
                   <b>{friendCount}</b> {t(friendCount === 1 ? "friend" : "friends")}
-                </Link>
+                </FriendsLink>
                 <Link href="/groups">
                   <b>{groupCount}</b> {t(groupCount === 1 ? "group" : "groups")}
                 </Link>

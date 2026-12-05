@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Award, Banknote, CalendarDays, Check, ChevronRight, Users, UsersRound, type LucideIcon } from "lucide-react";
+import { Award, Banknote, CalendarDays, Check, ChevronRight, UserPlus, Users, UsersRound, type LucideIcon } from "lucide-react";
 import { FriendButton, MessageButton } from "@/components/player/chat-buttons";
 import { InviteAnswer, notificationText } from "@/components/player/notification-panel";
 import type { ActivityFeed, ActivityItem, ActivityKind } from "@/lib/data/activity";
@@ -69,7 +69,7 @@ function ItemAction({ item }: { item: ActivityItem }) {
 }
 
 /** The notifications panel's body: filter chips, sent requests, then this month and earlier. */
-export function ActivityList({ feed }: { feed: ActivityFeed | null }) {
+export function ActivityList({ feed, onFriends }: { feed: ActivityFeed | null; onFriends: () => void }) {
   const t = useT();
   const [filter, setFilter] = useState<"all" | ActivityKind>("all");
   const items = (feed?.items ?? []).filter((i) => filter === "all" || i.kind === filter);
@@ -79,7 +79,9 @@ export function ActivityList({ feed }: { feed: ActivityFeed | null }) {
     { title: "Earlier", items: items.filter((i) => !i.at || monthKey(i.at) !== thisMonth) },
   ].filter((g) => g.items.length);
   const sent = feed?.sent ?? [];
-  const showSent = sent.length > 0 && (filter === "all" || filter === "people");
+  const incoming = feed?.incoming ?? [];
+  const lead = incoming.length ? incoming : sent;
+  const showSent = feed !== null && (filter === "all" || filter === "people");
 
   return (
     <>
@@ -99,9 +101,9 @@ export function ActivityList({ feed }: { feed: ActivityFeed | null }) {
       <div className="pk-nlist">
         {feed === null && <p className="pk-nlist__empty">{t("Loading")}</p>}
         {showSent && (
-          <Link href="/network?view=friends" className="pk-nsent">
+          <button type="button" className="pk-nsent" onClick={onFriends}>
             <span className="pk-nsent__faces" aria-hidden>
-              {sent.slice(0, 2).map((p, i) => (
+              {lead.slice(0, 2).map((p, i) => (
                 <span key={p.id} className={cn("pk-nsent__face", i === 1 && "is-back")}>
                   {p.avatar ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -111,18 +113,29 @@ export function ActivityList({ feed }: { feed: ActivityFeed | null }) {
                   )}
                 </span>
               ))}
+              {lead.length === 0 && (
+                <span className="pk-nsent__face">
+                  <UserPlus className="h-4 w-4" />
+                </span>
+              )}
             </span>
             <span className="pk-nsent__text">
-              <b>{t("Friend requests sent")}</b>
+              <b>{incoming.length ? t("Friend requests") : sent.length ? t("Friend requests sent") : t("Find friends")}</b>
               <small>
-                {sent.length === 1
-                  ? sent[0].name
-                  : `${sent[0].name} ${t("and")} ${sent.length - 1} ${t(sent.length === 2 ? "other" : "others")}`}
+                {incoming.length
+                  ? incoming.length === 1
+                    ? t(`${incoming[0].name} wants to be friends`)
+                    : t(`${incoming[0].name} and ${incoming.length - 1} more want to be friends`)
+                  : sent.length
+                    ? sent.length === 1
+                      ? sent[0].name
+                      : `${sent[0].name} ${t("and")} ${sent.length - 1} ${t(sent.length === 2 ? "other" : "others")}`
+                    : t("Search players and see your friends")}
               </small>
             </span>
-            <span className="pk-nsent__dot" aria-hidden />
+            {incoming.length > 0 && <span className="pk-nsent__dot" aria-hidden />}
             <ChevronRight className="h-4 w-4 pk-nsent__go" aria-hidden />
-          </Link>
+          </button>
         )}
         {groups.map((g) => (
           <section key={g.title} className="pk-ngroup">
@@ -146,7 +159,7 @@ export function ActivityList({ feed }: { feed: ActivityFeed | null }) {
             })}
           </section>
         ))}
-        {feed !== null && groups.length === 0 && !showSent && <p className="pk-nlist__empty">{t("Nothing here yet.")}</p>}
+        {feed !== null && groups.length === 0 && filter !== "all" && filter !== "people" && <p className="pk-nlist__empty">{t("Nothing here yet.")}</p>}
       </div>
     </>
   );

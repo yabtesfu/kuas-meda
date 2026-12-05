@@ -1,7 +1,8 @@
 "use client";
 
+import { FriendsLink } from "@/components/player/friends-panel";
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   Award,
   Banknote,
@@ -68,6 +69,9 @@ const money = (n: number) => Number(n).toLocaleString("en-US");
 const hm = (time: string) => time.slice(0, 5);
 const dayLabel = (ymd: string, opts: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("en", { ...opts, timeZone: "UTC" }).format(new Date(`${ymd}T12:00:00Z`));
+
+/** The landing hero's photo set, public/img/hero/layered/, in the landing's order. */
+const HERO_PHOTOS = ["team1", "couch", "team2", "tegbared", "running", "white", "day-throw"];
 
 const LX = ["20%", "60%", "85%", "35%", "70%", "45%"];
 
@@ -141,7 +145,6 @@ function Home({ profile, stats, prefs, fields, myGroup, friends, lastWord, activ
       alt: t("Find an open group"),
       altHref: "/groups",
       at: "78% -20%",
-      photo: "team1",
     },
     top && {
       title: top.field.name,
@@ -155,7 +158,6 @@ function Home({ profile, stats, prefs, fields, myGroup, friends, lastWord, activ
       alt: t("All fields near you"),
       altHref: "/fields#fields",
       at: "55% -30%",
-      photo: "running",
     },
     myGroup
       ? {
@@ -171,7 +173,6 @@ function Home({ profile, stats, prefs, fields, myGroup, friends, lastWord, activ
           alt: t("Open group"),
           altHref: `/groups/${myGroup.id}`,
           at: "90% -10%",
-          photo: "team2",
         }
       : {
           title: "Find your group",
@@ -182,17 +183,30 @@ function Home({ profile, stats, prefs, fields, myGroup, friends, lastWord, activ
           alt: t("Create a group"),
           altHref: "/groups/create",
           at: "90% -10%",
-          photo: "team2",
         },
   ].filter((s): s is NonNullable<typeof s> => !!s);
   const [slide, setSlide] = useState(0);
-  const [photosReady, setPhotosReady] = useState(false);
+  // The landing's seven hero photos turn behind the slides on their own clock; a slide change moves them on too.
+  const [photo, setPhoto] = useState(0);
+  const heroRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    const id = window.setTimeout(() => setPhotosReady(true), 1200);
-    return () => window.clearTimeout(id);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let seen = true;
+    const io = new IntersectionObserver(([e]) => (seen = e.isIntersecting));
+    if (heroRef.current) io.observe(heroRef.current);
+    const id = window.setInterval(() => {
+      if (seen && !document.hidden) setPhoto((p) => (p + 1) % HERO_PHOTOS.length);
+    }, 7000);
+    return () => {
+      window.clearInterval(id);
+      io.disconnect();
+    };
   }, []);
   const cur = slides[slide % slides.length];
-  const go = (n: number) => setSlide((n + slides.length) % slides.length);
+  const go = (n: number) => {
+    setSlide((n + slides.length) % slides.length);
+    setPhoto((p) => (p + 1) % HERO_PHOTOS.length);
+  };
   const SlideIcon = cur.icon;
 
   // ---- one search for fields, groups and players ---------------------------
@@ -332,23 +346,26 @@ function Home({ profile, stats, prefs, fields, myGroup, friends, lastWord, activ
           </span>
         </div>
 
-        <section aria-roledescription="carousel" aria-label={t("Highlights")} className="pk-hm3__hero">
-          {/* The landing's hero photos, one per slide, crossfading; the others load once the page is up. */}
-          {slides.map((sl, k) => (
-            <span
-              key={k}
-              aria-hidden
-              className={cn("pk-hm3__photo", k === slide % slides.length && "is-on")}
-              style={
-                k === slide % slides.length || photosReady
-                  ? ({
-                      "--photo": `image-set(url(/img/hero/layered/${sl.photo}-1280.webp) 1x, url(/img/hero/layered/${sl.photo}-1920.webp) 2x)`,
-                      "--photo-phone": `url(/img/hero/layered/${sl.photo}-phone-1080.webp)`,
-                    } as CSSProperties)
-                  : undefined
-              }
-            />
-          ))}
+        <section ref={heroRef} aria-roledescription="carousel" aria-label={t("Highlights")} className="pk-hm3__hero">
+          {/* Only the photo on show and the next one carry their URLs, so the other five never load early. */}
+          {HERO_PHOTOS.map((name, k) => {
+            const near = k === photo || k === (photo + 1) % HERO_PHOTOS.length;
+            return (
+              <span
+                key={name}
+                aria-hidden
+                className={cn("pk-hm3__photo", k === photo && "is-on")}
+                style={
+                  near
+                    ? ({
+                        "--photo": `image-set(url(/img/hero/layered/${name}-1280.webp) 1x, url(/img/hero/layered/${name}-1920.webp) 2x)`,
+                        "--photo-phone": `url(/img/hero/layered/${name}-phone-1080.webp)`,
+                      } as CSSProperties)
+                    : undefined
+                }
+              />
+            );
+          })}
           <div className="pk-hm3__herocopy" aria-live="polite">
             <DisplayTitle as="h1" text={cur.title} className="pk-hm3__herotitle" />
             <p>{cur.body}</p>
@@ -461,13 +478,13 @@ function Home({ profile, stats, prefs, fields, myGroup, friends, lastWord, activ
             <h2 id="hm-fr">
               {t("Friends")} <span>{friends.friends.length}</span>
             </h2>
-            <Link href="/network?view=friends">
+            <FriendsLink>
               {t("View all")}
               <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-            </Link>
+            </FriendsLink>
           </div>
           {friendRows.length === 0 && sent.length === 0 && (
-            <Link href="/network" className="pk-hm3__empty">
+            <FriendsLink className="pk-hm3__empty">
               <span className="pk-hm3__face is-quiet" aria-hidden>
                 <UserPlus className="h-4 w-4" />
               </span>
@@ -475,7 +492,7 @@ function Home({ profile, stats, prefs, fields, myGroup, friends, lastWord, activ
                 <b>{t("Add your first friend")}</b>
                 <small>{t("Find players you know or played with")}</small>
               </span>
-            </Link>
+            </FriendsLink>
           )}
           {friendRows.map(({ player }) => (
             <Link key={player.id} href={`/players/${player.username ?? player.id}`} className="pk-hm3__friend">

@@ -16,11 +16,13 @@ import {
   Menu,
   MessageCircle,
   Plus,
+  Settings,
   Users,
   X,
 } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { ActivityList } from "@/components/player/activity-list";
+import { FriendsPanel } from "@/components/player/friends-panel";
 import { AddStoryBadge } from "@/components/player/player-stories";
 import { getActivity, getRailSummary, type RailSummary } from "@/app/dashboard/player/console-actions";
 import type { ActivityFeed } from "@/lib/data/activity";
@@ -80,6 +82,7 @@ export function PlayerRail({
   const [pinned, setPinned] = useState(false);
   const [menu, setMenu] = useState(false);
   const [notif, setNotif] = useState(false);
+  const [view, setView] = useState<"list" | "friends">("list");
   const [playOpen, setPlayOpen] = useState(pathname.startsWith("/fields"));
   const [summary, setSummary] = useState<RailSummary | null>(summaryCache?.value ?? null);
   const [feed, setFeed] = useState<ActivityFeed | null>(null);
@@ -121,7 +124,7 @@ export function PlayerRail({
         setFeed(f);
         router.refresh();
       })
-      .catch(() => live && setFeed({ items: [], sent: [], needsMigration: false }));
+      .catch(() => live && setFeed({ items: [], sent: [], incoming: [], friends: [], needsMigration: false }));
     closeRef.current?.focus();
     return () => {
       live = false;
@@ -149,6 +152,19 @@ export function PlayerRail({
       window.removeEventListener("keydown", onKey);
     };
   }, [menu, notif]);
+
+  // Home's and Profile's friends links, and ?panel=friends, open the drawer on its friends view.
+  useEffect(() => {
+    const open = () => {
+      if (!navRef.current?.offsetParent) return;
+      setMenu(false);
+      setView("friends");
+      setNotif(true);
+    };
+    window.addEventListener("km:friends", open);
+    if (new URLSearchParams(window.location.search).get("panel") === "friends") open();
+    return () => window.removeEventListener("km:friends", open);
+  }, []);
 
   const togglePin = () => {
     const next = !pinned;
@@ -263,6 +279,7 @@ export function PlayerRail({
             aria-label={notifCount > 0 ? `${t("Notifications")}, ${notifCount} ${t("unread")}` : t("Notifications")}
             onClick={() => {
               setMenu(false);
+              setView("list");
               setNotif((v) => !v);
             }}
           >
@@ -365,6 +382,10 @@ export function PlayerRail({
         <div className="pk-sb__more">
           {menu && (
             <div role="menu" aria-label={t("More")} className="pk-sb__menu">
+              <Link role="menuitem" href="/settings" className="pk-sb__mitem">
+                <Settings className="h-[22px] w-[22px]" strokeWidth={1.6} aria-hidden />
+                {t("Settings")}
+              </Link>
               <Link role="menuitem" href="/support" className="pk-sb__mitem">
                 <CircleHelp className="h-[22px] w-[22px]" strokeWidth={1.6} aria-hidden />
                 {t("Support")}
@@ -420,7 +441,12 @@ export function PlayerRail({
               <X className="h-5 w-5" strokeWidth={1.8} aria-hidden />
             </button>
           </div>
-          {notif && <ActivityList feed={feed} />}
+          {notif &&
+            (view === "friends" ? (
+              <FriendsPanel feed={feed} onBack={() => setView("list")} />
+            ) : (
+              <ActivityList feed={feed} onFriends={() => setView("friends")} />
+            ))}
         </section>
       </nav>
     </div>
