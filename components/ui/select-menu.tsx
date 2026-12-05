@@ -198,7 +198,7 @@ export function SelectMenu({
             aria-labelledby={ariaLabel ? undefined : id}
             onKeyDown={onListKey}
             style={place}
-            className="km-menu-pop ad-scroll fixed z-[70] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-1.5 text-foreground shadow-[0_24px_60px_-24px_rgba(11,18,32,0.45)] dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)]"
+            className="km-menu-pop ax-scroll fixed z-[70] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-1.5 text-foreground shadow-[0_24px_60px_-24px_rgba(11,18,32,0.45)] dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)]"
           >
             {options.map((o) => {
               const on = o.value === current;

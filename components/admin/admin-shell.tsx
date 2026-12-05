@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { History, Info, PanelLeftClose, PanelLeftOpen, Settings, Wallet } from "lucide-react";
 import { LogoMark } from "@/components/logo";
@@ -18,6 +18,13 @@ const PROFILE_HREF = "/dashboard/admin/profile";
 const ACTIVITY_HREF = "/dashboard/admin/activity";
 const PAYMENTS_HREF = "/dashboard/admin/payments";
 const ABOUT_HREF = "/dashboard/admin/about";
+
+/** Rail group titles, shown above the first link of each group. */
+const GROUPS: Record<string, string> = {
+  "/dashboard/admin/fields": "Operations",
+  "/dashboard/admin/users": "People and money",
+  "/dashboard/admin/activity": "Records",
+};
 
 export function AdminShell({
   fieldsBadge = 0,
@@ -111,24 +118,31 @@ export function AdminShell({
                 const Icon = item.icon;
                 const badge = item.href === "/dashboard/admin/fields" ? fieldsBadge : 0;
                 return (
-                  <Link key={item.href} href={item.href} title={t(item.label)} aria-current={item.href === activeHref ? "page" : undefined} className={cn("pk-rail__item", item.href === activeHref && "is-active")}>
-                    <span className="pk-rail__icon">
-                      <Icon className="h-5 w-5" />
-                      {badge > 0 && <span aria-hidden className="pk-rail__badge ad-fields-badge">{badge}</span>}
-                    </span>
-                    <span className="pk-rail__label">{t(item.label)}</span>
-                    {badge > 0 && <span className="sr-only">{t(`${badge} unassigned fields`)}</span>}
-                  </Link>
+                  <Fragment key={item.href}>
+                    {GROUPS[item.href] && (
+                      <div className="pk-rail__section ov-rail__group" aria-hidden>
+                        <span>{t(GROUPS[item.href])}</span>
+                      </div>
+                    )}
+                    <Link href={item.href} title={t(item.label)} aria-current={item.href === activeHref ? "page" : undefined} className={cn("pk-rail__item", item.href === activeHref && "is-active")}>
+                      <span className="pk-rail__icon">
+                        <Icon className="h-5 w-5" />
+                        {badge > 0 && <span aria-hidden className="pk-rail__badge ad-fields-badge">{badge}</span>}
+                      </span>
+                      <span className="pk-rail__label">{t(item.label)}</span>
+                      {badge > 0 && <span className="sr-only">{t(`${badge} unassigned fields`)}</span>}
+                    </Link>
+                  </Fragment>
                 );
               })}
             </nav>
-            <div className="ad-pitch">
-              <div className="ad-pitch__card">
+            <div className="ax-pitch">
+              <div className="ax-pitch__card">
                 {/* The circle and the ball are HTML, not SVG, so their
                     animations run on the compositor. */}
-                <div className="ad-pitch__field" aria-hidden>
-                  <div className="ad-pitch__draw">
-                    <svg viewBox="0 0 200 260" className="ad-pitch__lines">
+                <div className="ax-pitch__field" aria-hidden>
+                  <div className="ax-pitch__draw">
+                    <svg viewBox="0 0 200 260" className="ax-pitch__lines">
                       <g fill="none" stroke="currentColor" strokeWidth="1.2">
                         <rect x="20" y="14" width="160" height="232" rx="6" />
                         <line x1="20" y1="130" x2="180" y2="130" />
@@ -136,13 +150,13 @@ export function AdminShell({
                         <rect x="60" y="212" width="80" height="34" />
                       </g>
                     </svg>
-                    <span className="ad-pitch__centre" />
-                    <span className="ad-pitch__orbit">
-                      <span className="ad-pitch__ball" />
+                    <span className="ax-pitch__centre" />
+                    <span className="ax-pitch__orbit">
+                      <span className="ax-pitch__ball" />
                     </span>
                   </div>
                 </div>
-                <div className="ad-pitch__caption">
+                <div className="ax-pitch__caption">
                   <p className="text-[0.8rem] font-bold leading-[1.35] text-[var(--pk-muted)]">
                     {t("Every pitch, booked fairly.")}
                   </p>

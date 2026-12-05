@@ -178,7 +178,7 @@ export function NotificationBell({
           </div>
 
           {notifications.length > 0 ? (
-            <ul className="ad-scroll max-h-[min(26rem,60vh)] divide-y divide-border overflow-y-auto overscroll-contain max-sm:max-h-[calc(100dvh_-_var(--bell-top)_-_9.5rem)]">
+            <ul className="ax-scroll max-h-[min(26rem,60vh)] divide-y divide-border overflow-y-auto overscroll-contain max-sm:max-h-[calc(100dvh_-_var(--bell-top)_-_9.5rem)]">
               {notifications.map((n) => {
                 const Icon = KIND_ICON[n.kind];
                 const external = n.href.startsWith("mailto:");

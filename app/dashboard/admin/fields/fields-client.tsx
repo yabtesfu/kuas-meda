@@ -73,9 +73,15 @@ type Draft = { operator?: string; status?: FieldStatus };
 export default function AdminFieldsClient({
   fields,
   operators,
+  initialFieldId,
+  initialCreate = false,
 }: {
   fields: AdminFieldRow[];
   operators: Profile[];
+  /** From ?field=, when the overview links straight to one field. */
+  initialFieldId?: string;
+  /** From ?new=1: open the register form on arrival. */
+  initialCreate?: boolean;
 }) {
   const t = useT();
 
@@ -90,13 +96,13 @@ export default function AdminFieldsClient({
 
   // Selection + staged edits. Operator and status changes sit in a draft per
   // field until Save commits them, so two edits become one deliberate action.
-  const [selId, setSelId] = useState<string | null>(fields[0]?.id ?? null);
+  const [selId, setSelId] = useState<string | null>(initialFieldId ?? fields[0]?.id ?? null);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [saved, setSaved] = useState(false);
   const [busy, startTransition] = useTransition();
-  const [detailOpen, setDetailOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(Boolean(initialFieldId));
 
-  const [showCreate, setShowCreate] = useState(false);
+  const [showCreate, setShowCreate] = useState(initialCreate);
   const [editing, setEditing] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   /** Which gallery photo the lightbox shows; null keeps it closed. */
@@ -480,12 +486,8 @@ export default function AdminFieldsClient({
       <main className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <DisplayTitle
-              as="h1"
-              text={t("Fields")}
-              className="text-[length:clamp(2.1rem,3.2vw,2.8rem)] leading-[1.1]"
-            />
-            <p className="mt-2 text-sm text-muted-foreground">
+            <DisplayTitle as="h1" text={t("Fields")} className="ax-title" />
+            <p className="ax-lead">
               {t(
                 `${fields.length} fields · ${available} available · ${unassigned} unassigned`,
               )}
@@ -567,7 +569,7 @@ export default function AdminFieldsClient({
       {/* Desktop detail column */}
       {sel && (
         <aside className="hidden xl:block xl:self-start xl:sticky xl:top-6">
-          <div className="ad-scroll flex max-h-[calc(100vh-3rem)] min-h-[calc(100vh-6rem)] flex-col overflow-y-auto rounded-2xl border border-border bg-card p-5">
+          <div className="ax-scroll flex max-h-[calc(100vh-3rem)] min-h-[calc(100vh-6rem)] flex-col overflow-y-auto rounded-2xl border border-border bg-card p-5">
             {detailPanel}
           </div>
         </aside>

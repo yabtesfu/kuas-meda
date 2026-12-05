@@ -7,6 +7,7 @@ import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { StatStrip } from "@/components/admin/stat-strip";
 import { adminNav } from "@/lib/nav";
 import { useT } from "@/lib/i18n";
 import { formatBirr, formatDateTime } from "@/lib/utils";
@@ -68,11 +69,13 @@ export default function AdminPaymentsClient({
         </div>
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <Stat label={t("Paid, last 200")} value={birr(paid.reduce((a, p) => a + (p.paid_santim ?? 0), 0))} sub={t(paid.length === 1 ? "1 payment" : `${paid.length} payments`)} />
-            <Stat label={t("Refunds owed")} value={String(refunds.length)} sub={birr(refunds.reduce((a, p) => a + p.refund_due_santim, 0))} />
-            <Stat label={t("Open checkouts")} value={String(open.length)} sub={t("Held 15 minutes, a receipt under review up to a day")} />
-          </div>
+          <StatStrip
+            items={[
+              { label: t("Paid, last 200"), value: birr(paid.reduce((a, p) => a + (p.paid_santim ?? 0), 0)), sub: t(paid.length === 1 ? "1 payment" : `${paid.length} payments`) },
+              { label: t("Refunds owed"), value: refunds.length, sub: birr(refunds.reduce((a, p) => a + p.refund_due_santim, 0)) },
+              { label: t("Open checkouts"), value: open.length, sub: t("Held 15 minutes, a receipt under review up to a day") },
+            ]}
+          />
 
           {receipts.length > 0 && (
             <Card className="mt-6">
@@ -141,18 +144,6 @@ export default function AdminPaymentsClient({
         </>
       )}
     </DashboardShell>
-  );
-}
-
-function Stat({ label, value, sub }: { label: string; value: string; sub: string }) {
-  return (
-    <Card>
-      <CardContent className="p-5">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
-        <p className="mt-1 text-2xl font-bold">{value}</p>
-        <p className="text-sm text-muted-foreground">{sub}</p>
-      </CardContent>
-    </Card>
   );
 }
 

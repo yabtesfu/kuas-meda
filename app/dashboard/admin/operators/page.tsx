@@ -14,8 +14,13 @@ export const metadata = { title: "Field operators" };
  * Admin → Field operators. Create operator logins, approve or suspend them,
  * and see the review score and open complaints for each one.
  */
-export default async function AdminOperatorsPage() {
+export default async function AdminOperatorsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ new?: string }>;
+}) {
   await requireRole("admin");
+  const params = await searchParams;
 
   const [operators, profiles, coverage, emails] = await Promise.all([
     getOperatorsWithFields(),
@@ -36,6 +41,7 @@ export default async function AdminOperatorsPage() {
       promotable={promotable}
       coverage={coverage}
       adminApiReady={isAdminApiConfigured}
+      initialCreate={params.new === "1"}
     />
   );
 }

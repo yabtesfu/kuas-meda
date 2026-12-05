@@ -57,10 +57,10 @@ export const operatorNav: DashboardNavItem[] = [
 
 export const adminNav: DashboardNavItem[] = [
   { href: "/dashboard/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/dashboard/admin/operators", label: "Field operators", mobileLabel: "Operators", icon: ShieldCheck },
   { href: "/dashboard/admin/fields", label: "Fields", icon: Building2 },
-  { href: "/dashboard/admin/users", label: "Users", icon: Users },
+  { href: "/dashboard/admin/operators", label: "Field operators", mobileLabel: "Operators", icon: ShieldCheck },
   { href: "/dashboard/admin/reports", label: "Disputes", icon: ShieldAlert },
+  { href: "/dashboard/admin/users", label: "Users", icon: Users },
   { href: "/dashboard/admin/payments", label: "Payments", icon: Wallet },
   { href: "/dashboard/admin/activity", label: "Activity log", icon: History },
   // Inside the console, not the shared /profile route: an admin landing on

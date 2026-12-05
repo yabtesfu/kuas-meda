@@ -2,7 +2,6 @@
 
 import { useActionState, useState, useTransition } from "react";
 import {
-  ShieldAlert,
   Gavel,
   Loader2,
   AlertCircle,
@@ -12,7 +11,7 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard-shell";
-import { StatCard } from "@/components/stat-card";
+import { StatStrip } from "@/components/admin/stat-strip";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -50,30 +49,20 @@ export default function AdminReportsClient({
       nav={adminNav}
       allow={["admin"]}
     >
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label={t("Open")} value={open.length} icon={ShieldAlert} />
-        <StatCard label={t("Closed")} value={closed.length} icon={Gavel} />
-        <StatCard label={t("Total")} value={reports.length} icon={ShieldAlert} />
-      </div>
+      <StatStrip
+        items={[
+          { label: t("Open"), value: open.length, sub: open.length > 0 ? t("Needs your ruling") : t("Nothing waiting") },
+          { label: t("Closed"), value: closed.length },
+          { label: t("Total"), value: reports.length },
+        ]}
+      />
 
-      <div className="mt-8 flex gap-1 rounded-lg bg-muted p-1 sm:w-fit">
-        <button
-          type="button"
-          onClick={() => setTab("open")}
-          className={`flex-1 rounded-md px-4 py-1.5 text-sm font-medium transition-colors sm:flex-none ${
-            tab === "open" ? "bg-background shadow-sm" : "text-muted-foreground"
-          }`}
-        >
-          {t("Open")} ({open.length})
+      <div className="ax-tabs mt-8" role="group" aria-label={t("Show")}>
+        <button type="button" aria-pressed={tab === "open"} onClick={() => setTab("open")} className="ov-chip">
+          {t("Open")} <span className="tabular-nums">{open.length}</span>
         </button>
-        <button
-          type="button"
-          onClick={() => setTab("closed")}
-          className={`flex-1 rounded-md px-4 py-1.5 text-sm font-medium transition-colors sm:flex-none ${
-            tab === "closed" ? "bg-background shadow-sm" : "text-muted-foreground"
-          }`}
-        >
-          {t("Closed")} ({closed.length})
+        <button type="button" aria-pressed={tab === "closed"} onClick={() => setTab("closed")} className="ov-chip">
+          {t("Closed")} <span className="tabular-nums">{closed.length}</span>
         </button>
       </div>
 

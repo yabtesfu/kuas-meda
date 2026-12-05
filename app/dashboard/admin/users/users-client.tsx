@@ -10,9 +10,6 @@ import {
   useTransition,
 } from "react";
 import {
-  Users,
-  UserX,
-  ShieldCheck,
   Search,
   Star,
   Ban,
@@ -22,8 +19,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard-shell";
-import { StatCard } from "@/components/stat-card";
-import { Card, CardContent } from "@/components/ui/card";
+import { StatStrip } from "@/components/admin/stat-strip";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -111,24 +107,14 @@ export default function AdminUsersClient({
       nav={adminNav}
       allow={["admin"]}
     >
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <StatCard label={t("All users")} value={profiles.length} icon={Users} />
-        <StatCard
-          label={t("Players")}
-          value={profiles.filter((p) => p.role === "player").length}
-          icon={Users}
-        />
-        <StatCard
-          label={t("Field operators")}
-          value={profiles.filter((p) => p.role === "field_operator").length}
-          icon={ShieldCheck}
-        />
-        <StatCard
-          label={t("Banned")}
-          value={profiles.filter((p) => p.account_status === "banned").length}
-          icon={UserX}
-        />
-      </div>
+      <StatStrip
+        items={[
+          { label: t("All users"), value: profiles.length },
+          { label: t("Players"), value: profiles.filter((p) => p.role === "player").length },
+          { label: t("Field operators"), value: profiles.filter((p) => p.role === "field_operator").length },
+          { label: t("Banned"), value: profiles.filter((p) => p.account_status === "banned").length },
+        ]}
+      />
 
       {/* Filters */}
       <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto]">
@@ -165,11 +151,16 @@ export default function AdminUsersClient({
         />
       </div>
 
-      <section className="mt-6 space-y-3">
+      <p className="mt-6 text-[0.82rem] text-[var(--pk-faint)]">
+        {t(`${filtered.length} of ${profiles.length} users`)}
+      </p>
+      <section className="mt-2">
         {filtered.length > 0 ? (
-          filtered.map((p) => (
-            <UserRow key={p.id} profile={p} isSelf={p.id === currentAdminId} />
-          ))
+          <div className="ax-list">
+            {filtered.map((p) => (
+              <UserRow key={p.id} profile={p} isSelf={p.id === currentAdminId} />
+            ))}
+          </div>
         ) : (
           <div className="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
             {t("No users match those filters.")}
@@ -196,13 +187,7 @@ function UserRow({ profile, isSelf }: { profile: Profile; isSelf: boolean }) {
   }, [banned]);
 
   return (
-    <Card
-      className={cn(
-        "admin-card overflow-hidden",
-        banned && "border-red-300 dark:border-red-500/40",
-      )}
-    >
-      <CardContent className="p-4">
+    <div className={cn("ax-row", banned && "ax-row--bad")}>
         <div className="flex flex-wrap items-start justify-between gap-3 sm:gap-4">
           <div className="flex w-full min-w-0 items-center gap-3 sm:w-auto">
             <Link
@@ -336,7 +321,6 @@ function UserRow({ profile, isSelf }: { profile: Profile; isSelf: boolean }) {
             </div>
           </form>
         )}
-      </CardContent>
-    </Card>
+    </div>
   );
 }

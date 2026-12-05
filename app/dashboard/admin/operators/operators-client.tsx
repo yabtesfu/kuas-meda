@@ -59,14 +59,17 @@ export default function OperatorsClient({
   promotable,
   coverage,
   adminApiReady,
+  initialCreate = false,
 }: {
   operators: OperatorRow[];
   promotable: Promotable[];
   coverage: FieldCoverage;
   adminApiReady: boolean;
+  /** From ?new=1: open the create form on arrival. */
+  initialCreate?: boolean;
 }) {
   const t = useT();
-  const [showCreate, setShowCreate] = useState(false);
+  const [showCreate, setShowCreate] = useState(initialCreate);
   const [filter, setFilter] = useState<string>("all");
 
   const pendingCount = operators.filter(
@@ -100,12 +103,8 @@ export default function OperatorsClient({
       <div className="min-w-0">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <DisplayTitle
-              as="h1"
-              text={t("Field operators")}
-              className="text-[length:clamp(2.1rem,3.2vw,2.8rem)] leading-[1.1]"
-            />
-            <p className="mt-2 max-w-[46ch] text-sm text-muted-foreground">
+            <DisplayTitle as="h1" text={t("Field operators")} className="ax-title" />
+            <p className="ax-lead max-w-[46ch]">
               {t(
                 "Operators never sign up: you create their login here, approve them, then assign their fields.",
               )}

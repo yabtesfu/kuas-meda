@@ -2,61 +2,41 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import {
-  Users,
-  Building2,
-  ShieldAlert,
-  ShieldCheck,
-  UserX,
-  MapPin,
-  ArrowRight,
-  AlertCircle,
-  Check,
-  ChevronRight,
-  Plus,
-  Search,
-  type LucideIcon,
-} from "lucide-react";
-import { Reveal } from "@/components/reveal";
-import { CountUp } from "@/components/count-up";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
+import { Check, ChevronRight, ChevronsUpDown, Search } from "lucide-react";
+import { DisplayTitle } from "@/components/display-title";
 import { RoleBadge, AccountStatusBadge } from "@/components/status-badges";
-import { useT, useLanguage } from "@/lib/i18n";
-import { cn, formatDateTime } from "@/lib/utils";
-import type { AdminOverview } from "@/lib/data/admin";
+import { useT } from "@/lib/i18n";
+import { cn, formatBirr, formatDate, formatDateTime, initials } from "@/lib/utils";
+import type { AdminOverview, BoardField, BoardState } from "@/lib/data/admin";
 
-/** "Nathan Feyisa" -> "NF", "Chinklo" -> "C". */
-function initialsOf(name: string) {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w.charAt(0))
-    .join("")
-    .toUpperCase();
-}
+const STATES: { state: BoardState; label: string }[] = [
+  { state: "available", label: "Available" },
+  { state: "occupied", label: "Occupied" },
+  { state: "maintenance", label: "Maintenance" },
+  { state: "inactive", label: "Inactive" },
+];
 
-/**
- * Admin overview, per the console redesign: controls up top, the "Selam,
- * Admin" editorial hero, four clickable stat tiles that count up, a "Waiting
- * on you" task card and the newest users (with their own search, users are
- * all it filters) on the left; operators, sub-city coverage, and disputes
- * stacked in a sticky rail on the right.
- */
+type Filter = "all" | "unassigned" | "down";
+type SortKey = "name" | "sub_city" | "price";
+
+const PAGE_SIZE = 12;
+const fieldHref = (id: string) => `/dashboard/admin/fields?field=${id}`;
+
 export default function AdminOverviewClient({
   stats,
   recentUsers,
-  fieldsBySubCity,
+  board,
+  today,
+  failed,
 }: AdminOverview) {
   const t = useT();
-  const { lang } = useLanguage();
   const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: "sub_city", desc: false });
+  const [page, setPage] = useState(0);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  // "/" jumps to the user search from anywhere on the page.
+  // "/" jumps to the field search from anywhere on the page.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -69,510 +49,431 @@ export default function AdminOverviewClient({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  const count = (state: BoardState) => board.filter((f) => f.state === state).length;
+  const operational = count("available") + count("occupied");
+  const subCities = new Set(board.map((f) => f.sub_city)).size;
+  const upcoming = today.openSlots + today.bookedSlots;
+  const occupancy = upcoming > 0 ? Math.round((today.bookedSlots / upcoming) * 100) : 0;
+
+  const unassigned = board.filter((f) => !f.operator);
+  const down = board.filter((f) => f.state === "maintenance" || f.state === "inactive");
+  const bySubCity = new Map<string, number>();
+  for (const f of unassigned) bySubCity.set(f.sub_city, (bySubCity.get(f.sub_city) ?? 0) + 1);
+  const unassignedWhere = [...bySubCity.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, n]) => `${name} ${n}`)
+    .join(", ");
+
   const q = query.trim().toLowerCase();
-  const users = q
-    ? recentUsers.filter((u) => u.full_name.toLowerCase().includes(q))
-    : recentUsers;
+  const rows = (filter === "unassigned" ? unassigned : filter === "down" ? down : board)
+    .filter(
+      (f) =>
+        !q ||
+        f.name.toLowerCase().includes(q) ||
+        f.sub_city.toLowerCase().includes(q) ||
+        f.location_name.toLowerCase().includes(q) ||
+        (f.operator ?? "").toLowerCase().includes(q),
+    )
+    .sort((a, b) => {
+      const diff =
+        sort.key === "price"
+          ? a.price_per_hour - b.price_per_hour
+          : sort.key === "name"
+            ? a.name.localeCompare(b.name)
+            : a.sub_city.localeCompare(b.sub_city) || a.name.localeCompare(b.name);
+      return sort.desc ? -diff : diff;
+    });
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const current = Math.min(page, pages - 1);
+  const shown = rows.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
+
+  const sortBy = (key: SortKey) => {
+    setSort((s) => ({ key, desc: s.key === key ? !s.desc : false }));
+    setPage(0);
+  };
+  const ariaSort = (key: SortKey) =>
+    sort.key === key ? (sort.desc ? "descending" : "ascending") : undefined;
+
+  const tasks = [
+    unassigned.length > 0 && {
+      tone: "warn",
+      title: t(`${unassigned.length} field${unassigned.length > 1 ? "s have" : " has"} no operator`),
+      detail: unassignedWhere,
+      cta: t("Assign operators"),
+      href: "/dashboard/admin/fields",
+    },
+    stats.operators === 0 && {
+      tone: "warn",
+      title: t("No operator logins yet"),
+      detail: t("Operators never sign up: you create their login."),
+      cta: t("Create operator"),
+      href: "/dashboard/admin/operators",
+    },
+    stats.pendingOperators > 0 && {
+      tone: "warn",
+      title: t(`${stats.pendingOperators} operator${stats.pendingOperators > 1 ? "s are" : " is"} waiting for approval`),
+      detail: t("Approve them before they can run a field."),
+      cta: t("Review"),
+      href: "/dashboard/admin/operators",
+    },
+    stats.pendingReports > 0 && {
+      tone: "bad",
+      title: t(`${stats.pendingReports} dispute${stats.pendingReports > 1 ? "s need" : " needs"} a ruling`),
+      detail: t("Reports from players and escalations from field operators."),
+      cta: t("Investigate"),
+      href: "/dashboard/admin/reports",
+    },
+  ].filter(Boolean) as { tone: "warn" | "bad"; title: string; detail: string; cta: string; href: string }[];
 
   return (
-    <>
-      <div className="grid items-start gap-6 min-[1200px]:grid-cols-[minmax(0,1fr)_336px]">
-        {/* ---------------------------------------------------------------- */}
-        {/* Left column                                                      */}
-        {/* ---------------------------------------------------------------- */}
-        <div className="flex min-w-0 flex-col gap-6">
-          {/* Editorial hero */}
-          <Reveal as="section" className="reveal-rise">
-            {(
-              <>
-                <span className="sr-only">
-                  Selam, Admin. What will you settle today?
-                </span>
-                {/* lang="tr" turns the uppercase i into a dotted İ, matching
-                    the editorial tier everywhere else on the site. */}
-                <h1
-                  aria-hidden="true"
-                  lang="tr"
-                  className="kx-editorial text-[length:clamp(2.1rem,3.2vw,2.8rem)] leading-[1.02] text-foreground"
-                >
-                  Selam, Admin.
-                  <br />
-                  What will you{" "}
-                  {/* The editorial accent's default #22c55e fails contrast on
-                      the light canvas, so take the console accent instead. */}
-                  <span className="text-[var(--pk-green)]">
-                    settle
-                  </span>{" "}
-                  today?
-                </h1>
-              </>
-            )}
-            <p className="mt-3 max-w-[52ch] text-[0.95rem] text-muted-foreground [text-wrap:pretty]">
-              {t(
-                "Operators, fields, users, and disputes across Kuas Meda.",
-              )}
+    <div className="flex flex-col gap-10 pb-6">
+      <header className="ax-head">
+        <div className="min-w-0">
+          <DisplayTitle as="h1" text={t("Overview")} className="ax-title" />
+          <p className="ax-lead">
+            {tasks.length > 0
+              ? t(`Selam, admin. ${tasks.length} thing${tasks.length > 1 ? "s are" : " is"} waiting on your ruling.`)
+              : t("Selam, admin. Nothing is waiting on you.")}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/dashboard/admin/fields?new=1" className="pk-btn pk-btn--secondary">
+            {t("Register field")}
+          </Link>
+          <Link href="/dashboard/admin/operators?new=1" className="pk-btn pk-btn--primary">
+            {t("Create operator")} <span aria-hidden>→</span>
+          </Link>
+        </div>
+      </header>
+
+      <section aria-labelledby="ov-ops" className="ov-panel">
+        <div className="ov-panel__main">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2 id="ov-ops" className="ax-h2">{t("City wide operations")}</h2>
+            <p className="text-[0.875rem] text-[var(--pk-faint)]">
+              {[
+                formatDate(today.date),
+                today.time ? t(`updated ${today.time}`) : "",
+                subCities > 0 ? t(`${subCities} sub cit${subCities > 1 ? "ies" : "y"}`) : "",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
-          </Reveal>
+          </div>
+          <div>
+            <p className="ov-count">
+              {operational}
+              <span>/ {board.length}</span>
+            </p>
+            <p className="mt-2 text-[1rem] text-[var(--pk-muted)]">
+              {t("registered fields are operational right now")}
+            </p>
+          </div>
 
-          {/* Stat tiles: each one is a door into its own screen. */}
-          <Reveal
-            as="section"
-            delay={60}
-            className="reveal-rise grid gap-3 sm:gap-4 [grid-template-columns:repeat(auto-fit,minmax(150px,1fr))]"
-          >
-            <StatLink
-              href="/dashboard/admin/users"
-              label={t("Total users")}
-              value={stats.users}
-              icon={Users}
-              hint={t(
-                `${stats.players} players · ${stats.operators} operators`,
-              )}
-            />
-            <StatLink
-              href="/dashboard/admin/fields"
-              label={t("Fields")}
-              value={stats.fields}
-              icon={Building2}
-              hint={t(
-                `${stats.availableFields} available · ${stats.downFields} down`,
-              )}
-            />
-            <StatLink
-              href="/dashboard/admin/users?status=banned"
-              label={t("Banned accounts")}
-              value={stats.bannedUsers}
-              icon={UserX}
-              hint={
-                stats.bannedUsers > 0
-                  ? t("See who, and why")
-                  : t("Clean record so far")
-              }
-            />
-            <StatLink
-              href="/dashboard/admin/reports"
-              label={t("Open disputes")}
-              value={stats.pendingReports}
-              icon={ShieldAlert}
-              hint={
-                stats.pendingReports > 0
-                  ? t("Needs your ruling")
-                  : t("Nothing waiting")
-              }
-            />
-          </Reveal>
-
-          {/* Waiting on you */}
-          <Reveal as="section" delay={120} className="reveal-rise">
-            <Card className="admin-card overflow-hidden border-amber-500/40">
-              <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
-                <AlertCircle className="admin-card__icon h-[18px] w-[18px] shrink-0 text-amber-800 dark:text-amber-300" />
-                <h2 className="text-[1.02rem] font-bold">
-                  {t("Waiting on you")}
-                </h2>
-              </div>
-              <div className="divide-y divide-border">
-                {stats.unassignedFields > 0 && (
-                  <TaskRow
-                    icon={Building2}
-                    text={t(
-                      `${stats.unassignedFields} field${stats.unassignedFields > 1 ? "s have" : " has"} no operator assigned`,
-                    )}
-                    badge={stats.unassignedFields}
-                    cta={t("Assign")}
-                    href="/dashboard/admin/fields"
-                  />
-                )}
-                {stats.operators === 0 ? (
-                  <TaskRow
-                    icon={ShieldCheck}
-                    text={t(
-                      "No operator logins created yet",
-                    )}
-                    cta={t("Create operator")}
-                    href="/dashboard/admin/operators"
-                  />
-                ) : stats.pendingOperators > 0 ? (
-                  <TaskRow
-                    icon={ShieldCheck}
-                    text={t(
-                      `${stats.pendingOperators} operator${stats.pendingOperators > 1 ? "s are" : " is"} waiting for your approval`,
-                    )}
-                    badge={stats.pendingOperators}
-                    cta={t("Review")}
-                    href="/dashboard/admin/operators"
-                  />
-                ) : null}
-                {stats.pendingReports > 0 ? (
-                  <TaskRow
-                    icon={ShieldAlert}
-                    tone="danger"
-                    text={t(
-                      `${stats.pendingReports} dispute${stats.pendingReports > 1 ? "s" : ""} open and unresolved`,
-                    )}
-                    badge={stats.pendingReports}
-                    cta={t("Investigate")}
-                    href="/dashboard/admin/reports"
-                  />
-                ) : (
-                  <div className="flex items-center gap-[0.65rem] px-4 py-3 text-[0.85rem] text-muted-foreground sm:px-5">
-                    <Check className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300" />
-                    <span>
-                      {t("Disputes queue is clear")}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </Card>
-          </Reveal>
-
-          {/* Newest users: the search lives here: users are all it filters. */}
-          <Reveal as="section" delay={180} className="reveal-rise">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 className="text-[1.15rem] font-bold">
-                {t("Newest users")}
-              </h2>
-              <Button asChild variant="link" size="sm">
-                <Link href="/dashboard/admin/users">
-                  {t("All users")} <ArrowRight />
-                </Link>
-              </Button>
+          {failed ? (
+            <p role="alert" className="text-sm font-semibold text-[var(--pk-danger)]">
+              {t("Could not load fields. Refresh the page to try again.")}
+            </p>
+          ) : board.length === 0 ? (
+            <div className="flex flex-wrap items-center gap-4">
+              <p className="text-sm text-[var(--pk-muted)]">{t("No fields registered yet.")}</p>
+              <Link href="/dashboard/admin/fields?new=1" className="pk-btn pk-btn--secondary">
+                {t("Register a field")}
+              </Link>
             </div>
-            <Card className="admin-card overflow-hidden">
-              <div className="border-b border-border p-3">
-                <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-[15px] w-[15px] -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    ref={searchRef}
-                    type="text"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder={t(
-                      "Search the newest users...",
-                    )}
-                    className="rounded-[0.7rem] bg-foreground/[0.04] pl-9"
-                    aria-label={t(
-                      "Search the newest users",
-                    )}
-                  />
-                  <kbd
-                    aria-hidden
-                    className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-border bg-muted px-1.5 text-[0.68rem] text-muted-foreground sm:block"
-                  >
-                    /
-                  </kbd>
-                </div>
-              </div>
-              {users.length > 0 ? (
-                <div className="divide-y divide-border">
-                  {users.map((u, i) => (
-                    <Link
-                      key={u.id}
-                      href={`/dashboard/admin/users/${u.id}`}
-                      style={{ animationDelay: `${i * 45}ms` }}
-                      className="admin-row-in admin-row-in--x admin-listrow group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 hover:bg-muted/50 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:px-5"
-                    >
-                      {u.avatar_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={u.avatar_url}
-                          alt=""
-                          className="col-start-1 row-start-1 row-span-2 h-9 w-9 shrink-0 rounded-full object-cover sm:row-span-1"
-                        />
-                      ) : (
-                        <span className="col-start-1 row-start-1 row-span-2 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[rgba(34,197,94,0.12)] text-xs font-bold tracking-wide text-pitch sm:row-span-1">
-                          {initialsOf(u.full_name)}
-                        </span>
-                      )}
-                      <div className="col-start-2 row-start-1 min-w-0">
-                        <p className="truncate text-sm font-semibold">
-                          {u.full_name}
-                        </p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {t("Joined")} {formatDateTime(u.created_at)}
-                        </p>
-                      </div>
-                      {/* Badges ride under the name on phones, inline from sm up. */}
-                      <div className="col-start-2 row-start-2 flex flex-wrap items-center gap-1.5 sm:col-start-3 sm:row-start-1">
-                        <RoleBadge role={u.role} />
-                        <AccountStatusBadge status={u.account_status} />
-                      </div>
-                      <ChevronRight className="col-start-3 row-start-1 row-span-2 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:col-start-4 sm:row-span-1" />
+          ) : (
+            <>
+              <ul className="ov-sqgrid" aria-label={t("Registered fields, one square each")}>
+                {board.map((f, i) => (
+                  <li key={f.id} className={i >= board.length / 2 ? "ov-sq-end" : undefined}>
+                    <Link href={fieldHref(f.id)} className={cn("ov-sq", `ov-sq--${f.state}`)}>
+                      <span className="sr-only">
+                        {`${f.name}, ${f.sub_city}, ${t(label(f.state))}, ${f.operator ? t(`run by ${f.operator}`) : t("no operator")}`}
+                      </span>
                     </Link>
-                  ))}
-                </div>
-              ) : q ? (
-                // This box only holds the newest signups, a miss here is NOT
-                // "this user doesn't exist", so hand the query to the full
-                // search rather than dead-ending.
-                <div className="p-6 text-center">
-                  <p className="text-sm text-muted-foreground">
-                    {t(
-                      "No matches among the newest users.",
-                    )}
-                  </p>
-                  <Button asChild variant="link" size="sm" className="mt-1">
-                    <Link
-                      href={`/dashboard/admin/users?q=${encodeURIComponent(query.trim())}`}
-                    >
-                      {t("Search all users instead")}{" "}
-                      <ArrowRight />
-                    </Link>
-                  </Button>
-                </div>
-              ) : (
-                <p className="p-6 text-center text-sm text-muted-foreground">
-                  {t("No users yet.")}
-                </p>
-              )}
-            </Card>
-          </Reveal>
+                    <span className="ov-tip" aria-hidden>
+                      <b>{f.name}</b>
+                      <span>{f.location_name ? `${f.sub_city} · ${f.location_name}` : f.sub_city}</span>
+                      <span>
+                        <i className={`ov-tip__state ov-tip__state--${f.state}`}>{t(label(f.state))}</i>
+                        {` · ${f.field_type} · ${formatBirr(f.price_per_hour)}${t("/hr")}`}
+                      </span>
+                      <span className={f.operator ? undefined : "ov-tip__none"}>
+                        {f.operator ? t(`Operator: ${f.operator}`) : t("No operator assigned")}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <ul className="ov-legend" aria-label={t("Legend")}>
+                {STATES.map(({ state, label }) => (
+                  <li key={state}>
+                    <span aria-hidden className={cn("ov-sq ov-sq--key", `ov-sq--${state}`)} />
+                    {t(label)}
+                    <b className="font-semibold tabular-nums text-[var(--pk-ink)]">{count(state)}</b>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
 
-        {/* ---------------------------------------------------------------- */}
-        {/* Right rail                                                       */}
-        {/* ---------------------------------------------------------------- */}
-        <aside className="grid gap-5 min-[1200px]:sticky min-[1200px]:top-6">
-          {/* Field operators */}
-          <Reveal delay={80} className="reveal-rise">
-            <Card className="admin-card overflow-hidden">
-              <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
-                <h2 className="flex-1 text-base font-bold">
-                  {t("Field operators")}
-                </h2>
-                <Badge variant="muted">{stats.operators}</Badge>
-              </div>
-              <div className="px-4 pb-5 pt-4 sm:px-5">
-                <p className="mb-4 text-xs text-muted-foreground [text-wrap:pretty]">
-                  {t(
-                    "Operators never sign up: you create their login here, approve them, then assign their fields.",
-                  )}
-                </p>
-                {stats.operators === 0 ? (
-                  <div className="rounded-xl border border-dashed border-border px-4 py-5 text-center">
-                    <p className="text-sm font-semibold">
-                      {t("No field operators yet")}
-                    </p>
-                    <p className="mb-4 mt-1 text-xs text-muted-foreground">
-                      {t(
-                        "Create the first operator login, then assign a field.",
-                      )}
-                    </p>
-                    <Button
-                      asChild
-                      size="sm"
-                      className="shadow-[0_10px_22px_-12px_rgba(22,163,74,0.7)]"
-                    >
-                      <Link href="/dashboard/admin/operators">
-                        <Plus />
-                        {t("Create operator")}
-                      </Link>
-                    </Button>
-                  </div>
-                ) : (
-                  <>
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold">
-                          {t(
-                            `${stats.operators} operator login${stats.operators > 1 ? "s" : ""}`,
-                          )}
-                        </p>
-                        {stats.pendingOperators > 0 && (
-                          <Badge variant="warning" className="mt-1.5">
-                            {t(
-                              `${stats.pendingOperators} pending approval`,
-                            )}
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                    {/* Creating more operators stays one click away even once
-                        the first one exists. */}
-                    <Button
-                      asChild
-                      size="sm"
-                      className="mt-3 w-full shadow-[0_10px_22px_-12px_rgba(22,163,74,0.7)]"
-                    >
-                      <Link href="/dashboard/admin/operators">
-                        <Plus />
-                        {t("Create operator")}
-                      </Link>
-                    </Button>
-                  </>
-                )}
-              </div>
-            </Card>
-          </Reveal>
-
-          {/* Coverage by sub-city */}
-          <Reveal delay={160} className="reveal-rise">
-            <Card className="admin-card overflow-hidden">
-              <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
-                <MapPin className="admin-card__icon h-4 w-4 shrink-0 text-pitch" />
-                <h2 className="text-base font-bold">
-                  {t("Coverage by sub city")}
-                </h2>
-              </div>
-              {fieldsBySubCity.length > 0 ? (
-                <div className="grid gap-[1.1rem] px-4 py-[1.1rem] sm:px-5">
-                  {fieldsBySubCity.map((row, i) => (
-                    <div
-                      key={row.sub_city}
-                      style={{ animationDelay: `${i * 60}ms` }}
-                      className="admin-row-in admin-row-in--x"
-                    >
-                      <div className="flex items-baseline justify-between gap-2">
-                        <p className="text-sm font-semibold">{row.sub_city}</p>
-                        <span className="text-xs text-muted-foreground">
-                          {t(
-                            `${row.available} of ${row.total} available`,
-                          )}
-                        </span>
-                      </div>
-                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
-                        <div
-                          className="admin-bar-fill h-full rounded-full bg-[var(--pk-green)]"
-                          style={{
-                            width: `${row.total > 0 ? Math.round((row.available / row.total) * 100) : 0}%`,
-                          }}
-                        />
-                      </div>
-                      {row.unassigned > 0 && (
-                        <Badge variant="warning" className="mt-2">
-                          {t(
-                            `${row.unassigned} unassigned`,
-                          )}
-                        </Badge>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="px-4 py-5 text-sm text-muted-foreground sm:px-5">
-                  {t(
-                    "No fields registered yet.",
-                  )}
-                </p>
+        <dl className="ov-stats ov-panel__side">
+          <div className="ov-stat">
+            <dt>
+              <span>{t("Today's bookings")}</span>
+              <small>{t(`${stats.bookings} all time`)}</small>
+            </dt>
+            <dd>{today.bookings}</dd>
+          </div>
+          <div className="ov-stat">
+            <dt>
+              <span>{t("Field occupancy")}</span>
+              <small>
+                {upcoming > 0
+                  ? t(`${today.bookedSlots} of ${upcoming} upcoming slots booked`)
+                  : t("No upcoming slots published")}
+              </small>
+              {upcoming > 0 && (
+                <span className="ov-meter" aria-hidden>
+                  <span style={{ width: `${occupancy}%` }} />
+                </span>
               )}
-              <div className="border-t border-border px-3.5 py-2.5">
-                <Button asChild variant="link" size="sm">
-                  <Link href="/dashboard/admin/fields">
-                    {t("All fields")} <ArrowRight />
-                  </Link>
-                </Button>
-              </div>
-            </Card>
-          </Reveal>
+            </dt>
+            <dd>{occupancy}%</dd>
+          </div>
+          <div className="ov-stat">
+            <dt>
+              <span>{t("Active players")}</span>
+              <small>{t(`of ${stats.players} registered, ${today.newPlayers} new this week`)}</small>
+            </dt>
+            <dd>{today.activePlayers}</dd>
+          </div>
+        </dl>
+      </section>
 
-          {/* Disputes */}
-          <Reveal delay={240} className="reveal-rise">
-            <Card className="admin-card overflow-hidden">
-              <div className="flex items-center gap-2 border-b border-border px-4 py-4 sm:px-5">
-                <ShieldAlert className="admin-card__icon h-4 w-4 shrink-0 text-muted-foreground" />
-                <h2 className="flex-1 text-base font-bold">
-                  {t("Disputes")}
-                </h2>
-                {stats.pendingReports === 0 ? (
-                  <Badge variant="success">{t("Queue clear")}</Badge>
-                ) : (
-                  <Badge variant="danger">
-                    {t(`${stats.pendingReports} open`)}
-                  </Badge>
-                )}
-              </div>
-              <div className="px-4 pb-5 pt-4 sm:px-5">
-                <p className="text-[0.95rem] font-bold">
-                  {t(
-                    `${stats.pendingReports} open · ${stats.closedReports} closed`,
-                  )}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground [text-wrap:pretty]">
-                  {t(
-                    "Reports from players and escalations from field operators land here.",
-                  )}
-                </p>
-              </div>
-            </Card>
-          </Reveal>
-        </aside>
-      </div>
-    </>
-  );
-}
-
-/** A stat tile that is also a link to its own screen; the value counts up. */
-function StatLink({
-  href,
-  label,
-  value,
-  icon: Icon,
-  hint,
-}: {
-  href: string;
-  label: string;
-  value: number;
-  icon: LucideIcon;
-  hint?: string;
-}) {
-  return (
-    <Link
-      href={href}
-      className="block h-full rounded-[1.1rem] border border-border bg-card px-[1.2rem] py-[1.15rem] text-foreground outline-none transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[3px] hover:shadow-[0_12px_30px_-12px_rgba(11,18,32,0.35)] focus-visible:ring-2 focus-visible:ring-pitch focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transform-none motion-reduce:transition-none"
-    >
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-[0.82rem] font-semibold text-muted-foreground">{label}</p>
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[0.6rem] bg-[rgba(34,197,94,0.1)] text-[var(--pk-green)]">
-          <Icon className="h-[15px] w-[15px]" />
-        </span>
-      </div>
-      <p className="mt-2.5 text-[1.9rem] font-extrabold leading-none tracking-tight">
-        <CountUp value={value} />
-      </p>
-      {hint && <p className="mt-1.5 text-[0.74rem] text-muted-foreground">{hint}</p>}
-    </Link>
-  );
-}
-
-/** One actionable line inside the "Waiting on you" card. */
-function TaskRow({
-  icon: Icon,
-  text,
-  badge,
-  cta,
-  href,
-  tone = "warning",
-}: {
-  icon: LucideIcon;
-  text: string;
-  badge?: number;
-  cta: string;
-  href: string;
-  tone?: "warning" | "danger";
-}) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
-      <span className="flex min-w-0 items-center gap-[0.65rem] text-sm font-medium">
-        <Icon
-          className={cn(
-            "h-4 w-4 shrink-0",
-            tone === "danger"
-              ? "text-red-600 dark:text-red-300"
-              : "text-muted-foreground",
-          )}
-        />
-        <span>{text}</span>
-        {badge != null && (
-          <Badge variant={tone === "danger" ? "danger" : "warning"}>
-            {badge}
-          </Badge>
+      <section aria-labelledby="ov-wait">
+        <h2 id="ov-wait" className="ax-h2">{t("Waiting on you")}</h2>
+        {tasks.length > 0 ? (
+          <ul className="mt-4 border-t border-[var(--pk-line-2)]">
+            {tasks.map((task) => (
+              <li key={task.title} className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-[var(--pk-line)] py-4">
+                <span aria-hidden className={cn("ov-dot", task.tone === "bad" ? "ov-dot--bad" : "ov-dot--warn")} />
+                <span className="min-w-0 flex-[1_1_18rem]">
+                  <span className="block text-[0.95rem] font-semibold text-[var(--pk-ink)]">{task.title}</span>
+                  <span className="block text-[0.82rem] text-[var(--pk-muted)]">{task.detail}</span>
+                </span>
+                <Link href={task.href} className="pk-btn pk-btn--secondary ov-task-cta">
+                  {task.cta} <span aria-hidden>→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-4 flex items-center gap-2 border-y border-[var(--pk-line)] py-4 text-sm text-[var(--pk-muted)]">
+            <Check aria-hidden className="h-4 w-4 text-[var(--pk-ok-ink)]" />
+            {t("Nothing is waiting on you.")}
+          </p>
         )}
-      </span>
-      <Button asChild variant="outline" size="sm">
-        <Link href={href}>
-          {cta} <ArrowRight />
-        </Link>
-      </Button>
+      </section>
+
+      {board.length > 0 && (
+        <section aria-labelledby="ov-board">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 id="ov-board" className="ax-h2">{t("Field board")}</h2>
+            <Link href="/dashboard/admin/fields" className="ov-link">
+              {t("All fields")} <span aria-hidden>→</span>
+            </Link>
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <div className="relative min-w-[14rem] flex-[1_1_18rem]">
+              <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--pk-faint)]" />
+              <input
+                ref={searchRef}
+                type="search"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setPage(0);
+                }}
+                placeholder={t("Search fields")}
+                aria-label={t("Search the field board")}
+                className="pk-input ov-search"
+              />
+              <kbd aria-hidden className="ov-kbd">/</kbd>
+            </div>
+            <div className="ov-filters" role="group" aria-label={t("Show")}>
+              {(
+                [
+                  ["all", t("All"), board.length],
+                  ["unassigned", t("Needs an operator"), unassigned.length],
+                  ["down", t("Not bookable"), down.length],
+                ] as const
+              ).map(([value, text, n]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={filter === value}
+                  onClick={() => {
+                    setFilter(value);
+                    setPage(0);
+                  }}
+                  className="ov-chip"
+                >
+                  {text} <span className="tabular-nums">{n}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="ov-tablebox mt-4">
+            <table className="ov-table">
+              <thead>
+                <tr>
+                  <th scope="col" aria-sort={ariaSort("name")}>
+                    <button type="button" onClick={() => sortBy("name")}>
+                      {t("Field")} <ChevronsUpDown aria-hidden />
+                    </button>
+                  </th>
+                  <th scope="col" aria-sort={ariaSort("sub_city")} className="ov-c-sub">
+                    <button type="button" onClick={() => sortBy("sub_city")}>
+                      {t("Sub city")} <ChevronsUpDown aria-hidden />
+                    </button>
+                  </th>
+                  <th scope="col" className="ov-c-format">{t("Format")}</th>
+                  <th scope="col" className="ov-c-op">{t("Operator")}</th>
+                  <th scope="col" className="ov-c-slots">{t("Upcoming slots")}</th>
+                  <th scope="col" aria-sort={ariaSort("price")} className="text-right">
+                    <button type="button" onClick={() => sortBy("price")} className="ml-auto">
+                      {t("Price")} <ChevronsUpDown aria-hidden />
+                    </button>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((f) => (
+                  <BoardRow key={f.id} field={f} />
+                ))}
+                {shown.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="py-10 text-center text-sm text-[var(--pk-muted)]">
+                      {t("No fields match.")}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {pages > 1 && (
+            <nav aria-label={t("Field board pages")} className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[0.82rem] text-[var(--pk-muted)]">
+              <span>
+                {t(`Showing ${current * PAGE_SIZE + 1} to ${Math.min((current + 1) * PAGE_SIZE, rows.length)} of ${rows.length}`)}
+              </span>
+              <span className="flex gap-2">
+                <button type="button" className="pk-btn pk-btn--secondary" disabled={current === 0} onClick={() => setPage(current - 1)}>
+                  {t("Previous")}
+                </button>
+                <button type="button" className="pk-btn pk-btn--secondary" disabled={current >= pages - 1} onClick={() => setPage(current + 1)}>
+                  {t("Next")}
+                </button>
+              </span>
+            </nav>
+          )}
+        </section>
+      )}
+
+      <section aria-labelledby="ov-users">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 id="ov-users" className="ax-h2">{t("Newest users")}</h2>
+          <Link href="/dashboard/admin/users" className="ov-link">
+            {t("All users")} <span aria-hidden>→</span>
+          </Link>
+        </div>
+        {recentUsers.length > 0 ? (
+          <ul className="mt-4 border-t border-[var(--pk-line-2)]">
+            {recentUsers.map((u) => (
+              <li key={u.id}>
+                <Link href={`/dashboard/admin/users/${u.id}`} className="ov-userrow">
+                  {u.avatar_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={u.avatar_url} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
+                  ) : (
+                    <span aria-hidden className="ov-initials">{initials(u.full_name)}</span>
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-[var(--pk-ink)]">{u.full_name}</span>
+                    <span className="block truncate text-xs text-[var(--pk-faint)]">
+                      {t("Joined")} {formatDateTime(u.created_at)}
+                    </span>
+                  </span>
+                  <span className="flex flex-wrap items-center justify-end gap-1.5">
+                    <RoleBadge role={u.role} />
+                    {u.account_status === "banned" && <AccountStatusBadge status={u.account_status} />}
+                  </span>
+                  <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-[var(--pk-faint)]" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-4 border-y border-[var(--pk-line)] py-4 text-sm text-[var(--pk-muted)]">{t("No users yet.")}</p>
+        )}
+      </section>
     </div>
+  );
+}
+
+function label(state: BoardState) {
+  return STATES.find((s) => s.state === state)?.label ?? state;
+}
+
+function BoardRow({ field: f }: { field: BoardField }) {
+  const t = useT();
+  const slots = f.open_slots + f.booked_slots;
+  return (
+    <tr>
+      <td>
+        <Link href={fieldHref(f.id)} className="ov-fieldcell">
+          <span aria-hidden className={cn("ov-sq ov-sq--key", `ov-sq--${f.state}`)} />
+          <span className="min-w-0">
+            <b>{f.name}</b>
+            <small>
+              {[f.state === "available" ? "" : t(label(f.state)), f.location_name].filter(Boolean).join(" · ")}
+            </small>
+            <small className="ov-sm">
+              {`${f.sub_city} · ${f.field_type} · `}
+              {f.operator ?? <i>{t("Assign an operator")} <span aria-hidden>→</span></i>}
+            </small>
+          </span>
+        </Link>
+      </td>
+      <td className="ov-c-sub">{f.sub_city}</td>
+      <td className="ov-c-format">{f.field_type}</td>
+      <td className="ov-c-op">
+        {f.operator ?? (
+          <Link href={fieldHref(f.id)} className="ov-pill">
+            {t("Assign")} <span aria-hidden>→</span>
+          </Link>
+        )}
+      </td>
+      <td className="ov-c-slots">
+        {slots > 0 ? (
+          <span className="flex items-center gap-3">
+            <span className="ov-meter ov-meter--row" aria-hidden>
+              <span style={{ width: `${Math.round((f.booked_slots / slots) * 100)}%` }} />
+            </span>
+            <span className="whitespace-nowrap tabular-nums">{t(`${f.booked_slots} of ${slots} booked`)}</span>
+          </span>
+        ) : (
+          <span className="text-[var(--pk-faint)]">{t("None published")}</span>
+        )}
+      </td>
+      <td className="whitespace-nowrap text-right tabular-nums">
+        {formatBirr(f.price_per_hour)}
+        <small className="ml-1 text-[var(--pk-faint)]">{t("/hr")}</small>
+      </td>
+    </tr>
   );
 }

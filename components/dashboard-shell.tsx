@@ -39,24 +39,28 @@ export function DashboardShell({
   actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  if (editorial) {
+    return (
+      <div className="container py-6">
+        <div className="ax-head mb-8">
+          <div className="min-w-0">
+            <DisplayTitle as="h1" text={title} className="ax-title" />
+            {description && <p className="ax-lead">{description}</p>}
+          </div>
+          {actions}
+        </div>
+        {children}
+      </div>
+    );
+  }
   return (
     <div className="container py-8">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          {editorial ? (
-            <DisplayTitle
-              as="h1"
-              text={title}
-              className="text-[length:clamp(2.1rem,3.2vw,2.8rem)] leading-[1.1]"
-            />
-          ) : (
+          {(
             <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
           )}
-          {description && (
-            <p className={cn("text-sm text-muted-foreground", editorial ? "mt-2" : "mt-1")}>
-              {description}
-            </p>
-          )}
+          {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
         </div>
         {actions}
       </div>
