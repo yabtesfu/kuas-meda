@@ -21,6 +21,9 @@ import {
 } from "lucide-react";
 import { DisplayTitle } from "@/components/display-title";
 import { MapLinkInput } from "@/components/map-link-input";
+import { AreaInput } from "@/components/places/area-input";
+import { placeAt } from "@/lib/locations";
+import type { MapPoint } from "@/lib/map-link";
 import { FieldPhotosInput } from "@/components/field-photos-input";
 import { PhotoLightbox } from "@/components/admin/photo-lightbox";
 import { Button } from "@/components/ui/button";
@@ -854,6 +857,7 @@ function CreateFieldForm({
   const [photos, setPhotos] = useState<File[]>([]);
   const [fieldType, setFieldType] = useState<FieldType>("5v5");
   const [subCity, setSubCity] = useState<string>("Bole");
+  const [pin, setPin] = useState<MapPoint | null>(null);
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -1011,10 +1015,13 @@ function CreateFieldForm({
           </div>
           <MapLinkInput
             onPoint={(p) => {
-              const guess = nearestSubCity(p);
-              if (guess) setSubCity(guess);
+              setPin(p);
+              placeAt(p)
+                .then((r) => setSubCity(r.subCity?.name ?? nearestSubCity(p) ?? subCity))
+                .catch(() => setSubCity(nearestSubCity(p) ?? subCity));
             }}
           />
+          <AreaInput id="f-area" subCity={subCity} onSubCity={setSubCity} point={pin} />
           <FieldPhotosInput photos={photos} onChange={setPhotos} />
           <div className="sm:col-span-2">
             <Label htmlFor="f-desc">{t("Description")}</Label>
@@ -1051,6 +1058,7 @@ function EditFieldForm({
   const t = useT();
   const [state, formAction, pending] = useActionState(updateFieldAsAdmin, INITIAL);
   const [fieldType, setFieldType] = useState<FieldType>(field.field_type);
+  const [subCity, setSubCity] = useState<string>(field.sub_city);
 
   return (
     <div
@@ -1087,10 +1095,18 @@ function EditFieldForm({
             <SelectMenu
               id={`e-sub-${field.id}`}
               name="sub_city"
-              defaultValue={field.sub_city}
+              value={subCity}
+              onChange={setSubCity}
               options={SUB_CITIES.map((c) => ({ value: c, label: c }))}
             />
           </div>
+          <AreaInput
+            id={`e-area-${field.id}`}
+            defaultArea={field.area}
+            subCity={subCity}
+            onSubCity={setSubCity}
+            point={field.latitude != null && field.longitude != null ? { lat: field.latitude, lng: field.longitude } : null}
+          />
           <div className="sm:col-span-2">
             <Label>{t("Type")}</Label>
             <TypePicker value={fieldType} onChange={setFieldType} />

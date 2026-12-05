@@ -1,35 +1,28 @@
 "use client";
 
-import { useRef, useState, useTransition, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
+  Award,
   CalendarDays,
+  LayoutGrid,
+  Menu,
+  Settings,
+  UserPlus,
   Check,
   ChevronRight,
   Clock3,
-  Coins,
-  ImagePlus,
-  Loader2,
   Lock,
-  MapPin,
   Star,
   Trophy,
   Users,
-  Wallet,
-  X,
-  Zap,
 } from "lucide-react";
 import { ChromeBell, PlayerShell } from "@/components/player/player-shell";
-import { DisplayTitle } from "@/components/display-title";
+import { PitchIcon } from "@/components/player/player-rail";
 import { AddStoryBadge, HighlightsRow } from "@/components/player/player-stories";
-import { EditProfileModal } from "@/components/player/edit-profile-modal";
-import { matchDateLabel, MatchRows } from "@/components/player/match-history";
+import { matchDateLabel } from "@/components/player/match-history";
 import { SKILL_LABEL } from "@/components/group-card";
-import { FriendButton, MessageButton } from "@/components/player/chat-buttons";
 import type { FriendRows } from "@/lib/data/messages";
-import { FriendRow } from "@/components/player/friends";
-import { CoverStudio } from "@/components/player/cover-editor";
 import {
   achievementsFor,
   isDone,
@@ -38,24 +31,19 @@ import {
   type Achievement,
 } from "@/components/player/achievements";
 import {
-  fieldsPlayed,
   groupTone,
   matchesByGroup,
   matchesByWeekday,
   weekdayOf,
-  weeklyStreak,
 } from "@/components/player/record";
 import { todayInAddis } from "@/lib/fields/availability";
 import { useLanguage } from "@/lib/i18n";
 import { cn, formatBirr, initials as toInitials } from "@/lib/utils";
-import { shrinkImage } from "@/lib/images";
-import { removeCover, updateCover } from "./actions";
-import type { MatchRow, PlayerStats, TransactionRow } from "@/lib/data/player";
+import type { MatchRow, PlayerStats } from "@/lib/data/player";
 import type { Profile, Story } from "@/types/database";
 
-type Tab = "overview" | "games" | "stats" | "friends" | "awards" | "clubs";
+export type ProfileTab = "stats" | "games" | "awards";
 export type GameFilter = "all" | "month" | "upcoming" | "attended";
-type HistoryFilter = "all" | "upcoming" | "played" | "weekend";
 
 /** Monday of the week an Addis date falls in, as yyyy-mm-dd. */
 const mondayOf = (iso: string) => {
@@ -69,15 +57,6 @@ const shiftDays = (iso: string, days: number) => {
   return d.toISOString().slice(0, 10);
 };
 
-const TABS: [Tab, string][] = [
-  ["overview", "Overview"],
-  ["games", "Games"],
-  ["stats", "Stats"],
-  ["friends", "Friends"],
-  ["awards", "Awards"],
-  ["clubs", "Groups"],
-];
-
 /** The donut's slice colors, most played group first. */
 const SLICES = ["#16a34a", "#fbbf24", "#60a5fa", "#a78bfa"];
 
@@ -85,12 +64,6 @@ const SLICES = ["#16a34a", "#fbbf24", "#60a5fa", "#a78bfa"];
 const pct = (part: number, whole: number) =>
   whole <= 0 ? 0 : Math.max(0, Math.min(100, Math.round((part / whole) * 100)));
 
-const dateLabel = (iso: string, lang: string) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
 
 export function PlayerProfile({
   profile,
@@ -98,8 +71,7 @@ export function PlayerProfile({
   archive,
   stats,
   friends = { friends: [], incoming: [], outgoing: [] },
-  openEditor = false,
-  initialTab = "overview",
+  initialTab = "stats",
 }: {
   profile: Profile;
   stories: Story[];
@@ -107,49 +79,23 @@ export function PlayerProfile({
   archive: Story[];
   stats: PlayerStats;
   friends?: FriendRows;
-  /** Arrive with the edit dialog already open (the console's settings gear). */
-  openEditor?: boolean;
-  /** The bell's toast lands on the Friends tab. */
-  initialTab?: Tab;
+  initialTab?: ProfileTab;
 }) {
-  const { lang, t } = useLanguage();
-  const router = useRouter();
-  const [editing, setEditing] = useState(openEditor);
-  const [studio, setStudio] = useState(false);
-  const [tab, setTab] = useState<Tab>(initialTab);
-  const [awardsOpen, setAwardsOpen] = useState(false);
-  const [gameFilter, setGameFilter] = useState<GameFilter>("all");
-  const [historyFilter, setHistoryFilter] = useState<HistoryFilter>("all");
-  const [coverUrl, setCoverUrl] = useState(profile.cover_url ?? null);
-  const [coverError, setCoverError] = useState<string | null>(null);
-  const [coverBusy, startCover] = useTransition();
-  const coverInput = useRef<HTMLInputElement>(null);
+  const { t } = useLanguage();
+  const [tab, setTab] = useState<ProfileTab>(initialTab);
+  const [gameFilter, setGameFilter] = useState<"all" | "played" | "upcoming">("all");
+  const [shared, setShared] = useState("");
 
-  const handle = profile.username ? `@${profile.username}` : profile.full_name;
+  const handle = profile.username ?? profile.full_name.split(" ")[0];
   const initials = toInitials(profile.full_name);
-  const memberSince = new Date(profile.created_at).toLocaleDateString(
-    "en-US",
-    { month: "short", year: "numeric" },
-  );
+  const joined = new Date(profile.created_at).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "Africa/Addis_Ababa" });
   const achievements = achievementsFor(profile, stats);
+  const unlocked = achievements.filter(isDone);
   const skillLabel = SKILL_LABEL[profile.skill_level] ? t(SKILL_LABEL[profile.skill_level]) : profile.skill_level;
   const friendCount = friends.friends.length;
+  const groupCount = stats.memberships.length;
   const weekend = stats.history.filter((m) => m.status === "attended" && weekdayOf(m.date) >= 5).length;
-  const weekendPct = pct(weekend, stats.matchesPlayed);
-  const doneCount = achievements.filter(isDone).length;
 
-  // Match history: the overview's filters, all on the player's own record.
-  const historyShown = stats.history.filter((m) =>
-    historyFilter === "upcoming"
-      ? m.status === "upcoming"
-      : historyFilter === "played"
-        ? m.status === "attended"
-        : historyFilter === "weekend"
-          ? weekdayOf(m.date) >= 5
-          : true,
-  );
-
-  // Games played by period, counted from the attended matches.
   const today = todayInAddis();
   const thisWeek = mondayOf(today);
   const lastWeek = shiftDays(thisWeek, -7);
@@ -158,8 +104,7 @@ export function PlayerProfile({
     d.setUTCMonth(d.getUTCMonth() - 1);
     return d.toISOString().slice(0, 7);
   })();
-  const monthName = (ym: string) =>
-    new Date(`${ym}-01T12:00:00Z`).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
+  const monthName = (ym: string) => new Date(`${ym}-01T12:00:00Z`).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
   const attended = stats.history.filter((m) => m.status === "attended");
   const played: [string, number][] = [
     [t("This week"), attended.filter((m) => m.date >= thisWeek).length],
@@ -167,355 +112,309 @@ export function PlayerProfile({
     [monthName(today.slice(0, 7)), attended.filter((m) => m.date.startsWith(today.slice(0, 7))).length],
     [monthName(lastMonth), attended.filter((m) => m.date.startsWith(lastMonth)).length],
     [today.slice(0, 4), attended.filter((m) => m.date.startsWith(today.slice(0, 4))).length],
-    [t("All time"), stats.matchesPlayed],
   ];
-  const tabCount: Partial<Record<Tab, number>> = {
-    friends: friendCount,
-    awards: doneCount,
-    clubs: stats.memberships.length,
+  const meters: [string, number][] = [
+    [t("Attendance on time"), stats.attendancePct],
+    [t("Dues paid on time"), stats.paymentsPct],
+    [t("Weekend games"), pct(weekend, stats.matchesPlayed)],
+  ];
+  const games = stats.history.filter((m) => (gameFilter === "all" ? m.status !== "removed" : gameFilter === "played" ? m.status === "attended" : m.status === "upcoming"));
+
+  const share = async () => {
+    const url = `${window.location.origin}/players/${profile.username ?? profile.id}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: profile.full_name, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setShared(t("Profile link copied"));
+    } catch {
+      /* the share sheet was dismissed */
+    }
   };
 
-  const uploadCover = (file: File | undefined) => {
-    if (!file) return;
-    setCoverError(null);
-    startCover(async () => {
-      const fd = new FormData();
-      fd.append("cover", await shrinkImage(file, 2400));
-      const res = await updateCover(fd);
-      if (res.ok && res.url) {
-        setCoverUrl(res.url);
-        setStudio(false);
-        router.refresh();
-      } else {
-        setCoverError(res.error ?? t("Upload failed."));
-      }
-    });
-  };
-
-  const deleteCover = () => {
-    setCoverError(null);
-    startCover(async () => {
-      const res = await removeCover();
-      if (res.ok) {
-        setCoverUrl(null);
-        setStudio(false);
-        router.refresh();
-      } else {
-        setCoverError(res.error ?? t("Could not remove the cover."));
-      }
-    });
-  };
+  const avatar = (size: "lg" | "md") => (
+    <div className={cn("pk-pr__avatar", `is-${size}`)}>
+      <span className="pk-pr__face">
+        {profile.avatar_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={profile.avatar_url} alt="" />
+        ) : (
+          initials
+        )}
+      </span>
+      <AddStoryBadge className="pk-storyplus pk-pr__story" />
+    </div>
+  );
+  const rating = (
+    <span className="pk-pr__rating">
+      <Star className="h-4 w-4" fill="currentColor" aria-hidden />
+      {Number(profile.rating ?? 0).toFixed(1)}
+      <span className="sr-only"> {t("player rating")}</span>
+    </span>
+  );
+  const highlights = (
+    <HighlightsRow
+      stories={stories}
+      archive={archive}
+      always
+      extra={stats.memberships.slice(0, 3).map((m) => (
+        <Link key={m.groupId} href={`/groups/${m.groupId}`} className="pk-story">
+          <span className="pk-story__ring pk-pr__groupring">
+            <Users className="h-6 w-6" strokeWidth={1.6} aria-hidden />
+          </span>
+          <span className="pk-story__label">{m.title}</span>
+        </Link>
+      ))}
+    />
+  );
+  const TAB_ICON = { stats: LayoutGrid, games: PitchIcon, awards: Award } as const;
+  const tabs = (
+    <div className="pk-pr__tabs" role="tablist" aria-label={t("Profile sections")}>
+      {(
+        [
+          ["stats", t("Stats")],
+          ["games", t("Games")],
+          ["awards", t("Awards")],
+        ] as const
+      ).map(([key, label]) => {
+        const Icon = TAB_ICON[key];
+        return (
+          <button key={key} type="button" role="tab" aria-selected={tab === key} className={cn(tab === key && "is-on")} onClick={() => setTab(key)}>
+            <Icon className="h-[18px] w-[18px]" aria-hidden />
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
 
   return (
-    <PlayerShell
-      profile={profile}
-      duesOwed={stats.duesOwed}
-      notifCount={stats.notifCount}
-      friendRequests={stats.friendRequests}
-      title="My profile"
-    >
-      {/* ---- the cover, then the identity over its foot ---- */}
-      <section className={cn("pk-pro__cover", !coverUrl && "is-pitch")}>
-        {coverUrl && (
-          <span aria-hidden className="pk-pro__media">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={coverUrl} alt="" />
-          </span>
-        )}
-        {!coverUrl && (
-          <svg className="pk-pro__lines" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" aria-hidden>
-            <line x1="840" y1="-10" x2="840" y2="310" />
-            <circle cx="840" cy="150" r="96" />
-            <rect x="1080" y="40" width="140" height="220" />
-            <rect x="1150" y="100" width="70" height="100" />
-          </svg>
-        )}
-        <span aria-hidden className="pk-pro__scrim" />
-        <div className="pk-pro__top">
-          <div className="min-w-0">
-            <p className="pk-pro__eyebrow">{t("Player profile")}</p>
-            <DisplayTitle text={t("My profile")} className="pk-pro__title" />
-          </div>
-          <span className="pk-pro__tools">
-            <input
-              ref={coverInput}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => {
-                uploadCover(e.target.files?.[0]);
-                e.target.value = "";
-              }}
-            />
-            <button type="button" className="pk-pro__glass" onClick={() => setStudio(true)} aria-label={t("Change cover photo")}>
-              {coverBusy ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImagePlus className="h-5 w-5" />}
-            </button>
+    <PlayerShell profile={profile} duesOwed={stats.duesOwed} notifCount={stats.notifCount} friendRequests={stats.friendRequests} title="My profile">
+      <div className="pk-pr">
+        {/* Phone: the Instagram arrangement */}
+        <section className="pk-pr__phone" aria-label={t("Player")}>
+          <div className="pk-pr__bar">
+            <span className="pk-pr__handle">{handle}</span>
             <ChromeBell />
-          </span>
-        </div>
-      </section>
-
-      <section className="pk-pro__id" aria-label={t("Player")}>
-        <div className="pk-pro__who">
-          <span className="pk-pro__avatar">
-            {profile.avatar_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={profile.avatar_url} alt="" />
-            ) : (
-              initials
-            )}
-          </span>
-          <AddStoryBadge />
-          <span className="pk-pro__rating">
-            <Star className="h-3.5 w-3.5 fill-current" aria-hidden />
-            {profile.rating.toFixed(1)}
-            <span className="sr-only"> {t("player rating")}</span>
-          </span>
-        </div>
-        <div className="pk-pro__text">
-          <DisplayTitle as="p" text={profile.full_name} className="pk-pro__name" />
-          <p className="pk-pro__line">
-            <b>{handle}</b>
-            {stats.location && <span>{stats.location}</span>}
-            <span className="pk-pro__level">{skillLabel}</span>
-            <button type="button" className="pk-pro__friends" onClick={() => setTab("friends")}>
-              {t(friendCount === 1 ? "1 friend" : `${friendCount} friends`)}
-            </button>
-          </p>
-          {profile.bio?.trim() && <p className="pk-pro__bio">{profile.bio.trim()}</p>}
-          {coverError && <p className="pk-help pk-help--error">{coverError}</p>}
-        </div>
-        <button type="button" onClick={() => setEditing(true)} className="pk-btn pk-btn--primary pk-pro__edit">
-          {t("Edit profile")}
-        </button>
-      </section>
-
-      <section className="pk-pro__ledger" aria-label={t("Profile numbers")}>
-        <div>
-          <b>{stats.matchesPlayed}</b>
-          <small>{t("Matches played")}</small>
-        </div>
-        <div>
-          <b className="is-green">{stats.attendancePct}%</b>
-          <small>{t("On time")}</small>
-        </div>
-        <div>
-          <b>{stats.fieldsVisited}</b>
-          <small>{t("Fields played")}</small>
-        </div>
-        <div>
-          <b>{memberSince}</b>
-          <small>{t("Joined")}</small>
-        </div>
-      </section>
-
-      {studio && (
-        <CoverStudio
-          coverUrl={coverUrl}
-          busy={coverBusy}
-          onClose={() => setStudio(false)}
-          onPick={() => coverInput.current?.click()}
-          onSave={(file) => uploadCover(file)}
-          onDelete={deleteCover}
-        />
-      )}
-
-      {/* ---- the six tabs ---- */}
-      <div className="pk-pro__tabs" role="tablist" aria-label={t("Profile sections")}>
-        {TABS.map(([key, en]) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={tab === key}
-            className={cn(tab === key && "is-on")}
-            onClick={() => setTab(key)}
-          >
-            {t(en)}
-            {tabCount[key] != null && <span>{tabCount[key]}</span>}
-          </button>
-        ))}
-      </div>
-
-      {tab === "overview" && (
-        <>
-          <HighlightsRow stories={stories} archive={archive} />
-          <div className="pk-pro__grid">
-            <section className="pk-pro__cons" aria-labelledby="pro-cons">
-              <div className="pk-pro__conshead">
-                <span className="pk-pro__consicon">
-                  <Zap className="h-5 w-5" aria-hidden />
+            <Link href="/settings" aria-label={t("Settings")} className="pk-pr__ibtn">
+              <Menu className="h-5 w-5" aria-hidden />
+            </Link>
+          </div>
+          <div className="pk-pr__pmain">
+            {avatar("md")}
+            <div className="pk-pr__pinfo">
+              <h2>{profile.full_name}</h2>
+              <div className="pk-pr__pcounts">
+                <span>
+                  <b>{stats.matchesPlayed}</b>
+                  <small>{t(stats.matchesPlayed === 1 ? "match" : "matches")}</small>
                 </span>
-                <div>
-                  <DisplayTitle as="h3" id="pro-cons" text={t("Consistency")} className="pk-pro__h3" />
-                  <p>{t("What organizers see before they approve you")}</p>
-                </div>
+                <Link href="/network?view=friends">
+                  <b>{friendCount}</b>
+                  <small>{t(friendCount === 1 ? "friend" : "friends")}</small>
+                </Link>
+                <Link href="/groups">
+                  <b>{groupCount}</b>
+                  <small>{t(groupCount === 1 ? "group" : "groups")}</small>
+                </Link>
               </div>
-              {(
-                [
-                  [<Clock3 key="a" className="h-4 w-4" aria-hidden />, t("Attendance on time"), stats.attendancePct, true],
-                  [<Check key="b" className="h-4 w-4" aria-hidden />, t("Dues paid on time"), stats.paymentsPct, true],
-                  [<CalendarDays key="c" className="h-4 w-4" aria-hidden />, t("Weekend games"), weekendPct, stats.matchesPlayed > 0],
-                ] as [ReactNode, string, number, boolean][]
-              ).map(([icon, label, value, live]) => (
-                <div key={label} className="pk-pro__rate">
-                  <span className="pk-pro__ratelabel">
-                    {icon}
-                    {label}
+            </div>
+          </div>
+          <div className="pk-pr__pmeta">
+            <div>
+              {profile.username && <b>@{profile.username}</b>}
+              <span className="pk-pr__level">{skillLabel}</span>
+              {rating}
+            </div>
+            {profile.bio && <p>{profile.bio}</p>}
+          </div>
+          <div className="pk-pr__acts">
+            <Link href="/settings?section=profile" className="pk-kb pk-kb--soft pk-kb--sm pk-kb--noic pk-kb--nogo">
+              <span className="pk-kb__t">{t("Edit profile")}</span>
+            </Link>
+            <button type="button" onClick={share} className="pk-kb pk-kb--soft pk-kb--sm pk-kb--noic pk-kb--nogo">
+              <span className="pk-kb__t">{t("Share profile")}</span>
+            </button>
+            <Link href="/network" aria-label={t("Add a friend")} className="pk-pr__ibtn">
+              <UserPlus className="h-5 w-5" aria-hidden />
+            </Link>
+          </div>
+          {highlights}
+          {tabs}
+        </section>
+
+        {/* Desktop: the same, centred */}
+        <section className="pk-pr__desk" aria-label={t("Player")}>
+          <div className="pk-pr__head">
+            {avatar("lg")}
+            <div className="pk-pr__info">
+              <div className="pk-pr__line">
+                <h1>{handle}</h1>
+                <Link href="/settings" aria-label={t("Settings")} className="pk-pr__gear">
+                  <Settings className="h-[22px] w-[22px]" strokeWidth={1.8} aria-hidden />
+                </Link>
+              </div>
+              <div className="pk-pr__who">
+                <b>{profile.full_name}</b>
+                <span className="pk-pr__level">{skillLabel}</span>
+                {rating}
+              </div>
+              <div className="pk-pr__counts">
+                <span>
+                  <b>{stats.matchesPlayed}</b> {t(stats.matchesPlayed === 1 ? "match" : "matches")}
+                </span>
+                <Link href="/network?view=friends">
+                  <b>{friendCount}</b> {t(friendCount === 1 ? "friend" : "friends")}
+                </Link>
+                <Link href="/groups">
+                  <b>{groupCount}</b> {t(groupCount === 1 ? "group" : "groups")}
+                </Link>
+                <span>
+                  <b className="is-green">{stats.attendancePct}%</b> {t("on time")}
+                </span>
+              </div>
+              <p className="pk-pr__bio">
+                {profile.bio ? `${profile.bio} ` : ""}
+                {t(`Joined ${joined}.`)}
+              </p>
+            </div>
+          </div>
+          <div className="pk-pr__acts">
+            <Link href="/settings?section=profile" className="pk-kb pk-kb--soft pk-kb--sm pk-kb--noic pk-kb--nogo">
+              <span className="pk-kb__t">{t("Edit profile")}</span>
+            </Link>
+            <button type="button" onClick={share} className="pk-kb pk-kb--soft pk-kb--sm pk-kb--noic pk-kb--nogo">
+              <span className="pk-kb__t">{t("Share profile")}</span>
+            </button>
+          </div>
+          {highlights}
+          <div className="pk-pr__tabwrap">{tabs}</div>
+        </section>
+        <p className="sr-only" role="status">
+          {shared}
+        </p>
+
+        <div className="pk-pr__body">
+          {tab === "stats" && (
+            <section className="pk-pr__card" aria-labelledby="pr-rel">
+              <div>
+                <h3 id="pr-rel">{t("Reliability")}</h3>
+                <p className="pk-pr__sub">{t("What organizers see before they approve you")}</p>
+              </div>
+              {meters.map(([label, v]) => (
+                <div key={label} className="pk-pr__meter">
+                  <span>{label}</span>
+                  <span className="pk-pr__track" aria-hidden>
+                    <span style={{ width: `${v}%` }} />
                   </span>
-                  <b className={live ? undefined : "is-dim"}>{value}%</b>
-                  <span className="pk-pro__track">
-                    <span style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
-                  </span>
-                  {!live && <small>{t("Play one weekend match to start this score.")}</small>}
+                  <b className={cn(v === 0 && "is-zero")}>{v}%</b>
                 </div>
               ))}
-            </section>
-
-            <section className="pk-pro__card pk-pro__awards" aria-labelledby="pro-aw">
-              <div className="pk-pro__cardhead">
-                <DisplayTitle as="h3" id="pro-aw" text={t("Awards")} className="pk-pro__h3" />
-                <span className="pk-pro__note">{t(`${doneCount} of ${achievements.length} unlocked`)}</span>
-              </div>
-              <div className="pk-pro__medals">
-                {[...achievements].sort((x, y) => progress(y) - progress(x)).slice(0, 3).map((a) => (
-                  <div key={a.key} className={cn("pk-pro__medal", isDone(a) && "is-done")}>
-                    <span className="pk-pro__medalring">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={a.image} alt="" />
-                    </span>
-                    <b>{a.title[0]}</b>
-                    <span className={`pk-pill pk-pill--${isDone(a) ? "ok" : "muted"}`}>{a.count ?? `${a.current} ${t("of")} ${a.target}`}</span>
+              <div className="pk-pr__rule" />
+              <h3>{t("Games played")}</h3>
+              <div className="pk-pr__played">
+                {played.map(([label, n]) => (
+                  <div key={label}>
+                    <b>{n}</b>
+                    <small>{label}</small>
                   </div>
                 ))}
               </div>
-              <span className="pk-pro__track pk-pro__track--soft" aria-hidden>
-                <span style={{ width: `${pct(doneCount, achievements.length)}%` }} />
-              </span>
-              <button type="button" onClick={() => setTab("awards")} className="pk-btn pk-btn--secondary pk-btn--sm pk-pro__seeall">
-                {t(`See all ${achievements.length} awards`)}
-              </button>
             </section>
+          )}
 
-            <section className="pk-pro__card pk-pro__history" aria-labelledby="pro-mh">
-              <div className="pk-pro__cardhead">
-                <DisplayTitle as="h3" id="pro-mh" text={t("Match history")} className="pk-pro__h3" />
-                <div className="pk-pro__filters" role="group" aria-label={t("Filter matches")}>
-                  {(
-                    [
-                      ["all", t("All")],
-                      ["upcoming", t("Upcoming")],
-                      ["played", t("Played")],
-                      ["weekend", t("Weekend")],
-                    ] as [HistoryFilter, string][]
-                  ).map(([key, label]) => (
-                    <button key={key} type="button" aria-pressed={historyFilter === key} onClick={() => setHistoryFilter(key)}>
-                      {label}
-                    </button>
-                  ))}
-                </div>
+          {tab === "games" && (
+            <section className="pk-pr__card" aria-label={t("Games")}>
+              <div role="group" aria-label={t("Filter games")} className="pk-pr__filters">
+                {(
+                  [
+                    ["all", t("All"), stats.history.filter((m) => m.status !== "removed").length],
+                    ["played", t("Played"), attended.length],
+                    ["upcoming", t("Upcoming"), stats.history.filter((m) => m.status === "upcoming").length],
+                  ] as const
+                ).map(([key, label, n]) => (
+                  <button key={key} type="button" aria-pressed={gameFilter === key} className={cn("pk-nchip", gameFilter === key && "is-on")} onClick={() => setGameFilter(key)}>
+                    {label} <span>{n}</span>
+                  </button>
+                ))}
               </div>
-              <p className="pk-pro__note">
-                {historyFilter === "all"
-                  ? t(`${stats.history.length} game${stats.history.length === 1 ? "" : "s"} on record`)
-                  : t(`1 filter active, ${historyShown.length} game${historyShown.length === 1 ? "" : "s"} shown`)}
-              </p>
-              {historyShown.length > 0 ? (
-                <div className="pk-mt-hist">
-                  <MatchRows rows={historyShown.slice(0, 6)} />
+              {games.length === 0 ? (
+                <div className="pk-pr__empty">
+                  <p>{gameFilter === "upcoming" ? t("No games coming up") : t("No games played yet")}</p>
+                  <p>{t("Book a field or join a group, and every match you play lands here.")}</p>
+                  <Link href="/fields" className="pk-kb pk-kb--primary pk-kb--sm">
+                    <span className="pk-kb__ic">
+                      <CalendarDays className="h-4 w-4" aria-hidden />
+                    </span>
+                    <span className="pk-kb__t">{t("Find a field")}</span>
+                    <span className="pk-kb__go">
+                      <ChevronRight className="h-4 w-4" aria-hidden />
+                    </span>
+                  </Link>
                 </div>
               ) : (
-                <div className="pk-pro__empty">
-                  <span className="pk-pro__emptyicon">
-                    <Trophy className="h-6 w-6" aria-hidden />
-                  </span>
-                  <b>{t("No games on record yet")}</b>
-                  <p>{t("Book a field or join a group, and every match you play lands here with the pitch, the time and who played.")}</p>
-                  <Link href="/fields" className="pk-btn pk-btn--secondary pk-btn--sm">
-                    {t("Browse fields")}
-                  </Link>
+                <div className="pk-pl__later">
+                  {games.map((m) => (
+                    <Link key={m.id} href={`/groups/${m.groupId}?tab=matches`} className="pk-pl__lmatch">
+                      <span className="pk-pl__datetile">
+                        <small>{new Date(`${m.date}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" })}</small>
+                        <b>{Number(m.date.slice(8, 10))}</b>
+                      </span>
+                      <span className="pk-pl__lmtext">
+                        <b>{m.title}</b>
+                        <span>
+                          {m.start.slice(0, 5)}, {m.fieldName}, {m.subCity}
+                        </span>
+                      </span>
+                      <span className="pk-pl__lmend">{m.status === "upcoming" ? t("Upcoming") : t("Played")}</span>
+                    </Link>
+                  ))}
                 </div>
               )}
             </section>
-          </div>
-        </>
-      )}
+          )}
 
-      {tab === "awards" && (
-        <AwardsCard list={achievements} open={awardsOpen} onToggle={() => setAwardsOpen((v) => !v)} />
-      )}
-
-      {tab === "games" && (
-        <GamesCard history={stats.history} filter={gameFilter} onFilter={setGameFilter} />
-      )}
-
-      {tab === "stats" && (
-        <section className="pk-pro__card" aria-labelledby="pro-played">
-          <DisplayTitle as="h3" id="pro-played" text={t("Games played")} className="pk-pro__h3" />
-          <div className="pk-pro__played">
-            {played.map(([label, n]) => (
-              <div key={label}>
-                <b>{n}</b>
-                <small>{label}</small>
+          {tab === "awards" && (
+            <section className="pk-pr__card" aria-label={t("All awards")}>
+              <h3>
+                {t("Awards")} <span className="pk-pr__count">{t(`${unlocked.length} of ${achievements.length} unlocked`)}</span>
+              </h3>
+              <div className="pk-pr__awards">
+                {unlocked.map((a) => (
+                  <div key={a.key} className="pk-pr__award">
+                    <span className="pk-pr__awardchip" aria-hidden>
+                      <Award className="h-5 w-5" />
+                    </span>
+                    <span>
+                      <b>{t(a.title[0])}</b>
+                      <small className="is-ok">{t("Unlocked")}</small>
+                    </span>
+                  </div>
+                ))}
+                {achievements
+                  .filter((a) => !isDone(a))
+                  .map((a) => (
+                    <div key={a.key} className="pk-pr__award is-locked">
+                      <span className="pk-pr__awardchip" aria-hidden>
+                        <Lock className="h-[18px] w-[18px]" />
+                      </span>
+                      <span>
+                        <b>{t("Locked award")}</b>
+                        <small>{t("Keep playing to reveal it")}</small>
+                      </span>
+                    </div>
+                  ))}
               </div>
-            ))}
-          </div>
-        </section>
-      )}
-      {tab === "stats" && (
-        <div className="pk-grid pk-grid--stats">
-          <RecordCard stats={stats} />
-          <PaymentsCard rows={stats.transactions} />
-          <ConsistencyCard stats={stats} />
+            </section>
+          )}
         </div>
-      )}
-
-      {tab === "friends" && (
-        <section className="pk-card">
-          <div className="pk-pf__friends-head">
-            <div>
-              <p className="pk-pf__friends-n">{t(friendCount === 1 ? "1 friend" : `${friendCount} friends`)}</p>
-              <p className="pk-pf__friends-sub">
-                {friends.incoming.length > 0
-                  ? t(friends.incoming.length === 1 ? "1 request waiting on you" : `${friends.incoming.length} requests waiting on you`)
-                  : friends.outgoing.length > 0
-                    ? t(friends.outgoing.length === 1 ? "1 request sent" : `${friends.outgoing.length} requests sent`)
-                    : t("Find players by name or @username")}
-              </p>
-            </div>
-            <Link href="/network?view=friends" className="pk-btn pk-btn--primary pk-btn--sm">
-              {t("Open Friends")} <span aria-hidden>→</span>
-            </Link>
-          </div>
-          {friends.incoming.length > 0 && (
-            <div className="pk-friends">
-              {friends.incoming.map(({ friendship, player }) => (
-                <FriendRow key={friendship.id} player={player}>
-                  <FriendButton otherId={player.id} state="incoming" friendshipId={friendship.id} />
-                </FriendRow>
-              ))}
-            </div>
-          )}
-          {friends.friends.length > 0 && (
-            <div className="pk-friends">
-              {friends.friends.slice(0, 5).map(({ friendship, player }) => (
-                <FriendRow key={friendship.id} player={player}>
-                  <MessageButton otherId={player.id} className="pk-btn pk-btn--secondary pk-btn--sm" />
-                </FriendRow>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-
-      {tab === "clubs" && <ClubsCard stats={stats} />}
-
-      {editing && <EditProfileModal profile={profile} onClose={() => setEditing(false)} />}
+      </div>
     </PlayerShell>
   );
 }
 
-/** One measured bar: a tinted chip, the fill, its label and the value. */
 export function RateRow({
   icon,
   label,
@@ -895,234 +794,6 @@ export function GamesCard({
               </Link>
             </>
           )}
-        </div>
-      )}
-    </section>
-  );
-}
-
-function PaymentsCard({ rows }: { rows: TransactionRow[] }) {
-  const { lang, t } = useLanguage();
-  const [kind, setKind] = useState<"all" | TransactionRow["kind"]>("all");
-  const shown = kind === "all" ? rows : rows.filter((r) => r.kind === kind);
-  const paid = rows.filter((r) => r.status === "paid").reduce((n, r) => n + r.amount, 0);
-  const owed = rows.filter((r) => r.status === "unpaid").reduce((n, r) => n + r.amount, 0);
-  const month = (iso: string) =>
-    new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", {
-      month: "short",
-      year: "numeric",
-      timeZone: "UTC",
-    });
-  const badge = (status: TransactionRow["status"]) =>
-    status === "paid" ? (
-      <span className="pk-badge pk-badge--success">{t("Paid")}</span>
-    ) : status === "unpaid" ? (
-      <span className="pk-badge pk-badge--warning">{t("Unpaid")}</span>
-    ) : status === "partially_paid" ? (
-      <span className="pk-badge pk-badge--warning">{t("Part paid")}</span>
-    ) : status === "cancelled" ? (
-      <span className="pk-badge pk-badge--muted">{t("Cancelled")}</span>
-    ) : status === "refunded" ? (
-      <span className="pk-badge pk-badge--muted">{t("Refunded")}</span>
-    ) : (
-      <span className="pk-badge pk-badge--muted">{t("Waived")}</span>
-    );
-  const filters: [typeof kind, string][] = [
-    ["all", t("All")],
-    ["dues", t("Dues")],
-    ["booking", t("Bookings")],
-  ];
-  return (
-    <section className="pk-card">
-      <div className="pk-card__head" style={{ marginBottom: "0.75rem" }}>
-        <span className="pk-card__icon">
-          <Wallet className="h-3.5 w-3.5" />
-        </span>
-        <div>
-          <h2 className="pk-card__title">{t("Payments and transactions")}</h2>
-          <p className="pk-card__desc">{t("Your dues and bookings. Only you and Kuas Meda admins see this.")}</p>
-        </div>
-      </div>
-      <div className="pk-pay__totals">
-        <div>
-          <small>{t("Paid")}</small>
-          <b>{formatBirr(paid)}</b>
-        </div>
-        <div className={owed > 0 ? "is-owed" : undefined}>
-          <small>{t("Still owed")}</small>
-          <b>{formatBirr(owed)}</b>
-        </div>
-      </div>
-      {rows.length > 0 && (
-        <div className="pk-fb__chips pk-pay__filters" role="group" aria-label={t("Show")}>
-          {filters.map(([key, label]) => (
-            <button key={key} type="button" className={cn("pk-fb__chip", kind === key && "is-on")} aria-pressed={kind === key} onClick={() => setKind(key)}>
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
-      {shown.length ? (
-        <div className="pk-table--pay">
-          <div className="pk-table__head">
-            <span>{t("Date")}</span>
-            <span>{t("What")}</span>
-            <span>{t("Amount")}</span>
-            <span className="text-right">{t("Status")}</span>
-          </div>
-          {shown.map((r, i) => (
-            <div key={r.id} className="pk-table__row pk-table__row--live" style={{ animationDelay: `${Math.min(i, 8) * 0.06}s` }}>
-              <span>{dateLabel(r.date, lang)}</span>
-              <span className="pk-pay__what">
-                {r.title}
-                <small>
-                  {r.kind === "dues"
-                    ? t(`Monthly dues · ${month(r.period)}`)
-                    : t(`Booking · ${dateLabel(r.period, lang)}${r.time ? ` ${r.time}` : ""}`)}
-                </small>
-              </span>
-              <span>{formatBirr(r.amount)}</span>
-              <span className="text-right">{badge(r.status)}</span>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="pk-empty pk-empty--soft">
-          <p>{rows.length ? t("Nothing of this kind yet.") : t("No payments yet. Dues and bookings show here.")}</p>
-        </div>
-      )}
-    </section>
-  );
-}
-
-function ConsistencyCard({ stats }: { stats: PlayerStats }) {
-  const { t } = useLanguage();
-  const streak = weeklyStreak(stats.history, todayInAddis());
-  const onTime = Math.round((stats.matchesPlayed * stats.attendancePct) / 100);
-  const missed = stats.history.filter((m) => m.status === "removed").length;
-  return (
-    <section className="pk-card">
-      <div className="pk-card__head" style={{ marginBottom: "0.5rem" }}>
-        <span className="pk-card__iconbig pk-card__iconbig--emerald">
-          <Zap className="h-5 w-5" />
-        </span>
-        <h2 className="pk-card__title">{t("Consistency")}</h2>
-      </div>
-      <div className="pk-rates pk-rates--card">
-        <RateRow
-          icon={<Clock3 className="h-[15px] w-[15px]" />}
-          label={t("Attendance on time")}
-          value={`${stats.attendancePct}%`}
-          width={stats.attendancePct}
-          color="#16a34a"
-          tint="rgba(22, 163, 74, 0.13)"
-          delay={0.1}
-        />
-        <RateRow
-          icon={<Zap className="h-[15px] w-[15px]" />}
-          label={t("Weekly streak")}
-          value={t(`${streak} weeks`)}
-          width={Math.min(100, streak * 25)}
-          color="#34d399"
-          tint="rgba(52, 211, 153, 0.13)"
-          delay={0.19}
-        />
-        <RateRow
-          icon={<Check className="h-[15px] w-[15px]" />}
-          label={t("On time arrivals")}
-          value={t(`${onTime} of ${stats.matchesPlayed}`)}
-          width={stats.attendancePct}
-          color="#60a5fa"
-          tint="rgba(96, 165, 250, 0.13)"
-          delay={0.28}
-        />
-        <RateRow
-          icon={<X className="h-[15px] w-[15px]" />}
-          label={t("Missed games")}
-          value={String(missed)}
-          width={pct(missed, stats.history.length)}
-          color="#fbbf24"
-          tint="rgba(251, 191, 36, 0.13)"
-          delay={0.37}
-        />
-        <RateRow
-          icon={<Coins className="h-[15px] w-[15px]" />}
-          label={t("Dues paid to date")}
-          value={formatBirr(stats.totalSpent)}
-          width={100}
-          color="#059669"
-          tint="rgba(5, 150, 105, 0.13)"
-          delay={0.46}
-        />
-      </div>
-    </section>
-  );
-}
-
-function ClubsCard({ stats }: { stats: PlayerStats }) {
-  const { lang, t } = useLanguage();
-  const fields = fieldsPlayed(stats.history);
-  return (
-    <section className="pk-card">
-      <h2 className="pk-subtitle">{t("Your groups")}</h2>
-      {stats.memberships.length ? (
-        <div className="pk-clubs">
-          {stats.memberships.map((g) => (
-            <Link key={g.groupId} href={`/groups/${g.groupId}`} className="pk-club">
-              <span className="pk-club__icon">
-                <Users className="h-4 w-4" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="pk-club__name">{g.title}</p>
-                <p className="pk-club__meta">
-                  {t(`${g.players} players`)} · {g.fieldName} · {g.subCity}
-                </p>
-              </div>
-              <span className="pk-badge pk-badge--muted">
-                {g.captain ? t("Owner") : t("Member")}
-              </span>
-            </Link>
-          ))}
-        </div>
-      ) : (
-        <div className="pk-empty">
-          <p className="pk-empty__title">{t("No groups yet")}</p>
-          <p className="pk-empty__sub">{t("Join a group to see it here.")}</p>
-          <Link href="/groups" className="pk-btn pk-btn--primary pk-btn--sm">
-            {t("Find groups")}
-          </Link>
-        </div>
-      )}
-
-      <h2 className="pk-subtitle">{t("Fields you play")}</h2>
-      {fields.length ? (
-        <div className="pk-pitches">
-          {fields.map((f, i) => (
-            <Link key={f.fieldId} href={`/fields/${f.fieldId}`} className="pk-pitch" style={{ animationDelay: `${0.1 + i * 0.09}s` }}>
-              <div className="pk-pitch__art">
-                {stats.fieldCovers[f.fieldId] && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={stats.fieldCovers[f.fieldId]} alt="" />
-                )}
-                <span className="pk-pitch__visits">{t(`${f.visits} visits`)}</span>
-                <div className="pk-pitch__caption">
-                  <p>{f.name}</p>
-                  <p>
-                    <MapPin className="h-[11px] w-[11px]" />
-                    {t(`${f.subCity} sub city`)}
-                  </p>
-                </div>
-              </div>
-              <div className="pk-pitch__foot">
-                <span>{f.groups.join(" · ")}</span>
-                <span>{t(`Last: ${dateLabel(f.last, lang)}`)}</span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      ) : (
-        <div className="pk-empty pk-empty--soft">
-          <p>{t("Join a group to see it here.")}</p>
         </div>
       )}
     </section>

@@ -15,7 +15,6 @@ export default async function ProfilePage({
   // The console's settings gear links here with ?edit=1, so the dialog is
   // already up by the time the page paints.
   const { edit, tab } = await searchParams;
-  const openEditor = edit === "1";
 
   // Admins have their own profile inside the console. Sending them there
   // keeps the console chrome on screen instead of dropping them back to the
@@ -31,6 +30,8 @@ export default async function ProfilePage({
   // Players get the console profile (banner, stats, stories, history);
   // operators keep the plain form.
   if (profile.role === "player") {
+    // The profile is edited on Settings now; the old ?edit=1 links land there.
+    if (edit === "1") redirect("/settings?section=profile");
     const [stats, friends] = await Promise.all([
       getPlayerStats(user.id, profile.created_at),
       getFriendships(user.id),
@@ -42,8 +43,7 @@ export default async function ProfilePage({
         archive={archive}
         stats={stats}
         friends={friends}
-        openEditor={openEditor}
-        initialTab={tab === "friends" ? "friends" : undefined}
+        initialTab={tab === "games" || tab === "awards" ? tab : "stats"}
       />
     );
   }

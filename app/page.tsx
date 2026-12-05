@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { LandingApp } from "@/components/landing-app";
 import { LandingEntry } from "@/components/landing-entry";
 import { LandingHero } from "@/components/landing-hero";
-import { LandingPromises } from "@/components/landing-promises";
 import { LandingQueue } from "@/components/landing-queue";
 import { LandingReady } from "@/components/landing-ready";
 import styles from "@/components/landing.module.css";
@@ -57,7 +56,6 @@ export default async function HomePage() {
         <LandingHero />
         <LandingEntry fields={fields} />
         <LandingQueue fields={fields} />
-        <LandingPromises />
         <LandingApp field={phoneField} />
         <LandingReady fields={fields} />
       </main>

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 import { nearestSubCity, SUB_CITY_CENTERS } from "@/lib/map-link";
+import { PLACES, placeAt, searchAreas } from "@/lib/locations";
 import { cn } from "@/lib/utils";
 import { SUB_CITIES } from "@/types/database";
 
@@ -210,7 +211,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     const coords = `${fix.lat.toFixed(5)}, ${fix.lng.toFixed(5)}`;
     const timer = window.setTimeout(async () => {
       lookup.current = Date.now();
-      let next: Address = { spot: coords, district: "", line: "" };
+      let next: Address = { spot: t("Your location"), district: "", line: coords };
       try {
         const r = await fetch(
           `${NOMINATIM}/reverse?lat=${fix.lat}&lon=${fix.lng}&format=json&zoom=18&accept-language=en`,
@@ -232,17 +233,32 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     };
   }, [fix]);
 
+  // Our own neighbourhood list names the spot first ("Ayat, Lemi Kura"), by the real sub city boundary.
+  const [known, setKnown] = useState<{ subCity: string; area: string } | null>(null);
+  useEffect(() => {
+    if (!fix) return setKnown(null);
+    let cancelled = false;
+    placeAt({ lat: fix.lat, lng: fix.lng })
+      .then((r) => !cancelled && setKnown(r.subCity ? { subCity: r.subCity.name, area: r.area?.name ?? "" } : null))
+      .catch(() => !cancelled && setKnown(null));
+    return () => {
+      cancelled = true;
+    };
+  }, [fix]);
+
   const live = fix && (geo === "found" || geo === "locating") ? fix : null;
   // Location off or failed: the saved place stands in.
   const fallback = place ?? (geo === "denied" || geo === "failed" ? saved : null);
   const point = live ?? fallback;
-  const area = live ? (address ? areaFor(address.district, live) : "") : fallback?.area ?? "";
-  const finding = (geo === "locating" && !fix && !fallback) || Boolean(live && !address);
+  const area = live ? known?.subCity || (address ? areaFor(address.district, live) : "") : fallback?.area ?? "";
+  const finding = (geo === "locating" && !fix && !fallback) || Boolean(live && !address && !known?.area);
   const rough = live != null && live.accuracy > 500;
 
   const label = finding
     ? t("Finding you")
-    : live && address
+    : live && known?.area
+      ? join(known.area, known.subCity)
+      : live && address
       ? join(address.spot, address.district)
       : fallback
         ? join(fallback.name, fallback.area)
@@ -412,6 +428,7 @@ export function LocationSheet() {
   const line = finding ? "" : live && address ? address.line : place ? place.line || join(place.area, city) : city;
   const q = query.trim().toLowerCase();
   const areas = SUB_CITY_CENTERS.filter(([s]) => !q || s.toLowerCase().includes(q));
+  const hoods = q ? searchAreas(q, 6).filter((a) => a.lat != null && a.lng != null) : [];
 
   const share = async () => {
     const url = `https://maps.google.com/?q=${encodeURIComponent(mapQuery)}`;
@@ -616,6 +633,25 @@ export function LocationSheet() {
                   </span>
                 </button>
               )}
+              {hoods.length > 0 && <p className="pk-loc__label">{t("Neighbourhoods")}</p>}
+              {hoods.map((a) => {
+                const sub = PLACES.subCities.find((x) => x.id === a.subCity)?.name ?? "";
+                return (
+                  <button
+                    key={a.id}
+                    type="button"
+                    onClick={() => pick({ lat: a.lat!, lng: a.lng!, name: a.name, area: sub, line: city })}
+                    className="pk-loc__row pk-loc__row--place"
+                  >
+                    <MapPin className="h-[18px] w-[18px]" />
+                    <span>
+                      <b>{a.name}</b>
+                      <small>{t(`${sub}, Addis Ababa`)}</small>
+                    </span>
+                    {point && <span className="pk-loc__dist">{fmtKm(kmTo(point, a.lat!, a.lng!))}</span>}
+                  </button>
+                );
+              })}
               {results && results.length > 0 && <p className="pk-loc__label">{t("Places")}</p>}
               {results?.map((r) => (
                 <button key={`${r.lat},${r.lng}`} type="button" onClick={() => pick(r)} className="pk-loc__row pk-loc__row--place">

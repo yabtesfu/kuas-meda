@@ -1,0 +1,814 @@
+[
+  {
+    "id": "ayat",
+    "kind": "evidence_split",
+    "name": "Ayat",
+    "inputSubcities": [
+      "lemi-kura"
+    ],
+    "assignedSubcity": "lemi-kura",
+    "details": "Kept at OSM node 7074332304 \"Ayat\"; OSM node 627616291 (place=suburb) \"አያት\" at 9.03457, 38.84606 lies in Yeka, 3698 m away."
+  },
+  {
+    "id": "bole-lemi",
+    "kind": "weak_evidence_elsewhere",
+    "name": "Bole Lemi",
+    "inputSubcities": [
+      "lemi-kura"
+    ],
+    "details": "OSM node 7098810333 (public_transport=platform) \"Bole Lemi\" at 8.95853, 38.83529 (Bole)."
+  },
+  {
+    "id": "goro",
+    "kind": "listed_twice_settled",
+    "name": "Goro",
+    "inputSubcities": [
+      "lemi-kura",
+      "bole"
+    ],
+    "assignedSubcity": "lemi-kura",
+    "details": "OSM node 6303102985 (amenity=place_of_worship) \"አንቢያእ መስጅድ (ጎሮ)\" falls in Lemi Kura."
+  },
+  {
+    "id": "megenagna",
+    "kind": "boundary_conflict",
+    "name": "Megenagna",
+    "inputSubcities": [
+      "yeka"
+    ],
+    "assignedSubcity": "yeka",
+    "details": "21 m from the Bole line"
+  },
+  {
+    "id": "gurd-shola",
+    "kind": "boundary_conflict",
+    "name": "Gurd Shola",
+    "inputSubcities": [
+      "yeka"
+    ],
+    "assignedSubcity": "yeka",
+    "details": "136 m from the Bole line"
+  },
+  {
+    "id": "kebena",
+    "kind": "subcity_reassigned",
+    "name": "Kebena",
+    "inputSubcities": [
+      "yeka"
+    ],
+    "assignedSubcity": "arada",
+    "details": "OSM node 4938997251 (place=neighbourhood) \"ቀበና\" at 9.0349, 38.7786 falls in Arada."
+  },
+  {
+    "id": "kebena",
+    "kind": "boundary_conflict",
+    "name": "Kebena",
+    "inputSubcities": [
+      "yeka"
+    ],
+    "assignedSubcity": "arada",
+    "details": "17 m from the Yeka line"
+  },
+  {
+    "id": "shola",
+    "kind": "evidence_split",
+    "name": "Shola",
+    "inputSubcities": [
+      "yeka"
+    ],
+    "assignedSubcity": "yeka",
+    "details": "Kept at OSM node 4275702489 (amenity=place_of_worship) \"ሱመያ መስጊድ (ሾላ)\"; OSM node 622357182 (place=neighbourhood) \"ሾላ\" at 9.04826, 38.74635 lies in Arada, 5749 m away."
+  },
+  {
+    "id": "hayahulet",
+    "kind": "listed_twice_settled",
+    "name": "Hayahulet",
+    "inputSubcities": [
+      "yeka",
+      "bole"
+    ],
+    "assignedSubcity": "bole",
+    "details": "OSM node 8293074518 (tourism=apartment) \"ጎላጉል ህንጻ (ሃያሁለት)\" falls in Bole."
+  },
+  {
+    "id": "hayahulet",
+    "kind": "boundary_conflict",
+    "name": "Hayahulet",
+    "inputSubcities": [
+      "yeka",
+      "bole"
+    ],
+    "assignedSubcity": "bole",
+    "details": "15 m from the Yeka line"
+  },
+  {
+    "id": "aware",
+    "kind": "boundary_conflict",
+    "name": "Aware",
+    "inputSubcities": [
+      "yeka"
+    ],
+    "assignedSubcity": "yeka",
+    "details": "7 m from the Arada line"
+  },
+  {
+    "id": "salite-mehret",
+    "kind": "listed_twice_settled",
+    "name": "Salite Mehret",
+    "inputSubcities": [
+      "yeka",
+      "bole"
+    ],
+    "assignedSubcity": "yeka",
+    "details": "OSM node 11897318468 \"sealite mhret\" falls in Yeka."
+  },
+  {
+    "id": "salite-mehret",
+    "kind": "boundary_conflict",
+    "name": "Salite Mehret",
+    "inputSubcities": [
+      "yeka",
+      "bole"
+    ],
+    "assignedSubcity": "yeka",
+    "details": "8 m from the Bole line"
+  },
+  {
+    "id": "yerer-ber",
+    "kind": "weak_evidence_elsewhere",
+    "name": "Yerer Ber",
+    "inputSubcities": [
+      "bole"
+    ],
+    "details": "OSM node 6726169198 \"111090\" at 8.99518, 38.82653 (Lemi Kura)."
+  },
+  {
+    "id": "haile-gebreselassie-avenue",
+    "kind": "boundary_conflict",
+    "name": "Haile Gebreselassie Avenue",
+    "inputSubcities": [
+      "bole"
+    ],
+    "assignedSubcity": "bole",
+    "details": "3 m from the Yeka line"
+  },
+  {
+    "id": "gewasa",
+    "kind": "weak_evidence_elsewhere",
+    "name": "Gewasa",
+    "inputSubcities": [
+      "bole"
+    ],
+    "details": "OSM node 1150887973 (place=neighbourhood) \"ገዋሳ\" at 9.01667, 38.9 (Lemi Kura)."
+  },
+  {
+    "id": "selam-sefer",
+    "kind": "subcity_reassigned",
+    "name": "Selam Sefer",
+    "inputSubcities": [
+      "bole"
+    ],
+    "assignedSubcity": "lemi-kura",
+    "details": "OSM way 1354611483 (place=suburb) \"Selam Sefer | ሰላም ሰፈር\" at 9.0125, 38.83177 falls in Lemi Kura."
+  },
+  {
+    "id": "kazanchis-menaheria",
+    "kind": "boundary_conflict",
+    "name": "Kazanchis Menaheria",
+    "inputSubcities": [
+      "kirkos"
+    ],
+    "assignedSubcity": "kirkos",
+    "details": "95 m from the Yeka line"
+  },
+  {
+    "id": "gotera",
+    "kind": "boundary_conflict",
+    "name": "Gotera",
+    "inputSubcities": [
+      "kirkos"
+    ],
+    "assignedSubcity": "kirkos",
+    "details": "82 m from the Nifas Silk-Lafto line"
+  },
+  {
+    "id": "beherawi",
+    "kind": "boundary_conflict",
+    "name": "Beherawi",
+    "inputSubcities": [
+      "kirkos"
+    ],
+    "assignedSubcity": "kirkos",
+    "details": "39 m from the Lideta line"
+  },
+  {
+    "id": "national-theatre",
+    "kind": "boundary_conflict",
+    "name": "National Theatre",
+    "inputSubcities": [
+      "kirkos"
+    ],
+    "assignedSubcity": "kirkos",
+    "details": "50 m from the Lideta line"
+  },
+  {
+    "id": "urael",
+    "kind": "subcity_reassigned",
+    "name": "Urael",
+    "inputSubcities": [
+      "kirkos"
+    ],
+    "assignedSubcity": "bole",
+    "details": "OSM node 704330178 (place=suburb) \"ኡራኤል Urael\" at 9.01094, 38.77501 falls in Bole."
+  },
+  {
+    "id": "urael",
+    "kind": "boundary_conflict",
+    "name": "Urael",
+    "inputSubcities": [
+      "kirkos"
+    ],
+    "assignedSubcity": "bole",
+    "details": "11 m from the Kirkos line"
+  },
+  {
+    "id": "mekanisa-kore",
+    "kind": "weak_evidence_elsewhere",
+    "name": "Mekanisa Kore",
+    "inputSubcities": [
+      "nifas-silk-lafto"
+    ],
+    "details": "OSM node 11379983378 (public_transport=platform) \"Mekanisa Kore\" at 8.98045, 38.71498 (Kolfe Keranio)."
+  },
+  {
+    "id": "jemo-2",
+    "kind": "listed_twice_settled",
+    "name": "Jemo 2",
+    "inputSubcities": [
+      "nifas-silk-lafto",
+      "kolfe-keranio"
+    ],
+    "assignedSubcity": "kolfe-keranio",
+    "details": "OSM way 200421044 (landuse=residential) \"Jemo-2\" falls in Kolfe Keranio."
+  },
+  {
+    "id": "jemo-2",
+    "kind": "boundary_conflict",
+    "name": "Jemo 2",
+    "inputSubcities": [
+      "nifas-silk-lafto",
+      "kolfe-keranio"
+    ],
+    "assignedSubcity": "kolfe-keranio",
+    "details": "its OSM outline lies 49% in Nifas Silk-Lafto"
+  },
+  {
+    "id": "hana-mariam",
+    "kind": "evidence_split",
+    "name": "Hana Mariam",
+    "inputSubcities": [
+      "nifas-silk-lafto"
+    ],
+    "assignedSubcity": "nifas-silk-lafto",
+    "details": "Kept at OSM node 6046894886 (tourism=viewpoint) \"ሃና ማርያም\"; OSM way 43443230 (amenity=place_of_worship) \"ሀና ማርያም ቤተክርስቲያን\" at 9.04306, 38.83165 lies in Yeka, 15294 m away."
+  },
+  {
+    "id": "kera",
+    "kind": "listed_twice_settled",
+    "name": "Kera",
+    "inputSubcities": [
+      "nifas-silk-lafto",
+      "lideta"
+    ],
+    "assignedSubcity": "nifas-silk-lafto",
+    "details": "OSM node 622357008 (place=suburb) \"ቄራ\" falls in Nifas Silk-Lafto."
+  },
+  {
+    "id": "kera",
+    "kind": "boundary_conflict",
+    "name": "Kera",
+    "inputSubcities": [
+      "nifas-silk-lafto",
+      "lideta"
+    ],
+    "assignedSubcity": "nifas-silk-lafto",
+    "details": "5 m from the Kirkos line"
+  },
+  {
+    "id": "old-airport",
+    "kind": "weak_evidence_elsewhere",
+    "name": "Old Airport",
+    "inputSubcities": [
+      "nifas-silk-lafto"
+    ],
+    "details": "OSM node 6295238894 (amenity=pharmacy) \"ኦልድ ኤርፖርት / አስቴር ፋርማሲ\" at 9.00517, 38.76856 (Kirkos)."
+  },
+  {
+    "id": "saris",
+    "kind": "listed_twice_settled",
+    "name": "Saris",
+    "inputSubcities": [
+      "nifas-silk-lafto",
+      "akaky-kaliti"
+    ],
+    "assignedSubcity": "akaky-kaliti",
+    "details": "OSM node 622356997 (place=suburb) \"ሳሪስ / Saris\" falls in Akaky Kaliti."
+  },
+  {
+    "id": "saris",
+    "kind": "boundary_conflict",
+    "name": "Saris",
+    "inputSubcities": [
+      "nifas-silk-lafto",
+      "akaky-kaliti"
+    ],
+    "assignedSubcity": "akaky-kaliti",
+    "details": "12 m from the Nifas Silk-Lafto line"
+  },
+  {
+    "id": "kolfe",
+    "kind": "weak_evidence_elsewhere",
+    "name": "Kolfe",
+    "inputSubcities": [
+      "kolfe-keranio"
+    ],
+    "details": "OSM node 7041071607 (public_transport=platform) \"Kolfe\" at 9.03704, 38.71738 (Addis Ketema)."
+  },
+  {
+    "id": "kolfe-keraniyo",
+    "kind": "subcity_reassigned",
+    "name": "Kolfe Keraniyo",
+    "inputSubcities": [
+      "kolfe-keranio"
+    ],
+    "assignedSubcity": "lideta",
+    "details": "OSM node 622357046 (place=suburb) \"ኮልፌ ቀራኒዮ\" at 9.01643, 38.7172 falls in Lideta."
+  },
+  {
+    "id": "asko",
+    "kind": "listed_twice_settled",
+    "name": "Asko",
+    "inputSubcities": [
+      "kolfe-keranio",
+      "gulele"
+    ],
+    "assignedSubcity": "kolfe-keranio",
+    "details": "OSM node 622357226 (place=neighbourhood) \"አስኮ አካባቢ\" falls in Kolfe Keranio."
+  },
+  {
+    "id": "tor-hailoch",
+    "kind": "listed_twice_settled",
+    "name": "Tor Hailoch",
+    "inputSubcities": [
+      "kolfe-keranio",
+      "lideta"
+    ],
+    "assignedSubcity": "lideta",
+    "details": "OSM node 622357052 (place=suburb) \"ጦር ሃይሎች\" falls in Lideta."
+  },
+  {
+    "id": null,
+    "kind": "boundary_conflict",
+    "name": "Total",
+    "inputSubcities": [
+      "kolfe-keranio"
+    ],
+    "assignedSubcity": "kolfe-keranio",
+    "details": "38 m from the Nifas Silk-Lafto line"
+  },
+  {
+    "id": "sost-kuter-mazoria",
+    "kind": "boundary_conflict",
+    "name": "Sost Kuter Mazoria",
+    "inputSubcities": [
+      "kolfe-keranio"
+    ],
+    "assignedSubcity": "kolfe-keranio",
+    "details": "38 m from the Nifas Silk-Lafto line"
+  },
+  {
+    "id": "entoto",
+    "kind": "weak_evidence_elsewhere",
+    "name": "Entoto",
+    "inputSubcities": [
+      "gulele"
+    ],
+    "details": "OSM node 3818343036 (natural=peak) \"Entoto\" at 9.10809, 38.81936 (outside)."
+  },
+  {
+    "id": "entoto-park",
+    "kind": "boundary_conflict",
+    "name": "Entoto Park",
+    "inputSubcities": [
+      "gulele"
+    ],
+    "assignedSubcity": "gulele",
+    "details": "its OSM outline lies 27% in no sub-city"
+  },
+  {
+    "id": "sidist-kilo",
+    "kind": "listed_twice_settled",
+    "name": "Sidist Kilo",
+    "inputSubcities": [
+      "gulele",
+      "arada"
+    ],
+    "assignedSubcity": "gulele",
+    "details": "OSM relation 16244975 (place=suburb) \"ስድስት ኪሎ\" falls in Gulele."
+  },
+  {
+    "id": "paster",
+    "kind": "boundary_conflict",
+    "name": "Paster",
+    "inputSubcities": [
+      "gulele"
+    ],
+    "assignedSubcity": "gulele",
+    "details": "13 m from the Addis Ketema line"
+  },
+  {
+    "id": "wingate",
+    "kind": "boundary_conflict",
+    "name": "Wingate",
+    "inputSubcities": [
+      "gulele"
+    ],
+    "assignedSubcity": "gulele",
+    "details": "2 m from the Kolfe Keranio line"
+  },
+  {
+    "id": "gulele-bota",
+    "kind": "weak_evidence_elsewhere",
+    "name": "Gulele Bota",
+    "inputSubcities": [
+      "gulele"
+    ],
+    "details": "OSM node 1150954042 (place=suburb) \"ጉለሌ ባታ\" at 8.96667, 38.75 (Nifas Silk-Lafto)."
+  },
+  {
+    "id": "somale-tera",
+    "kind": "boundary_conflict",
+    "name": "Somale Tera",
+    "inputSubcities": [
+      "arada"
+    ],
+    "assignedSubcity": "arada",
+    "details": "28 m from the Addis Ketema line"
+  },
+  {
+    "id": "gojjam-berenda",
+    "kind": "subcity_reassigned",
+    "name": "Gojjam Berenda",
+    "inputSubcities": [
+      "arada"
+    ],
+    "assignedSubcity": "addis-ketema",
+    "details": "OSM node 622357147 (place=neighbourhood) \"ጎጃም በረንዳ / Gojjam Berenda\" at 9.03494, 38.73991 falls in Addis Ketema."
+  },
+  {
+    "id": "gojjam-berenda",
+    "kind": "boundary_conflict",
+    "name": "Gojjam Berenda",
+    "inputSubcities": [
+      "arada"
+    ],
+    "assignedSubcity": "addis-ketema",
+    "details": "43 m from the Arada line"
+  },
+  {
+    "id": "mariam-gedam",
+    "kind": "weak_evidence_elsewhere",
+    "name": "Mariam Gedam",
+    "inputSubcities": [
+      "arada"
+    ],
+    "details": "OSM node 11412604059 (public_transport=platform) \"Mariam Gedam\" at 8.91435, 38.6333 (outside)."
+  },
+  {
+    "id": "tekle-haymanot",
+    "kind": "boundary_conflict",
+    "name": "Tekle Haymanot",
+    "inputSubcities": [
+      "addis-ketema"
+    ],
+    "assignedSubcity": "addis-ketema",
+    "details": "7 m from the Lideta line"
+  },
+  {
+    "id": "american-gibi",
+    "kind": "boundary_conflict",
+    "name": "American Gibi",
+    "inputSubcities": [
+      "addis-ketema"
+    ],
+    "assignedSubcity": "addis-ketema",
+    "details": "109 m from the Arada line"
+  },
+  {
+    "id": "shekela-tera",
+    "kind": "boundary_conflict",
+    "name": "Shekela Tera",
+    "inputSubcities": [
+      "addis-ketema"
+    ],
+    "assignedSubcity": "addis-ketema",
+    "details": "99 m from the Lideta line"
+  },
+  {
+    "id": "molla-maru",
+    "kind": "boundary_conflict",
+    "name": "Molla Maru",
+    "inputSubcities": [
+      "addis-ketema"
+    ],
+    "assignedSubcity": "addis-ketema",
+    "details": "5 m from the Lideta line"
+  },
+  {
+    "id": "ched-tera",
+    "kind": "boundary_conflict",
+    "name": "Ched Tera",
+    "inputSubcities": [
+      "addis-ketema"
+    ],
+    "assignedSubcity": "addis-ketema",
+    "details": "31 m from the Lideta line"
+  },
+  {
+    "id": "mexico",
+    "kind": "boundary_conflict",
+    "name": "Mexico",
+    "inputSubcities": [
+      "lideta"
+    ],
+    "assignedSubcity": "lideta",
+    "details": "1 m from the Kirkos line"
+  },
+  {
+    "id": "mexico-square",
+    "kind": "boundary_conflict",
+    "name": "Mexico Square",
+    "inputSubcities": [
+      "lideta"
+    ],
+    "assignedSubcity": "lideta",
+    "details": "5 m from the Kirkos line"
+  },
+  {
+    "id": "sar-bet",
+    "kind": "boundary_conflict",
+    "name": "Sar Bet",
+    "inputSubcities": [
+      "lideta"
+    ],
+    "assignedSubcity": "lideta",
+    "details": "56 m from the Nifas Silk-Lafto line"
+  },
+  {
+    "id": "mechare-meda",
+    "kind": "boundary_conflict",
+    "name": "Mechare Meda",
+    "inputSubcities": [
+      "lideta"
+    ],
+    "assignedSubcity": "lideta",
+    "details": "48 m from the Nifas Silk-Lafto line"
+  },
+  {
+    "id": "berbere-berenda",
+    "kind": "boundary_conflict",
+    "name": "Berbere Berenda",
+    "inputSubcities": [
+      "lideta"
+    ],
+    "assignedSubcity": "lideta",
+    "details": "16 m from the Addis Ketema line"
+  },
+  {
+    "id": "beg-tera",
+    "kind": "ambiguous",
+    "name": "Beg Tera",
+    "inputSubcities": [
+      "lideta"
+    ],
+    "candidates": [
+      {
+        "osm": "https://www.openstreetmap.org/node/1766513451",
+        "name": "Beg Tera",
+        "lat": 9.05064,
+        "lon": 38.80643,
+        "subcity": "yeka"
+      },
+      {
+        "osm": "https://www.openstreetmap.org/node/622357038",
+        "name": "በግ ተራ",
+        "lat": 8.99771,
+        "lon": 38.74786,
+        "subcity": "kirkos"
+      }
+    ]
+  },
+  {
+    "id": "saris-addis-sefer",
+    "kind": "boundary_conflict",
+    "name": "Saris Addis Sefer",
+    "inputSubcities": [
+      "akaky-kaliti"
+    ],
+    "assignedSubcity": "akaky-kaliti",
+    "details": "147 m from the Nifas Silk-Lafto line"
+  },
+  {
+    "id": null,
+    "kind": "boundary_conflict",
+    "name": "Addis Sefer",
+    "inputSubcities": [
+      "akaky-kaliti"
+    ],
+    "assignedSubcity": "akaky-kaliti",
+    "details": "147 m from the Nifas Silk-Lafto line"
+  },
+  {
+    "id": "sost-kuter-mazoria",
+    "kind": "duplicate_merged",
+    "name": "Sost Kuter Mazoria",
+    "details": "\"Total\" names the same OSM feature (OSM node 622357026 (place=suburb) \"ሶስት ቁጥር\")."
+  },
+  {
+    "id": "saris-addis-sefer",
+    "kind": "duplicate_merged",
+    "name": "Saris Addis Sefer",
+    "details": "\"Addis Sefer\" names the same OSM feature (OSM node 622356999 (place=suburb) \"አዲስ ሰፈር አካባቢ / Saris Addisu Seffer\")."
+  },
+  {
+    "id": "lege-tafo",
+    "kind": "outside_city",
+    "name": "Lege Tafo",
+    "details": "Located outside the city boundary."
+  },
+  {
+    "id": "lege-dadi",
+    "kind": "outside_city",
+    "name": "Lege Dadi",
+    "details": "Located outside the city boundary."
+  },
+  {
+    "id": "burayu",
+    "kind": "outside_city",
+    "name": "Burayu",
+    "details": "Located outside the city boundary."
+  },
+  {
+    "id": "sebeta",
+    "kind": "outside_city",
+    "name": "Sebeta",
+    "details": "Located outside the city boundary."
+  },
+  {
+    "id": "furi",
+    "kind": "outside_city",
+    "name": "Furi",
+    "details": "Not located; outside per the input."
+  },
+  {
+    "id": "sululta",
+    "kind": "outside_city",
+    "name": "Sululta",
+    "details": "Located outside the city boundary."
+  },
+  {
+    "id": "gelan",
+    "kind": "outside_city",
+    "name": "Gelan",
+    "details": "Located outside the city boundary."
+  },
+  {
+    "id": "koye",
+    "kind": "outside_town_inside_polygon",
+    "name": "Koye",
+    "assignedSubcity": "akaky-kaliti",
+    "details": "OSM way 93108088 (place=village) \"Koye\" at 8.89513, 38.84427."
+  },
+  {
+    "id": "koye",
+    "kind": "outside_city",
+    "name": "Koye",
+    "details": "Not located; outside per the input."
+  },
+  {
+    "id": "kurajida",
+    "kind": "outside_city",
+    "name": "Kurajida",
+    "details": "Not located; outside per the input."
+  },
+  {
+    "id": "dukem",
+    "kind": "outside_city",
+    "name": "Dukem",
+    "details": "Located outside the city boundary."
+  },
+  {
+    "id": "bishoftu",
+    "kind": "outside_city",
+    "name": "Bishoftu",
+    "details": "Located outside the city boundary."
+  },
+  {
+    "id": "aserasement",
+    "kind": "boundary_conflict",
+    "name": "Aserasement",
+    "assignedSubcity": "kolfe-keranio",
+    "details": "17 m from the Addis Ketema line"
+  },
+  {
+    "id": "addis-ketema-area",
+    "kind": "boundary_conflict",
+    "name": "Addis Ketema",
+    "assignedSubcity": "addis-ketema",
+    "details": "72 m from the Lideta line"
+  },
+  {
+    "id": "ambassador",
+    "kind": "boundary_conflict",
+    "name": "Ambassador",
+    "assignedSubcity": "lideta",
+    "details": "11 m from the Arada line"
+  },
+  {
+    "id": "goma-tera",
+    "kind": "boundary_conflict",
+    "name": "Goma Tera",
+    "assignedSubcity": "addis-ketema",
+    "details": "114 m from the Lideta line"
+  },
+  {
+    "id": "posta-bet",
+    "kind": "boundary_conflict",
+    "name": "Posta Bet",
+    "assignedSubcity": "arada",
+    "details": "22 m from the Lideta line"
+  },
+  {
+    "id": "medhanialem",
+    "kind": "boundary_conflict",
+    "name": "Medhanialem",
+    "assignedSubcity": "gulele",
+    "details": "5 m from the Addis Ketema line"
+  },
+  {
+    "id": "kolfe-tiwan",
+    "kind": "boundary_conflict",
+    "name": "Kolfe Tiwan",
+    "assignedSubcity": "addis-ketema",
+    "details": "81 m from the Kolfe Keranio line"
+  },
+  {
+    "id": "habete-giorgis",
+    "kind": "boundary_conflict",
+    "name": "Habete Giorgis",
+    "assignedSubcity": "addis-ketema",
+    "details": "9 m from the Arada line"
+  },
+  {
+    "id": "abacoran-sefer",
+    "kind": "boundary_conflict",
+    "name": "Abacoran Sefer",
+    "assignedSubcity": "arada",
+    "details": "129 m from the Addis Ketema line"
+  },
+  {
+    "id": "chew-berenda",
+    "kind": "boundary_conflict",
+    "name": "Chew Berenda",
+    "assignedSubcity": "addis-ketema",
+    "details": "58 m from the Arada line"
+  },
+  {
+    "id": "enqulal-faberika",
+    "kind": "boundary_conflict",
+    "name": "Enqulal Faberika",
+    "assignedSubcity": "gulele",
+    "details": "3 m from the Arada line"
+  },
+  {
+    "id": "enderase",
+    "kind": "boundary_conflict",
+    "name": "Enderase",
+    "assignedSubcity": "kirkos",
+    "details": "16 m from the Yeka line"
+  },
+  {
+    "id": "semien-mezegaja",
+    "kind": "boundary_conflict",
+    "name": "Semien Mezegaja",
+    "assignedSubcity": "gulele",
+    "details": "31 m from the Arada line"
+  },
+  {
+    "id": "bole-ayat",
+    "kind": "boundary_conflict",
+    "name": "Bole Ayat",
+    "assignedSubcity": "yeka",
+    "details": "15 m from the Lemi Kura line"
+  }
+]

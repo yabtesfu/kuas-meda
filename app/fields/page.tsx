@@ -1,18 +1,16 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import Link from "next/link";
-import { Users } from "lucide-react";
-import { getServerT } from "@/lib/i18n-server";
 import { getUserWithProfile } from "@/lib/auth/get-user";
 import { getFieldsForBrowse } from "@/lib/data/fields";
-import { getConsoleCounts } from "@/lib/data/player";
-import { todayInAddis } from "@/lib/fields/availability";
-import { FieldsBrowser } from "@/components/fields/fields-browser";
+import { getPlayerStats } from "@/lib/data/player";
+import { getExploreGroups, getMyGroup } from "@/lib/data/groups";
+import { getPreferences } from "@/lib/data/preferences";
+import { PlayPage } from "@/components/player/play/play-page";
+import { addDays, todayInAddis } from "@/lib/fields/availability";
+import { getBookingsForPlayer } from "@/lib/data/bookings";
+import { getPlayerEvents } from "@/lib/data/events";
 import { FieldsGuest } from "@/components/fields/fields-guest";
-import {
-  PlayerShell,
-  PlayerPageHead,
-} from "@/components/player/player-shell";
+import { PlayerShell } from "@/components/player/player-shell";
 
 // The guest page's titles are set in Walpay Tight, as the landing's are.
 const walpay = localFont({
@@ -39,10 +37,9 @@ export const metadata: Metadata = {
 export default async function FieldsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; filter?: string }>;
+  searchParams: Promise<{ q?: string; filter?: string; view?: string }>;
 }) {
-  const { lang, t } = await getServerT();
-  const [{ user, profile }, fields, { q, filter }] = await Promise.all([
+  const [{ user, profile }, fields, { q, filter, view }] = await Promise.all([
     getUserWithProfile(),
     getFieldsForBrowse(),
     searchParams,
@@ -52,58 +49,36 @@ export default async function FieldsPage({
   // agree on which day "today" is, even across a midnight request.
   const todayIso = todayInAddis();
   const isPlayer = profile?.role === "player";
-  const monthLabel = new Date(`${todayIso}T12:00:00Z`).toLocaleDateString(
-    "en-US",
-    { month: "long", year: "numeric", timeZone: "UTC" },
-  );
-  const subCities = new Set(fields.map((f) => f.sub_city)).size;
-
-  const copy = {
-    crumbHome: t("Home"),
-    crumbHere: t("Book a field"),
-    title: t("Book your field now"),
-    lead: t(
-      "Every bookable pitch in Addis Ababa in one place.",
-    ),
-    ctaBook: t("Login to book your field"),
-    ctaBookShort: t("Login to book"),
-    ctaBrowse: t("Browse fields"),
-    ctaSeeOpen: t("See open pitches"),
-    allFields: t("All fields"),
-    searchPlaceholder: t("Search fields"),
-    noResults: t("No fields match your filters yet."),
-    clearFilters: t("Clear filters"),
-  };
-
   if (isPlayer && user) {
-    const { duesOwed, notifCount, friendRequests } = await getConsoleCounts(user.id);
+    const [stats, { prefs }, myGroup, openGroups, bookings, events] = await Promise.all([
+      getPlayerStats(user.id, profile.created_at),
+      getPreferences(user.id),
+      getMyGroup(user.id),
+      getExploreGroups(),
+      getBookingsForPlayer(user.id),
+      getPlayerEvents(todayIso, addDays(todayIso, 6)),
+    ]);
     return (
       <PlayerShell
         profile={profile}
-        duesOwed={duesOwed}
-        notifCount={notifCount}
-        friendRequests={friendRequests}
-        title="Browse fields"
+        duesOwed={stats.duesOwed}
+        notifCount={stats.notifCount}
+        friendRequests={stats.friendRequests}
+        title="Play"
       >
-        <PlayerPageHead
-          location
-          eyebrow={`${monthLabel} · ${t(`${subCities} sub cit${subCities === 1 ? "y" : "ies"}`)}`}
-          title={t("Browse fields")}
-          actions={
-            <Link href="/groups" className="pk-btn pk-btn--primary pk-pagehead__cta">
-              <Users className="h-4 w-4" aria-hidden />
-              {t("Find groups")}
-            </Link>
-          }
-        />
-        <FieldsBrowser
+        <PlayPage
+          profile={profile}
           fields={fields}
+          myGroup={myGroup}
+          openGroups={openGroups}
+          upcoming={stats.upcoming}
+          history={stats.history}
+          prefs={prefs}
           todayIso={todayIso}
-          signedIn
-          embedded
-          initialQuery={q ?? ""}
-          initialFilter={filter}
-          copy={copy}
+          bookings={bookings.filter((b) => b.status !== "cancelled" && b.slot && b.slot.date >= todayIso)}
+          events={events.events}
+          eventsNeedMigration={events.needsMigration}
+          initialPane={view === "matches" ? "matches" : "fields"}
         />
       </PlayerShell>
     );

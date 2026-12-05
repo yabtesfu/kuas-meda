@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Loader2, Plus, X } from "lucide-react";
 import { useT } from "@/lib/i18n";
@@ -73,7 +73,7 @@ export function StoryRail({ stories }: { stories: Story[] }) {
 }
 
 /** The plus on the profile photo: pick a picture, then the story editor. */
-export function AddStoryBadge() {
+export function AddStoryBadge({ className = "pk-pf__addstory" }: { className?: string } = {}) {
   const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState<File | null>(null);
@@ -90,8 +90,8 @@ export function AddStoryBadge() {
           if (f) setDraft(await shrinkImage(f, 1600, 0.9));
         }}
       />
-      <button type="button" className="pk-pf__addstory" aria-label={t("Add story")} onClick={() => inputRef.current?.click()}>
-        <Plus className="h-4 w-4" strokeWidth={3} />
+      <button type="button" className={className} aria-label={t("Add a story")} title={t("Add a story")} onClick={() => inputRef.current?.click()}>
+        <Plus className="h-4 w-4" strokeWidth={3} aria-hidden />
       </button>
       {draft && <StoryEditor file={draft} onClose={() => setDraft(null)} />}
     </>
@@ -102,9 +102,15 @@ export function AddStoryBadge() {
 export function HighlightsRow({
   stories,
   archive,
+  always = false,
+  extra,
 }: {
   stories: Story[];
   archive: Story[];
+  /** Keep the row, with its New circle, even when nothing is posted yet. */
+  always?: boolean;
+  /** More circles after the reels, such as the player's groups. */
+  extra?: ReactNode;
 }) {
   const t = useT();
   const [creating, setCreating] = useState(false);
@@ -122,7 +128,7 @@ export function HighlightsRow({
   }, [stories, t]);
 
   // Nothing to show: no empty row with a lone New circle.
-  if (reels.length === 0 && live.length === 0) return null;
+  if (!always && reels.length === 0 && live.length === 0) return null;
 
   return (
     <div className="pk-storybar">
@@ -167,6 +173,7 @@ export function HighlightsRow({
           <span className="pk-story__label">{story.caption || timeAgo(story.created_at, t)}</span>
         </div>
       ))}
+      {extra}
 
       {creating && <NewHighlightModal archive={archive} onClose={() => setCreating(false)} />}
       {viewing && viewing.list[viewing.index] && (

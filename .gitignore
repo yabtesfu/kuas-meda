@@ -99,3 +99,6 @@ screenshots/
 *.sqlite3
 *.sqlite3-*
 *.dump
+
+# Raw OSM, Nominatim and HDX answers for scripts/geo (rebuilt offline from here).
+data/geo/.cache/

@@ -1,6 +1,7 @@
 "use server";
 
 import { savePhone } from "@/lib/data/contacts";
+import { areaById, subCityOf } from "@/lib/locations";
 import { attachPrivate } from "@/lib/data/private-profile";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -672,6 +673,19 @@ async function removeFieldPhotos(paths: string[]) {
   await createAdminClient()?.storage.from(PHOTO_BUCKET).remove(paths);
 }
 
+const AREA_MISSING = /column .*area.* does not exist|could not find the 'area' column/i;
+
+/** The neighbourhood from the form: empty, or an id from lib/locations that sits in the chosen sub city. */
+function readArea(formData: FormData, sub_city: string): { area: string | null } | { error: string } {
+  const id = String(formData.get("area") ?? "").trim();
+  if (!id) return { area: null };
+  const area = areaById(id);
+  if (!area) return { error: "That neighbourhood is not on the list. Pick one from the suggestions." };
+  const sub = subCityOf(area)?.name;
+  if (sub !== sub_city) return { error: `${area.name} is in ${sub}, not ${sub_city}. Change the sub city or the neighbourhood.` };
+  return { area: id };
+}
+
 /** Remove a partially uploaded batch when a browser-side Storage upload fails. */
 export async function discardFieldPhotoUploads(paths: string[]): Promise<ActionState> {
   const { user } = await requireRole("admin");
@@ -725,6 +739,8 @@ export async function createFieldAsAdmin(
   if (!SUB_CITIES.includes(sub_city as (typeof SUB_CITIES)[number])) {
     return fail("Choose a sub-city.");
   }
+  const picked = readArea(formData, sub_city);
+  if ("error" in picked) return fail(picked.error);
   if (!Number.isFinite(price_per_hour) || price_per_hour < 0) {
     return fail("Enter a valid price per hour.");
   }
@@ -780,6 +796,7 @@ export async function createFieldAsAdmin(
       location_name,
       city: "Addis Ababa",
       sub_city,
+      ...(picked.area ? { area: picked.area } : {}),
       latitude,
       longitude,
       price_per_hour,
@@ -794,6 +811,11 @@ export async function createFieldAsAdmin(
     .single();
 
   if (error || !created) {
+    if (error && AREA_MISSING.test(error.message)) {
+      return fail(
+        "The database doesn't know neighbourhoods yet. Run supabase/migration-field-areas.sql in the Supabase SQL editor, or clear the neighbourhood and register again.",
+      );
+    }
     if (error && /invalid input value for enum field_type/i.test(error.message)) {
       return fail(
         "The database doesn't know this field size yet. Run supabase/migration-field-types.sql in the Supabase SQL editor, then register again.",
@@ -838,6 +860,8 @@ export async function updateFieldAsAdmin(
   if (!SUB_CITIES.includes(sub_city as (typeof SUB_CITIES)[number])) {
     return { ok: false, error: "Choose a sub-city." };
   }
+  const picked = readArea(formData, sub_city);
+  if ("error" in picked) return { ok: false, error: picked.error };
   if (!Number.isFinite(price_per_hour) || price_per_hour < 0) {
     return { ok: false, error: "Enter a valid price per hour." };
   }
@@ -845,20 +869,22 @@ export async function updateFieldAsAdmin(
     return { ok: false, error: "Enter a valid monthly fee per player." };
   }
 
-  const { error } = await supabase
-    .from("fields")
-    .update({
-      name,
-      description,
-      location_name,
-      sub_city,
-      price_per_hour,
-      monthly_fee_per_player,
-      field_type: FIELD_TYPES.includes(typeRaw as FieldType)
-        ? (typeRaw as FieldType)
-        : "5v5",
-    })
-    .eq("id", id);
+  const changes = {
+    name,
+    description,
+    location_name,
+    sub_city,
+    price_per_hour,
+    monthly_fee_per_player,
+    field_type: FIELD_TYPES.includes(typeRaw as FieldType) ? (typeRaw as FieldType) : ("5v5" as FieldType),
+  };
+  let { error } = await supabase.from("fields").update({ ...changes, area: picked.area }).eq("id", id);
+  let areaSkipped = false;
+  if (error && AREA_MISSING.test(error.message)) {
+    // The live database has not run migration-field-areas.sql yet: save the rest.
+    ({ error } = await supabase.from("fields").update(changes).eq("id", id));
+    areaSkipped = true;
+  }
 
   if (error) {
     if (/invalid input value for enum field_type/i.test(error.message)) {
@@ -873,7 +899,12 @@ export async function updateFieldAsAdmin(
 
   revalidateAdmin();
   revalidatePath(`/fields/${id}`);
-  return { ok: true, message: "Field updated." };
+  return {
+    ok: true,
+    message: areaSkipped
+      ? "Field updated, without the neighbourhood: run supabase/migration-field-areas.sql in the Supabase SQL editor to save neighbourhoods."
+      : "Field updated.",
+  };
 }
 
 /** Assign (or unassign) the operator who runs a field. */

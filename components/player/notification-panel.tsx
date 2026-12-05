@@ -238,7 +238,7 @@ export function notificationText(n: Notification, t: (en: string) => string): st
   }
 }
 
-function InviteAnswer({ groupId, inviteId }: { groupId: string; inviteId: string }) {
+export function InviteAnswer({ groupId, inviteId }: { groupId: string; inviteId: string }) {
   const { lang, t } = useLanguage();
   const router = useRouter();
   const [pending, start] = useTransition();

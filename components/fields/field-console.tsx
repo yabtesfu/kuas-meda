@@ -19,6 +19,7 @@ import type {
   GroupWithRelations,
   Profile,
 } from "@/types/database";
+import { fieldPlace } from "@/lib/locations";
 
 // The shared review forms keep their own primitives, so these descendant rules
 // pull them onto the console tokens without changing what guests see.
@@ -115,7 +116,7 @@ export async function FieldConsole({
               <h1 className="pk-fd__name">{field.name}</h1>
               <p className="pk-fd__where">
                 <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
-                {field.sub_city} · {field.location_name}
+                {fieldPlace(field)} · {field.location_name}
               </p>
               <div className="pk-fd__social">
                 {reviewers.length > 0 && (
@@ -254,7 +255,7 @@ export async function FieldConsole({
                   <div>
                     <h2 className="pk-card__title">{t("Location")}</h2>
                     <p className="pk-card__desc">
-                      {field.location_name}, {field.sub_city}
+                      {field.location_name}, {fieldPlace(field)}
                     </p>
                   </div>
                 </div>
@@ -276,7 +277,7 @@ export async function FieldConsole({
                     lat: field.latitude as number,
                     lng: field.longitude as number,
                     name: field.name,
-                    sub: `${field.sub_city} · ${formatBirr(field.price_per_hour)}`,
+                    sub: `${fieldPlace(field)} · ${formatBirr(field.price_per_hour)}`,
                     label: "",
                     tone: bookable ? "open" : "paused",
                   }}

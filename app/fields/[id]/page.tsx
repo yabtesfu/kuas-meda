@@ -21,6 +21,7 @@ import { getOpenGroupsForField } from "@/lib/data/groups";
 import { getUserWithProfile } from "@/lib/auth/get-user";
 import { getConsoleCounts } from "@/lib/data/player";
 import { PlayerShell } from "@/components/player/player-shell";
+import { fieldPlace } from "@/lib/locations";
 
 export async function generateMetadata({
   params,
@@ -145,7 +146,7 @@ export default async function FieldDetailPage({
                 className="inline-flex items-center gap-1.5 underline decoration-[hsl(var(--kmf-line))] underline-offset-4 hover:text-pitch dark:hover:text-[#4ade80]"
               >
                 <PinIcon className="h-3.5 w-3.5" />
-                {field.location_name}, {field.sub_city}, {field.city}
+                {field.location_name}, {fieldPlace(field)}, {field.city}
               </a>
             </p>
 
@@ -245,7 +246,7 @@ export default async function FieldDetailPage({
                       lat: field.latitude as number,
                       lng: field.longitude as number,
                       name: field.name,
-                      sub: `${field.sub_city} · ${formatBirr(field.price_per_hour)}`,
+                      sub: `${fieldPlace(field)} · ${formatBirr(field.price_per_hour)}`,
                       label: "",
                       tone: bookable ? "open" : "paused",
                     }}

@@ -3,15 +3,15 @@
 import Link from "next/link";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import type { LucideIcon } from "lucide-react";
-import { LogoMark } from "@/components/logo";
+import { LayoutGrid, MessageCircle } from "lucide-react";
+import { PitchIcon, PlayerRail } from "@/components/player/player-rail";
+import { AddStoryBadge } from "@/components/player/player-stories";
+import { SiteFooter } from "@/components/site-footer";
 import { DisplayTitle } from "@/components/display-title";
 import { NotificationPanel, notificationText } from "@/components/player/notification-panel";
 import { getBellContents } from "@/app/messages/actions";
 import { createClient } from "@/lib/supabase/client";
 import { LocationPill, LocationProvider, LocationSheet } from "@/components/player/player-location";
-import { SOCIAL_LINKS } from "@/components/social-links";
-import { playerNav } from "@/lib/nav";
 import { useLanguage } from "@/lib/i18n";
 import { cn, initials as toInitials } from "@/lib/utils";
 import type { Notification, Profile } from "@/types/database";
@@ -27,8 +27,8 @@ export function PlayerShell({
   profile,
   notifCount,
   unreadMessages = 0,
-  friendRequests = 0,
   title,
+  bare = false,
   children,
 }: {
   profile: Profile;
@@ -37,10 +37,12 @@ export function PlayerShell({
   notifCount: number;
   /** Badges the Messages door in the rail and the phone menu. */
   unreadMessages?: number;
-  /** Badges the Friends door in the rail and the phone menu. */
+  /** Still passed by every page; requests reach the player through Notifications. */
   friendRequests?: number;
   /** Names the page for assistive tech only; nothing in the chrome draws it. */
   title?: string;
+  /** A page that fills the screen on its own (Messages): no footer. */
+  bare?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -81,11 +83,15 @@ export function PlayerShell({
   }, [toast]);
 
   const owns = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  // Longest matching href wins, so Home doesn't glow on every subpage.
-  const activeHref = playerNav.reduce<string | null>((best, item) => {
-    if (!owns(item.href)) return best;
-    return best && best.length >= item.href.length ? best : item.href;
-  }, null);
+  const active = owns("/dashboard/player")
+    ? "home"
+    : owns("/fields")
+      ? "play"
+      : owns("/messages")
+        ? "messages"
+        : owns("/profile") || owns("/settings")
+          ? "profile"
+          : null;
 
   const avatarNode = profile.avatar_url ? (
     // eslint-disable-next-line @next/next/no-img-element
@@ -93,64 +99,18 @@ export function PlayerShell({
   ) : (
     toInitials(profile.full_name)
   );
-  // "Yabetse T.": the first name and the last name's initial.
-  const parts = profile.full_name.trim().split(/\s+/);
-  const shortName = parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : parts[0];
-
   const bell = <NotificationPanel count={notifCount} open={bellOpen} onOpenChange={setBellOpen} refreshKey={bellKey} />;
   // The toast opens the panel where the bell is drawn; elsewhere it goes to Friends.
   const toastName = toast?.actor?.full_name ?? t("A player");
   const toastText = toast ? `${notificationText(toast, t)}${toast.group ? ` ${toast.group.title}` : ""}` : "";
   const toastHref = toast?.group ? `/groups/${toast.group.id}` : "/network";
 
-  const doors: { href: string; label: string; icon: LucideIcon; active: boolean; badge: number }[] = [
-    ...playerNav.map((item) => ({
-      href: item.href,
-      label: t(item.label),
-      icon: item.icon,
-      active: item.href === activeHref,
-      badge: item.href === "/messages" ? unreadMessages : item.href === "/network" ? friendRequests : 0,
-    })),
-  ];
-
-  const social = (key: string) => SOCIAL_LINKS.find((l) => l.key === key)!.href;
-
   return (
     <ChromeContext.Provider value={{ bell }}>
       <LocationProvider>
-        <div className="pk pk--player">
+        <div className={cn("pk pk--player", bare && "pk--bare")}>
           <div className="pk-row">
-            <div className="pk-prail-wrap">
-              <aside className="pk-prail" aria-label={t("Player sections")}>
-                <Link href="/dashboard/player" className="pk-prail__brand notranslate" translate="no" aria-label="Kuas Meda">
-                  <LogoMark className="pk-prail__mark" idPrefix="pk-rail" />
-                </Link>
-                <nav className="pk-prail__nav" aria-label={t("Main menu")}>
-                  {doors.map(({ href, label, icon: Icon, active, badge }) => (
-                    <Link
-                      key={href}
-                      href={href}
-                      aria-current={active ? "page" : undefined}
-                      className={cn("pk-prail__item", active && "is-active")}
-                    >
-                      <span className="pk-prail__icon">
-                        <Icon className="h-5 w-5" aria-hidden />
-                        {badge > 0 && <span className="pk-prail__badge">{badge}</span>}
-                      </span>
-                      <span className="pk-prail__label">{label}</span>
-                    </Link>
-                  ))}
-                </nav>
-                <span className="pk-prail__fill" />
-                <div className="pk-prail__me">
-                  <span className="pk-prail__avatar">{avatarNode}</span>
-                  <span className="pk-prail__who">
-                    <b>{shortName}</b>
-                    <small>{t("Player")}</small>
-                  </span>
-                </div>
-              </aside>
-            </div>
+            <PlayerRail avatar={avatarNode} notifCount={notifCount} unreadMessages={unreadMessages} />
 
             <div className="pk-body">
               <main className="pk-main" aria-label={title ? t(title) : undefined}>
@@ -159,21 +119,28 @@ export function PlayerShell({
             </div>
           </div>
 
-          <footer className="pk-foot">
-            <div className="pk-foot__in">
-              <span>© 2026 Kuas Meda · {t("Built for Addis Ababa.")}</span>
-              <span className="pk-foot__links">
-                <Link href="/support">{t("Support")}</Link>
-                <Link href="/about">{t("About")}</Link>
-                <a href={social("instagram")} target="_blank" rel="noopener">
-                  Instagram
-                </a>
-                <a href={social("telegram")} target="_blank" rel="noopener">
-                  Telegram
-                </a>
+          <nav className="pk-pbar" aria-label={t("Main menu")}>
+            <Link href="/dashboard/player" aria-label={t("Home")} aria-current={active === "home" ? "page" : undefined} className={cn("pk-pbar__item", active === "home" && "is-on")}>
+              <LayoutGrid className="h-[21px] w-[21px]" strokeWidth={1.6} aria-hidden />
+            </Link>
+            <Link href="/fields" aria-label={t("Play")} aria-current={active === "play" ? "page" : undefined} className={cn("pk-pbar__item", active === "play" && "is-on")}>
+              <PitchIcon className="h-[21px] w-[21px]" />
+            </Link>
+            <Link href="/messages" aria-label={unreadMessages > 0 ? `${t("Messages")}, ${unreadMessages} ${t("unread")}` : t("Messages")} aria-current={active === "messages" ? "page" : undefined} className={cn("pk-pbar__item", active === "messages" && "is-on")}>
+              <span className="pk-sb__icwrap">
+                <MessageCircle className="h-[21px] w-[21px]" strokeWidth={1.6} aria-hidden />
+                {unreadMessages > 0 && <span className="pk-sb__badge pk-sb__badge--quiet" aria-hidden>{unreadMessages > 9 ? "9+" : unreadMessages}</span>}
               </span>
-            </div>
-          </footer>
+            </Link>
+            <span className="pk-pbar__me">
+              <Link href="/profile" aria-label={t("My profile")} aria-current={active === "profile" ? "page" : undefined} className={cn("pk-pbar__avatar", active === "profile" && "is-on")}>
+                {avatarNode}
+              </Link>
+              <AddStoryBadge className="pk-storyplus pk-pbar__story" />
+            </span>
+          </nav>
+
+          {!bare && <SiteFooter console />}
 
           <LocationSheet />
 

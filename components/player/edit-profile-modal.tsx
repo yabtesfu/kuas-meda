@@ -27,10 +27,14 @@ const ARMED_MS = 3500;
 export function EditProfileModal({
   profile,
   onClose,
+  section,
 }: {
   profile: Profile;
-  onClose: () => void;
+  onClose?: () => void;
+  /** Drawn inside Settings instead of a dialog: the profile fields, or the privacy switches alone. */
+  section?: "profile" | "privacy";
 }) {
+  const [saved, setSaved] = useState(false);
   const t = useT();
   const router = useRouter();
   const phone = splitPhone(profile.phone_number);
@@ -102,7 +106,8 @@ export function EditProfileModal({
         }
       }
       router.refresh();
-      onClose();
+      if (section) setSaved(true);
+      else onClose?.();
     });
   };
 
@@ -156,8 +161,9 @@ export function EditProfileModal({
   };
 
   return (
-    <div className="pk-modal" role="dialog" aria-modal="true">
-      <div className="pk-modal__box">
+    <div className={section ? "pk-setform" : "pk-modal"} {...(section ? {} : { role: "dialog", "aria-modal": true })}>
+      <div className={section ? "pk-setform__box" : "pk-modal__box"}>
+        {!section && (
         <div className="pk-modal__head">
           <div>
             <h2 className="pk-modal__title">{t("Edit profile")}</h2>
@@ -169,7 +175,9 @@ export function EditProfileModal({
             <X className="h-[15px] w-[15px]" />
           </button>
         </div>
+        )}
 
+        {section !== "privacy" && (
         <div className="pk-modal__photo">
           <span className="pk-modal__avatar">
             {avatarUrl ? (
@@ -203,10 +211,13 @@ export function EditProfileModal({
             <p className="pk-help">{t("JPG or PNG, up to 4 MB.")}</p>
           </div>
         </div>
+        )}
 
         {error && <p className="pk-alert mb-3">{error}</p>}
 
         <div className="pk-form">
+          {section !== "privacy" && (
+          <>
           <div>
             <label className="pk-label">{t("Cover photo")}</label>
             <input
@@ -327,7 +338,10 @@ export function EditProfileModal({
             />
             <p className="pk-help">{t(`${bio.length} of 160`)}</p>
           </div>
+          </>
+          )}
 
+          {section !== "profile" && (
           <div className="pk-form__section">
             <p className="pk-form__eyebrow">{t("Privacy")}</p>
             <div className="pk-switchrow">
@@ -369,7 +383,9 @@ export function EditProfileModal({
               </button>
             </div>
           </div>
+          )}
 
+          {section !== "privacy" && (
           <div className="pk-form__section">
             <p className="pk-form__eyebrow">{t("Security")}</p>
             <div>
@@ -432,8 +448,10 @@ export function EditProfileModal({
               )}
             </div>
           </div>
+          )}
         </div>
 
+        {section !== "privacy" && (
         <div className="pk-danger">
           <p className="pk-danger__eyebrow">{t("Danger zone")}</p>
           <div className="pk-danger__row">
@@ -455,11 +473,18 @@ export function EditProfileModal({
             </p>
           </div>
         </div>
+        )}
 
         <div className="pk-modal__foot">
-          <button type="button" onClick={onClose} className="pk-btn pk-btn--secondary">
-            {t("Cancel")}
-          </button>
+          {section ? (
+            <span className="pk-setform__saved" role="status">
+              {saved ? t("Saved") : ""}
+            </span>
+          ) : (
+            <button type="button" onClick={onClose} className="pk-btn pk-btn--secondary">
+              {t("Cancel")}
+            </button>
+          )}
           <button
             type="button"
             onClick={save}

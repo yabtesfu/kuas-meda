@@ -4,6 +4,8 @@ import Image, { type ImageLoader } from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { PlaceFilter } from "@/components/places/place-filter";
+import { fieldInPlace, fieldPlace, placeText, placeValueLabel } from "@/lib/locations";
 import {
   ArrowDownAZ,
   ArrowDownWideNarrow,
@@ -253,6 +255,8 @@ export function FieldsGuest({
   const [navSlot, setNavSlot] = useState<HTMLElement | null>(null);
   const [selId, setSelId] = useState<string | null>(null);
   const [here, setHere] = useState<Point | null>(null);
+  // Set when the guest picks a place with no fields: distances are measured from it.
+  const [nearName, setNearName] = useState<string | null>(null);
   const [geo, setGeo] = useState<"idle" | "asking" | "denied">("idle");
   const [heroStill, setHeroStill] = useState(false);
   // Once the hero's search has scrolled away, the header offers a search
@@ -292,7 +296,7 @@ export function FieldsGuest({
 
   // Ask for the browser's location once a filter needs it. Without one, the
   // distance filters and sort step back rather than pretend.
-  const locate = () => {
+  const locate = (fresh = false) => {
     const off = () => {
       setGeo("denied");
       setF((p) => ({
@@ -302,7 +306,7 @@ export function FieldsGuest({
         sort: p.sort === "dist" ? "rec" : p.sort,
       }));
     };
-    if (here || geo === "asking") return;
+    if ((here && !fresh) || geo === "asking") return;
     if (!("geolocation" in navigator)) return off();
     setGeo("asking");
     navigator.geolocation.getCurrentPosition(
@@ -338,10 +342,10 @@ export function FieldsGuest({
       .filter(({ field, open, fits, km }) => {
         if (
           term &&
-          !`${field.name} ${field.sub_city} ${field.location_name}`.toLowerCase().includes(term)
+          !`${field.name} ${placeText(field)} ${field.location_name}`.toLowerCase().includes(term)
         )
           return false;
-        if (f.sub !== "all" && f.sub !== "near" && field.sub_city !== f.sub) return false;
+        if (!fieldInPlace(field, f.sub)) return false;
         if (f.dist !== "all" && km != null && km > Number(f.dist)) return false;
         if (f.size !== "all" && field.field_type !== f.size) return false;
         const price = field.price_per_hour;
@@ -513,6 +517,7 @@ export function FieldsGuest({
     const value = f[key] as string;
     if (value === NO_FILTERS[key]) return title;
     if (key === "when" && f.when === "pick") return dayWord.replace(/^on /, "");
+    if (key === "sub") return placeValueLabel(value) ?? (value === "near" ? (nearName ? t(`Near ${nearName}`) : t("Near me")) : value);
     return (options.find((o) => o[0] === value)?.[1] ?? title).split(" · ")[0];
   };
 
@@ -739,7 +744,34 @@ export function FieldsGuest({
           className={styles.dateInput}
         />
       );
+      const places = m.key === "sub" && (
+        <PlaceFilter
+          fields={fields}
+          value={value}
+          onChange={(v) => {
+            set({ sub: v, dist: "all" });
+            setSheet(null);
+            setMenu(null);
+          }}
+          onNear={() => {
+            setNearName(null);
+            set({ sub: "near", dist: "all" });
+            locate(!!nearName);
+            setSheet(null);
+            setMenu(null);
+          }}
+          onNearPlace={(a) => {
+            setHere({ lat: a.lat!, lng: a.lng! });
+            setNearName(a.name);
+            set({ sub: "near", dist: "all", sort: "dist" });
+            setSheet(null);
+            setMenu(null);
+          }}
+          className={styles.places}
+        />
+      );
       if (only) {
+        if (places) return <div key={m.key} className={styles.sheetGroup}>{places}</div>;
         return (
           <div key={m.key} className={styles.sheetGroup}>
             <div className={styles.optGrid}>
@@ -775,7 +807,8 @@ export function FieldsGuest({
             <span className={styles.chipText}>{chipLabel(m.key, m.title, m.options)}</span>
             <ChevronDown className="h-4 w-4" aria-hidden />
           </button>
-          {menu === m.key && (
+          {menu === m.key && places && <div className={`${styles.menu} ${styles.placeMenu}`}>{places}</div>}
+          {menu === m.key && !places && (
             <div role="listbox" aria-label={m.title} className={styles.menu}>
               {m.options.map(([v, label], i) => (
                 <button
@@ -921,7 +954,7 @@ export function FieldsGuest({
           <div className={`${styles.listCol} ${styles.rise}`} style={{ "--i": 5 } as CSSProperties}>
             <div aria-hidden className={styles.head}>
               <span>{t("Field")}</span>
-              <span className={styles.wideCol}>{t("Sub city")}</span>
+              <span className={styles.wideCol}>{t("Area")}</span>
               <span>{t("Size")}</span>
               <span>{t("Price")}</span>
               <span className={styles.wideCol}>{f.when === "all" || f.when === "today" ? t("Today") : t("Open")}</span>
@@ -955,7 +988,7 @@ export function FieldsGuest({
                           <span className={styles.rowArea}>
                             <MapPin className={styles.areaPin} aria-hidden />
                             <span className={styles.areaText}>
-                              <span className={styles.subInline}>{field.sub_city} · </span>
+                              <span className={styles.subInline}>{fieldPlace(field)} · </span>
                               {field.location_name}
                             </span>
                           </span>
@@ -973,7 +1006,7 @@ export function FieldsGuest({
                           </span>
                         </span>
                       </span>
-                      <span className={`${styles.rowSub} ${styles.wideCol}`}>{field.sub_city}</span>
+                      <span className={`${styles.rowSub} ${styles.wideCol}`}>{fieldPlace(field)}</span>
                       <span className={styles.rowSize}>
                         <span className={styles.size}>{field.field_type}</span>
                       </span>
@@ -985,7 +1018,7 @@ export function FieldsGuest({
                       <span className={styles.rowStatus}>{openPill}</span>
                       <span className={styles.rowTags}>
                         <span>{field.field_type}</span>
-                        <span>{field.sub_city}</span>
+                        <span>{fieldPlace(field)}</span>
                       </span>
                       <span className={`${styles.rowOpen} ${styles.wideCol}`}>{openPill}</span>
                       <span className={styles.go}>
@@ -1076,7 +1109,7 @@ export function FieldsGuest({
               <span className={styles.peekTitle}>
                 <strong>{sel.field.name}</strong>
                 <span>
-                  {sel.field.sub_city} · {sel.field.location_name}
+                  {fieldPlace(sel.field)} · {sel.field.location_name}
                 </span>
               </span>
             </span>
@@ -1238,7 +1271,7 @@ function Preview({
           <ArrowUpRight className="h-[18px] w-[18px]" aria-hidden />
         </Link>
         <span>
-          {field.sub_city} · {field.location_name}
+          {fieldPlace(field)} · {field.location_name}
         </span>
       </div>
       <div className={styles.previewPrice}>
@@ -1437,7 +1470,7 @@ function OperatorsSection({ fields, todayIso }: { fields: FieldWithWeek[]; today
               <span className={styles.ticketWho}>
                 <span className={styles.ticketTitle}>{t("Slot booked")}</span>
                 <span className={styles.ticketField}>
-                  {field ? `${field.name} · ${field.sub_city}` : "Kuas Meda"}
+                  {field ? `${field.name} · ${fieldPlace(field)}` : "Kuas Meda"}
                 </span>
               </span>
               <span className={styles.size}>{size}</span>

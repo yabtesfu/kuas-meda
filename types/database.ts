@@ -150,6 +150,8 @@ export interface Field {
   location_name: string;
   city: string;
   sub_city: string;
+  /** The neighbourhood or locality id from lib/locations, null until an admin sets it. */
+  area: string | null;
   latitude: number | null;
   longitude: number | null;
   price_per_hour: number;

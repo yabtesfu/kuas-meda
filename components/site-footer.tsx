@@ -1,17 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/logo";
 import { SOCIAL_LINKS, SocialIcon } from "@/components/social-links";
-import { useSession } from "@/lib/auth";
+import { logout, useSession } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import type { UserRole } from "@/types/database";
 
-type Column = { title: string; links: { href: string; label: string; }[] };
+type Column = { title: string; links: { href: string; label: string; logout?: boolean }[] };
 
 /**
  * The footer follows the same rule as the header: it only ever offers links the
@@ -117,6 +117,27 @@ const ADMIN_COLUMNS: Column[] = [
   },
 ];
 
+/** The player console ends on the guest footer, with the player's own account links. */
+const CONSOLE_COLUMNS: Column[] = [
+  GUEST_COLUMNS[0],
+  {
+    title: "Account",
+    links: [
+      { href: "/profile", label: "My profile" },
+      { href: "/settings", label: "Settings" },
+      { href: "/", label: "Log out", logout: true },
+    ],
+  },
+  {
+    title: "Play",
+    links: [
+      { href: "/fields#schedule", label: "Find a time slot" },
+      { href: "/groups", label: "Join a game" },
+      { href: "/support", label: "Help center" },
+    ],
+  },
+];
+
 function columnsFor(role: UserRole | undefined): Column[] {
   switch (role) {
     case "admin":
@@ -201,16 +222,17 @@ function Wordmark() {
   );
 }
 
-export function SiteFooter() {
+export function SiteFooter({ console: inConsole = false }: { console?: boolean } = {}) {
   const { user } = useSession();
   const t = useT();
-  const columns = columnsFor(user?.role);
+  const router = useRouter();
+  const columns = inConsole ? CONSOLE_COLUMNS : columnsFor(user?.role);
   // Support closes on its own darker template: a heading in place of the
   // logo and the oversized wordmark under the legal line, in the same layout.
   const support = usePathname() === "/support";
 
   return (
-    <footer className={cn("site-footer-surface", support && "site-footer--support")}>
+    <footer className={cn("site-footer-surface", support && "site-footer--support", inConsole && "site-footer--console")}>
       <div className="relative mx-auto w-full max-w-[1760px] px-4 py-12 sm:px-8 sm:py-14 lg:px-12">
         <div className="site-footer-grid">
           <div className="max-w-sm">
@@ -246,9 +268,23 @@ export function SiteFooter() {
               <ul className="site-footer-list mt-4 space-y-2.5 text-sm">
                 {column.links.map((link) => (
                   <li key={`${column.title}-${link.label}`}>
-                    <Link href={link.href} className="site-footer-link">
-                      {t(link.label)}
-                    </Link>
+                    {link.logout ? (
+                      <button
+                        type="button"
+                        className="site-footer-link"
+                        onClick={async () => {
+                          await logout();
+                          router.push("/");
+                          router.refresh();
+                        }}
+                      >
+                        {t(link.label)}
+                      </button>
+                    ) : (
+                      <Link href={link.href} className="site-footer-link">
+                        {t(link.label)}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>
