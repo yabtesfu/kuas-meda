@@ -76,7 +76,7 @@ export function ApplySheet({
             label={busy ? "Sending request" : "Send request"}
             onPress={send}
             disabled={busy}
-            icon={busy ? <ActivityIndicator color={c.onAccent} /> : undefined}
+            icon={busy ? <ActivityIndicator color={c.onButton} /> : undefined}
           />
         </View>
       </KeyboardAvoidingView>

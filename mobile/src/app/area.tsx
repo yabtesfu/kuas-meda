@@ -38,8 +38,7 @@ export default function ChooseArea() {
 
   const choose = async (key: string) => {
     await setArea(key);
-    if (canGoBack) router.back();
-    else router.replace("/fields");
+    router.replace("/fields");
   };
 
   return (

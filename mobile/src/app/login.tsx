@@ -84,7 +84,7 @@ export default function Login() {
           <PillButton
             label={busy ? "Logging in" : "Log in"}
             onPress={busy ? () => {} : submit}
-            icon={busy ? <ActivityIndicator color={c.onAccent} /> : undefined}
+            icon={busy ? <ActivityIndicator color={c.onButton} /> : undefined}
           />
 
           <Pressable

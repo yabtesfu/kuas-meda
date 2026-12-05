@@ -3,7 +3,7 @@ import { CalendarDays, CircleUser, Goal, Users } from "lucide-react-native";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { tabOptions } from "@/components/tab-options";
+import { tabIcon, tabOptions } from "@/components/tab-options";
 import { useColors } from "@/theme";
 
 export default function PlayerTabs() {
@@ -13,19 +13,19 @@ export default function PlayerTabs() {
     <Tabs screenOptions={tabOptions(c, bottom)}>
       <Tabs.Screen
         name="explore"
-        options={{ title: "Fields", tabBarIcon: ({ color }) => <Goal size={22} color={color} strokeWidth={2} /> }}
+        options={{ title: "Fields", tabBarIcon: tabIcon(Goal) }}
       />
       <Tabs.Screen
         name="groups"
-        options={{ title: "Groups", tabBarIcon: ({ color }) => <Users size={22} color={color} strokeWidth={2} /> }}
+        options={{ title: "Groups", tabBarIcon: tabIcon(Users) }}
       />
       <Tabs.Screen
         name="matches"
-        options={{ title: "Matches", tabBarIcon: ({ color }) => <CalendarDays size={22} color={color} strokeWidth={2} /> }}
+        options={{ title: "Matches", tabBarIcon: tabIcon(CalendarDays) }}
       />
       <Tabs.Screen
         name="profile"
-        options={{ title: "Profile", tabBarIcon: ({ color }) => <CircleUser size={22} color={color} strokeWidth={2} /> }}
+        options={{ title: "Profile", tabBarIcon: tabIcon(CircleUser) }}
       />
     </Tabs>
   );

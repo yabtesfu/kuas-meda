@@ -64,7 +64,7 @@ export function PillButton({
         styles.pill,
         small && styles.pillSmall,
         kind === "primary"
-          ? { backgroundColor: pressed ? c.accentPressed : c.accent }
+          ? { backgroundColor: pressed ? c.buttonPressed : c.button }
           : { borderWidth: 1.5, borderColor: c.hairline, backgroundColor: pressed ? c.raised : "transparent" },
         pressed && { transform: [{ scale: 0.98 }] },
         disabled && { opacity: 0.45 },
@@ -73,9 +73,9 @@ export function PillButton({
       {icon}
       <Text
         style={{
-          fontFamily: fonts.heavy,
-          fontSize: small ? 13.5 : 15,
-          color: kind === "primary" ? c.onAccent : c.ink,
+          fontFamily: fonts.semibold,
+          fontSize: small ? 14 : 16.5,
+          color: kind === "primary" ? c.onButton : c.ink,
         }}>
         {label}
       </Text>
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   pill: {
-    minHeight: 50,
+    minHeight: 56,
     borderRadius: radius.pill,
     paddingHorizontal: 22,
     flexDirection: "row",

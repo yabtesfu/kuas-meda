@@ -8,7 +8,10 @@
     "scheme": "kuasmeda",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "com.kuasmeda.app"
+      "bundleIdentifier": "com.kuasmeda.app",
+      "infoPlist": {
+        "CADisableMinimumFrameDurationOnPhone": true
+      }
     },
     "android": {
       "package": "com.kuasmeda.app",

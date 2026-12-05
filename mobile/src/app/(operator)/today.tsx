@@ -1,8 +1,8 @@
 import { Hourglass } from "lucide-react-native";
 import { useState } from "react";
 import { ActivityIndicator, Alert, Platform, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
+import { BrandBar } from "@/components/brand";
 import { PillButton, StatusPill, Txt } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { setBookingStatus, type DeskStep } from "@/lib/booking";
@@ -43,10 +43,13 @@ export default function Today() {
   );
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: c.canvas }]} edges={["top"]}>
+    <View style={[styles.screen, { backgroundColor: c.canvas }]}>
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.accent} />}>
+        <View style={styles.bleed}>
+          <BrandBar />
+        </View>
         <View style={styles.head}>
           <Txt variant="section">{fullDate(todayInAddis())}</Txt>
           <Txt variant="display">Today</Txt>
@@ -106,7 +109,7 @@ export default function Today() {
           )
         )}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -207,6 +210,7 @@ function Notice({ title, body }: { title: string; body?: string }) {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { padding: space.lg, gap: space.xl, paddingBottom: space.xxl },
+  bleed: { marginHorizontal: -space.lg, marginTop: -space.lg },
   head: { gap: space.xs, marginTop: space.sm },
   loading: { marginTop: 48 },
   block: { gap: space.sm },

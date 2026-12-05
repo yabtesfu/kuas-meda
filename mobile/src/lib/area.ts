@@ -1,10 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { AREA_PREFIX, areaById } from "@places";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 
 const KEY = "kuas-area";
 
-/** A sub city name, or "all" for every sub city of Addis Ababa. */
+/** "all", a sub city's name, or "area:<id>" for a neighbourhood (the website's place filter values). */
 export type Area = string;
 
 /**
@@ -32,5 +33,7 @@ export function useArea() {
 }
 
 export function areaName(area: Area) {
-  return area === "all" ? "Addis Ababa" : area;
+  if (area === "all") return "Addis Ababa";
+  if (area.startsWith(AREA_PREFIX)) return areaById(area.slice(AREA_PREFIX.length))?.name ?? "Addis Ababa";
+  return area;
 }

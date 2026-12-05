@@ -8,6 +8,9 @@
       ],
       "@/assets/*": [
         "./assets/*"
+      ],
+      "@places": [
+        "../lib/locations/index.ts"
       ]
     }
   },

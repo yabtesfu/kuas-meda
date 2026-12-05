@@ -48,11 +48,15 @@ export function PhotoButton({
 }: {
   label: string;
   onPress: () => void;
-  kind?: "light" | "green" | "ghost";
+  kind?: "primary" | "dark" | "light";
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
-  const fill = { light: "#ffffff", green: "#16a34a", ghost: "rgba(255, 255, 255, 0.08)" }[kind];
+  const look = {
+    primary: { backgroundColor: "#4ade80", color: "#05130b" },
+    dark: { backgroundColor: "rgba(17, 22, 20, 0.92)", color: "#ffffff" },
+    light: { backgroundColor: "#ffffff", color: "#0b1220" },
+  }[kind];
   return (
     <Pressable
       accessibilityRole="button"
@@ -62,13 +66,13 @@ export function PhotoButton({
       pressRetentionOffset={16}
       style={({ pressed }) => [
         styles.pill,
-        { backgroundColor: fill },
-        kind === "ghost" && styles.ghost,
+        { backgroundColor: look.backgroundColor },
+        kind === "dark" && styles.dark,
         pressed && styles.pressed,
         disabled && styles.disabled,
         style,
       ]}>
-      <Text style={[styles.label, { color: kind === "light" ? "#0b1220" : "#ffffff" }]}>{label}</Text>
+      <Text style={[styles.label, { color: look.color }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -87,9 +91,9 @@ export function Steps({ at, ink = "#ffffff" }: { at: 1 | 2; ink?: string }) {
 const styles = StyleSheet.create({
   steps: { flexDirection: "row", gap: 6 },
   step: { width: 34, height: 4, borderRadius: 2 },
-  pill: { height: 54, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", paddingHorizontal: 24 },
-  ghost: { borderWidth: 1.5, borderColor: "rgba(255, 255, 255, 0.55)" },
-  pressed: { transform: [{ scale: 0.97 }], opacity: 0.92 },
+  pill: { height: 62, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", paddingHorizontal: 24 },
+  dark: { borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255, 255, 255, 0.12)" },
+  pressed: { transform: [{ scale: 0.97 }] },
   disabled: { opacity: 0.4 },
-  label: { fontFamily: fonts.heavy, fontSize: 15.5, letterSpacing: 0.2 },
+  label: { fontFamily: fonts.semibold, fontSize: 17, letterSpacing: -0.1 },
 });

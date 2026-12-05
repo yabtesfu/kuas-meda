@@ -37,6 +37,18 @@ export function fullDate(date: string) {
   return `${DAYS[d.getUTCDay()]}, ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
 }
 
+/** "Mon" and 17 for a yyyy-mm-dd date. */
+export function dayParts(date: string) {
+  const d = new Date(`${date}T00:00:00Z`);
+  return { weekday: DAYS[d.getUTCDay()].slice(0, 3), day: d.getUTCDate() };
+}
+
+/** The Monday that starts the Addis Ababa week holding `date`. */
+export function weekStart(date: string) {
+  const day = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return addDays(date, -((day + 6) % 7));
+}
+
 /** "18:00:00" to "18:00". */
 export function hhmm(time: string) {
   return time.slice(0, 5);

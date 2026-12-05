@@ -88,7 +88,7 @@ export function BookSheet({
             label={busy ? "Sending request" : "Send request"}
             onPress={send}
             disabled={busy}
-            icon={busy ? <ActivityIndicator color={c.onAccent} /> : undefined}
+            icon={busy ? <ActivityIndicator color={c.onButton} /> : undefined}
           />
           <PillButton label="Not now" kind="outline" onPress={close} disabled={busy} />
         </View>

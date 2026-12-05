@@ -163,7 +163,7 @@ export default function DetailsStep() {
           <PillButton
             label={busy ? "Creating your account" : "Create account"}
             onPress={busy ? () => {} : submit}
-            icon={busy ? <ActivityIndicator color={c.onAccent} /> : undefined}
+            icon={busy ? <ActivityIndicator color={c.onButton} /> : undefined}
           />
           <Pressable onPress={() => router.replace("/login")} accessibilityRole="link" style={styles.center}>
             <Txt variant="muted">

@@ -3,7 +3,7 @@ import { CircleUser, ClipboardList } from "lucide-react-native";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { tabOptions } from "@/components/tab-options";
+import { tabIcon, tabOptions } from "@/components/tab-options";
 import { useColors } from "@/theme";
 
 export default function OperatorTabs() {
@@ -13,11 +13,11 @@ export default function OperatorTabs() {
     <Tabs screenOptions={tabOptions(c, bottom)}>
       <Tabs.Screen
         name="today"
-        options={{ title: "Today", tabBarIcon: ({ color }) => <ClipboardList size={22} color={color} strokeWidth={2} /> }}
+        options={{ title: "Today", tabBarIcon: tabIcon(ClipboardList) }}
       />
       <Tabs.Screen
         name="account"
-        options={{ title: "Account", tabBarIcon: ({ color }) => <CircleUser size={22} color={color} strokeWidth={2} /> }}
+        options={{ title: "Account", tabBarIcon: tabIcon(CircleUser) }}
       />
     </Tabs>
   );

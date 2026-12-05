@@ -1,20 +1,10 @@
+import { PLACES } from "@places";
 import { useCallback, useEffect, useState } from "react";
 
 import { addDays, todayInAddis } from "./format";
 import { supabase } from "./supabase";
 
-export const SUB_CITIES = [
-  "Bole",
-  "Yeka",
-  "Arada",
-  "Kirkos",
-  "Lideta",
-  "Kolfe Keranio",
-  "Nifas Silk-Lafto",
-  "Gullele",
-  "Akaky Kaliti",
-  "Addis Ketema",
-] as const;
+export const SUB_CITIES = PLACES.subCities.map((s) => s.name);
 
 export type Field = {
   id: string;
@@ -22,6 +12,7 @@ export type Field = {
   description: string | null;
   location_name: string;
   sub_city: string;
+  area: string | null;
   field_type: string;
   status: string;
   price_per_hour: number;
@@ -43,7 +34,7 @@ export type FieldSlot = {
 export type FieldWithWeek = Field & { week: FieldSlot[] };
 
 const FIELD_COLUMNS =
-  "id, name, description, location_name, sub_city, field_type, status, price_per_hour, image_url, rating, rating_count";
+  "id, name, description, location_name, sub_city, area, field_type, status, price_per_hour, image_url, rating, rating_count";
 
 // The same read as getFieldsForBrowse on the website: every listed field and
 // the slots it has published for the next seven days. RLS only returns
