@@ -59,7 +59,7 @@ import {
   type Segment,
 } from "@/lib/fields/availability";
 import { useT } from "@/lib/i18n";
-import { formatBirr } from "@/lib/utils";
+import { comparePrice, formatBirr, hasPrice } from "@/lib/utils";
 import { FIELD_TYPES } from "@/types/database";
 import styles from "./fields-guest.module.css";
 
@@ -349,6 +349,7 @@ export function FieldsGuest({
         if (f.dist !== "all" && km != null && km > Number(f.dist)) return false;
         if (f.size !== "all" && field.field_type !== f.size) return false;
         const price = field.price_per_hour;
+        if (f.price !== "all" && !hasPrice(price)) return false;
         if (f.price === "low" && price > 1000) return false;
         if (f.price === "mid" && (price <= 1000 || price > 1400)) return false;
         if (f.price === "high" && price <= 1400) return false;
@@ -364,8 +365,8 @@ export function FieldsGuest({
     list.sort((a, b) => {
       switch (sort) {
         case "dist": return (a.km ?? far) - (b.km ?? far);
-        case "price": return a.field.price_per_hour - b.field.price_per_hour;
-        case "dear": return b.field.price_per_hour - a.field.price_per_hour;
+        case "price": return comparePrice(a.field.price_per_hour, b.field.price_per_hour);
+        case "dear": return comparePrice(a.field.price_per_hour, b.field.price_per_hour, -1);
         case "rating": return b.field.rating - a.field.rating;
         case "open": return b.open.length - a.open.length;
         case "name": return a.field.name.localeCompare(b.field.name);
@@ -374,7 +375,7 @@ export function FieldsGuest({
           return (
             Number(b.open.length > 0) - Number(a.open.length > 0) ||
             b.field.rating - a.field.rating ||
-            a.field.price_per_hour - b.field.price_per_hour
+            comparePrice(a.field.price_per_hour, b.field.price_per_hour)
           );
       }
     });
@@ -1011,9 +1012,15 @@ export function FieldsGuest({
                         <span className={styles.size}>{field.field_type}</span>
                       </span>
                       <span className={styles.rowPrice}>
-                        <strong>{formatBirr(field.price_per_hour)}</strong>
-                        <span className={styles.wideOnly}>{t("per hour")}</span>
-                        <span className={styles.phoneOnly}>/{t("hr")}</span>
+                        {hasPrice(field.price_per_hour) ? (
+                          <>
+                            <strong>{formatBirr(field.price_per_hour)}</strong>
+                            <span className={styles.wideOnly}>{t("per hour")}</span>
+                            <span className={styles.phoneOnly}>/{t("hr")}</span>
+                          </>
+                        ) : (
+                          <span>{t("No price yet")}</span>
+                        )}
                       </span>
                       <span className={styles.rowStatus}>{openPill}</span>
                       <span className={styles.rowTags}>
@@ -1134,7 +1141,13 @@ export function FieldsGuest({
               </span>
             )}
             <span className={styles.peekPrice}>
-              <strong>{formatBirr(sel.field.price_per_hour)}</strong>/{t("hr")}
+              {hasPrice(sel.field.price_per_hour) ? (
+                <>
+                  <strong>{formatBirr(sel.field.price_per_hour)}</strong>/{t("hr")}
+                </>
+              ) : (
+                t("No price yet")
+              )}
             </span>
           </div>
           <OpenSlots field={sel.field} open={sel.open} dayWord={dayWord} />
@@ -1276,7 +1289,7 @@ function Preview({
       </div>
       <div className={styles.previewPrice}>
         <span>{t("Per hour")}</span>
-        <strong>{formatBirr(field.price_per_hour)}</strong>
+        <strong>{hasPrice(field.price_per_hour) ? formatBirr(field.price_per_hour) : t("Not listed yet")}</strong>
       </div>
       <OpenSlots field={field} open={open} dayWord={dayWord} />
       {field.description && (
@@ -1413,9 +1426,9 @@ function OperatorsSection({ fields, todayIso }: { fields: FieldWithWeek[]; today
   const t = useT();
   // The ticket shows a real field: the largest one listed, booked full for
   // the coming Saturday.
-  const field = [...fields].sort(
-    (a, b) => FIELD_TYPES.indexOf(b.field_type) - FIELD_TYPES.indexOf(a.field_type),
-  )[0];
+  const field = fields
+    .filter((f) => hasPrice(f.price_per_hour))
+    .sort((a, b) => FIELD_TYPES.indexOf(b.field_type) - FIELD_TYPES.indexOf(a.field_type))[0];
   const size = field?.field_type ?? "7v7";
   const players = Number(size.split("v")[0]) * 2;
   const price = field?.price_per_hour ?? 1200;
@@ -1539,7 +1552,7 @@ function PlayersSection({ fields, signedIn }: { fields: FieldWithWeek[]; signedI
     () =>
       FIELD_TYPES.flatMap((size) => {
         const cheapest = fields
-          .filter((x) => x.field_type === size)
+          .filter((x) => x.field_type === size && hasPrice(x.price_per_hour))
           .sort((a, b) => a.price_per_hour - b.price_per_hour)[0];
         if (!cheapest) return [];
         const players = Number(size.split("v")[0]) * 2;

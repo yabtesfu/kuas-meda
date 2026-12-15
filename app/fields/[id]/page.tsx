@@ -7,7 +7,7 @@ import { FieldGallery } from "@/components/field-gallery";
 import { BookingPanel } from "@/components/fields/booking-panel";
 import { FieldLocationMap } from "@/components/fields/field-location-map";
 import { FieldConsole } from "@/components/fields/field-console";
-import { formatBirr, initials } from "@/lib/utils";
+import { formatBirr, hasPrice, initials } from "@/lib/utils";
 import { getServerT } from "@/lib/i18n-server";
 import { isFieldBookable, fieldStatusMeta } from "@/lib/auth/roles";
 import { todayInAddis, WEEK_LENGTH, addDays } from "@/lib/fields/availability";
@@ -163,8 +163,15 @@ export default async function FieldDetailPage({
               </p>
             ) : null}
 
+            {!hasPrice(field.price_per_hour) ? (
+              <p className="m-0 mt-4 flex max-w-[640px] items-start gap-2.5 rounded-[14px] border border-[hsl(var(--kmf-amber-line))]/25 bg-[hsl(var(--kmf-amber-bg))]/50 px-[15px] py-[13px] text-[13px] leading-[1.55] text-[var(--kmf-amber)]">
+                <InfoIcon className="mt-0.5 h-[15px] w-[15px] shrink-0" />
+                <span>{t("This pitch isn't on Kuas Meda yet: its price, pitch size and hours are still to be confirmed.")}</span>
+              </p>
+            ) : null}
+
             <div className="mt-5 grid gap-2.5 [grid-template-columns:repeat(auto-fit,minmax(140px,1fr))]">
-              <Stat label={t("Price / hour")} value={formatBirr(field.price_per_hour)} accent />
+              <Stat label={t("Price / hour")} value={hasPrice(field.price_per_hour) ? formatBirr(field.price_per_hour) : t("Not listed yet")} accent />
               <Stat label={t("Monthly / player")} value={formatBirr(field.monthly_fee_per_player)} />
               <Stat label={t("Field type")} value={field.field_type} />
               <Stat label={t("Open this week")} value={`${weekOpen} ${t("slots")}`} />
@@ -246,7 +253,7 @@ export default async function FieldDetailPage({
                       lat: field.latitude as number,
                       lng: field.longitude as number,
                       name: field.name,
-                      sub: `${fieldPlace(field)} · ${formatBirr(field.price_per_hour)}`,
+                      sub: hasPrice(field.price_per_hour) ? `${fieldPlace(field)} · ${formatBirr(field.price_per_hour)}` : fieldPlace(field),
                       label: "",
                       tone: bookable ? "open" : "paused",
                     }}

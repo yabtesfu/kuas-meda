@@ -6,13 +6,11 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   Award,
   Banknote,
-  CalendarCheck,
   CalendarDays,
   Check,
   ChevronLeft,
   ChevronRight,
   Loader2,
-  MapPin,
   Search,
   UserPlus,
   Users,
@@ -28,7 +26,7 @@ import { FieldArt } from "@/components/player/field-art";
 import { searchGroups, type GroupHit } from "@/app/network/actions";
 import { searchPlayers } from "@/app/messages/actions";
 import { useLanguage } from "@/lib/i18n";
-import { cn, initials } from "@/lib/utils";
+import { cn, hasPrice, initials } from "@/lib/utils";
 import { todayInAddis } from "@/lib/fields/availability";
 import type { ActivityFeed, ActivityItem } from "@/lib/data/activity";
 import type { FieldWithWeek } from "@/lib/data/fields";
@@ -66,6 +64,8 @@ export default function PlayerDashboard(props: HomeProps) {
 }
 
 const money = (n: number) => Number(n).toLocaleString("en-US");
+// A field listed before its operator set a price says so instead of "0 Br/hr".
+const hourly = (n: number) => (hasPrice(n) ? `${money(n)} Br/hr` : "no price yet");
 const hm = (time: string) => time.slice(0, 5);
 const dayLabel = (ymd: string, opts: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("en", { ...opts, timeZone: "UTC" }).format(new Date(`${ymd}T12:00:00Z`));
@@ -139,24 +139,14 @@ function Home({ profile, stats, prefs, fields, myGroup, friends, lastWord, activ
     {
       title: "Your next game starts right here",
       body: t("Find a pitch, join a group, play on time. Booked fairly across Addis Ababa."),
-      cta: t("Browse fields"),
-      ctaHref: "/fields",
-      icon: CalendarCheck,
-      alt: t("Find an open group"),
-      altHref: "/groups",
       at: "78% -20%",
     },
     top && {
       title: top.field.name,
       body:
         top.km != null
-          ? t(`Closest to you, ${fmtKm(top.km)} away in ${fieldPlace(top.field)}. ${top.field.field_type}, ${money(top.field.price_per_hour)} Br/hr, ${availText(top.field)}.`)
-          : t(`In ${fieldPlace(top.field)}. ${top.field.field_type}, ${money(top.field.price_per_hour)} Br/hr, ${availText(top.field)}.`),
-      cta: t("See open slots"),
-      ctaHref: `/fields/${top.field.id}`,
-      icon: MapPin,
-      alt: t("All fields near you"),
-      altHref: "/fields#fields",
+          ? t(`Closest to you, ${fmtKm(top.km)} away in ${fieldPlace(top.field)}. ${top.field.field_type}, ${hourly(top.field.price_per_hour)}, ${availText(top.field)}.`)
+          : t(`In ${fieldPlace(top.field)}. ${top.field.field_type}, ${hourly(top.field.price_per_hour)}, ${availText(top.field)}.`),
       at: "55% -30%",
     },
     myGroup
@@ -167,21 +157,11 @@ function Home({ profile, stats, prefs, fields, myGroup, friends, lastWord, activ
                 `Next match ${dayLabel(next.date, { weekday: "short", month: "short", day: "numeric" })} at ${hm(next.start_time)}. ${myGroup.current_players} of ${myGroup.max_players} players are in.`,
               )
             : t(`Your group has ${myGroup.current_players} of ${myGroup.max_players} players and no match booked yet. Invite friends, then book a field together.`),
-          cta: next ? t("See the match") : t("Book for the group"),
-          ctaHref: "/fields?view=matches#matches",
-          icon: Users,
-          alt: t("Open group"),
-          altHref: `/groups/${myGroup.id}`,
           at: "90% -10%",
         }
       : {
           title: "Find your group",
           body: t("Groups near you need players. Apply to one, or start your own and book together."),
-          cta: t("Find an open group"),
-          ctaHref: "/groups",
-          icon: Users,
-          alt: t("Create a group"),
-          altHref: "/groups/create",
           at: "90% -10%",
         },
   ].filter((s): s is NonNullable<typeof s> => !!s);
@@ -298,7 +278,7 @@ function Home({ profile, stats, prefs, fields, myGroup, friends, lastWord, activ
                     <span className="min-w-0 flex-1">
                       <b>{field.name}</b>
                       <small>
-                        {where(field, km)} · {money(field.price_per_hour)} Br/hr
+                        {where(field, km)} · {t(hourly(field.price_per_hour))}
                       </small>
                     </span>
                   </Link>
@@ -366,15 +346,12 @@ function Home({ profile, stats, prefs, fields, myGroup, friends, lastWord, activ
             );
           })}
           <div className="pk-hm3__herocopy" aria-live="polite">
-            <DisplayTitle as="h1" text={cur.title} className="pk-hm3__herotitle" />
-            <p>{cur.body}</p>
+            {/* Keyed by the slide, so the copy rises again each time the player moves the carousel. */}
+            <DisplayTitle key={`t${slide}`} as="h1" text={cur.title} className="pk-hm3__herotitle" />
+            <p key={`p${slide}`}>{cur.body}</p>
             <div className="pk-hm3__heroacts">
-              <Link href={cur.ctaHref} className="pk-glass is-solid">
-                {cur.cta}
-                <span aria-hidden>↗</span>
-              </Link>
-              <Link href={cur.altHref} className="pk-glass">
-                {cur.alt}
+              <Link href="/fields#fields" className="pk-glass is-solid">
+                {t("Browse fields")}
                 <span aria-hidden>↗</span>
               </Link>
             </div>
@@ -449,7 +426,7 @@ function Home({ profile, stats, prefs, fields, myGroup, friends, lastWord, activ
                   </span>
                   <span className="pk-hm3__nend">
                     <b>{km != null ? fmtKm(km) : openTodayLabel(field)}</b>
-                    <span>{money(field.price_per_hour)} Br/hr</span>
+                    <span>{t(hourly(field.price_per_hour))}</span>
                   </span>
                 </Link>
               ))}

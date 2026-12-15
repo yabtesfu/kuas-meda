@@ -28,6 +28,7 @@ import {
   Sun,
   Sunrise,
   Timer,
+  Users,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -38,7 +39,7 @@ import { DisplayTitle } from "@/components/display-title";
 import { FieldArt } from "@/components/player/field-art";
 import { fmtKm, kmTo, LocationPill, usePlayerLocation } from "@/components/player/player-location";
 import { useT } from "@/lib/i18n";
-import { cn, initials } from "@/lib/utils";
+import { cn, comparePrice, hasPrice, initials } from "@/lib/utils";
 import { addDays } from "@/lib/fields/availability";
 import { AREA_PREFIX, PLACES, fieldInPlace, fieldPlace, neighbourhood, placeText } from "@/lib/locations";
 import type { FieldWithWeek } from "@/lib/data/fields";
@@ -124,6 +125,12 @@ function squadSpots(max: number): { x: number; y: number }[] {
 export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, history, prefs, todayIso, bookings, recent, events, eventsNeedMigration, initialPane }: PlayProps) {
   const t = useT();
   const [pane, setPane] = useState<Pane>(initialPane);
+  // Set once the player switches panes, so the pane slides in on a switch but not on arrival.
+  const [moved, setMoved] = useState(false);
+  const switchPane = (k: Pane) => {
+    setMoved(true);
+    setPane(k);
+  };
   // The sidebar's Fields and Matches links change ?view= on this same page.
   useEffect(() => setPane(initialPane), [initialPane]);
 
@@ -202,9 +209,9 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
         case "available":
           return b.open - a.open || byKm;
         case "price-asc":
-          return Number(a.f.price_per_hour) - Number(b.f.price_per_hour);
+          return comparePrice(a.f.price_per_hour, b.f.price_per_hour);
         case "price-desc":
-          return Number(b.f.price_per_hour) - Number(a.f.price_per_hour);
+          return comparePrice(a.f.price_per_hour, b.f.price_per_hour, -1);
         case "rating":
           return Number(b.f.rating) - Number(a.f.rating);
         default: {
@@ -459,7 +466,7 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
                     </span>
                     <span className="pk-pl__cardfacts">
                       {km != null && <span>{fmtKm(km)}</span>}
-                      <span>{money(f.price_per_hour)} Br/hr</span>
+                      <span>{hasPrice(f.price_per_hour) ? `${money(f.price_per_hour)} Br/hr` : t("No price yet")}</span>
                     </span>
                     <span className="pk-pl__cardfoot">
                       <span className={cn("pk-pl__avail", open > 0 && "is-open", !open && next && "is-later")}>{availLine(f, open, next)}</span>
@@ -489,7 +496,13 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
                   </span>
                   <span className="pk-pl__lprice">
                     <span>
-                      <b>{money(f.price_per_hour)}</b> Br/hr
+                      {hasPrice(f.price_per_hour) ? (
+                        <>
+                          <b>{money(f.price_per_hour)}</b> Br/hr
+                        </>
+                      ) : (
+                        t("No price yet")
+                      )}
                     </span>
                     <span className={cn("pk-pill", open > 0 ? "pk-pill--ok" : next ? "pk-pill--muted" : "pk-pill--warn")}>{availLine(f, open, next)}</span>
                   </span>
@@ -837,7 +850,7 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
     </section>
   );
   return (
-    <div className="pk-pl">
+    <div className={cn("pk-pl", moved && "is-moved")}>
       <header className="pk-pl__head">
         <DisplayTitle as="h1" text={t("Play")} className="pk-pl__title" />
         <div className="pk-pl__tools">
@@ -848,18 +861,46 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
         </div>
       </header>
 
-      <div id="matches" className="pk-pl__switch pk-pl__anchor" role="tablist" aria-label={t("Fields or matches")}>
-        <span id="fields" className="pk-pl__anchor" aria-hidden />
-        {(
-          [
-            ["fields", t("Fields")],
-            ["matches", t("Matches")],
-          ] as const
-        ).map(([k, label]) => (
-          <button key={k} type="button" role="tab" aria-selected={pane === k} className={cn(pane === k && "is-on")} onClick={() => setPane(k)}>
-            {label}
+      <div className="pk-pl__switchrow">
+        <div id="matches" className="pk-pl__switch pk-pl__anchor" role="tablist" aria-label={t("Fields or matches")}>
+          <span id="fields" className="pk-pl__anchor" aria-hidden />
+          {(
+            [
+              ["fields", t("Fields")],
+              ["matches", t("Matches")],
+            ] as const
+          ).map(([k, label]) => (
+            <button key={k} type="button" role="tab" aria-selected={pane === k} className={cn(pane === k && "is-on")} onClick={() => switchPane(k)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        {pane === "fields" && (
+          <button
+            type="button"
+            className="pk-findgroup"
+            onClick={() => {
+              switchPane("matches");
+              document.getElementById("matches")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+          >
+            <span className="pk-findgroup__faces" aria-hidden>
+              {openGroups.slice(0, 3).map((g) => (
+                <span key={g.id}>{initials(g.title)}</span>
+              ))}
+              {openGroups.length === 0 && (
+                <span>
+                  <Users className="h-3 w-3" />
+                </span>
+              )}
+            </span>
+            <span className="pk-findgroup__t">{t("Find a group")}</span>
+            {openGroups.length > 0 && <span className="pk-findgroup__n">{t(`${openGroups.length} open`)}</span>}
+            <span className="pk-findgroup__go" aria-hidden>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </span>
           </button>
-        ))}
+        )}
       </div>
 
       {matchesSection}

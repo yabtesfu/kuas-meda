@@ -1,4 +1,5 @@
 import { addDays, describeDay } from "@/lib/fields/availability";
+import { hasPrice } from "@/lib/utils";
 import type { Field, FieldSlot, FieldType } from "@/types/database";
 
 /** An open hour, in Addis Ababa wall clock time. */
@@ -33,7 +34,8 @@ export function toLandingFields(
   now: string,
 ): LandingField[] {
   const tomorrow = addDays(today, 1);
-  return fields.map((f) => ({
+  // A field with no price yet has nothing to show in the landing's prices and shares.
+  return fields.filter((f) => hasPrice(f.price_per_hour)).map((f) => ({
     id: f.id,
     name: f.name,
     sub_city: f.sub_city,

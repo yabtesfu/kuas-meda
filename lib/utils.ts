@@ -11,6 +11,17 @@ export function formatBirr(amount: number) {
   return `${amount.toLocaleString("en-US")} Br`;
 }
 
+/** A field listed before its operator set a price carries 0, which is never shown as a price. */
+export function hasPrice(price: number | string | null | undefined) {
+  return Number(price) > 0;
+}
+
+/** Price order, cheapest first (or dearest with -1), with unpriced fields last either way. */
+export function comparePrice(a: number | string, b: number | string, direction: 1 | -1 = 1) {
+  if (hasPrice(a) !== hasPrice(b)) return hasPrice(a) ? -1 : 1;
+  return (Number(a) - Number(b)) * direction;
+}
+
 /**
  * Every date/time label in the product is Addis Ababa wall clock time. Pinning
  * the zone matters beyond correctness: these run during SSR (usually a UTC

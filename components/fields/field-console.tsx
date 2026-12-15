@@ -7,7 +7,7 @@ import { FieldReviews, OperatorFeedback } from "@/components/field-reviews";
 import { BookingPanel } from "@/components/fields/booking-panel";
 import { FieldLocationMap } from "@/components/fields/field-location-map";
 import { ChromeBell } from "@/components/player/player-shell";
-import { formatBirr, initials } from "@/lib/utils";
+import { formatBirr, hasPrice, initials } from "@/lib/utils";
 import { getServerT } from "@/lib/i18n-server";
 import { takesOnlinePayment } from "@/lib/data/payments";
 import { isFieldBookable, fieldStatusMeta } from "@/lib/auth/roles";
@@ -182,7 +182,7 @@ export async function FieldConsole({
               <p>{t("Type")}</p>
             </div>
             <div>
-              <p className="is-green">{formatBirr(field.price_per_hour)}</p>
+              <p className="is-green">{hasPrice(field.price_per_hour) ? formatBirr(field.price_per_hour) : t("Not listed yet")}</p>
               <p>{t("Per hour")}</p>
             </div>
             <div>
@@ -193,6 +193,7 @@ export async function FieldConsole({
 
           {field.description ? <p className="pk-fd__desc">{field.description}</p> : null}
           {pausedNote ? <p className="pk-fd__note">{pausedNote}</p> : null}
+          {!hasPrice(field.price_per_hour) ? <p className="pk-fd__note">{t("This pitch isn't on Kuas Meda yet: its price, pitch size and hours are still to be confirmed.")}</p> : null}
 
           {images.length > 1 && (
             <div className="pk-fd__thumbs">
@@ -289,7 +290,7 @@ export async function FieldConsole({
                     lat: field.latitude as number,
                     lng: field.longitude as number,
                     name: field.name,
-                    sub: `${fieldPlace(field)} · ${formatBirr(field.price_per_hour)}`,
+                    sub: hasPrice(field.price_per_hour) ? `${fieldPlace(field)} · ${formatBirr(field.price_per_hour)}` : fieldPlace(field),
                     label: "",
                     tone: bookable ? "open" : "paused",
                   }}

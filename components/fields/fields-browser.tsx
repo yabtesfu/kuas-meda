@@ -27,7 +27,7 @@ import {
 } from "@/lib/fields/availability";
 import { useLanguage } from "@/lib/i18n";
 import { usePlayerLocation } from "@/components/player/player-location";
-import { formatBirr } from "@/lib/utils";
+import { comparePrice, formatBirr, hasPrice } from "@/lib/utils";
 import { FIELD_TYPES, SUB_CITIES } from "@/types/database";
 
 export type BrowserCopy = {
@@ -249,6 +249,7 @@ export function FieldsBrowser({
       ) return false;
       if (area !== "all" && field.sub_city !== area) return false;
       if (size !== "all" && field.field_type !== size) return false;
+      if (band !== "all" && !hasPrice(field.price_per_hour)) return false;
       if (band === "under" && field.price_per_hour >= 1000) return false;
       if (band === "mid" && (field.price_per_hour < 1000 || field.price_per_hour > 1400)) return false;
       if (band === "over" && field.price_per_hour <= 1400) return false;
@@ -271,15 +272,15 @@ export function FieldsBrowser({
       switch (sort) {
         case "near": return distance(a.field) - distance(b.field);
         case "open": return b.todaySlots.length - a.todaySlots.length;
-        case "cheap": return a.field.price_per_hour - b.field.price_per_hour;
-        case "dear": return b.field.price_per_hour - a.field.price_per_hour;
+        case "cheap": return comparePrice(a.field.price_per_hour, b.field.price_per_hour);
+        case "dear": return comparePrice(a.field.price_per_hour, b.field.price_per_hour, -1);
         case "rated": return b.field.rating - a.field.rating;
         default:
           // Recommended: open today first, then better rated, then cheaper.
           return (
             (b.todaySlots.length > 0 ? 1 : 0) - (a.todaySlots.length > 0 ? 1 : 0) ||
             b.field.rating - a.field.rating ||
-            a.field.price_per_hour - b.field.price_per_hour
+            comparePrice(a.field.price_per_hour, b.field.price_per_hour)
           );
       }
     });
@@ -297,7 +298,7 @@ export function FieldsBrowser({
       lng: withCoords.longitude as number,
       name: withCoords.name,
       sub: withCoords.sub_city,
-      label: priceLabel(withCoords.price_per_hour),
+      label: hasPrice(withCoords.price_per_hour) ? priceLabel(withCoords.price_per_hour) : "",
       tone: "open",
     };
   }, [fields]);
@@ -1041,8 +1042,7 @@ function FieldTile({
       <span className="pk-fbt__foot">
         <span className="pk-fbt__name">{field.name}</span>
         <span className="pk-fbt__meta">
-          {field.sub_city} · {formatBirr(field.price_per_hour)}
-          {say("/hr")}
+          {field.sub_city} · {hasPrice(field.price_per_hour) ? `${formatBirr(field.price_per_hour)}${say("/hr")}` : say("No price yet")}
         </span>
         <span className="pk-fbt__row">
           <span className={`pk-pill pk-pill--${status.tone}`}>{status.label}</span>
@@ -1096,8 +1096,14 @@ function FieldRow({
       </span>
       <span className="pk-frow__price">
         <span>
-          <b>{field.price_per_hour.toLocaleString("en-US")}</b>
-          <small>{say("Br/hr")}</small>
+          {hasPrice(field.price_per_hour) ? (
+            <>
+              <b>{field.price_per_hour.toLocaleString("en-US")}</b>
+              <small>{say("Br/hr")}</small>
+            </>
+          ) : (
+            <small>{say("No price yet")}</small>
+          )}
         </span>
         <span className={`pk-pill pk-pill--${status.tone}`}>{status.label}</span>
       </span>
@@ -1171,8 +1177,14 @@ function FieldCard({
               {field.name}
             </h3>
             <span className="whitespace-nowrap text-[12px] font-bold text-pitch-light sm:text-[14px]">
-              {field.price_per_hour.toLocaleString("en-US")} Br
-              <span className="text-[11px] font-medium text-[hsl(var(--kmf-faint))]">/hr</span>
+              {hasPrice(field.price_per_hour) ? (
+                <>
+                  {field.price_per_hour.toLocaleString("en-US")} Br
+                  <span className="text-[11px] font-medium text-[hsl(var(--kmf-faint))]">/hr</span>
+                </>
+              ) : (
+                say("No price yet")
+              )}
             </span>
           </div>
         </div>
