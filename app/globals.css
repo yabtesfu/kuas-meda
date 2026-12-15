@@ -13921,7 +13921,7 @@ button.pk-nsent { width: 100%; border-width: 0 0 1px; background: transparent; f
 /* ---- the player sidebar as bare icons (2026-12-05, fourth round): no panel behind them; each icon opens
    into a pill with its name on hover or keyboard focus, drawn over the page by clip-path (no layout moves) ---- */
 /* contain: size keeps the sticky column from making a short page taller than its content. */
-.pk-nvslot { position: relative; z-index: 50; flex: 0 0 auto; align-self: stretch; width: 84px; contain: size; }
+.pk-nvslot { position: relative; z-index: 50; flex: 0 0 auto; align-self: stretch; width: 102px; contain: size; }
 .pk-nv {
   position: sticky;
   top: 0;
@@ -13932,16 +13932,17 @@ button.pk-nsent { width: 100%; border-width: 0 0 1px; background: transparent; f
   height: 100vh;
   height: 100dvh;
   max-height: 100%;
-  padding: 18px 0 16px 18px;
+  padding: 20px 0 18px 21px;
 }
-.pk-nv__logo { display: grid; place-items: center; flex: 0 0 auto; width: 48px; height: 48px; margin-bottom: 20px; border-radius: 14px; }
-.pk-nv__items { display: flex; flex-direction: column; gap: 6px; }
+.pk-nv__logo { display: grid; place-items: center; flex: 0 0 auto; width: 60px; height: 60px; border-radius: 16px; }
+.pk-nv__logo svg { width: 48px; height: 48px; }
+.pk-nv__items { display: flex; flex: 1 1 auto; flex-direction: column; justify-content: space-evenly; gap: 6px; min-height: 0; padding: 12px 0; }
 .pk-nv__item {
   position: relative;
   display: block;
   flex: 0 0 auto;
-  width: 48px;
-  height: 48px;
+  width: 60px;
+  height: 60px;
   padding: 0;
   border: 0;
   background: none;
@@ -13958,34 +13959,36 @@ button.pk-nsent { width: 100%; border-width: 0 0 1px; background: transparent; f
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 48px;
-  padding-right: 20px;
+  height: 60px;
+  padding-right: 24px;
   border-radius: 999px;
   white-space: nowrap;
   background-color: transparent;
-  clip-path: inset(0 calc(100% - 48px) 0 0 round 24px);
+  clip-path: inset(0 calc(100% - 60px) 0 0 round 30px);
   transition: clip-path 0.24s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.16s ease, box-shadow 0.16s ease;
 }
-.pk-nv__ic { display: grid; place-items: center; flex: 0 0 auto; width: 48px; height: 48px; border-radius: 999px; transition: background-color 0.16s ease, color 0.16s ease; }
-.pk-nv__label { display: flex; flex-direction: column; gap: 3px; max-width: 220px; font: 500 0.88rem/1.15 var(--font-sans); color: var(--pk-ink-2); }
-.pk-nv__label small { overflow: hidden; text-overflow: ellipsis; font: 400 0.72rem/1.15 var(--font-sans); color: var(--pk-muted); }
+.pk-nv__ic { display: grid; place-items: center; flex: 0 0 auto; width: 60px; height: 60px; border-radius: 999px; transition: background-color 0.16s ease, color 0.16s ease; }
+.pk-nv__label { display: flex; flex-direction: column; gap: 3px; max-width: 240px; font: 500 1rem/1.15 var(--font-sans); color: var(--pk-ink-2); }
+.pk-nv__label small { overflow: hidden; text-overflow: ellipsis; font: 400 0.8rem/1.15 var(--font-sans); color: var(--pk-muted); }
 .pk-nv__pill.has-sub .pk-nv__label { overflow: hidden; }
 .pk-nv__item.is-on .pk-nv__ic { background: var(--pk-pitch-bg); color: var(--pk-pitch-ink); }
 .pk-nv__item:focus-visible { outline: none; z-index: 3; }
-.pk-nv__item:focus-visible .pk-nv__pill { clip-path: inset(0 round 24px); background-color: var(--pk-card); box-shadow: inset 0 0 0 2px var(--pk-ring); }
+.pk-nv__item:focus-visible .pk-nv__pill { clip-path: inset(0 round 30px); background-color: var(--pk-card); box-shadow: inset 0 0 0 2px var(--pk-ring); }
 @media (hover: hover) and (pointer: fine) {
   .pk-nv__item:hover { z-index: 3; color: var(--pk-ink-2); filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.14)); }
-  .pk-nv__item:hover .pk-nv__pill { clip-path: inset(0 round 24px); background-color: var(--pk-card); box-shadow: inset 0 0 0 1px var(--pk-line-2); }
+  .pk-nv__item:hover .pk-nv__pill { clip-path: inset(0 round 30px); background-color: var(--pk-card); box-shadow: inset 0 0 0 1px var(--pk-line-2); }
   .pk-nv__item:not(.is-on):hover .pk-nv__ic { color: var(--pk-ink-2); }
   .dark .pk-nv__item:hover { filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45)); }
 }
 .pk-nv__item:active .pk-nv__ic { scale: 0.94; }
+.pk-nv__ic > svg { width: 26px; height: 26px; }
+.pk-nv__item.is-tile .pk-nv__ic > svg { width: 24px; height: 24px; }
 .pk-nv__ic { transition: background-color 0.16s ease, color 0.16s ease, scale 0.14s ease; }
 .pk-nv__badge {
   position: absolute;
   z-index: 1;
-  top: 5px;
-  left: 28px;
+  top: 7px;
+  left: 35px;
   display: grid;
   place-items: center;
   min-width: 16px;
@@ -13999,34 +14002,33 @@ button.pk-nsent { width: 100%; border-width: 0 0 1px; background: transparent; f
   pointer-events: none;
 }
 .pk-nv__badge.is-quiet { background: var(--kx-pitch-dark); }
-.pk-nv__dot { position: absolute; z-index: 1; top: 9px; left: 33px; width: 8px; height: 8px; border-radius: 999px; background: #f59e0b; box-shadow: 0 0 0 2px var(--pk-bg); pointer-events: none; }
-.pk-nv__sep { display: block; width: 24px; height: 1px; margin: 8px 12px; background: var(--pk-line-2); }
+.pk-nv__dot { position: absolute; z-index: 1; top: 11px; left: 41px; width: 10px; height: 10px; border-radius: 999px; background: #f59e0b; box-shadow: 0 0 0 2px var(--pk-bg); pointer-events: none; }
+.pk-nv__sep { display: block; flex: 0 0 auto; width: 30px; height: 1px; margin: 0 15px; background: var(--pk-line-2); }
 .pk-nv__item.is-tile .pk-nv__ic { scale: 0.84; background: rgba(56, 189, 248, 0.16); color: #0284c7; }
 .pk-nv__item.is-tile.is-field .pk-nv__ic { background: rgba(245, 158, 11, 0.16); color: #b45309; }
 .dark .pk-nv__item.is-tile .pk-nv__ic { color: #7dd3fc; }
 .dark .pk-nv__item.is-tile.is-field .pk-nv__ic { color: #fcd34d; }
-.pk-nv__me { position: relative; display: block; width: 48px; height: 48px; }
+.pk-nv__me { position: relative; display: block; flex: 0 0 auto; width: 60px; height: 60px; }
 .pk-nv__avatar {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 38px;
+  height: 38px;
   overflow: hidden;
   border-radius: 999px;
   background: var(--kx-ink-soft);
   color: #fff;
-  font: 400 0.72rem/1 var(--font-stack-editorial);
+  font: 400 0.9rem/1 var(--font-stack-editorial);
   box-shadow: 0 0 0 2px var(--pk-bg), 0 0 0 3.5px var(--pk-line-2);
 }
 .pk-nv__avatar img, .pk-tabs__avatar img { width: 100%; height: 100%; object-fit: cover; }
 .pk-nv__item.is-on .pk-nv__avatar { box-shadow: 0 0 0 2px var(--pk-bg), 0 0 0 3.5px var(--kx-pitch-light); }
 .pk-nv__item.is-on:has(.pk-nv__avatar) .pk-nv__ic { background: transparent; }
-.pk-storyplus.pk-nv__story { z-index: 4; top: 31px; left: 31px; box-shadow: 0 0 0 2px var(--pk-bg); }
-.pk-nv__fill { flex: 1 1 auto; min-height: 16px; }
+.pk-storyplus.pk-nv__story { z-index: 4; top: 39px; left: 39px; width: 17px; height: 17px; box-shadow: 0 0 0 2px var(--pk-bg); }
 .pk-nv__more { position: relative; }
 .pk-nv__logo:focus-visible, .pk-nv .pk-sb__mitem:focus-visible, .pk-nv__story:focus-visible { outline: 2px solid var(--pk-ring); outline-offset: 2px; }
 .pk-nv .pk-ndrawer { left: calc(100% - 4px); top: 12px; bottom: 12px; }
-@media (max-height: 700px) { .pk-nv__sep, .pk-nv__item.is-tile { display: none; } }
+@media (max-height: 760px) { .pk-nv__sep, .pk-nv__item.is-tile { display: none; } }
 @media (max-width: 1059px) { .pk-nvslot { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pk-nv__pill, .pk-nv__ic { transition: none; } }
 
@@ -14060,48 +14062,51 @@ button.pk-nsent { width: 100%; border-width: 0 0 1px; background: transparent; f
 .pk-tabs .gtab-link[data-active] .pk-tabs__avatar { box-shadow: 0 0 0 2px #16a34a; }
 .dark .pk-tabs .gtab-link[data-active] .pk-tabs__avatar { box-shadow: 0 0 0 2px #4ade80; }
 
-/* ---- the player's footer after the user's Wayfarer reference (2026-12-05): a short band from edge to edge,
-   the photos of public/player-home in black and white (baked in bw/), side by side, dissolved into each
-   other and faint under the theme's own colour, KUAS MEDA across the top in see through Walpay letters ---- */
+/* ---- the player's footer (2026-12-15, second pass): no band of its own. It is painted in the page's
+   colour, the black and white photos of public/player-home fade in from its top edge, KUAS MEDA hangs in
+   the photo as fog, and the links sit in a tight list under the logo ---- */
 .pk-foot2 {
-  --f-bg: #eceeed;
+  --f-bg: var(--pk-bg);
+  --f-bg-rgb: 244, 247, 243;
   --f-ink: #0f172a;
-  --f-soft: rgba(15, 23, 42, 0.74);
-  --f-faint: rgba(15, 23, 42, 0.52);
-  --f-word: linear-gradient(180deg, rgba(22, 163, 74, 0.62) 0%, rgba(22, 163, 74, 0.3) 55%, rgba(22, 163, 74, 0.06) 100%);
-  --f-art: 0.34;
-  --f-wash: linear-gradient(180deg, rgba(236, 238, 237, 0.45) 0%, rgba(236, 238, 237, 0.1) 40%, rgba(236, 238, 237, 0.62) 78%, rgba(236, 238, 237, 0.88) 100%);
+  --f-soft: rgba(15, 23, 42, 0.7);
+  --f-faint: rgba(15, 23, 42, 0.5);
+  --f-line: rgba(15, 23, 42, 0.09);
+  --f-art: 0.2;
+  --f-fog: linear-gradient(180deg, rgba(21, 128, 61, 0.4) 0%, rgba(21, 128, 61, 0.24) 55%, rgba(21, 128, 61, 0.12) 100%);
+  --f-haze: rgba(22, 163, 74, 0.2);
   container-type: inline-size;
   position: relative;
   isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: clamp(270px, 24vw, 380px);
-  margin: 12px 0 0;
-  padding: clamp(12px, 1.4vw, 20px) clamp(20px, 3vw, 44px) clamp(16px, 1.8vw, 26px);
-  overflow: hidden;
-  border-top: 1px solid rgba(255, 255, 255, 0.95);
-  border-radius: 28px 28px 0 0;
+  margin-top: 8px;
+  padding: clamp(40px, 4vw, 60px) clamp(20px, 3vw, 44px) clamp(12px, 1.2vw, 16px);
+  /* clip, not hidden: a hidden overflow is a scroll container and would stall the word's view timeline */
+  overflow: clip;
   color: var(--f-ink);
   background: var(--f-bg);
-  box-shadow: 0 -1px 0 rgba(15, 23, 42, 0.06), 0 -18px 40px -30px rgba(11, 18, 32, 0.3);
 }
 .dark .pk-foot2 {
-  --f-bg: #0a0f17;
+  --f-bg-rgb: 11, 18, 32;
   --f-ink: #f5f7fa;
-  --f-soft: rgba(245, 247, 250, 0.74);
-  --f-faint: rgba(245, 247, 250, 0.5);
-  --f-word: linear-gradient(180deg, rgba(74, 222, 128, 0.6) 0%, rgba(74, 222, 128, 0.28) 55%, rgba(74, 222, 128, 0.05) 100%);
-  --f-art: 0.38;
-  --f-wash: linear-gradient(180deg, rgba(10, 15, 23, 0.35) 0%, rgba(10, 15, 23, 0.08) 40%, rgba(10, 15, 23, 0.62) 78%, rgba(10, 15, 23, 0.9) 100%);
-  border-top-color: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 -18px 40px -30px rgba(0, 0, 0, 0.7);
+  --f-soft: rgba(245, 247, 250, 0.7);
+  --f-faint: rgba(245, 247, 250, 0.48);
+  --f-line: rgba(255, 255, 255, 0.07);
+  --f-art: 0.34;
+  --f-fog: linear-gradient(180deg, rgba(240, 253, 244, 0.44) 0%, rgba(187, 247, 208, 0.26) 55%, rgba(134, 239, 172, 0.12) 100%);
+  --f-haze: rgba(74, 222, 128, 0.22);
 }
-/* Five panels that overlap and fade at their edges (static masks, nothing animates), faint over the card's
-   own colour, then a wash in that colour that keeps the words clear. */
-.pk-foot2__art { position: absolute; inset: 0; z-index: -1; display: flex; opacity: var(--f-art); }
+/* Five panels that overlap and fade at their edges (static masks, nothing animates); the whole set fades
+   in from the footer's top edge, so the page runs into the photos with no seam. */
+.pk-foot2__art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  opacity: var(--f-art);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.55) 34%, #000 70%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.55) 34%, #000 70%);
+}
+html:not(.dark) .pk-foot2__art { mix-blend-mode: multiply; }
 .pk-foot2__art::before { content: ""; position: absolute; inset: 0; background: url("/player-home/bw/chart.webp") center / cover no-repeat; opacity: 0.6; }
 .pk-foot2__art > span {
   position: relative;
@@ -14115,28 +14120,49 @@ button.pk-nsent { width: 100%; border-width: 0 0 1px; background: transparent; f
 .pk-foot2__art > .is-upcoming { z-index: 1; flex-grow: 1.7; }
 .pk-foot2__art > .is-picks { background-position: center 70%; }
 .pk-foot2__art > .is-applications { background-position: center 30%; }
-.pk-foot2::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--f-wash); pointer-events: none; }
+/* The page colour again: solid at the top edge, thin through the middle, a little heavier at the foot. */
+.pk-foot2::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(var(--f-bg-rgb)) 0%, rgba(var(--f-bg-rgb), 0.3) 42%, rgba(var(--f-bg-rgb), 0.12) 70%, rgba(var(--f-bg-rgb), 0.62) 100%);
+}
+.pk-foot2__grid { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 20px 40px; }
+.pk-foot2__nav { align-self: start; }
+.pk-foot2__brand { display: inline-flex; align-items: center; gap: 8px; color: var(--f-ink); font: 700 1.15rem/1 var(--font-sans); letter-spacing: -0.02em; text-decoration: none; }
+.pk-foot2__brand b { font-weight: 700; color: var(--pk-green); }
+.pk-foot2__brand svg { width: 26px; height: 26px; }
+.pk-foot2__links { display: grid; gap: 1px; margin: 12px 0 0; padding: 0; list-style: none; }
+.pk-foot2__links a { display: inline-block; padding: 3px 0; color: var(--f-soft); font: 500 0.8rem/1.3 var(--font-sans); text-decoration: none; transition: color 0.18s ease; }
+/* KUAS MEDA as fog in the photo: the word itself holds the space, ::before is a blurred haze a step
+   below it, ::after the letters in a fading pitch green, and the whole word dissolves toward its foot. */
 .pk-foot2__word {
+  position: relative;
   display: block;
-  margin: 0 -0.02em;
-  font: 400 13.2cqi/0.84 var(--font-walpay), var(--font-stack-heavy);
-  letter-spacing: 0.005em;
+  font: 400 8.4cqi/0.86 var(--font-walpay), var(--font-stack-heavy);
+  letter-spacing: 0.04em;
   text-align: center;
   white-space: nowrap;
   user-select: none;
   color: transparent;
-  background: var(--f-word);
+  -webkit-mask-image: linear-gradient(180deg, #000 28%, rgba(0, 0, 0, 0.5) 72%, rgba(0, 0, 0, 0.16) 100%);
+  mask-image: linear-gradient(180deg, #000 28%, rgba(0, 0, 0, 0.5) 72%, rgba(0, 0, 0, 0.16) 100%);
+}
+.pk-foot2__word::before,
+.pk-foot2__word::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+}
+.pk-foot2__word::before { color: var(--f-haze); filter: blur(14px); transform: translateY(0.06em) scale(1.02); }
+.pk-foot2__word::after {
+  color: transparent;
+  background: var(--f-fog);
   -webkit-background-clip: text;
   background-clip: text;
 }
-.pk-foot2__floor { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 16px 32px; }
-.pk-foot2__brand { display: inline-flex; align-items: center; gap: 8px; color: var(--f-ink); font: 700 1.2rem/1 var(--font-sans); letter-spacing: -0.02em; text-decoration: none; }
-.pk-foot2__brand b { font-weight: 700; color: var(--pk-green); }
-.pk-foot2__brand svg { width: 28px; height: 28px; }
-.pk-foot2__links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 12px; }
-.pk-foot2__links a { color: var(--f-soft); font: 500 0.82rem/1.2 var(--font-sans); text-decoration: none; transition: color 0.18s ease; }
-.pk-foot2__legal { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; font: 400 0.72rem/1.2 var(--font-sans); color: var(--f-faint); }
-.pk-foot2__legal a { color: inherit; text-decoration: none; transition: color 0.18s ease; }
 .pk-foot2__right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; }
 .pk-foot2__acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-bottom: 8px; }
 .pk-foot2__acts .pk-glass { height: 38px; padding: 0 16px; font-size: 0.8rem; }
@@ -14145,23 +14171,32 @@ button.pk-nsent { width: 100%; border-width: 0 0 1px; background: transparent; f
 .pk-foot2__social { display: flex; gap: 2px; margin: 4px -6px 0 0; padding: 0; list-style: none; }
 .pk-foot2__social a { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 999px; color: var(--f-soft); transition: color 0.18s ease; }
 .pk-foot2__social svg { width: 15px; height: 15px; }
-/* On the light card the pair turns over: an ink outline and an ink pill. */
-html:not(.dark) .pk-foot2 .pk-glass { border-color: rgba(15, 23, 42, 0.3); background: rgba(255, 255, 255, 0.5); color: var(--f-ink); box-shadow: none; }
+.pk-foot2__legal { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--f-line); font: 400 0.72rem/1.2 var(--font-sans); color: var(--f-faint); }
+.pk-foot2__legal a { color: inherit; text-decoration: none; transition: color 0.18s ease; }
+/* On the light page the pair turns over: a quiet outline and an ink pill. */
+html:not(.dark) .pk-foot2 .pk-glass { border-color: rgba(15, 23, 42, 0.18); background: rgba(255, 255, 255, 0.72); color: var(--f-ink); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); }
 html:not(.dark) .pk-foot2 .pk-glass.is-solid { border-color: transparent; background: var(--kx-ink); color: #fff; }
 @media (hover: hover) and (pointer: fine) {
   .pk-foot2 :is(.pk-foot2__links a, .pk-foot2__legal a, .pk-foot2__mail, .pk-foot2__social a):hover { color: var(--f-ink); }
   .pk-foot2__links a:hover { text-decoration: underline; text-underline-offset: 4px; }
-  html:not(.dark) .pk-foot2 .pk-glass:hover { background: rgba(255, 255, 255, 0.85); }
+  html:not(.dark) .pk-foot2 .pk-glass:hover { background: #fff; }
   html:not(.dark) .pk-foot2 .pk-glass.is-solid:hover { background: #1e293b; }
 }
 .pk-foot2 :is(.pk-foot2__brand, .pk-foot2__links a, .pk-foot2__legal a, .pk-foot2__mail, .pk-foot2__social a):focus-visible { outline: 2px solid var(--pk-ring); outline-offset: 3px; border-radius: 6px; }
+@media (max-width: 1100px) {
+  .pk-foot2__grid { grid-template-columns: auto minmax(0, 1fr); }
+  .pk-foot2__word { grid-column: 1 / -1; grid-row: 2; font-size: 12cqi; }
+  .pk-foot2__right { align-self: start; }
+}
 @media (max-width: 720px) {
-  .pk-foot2 { min-height: 0; gap: 18px; margin: 10px 0 0; border-radius: 24px 24px 0 0; }
+  .pk-foot2 { padding-top: 36px; }
   .pk-foot2__art > :is(.is-picks, .is-bookings) { display: none; }
   .pk-foot2__art > span { margin: 0 -8%; }
   .pk-foot2__art > .is-upcoming { flex-grow: 2.4; }
-  .pk-foot2__word { font-size: 15.5cqi; }
-  .pk-foot2__floor { grid-template-columns: minmax(0, 1fr); }
+  .pk-foot2__grid { grid-template-columns: minmax(0, 1fr); }
+  .pk-foot2__word { grid-row: auto; font-size: 15.5cqi; text-align: left; }
+  .pk-foot2__links { grid-template-columns: repeat(2, max-content); gap: 2px 32px; }
+  .pk-foot2__links a { padding: 6px 0; }
   .pk-foot2__right { align-items: flex-start; text-align: left; }
   .pk-foot2__acts { justify-content: flex-start; width: 100%; }
   .pk-foot2__acts .pk-glass { flex: 1 1 0; justify-content: center; }
@@ -14447,3 +14482,167 @@ a.pk-fd__next:focus-visible { outline: 2px solid var(--pk-ring); outline-offset:
 }
 .pk-pl__catitem.is-empty .pk-pl__catname, .pk-pl__catitem.is-empty .pk-pl__catn { opacity: 0.55; }
 .pk-pl__catitem.is-empty .pk-pl__catchip { opacity: 0.6; }
+
+/* ---- Play's Find a group: a small pill beside the Fields and Matches switch, the open groups' initials
+   stacked at its head and their count, opening Matches ---- */
+.pk-pl__switchrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.pk-findgroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 5px 0 5px;
+  border: 1px solid var(--pk-line);
+  border-radius: 999px;
+  background: var(--pk-card);
+  color: var(--pk-ink-2);
+  font: 600 0.8rem/1 var(--font-sans);
+  cursor: pointer;
+  transition: translate 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s ease, scale 0.14s ease;
+}
+.pk-findgroup__faces { display: inline-flex; }
+.pk-findgroup__faces > span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: -8px;
+  border-radius: 999px;
+  background: var(--pk-pitch-bg);
+  color: var(--pk-pitch-ink);
+  font: 400 0.62rem/1 var(--font-stack-editorial);
+  box-shadow: 0 0 0 2px var(--pk-card);
+}
+.pk-findgroup__faces > span:first-child { margin-left: 0; }
+.pk-findgroup__faces > span:nth-child(2) { background: rgba(56, 189, 248, 0.18); color: #0369a1; }
+.pk-findgroup__faces > span:nth-child(3) { background: rgba(167, 139, 250, 0.2); color: #6d28d9; }
+.dark .pk-findgroup__faces > span:nth-child(2) { color: #7dd3fc; }
+.dark .pk-findgroup__faces > span:nth-child(3) { color: #c4b5fd; }
+.pk-findgroup__n { padding: 4px 8px; border-radius: 999px; background: var(--pk-input); color: var(--pk-muted); font: 600 0.69rem/1 var(--font-sans); }
+.pk-findgroup__go { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: var(--kx-ink); color: #fff; transition: rotate 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+.dark .pk-findgroup__go { background: #e9f0f2; color: var(--kx-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .pk-findgroup:hover { translate: 0 -1px; border-color: rgba(34, 197, 94, 0.45); }
+  .pk-findgroup:hover .pk-findgroup__go { rotate: 45deg; }
+}
+.pk-findgroup:active { scale: 0.98; }
+.pk-findgroup:focus-visible { outline: 2px solid var(--pk-ring); outline-offset: 2px; }
+@media (max-width: 600px) { .pk-findgroup { margin-left: auto; } }
+@media (prefers-reduced-motion: reduce) { .pk-findgroup, .pk-findgroup__go { transition: none; } }
+
+/* ---- player console motion (2026-12-15): one kind of motion per place and only where it says something,
+   transform, opacity and clip-path only. Entrances fill backwards so nothing keeps a transform once they end. ---- */
+
+/* Home: each photo settles as it turns in; the copy rises out of a mask when the player moves the carousel. */
+.pk-hm3__photo.is-on { animation: pk-hm3-settle 7s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+@keyframes pk-hm3-settle { from { transform: scale(1.07); } }
+.pk-hm3__herotitle { animation: pk-hm3-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.pk-hm3__herocopy > p { animation: pk-hm3-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.09s backwards; }
+@keyframes pk-hm3-rise { from { clip-path: inset(0 0 100% 0); transform: translateY(0.45em); } to { clip-path: inset(-20% -4% -20% -4%); transform: none; } }
+@keyframes pk-hm3-up { from { opacity: 0; transform: translateY(8px); } }
+
+/* Recommended runs sideways, so its cards come in along the row, one after another. */
+.pk-hm3__card { animation: pk-hm3-along 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.pk-hm3__card:nth-child(2) { animation-delay: 60ms; }
+.pk-hm3__card:nth-child(3) { animation-delay: 120ms; }
+.pk-hm3__card:nth-child(4) { animation-delay: 180ms; }
+.pk-hm3__card:nth-child(5) { animation-delay: 240ms; }
+.pk-hm3__card:nth-child(n + 6) { animation-delay: 300ms; }
+@keyframes pk-hm3-along { from { opacity: 0; transform: translateX(32px); } }
+.pk-hm3__card .pk-fart__photo { transition: opacity 0.4s ease, scale 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+@media (hover: hover) and (pointer: fine) { .pk-hm3__card:hover .pk-fart__photo { scale: 1.05; } }
+
+/* Play: the dark thumb slides under the tab that is on, and the pane comes in from that tab's side. */
+.pk-pl__switch { isolation: isolate; }
+.pk-pl__switch::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: var(--kx-ink);
+  transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.dark .pk-pl__switch::after { background: #e9f0f2; }
+.pk-pl__switch:has(> button:last-of-type.is-on)::after { transform: translateX(100%); }
+.pk-pl__switch button { transition: color 0.2s ease; }
+.pk-pl__switch button.is-on,
+.dark .pk-pl__switch button.is-on { background: transparent; }
+.pk-pl.is-moved .pk-pl__fields:not([hidden]) { animation: pk-pl-left 0.38s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.pk-pl.is-moved .pk-pl__matches:not([hidden]) { animation: pk-pl-right 0.38s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+@keyframes pk-pl-left { from { opacity: 0; transform: translateX(-20px); } }
+@keyframes pk-pl-right { from { opacity: 0; transform: translateX(20px); } }
+
+/* The squad board: players drop onto their spots one by one, and the first open spot keeps calling. */
+.pk-mt__tok { --d: 0ms; animation: pk-mt-drop 0.5s cubic-bezier(0.16, 1, 0.3, 1) var(--d) backwards; }
+.pk-mt__tok:nth-child(3) { --d: 40ms; }
+.pk-mt__tok:nth-child(4) { --d: 80ms; }
+.pk-mt__tok:nth-child(5) { --d: 120ms; }
+.pk-mt__tok:nth-child(6) { --d: 160ms; }
+.pk-mt__tok:nth-child(7) { --d: 200ms; }
+.pk-mt__tok:nth-child(8) { --d: 240ms; }
+.pk-mt__tok:nth-child(n + 9) { --d: 280ms; }
+.pk-mt__open:nth-child(1 of .pk-mt__open) {
+  animation:
+    pk-mt-drop 0.5s cubic-bezier(0.16, 1, 0.3, 1) var(--d) backwards,
+    pk-mt-call 2.6s ease-in-out calc(var(--d) + 1.2s) infinite;
+}
+@keyframes pk-mt-drop { from { opacity: 0; transform: translateY(-16px) scale(0.8); } }
+@keyframes pk-mt-call { 50% { scale: 1.14; } }
+
+/* Find a group: the groups' faces fan in once, and part a little under the pointer. */
+.pk-findgroup__faces > span { animation: pk-fg-face 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.15s backwards; transition: translate 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+.pk-findgroup__faces > span:nth-child(2) { animation-delay: 0.22s; }
+.pk-findgroup__faces > span:nth-child(3) { animation-delay: 0.29s; }
+@keyframes pk-fg-face { from { opacity: 0; transform: translateX(-10px) scale(0.7); } }
+@media (hover: hover) and (pointer: fine) {
+  .pk-findgroup:hover .pk-findgroup__faces > span:nth-child(2) { translate: 3px 0; }
+  .pk-findgroup:hover .pk-findgroup__faces > span:nth-child(3) { translate: 6px 0; }
+}
+
+/* Field page: a day's hours cascade in when the day changes, and the hour the player picks gives under the tap. */
+.pk-fd__rows > .pk-fd__slot { --d: 0ms; animation: pk-fd-hour 0.42s cubic-bezier(0.16, 1, 0.3, 1) var(--d) backwards; }
+.pk-fd__rows > .pk-fd__slot:nth-child(2) { --d: 35ms; }
+.pk-fd__rows > .pk-fd__slot:nth-child(3) { --d: 70ms; }
+.pk-fd__rows > .pk-fd__slot:nth-child(4) { --d: 105ms; }
+.pk-fd__rows > .pk-fd__slot:nth-child(5) { --d: 140ms; }
+.pk-fd__rows > .pk-fd__slot:nth-child(n + 6) { --d: 175ms; }
+.pk-fd__rows > .pk-fd__slot.is-on {
+  /* The entrance stays first in the list, so picking or leaving an hour never replays it. */
+  animation:
+    pk-fd-hour 0.42s cubic-bezier(0.16, 1, 0.3, 1) var(--d) backwards,
+    pk-fd-pick 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes pk-fd-hour { from { opacity: 0; transform: translateY(10px); } }
+@keyframes pk-fd-pick { from { scale: 0.96; } }
+
+/* Footer: KUAS MEDA comes up out of the fog as the footer scrolls in, tied to the scroll both ways. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pk-foot2__word { view-timeline: --pk-fog block; animation: pk-foot-word linear backwards; animation-timeline: --pk-fog; animation-range: entry 0% entry 100%; }
+    .pk-foot2__word::before { animation: pk-foot-haze linear backwards; animation-timeline: --pk-fog; animation-range: entry 0% entry 100%; }
+  }
+}
+@keyframes pk-foot-word { from { opacity: 0; transform: translateY(30%); } }
+@keyframes pk-foot-haze { from { opacity: 0; transform: translateY(0.06em) scale(1.35); } }
+
+/* Reduced motion keeps only what explains a change: the hero copy and the switch's thumb fade or jump, nothing travels. */
+@media (prefers-reduced-motion: reduce) {
+  .pk-hm3__photo.is-on,
+  .pk-hm3__card,
+  .pk-mt__tok,
+  .pk-mt__open:nth-child(1 of .pk-mt__open),
+  .pk-findgroup__faces > span,
+  .pk-fd__rows > .pk-fd__slot,
+  .pk-fd__rows > .pk-fd__slot.is-on,
+  .pk-pl.is-moved :is(.pk-pl__fields, .pk-pl__matches):not([hidden]) { animation: none; }
+  .pk-hm3__herotitle,
+  .pk-hm3__herocopy > p { animation: pk-fade-in 0.3s ease backwards; }
+  .pk-pl__switch::after,
+  .pk-pl__switch button,
+  .pk-findgroup__faces > span,
+  .pk-hm3__card .pk-fart__photo { transition: none; }
+}

@@ -67,8 +67,9 @@ function Door({ icon, label, sub, badge }: { icon: ReactNode; label: string; sub
 
 /**
  * The desktop sidebar: a column of bare icons on the page, no panel behind
- * them. Each icon opens into a pill with its name on hover or keyboard
- * focus, over the page. Notifications slide out beside the column.
+ * them, spread evenly down its height. Each icon opens into a pill with its
+ * name on hover or keyboard focus, over the page. Notifications slide out
+ * beside the column.
  */
 export function PlayerRail({
   avatar,
@@ -254,8 +255,6 @@ export function PlayerRail({
             />
           </Link>
         </div>
-
-        <div className="pk-nv__fill" />
 
         <div className="pk-nv__more">
           {menu && (

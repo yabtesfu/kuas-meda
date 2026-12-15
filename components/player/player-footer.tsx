@@ -17,8 +17,8 @@ const LINKS = [
   { href: "/about", label: "About" },
 ];
 
-// The player's footer after the user's Wayfarer reference: a card of blended photos,
-// the name across the top in see through letters, a few words below.
+// The player's footer: faint photos fading in from the page, the links listed under
+// the logo, KUAS MEDA as fog over a blurred haze, then the actions and the legal line.
 export function PlayerFooter() {
   const t = useT();
   return (
@@ -28,30 +28,27 @@ export function PlayerFooter() {
           <span key={name} className={`is-${name}`} style={{ backgroundImage: `url(/player-home/bw/${name}.webp)` }} />
         ))}
       </span>
-      <span aria-hidden className="pk-foot2__word">
-        KUAS MEDA
-      </span>
-      <div className="pk-foot2__floor">
-        <div className="pk-foot2__left">
+      <div className="pk-foot2__grid">
+        <div className="pk-foot2__nav">
           <Link href="/dashboard/player" className="pk-foot2__brand notranslate" translate="no" aria-label={t("Kuas Meda home")}>
             <LogoMark className="h-9 w-9" idPrefix="pk-foot" />
             <span>
               Kuas<b>Meda</b>
             </span>
           </Link>
-          <nav aria-label={t("Footer")} className="pk-foot2__links">
-            {LINKS.map((l) => (
-              <Link key={l.href} href={l.href}>
-                {t(l.label)}
-              </Link>
-            ))}
+          <nav aria-label={t("Footer")}>
+            <ul className="pk-foot2__links">
+              {LINKS.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href}>{t(l.label)}</Link>
+                </li>
+              ))}
+            </ul>
           </nav>
-          <p className="pk-foot2__legal">
-            <span>© 2026 Kuas Meda</span>
-            <Link href="/privacy">{t("Privacy")}</Link>
-            <Link href="/terms">{t("Terms")}</Link>
-          </p>
         </div>
+        <span aria-hidden className="pk-foot2__word" data-text="KUAS MEDA">
+          KUAS MEDA
+        </span>
         <div className="pk-foot2__right">
           <div className="pk-foot2__acts">
             <Link href="/support" className="pk-glass">
@@ -78,6 +75,11 @@ export function PlayerFooter() {
           </ul>
         </div>
       </div>
+      <p className="pk-foot2__legal">
+        <span>© 2026 Kuas Meda</span>
+        <Link href="/privacy">{t("Privacy")}</Link>
+        <Link href="/terms">{t("Terms")}</Link>
+      </p>
     </footer>
   );
 }
