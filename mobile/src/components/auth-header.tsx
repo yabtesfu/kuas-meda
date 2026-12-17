@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PHOTOS, PhotoStage } from "@/components/photo-stage";
-import { displayCase, fonts, useColors } from "@/theme";
+import { displayCase, fonts, photo, useColors } from "@/theme";
 
 /** The floodlit pitch fading into the page, with the screen's title set over the fade. */
 export function AuthHeader({ title, lead, right }: { title: string; lead?: string; right?: ReactNode }) {
@@ -21,7 +21,7 @@ export function AuthHeader({ title, lead, right }: { title: string; lead?: strin
           accessibilityRole="button"
           accessibilityLabel="Back"
           hitSlop={12}>
-          <ChevronLeft size={26} color="#ffffff" strokeWidth={2.2} />
+          <ChevronLeft size={26} color={photo.ink} strokeWidth={2.2} />
         </Pressable>
         {right}
       </View>

@@ -53,7 +53,7 @@ export function ApplySheet({
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <View style={[styles.sheet, { backgroundColor: c.card, paddingBottom: space.xl + insets.bottom }]}>
           <View style={[styles.grip, { backgroundColor: c.hairline }]} />
-          <Txt variant="section">Ask to join</Txt>
+          <Txt variant="caption">Ask to join</Txt>
           <Txt variant="title" style={styles.title}>
             {groupTitle}
           </Txt>

@@ -137,7 +137,7 @@ export default function DetailsStep() {
             <View
               style={[
                 styles.box,
-                { borderColor: agreed ? c.accent : c.muted, backgroundColor: agreed ? c.accent : "transparent" },
+                { borderColor: agreed ? c.accentInk : c.muted, backgroundColor: agreed ? c.accent : "transparent" },
               ]}>
               {agreed && <Check size={14} color={c.onAccent} strokeWidth={3} />}
             </View>

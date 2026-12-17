@@ -2,9 +2,9 @@ import { ChevronRight } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View, type StyleProp, type TextProps, type ViewStyle } from "react-native";
 
-import { displayCase, fonts, radius, useColors } from "@/theme";
+import { displayCase, fonts, radius, size, type, useColors } from "@/theme";
 
-type Variant = "display" | "title" | "body" | "muted" | "caption" | "section";
+type Variant = "hero" | "display" | "figure" | "heading" | "section" | "title" | "body" | "muted" | "caption";
 
 export function Txt({
   variant = "body",
@@ -14,21 +14,21 @@ export function Txt({
 }: TextProps & { variant?: Variant }) {
   const c = useColors();
   const base = {
-    // iOS clips glyphs above the line box: at a 34 line height Anton lost the
-    // tops of its capitals and the dot on İ.
-    display: { fontFamily: fonts.display, fontSize: 34, lineHeight: 44, paddingTop: 2, letterSpacing: 0.2, color: c.ink },
-    title: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 21, color: c.ink },
-    body: { fontFamily: fonts.regular, fontSize: 14.5, lineHeight: 20, color: c.ink },
-    muted: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: c.muted },
-    caption: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16, color: c.muted },
-    section: { fontFamily: fonts.semibold, fontSize: 11.5, lineHeight: 14, letterSpacing: 1.2, color: c.muted },
+    hero: { ...type.hero, color: c.ink },
+    display: { ...type.display, color: c.ink },
+    figure: { ...type.figure, color: c.ink },
+    heading: { ...type.title, color: c.ink },
+    // List headers in the reference's sentence case, not tracked capitals.
+    section: { fontFamily: fonts.semibold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: c.ink },
+    title: { ...type.headline, color: c.ink },
+    body: { ...type.body, color: c.ink },
+    muted: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: c.muted },
+    caption: { ...type.caption, color: c.muted },
   }[variant];
   const text =
-    variant === "display" && typeof children === "string"
+    (variant === "display" || variant === "hero" || variant === "figure") && typeof children === "string"
       ? displayCase(children)
-      : variant === "section" && typeof children === "string"
-        ? children.toUpperCase()
-        : children;
+      : children;
   return (
     <Text style={[base, style]} {...rest}>
       {text}
@@ -64,19 +64,18 @@ export function PillButton({
         styles.pill,
         small && styles.pillSmall,
         kind === "primary"
-          ? { backgroundColor: pressed ? c.buttonPressed : c.button }
-          : { borderWidth: 1.5, borderColor: c.hairline, backgroundColor: pressed ? c.raised : "transparent" },
-        pressed && { transform: [{ scale: 0.98 }] },
-        disabled && { opacity: 0.45 },
+          ? { backgroundColor: disabled ? c.disabled : pressed ? c.buttonPressed : c.button, borderWidth: 1, borderColor: disabled ? "transparent" : c.buttonEdge }
+          : { borderWidth: 1.5, borderColor: c.outline, backgroundColor: pressed ? c.raised : "transparent" },
+        pressed && { transform: [{ scale: 0.97 }] },
         style,
       ]}>
       {icon}
       <Text
-        style={{
-          fontFamily: fonts.semibold,
-          fontSize: small ? 14 : 16.5,
-          color: kind === "primary" ? c.onButton : c.ink,
-        }}>
+        style={[
+          type.label,
+          small && { fontSize: 14 },
+          { color: kind === "primary" ? (disabled ? c.muted : c.onButton) : disabled ? c.muted : c.ink },
+        ]}>
         {label}
       </Text>
     </Pressable>
@@ -98,15 +97,16 @@ export function Chip({
       accessibilityRole="button"
       accessibilityState={{ selected: !!active }}
       onPress={onPress}
+      hitSlop={4}
       style={({ pressed }) => [
         styles.chip,
         {
-          borderColor: active ? c.accent : c.hairline,
-          backgroundColor: active ? c.accentTint : c.card,
+          borderColor: active ? c.accentInk : c.outline,
+          backgroundColor: active ? c.olive : "transparent",
         },
-        pressed && { transform: [{ scale: 0.98 }] },
+        pressed && { transform: [{ scale: 0.97 }] },
       ]}>
-      <Text style={{ fontFamily: fonts.medium, fontSize: 13.5, color: active ? c.accentInk : c.ink }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.semibold, fontSize: 13.5, color: active ? c.accentInk : c.ink }}>{label}</Text>
     </Pressable>
   );
 }
@@ -116,7 +116,7 @@ export function Tag({ label, tone = "plain" }: { label: string; tone?: "plain" |
   const c = useColors();
   const color = tone === "open" ? c.accentInk : tone === "none" ? c.neutral : c.ink;
   return (
-    <View style={[styles.tag, { borderColor: tone === "open" ? c.accent : c.hairline }]}>
+    <View style={[styles.tag, { borderColor: tone === "open" ? c.accentInk : c.hairline }]}>
       <Text style={{ fontFamily: fonts.semibold, fontSize: 11.5, color }}>{label}</Text>
     </View>
   );
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   pill: {
-    minHeight: 56,
+    minHeight: size.button,
     borderRadius: radius.pill,
     paddingHorizontal: 22,
     flexDirection: "row",
@@ -190,9 +190,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  pillSmall: { minHeight: 38, paddingHorizontal: 16 },
+  pillSmall: { minHeight: size.buttonSmall, paddingHorizontal: 16 },
   chip: {
-    height: 36,
+    height: 38,
     borderRadius: radius.pill,
     borderWidth: 1,
     paddingHorizontal: 14,

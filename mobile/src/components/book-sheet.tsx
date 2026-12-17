@@ -52,7 +52,7 @@ export function BookSheet({
       {slot && (
         <View style={[styles.sheet, { backgroundColor: c.card, paddingBottom: space.xl + insets.bottom }]}>
           <View style={[styles.grip, { backgroundColor: c.hairline }]} />
-          <Txt variant="section">Request this hour</Txt>
+          <Txt variant="caption">Request this hour</Txt>
           <Txt variant="title" style={styles.field}>
             {fieldName}
           </Txt>

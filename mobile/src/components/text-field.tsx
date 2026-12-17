@@ -21,7 +21,7 @@ export function TextField({
         styles.field,
         {
           backgroundColor: c.card,
-          borderColor: invalid ? c.bad : focused ? c.accent : c.hairline,
+          borderColor: invalid ? c.bad : focused ? c.accentInk : c.hairline,
         },
       ]}>
       <Icon size={18} color={c.muted} strokeWidth={2} />

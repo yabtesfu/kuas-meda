@@ -13,6 +13,8 @@ export type Field = {
   location_name: string;
   sub_city: string;
   area: string | null;
+  latitude: number | null;
+  longitude: number | null;
   field_type: string;
   status: string;
   price_per_hour: number;
@@ -34,7 +36,7 @@ export type FieldSlot = {
 export type FieldWithWeek = Field & { week: FieldSlot[] };
 
 const FIELD_COLUMNS =
-  "id, name, description, location_name, sub_city, area, field_type, status, price_per_hour, image_url, rating, rating_count";
+  "id, name, description, location_name, sub_city, area, latitude, longitude, field_type, status, price_per_hour, image_url, rating, rating_count";
 
 // The same read as getFieldsForBrowse on the website: every listed field and
 // the slots it has published for the next seven days. RLS only returns
@@ -92,11 +94,12 @@ export function useFields() {
   return { fields, error, refreshing, refresh };
 }
 
-export type FieldDetail = FieldWithWeek & { photos: string[] };
+/** `hours` holds every published hour with its status; `week` only the open ones. */
+export type FieldDetail = FieldWithWeek & { photos: string[]; hours: FieldSlot[] };
 
 async function loadField(id: string): Promise<FieldDetail | null> {
   const from = todayInAddis();
-  const [fieldRes, slotRes, photoRes] = await Promise.all([
+  const [fieldRes, slotRes, photoRes, weekRes] = await Promise.all([
     supabase.from("fields").select(FIELD_COLUMNS).eq("id", id).maybeSingle(),
     supabase
       .from("field_slots")
@@ -108,14 +111,19 @@ async function loadField(id: string): Promise<FieldDetail | null> {
       .order("date")
       .order("start_time"),
     supabase.from("field_images").select("url").eq("field_id", id).order("sort_order"),
+    supabase.rpc("field_week", { field: id }),
   ]);
   if (fieldRes.error || slotRes.error) throw fieldRes.error ?? slotRes.error;
   if (!fieldRes.data) return null;
   const field = fieldRes.data as Field;
   const photos = (photoRes.data ?? []).map((row) => row.url as string);
+  const week = (slotRes.data ?? []) as FieldSlot[];
+  // Until supabase/migration-field-week.sql runs, only open hours can be read.
+  const hours = weekRes.error ? week : ((weekRes.data ?? []) as Omit<FieldSlot, "field_id">[]).map((s) => ({ ...s, field_id: id }));
   return {
     ...field,
-    week: (slotRes.data ?? []) as FieldSlot[],
+    week,
+    hours,
     photos: photos.length ? photos : field.image_url ? [field.image_url] : [],
   };
 }
@@ -131,8 +139,16 @@ export function useField(id: string) {
   return { field, error };
 }
 
+/** A field listed before its operator set a price carries 0, which is never shown as a price. */
+export const hasPrice = (price: number) => Number(price) > 0;
+
 /** Players on the pitch for a size like "5v5": both sides. */
 export function lineup(fieldType: string) {
   const perSide = parseInt(fieldType, 10);
   return Number.isFinite(perSide) ? perSide * 2 : 10;
+}
+
+/** The hours of a field's week that have not started yet. */
+export function openAhead(field: FieldWithWeek, now: string) {
+  return field.week.filter((s) => `${s.date} ${s.start_time.slice(0, 5)}` > now);
 }

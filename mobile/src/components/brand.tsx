@@ -4,8 +4,8 @@ import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } fro
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, ClipPath, Defs, G, Line, LinearGradient, Polygon, Rect, Stop } from "react-native-svg";
 
-import { untilLanding } from "@/lib/motion";
-import { fonts, useColors } from "@/theme";
+import { untilLanding, whenIntroStarts } from "@/lib/motion";
+import { fonts, photo, useColors } from "@/theme";
 
 // Where the intro's lockup lands; the overlay flies to these numbers.
 export const BRAND = { left: 24, top: 10, mark: 30, gap: 7, word: 19, wordLine: 24 };
@@ -39,26 +39,32 @@ export function BrandMark({ size, id = "brand" }: { size: number; id?: string })
   );
 }
 
-/** The logo and name at the top left of a screen. `onPhoto` sets the name in white. */
-export function BrandBar({ onPhoto, right }: { onPhoto?: boolean; right?: ReactNode }) {
+/** The logo and name at the top left of a screen. `onPhoto` sets the name in white; `markOnly` drops it. */
+export function BrandBar({ onPhoto, markOnly, right }: { onPhoto?: boolean; markOnly?: boolean; right?: ReactNode }) {
   const c = useColors();
   const insets = useSafeAreaInsets();
   // During the cold start intro the flying lockup stands in for this one, and it switches on the frame it lands.
   const shown = useSharedValue(1);
-  useEffect(() => {
-    const wait = untilLanding();
-    if (!wait) return;
-    shown.set(0);
-    shown.set(withDelay(wait, withTiming(1, { duration: 0 })));
-  }, [shown]);
+  useEffect(
+    () =>
+      whenIntroStarts(() => {
+        const wait = untilLanding();
+        if (!wait) return;
+        shown.set(0);
+        shown.set(withDelay(wait, withTiming(1, { duration: 0 })));
+      }),
+    [shown],
+  );
   const fade = useAnimatedStyle(() => ({ opacity: shown.get() }));
   return (
     <View style={[styles.bar, { paddingTop: insets.top + BRAND.top }]} pointerEvents="box-none">
       <Animated.View style={[styles.lockup, fade]} accessible accessibilityRole="header" accessibilityLabel="Kuas Meda">
         <BrandMark size={BRAND.mark} />
-        <Text style={[styles.word, { color: onPhoto ? "#ffffff" : c.ink }]}>
-          Kuas<Text style={{ color: onPhoto ? "#4ade80" : c.accentInk }}>Meda</Text>
-        </Text>
+        {!markOnly && (
+          <Text style={[styles.word, { color: onPhoto ? photo.ink : c.ink }]}>
+            Kuas<Text style={{ color: onPhoto ? photo.glow : c.accentInk }}>Meda</Text>
+          </Text>
+        )}
       </Animated.View>
       {right}
     </View>
@@ -68,5 +74,5 @@ export function BrandBar({ onPhoto, right }: { onPhoto?: boolean; right?: ReactN
 const styles = StyleSheet.create({
   bar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: BRAND.left },
   lockup: { flexDirection: "row", alignItems: "center", gap: BRAND.gap, height: BRAND.mark },
-  word: { fontFamily: fonts.bold, fontSize: BRAND.word, lineHeight: BRAND.wordLine, letterSpacing: -0.4 },
+  word: { fontFamily: fonts.brand, fontSize: BRAND.word, lineHeight: BRAND.wordLine, letterSpacing: -0.38 },
 });

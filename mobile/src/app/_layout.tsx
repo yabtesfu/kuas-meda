@@ -1,34 +1,44 @@
 import { Anton_400Regular } from "@expo-google-fonts/anton";
-import { Inter_900Black } from "@expo-google-fonts/inter";
+import { Archivo_800ExtraBold } from "@expo-google-fonts/archivo";
 import {
-  SpaceGrotesk_400Regular,
-  SpaceGrotesk_500Medium,
-  SpaceGrotesk_600SemiBold,
-  SpaceGrotesk_700Bold,
-} from "@expo-google-fonts/space-grotesk";
+  Montserrat_400Regular,
+  Montserrat_500Medium,
+  Montserrat_600SemiBold,
+  Montserrat_700Bold,
+} from "@expo-google-fonts/montserrat";
+import { SpaceGrotesk_400Regular, SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold } from "@expo-google-fonts/space-grotesk";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useColorScheme, View } from "react-native";
 
 import { IntroOverlay } from "@/components/intro-overlay";
 import { AuthProvider, useAuth } from "@/lib/auth";
+import { SPLASH_FADE } from "@/lib/motion";
 import { useColors } from "@/theme";
 
 SplashScreen.preventAutoHideAsync();
-SplashScreen.setOptions({ fade: true, duration: 220 });
+// IntroOverlay hides the splash once it is laid out on screen.
+SplashScreen.setOptions({ fade: true, duration: SPLASH_FADE });
 
 export default function RootLayout() {
   const scheme = useColorScheme();
   const [loaded, error] = useFonts({
+    Montserrat_400Regular,
+    Montserrat_500Medium,
+    Montserrat_600SemiBold,
+    Montserrat_700Bold,
+    Anton_400Regular,
     SpaceGrotesk_400Regular,
-    SpaceGrotesk_500Medium,
     SpaceGrotesk_600SemiBold,
     SpaceGrotesk_700Bold,
-    Anton_400Regular,
-    Inter_900Black,
+    Archivo_800ExtraBold,
+    // The website's Walpay (app/fonts/walpay-tight.woff2 with its rebuilt metrics), capitals only.
+    WalpayTight: require("../../assets/fonts/Walpay-Tight.ttf"),
+    // The website's Kuas Numerals (app/fonts/kuas-numerals.woff2), digits only.
+    KuasNumerals: require("../../assets/fonts/KuasNumerals.ttf"),
   });
 
   if (!loaded && !error) return null;
@@ -47,10 +57,6 @@ function Screens() {
   const [intro, setIntro] = useState(true);
   const endIntro = useCallback(() => setIntro(false), []);
 
-  useEffect(() => {
-    if (!loading) SplashScreen.hideAsync();
-  }, [loading]);
-
   if (loading) return null;
 
   return (
@@ -66,16 +72,21 @@ function Screens() {
         <Stack.Protected guard={account?.role === "player"}>
           <Stack.Screen name="(player)" />
           <Stack.Screen name="groups/[id]" />
+          <Stack.Screen name="chat/[id]" />
+          <Stack.Screen name="settings" />
+          <Stack.Screen name="booked" options={{ animation: "fade", gestureEnabled: false }} />
         </Stack.Protected>
         <Stack.Protected guard={account?.role === "field_operator"}>
           <Stack.Screen name="(operator)" />
         </Stack.Protected>
         <Stack.Screen name="support" />
         <Stack.Screen name="area" />
+        <Stack.Screen name="search" />
         <Stack.Screen name="fields/index" />
         <Stack.Screen name="fields/[id]" />
       </Stack>
-      {intro && <IntroOverlay onDone={endIntro} onPhoto={!account} />}
+      {/* A player's logo lands on Home's photo; signed out, only the pin lands on the welcome pages. */}
+      {intro && <IntroOverlay onDone={endIntro} onPhoto={account?.role === "player"} markOnly={!account} />}
     </View>
   );
 }

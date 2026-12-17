@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PHOTOS, PhotoButton, PhotoStage, Steps } from "@/components/photo-stage";
 import { MIN_AGE } from "@/lib/signup";
-import { displayCase, fonts } from "@/theme";
+import { displayCase, fonts, photo } from "@/theme";
 
 const ROW = 64;
 const VISIBLE = 5;
@@ -56,7 +56,7 @@ export default function AgeStep() {
 
       <View style={[styles.top, { paddingTop: insets.top + 4 }]}>
         <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back" hitSlop={12}>
-          <ChevronLeft size={26} color="#ffffff" strokeWidth={2.2} />
+          <ChevronLeft size={26} color={photo.ink} strokeWidth={2.2} />
         </Pressable>
         <Steps at={1} />
         <View style={styles.topSpacer} />
@@ -121,12 +121,12 @@ function Age({ value, index, y }: { value: number; index: number; y: SharedValue
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#04080f" },
+  screen: { flex: 1, backgroundColor: photo.night },
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16 },
   topSpacer: { width: 26 },
   body: { flex: 1, justifyContent: "center", paddingHorizontal: 24, gap: 14 },
-  title: { fontFamily: fonts.display, fontSize: 52, lineHeight: 60, paddingTop: 4, color: "#ffffff" },
-  lead: { fontFamily: fonts.regular, fontSize: 15.5, lineHeight: 22, color: "rgba(255, 255, 255, 0.86)", maxWidth: 330 },
+  title: { fontFamily: fonts.display, fontSize: 52, lineHeight: 60, paddingTop: 4, color: photo.ink },
+  lead: { fontFamily: fonts.regular, fontSize: 15.5, lineHeight: 22, color: photo.soft, maxWidth: 330 },
   wheel: { marginTop: 8, flexDirection: "row", alignItems: "center" },
   band: {
     position: "absolute",
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255, 255, 255, 0.22)",
   },
   row: { height: ROW, justifyContent: "center" },
-  age: { fontFamily: fonts.display, fontSize: 48, lineHeight: 60, color: "#ffffff", width: 110, transformOrigin: "left center" },
-  unit: { position: "absolute", left: 118, fontFamily: fonts.semibold, fontSize: 16, color: "rgba(255, 255, 255, 0.8)" },
+  age: { fontFamily: fonts.display, fontSize: 48, lineHeight: 60, color: photo.ink, width: 110, transformOrigin: "left center" },
+  unit: { position: "absolute", left: 118, fontFamily: fonts.semibold, fontSize: 16, color: photo.soft },
   foot: { paddingHorizontal: 24 },
 });

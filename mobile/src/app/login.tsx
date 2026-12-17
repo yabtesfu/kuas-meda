@@ -10,7 +10,7 @@ import { TextField } from "@/components/text-field";
 import { PillButton, Txt } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { SITE_URL } from "@/lib/supabase";
-import { fonts, space, useColors } from "@/theme";
+import { fonts, photo, space, useColors } from "@/theme";
 
 export default function Login() {
   const c = useColors();
@@ -111,7 +111,7 @@ export default function Login() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   form: { paddingHorizontal: space.lg, gap: space.md, marginTop: space.lg },
-  help: { fontFamily: fonts.semibold, fontSize: 15, color: "#ffffff" },
+  help: { fontFamily: fonts.semibold, fontSize: 15, color: photo.ink },
   link: { alignSelf: "center", paddingVertical: 6 },
   foot: { marginTop: "auto", paddingTop: space.xl },
 });

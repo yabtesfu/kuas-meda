@@ -106,7 +106,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => apply(data.session).finally(() => setLoading(false)));
+    // A stalled network must never leave the app blank: after 8 seconds it opens signed out.
+    const guard = setTimeout(() => setLoading(false), 8000);
+    supabase.auth
+      .getSession()
+      .then(({ data }) => apply(data.session))
+      .catch(() => setAccount(null))
+      .finally(() => {
+        clearTimeout(guard);
+        setLoading(false);
+      });
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") setAccount(null);
     });
