@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 import { DisplayTitle } from "@/components/display-title";
 import { MapLinkInput } from "@/components/map-link-input";
-import { AreaInput } from "@/components/places/area-input";
+import { AreaInput, type AreaPick } from "@/components/places/area-input";
 import { AREA_PREFIX, PLACES, fieldInPlace, fieldPlace, neighbourhoodsIn, placeAt, placeText } from "@/lib/locations";
 import type { MapPoint } from "@/lib/map-link";
 import { FieldPhotosInput, type PhotoItem } from "@/components/field-photos-input";
@@ -813,6 +813,35 @@ async function uploadFieldPhotos(photos: File[], onProgress: (done: number) => v
   return paths;
 }
 
+// A pasted pin sets the sub city by its boundary, the neighbourhood and the landmark from the
+// closest named place in it. A landmark typed by hand in this form is never overwritten.
+function usePinPlace(initialSubCity: string, initialLandmark = "") {
+  const [subCity, setSubCity] = useState(initialSubCity);
+  const [pin, setPin] = useState<MapPoint | null>(null);
+  const [landmark, setLandmark] = useState(initialLandmark);
+  const [pick, setPick] = useState<AreaPick | null>(null);
+  const typed = useRef(false);
+  const seq = useRef(0);
+
+  const onPoint = (p: MapPoint) => {
+    setPin(p);
+    const n = ++seq.current;
+    placeAt(p)
+      .then((r) => {
+        if (n !== seq.current) return;
+        setSubCity((s) => r.subCity?.name ?? nearestSubCity(p) ?? s);
+        if (r.hood) setPick({ area: r.hood, seq: n });
+        if (r.place && !typed.current) setLandmark(r.place.name);
+      })
+      .catch(() => setSubCity((s) => nearestSubCity(p) ?? s));
+  };
+  const onLandmark = (value: string) => {
+    typed.current = true;
+    setLandmark(value);
+  };
+  return { subCity, setSubCity, pin, onPoint, landmark, onLandmark, pick };
+}
+
 function CreateFieldForm({
   operators,
   onDone,
@@ -826,8 +855,7 @@ function CreateFieldForm({
   const [state, setState] = useState<ActionState>(INITIAL);
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [fieldType, setFieldType] = useState<FieldType>("5v5");
-  const [subCity, setSubCity] = useState<string>("Bole");
-  const [pin, setPin] = useState<MapPoint | null>(null);
+  const { subCity, setSubCity, pin, onPoint, landmark, onLandmark, pick } = usePinPlace("Bole");
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -941,22 +969,23 @@ function CreateFieldForm({
                 <Textarea id="f-desc" name="description" placeholder={t("Surface, lights, changing rooms, parking")} />
               </FormField>
             </FormSection>
-            <FormSection title={t("Location")} description={t("Paste a map link and the sub city fills itself in.")}>
-              <MapLinkInput
-                onPoint={(p) => {
-                  setPin(p);
-                  placeAt(p)
-                    .then((r) => setSubCity(r.subCity?.name ?? nearestSubCity(p) ?? subCity))
-                    .catch(() => setSubCity(nearestSubCity(p) ?? subCity));
-                }}
-              />
+            <FormSection title={t("Location")} description={t("Paste a map link and the sub city, neighbourhood and landmark fill themselves in.")}>
+              <MapLinkInput onPoint={onPoint} />
               <FormField label={t("Landmark")} htmlFor="f-loc" error={errors.location_name} help={t("Where players say it is, like behind Edna Mall.")}>
-                <Input id="f-loc" name="location_name" required pattern={NOT_BLANK} aria-invalid={!!errors.location_name} />
+                <Input
+                  id="f-loc"
+                  name="location_name"
+                  value={landmark}
+                  onChange={(e) => onLandmark(e.target.value)}
+                  required
+                  pattern={NOT_BLANK}
+                  aria-invalid={!!errors.location_name}
+                />
               </FormField>
               <FormField label={t("Sub city")} htmlFor="f-sub">
                 <SelectMenu id="f-sub" name="sub_city" value={subCity} onChange={setSubCity} options={SUB_CITY_OPTIONS} hintInTrigger={false} menuMinWidth={300} />
               </FormField>
-              <AreaInput id="f-area" subCity={subCity} onSubCity={setSubCity} point={pin} />
+              <AreaInput id="f-area" subCity={subCity} onSubCity={setSubCity} point={pin} pick={pick} />
             </FormSection>
           </div>
 
@@ -1037,10 +1066,9 @@ function EditFieldForm({
 }) {
   const t = useT();
   const [photos, setPhotos] = useState<PhotoItem[]>(field.images);
-  const [pin, setPin] = useState<MapPoint | null>(null);
+  const { subCity, setSubCity, pin, onPoint, landmark, onLandmark, pick } = usePinPlace(field.sub_city, field.location_name);
   const [progress, setProgress] = useState<{ done: number; of: number } | null>(null);
   const [fieldType, setFieldType] = useState<FieldType>(field.field_type);
-  const [subCity, setSubCity] = useState<string>(field.sub_city);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const formRef = useRef<HTMLFormElement>(null);
   const photosRef = useRef(photos);
@@ -1124,19 +1152,18 @@ function EditFieldForm({
               <Textarea id={`e-desc-${id}`} name="description" defaultValue={field.description} />
             </FormField>
           </FormSection>
-          <FormSection title={t("Location")} description={t("Paste a map link to move the pin, and the sub city fills itself in.")}>
-            <MapLinkInput
-              id={`e-maplink-${id}`}
-              current={saved}
-              onPoint={(p) => {
-                setPin(p);
-                placeAt(p)
-                  .then((r) => setSubCity(r.subCity?.name ?? nearestSubCity(p) ?? subCity))
-                  .catch(() => setSubCity(nearestSubCity(p) ?? subCity));
-              }}
-            />
+          <FormSection title={t("Location")} description={t("Paste a map link to move the pin, and the sub city, neighbourhood and landmark fill themselves in.")}>
+            <MapLinkInput id={`e-maplink-${id}`} current={saved} onPoint={onPoint} />
             <FormField label={t("Landmark")} htmlFor={`e-loc-${id}`} error={errors.location_name}>
-              <Input id={`e-loc-${id}`} name="location_name" defaultValue={field.location_name} required pattern={NOT_BLANK} aria-invalid={!!errors.location_name} />
+              <Input
+                id={`e-loc-${id}`}
+                name="location_name"
+                value={landmark}
+                onChange={(e) => onLandmark(e.target.value)}
+                required
+                pattern={NOT_BLANK}
+                aria-invalid={!!errors.location_name}
+              />
             </FormField>
             <FormField label={t("Sub city")} htmlFor={`e-sub-${id}`}>
               <SelectMenu id={`e-sub-${id}`} name="sub_city" value={subCity} onChange={setSubCity} options={SUB_CITY_OPTIONS} hintInTrigger={false} menuMinWidth={300} />
@@ -1147,6 +1174,7 @@ function EditFieldForm({
               subCity={subCity}
               onSubCity={setSubCity}
               point={pin ?? saved}
+              pick={pick}
             />
           </FormSection>
           <FormSection title={t("Photos")} description={t("Up to eight photos. The first one is the cover.")}>

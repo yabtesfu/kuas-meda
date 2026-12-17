@@ -41,7 +41,7 @@ let shapes: Promise<Shapes> | null = null;
 export const loadShapes = (): Promise<Shapes> => (shapes ??= import("./subcities.geo.json").then((m) => m.default as unknown as Shapes));
 
 /** Where a point is, by the real sub-city boundary and the nearest named place. */
-export async function placeAt(point: Point): Promise<{ subCity: SubCityPlace | null; area: Area | null }> {
+export async function placeAt(point: Point): Promise<ReturnType<typeof locate>> {
   return locate(PLACES, await loadShapes(), point);
 }
 

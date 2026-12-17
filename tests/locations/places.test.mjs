@@ -82,4 +82,15 @@ test("locate names the neighbourhood and the sub-city it really sits in", () => 
   const lost = locate(data, shapes, { lat: 7.0, lng: 30.0 });
   assert.equal(lost.subCity, null);
   assert.equal(lost.area, null);
+  assert.equal(lost.place, null);
+});
+
+test("locate gives the closest place of any kind and climbs it to its neighbourhood", () => {
+  const byLocality = locate(data, shapes, { lat: 9.026, lng: 38.881 });
+  assert.equal(byLocality.place.id, "ayat-49");
+  assert.equal(byLocality.hood.id, "ayat");
+  // Far from every place, the closest one in the same sub city still counts, never one across the boundary.
+  const far = locate(data, shapes, { lat: 9.075, lng: 38.945 });
+  assert.equal(far.area, null);
+  assert.equal(far.place.subCity, "lemi-kura");
 });

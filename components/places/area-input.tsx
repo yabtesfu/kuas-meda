@@ -13,6 +13,9 @@ const describe = (a: Area) => {
   return [parent, subCityOf(a)?.name].filter(Boolean).join(", ");
 };
 
+/** An area chosen for the input from outside, such as from a new map pin; seq makes each pick new. */
+export type AreaPick = { area: Area; seq: number };
+
 /**
  * The neighbourhood a field is in, typed with suggestions or picked from the
  * places nearest its map pin. Submits as `area`; choosing one also sets the
@@ -24,12 +27,14 @@ export function AreaInput({
   subCity,
   onSubCity,
   point,
+  pick,
 }: {
   id: string;
   defaultArea?: string | null;
   subCity: string;
   onSubCity: (name: string) => void;
   point?: Point | null;
+  pick?: AreaPick | null;
 }) {
   const t = useT();
   const listId = useId();
@@ -45,6 +50,14 @@ export function AreaInput({
       setText("");
     }
   }, [subCity, area]);
+
+  // Declared after the clearing effect, so a pick that arrives with its new sub city wins.
+  useEffect(() => {
+    if (!pick) return;
+    setArea(pick.area);
+    setText(pick.area.name);
+    setOpen(false);
+  }, [pick]);
 
   // Typing searches every place; an empty box lists the chosen sub city's neighbourhoods.
   const matches = useMemo(() => {

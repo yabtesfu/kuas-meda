@@ -130,12 +130,19 @@ export function placeLabel(data: Places, areaId: string | null | undefined, subC
   return area && area.name !== subCityName ? `${area.name}, ${subCityName}` : subCityName;
 }
 
-/** Where a point is: the sub-city by its boundary, then the nearest named place inside it. */
-export function locate(data: Places, shapes: Shapes, point: Point, maxKm = 3): { subCity: SubCityPlace | null; area: Area | null } {
+// The sub city by its boundary; `area` prefers a neighbourhood within maxKm, `place` is the
+// closest place of any kind in that sub city however far, and `hood` the place's neighbourhood.
+export function locate(
+  data: Places,
+  shapes: Shapes,
+  point: Point,
+  maxKm = 3,
+): { subCity: SubCityPlace | null; area: Area | null; place: Area | null; hood: Area | null } {
   const subId = subCityAt(shapes, point);
   const subCity = data.subCities.find((s) => s.id === subId) ?? null;
-  if (!subCity) return { subCity: null, area: null };
+  if (!subCity) return { subCity: null, area: null, place: null, hood: null };
   const near = nearestAreas(data, point, { limit: 6, maxKm, subCity: subCity.id });
   const hood = near.find((n) => !n.area.parent) ?? near[0];
-  return { subCity, area: hood?.area ?? null };
+  const place = nearestAreas(data, point, { limit: 1, maxKm: Infinity, subCity: subCity.id })[0]?.area ?? null;
+  return { subCity, area: hood?.area ?? null, place, hood: place ? neighbourhoodOf(data, place.id) : null };
 }
