@@ -715,6 +715,37 @@ function readArea(formData: FormData, sub_city: string): { area: string | null }
   return { area: id };
 }
 
+const OFFER_MISSING = /column .*(field_sizes|price_per_(player|day|month|year)).* does not exist|could not find the '(field_sizes|price_per_(player|day|month|year))' column/i;
+const OFFER_NOTE = "run supabase/migration-field-offer.sql in the Supabase SQL editor to save pitch sizes and the other prices.";
+
+/** The ticked sizes, smallest first; the largest is the field's main size. */
+function readSizes(formData: FormData): { field_type: FieldType; field_sizes: FieldType[] } | { error: string } {
+  const picked = formData.getAll("field_sizes").map(String);
+  const field_sizes = FIELD_TYPES.filter((ty) => picked.includes(ty));
+  if (!field_sizes.length) return { error: "Pick at least one pitch size." };
+  return { field_type: field_sizes[field_sizes.length - 1], field_sizes };
+}
+
+const OPTIONAL_PRICES = [
+  ["price_per_player", "price per player"],
+  ["price_per_day", "price per day"],
+  ["price_per_month", "price per month"],
+  ["price_per_year", "price per year"],
+] as const;
+type OptionalPrices = Record<(typeof OPTIONAL_PRICES)[number][0], number | null>;
+
+/** The prices a field may leave out; an empty box means it does not sell that way. */
+function readOptionalPrices(formData: FormData): OptionalPrices | { error: string } {
+  const prices = {} as OptionalPrices;
+  for (const [key, label] of OPTIONAL_PRICES) {
+    const raw = String(formData.get(key) ?? "").trim();
+    const value = Number(raw);
+    if (raw && (!Number.isFinite(value) || value < 0)) return { error: `Enter a valid ${label}, or leave it empty.` };
+    prices[key] = raw ? value : null;
+  }
+  return prices;
+}
+
 /** Remove a partially uploaded batch when a browser-side Storage upload fails. */
 export async function discardFieldPhotoUploads(paths: string[]): Promise<ActionState> {
   const { user } = await requireRole("admin");
@@ -740,7 +771,6 @@ export async function createFieldAsAdmin(
   const sub_city = String(formData.get("sub_city") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
   const operatorRaw = String(formData.get("operator_id") ?? "");
-  const typeRaw = String(formData.get("field_type") ?? "5v5");
   const price_per_hour = Number(formData.get("price_per_hour") ?? 0);
   const monthly_fee_per_player = Number(formData.get("monthly_fee_per_player") ?? 0);
   const preparedPaths = validatePreparedPhotoPaths(formData.get("photo_paths"), adminId);
@@ -773,6 +803,10 @@ export async function createFieldAsAdmin(
   if (!Number.isFinite(monthly_fee_per_player) || monthly_fee_per_player < 0) {
     return fail("Enter a valid monthly fee per player.");
   }
+  const sizes = readSizes(formData);
+  if ("error" in sizes) return fail(sizes.error);
+  const prices = readOptionalPrices(formData);
+  if ("error" in prices) return fail(prices.error);
 
   // One name per sub city, whatever the capitals. ilike reads % and _ as
   // wildcards, so they are escaped.
@@ -789,29 +823,31 @@ export async function createFieldAsAdmin(
   const located = await readPin(formData);
   if ("error" in located) return fail(located.error);
 
-  const { data: created, error } = await supabase
-    .from("fields")
-    .insert({
-      operator_id: operatorRaw || null,
-      created_by: adminId,
-      name,
-      description,
-      location_name,
-      city: "Addis Ababa",
-      sub_city,
-      ...(picked.area ? { area: picked.area } : {}),
-      latitude: located.pin?.lat ?? null,
-      longitude: located.pin?.lng ?? null,
-      price_per_hour,
-      monthly_fee_per_player,
-      field_type: FIELD_TYPES.includes(typeRaw as FieldType)
-        ? (typeRaw as FieldType)
-        : "5v5",
-      status: "available",
-      image_url: photoUrls[0] ?? null,
-    })
-    .select("id")
-    .single();
+  const row = {
+    operator_id: operatorRaw || null,
+    created_by: adminId,
+    name,
+    description,
+    location_name,
+    city: "Addis Ababa",
+    sub_city,
+    ...(picked.area ? { area: picked.area } : {}),
+    latitude: located.pin?.lat ?? null,
+    longitude: located.pin?.lng ?? null,
+    price_per_hour,
+    monthly_fee_per_player,
+    field_type: sizes.field_type,
+    status: "available" as const,
+    image_url: photoUrls[0] ?? null,
+  };
+  const insert = (values: object) => supabase.from("fields").insert(values).select("id").single();
+  let { data: created, error } = await insert({ ...row, field_sizes: sizes.field_sizes, ...prices });
+  let offerSkipped = false;
+  if (error && OFFER_MISSING.test(error.message)) {
+    // The live database has not run migration-field-offer.sql yet: register the rest.
+    ({ data: created, error } = await insert(row));
+    offerSkipped = true;
+  }
 
   if (error || !created) {
     if (error && AREA_MISSING.test(error.message)) {
@@ -836,7 +872,11 @@ export async function createFieldAsAdmin(
 
   revalidateAdmin();
   revalidatePath("/fields");
-  return { ok: true, id: created.id, message: `${name} registered.` };
+  return {
+    ok: true,
+    id: created.id,
+    message: offerSkipped ? `${name} registered with its main size and hourly price only: ${OFFER_NOTE}` : `${name} registered.`,
+  };
 }
 
 /** Edit a field's details (admin only, the operator can't change these). */
@@ -862,7 +902,6 @@ export async function updateFieldAsAdmin(
   const location_name = String(formData.get("location_name") ?? "").trim();
   const sub_city = String(formData.get("sub_city") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
-  const typeRaw = String(formData.get("field_type") ?? "5v5");
   const price_per_hour = Number(formData.get("price_per_hour") ?? 0);
   const monthly_fee_per_player = Number(formData.get("monthly_fee_per_player") ?? 0);
 
@@ -880,6 +919,10 @@ export async function updateFieldAsAdmin(
   if (!Number.isFinite(monthly_fee_per_player) || monthly_fee_per_player < 0) {
     return fail("Enter a valid monthly fee per player.");
   }
+  const sizes = readSizes(formData);
+  if ("error" in sizes) return fail(sizes.error);
+  const prices = readOptionalPrices(formData);
+  if ("error" in prices) return fail(prices.error);
   const located = await readPin(formData);
   if ("error" in located) return fail(located.error);
 
@@ -932,16 +975,21 @@ export async function updateFieldAsAdmin(
     sub_city,
     price_per_hour,
     monthly_fee_per_player,
-    field_type: FIELD_TYPES.includes(typeRaw as FieldType) ? (typeRaw as FieldType) : ("5v5" as FieldType),
+    field_type: sizes.field_type,
     ...(located.pin ? { latitude: located.pin.lat, longitude: located.pin.lng } : {}),
     ...(photos ? { image_url: photos.urls[0] ?? null } : {}),
   };
-  let { error } = await supabase.from("fields").update({ ...changes, area: picked.area }).eq("id", id);
+  const update = (values: object) => supabase.from("fields").update(values).eq("id", id);
+  const offer = { field_sizes: sizes.field_sizes, ...prices };
+  let { error } = await update({ ...changes, ...offer, area: picked.area });
   let areaSkipped = false;
-  if (error && AREA_MISSING.test(error.message)) {
-    // The live database has not run migration-field-areas.sql yet: save the rest.
-    ({ error } = await supabase.from("fields").update(changes).eq("id", id));
-    areaSkipped = true;
+  let offerSkipped = false;
+  // A live database that has not run migration-field-areas.sql or migration-field-offer.sql still saves the rest.
+  for (let tries = 0; error && tries < 2; tries++) {
+    if (AREA_MISSING.test(error.message) && !areaSkipped) areaSkipped = true;
+    else if (OFFER_MISSING.test(error.message) && !offerSkipped) offerSkipped = true;
+    else break;
+    ({ error } = await update({ ...changes, ...(offerSkipped ? {} : offer), ...(areaSkipped ? {} : { area: picked.area }) }));
   }
 
   if (error) {
@@ -968,9 +1016,10 @@ export async function updateFieldAsAdmin(
   revalidatePath(`/fields/${id}`);
   return {
     ok: true,
-    message: areaSkipped
-      ? "Field updated, without the neighbourhood: run supabase/migration-field-areas.sql in the Supabase SQL editor to save neighbourhoods."
-      : "Field updated.",
+    message: [
+      areaSkipped ? "Field updated, without the neighbourhood: run supabase/migration-field-areas.sql in the Supabase SQL editor to save neighbourhoods." : "",
+      offerSkipped ? `Field updated with its main size and hourly price only: ${OFFER_NOTE}` : "",
+    ].filter(Boolean).join(" ") || "Field updated.",
   };
 }
 

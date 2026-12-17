@@ -232,16 +232,23 @@ export function DialogFoot({ start, children }: { start?: ReactNode; children: R
 export function FormSection({
   title,
   description,
+  icon: Icon,
   children,
   hidden,
 }: {
   title: string;
   description?: string;
+  icon?: LucideIcon;
   children: ReactNode;
   hidden?: boolean;
 }) {
   return (
-    <section className="kf-section" hidden={hidden}>
+    <section className={cn("kf-section", Icon && "kf-section--icon")} hidden={hidden}>
+      {Icon && (
+        <span className="kf-section__icon" aria-hidden>
+          <Icon />
+        </span>
+      )}
       <h3 className="kf-section__title">{title}</h3>
       {description && <p className="kf-section__desc">{description}</p>}
       <div className="kf-grid">{children}</div>

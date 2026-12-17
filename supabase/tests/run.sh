@@ -8,7 +8,7 @@ if [ -n "${CI:-}" ] && [ "${KUAS_ALLOW_CI_TESTS:-}" != "1" ]; then
   exit 1
 fi
 
-: "${MIGRATIONS=supabase/migration-lasting-groups-1.sql supabase/migration-lasting-groups-2.sql supabase/migration-private-contacts.sql supabase/migration-private-profile.sql supabase/migration-network.sql supabase/migration-payments.sql supabase/migration-football-preferences.sql supabase/migration-mobile-booking.sql supabase/migration-operator-bookings.sql supabase/migration-payments-payo-1.sql supabase/migration-payments-payo-2.sql supabase/migration-payments-transfer.sql supabase/migration-payments-confirm.sql supabase/migration-field-areas.sql supabase/migration-player-events.sql supabase/migration-field-week.sql}"
+: "${MIGRATIONS=supabase/migration-lasting-groups-1.sql supabase/migration-lasting-groups-2.sql supabase/migration-private-contacts.sql supabase/migration-private-profile.sql supabase/migration-network.sql supabase/migration-payments.sql supabase/migration-football-preferences.sql supabase/migration-mobile-booking.sql supabase/migration-operator-bookings.sql supabase/migration-payments-payo-1.sql supabase/migration-payments-payo-2.sql supabase/migration-payments-transfer.sql supabase/migration-payments-confirm.sql supabase/migration-field-areas.sql supabase/migration-player-events.sql supabase/migration-field-week.sql supabase/migration-field-offer.sql}"
 NAME=km-sqltest-$$
 OUT=$(mktemp -d)
 trap 'docker rm -fv "$NAME" >/dev/null 2>&1; rm -rf "$OUT"' EXIT

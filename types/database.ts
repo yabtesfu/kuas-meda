@@ -157,7 +157,18 @@ export interface Field {
   price_per_hour: number;
   /** What each player in a group owes this field per month. */
   monthly_fee_per_player: number;
+  /** The largest size the pitch takes; cards and sorting read this one. */
   field_type: FieldType;
+  /**
+   * Every size the pitch can be set up for, field_type among them. Absent or
+   * empty before supabase/migration-field-offer.sql, read through fieldSizes().
+   */
+  field_sizes?: FieldType[] | null;
+  /** Optional prices; null means the field does not sell that way. */
+  price_per_player?: number | null;
+  price_per_day?: number | null;
+  price_per_month?: number | null;
+  price_per_year?: number | null;
   status: FieldStatus;
   image_url: string | null;
   rating: number;

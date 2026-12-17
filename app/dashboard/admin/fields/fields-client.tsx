@@ -11,6 +11,11 @@ import {
 import {
   Plus,
   MapPin,
+  Banknote,
+  ClipboardCheck,
+  LandPlot,
+  NotebookPen,
+  UserCog,
   Loader2,
   Building2,
   CalendarCheck,
@@ -46,15 +51,12 @@ import {
   FormField,
   FormNotice,
   FormSection,
-  MoneyInput,
-  RadioTiles,
-  type TileOption,
 } from "@/components/ui/form-dialog";
+import { AboutInput, PriceBoard, SizePicker } from "@/components/admin/field-offer-inputs";
 import { SelectMenu } from "@/components/ui/select-menu";
-import { Textarea } from "@/components/ui/textarea";
 import { useT } from "@/lib/i18n";
 import { nearestSubCity } from "@/lib/map-link";
-import { cn, formatBirr } from "@/lib/utils";
+import { cn, fieldPhoto, fieldSizes, formatBirr, sizeRange } from "@/lib/utils";
 import { FIELD_STATUS_OPTIONS, fieldStatusMeta } from "@/lib/auth/roles";
 import { createClient as createBrowserSupabaseClient } from "@/lib/supabase/client";
 import {
@@ -193,7 +195,7 @@ export default function AdminFieldsClient({
       (f) =>
         (subCities.length === 0 || subCities.some((v) => fieldInPlace(f, v))) &&
         (statuses.length === 0 || statuses.includes(bucket(f.status))) &&
-        (types.length === 0 || types.includes(f.field_type)) &&
+        (types.length === 0 || fieldSizes(f).some((ty) => types.includes(ty))) &&
         inTab(f, tab) &&
         (!q ||
           f.name.toLowerCase().includes(q) ||
@@ -310,12 +312,8 @@ export default function AdminFieldsClient({
           aria-label={t("Open photos")}
           className="af-panel__hero"
         >
-          {sel.image_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={sel.image_url} alt={sel.name} />
-          ) : (
-            <Camera className="h-6 w-6" />
-          )}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={fieldPhoto(sel)} alt={sel.name} />
           {sel.images.length > 1 && (
             <span className="af-photo-count">
               <Camera className="h-3 w-3" />
@@ -336,7 +334,7 @@ export default function AdminFieldsClient({
 
         <div className="af-panel__tags">
           <span className={`af-state af-state--${bucket(sel.status)}`}>{t(fieldStatusMeta(sel.status).label)}</span>
-          <span className="af-tag">{sel.field_type}</span>
+          <span className="af-tag">{sizeRange(sel)}</span>
           {!sel.operator_id && <span className="af-tag af-tag--warn">{t("Unassigned")}</span>}
         </div>
         <h2 className="af-panel__name">{sel.name}</h2>
@@ -361,6 +359,16 @@ export default function AdminFieldsClient({
             </dd>
           </div>
         </dl>
+        {OPTIONAL_PRICE_LABELS.some(([key]) => sel[key as keyof AdminFieldRow] != null) && (
+          <dl className="af-more">
+            {OPTIONAL_PRICE_LABELS.filter(([key]) => sel[key as keyof AdminFieldRow] != null).map(([key, label]) => (
+              <div key={key}>
+                <dt>{t(label)}</dt>
+                <dd>{formatBirr(Number(sel[key as keyof AdminFieldRow]))}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
         <p className={cn("af-bookable", bookable(sel) && "is-on")}>
           <CalendarCheck className="h-4 w-4 shrink-0" />
           {t(bookingLine(sel))}
@@ -505,7 +513,7 @@ export default function AdminFieldsClient({
         />
         <FilterMenu
           label={t("Field type")}
-          options={FIELD_TYPES.map((ty) => ({ value: ty, label: ty, count: fields.filter((f) => f.field_type === ty).length }))}
+          options={FIELD_TYPES.map((ty) => ({ value: ty, label: ty, count: fields.filter((f) => fieldSizes(f).includes(ty)).length }))}
           values={types}
           onChange={(v) => setTypes(v as FieldType[])}
         />
@@ -672,13 +680,9 @@ function FieldCard({
   return (
     <button type="button" onClick={onSelect} aria-pressed={selected} className={cn("af-card", selected && "is-selected")}>
       <span className="af-card__photo">
-        {field.image_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={field.image_url} alt="" loading="lazy" />
-        ) : (
-          <Camera className="h-5 w-5" />
-        )}
-        <span className="af-card__type">{field.field_type}</span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={fieldPhoto(field)} alt="" loading="lazy" />
+        <span className="af-card__type">{sizeRange(field)}</span>
         {field.images.length > 1 && (
           <span className="af-photo-count">
             <Camera className="h-3 w-3" />
@@ -730,11 +734,15 @@ const SUB_CITY_OPTIONS = SUB_CITIES.map((c) => ({
     .join(", "),
 }));
 
-const TYPE_OPTIONS: TileOption<FieldType>[] = FIELD_TYPES.map((ty) => ({
-  value: ty,
-  label: ty,
-  hint: `${parseInt(ty, 10) * 2} players`,
-}));
+/** The largest ticked size, which cards show. */
+const mainOf = (sizes: FieldType[]) => FIELD_TYPES.filter((ty) => sizes.includes(ty)).pop();
+
+const OPTIONAL_PRICE_LABELS: [string, string][] = [
+  ["price_per_player", "Per player"],
+  ["price_per_day", "Per day"],
+  ["price_per_month", "Per month"],
+  ["price_per_year", "Per year"],
+];
 
 /** Required text must hold more than spaces. */
 const NOT_BLANK = ".*\\S.*";
@@ -854,7 +862,7 @@ function CreateFieldForm({
   const t = useT();
   const [state, setState] = useState<ActionState>(INITIAL);
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
-  const [fieldType, setFieldType] = useState<FieldType>("5v5");
+  const [sizes, setSizes] = useState<FieldType[]>(["5v5"]);
   const { subCity, setSubCity, pin, onPoint, landmark, onLandmark, pick } = usePinPlace("Bole");
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -865,11 +873,12 @@ function CreateFieldForm({
   const [review, setReview] = useState<Record<string, string>>({});
   const formRef = useRef<HTMLFormElement>(null);
   const busy = submitting || uploading;
-  const steps = [t("Field and location"), t("Pricing and operator"), t("Photos and review")];
+  const steps = [t("Pitch and place"), t("Prices and operator"), t("Photos and details")];
 
   // Each step is checked before the next one opens; the first problem gets the focus.
   function checkStep(at: number) {
     const found = invalidFields(formRef.current?.querySelector(`[data-step="${at}"]`) ?? null, t("This is required."));
+    if (at === 0 && !sizes.length) found.field_sizes = t("Pick at least one pitch size.");
     setErrors(found);
     const first = Object.keys(found)[0];
     if (first) formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
@@ -881,13 +890,18 @@ function CreateFieldForm({
     if (step === 1 && formRef.current) {
       const data = new FormData(formRef.current);
       const operator = operators.find((o) => o.id === data.get("operator_id"));
+      const main = mainOf(sizes);
       setReview({
         name: String(data.get("name") ?? "").trim(),
-        type: String(data.get("field_type") ?? ""),
+        type: main ? sizeRange({ field_type: main, field_sizes: sizes }) : "",
         place: [String(data.get("location_name") ?? "").trim(), String(data.get("sub_city") ?? "")].filter(Boolean).join(", "),
         pin: data.get("latitude") ? t("Pinned on the map") : t("No map pin"),
         price: formatBirr(Number(data.get("price_per_hour") || 0)),
         fee: formatBirr(Number(data.get("monthly_fee_per_player") || 0)),
+        more:
+          OPTIONAL_PRICE_LABELS.filter(([key]) => String(data.get(key) ?? "") !== "")
+            .map(([key, label]) => `${t(label)} ${formatBirr(Number(data.get(key)))}`)
+            .join(", ") || t("None"),
         operator: operator?.full_name ?? t("Assign later"),
       });
     }
@@ -934,6 +948,7 @@ function CreateFieldForm({
       title={t("Register a field")}
       description={t("Only an admin registers fields. The operator can be assigned now or later.")}
       icon={MapPin}
+      size="lg"
       steps={steps}
       step={step}
       dirty={photos.length > 0 || pin !== null}
@@ -960,16 +975,13 @@ function CreateFieldForm({
           <FormNotice error={submitError ?? state.error} />
 
           <div data-step="0" hidden={step !== 0}>
-            <FormSection title={t("Field information")} description={t("What players see on the field's card.")}>
+            <FormSection icon={LandPlot} title={t("The pitch")} description={t("Its name on every card, and every size it can be marked out for.")}>
               <FormField label={t("Field name")} htmlFor="f-name" error={errors.name} wide>
                 <Input id="f-name" name="name" required pattern={NOT_BLANK} placeholder={t("Bole Arena")} aria-invalid={!!errors.name} />
               </FormField>
-              <RadioTiles legend={t("Pitch size")} name="field_type" value={fieldType} onChange={setFieldType} options={TYPE_OPTIONS} />
-              <FormField label={t("Description")} htmlFor="f-desc" optional wide>
-                <Textarea id="f-desc" name="description" placeholder={t("Surface, lights, changing rooms, parking")} />
-              </FormField>
+              <SizePicker value={sizes} onChange={(next) => { setSizes(next); setErrors(({ field_sizes: _gone, ...rest }) => rest); }} error={errors.field_sizes} />
             </FormSection>
-            <FormSection title={t("Location")} description={t("Paste a map link and the sub city, neighbourhood and landmark fill themselves in.")}>
+            <FormSection icon={MapPin} title={t("Location")} description={t("Paste a map link and the sub city, neighbourhood and landmark fill themselves in.")}>
               <MapLinkInput onPoint={onPoint} />
               <FormField label={t("Landmark")} htmlFor="f-loc" error={errors.location_name} help={t("Where players say it is, like behind Edna Mall.")}>
                 <Input
@@ -990,15 +1002,10 @@ function CreateFieldForm({
           </div>
 
           <div data-step="1" hidden={step !== 1}>
-            <FormSection title={t("Pricing")} description={t("Players see these prices before they book or join.")}>
-              <FormField label={t("Price per hour")} htmlFor="f-price" error={errors.price_per_hour}>
-                <MoneyInput id="f-price" name="price_per_hour" defaultValue={1200} required />
-              </FormField>
-              <FormField label={t("Monthly fee per player")} htmlFor="f-fee" error={errors.monthly_fee_per_player}>
-                <MoneyInput id="f-fee" name="monthly_fee_per_player" defaultValue={500} required />
-              </FormField>
+            <FormSection icon={Banknote} title={t("Prices")} description={t("Players see these before they book or join. Leave a box empty when the field does not sell that way.")}>
+              <PriceBoard idPrefix="f" initial={{ price_per_hour: 1200, monthly_fee_per_player: 500 }} mainSize={mainOf(sizes)} errors={errors} />
             </FormSection>
-            <FormSection title={t("Operator")} description={t("The operator runs bookings and slots for this field.")}>
+            <FormSection icon={UserCog} title={t("Operator")} description={t("The operator runs bookings and slots for this field.")}>
               <FormField label={t("Field operator")} htmlFor="f-op" help={t("Leave it for later and the field waits in Unassigned.")} wide>
                 <SelectMenu
                   id="f-op"
@@ -1014,17 +1021,21 @@ function CreateFieldForm({
           </div>
 
           <div data-step="2" hidden={step !== 2}>
-            <FormSection title={t("Photos")} description={t("Up to eight photos. The first one is the cover.")}>
+            <FormSection icon={Camera} title={t("Photos")} description={t("Up to eight photos. The first one is the cover.")}>
               <FieldPhotosInput photos={photos} onChange={setPhotos} />
             </FormSection>
-            <FormSection title={t("Review")}>
+            <FormSection icon={NotebookPen} title={t("About the pitch")} description={t("Tap what the field has, then add anything players should know.")}>
+              <AboutInput id="f-desc" />
+            </FormSection>
+            <FormSection icon={ClipboardCheck} title={t("Review")}>
               <dl className="kf-review kf-wide">
                 <div><dt>{t("Field")}</dt><dd>{review.name}</dd></div>
-                <div><dt>{t("Pitch size")}</dt><dd>{review.type}</dd></div>
+                <div><dt>{t("Pitch sizes")}</dt><dd>{review.type}</dd></div>
                 <div><dt>{t("Location")}</dt><dd>{review.place}</dd></div>
                 <div><dt>{t("Map")}</dt><dd>{review.pin}</dd></div>
-                <div><dt>{t("Price per hour")}</dt><dd>{review.price}</dd></div>
-                <div><dt>{t("Monthly fee")}</dt><dd>{review.fee}</dd></div>
+                <div><dt>{t("Per hour")}</dt><dd>{review.price}</dd></div>
+                <div><dt>{t("Monthly dues")}</dt><dd>{review.fee}</dd></div>
+                <div><dt>{t("Other prices")}</dt><dd>{review.more}</dd></div>
                 <div><dt>{t("Operator")}</dt><dd>{review.operator}</dd></div>
                 <div><dt>{t("Photos")}</dt><dd>{photos.length ? t(`${photos.length} selected`) : t("None yet")}</dd></div>
               </dl>
@@ -1068,7 +1079,8 @@ function EditFieldForm({
   const [photos, setPhotos] = useState<PhotoItem[]>(field.images);
   const { subCity, setSubCity, pin, onPoint, landmark, onLandmark, pick } = usePinPlace(field.sub_city, field.location_name);
   const [progress, setProgress] = useState<{ done: number; of: number } | null>(null);
-  const [fieldType, setFieldType] = useState<FieldType>(field.field_type);
+  const [sizes, setSizes] = useState<FieldType[]>(() => fieldSizes(field));
+  const sizesChanged = sizes.join() !== fieldSizes(field).join();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const formRef = useRef<HTMLFormElement>(null);
   const photosRef = useRef(photos);
@@ -1108,7 +1120,8 @@ function EditFieldForm({
       title={t("Edit field details")}
       description={t("Changes show on the field's page as soon as you save.")}
       icon={Pencil}
-      dirty={photosChanged || pin !== null}
+      size="lg"
+      dirty={photosChanged || sizesChanged || pin !== null}
       busy={pending}
       onClose={onDone}
     >
@@ -1118,6 +1131,7 @@ function EditFieldForm({
         noValidate
         onSubmit={(e) => {
           const found = invalidFields(formRef.current, t("This is required."));
+          if (!sizes.length) found.field_sizes = t("Pick at least one pitch size.");
           setErrors(found);
           const first = Object.keys(found)[0];
           if (first) {
@@ -1130,29 +1144,21 @@ function EditFieldForm({
         <DialogBody>
           <FormNotice error={state.error} message={state.ok ? state.message : null} />
           <div className="kf-context">
-            {field.image_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={field.image_url} alt="" />
-            ) : (
-              <span className="kf-context__blank" aria-hidden>
-                <Camera />
-              </span>
-            )}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={fieldPhoto(field)} alt="" />
             <p>
               <b>{field.name}</b>
               <small>{[field.location_name, field.sub_city].filter(Boolean).join(", ")}</small>
             </p>
+            <span className="kf-context__size">{sizeRange(field)}</span>
           </div>
-          <FormSection title={t("Field information")}>
+          <FormSection icon={LandPlot} title={t("The pitch")} description={t("Its name on every card, and every size it can be marked out for.")}>
             <FormField label={t("Field name")} htmlFor={`e-name-${id}`} error={errors.name} wide>
               <Input id={`e-name-${id}`} name="name" defaultValue={field.name} required pattern={NOT_BLANK} aria-invalid={!!errors.name} />
             </FormField>
-            <RadioTiles legend={t("Pitch size")} name="field_type" value={fieldType} onChange={setFieldType} options={TYPE_OPTIONS} />
-            <FormField label={t("Description")} htmlFor={`e-desc-${id}`} optional wide>
-              <Textarea id={`e-desc-${id}`} name="description" defaultValue={field.description} />
-            </FormField>
+            <SizePicker value={sizes} onChange={(next) => { setSizes(next); setErrors(({ field_sizes: _gone, ...rest }) => rest); }} error={errors.field_sizes} />
           </FormSection>
-          <FormSection title={t("Location")} description={t("Paste a map link to move the pin, and the sub city, neighbourhood and landmark fill themselves in.")}>
+          <FormSection icon={MapPin} title={t("Location")} description={t("Paste a map link to move the pin, and the sub city, neighbourhood and landmark fill themselves in.")}>
             <MapLinkInput id={`e-maplink-${id}`} current={saved} onPoint={onPoint} />
             <FormField label={t("Landmark")} htmlFor={`e-loc-${id}`} error={errors.location_name}>
               <Input
@@ -1177,16 +1183,14 @@ function EditFieldForm({
               pick={pick}
             />
           </FormSection>
-          <FormSection title={t("Photos")} description={t("Up to eight photos. The first one is the cover.")}>
+          <FormSection icon={Camera} title={t("Photos")} description={t("Up to eight photos. The first one is the cover.")}>
             <FieldPhotosInput photos={photos} onChange={setPhotos} />
           </FormSection>
-          <FormSection title={t("Pricing")}>
-            <FormField label={t("Price per hour")} htmlFor={`e-price-${id}`} error={errors.price_per_hour}>
-              <MoneyInput id={`e-price-${id}`} name="price_per_hour" defaultValue={field.price_per_hour} />
-            </FormField>
-            <FormField label={t("Monthly fee per player")} htmlFor={`e-fee-${id}`} error={errors.monthly_fee_per_player}>
-              <MoneyInput id={`e-fee-${id}`} name="monthly_fee_per_player" defaultValue={field.monthly_fee_per_player} />
-            </FormField>
+          <FormSection icon={Banknote} title={t("Prices")} description={t("Players see these before they book or join. Leave a box empty when the field does not sell that way.")}>
+            <PriceBoard idPrefix={`e-${id}`} initial={field} mainSize={mainOf(sizes)} errors={errors} />
+          </FormSection>
+          <FormSection icon={NotebookPen} title={t("About the pitch")} description={t("Tap what the field has, then add anything players should know.")}>
+            <AboutInput id={`e-desc-${id}`} initial={field.description} />
           </FormSection>
         </DialogBody>
         <DialogFoot start={<DialogCancel />}>

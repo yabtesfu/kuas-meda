@@ -7,7 +7,7 @@ import { ArrowLeft, Check, Share2 } from "lucide-react";
 import { ChromeBell } from "@/components/player/player-shell";
 import { ChatStream, type CallupInfo } from "@/components/player/group-chat";
 import { useLanguage } from "@/lib/i18n";
-import { cn, initials } from "@/lib/utils";
+import { cn, DEFAULT_FIELD_PHOTO, initials } from "@/lib/utils";
 import type { FriendState } from "@/lib/data/messages";
 import type { GroupPage } from "@/lib/data/groups";
 import type { Field, FieldSlot, GroupApplication, Message, PlayerPreferences, Profile, Rating } from "@/types/database";
@@ -74,15 +74,13 @@ export function GroupTabs(props: GroupTabsProps) {
         ? [t("Full"), "warn"]
         : [t("Open"), "ok"];
   const captain = page.members.find((m) => m.status === "active" && m.role_in_group === "captain")?.player;
-  const cover = group.field?.image_url ?? page.upcoming[0]?.field?.image_url ?? null;
+  const cover = group.field?.image_url ?? page.upcoming[0]?.field?.image_url ?? DEFAULT_FIELD_PHOTO;
 
   return (
     <>
       <section className="pk-fd__hero pk-gd__hero">
         <span aria-hidden className="pk-fd__media">
-          {cover ? (
-            <Image src={cover} alt="" fill priority sizes="(max-width: 1060px) 100vw, 1120px" className="pk-fd__photo object-cover" />
-          ) : null}
+          <Image src={cover} alt="" fill priority sizes="(max-width: 1060px) 100vw, 1120px" className="pk-fd__photo object-cover" />
           <span className="pk-gd__scrim" />
         </span>
         <div className="pk-fd__herobar">

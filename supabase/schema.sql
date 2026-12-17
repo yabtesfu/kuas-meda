@@ -230,6 +230,11 @@ create table if not exists fields (
   price_per_hour numeric not null default 0,
   monthly_fee_per_player numeric not null default 0,
   field_type field_type not null default '5v5',
+  field_sizes field_type[] not null default '{}',
+  price_per_player numeric check (price_per_player >= 0),
+  price_per_day numeric check (price_per_day >= 0),
+  price_per_month numeric check (price_per_month >= 0),
+  price_per_year numeric check (price_per_year >= 0),
   status field_status not null default 'available',
   image_url text,
   rating numeric(2,1) not null default 0,
@@ -241,6 +246,12 @@ alter table fields add column if not exists created_by uuid references profiles(
 alter table fields add column if not exists monthly_fee_per_player numeric not null default 0;
 alter table fields add column if not exists rating numeric(2,1) not null default 0;
 alter table fields add column if not exists rating_count int not null default 0;
+-- Sizes and the optional prices (supabase/migration-field-offer.sql).
+alter table fields add column if not exists field_sizes field_type[] not null default '{}';
+alter table fields add column if not exists price_per_player numeric check (price_per_player >= 0);
+alter table fields add column if not exists price_per_day numeric check (price_per_day >= 0);
+alter table fields add column if not exists price_per_month numeric check (price_per_month >= 0);
+alter table fields add column if not exists price_per_year numeric check (price_per_year >= 0);
 alter table fields alter column operator_id drop not null;
 alter table fields alter column status set default 'available';
 
@@ -636,6 +647,11 @@ begin
   new.price_per_hour         := old.price_per_hour;
   new.monthly_fee_per_player := old.monthly_fee_per_player;
   new.field_type             := old.field_type;
+  new.field_sizes            := old.field_sizes;
+  new.price_per_player       := old.price_per_player;
+  new.price_per_day          := old.price_per_day;
+  new.price_per_month        := old.price_per_month;
+  new.price_per_year         := old.price_per_year;
   new.image_url              := old.image_url;
   new.rating                 := old.rating;
   new.rating_count           := old.rating_count;

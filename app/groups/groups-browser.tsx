@@ -17,7 +17,7 @@ import { POSITION_LABEL } from "@/components/player/positions-needed";
 import { addDays, shortTime, todayInAddis } from "@/lib/fields/availability";
 import { useLanguage } from "@/lib/i18n";
 import { computeMatchScore } from "@/lib/match-score";
-import { cn, formatBirr, resizedPhoto } from "@/lib/utils";
+import { cn, fieldPhoto, formatBirr, resizedPhoto } from "@/lib/utils";
 import type { PlayerSearchHit } from "@/lib/data/messages";
 import type { ExploreGroup } from "@/lib/data/groups";
 import { POSITIONS, type GroupWithRelations, type PlayerPreferences, type Position, type Profile, type SkillLevel } from "@/types/database";
@@ -348,9 +348,9 @@ export function GroupsBrowser({
                 <li key={g.id}>
                   <Link href={`/groups/${g.id}`} className="pk-gc">
                     <span className="pk-gc__photo" aria-hidden>
-                      {g.field?.image_url ? (
+                      {g.field ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={resizedPhoto(g.field.image_url, 256)} alt="" loading="lazy" decoding="async" />
+                        <img src={resizedPhoto(fieldPhoto(g.field), 256)} alt="" loading="lazy" decoding="async" />
                       ) : (
                         <Users className="h-6 w-6" />
                       )}

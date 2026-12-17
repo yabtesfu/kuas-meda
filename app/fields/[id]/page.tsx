@@ -7,7 +7,7 @@ import { FieldGallery } from "@/components/field-gallery";
 import { BookingPanel } from "@/components/fields/booking-panel";
 import { FieldLocationMap } from "@/components/fields/field-location-map";
 import { FieldConsole } from "@/components/fields/field-console";
-import { formatBirr, hasPrice, initials } from "@/lib/utils";
+import { DEFAULT_FIELD_PHOTO, formatBirr, hasPrice, initials } from "@/lib/utils";
 import { getServerT } from "@/lib/i18n-server";
 import { isFieldBookable, fieldStatusMeta } from "@/lib/auth/roles";
 import { todayInAddis, WEEK_LENGTH, addDays } from "@/lib/fields/availability";
@@ -105,7 +105,7 @@ export default async function FieldDetailPage({
           <div className="min-w-0">
             <FieldGallery
               name={field.name}
-              cover={field.image_url}
+              cover={field.image_url ?? (images.length ? null : DEFAULT_FIELD_PHOTO)}
               images={images}
               badge={field.field_type}
             />

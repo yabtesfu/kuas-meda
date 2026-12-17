@@ -37,9 +37,10 @@ import { PickMenu } from "@/components/player/pick-menu";
 import { PitchIcon } from "@/components/player/player-rail";
 import { DisplayTitle } from "@/components/display-title";
 import { FieldArt } from "@/components/player/field-art";
+import { SubCityIcon } from "@/components/places/sub-city-icon";
 import { fmtKm, kmTo, LocationPill, usePlayerLocation } from "@/components/player/player-location";
 import { useT } from "@/lib/i18n";
-import { cn, comparePrice, hasPrice, initials } from "@/lib/utils";
+import { cn, comparePrice, hasPrice, initials, takesSize } from "@/lib/utils";
 import { addDays } from "@/lib/fields/availability";
 import { AREA_PREFIX, PLACES, fieldInPlace, fieldPlace, neighbourhood, placeText } from "@/lib/locations";
 import type { FieldWithWeek } from "@/lib/data/fields";
@@ -198,7 +199,7 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
   const priceOk = (p: number) => price === "any" || (price === "under1000" ? p < 1000 : price === "over1500" ? p > 1500 : p >= 1000 && p <= 1500);
   const q = query.trim().toLowerCase();
   const shown = fields
-    .filter((f) => (sub === "all" || f.sub_city === sub) && (!area || fieldInPlace(f, AREA_PREFIX + area)) && (size === "all" || f.field_type === size) && priceOk(Number(f.price_per_hour)))
+    .filter((f) => (sub === "all" || f.sub_city === sub) && (!area || fieldInPlace(f, AREA_PREFIX + area)) && (size === "all" || takesSize(f, size)) && priceOk(Number(f.price_per_hour)))
     .filter((f) => !q || `${f.name} ${placeText(f)} ${f.location_name}`.toLowerCase().includes(q))
     .map((f) => ({ f, km: kmOf(f), open: openToday(f).length, next: nextOpening(f) }))
     .sort((a, b) => {
@@ -296,7 +297,7 @@ export function PlayPage({ profile, fields, myGroup, openGroups, upcoming, histo
               <div key={c.key} className={cn("pk-pl__catitem", c.n === 0 && "is-empty")}>
                 <button type="button" aria-pressed={sub === c.key && !area} aria-expanded={c.key === "all" ? undefined : sub === c.key} className={cn("pk-pl__cat", sub === c.key && "is-on", sub === c.key && area && "is-parent")} onClick={() => pickSub(c.key)}>
                   <span className="pk-pl__catchip" style={{ "--row-hue": SUB_HUE[i % SUB_HUE.length] } as CSSProperties} aria-hidden>
-                    <MapPin className="h-[17px] w-[17px]" strokeWidth={1.8} />
+                    {c.key === "all" ? <MapPin className="h-[17px] w-[17px]" strokeWidth={1.8} /> : <SubCityIcon name={c.key} className="h-[17px] w-[17px]" strokeWidth={1.8} />}
                   </span>
                   <span className="pk-pl__catname">{c.label}</span>
                   <span className="pk-pl__catn">{c.n}</span>

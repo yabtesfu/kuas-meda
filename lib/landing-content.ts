@@ -1,5 +1,5 @@
 import { addDays, describeDay } from "@/lib/fields/availability";
-import { hasPrice } from "@/lib/utils";
+import { fieldPhoto, hasPrice } from "@/lib/utils";
 import type { Field, FieldSlot, FieldType } from "@/types/database";
 
 /** An open hour, in Addis Ababa wall clock time. */
@@ -25,7 +25,6 @@ export type LandingField = {
 };
 
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const FALLBACK_PHOTO = "/field-photos/cmc-football-pitch/card.webp";
 
 /** Fields with their open hours that have not started yet, soonest first. */
 export function toLandingFields(
@@ -41,7 +40,7 @@ export function toLandingFields(
     sub_city: f.sub_city,
     field_type: f.field_type,
     price_per_hour: Number(f.price_per_hour),
-    image_url: f.image_url || FALLBACK_PHOTO,
+    image_url: fieldPhoto(f),
     rating: Number(f.rating ?? 0),
     rating_count: f.rating_count ?? 0,
     slots: (f.week_slots ?? [])

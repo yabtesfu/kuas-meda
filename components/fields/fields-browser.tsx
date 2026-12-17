@@ -27,7 +27,7 @@ import {
 } from "@/lib/fields/availability";
 import { useLanguage } from "@/lib/i18n";
 import { usePlayerLocation } from "@/components/player/player-location";
-import { comparePrice, formatBirr, hasPrice } from "@/lib/utils";
+import { comparePrice, fieldPhoto, formatBirr, hasPrice, takesSize } from "@/lib/utils";
 import { FIELD_TYPES, SUB_CITIES } from "@/types/database";
 
 export type BrowserCopy = {
@@ -248,7 +248,7 @@ export function FieldsBrowser({
         !field.sub_city.toLowerCase().includes(q)
       ) return false;
       if (area !== "all" && field.sub_city !== area) return false;
-      if (size !== "all" && field.field_type !== size) return false;
+      if (size !== "all" && !takesSize(field, size)) return false;
       if (band !== "all" && !hasPrice(field.price_per_hour)) return false;
       if (band === "under" && field.price_per_hour >= 1000) return false;
       if (band === "mid" && (field.price_per_hour < 1000 || field.price_per_hour > 1400)) return false;
@@ -393,7 +393,7 @@ export function FieldsBrowser({
     const tonightRange = tonight.length
       ? `${shortTime(tonight.reduce((m, x) => (x.slot.start_time < m ? x.slot.start_time : m), tonight[0].slot.start_time))} ${t("to")} ${shortTime(tonight.reduce((m, x) => (x.slot.end_time > m ? x.slot.end_time : m), tonight[0].slot.end_time))}`
       : "";
-    const tonightPhoto = tonight.find((x) => x.field.image_url)?.field.image_url;
+    const tonightPhoto = fieldPhoto(tonight.find((x) => x.field.image_url)?.field ?? {});
     const consoleMenus = menus.filter((m) => m.id !== "rating");
     // The phone's sheet holds the time of day too, since its chip row is gone.
     const sheetMenus = [
@@ -521,7 +521,7 @@ export function FieldsBrowser({
                   setSize("all");
                 }}
                 className="pk-ftile pk-fbt pk-fbt--tonight"
-                style={tonightPhoto ? ({ "--pk-photo": `url(${tonightPhoto})` } as React.CSSProperties) : undefined}
+                style={{ "--pk-photo": `url(${tonightPhoto})` } as React.CSSProperties}
               >
                 <span className="pk-fbt__top">
                   <span className="pk-fbt__eyebrow">{t("Tonight")}</span>
@@ -1025,18 +1025,16 @@ function FieldTile({
   const status = fieldStatus(field, slots, next, say);
   return (
     <Link href={`/fields/${field.id}`} className="pk-ftile pk-fbt pk-onphoto">
-      {field.image_url ? (
-        <Image
-          src={field.image_url}
-          alt=""
-          aria-hidden
-          fill
-          draggable={false}
-          loading={eager ? "eager" : undefined}
-          sizes="(max-width: 560px) 100vw, (max-width: 860px) 50vw, 340px"
-          className="pk-fbt__img object-cover"
-        />
-      ) : null}
+      <Image
+        src={fieldPhoto(field)}
+        alt=""
+        aria-hidden
+        fill
+        draggable={false}
+        loading={eager ? "eager" : undefined}
+        sizes="(max-width: 560px) 100vw, (max-width: 860px) 50vw, 340px"
+        className="pk-fbt__img object-cover"
+      />
       <span aria-hidden className="pk-fbt__scrim" />
       <span className="pk-fbt__chip">{field.field_type}</span>
       <span className="pk-fbt__foot">
@@ -1069,18 +1067,16 @@ function FieldRow({
   return (
     <Link href={`/fields/${field.id}`} className="pk-frow">
       <span className="pk-frow__thumb">
-        {field.image_url ? (
-          <Image
-            src={field.image_url}
-            alt=""
-            aria-hidden
-            fill
-            draggable={false}
-            loading={eager ? "eager" : undefined}
-            sizes="96px"
-            className="object-cover"
-          />
-        ) : null}
+        <Image
+          src={fieldPhoto(field)}
+          alt=""
+          aria-hidden
+          fill
+          draggable={false}
+          loading={eager ? "eager" : undefined}
+          sizes="96px"
+          className="object-cover"
+        />
       </span>
       <span className="pk-frow__body">
         <span className="pk-frow__name">{field.name}</span>
@@ -1134,18 +1130,16 @@ function FieldCard({
     <article className="km-card-in group min-w-0 transition-transform duration-200 hover:-translate-y-1">
       <Link href={`/fields/${field.id}`} className="block no-underline">
         <div className="relative aspect-[16/10] overflow-hidden rounded-[14px] border border-[hsl(var(--kmf-line))] bg-[hsl(var(--kmf-raise))]">
-          {field.image_url ? (
-            <Image
-              src={field.image_url}
-              alt=""
-              aria-hidden
-              fill
-              draggable={false}
-              loading={eager ? "eager" : undefined}
-              sizes="(max-width: 640px) 50vw, 340px"
-              className="object-cover transition-transform duration-[650ms] ease-[cubic-bezier(.2,.7,.3,1)] group-hover:scale-[1.08]"
-            />
-          ) : null}
+          <Image
+            src={fieldPhoto(field)}
+            alt=""
+            aria-hidden
+            fill
+            draggable={false}
+            loading={eager ? "eager" : undefined}
+            sizes="(max-width: 640px) 50vw, 340px"
+            className="object-cover transition-transform duration-[650ms] ease-[cubic-bezier(.2,.7,.3,1)] group-hover:scale-[1.08]"
+          />
           <span className="absolute left-2.5 top-2.5 rounded-full bg-navy/90 px-2.5 py-1 text-[11px] font-bold text-white">
             {field.field_type}
           </span>

@@ -21,6 +21,7 @@ import { nearestSubCity, SUB_CITY_CENTERS } from "@/lib/map-link";
 import { PLACES, placeAt, searchAreas } from "@/lib/locations";
 import { cn } from "@/lib/utils";
 import { SUB_CITIES } from "@/types/database";
+import { SubCityIcon } from "@/components/places/sub-city-icon";
 
 type GeoState = "idle" | "locating" | "found" | "denied" | "failed";
 export type Point = { lat: number; lng: number };
@@ -676,6 +677,7 @@ export function LocationSheet() {
                   onClick={() => pick({ lat, lng, name: s, area: s, line: city })}
                   className="pk-loc__row pk-loc__row--place"
                 >
+                  <SubCityIcon name={s} className="h-[18px] w-[18px]" />
                   <span>
                     <b>{s}</b>
                     <small>{t(`${s} sub city, Addis Ababa`)}</small>

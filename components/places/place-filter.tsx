@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, ChevronLeft, ChevronRight, LocateFixed, MapPin, Search, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, LocateFixed, Search, X } from "lucide-react";
 import { useT } from "@/lib/i18n";
+import { SubCityIcon } from "@/components/places/sub-city-icon";
 import { AREA_PREFIX, PLACES, fieldInPlace, neighbourhood, searchAreas, subCityNamed, subCityOf, type Area } from "@/lib/locations";
 import styles from "./place-filter.module.css";
 
@@ -162,7 +163,7 @@ export function PlaceFilter({
             >
               <span className={styles.rowText}>
                 <span className={styles.rowName}>
-                  <MapPin className={styles.lead} aria-hidden />
+                  <SubCityIcon name={s.name} className={styles.lead} />
                   {s.name}
                 </span>
                 {current && subCityNamed(s.name)?.id === current.subCity && <span className={styles.rowSub}>{current.name}</span>}

@@ -7,7 +7,7 @@ import { FieldReviews, OperatorFeedback } from "@/components/field-reviews";
 import { BookingPanel } from "@/components/fields/booking-panel";
 import { FieldLocationMap } from "@/components/fields/field-location-map";
 import { ChromeBell } from "@/components/player/player-shell";
-import { formatBirr, hasPrice, initials } from "@/lib/utils";
+import { DEFAULT_FIELD_PHOTO, formatBirr, hasPrice, initials } from "@/lib/utils";
 import { getServerT } from "@/lib/i18n-server";
 import { takesOnlinePayment } from "@/lib/data/payments";
 import { isFieldBookable, fieldStatusMeta } from "@/lib/auth/roles";
@@ -90,15 +90,13 @@ export async function FieldConsole({
   const day = (iso: string, opts: Intl.DateTimeFormatOptions) =>
     new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale, { ...opts, timeZone: "UTC" });
   const reviewers = reviews.map((r) => r.player?.full_name).filter((n): n is string => Boolean(n)).slice(0, 3);
-  const cover = field.image_url ?? images[0]?.url ?? null;
+  const cover = field.image_url ?? images[0]?.url ?? DEFAULT_FIELD_PHOTO;
 
   return (
     <div className="pk-fd">
       <section className="pk-fd__hero">
         <span aria-hidden className="pk-fd__media">
-          {cover ? (
-            <Image src={cover} alt="" fill priority sizes="(max-width: 1060px) 100vw, 1120px" className="pk-fd__photo object-cover" />
-          ) : null}
+          <Image src={cover} alt="" fill priority sizes="(max-width: 1060px) 100vw, 1120px" className="pk-fd__photo object-cover" />
           <span className="pk-fd__scrim" />
         </span>
         <div className="pk-fd__herobar">

@@ -59,7 +59,7 @@ import {
   type Segment,
 } from "@/lib/fields/availability";
 import { useT } from "@/lib/i18n";
-import { comparePrice, formatBirr, hasPrice } from "@/lib/utils";
+import { comparePrice, fieldPhoto, fieldSizes, formatBirr, hasPrice, takesSize } from "@/lib/utils";
 import { FIELD_TYPES } from "@/types/database";
 import styles from "./fields-guest.module.css";
 
@@ -347,7 +347,7 @@ export function FieldsGuest({
           return false;
         if (!fieldInPlace(field, f.sub)) return false;
         if (f.dist !== "all" && km != null && km > Number(f.dist)) return false;
-        if (f.size !== "all" && field.field_type !== f.size) return false;
+        if (f.size !== "all" && !takesSize(field, f.size)) return false;
         const price = field.price_per_hour;
         if (f.price !== "all" && !hasPrice(price)) return false;
         if (f.price === "low" && price > 1000) return false;
@@ -401,7 +401,7 @@ export function FieldsGuest({
     [fields],
   );
   const sizes = useMemo(
-    () => FIELD_TYPES.filter((ty) => fields.some((x) => x.field_type === ty)),
+    () => FIELD_TYPES.filter((ty) => fields.some((x) => fieldSizes(x).includes(ty))),
     [fields],
   );
   const minDate = week[0].iso;
@@ -980,9 +980,7 @@ export function FieldsGuest({
                     >
                       <span className={styles.rowMain}>
                         <span className={styles.thumb}>
-                          {field.image_url && (
-                            <Image src={field.image_url} alt="" fill sizes="72px" className={styles.cover} />
-                          )}
+                          <Image src={fieldPhoto(field)} alt="" fill sizes="72px" className={styles.cover} />
                         </span>
                         <span className={styles.rowText}>
                           <span className={styles.rowName}>{field.name}</span>
@@ -1109,9 +1107,7 @@ export function FieldsGuest({
           head={
             <span className={styles.peekHead}>
               <span className={styles.peekThumb}>
-                {sel.field.image_url && (
-                  <Image src={sel.field.image_url} alt="" fill sizes="64px" className={styles.cover} />
-                )}
+                <Image src={fieldPhoto(sel.field)} alt="" fill sizes="64px" className={styles.cover} />
               </span>
               <span className={styles.peekTitle}>
                 <strong>{sel.field.name}</strong>
@@ -1270,9 +1266,7 @@ function Preview({
   return (
     <aside aria-label={t("Field preview")} className={styles.preview}>
       <div className={styles.previewPhoto}>
-        {field.image_url && (
-          <Image src={field.image_url} alt="" fill sizes="30vw" className={styles.cover} />
-        )}
+        <Image src={fieldPhoto(field)} alt="" fill sizes="30vw" className={styles.cover} />
         <button type="button" onClick={onClose} aria-label={t("Close preview")} className={styles.previewClose}>
           <X className="h-[18px] w-[18px]" aria-hidden />
         </button>

@@ -26,7 +26,7 @@ import { FieldArt } from "@/components/player/field-art";
 import { searchGroups, type GroupHit } from "@/app/network/actions";
 import { searchPlayers } from "@/app/messages/actions";
 import { useLanguage } from "@/lib/i18n";
-import { cn, hasPrice, initials } from "@/lib/utils";
+import { cn, fieldSizes, hasPrice, initials } from "@/lib/utils";
 import { todayInAddis } from "@/lib/fields/availability";
 import type { ActivityFeed, ActivityItem } from "@/lib/data/activity";
 import type { FieldWithWeek } from "@/lib/data/fields";
@@ -126,7 +126,7 @@ function Home({ profile, stats, prefs, fields, myGroup, friends, lastWord, activ
   // Recommended: the player's areas and size first, then what has open hours, then distance.
   const recScore = ({ field, km }: { field: FieldWithWeek; km: number | null }) =>
     (prefs.sub_cities.includes(field.sub_city) || field.sub_city === area ? 4 : 0) +
-    (prefs.field_size && field.field_type === prefs.field_size ? 3 : 0) +
+    (prefs.field_size && fieldSizes(field).includes(prefs.field_size) ? 3 : 0) +
     (openSlots(field).length ? 2 : 0) +
     (km != null ? Math.max(0, 3 - km / 2) : 0);
   const recommended = [...withKm].sort((a, b) => recScore(b) - recScore(a) || a.field.name.localeCompare(b.field.name)).slice(0, 8);

@@ -7,7 +7,7 @@ import { SelectMenu } from "@/components/ui/select-menu";
 import type { LandingField, LandingSlot } from "@/lib/landing-content";
 import { useT } from "@/lib/i18n";
 import { useEasedScroll } from "@/lib/use-eased-scroll";
-import { cn, formatBirr } from "@/lib/utils";
+import { cn, formatBirr, takesSize } from "@/lib/utils";
 import styles from "./landing.module.css";
 import { riseWithScroll, screenSpot } from "./landing-motion";
 
@@ -61,7 +61,7 @@ export function LandingQueue({ fields }: { fields: LandingField[] }) {
 
   const sizes = [...new Set(fields.map((f) => f.field_type))].sort((a, b) => parseInt(a) - parseInt(b));
   const rows = fields
-    .filter((f) => size === "any" || f.field_type === size)
+    .filter((f) => size === "any" || takesSize(f, size))
     .map((f) => ({ f, each: Math.ceil(f.price_per_hour / players), slot: f.slots.find(WINDOWS[when].fits) }))
     .sort((a, b) => a.each - b.each)
     .slice(0, 6);

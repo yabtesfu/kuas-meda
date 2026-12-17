@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { FIELD_TYPES, type FieldType } from "@/types/database";
 
 /** Merge Tailwind classes with proper conflict resolution. */
 export function cn(...inputs: ClassValue[]) {
@@ -158,6 +159,30 @@ export function hhmm(time: string) {
  * A field photo through the site's own image resizer, so a card loads a small
  * copy instead of the uploaded original (often a few megabytes).
  */
+/** Every size a field can be booked as, smallest first; the main size alone before the sizes list existed. */
+export function fieldSizes(field: { field_type: FieldType; field_sizes?: FieldType[] | null }): FieldType[] {
+  const list = field.field_sizes?.length ? field.field_sizes : [field.field_type];
+  return FIELD_TYPES.filter((ty) => list.includes(ty));
+}
+
+/** Whether the pitch can be set up for this size, such as a filter's "6v6". */
+export function takesSize(field: { field_type: FieldType; field_sizes?: FieldType[] | null }, size: string): boolean {
+  return fieldSizes(field).some((ty) => ty === size);
+}
+
+/** "7v7", or "5v5 to 7v7" for a pitch that takes several sizes. */
+export function sizeRange(field: { field_type: FieldType; field_sizes?: FieldType[] | null }): string {
+  const list = fieldSizes(field);
+  return list.length > 1 ? `${list[0]} to ${list[list.length - 1]}` : list[0] ?? field.field_type;
+}
+
+export const DEFAULT_FIELD_PHOTO = "/field-photos/default/pitch.webp";
+
+/** The field's cover, or the plain pitch while it has no photo of its own. */
+export function fieldPhoto(field: { image_url?: string | null }): string {
+  return field.image_url || DEFAULT_FIELD_PHOTO;
+}
+
 export function resizedPhoto(url: string, width: 256 | 640 | 1080 = 640): string {
   return `/_next/image?url=${encodeURIComponent(url)}&w=${width}&q=75`;
 }
