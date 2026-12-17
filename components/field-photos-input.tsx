@@ -9,22 +9,27 @@ import { cn } from "@/lib/utils";
 const MAX_PHOTOS = 8;
 const MAX_BYTES = 8 * 1024 * 1024;
 
+/** A photo already saved on the field (its URL) or one picked but not uploaded yet. */
+export type PhotoItem = File | string;
+
+const keyOf = (p: PhotoItem) => (typeof p === "string" ? p : `${p.name}-${p.size}`);
+
 export function FieldPhotosInput({
   photos,
   onChange,
 }: {
-  photos: File[];
-  onChange: (next: File[]) => void;
+  photos: PhotoItem[];
+  onChange: (next: PhotoItem[]) => void;
 }) {
   const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [rejected, setRejected] = useState<string | null>(null);
 
-  // One object URL per file, revoked whenever the list changes.
-  const previews = useMemo(() => photos.map((p) => URL.createObjectURL(p)), [photos]);
+  // One object URL per new file, revoked whenever the list changes. Saved photos show their own URL.
+  const previews = useMemo(() => photos.map((p) => (typeof p === "string" ? null : URL.createObjectURL(p))), [photos]);
   useEffect(() => {
-    return () => previews.forEach((url) => URL.revokeObjectURL(url));
+    return () => previews.forEach((url) => url && URL.revokeObjectURL(url));
   }, [previews]);
 
   const addFiles = (incoming: FileList | File[]) => {
@@ -39,7 +44,7 @@ export function FieldPhotosInput({
         notes.push(t(`${file.name} is over 8MB.`));
         continue;
       }
-      if (next.some((f) => f.name === file.name && f.size === file.size)) continue;
+      if (next.some((f) => typeof f !== "string" && f.name === file.name && f.size === file.size)) continue;
       if (next.length >= MAX_PHOTOS) {
         notes.push(t(`Up to ${MAX_PHOTOS} photos.`));
         break;
@@ -115,14 +120,14 @@ export function FieldPhotosInput({
         <div className="kf-shots mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {photos.map((photo, i) => (
             <figure
-              key={`${photo.name}-${photo.size}`}
+              key={keyOf(photo)}
               className="kf-shot group relative overflow-hidden rounded-xl border border-border"
             >
               {/* Object URLs need a plain <img>; next/image can't optimise blobs. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={previews[i]}
-                alt={photo.name}
+                src={previews[i] ?? (photo as string)}
+                alt={typeof photo === "string" ? t(`Photo ${i + 1}`) : photo.name}
                 className="aspect-video w-full object-cover"
               />
               {i === 0 && (

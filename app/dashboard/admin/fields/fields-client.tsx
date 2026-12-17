@@ -31,7 +31,7 @@ import { MapLinkInput } from "@/components/map-link-input";
 import { AreaInput } from "@/components/places/area-input";
 import { AREA_PREFIX, PLACES, fieldInPlace, fieldPlace, neighbourhoodsIn, placeAt, placeText } from "@/lib/locations";
 import type { MapPoint } from "@/lib/map-link";
-import { FieldPhotosInput } from "@/components/field-photos-input";
+import { FieldPhotosInput, type PhotoItem } from "@/components/field-photos-input";
 import { PhotoLightbox } from "@/components/admin/photo-lightbox";
 import { FilterMenu } from "@/components/admin/filter-menu";
 import { Input } from "@/components/ui/input";
@@ -775,6 +775,44 @@ async function shrinkPhoto(file: File): Promise<File> {
   return new File([blob], `${file.name.replace(/\.[^.]+$/, "")}.${ext}`, { type: blob.type });
 }
 
+const isFile = (p: PhotoItem): p is File => typeof p !== "string";
+
+/**
+ * Sends new photos straight from the browser to Storage and returns their
+ * paths; only those short paths pass through the app. A batch that fails
+ * part way is removed again before the error is thrown.
+ */
+async function uploadFieldPhotos(photos: File[], onProgress: (done: number) => void): Promise<string[]> {
+  if (!photos.length) return [];
+  const files = await Promise.all(photos.map(shrinkPhoto));
+  const prepared = await prepareFieldPhotoUploads(files.map(({ name, size, type }) => ({ name, size, type })));
+  if (!prepared.ok) throw new Error(prepared.error);
+
+  const supabase = createBrowserSupabaseClient();
+  if (!supabase) throw new Error("Supabase is not configured for photo uploads.");
+
+  const paths: string[] = [];
+  try {
+    for (let i = 0; i < prepared.uploads.length; i++) {
+      const upload = prepared.uploads[i];
+      // Every upload gets a fresh folder, so a path never changes content.
+      const { error } = await supabase.storage
+        .from("field-photos")
+        .uploadToSignedUrl(upload.path, upload.token, files[i], {
+          contentType: files[i].type || "image/jpeg",
+          cacheControl: "31536000",
+        });
+      if (error) throw new Error(`Photo upload failed: ${error.message}`);
+      paths.push(upload.path);
+      onProgress(i + 1);
+    }
+  } catch (error) {
+    if (paths.length) await discardFieldPhotoUploads(paths).catch(() => undefined);
+    throw error;
+  }
+  return paths;
+}
+
 function CreateFieldForm({
   operators,
   onDone,
@@ -786,7 +824,7 @@ function CreateFieldForm({
 }) {
   const t = useT();
   const [state, setState] = useState<ActionState>(INITIAL);
-  const [photos, setPhotos] = useState<File[]>([]);
+  const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [fieldType, setFieldType] = useState<FieldType>("5v5");
   const [subCity, setSubCity] = useState<string>("Bole");
   const [pin, setPin] = useState<MapPoint | null>(null);
@@ -834,41 +872,13 @@ function CreateFieldForm({
     setUploading(photos.length > 0);
     setSubmitting(photos.length === 0);
     setUploadProgress(0);
-    const uploadedPaths: string[] = [];
-    let registrationStarted = false;
 
     try {
-      if (photos.length) {
-        const files = await Promise.all(photos.map(shrinkPhoto));
-        const prepared = await prepareFieldPhotoUploads(
-          files.map(({ name, size, type }) => ({ name, size, type })),
-        );
-        if (!prepared.ok) throw new Error(prepared.error);
+      const paths = await uploadFieldPhotos(photos.filter(isFile), setUploadProgress);
+      if (paths.length) formData.set("photo_paths", JSON.stringify(paths));
 
-        const supabase = createBrowserSupabaseClient();
-        if (!supabase) throw new Error("Supabase is not configured for photo uploads.");
-
-        for (let i = 0; i < prepared.uploads.length; i++) {
-          const upload = prepared.uploads[i];
-          const photo = files[i];
-          // Every upload gets a fresh folder, so a path never changes content.
-          const { error } = await supabase.storage
-            .from("field-photos")
-            .uploadToSignedUrl(upload.path, upload.token, photo, {
-              contentType: photo.type || "image/jpeg",
-              cacheControl: "31536000",
-            });
-          if (error) throw new Error(`Photo upload failed: ${error.message}`);
-          uploadedPaths.push(upload.path);
-          setUploadProgress(i + 1);
-        }
-
-        // Only these short paths pass through the app. The photo bytes have
-        // already travelled directly from the browser to Supabase Storage.
-        formData.set("photo_paths", JSON.stringify(uploadedPaths));
-      }
-
-      registrationStarted = true;
+      // From here the server action owns cleanup, so photos are never deleted
+      // from a field that may already have been created.
       setUploading(false);
       setSubmitting(true);
       const result = await createFieldAsAdmin(INITIAL, formData);
@@ -880,16 +890,6 @@ function CreateFieldForm({
         return;
       }
     } catch (error) {
-      // A failed Storage upload is safe to roll back. Once registration has
-      // started, the server action owns cleanup so we never delete photos from
-      // a field that may already have been created.
-      if (!registrationStarted && uploadedPaths.length) {
-        try {
-          await discardFieldPhotoUploads(uploadedPaths);
-        } catch {
-          /* best-effort cleanup; preserve the useful original error below */
-        }
-      }
       setSubmitError(
         error instanceof Error
           ? error.message
@@ -1036,15 +1036,54 @@ function EditFieldForm({
   onDone: () => void;
 }) {
   const t = useT();
-  const [state, formAction, pending] = useActionState(updateFieldAsAdmin, INITIAL);
+  const [photos, setPhotos] = useState<PhotoItem[]>(field.images);
+  const [pin, setPin] = useState<MapPoint | null>(null);
+  const [progress, setProgress] = useState<{ done: number; of: number } | null>(null);
   const [fieldType, setFieldType] = useState<FieldType>(field.field_type);
   const [subCity, setSubCity] = useState<string>(field.sub_city);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const formRef = useRef<HTMLFormElement>(null);
+  const photosRef = useRef(photos);
+  useEffect(() => {
+    photosRef.current = photos;
+  });
   const id = field.id;
+  const saved = field.latitude != null && field.longitude != null ? { lat: field.latitude, lng: field.longitude } : null;
+
+  // Once a save lands, the list restarts from the saved photos, so a new file is never sent twice.
+  const savedKey = field.images.join("\n");
+  const [seenKey, setSeenKey] = useState(savedKey);
+  if (seenKey !== savedKey) {
+    setSeenKey(savedKey);
+    setPhotos(field.images);
+  }
+  const photosChanged = photos.length !== field.images.length || photos.some((p, i) => p !== field.images[i]);
+
+  const [state, formAction, pending] = useActionState(async (prev: ActionState, formData: FormData): Promise<ActionState> => {
+    const list = photosRef.current;
+    const fresh = list.filter(isFile);
+    try {
+      setProgress(fresh.length ? { done: 0, of: fresh.length } : null);
+      const paths = await uploadFieldPhotos(fresh, (done) => setProgress({ done, of: fresh.length }));
+      formData.set("photo_paths", JSON.stringify(paths));
+      formData.set("photo_order", JSON.stringify(list.map((p) => (isFile(p) ? `new:${fresh.indexOf(p)}` : p))));
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : t("The photos did not upload. Try again.") };
+    } finally {
+      setProgress(null);
+    }
+    return updateFieldAsAdmin(prev, formData);
+  }, INITIAL);
 
   return (
-    <FormDialog title={t("Edit field details")} description={t("Changes show on the field's page as soon as you save.")} icon={Pencil} busy={pending} onClose={onDone}>
+    <FormDialog
+      title={t("Edit field details")}
+      description={t("Changes show on the field's page as soon as you save.")}
+      icon={Pencil}
+      dirty={photosChanged || pin !== null}
+      busy={pending}
+      onClose={onDone}
+    >
       <form
         ref={formRef}
         action={formAction}
@@ -1085,7 +1124,17 @@ function EditFieldForm({
               <Textarea id={`e-desc-${id}`} name="description" defaultValue={field.description} />
             </FormField>
           </FormSection>
-          <FormSection title={t("Location")}>
+          <FormSection title={t("Location")} description={t("Paste a map link to move the pin, and the sub city fills itself in.")}>
+            <MapLinkInput
+              id={`e-maplink-${id}`}
+              current={saved}
+              onPoint={(p) => {
+                setPin(p);
+                placeAt(p)
+                  .then((r) => setSubCity(r.subCity?.name ?? nearestSubCity(p) ?? subCity))
+                  .catch(() => setSubCity(nearestSubCity(p) ?? subCity));
+              }}
+            />
             <FormField label={t("Landmark")} htmlFor={`e-loc-${id}`} error={errors.location_name}>
               <Input id={`e-loc-${id}`} name="location_name" defaultValue={field.location_name} required pattern={NOT_BLANK} aria-invalid={!!errors.location_name} />
             </FormField>
@@ -1097,8 +1146,11 @@ function EditFieldForm({
               defaultArea={field.area}
               subCity={subCity}
               onSubCity={setSubCity}
-              point={field.latitude != null && field.longitude != null ? { lat: field.latitude, lng: field.longitude } : null}
+              point={pin ?? saved}
             />
+          </FormSection>
+          <FormSection title={t("Photos")} description={t("Up to eight photos. The first one is the cover.")}>
+            <FieldPhotosInput photos={photos} onChange={setPhotos} />
           </FormSection>
           <FormSection title={t("Pricing")}>
             <FormField label={t("Price per hour")} htmlFor={`e-price-${id}`} error={errors.price_per_hour}>
@@ -1110,7 +1162,13 @@ function EditFieldForm({
           </FormSection>
         </DialogBody>
         <DialogFoot start={<DialogCancel />}>
-          <StatusButton type="submit" pending={pending} saved={state.ok ? state : null} label={t("Save changes")} />
+          <StatusButton
+            type="submit"
+            pending={pending}
+            saved={state.ok ? state : null}
+            label={t("Save changes")}
+            busyLabel={progress ? t(`Uploading photos ${progress.done}/${progress.of}`) : undefined}
+          />
         </DialogFoot>
       </form>
     </FormDialog>

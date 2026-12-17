@@ -673,6 +673,35 @@ async function removeFieldPhotos(paths: string[]) {
   await createAdminClient()?.storage.from(PHOTO_BUCKET).remove(paths);
 }
 
+/** The Storage path behind a field photo's public URL; null for a photo kept anywhere else. */
+function bucketPath(url: string | null | undefined) {
+  const marker = `/object/public/${PHOTO_BUCKET}/`;
+  const at = url ? url.indexOf(marker) : -1;
+  return at >= 0 ? decodeURIComponent(url!.slice(at + marker.length)) : null;
+}
+
+/** The map pin from a form. No pin at all leaves `pin` out, so an edit keeps the saved one. */
+async function readPin(formData: FormData): Promise<{ pin?: { lat: number; lng: number } } | { error: string }> {
+  const latRaw = String(formData.get("latitude") ?? "").trim();
+  const lngRaw = String(formData.get("longitude") ?? "").trim();
+  const mapLink = String(formData.get("map_link") ?? "").trim();
+  if (latRaw === "" && lngRaw === "") {
+    if (!mapLink) return {};
+    // Saved while the browser was still reading the link: read it here, so a
+    // pasted pin is never dropped without a word.
+    const resolved = await resolveMapLinkCoordinates(mapLink);
+    if (!resolved.ok || resolved.lat === undefined || resolved.lng === undefined) {
+      return { error: "Could not read that map link. Copy the place's Share link from Google Maps and try again." };
+    }
+    return { pin: { lat: resolved.lat, lng: resolved.lng } };
+  }
+  const lat = Number(latRaw);
+  const lng = Number(lngRaw);
+  if (latRaw === "" || lngRaw === "") return { error: "The map location needs both latitude and longitude." };
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return { error: "The map location must be two numbers." };
+  return { pin: { lat, lng } };
+}
+
 const AREA_MISSING = /column .*area.* does not exist|could not find the 'area' column/i;
 
 /** The neighbourhood from the form: empty, or an id from lib/locations that sits in the chosen sub city. */
@@ -714,9 +743,6 @@ export async function createFieldAsAdmin(
   const typeRaw = String(formData.get("field_type") ?? "5v5");
   const price_per_hour = Number(formData.get("price_per_hour") ?? 0);
   const monthly_fee_per_player = Number(formData.get("monthly_fee_per_player") ?? 0);
-  const latRaw = String(formData.get("latitude") ?? "").trim();
-  const lngRaw = String(formData.get("longitude") ?? "").trim();
-  const mapLink = String(formData.get("map_link") ?? "").trim();
   const preparedPaths = validatePreparedPhotoPaths(formData.get("photo_paths"), adminId);
   if ("error" in preparedPaths) return { ok: false, error: preparedPaths.error };
   const photoPaths = preparedPaths.paths;
@@ -760,31 +786,8 @@ export async function createFieldAsAdmin(
     return fail(`Duplicate field. ${name} is already registered in ${sub_city}.`);
   }
 
-  let latitude = latRaw === "" ? null : Number(latRaw);
-  let longitude = lngRaw === "" ? null : Number(lngRaw);
-  if (latitude !== null && !Number.isFinite(latitude)) {
-    return fail("Latitude must be a number (or left blank).");
-  }
-  if (longitude !== null && !Number.isFinite(longitude)) {
-    return fail("Longitude must be a number (or left blank).");
-  }
-  if ((latitude === null) !== (longitude === null)) {
-    return fail("The map location needs both latitude and longitude.");
-  }
-
-  // If the admin submits while the client-side preview is still resolving,
-  // resolve the pasted link here as well so a valid map pin is never silently
-  // saved as an unlocated field.
-  if (mapLink && latitude === null && longitude === null) {
-    const resolved = await resolveMapLinkCoordinates(mapLink);
-    if (!resolved.ok || resolved.lat === undefined || resolved.lng === undefined) {
-      return fail(
-        "Could not read that map link. Copy the place's Share link from Google Maps and try again.",
-      );
-    }
-    latitude = resolved.lat;
-    longitude = resolved.lng;
-  }
+  const located = await readPin(formData);
+  if ("error" in located) return fail(located.error);
 
   const { data: created, error } = await supabase
     .from("fields")
@@ -797,8 +800,8 @@ export async function createFieldAsAdmin(
       city: "Addis Ababa",
       sub_city,
       ...(picked.area ? { area: picked.area } : {}),
-      latitude,
-      longitude,
+      latitude: located.pin?.lat ?? null,
+      longitude: located.pin?.lng ?? null,
       price_per_hour,
       monthly_fee_per_player,
       field_type: FIELD_TYPES.includes(typeRaw as FieldType)
@@ -841,10 +844,19 @@ export async function updateFieldAsAdmin(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const { supabase } = await adminContext();
+  const { supabase, adminId } = await adminContext();
 
   const id = String(formData.get("field_id") ?? "");
   if (!id) return { ok: false, error: "Missing field." };
+
+  // Photos picked in this edit are already in Storage; every refusal below removes them again.
+  const prepared = validatePreparedPhotoPaths(formData.get("photo_paths"), adminId);
+  if ("error" in prepared) return { ok: false, error: prepared.error };
+  const newPaths = prepared.paths;
+  const fail = async (error: string): Promise<ActionState> => {
+    await removeFieldPhotos(newPaths);
+    return { ok: false, error };
+  };
 
   const name = String(formData.get("name") ?? "").trim();
   const location_name = String(formData.get("location_name") ?? "").trim();
@@ -855,18 +867,62 @@ export async function updateFieldAsAdmin(
   const monthly_fee_per_player = Number(formData.get("monthly_fee_per_player") ?? 0);
 
   if (!name || !location_name) {
-    return { ok: false, error: "Field name and location are required." };
+    return fail("Field name and location are required.");
   }
   if (!SUB_CITIES.includes(sub_city as (typeof SUB_CITIES)[number])) {
-    return { ok: false, error: "Choose a sub-city." };
+    return fail("Choose a sub-city.");
   }
   const picked = readArea(formData, sub_city);
-  if ("error" in picked) return { ok: false, error: picked.error };
+  if ("error" in picked) return fail(picked.error);
   if (!Number.isFinite(price_per_hour) || price_per_hour < 0) {
-    return { ok: false, error: "Enter a valid price per hour." };
+    return fail("Enter a valid price per hour.");
   }
   if (!Number.isFinite(monthly_fee_per_player) || monthly_fee_per_player < 0) {
-    return { ok: false, error: "Enter a valid monthly fee per player." };
+    return fail("Enter a valid monthly fee per player.");
+  }
+  const located = await readPin(formData);
+  if ("error" in located) return fail(located.error);
+
+  // photo_order lists the field's photos as they should end up, cover first:
+  // a URL it already has, or new:<i> for the i-th photo uploaded in this edit.
+  let photos: { urls: string[]; dropped: string[] } | null = null;
+  const orderRaw = formData.get("photo_order");
+  if (typeof orderRaw === "string") {
+    const BAD = "The photo list is out of date. Close the form, open it again and redo the photos.";
+    const [{ data: field }, { data: rows }] = await Promise.all([
+      supabase.from("fields").select("image_url").eq("id", id).maybeSingle(),
+      supabase.from("field_images").select("url").eq("field_id", id),
+    ]);
+    if (!field) return fail("That field is gone.");
+    const saved = new Set([field.image_url as string | null, ...(rows ?? []).map((r) => r.url as string)].filter((u): u is string => !!u));
+    let order: unknown;
+    try {
+      order = JSON.parse(orderRaw);
+    } catch {
+      return fail(BAD);
+    }
+    if (!Array.isArray(order) || order.length > MAX_PHOTOS || order.some((e) => typeof e !== "string") || new Set(order).size !== order.length) {
+      return fail(BAD);
+    }
+    const photoAdmin = newPaths.length ? createAdminClient() : null;
+    if (newPaths.length && !photoAdmin) return fail("Photo storage is not configured. Check SUPABASE_SERVICE_ROLE_KEY.");
+    const urls: string[] = [];
+    const used = new Set<number>();
+    for (const entry of order as string[]) {
+      const fresh = /^new:(\d)$/.exec(entry);
+      if (fresh) {
+        const i = Number(fresh[1]);
+        if (i >= newPaths.length || used.has(i)) return fail(BAD);
+        used.add(i);
+        urls.push(photoAdmin!.storage.from(PHOTO_BUCKET).getPublicUrl(newPaths[i]).data.publicUrl);
+      } else if (saved.has(entry)) {
+        urls.push(entry);
+      } else {
+        return fail(BAD);
+      }
+    }
+    if (used.size !== newPaths.length) return fail(BAD);
+    photos = { urls, dropped: [...saved].filter((u) => !urls.includes(u)) };
   }
 
   const changes = {
@@ -877,6 +933,8 @@ export async function updateFieldAsAdmin(
     price_per_hour,
     monthly_fee_per_player,
     field_type: FIELD_TYPES.includes(typeRaw as FieldType) ? (typeRaw as FieldType) : ("5v5" as FieldType),
+    ...(located.pin ? { latitude: located.pin.lat, longitude: located.pin.lng } : {}),
+    ...(photos ? { image_url: photos.urls[0] ?? null } : {}),
   };
   let { error } = await supabase.from("fields").update({ ...changes, area: picked.area }).eq("id", id);
   let areaSkipped = false;
@@ -888,16 +946,25 @@ export async function updateFieldAsAdmin(
 
   if (error) {
     if (/invalid input value for enum field_type/i.test(error.message)) {
-      return {
-        ok: false,
-        error:
-          "The database doesn't know this field size yet. Run supabase/migration-field-types.sql in the Supabase SQL editor, then save again.",
-      };
+      return fail(
+        "The database doesn't know this field size yet. Run supabase/migration-field-types.sql in the Supabase SQL editor, then save again.",
+      );
     }
-    return { ok: false, error: error.message };
+    return fail(error.message);
+  }
+
+  if (photos) {
+    // The gallery is rewritten in the new order; the cover went in with the update above.
+    const { error: cleared } = await supabase.from("field_images").delete().eq("field_id", id);
+    const { error: listed } = cleared || !photos.urls.length
+      ? { error: cleared }
+      : await supabase.from("field_images").insert(photos.urls.map((url, i) => ({ field_id: id, url, sort_order: i })));
+    if (listed) return { ok: false, error: `The details saved, but the photo gallery did not: ${listed.message}` };
+    await removeFieldPhotos(photos.dropped.map(bucketPath).filter((p): p is string => !!p));
   }
 
   revalidateAdmin();
+  revalidatePath("/fields");
   revalidatePath(`/fields/${id}`);
   return {
     ok: true,
@@ -957,20 +1024,11 @@ export async function deleteFieldAsAdmin(fieldId: string): Promise<ActionState> 
   if (error) return { ok: false, error: error.message };
 
   // Best-effort: drop the photos behind it too (storage needs the service key).
-  const admin = createAdminClient();
-  if (admin) {
-    const marker = `/object/public/${PHOTO_BUCKET}/`;
-    const paths = [field.image_url, ...(images ?? []).map((i) => i.url)]
-      .map((url) => {
-        if (!url) return null;
-        const at = (url as string).indexOf(marker);
-        return at >= 0
-          ? decodeURIComponent((url as string).slice(at + marker.length))
-          : null;
-      })
-      .filter((p): p is string => !!p);
-    if (paths.length) await admin.storage.from(PHOTO_BUCKET).remove(paths);
-  }
+  await removeFieldPhotos(
+    [field.image_url as string | null, ...(images ?? []).map((i) => i.url as string)]
+      .map(bucketPath)
+      .filter((p): p is string => !!p),
+  );
 
   revalidateAdmin();
   revalidatePath("/fields");

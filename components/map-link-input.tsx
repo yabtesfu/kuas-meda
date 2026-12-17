@@ -12,9 +12,12 @@ type Status = "idle" | "checking" | "found" | "notfound";
 
 export function MapLinkInput({
   id = "f-maplink",
+  current,
   onPoint,
 }: {
   id?: string;
+  /** The pin saved on the field being edited, shown until a new link is pasted; null when it has none. */
+  current?: MapPoint | null;
   /** Fired when a pasted link resolves to a pin. */
   onPoint?: (point: MapPoint) => void;
 }) {
@@ -79,6 +82,8 @@ export function MapLinkInput({
     return () => window.clearTimeout(timer);
   }, [link]);
 
+  const shown = status === "found" ? pointState : status === "idle" ? (current ?? null) : null;
+
   return (
     <div className="sm:col-span-2">
       <Label htmlFor={id}>
@@ -118,15 +123,19 @@ export function MapLinkInput({
         </p>
       )}
 
-      {status === "found" && pointState && (
+      {status === "idle" && current === null && (
+        <p className="mt-2 text-sm text-muted-foreground">{t("Not on the map yet. Paste the place's share link to pin it.")}</p>
+      )}
+
+      {shown && (
         <div className="mt-3">
           <p className="mb-2 flex items-center gap-1.5 text-sm text-pitch dark:text-pitch-light">
             <MapPin className="h-3.5 w-3.5" />
-            {t("Pinned at")} {pointState.lat.toFixed(6)}, {pointState.lng.toFixed(6)}
+            {status === "found" ? t("Pinned at") : t("Saved pin at")} {shown.lat.toFixed(6)}, {shown.lng.toFixed(6)}
           </p>
           <iframe
             title={t("Pinned location preview")}
-            src={`https://maps.google.com/maps?q=${pointState.lat},${pointState.lng}&z=16&output=embed`}
+            src={`https://maps.google.com/maps?q=${shown.lat},${shown.lng}&z=16&output=embed`}
             className="h-56 w-full rounded-xl border border-border"
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
