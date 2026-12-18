@@ -8510,18 +8510,51 @@ html:not(.dark) .about-hero__ring--dashed {
 .af-panel__thumbs img { width: 100%; height: 100%; object-fit: cover; }
 .af-panel__tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
 .af-panel__name { margin: 10px 0 6px; font-size: 1.35rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.015em; color: var(--pk-ink-2); }
-.af-numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 16px 0 0; border: 1px solid var(--pk-line); border-radius: 8px; }
-.af-numbers > div { display: flex; flex-direction: column-reverse; gap: 3px; padding: 11px 6px; text-align: center; border-left: 1px solid var(--pk-line); }
-.af-numbers > div:first-child { border-left: 0; }
-.af-numbers dt { font-size: 0.82rem; color: var(--pk-faint); }
-.af-numbers dd { margin: 0; font-size: 1.02rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--pk-ink-2); }
-.af-bookable { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--pk-hover); font-size: 0.9rem; line-height: 1.45; color: var(--pk-muted); }
+/* The detail panel's prices: one row per way the field charges, each marked by its hue. */
+.af-sheet { margin-top: 18px; }
+.af-sheet + .af-sheet, .af-bookable + .af-sheet { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--pk-line); }
+.af-sheet__title { margin: 0 0 10px; font-size: 0.95rem; font-weight: 700; color: var(--pk-ink-2); }
+.af-sheet__empty { margin: 0; padding: 12px 14px; border: 1px dashed var(--pk-line-2); border-radius: 12px; font-size: 0.875rem; line-height: 1.45; color: var(--pk-muted); }
+.af-pricelist { display: grid; margin: 0; padding: 4px; list-style: none; border: 1px solid var(--pk-line); border-radius: 14px; background: var(--pk-hover); }
+.af-pricelist li { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 8px 10px; border-radius: 10px; }
+.af-pricelist li + li { box-shadow: inset 0 1px 0 var(--pk-line); }
+.af-pricelist__icon { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 10px; background: rgba(var(--row-hue), 0.14); color: color-mix(in srgb, rgb(var(--row-hue)) 82%, var(--pk-ink-2)); }
+.af-pricelist__icon svg { width: 16px; height: 16px; }
+.af-pricelist__label { flex: 1; min-width: 0; font-size: 0.9rem; color: var(--pk-muted); }
+.af-pricelist b { font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--pk-ink-2); }
+.af-bookable { display: flex; align-items: flex-start; gap: 9px; margin: 12px 0 0; padding: 11px 12px; border-radius: 12px; background: var(--pk-hover); font-size: 0.875rem; line-height: 1.45; color: var(--pk-muted); }
+.af-bookable > span { flex: 1; min-width: 0; }
+.af-bookable__count { flex-shrink: 0; padding: 2px 9px; border-radius: 999px; background: var(--pk-card); font-size: 0.78rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--pk-ink-2); }
+
+/* Management: the operator as the console's pick menu at full width, the status as a radio list. */
+.af-panel__label { margin: 0 0 7px; padding: 0; font-size: 0.86rem; font-weight: 600; color: var(--pk-ink-2); }
+.af-pick.pk-pick { display: flex; width: 100%; height: 46px; padding: 0 14px 0 6px; border-radius: 999px; font-size: 0.92rem; }
+.af-pick .pk-pick__ic { width: 34px; height: 34px; }
+.af-pick .pk-pick__value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.af-status { display: grid; gap: 6px; min-width: 0; margin: 16px 0 0; padding: 0; border: 0; }
+.af-status__opt { position: relative; display: block; cursor: pointer; }
+.af-status__opt input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.af-status__face { display: flex; align-items: flex-start; gap: 11px; padding: 11px 12px; border: 1px solid var(--pk-line); border-radius: 14px; background: var(--pk-card); transition: border-color 0.15s ease, background-color 0.15s ease, scale 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+.af-status__dot { flex-shrink: 0; width: 10px; height: 10px; margin-top: 5px; border-radius: 999px; background: rgb(var(--row-hue)); box-shadow: 0 0 0 4px rgba(var(--row-hue), 0.16); }
+.af-status__text { display: grid; flex: 1; gap: 3px; min-width: 0; }
+.af-status__text b { font-size: 0.92rem; font-weight: 600; color: var(--pk-ink-2); }
+.af-status__text small { display: none; font-size: 0.8rem; line-height: 1.4; color: var(--pk-muted); }
+.af-status__mark { display: grid; place-items: center; flex-shrink: 0; width: 20px; height: 20px; margin-top: 1px; border: 1.5px solid var(--pk-line-2); border-radius: 999px; color: transparent; transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+.af-status__mark svg { width: 12px; height: 12px; stroke-width: 3; }
+.af-status__opt input:checked + .af-status__face { border-color: rgba(var(--row-hue), 0.6); background: rgba(var(--row-hue), 0.08); }
+.af-status__opt input:checked + .af-status__face small { display: block; }
+.af-status__opt input:checked + .af-status__face .af-status__mark { border-color: rgb(var(--row-hue)); background: rgb(var(--row-hue)); color: var(--pk-card); }
+.af-status__opt input:active + .af-status__face { scale: 0.99; }
+.af-status__opt input:focus-visible + .af-status__face { outline: 2px solid var(--pk-ring); outline-offset: 2px; }
+.af-status:disabled .af-status__opt { opacity: 0.6; cursor: not-allowed; }
+@media (hover: hover) and (pointer: fine) {
+  .af-status__opt:hover .af-status__face { border-color: var(--pk-line-2); }
+}
 .af-bookable.is-on { background: var(--pk-pitch-bg); color: var(--pk-pitch-ink); }
 .af-bookable svg { margin-top: 2px; }
 .af-panel__section { margin: 22px 0 0; padding-top: 16px; border-top: 1px solid var(--pk-line); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pk-faint); }
 .af-panel__control { margin-top: 14px; }
 .af-panel__control > label { display: block; margin-bottom: 6px; font-size: 0.9rem; }
-.af-panel__help { margin: 7px 0 0; font-size: 0.875rem; line-height: 1.45; color: var(--pk-faint); }
 .af-panel__foot { display: grid; gap: 8px; flex-shrink: 0; padding: 14px 18px 16px; border-top: 1px solid var(--pk-line); background: var(--pk-card); }
 .af-panel__row { display: flex; gap: 8px; }
 .af-panel__row .pk-btn { flex: 1; }
@@ -9231,31 +9264,45 @@ html.kf-locked body { padding-right: var(--kf-gap, 0px); }
 .kf-prices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .kf-price { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 14px; border: 1px solid var(--kf-line-2); border-radius: 16px; background: var(--kf-field); transition: border-color 0.15s ease, background-color 0.15s ease; }
 .kf-price:focus-within { border-color: rgba(var(--row-hue), 0.6); background: var(--kf-panel); }
-.kf-price.is-off { border-style: dashed; background: transparent; }
 .kf-price.is-invalid { border-color: var(--kf-danger); }
 .kf-price__head { display: flex; align-items: flex-start; gap: 11px; margin: 0; cursor: pointer; }
 .kf-price__icon { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 11px; background: rgba(var(--row-hue), 0.13); color: color-mix(in srgb, rgb(var(--row-hue)) 82%, var(--kf-ink)); transition: background-color 0.15s ease, color 0.15s ease; }
 .kf-price__icon svg { width: 18px; height: 18px; }
-.kf-price.is-off .kf-price__icon { background: var(--kf-sunk); color: var(--kf-faint); }
 .kf-price__text { display: grid; gap: 2px; min-width: 0; }
 .kf-price__text b { font: 600 0.92rem/1.2 var(--font-sans); color: var(--kf-ink); }
 .kf-price__text small { font-size: 0.76rem; line-height: 1.3; color: var(--kf-faint); }
 .kf-dialog .kf-price__input input { width: 100%; font-size: 1.02rem; font-weight: 600; }
-.kf-dialog .kf-price.is-off .kf-price__input input { background: transparent; }
 .kf-price__split { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 32px; margin-top: -4px; padding: 6px 12px; border: 0; border-radius: 999px; background: rgba(var(--row-hue), 0.12); color: color-mix(in srgb, rgb(var(--row-hue)) 62%, var(--kf-ink)); font: 600 0.76rem/1.25 var(--font-sans); text-align: left; cursor: pointer; transition: background-color 0.15s ease, scale 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
 .kf-price__split svg { width: 13px; height: 13px; flex-shrink: 0; }
 .kf-price__split:hover { background: rgba(var(--row-hue), 0.2); }
 .kf-price__split:active { scale: 0.97; }
 .kf-price__split:focus-visible { outline: 2px solid var(--kf-green); outline-offset: 2px; }
 
+/* Charge types: checkbox pills that decide which price tiles show. */
+.kf-pricing { display: grid; gap: 14px; }
+.kf-kinds { margin: 0; padding: 0; border: 0; }
+.kf-kinds__row { display: flex; flex-wrap: wrap; gap: 8px; }
+.kf-kind { position: relative; display: block; cursor: pointer; }
+.kf-kind input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.kf-kind__face { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px 0 5px; border: 1px solid var(--kf-line-2); border-radius: 999px; background: var(--kf-field); font: 600 0.84rem/1 var(--font-sans); color: var(--kf-muted); transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, scale 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+.kf-kind__icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 999px; background: var(--kf-sunk); color: var(--kf-faint); transition: background-color 0.15s ease, color 0.15s ease; }
+.kf-kind__icon svg { width: 15px; height: 15px; }
+.kf-kind__mark { display: grid; place-items: center; width: 14px; opacity: 0; scale: 0.4; color: color-mix(in srgb, rgb(var(--row-hue)) 82%, var(--kf-ink)); transition: opacity 0.15s ease, scale 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+.kf-kind__mark svg { width: 14px; height: 14px; flex-shrink: 0; stroke-width: 3; }
+.kf-kind input:checked + .kf-kind__face { border-color: rgba(var(--row-hue), 0.6); background: rgba(var(--row-hue), 0.1); color: var(--kf-ink); }
+.kf-kind input:checked + .kf-kind__face .kf-kind__icon { background: rgba(var(--row-hue), 0.18); color: color-mix(in srgb, rgb(var(--row-hue)) 82%, var(--kf-ink)); }
+.kf-kind input:checked + .kf-kind__face .kf-kind__mark { opacity: 1; scale: 1; }
+.kf-kind input:active + .kf-kind__face { scale: 0.97; }
+.kf-kind input:focus-visible + .kf-kind__face { outline: 2px solid var(--kf-green); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .kf-kind:hover .kf-kind__face { border-color: color-mix(in srgb, var(--kf-green) 45%, var(--kf-line-2)); color: var(--kf-ink); }
+}
+.kf-pricing__none { margin: 0; padding: 14px; border: 1px dashed var(--kf-line-2); border-radius: 14px; font-size: 0.86rem; color: var(--kf-muted); }
+
 /* The description sits last, under its note chips. */
 .kf-about__notes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
 .kf-layer .kf-dialog .kf-about textarea { width: 100%; min-height: 120px; }
 
-.af-more { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
-.af-more > div { display: flex; align-items: baseline; gap: 6px; padding: 6px 11px; border: 1px solid var(--pk-line); border-radius: 999px; }
-.af-more dt { font-size: 0.76rem; color: var(--pk-muted); }
-.af-more dd { margin: 0; font-size: 0.82rem; font-weight: 600; color: var(--pk-ink); font-variant-numeric: tabular-nums; }
 
 .kf-context__size { flex-shrink: 0; margin-left: auto; padding: 6px 11px; border-radius: 999px; background: var(--kf-soft); color: var(--kf-green-ink); font: 600 0.78rem/1 var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
@@ -9275,7 +9322,8 @@ html.kf-locked body { padding-right: var(--kf-gap, 0px); }
   .kf-section__icon { width: 34px; height: 34px; border-radius: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kf-size__face, .kf-size__mark, .kf-chip, .kf-price__split { transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+  .kf-size__face, .kf-size__mark, .kf-chip, .kf-price__split, .kf-kind__face, .af-status__face { transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+  .kf-kind__mark { transition: opacity 0.15s ease; scale: 1; }
   .kf-size:hover .kf-size__face { translate: none; }
 }
 

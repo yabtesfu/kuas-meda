@@ -3,14 +3,24 @@
 import {
   useActionState,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
   useTransition,
+  type CSSProperties,
 } from "react";
 import {
   Plus,
   MapPin,
+  CalendarDays,
+  CalendarRange,
+  Check,
+  Clock,
+  Sun,
+  UserRound,
+  Users,
+  type LucideIcon,
   Banknote,
   ClipboardCheck,
   LandPlot,
@@ -32,6 +42,7 @@ import {
   X,
 } from "lucide-react";
 import { DisplayTitle } from "@/components/display-title";
+import { PickMenu } from "@/components/player/pick-menu";
 import { MapLinkInput } from "@/components/map-link-input";
 import { AreaInput, type AreaPick } from "@/components/places/area-input";
 import { AREA_PREFIX, PLACES, fieldInPlace, fieldPlace, neighbourhoodsIn, placeAt, placeText } from "@/lib/locations";
@@ -40,7 +51,6 @@ import { FieldPhotosInput, type PhotoItem } from "@/components/field-photos-inpu
 import { PhotoLightbox } from "@/components/admin/photo-lightbox";
 import { FilterMenu } from "@/components/admin/filter-menu";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { StatusButton } from "@/components/ui/action-buttons";
 import {
   ConfirmDialog,
@@ -90,6 +100,15 @@ function bucket(status: FieldStatus): StatusBucket {
 }
 
 type Draft = { operator?: string; status?: FieldStatus };
+
+// Status tones as hues for the radio list; they label states, never a second accent.
+const STATUS_HUE: Record<(typeof FIELD_STATUS_OPTIONS)[number]["tone"], string> = {
+  success: "16, 185, 129",
+  navy: "14, 116, 196",
+  muted: "100, 116, 139",
+  danger: "220, 38, 38",
+  warning: "217, 119, 6",
+};
 
 /** The quick views above the toolbar. */
 type Tab = "all" | "available" | "bookable" | "unassigned" | "down";
@@ -343,69 +362,56 @@ export default function AdminFieldsClient({
           {fieldPlace(sel)}, {sel.location_name}
         </p>
 
-        <dl className="af-numbers">
-          <div>
-            <dt>{t("Per hour")}</dt>
-            <dd className="text-[var(--pk-pitch-ink)]">{formatBirr(sel.price_per_hour)}</dd>
-          </div>
-          <div>
-            <dt>{t("Monthly / player")}</dt>
-            <dd>{formatBirr(sel.monthly_fee_per_player)}</dd>
-          </div>
-          <div>
-            <dt>{t("Open slots")}</dt>
-            <dd>
-              {sel.open_slots}/{sel.total_slots}
-            </dd>
-          </div>
-        </dl>
-        {OPTIONAL_PRICE_LABELS.some(([key]) => sel[key as keyof AdminFieldRow] != null) && (
-          <dl className="af-more">
-            {OPTIONAL_PRICE_LABELS.filter(([key]) => sel[key as keyof AdminFieldRow] != null).map(([key, label]) => (
-              <div key={key}>
-                <dt>{t(label)}</dt>
-                <dd>{formatBirr(Number(sel[key as keyof AdminFieldRow]))}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        <p className={cn("af-bookable", bookable(sel) && "is-on")}>
-          <CalendarCheck className="h-4 w-4 shrink-0" />
-          {t(bookingLine(sel))}
-        </p>
+        <section className="af-sheet" aria-labelledby="af-prices-h">
+          <h3 id="af-prices-h" className="af-sheet__title">{t("Prices")}</h3>
+          {PRICE_LABELS.some(([key]) => Number(sel[key] ?? 0) > 0) ? (
+            <ul className="af-pricelist">
+              {PRICE_LABELS.filter(([key]) => Number(sel[key] ?? 0) > 0).map(([key, label, Icon, hue]) => (
+                <li key={key} style={{ "--row-hue": hue } as CSSProperties}>
+                  <span className="af-pricelist__icon" aria-hidden>
+                    <Icon />
+                  </span>
+                  <span className="af-pricelist__label">{t(label)}</span>
+                  <b>{formatBirr(Number(sel[key]))}</b>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="af-sheet__empty">{t("No price yet. Edit details to pick how this field charges.")}</p>
+          )}
+        </section>
 
-        <p className="af-panel__section">{t("Management")}</p>
-        <div className="af-panel__control">
-          <Label htmlFor="sel-op">{t("Assigned operator")}</Label>
-          <SelectMenu
-            id="sel-op"
-            disabled={busy}
-            value={operatorDraft}
-            onChange={(v) => setDraft(sel.id, { operator: v })}
-            options={[
-              { value: "", label: t("No operator") },
-              ...operators.map((o) => ({
-                value: o.id,
-                label: o.full_name,
-                hint: o.operator_sub_city ?? undefined,
-              })),
-            ]}
-          />
+        <div className={cn("af-bookable", bookable(sel) && "is-on")}>
+          <CalendarCheck className="h-4 w-4 shrink-0" aria-hidden />
+          <span>{t(bookingLine(sel))}</span>
+          <b className="af-bookable__count">{t(`${sel.open_slots} of ${sel.total_slots} open`)}</b>
         </div>
-        <div className="af-panel__control">
-          <Label htmlFor="sel-st">{t("Status (admin override)")}</Label>
-          <SelectMenu
-            id="sel-st"
-            disabled={busy}
-            value={statusDraft}
-            onChange={(v) => setDraft(sel.id, { status: v as FieldStatus })}
-            options={FIELD_STATUS_OPTIONS.map((o) => ({
-              value: o.value,
-              label: t(o.label),
-            }))}
-          />
-          <p className="af-panel__help">{t(fieldStatusMeta(statusDraft).description)}</p>
-        </div>
+
+        <section className="af-sheet" aria-labelledby="af-manage-h">
+          <h3 id="af-manage-h" className="af-sheet__title">{t("Management")}</h3>
+          <div className="af-panel__control">
+            <p className="af-panel__label">{t("Operator")}</p>
+            <PickMenu
+              label={t("Operator")}
+              title={t("Who runs this field?")}
+              className="af-pick"
+              disabled={busy}
+              value={operatorDraft}
+              onChange={(v) => setDraft(sel.id, { operator: v })}
+              options={[
+                { value: "", label: t("No operator"), hint: t("The field waits in Unassigned"), icon: UserX, hue: "245, 158, 11" },
+                ...operators.map((o) => ({
+                  value: o.id,
+                  label: o.full_name,
+                  hint: o.operator_sub_city ?? undefined,
+                  icon: UserRound,
+                  hue: "22, 163, 74",
+                })),
+              ]}
+            />
+          </div>
+          <StatusRadios value={statusDraft} disabled={busy} onChange={(v) => setDraft(sel.id, { status: v })} />
+        </section>
       </div>
 
       <div className="af-panel__foot">
@@ -627,7 +633,14 @@ export default function AdminFieldsClient({
         />
       )}
       {editing && sel && (
-        <EditFieldForm field={sel} onDone={() => setEditing(false)} />
+        <EditFieldForm
+          field={sel}
+          onDone={() => setEditing(false)}
+          onSaved={(message) => {
+            setEditing(false);
+            setNotice(message);
+          }}
+        />
       )}
 
       {confirmingDelete && sel && (
@@ -652,6 +665,32 @@ export default function AdminFieldsClient({
 // --- One field card --------------------------------------------------------
 
 /** Players can book it right now: open for play and at least one free slot. */
+// The detail panel renders twice (side panel and drawer), so each copy needs its own radio group name.
+function StatusRadios({ value, disabled, onChange }: { value: FieldStatus; disabled: boolean; onChange: (v: FieldStatus) => void }) {
+  const t = useT();
+  const name = useId();
+  return (
+    <fieldset className="af-status" disabled={disabled}>
+      <legend className="af-panel__label">{t("Status")}</legend>
+      {FIELD_STATUS_OPTIONS.map((o) => (
+        <label key={o.value} className="af-status__opt" style={{ "--row-hue": STATUS_HUE[o.tone] } as CSSProperties}>
+          <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} />
+          <span className="af-status__face">
+            <span className="af-status__dot" aria-hidden />
+            <span className="af-status__text">
+              <b>{t(o.label)}</b>
+              <small>{t(o.description)}</small>
+            </span>
+            <span className="af-status__mark" aria-hidden>
+              <Check />
+            </span>
+          </span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
 function bookable(field: AdminFieldRow) {
   return field.status === "available" && field.open_slots > 0;
 }
@@ -737,11 +776,13 @@ const SUB_CITY_OPTIONS = SUB_CITIES.map((c) => ({
 /** The largest ticked size, which cards show. */
 const mainOf = (sizes: FieldType[]) => FIELD_TYPES.filter((ty) => sizes.includes(ty)).pop();
 
-const OPTIONAL_PRICE_LABELS: [string, string][] = [
-  ["price_per_player", "Per player"],
-  ["price_per_day", "Per day"],
-  ["price_per_month", "Per month"],
-  ["price_per_year", "Per year"],
+const PRICE_LABELS: [keyof AdminFieldRow & string, string, LucideIcon, string][] = [
+  ["price_per_hour", "Per hour", Clock, "22, 163, 74"],
+  ["price_per_player", "Per player", UserRound, "14, 165, 233"],
+  ["price_per_day", "Per day", Sun, "217, 119, 6"],
+  ["price_per_month", "Per month", CalendarDays, "13, 148, 136"],
+  ["price_per_year", "Per year", CalendarRange, "225, 29, 72"],
+  ["monthly_fee_per_player", "Monthly dues", Users, "37, 99, 235"],
 ];
 
 /** Required text must hold more than spaces. */
@@ -896,12 +937,10 @@ function CreateFieldForm({
         type: main ? sizeRange({ field_type: main, field_sizes: sizes }) : "",
         place: [String(data.get("location_name") ?? "").trim(), String(data.get("sub_city") ?? "")].filter(Boolean).join(", "),
         pin: data.get("latitude") ? t("Pinned on the map") : t("No map pin"),
-        price: formatBirr(Number(data.get("price_per_hour") || 0)),
-        fee: formatBirr(Number(data.get("monthly_fee_per_player") || 0)),
-        more:
-          OPTIONAL_PRICE_LABELS.filter(([key]) => String(data.get(key) ?? "") !== "")
+        prices:
+          PRICE_LABELS.filter(([key]) => Number(data.get(key) || 0) > 0)
             .map(([key, label]) => `${t(label)} ${formatBirr(Number(data.get(key)))}`)
-            .join(", ") || t("None"),
+            .join(", ") || t("No price yet"),
         operator: operator?.full_name ?? t("Assign later"),
       });
     }
@@ -1002,8 +1041,8 @@ function CreateFieldForm({
           </div>
 
           <div data-step="1" hidden={step !== 1}>
-            <FormSection icon={Banknote} title={t("Prices")} description={t("Players see these before they book or join. Leave a box empty when the field does not sell that way.")}>
-              <PriceBoard idPrefix="f" initial={{ price_per_hour: 1200, monthly_fee_per_player: 500 }} mainSize={mainOf(sizes)} errors={errors} />
+            <FormSection icon={Banknote} title={t("Prices")} description={t("Pick how this field charges, then set each price.")}>
+              <PriceBoard idPrefix="f" initial={{ price_per_hour: 1200 }} mainSize={mainOf(sizes)} errors={errors} />
             </FormSection>
             <FormSection icon={UserCog} title={t("Operator")} description={t("The operator runs bookings and slots for this field.")}>
               <FormField label={t("Field operator")} htmlFor="f-op" help={t("Leave it for later and the field waits in Unassigned.")} wide>
@@ -1033,9 +1072,7 @@ function CreateFieldForm({
                 <div><dt>{t("Pitch sizes")}</dt><dd>{review.type}</dd></div>
                 <div><dt>{t("Location")}</dt><dd>{review.place}</dd></div>
                 <div><dt>{t("Map")}</dt><dd>{review.pin}</dd></div>
-                <div><dt>{t("Per hour")}</dt><dd>{review.price}</dd></div>
-                <div><dt>{t("Monthly dues")}</dt><dd>{review.fee}</dd></div>
-                <div><dt>{t("Other prices")}</dt><dd>{review.more}</dd></div>
+                <div><dt>{t("Prices")}</dt><dd>{review.prices}</dd></div>
                 <div><dt>{t("Operator")}</dt><dd>{review.operator}</dd></div>
                 <div><dt>{t("Photos")}</dt><dd>{photos.length ? t(`${photos.length} selected`) : t("None yet")}</dd></div>
               </dl>
@@ -1071,9 +1108,12 @@ function CreateFieldForm({
 function EditFieldForm({
   field,
   onDone,
+  onSaved,
 }: {
   field: AdminFieldRow;
   onDone: () => void;
+  /** A saved edit closes the dialog and hands its message to the page. */
+  onSaved: (message: string) => void;
 }) {
   const t = useT();
   const [photos, setPhotos] = useState<PhotoItem[]>(field.images);
@@ -1114,6 +1154,13 @@ function EditFieldForm({
     }
     return updateFieldAsAdmin(prev, formData);
   }, INITIAL);
+  const savedRef = useRef(onSaved);
+  useEffect(() => {
+    savedRef.current = onSaved;
+  });
+  useEffect(() => {
+    if (state.ok) savedRef.current(state.message ?? t("Field updated."));
+  }, [state, t]);
 
   return (
     <FormDialog
@@ -1186,7 +1233,7 @@ function EditFieldForm({
           <FormSection icon={Camera} title={t("Photos")} description={t("Up to eight photos. The first one is the cover.")}>
             <FieldPhotosInput photos={photos} onChange={setPhotos} />
           </FormSection>
-          <FormSection icon={Banknote} title={t("Prices")} description={t("Players see these before they book or join. Leave a box empty when the field does not sell that way.")}>
+          <FormSection icon={Banknote} title={t("Prices")} description={t("Pick how this field charges, then set each price.")}>
             <PriceBoard idPrefix={`e-${id}`} initial={field} mainSize={mainOf(sizes)} errors={errors} />
           </FormSection>
           <FormSection icon={NotebookPen} title={t("About the pitch")} description={t("Tap what the field has, then add anything players should know.")}>
