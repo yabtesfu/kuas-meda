@@ -69,259 +69,85 @@
 /* ---- 01 hero ------------------------------------------------------------- */
 
 .hero {
+  --hero-ground: #161616;
+  --hero-outer: #212121;
+  --hero-inner: #333333;
+  --hero-slab: #157a3a;
   position: relative;
   /* Above the list, so an open filter menu overhangs it. */
   z-index: 3;
   isolation: isolate;
-  /* Tuck under the sticky site header so the photo runs to the very top. */
+  /* Tuck under the sticky site header so the hero runs to the very top. */
   margin-top: -5.3rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-content: center;
   justify-items: center;
-  min-height: min(46rem, 100svh / var(--km-zoom, 1));
-  padding: clamp(7rem, 12vw, 9rem) clamp(1.1rem, 4vw, 3rem) clamp(3rem, 6vw, 4.5rem);
-  border-radius: 0 0 clamp(1.75rem, 4vw, 3.5rem) clamp(1.75rem, 4vw, 3.5rem);
-  background: #0b3a1f;
+  padding: 7.2rem clamp(1.1rem, 4vw, 3rem) 3.4rem;
+  background: var(--hero-ground);
   color: #fff;
   text-align: center;
+}
+
+/* The header keeps its height while the page is zoomed down, so the hero needs
+   a longer tuck here or a strip of page ground shows above it. */
+@media (min-width: 1024px) {
+  .hero {
+    margin-top: -6.3rem;
+    padding-top: 8.2rem;
+  }
+}
+
+:global(.dark) .hero {
+  --hero-ground: #0c0c0c;
+  --hero-outer: #141414;
+  --hero-inner: #212121;
+  --hero-slab: #125c2d;
+  /* The site's dark surfaces lean blue; on the black hero they go neutral. */
+  --one-card: #121212;
+  --one-raise: #2b2b2b;
+  --one-ink: #f1f3f1;
+  --one-ink-2: #c3c7c3;
+  --one-ink-3: #9da19d;
 }
 
 .heroStage {
   position: absolute;
   inset: 0;
   z-index: -1;
-  overflow: hidden;
-  isolation: isolate;
-  border-radius: inherit;
-}
-
-/* Bright pitch in light, the same pitch baked darker in dark (hero-dark*,
-   graded in the file rather than filtered here, since the photo drifts). */
-.heroPhoto {
-  position: absolute;
-  inset: 0;
-  z-index: -3;
-  background: #0b3a1f url(/fields-page/hero-640.webp) 50% 50% / cover no-repeat;
-  animation: drift 26s ease-in-out infinite alternate;
-}
-
-:global(.dark) .heroPhoto {
-  background-color: #04140b;
-  background-image: url(/fields-page/hero-dark-640.webp);
-}
-
-@media (min-width: 641px) {
-  .heroPhoto {
-    background-image: url(/fields-page/hero-1080.webp);
-  }
-  :global(.dark) .heroPhoto {
-    background-image: url(/fields-page/hero-dark-1080.webp);
-  }
-}
-
-@media (min-width: 1081px) {
-  .heroPhoto {
-    background-image: url(/fields-page/hero.webp);
-  }
-  :global(.dark) .heroPhoto {
-    background-image: url(/fields-page/hero-dark.webp);
-  }
-}
-
-/* Dark: softer white, a glowing green line, and buttons that read on the
-   darker pitch (the navy pill would sink into it). */
-:global(.dark) .hero {
-  background: #04140b;
-}
-:global(.dark) .heroScrim {
-  background:
-    radial-gradient(60% 50% at 50% 45%, rgba(1, 10, 5, 0.42), rgba(1, 10, 5, 0) 75%),
-    linear-gradient(180deg, rgba(1, 10, 5, 0.5) 0%, rgba(1, 10, 5, 0) 30%);
-}
-:global(.dark) .lead {
-  color: #c4d2cb;
-}
-:global(.dark) .crumbs a {
-  color: #b6c2c9;
-}
-@keyframes drift {
-  to {
-    transform: scale(1.05);
-  }
-}
-
-.heroScrim {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(60% 50% at 50% 45%, rgba(2, 26, 12, 0.38), rgba(2, 26, 12, 0) 75%),
-    linear-gradient(180deg, rgba(2, 26, 12, 0.45) 0%, rgba(2, 26, 12, 0) 30%);
-}
-
-.particles {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.pt {
-  position: absolute;
-  top: 0;
-  left: var(--x);
-  width: var(--s);
+  width: 100%;
   height: 100%;
-  margin-left: calc(var(--s) / -2);
-  will-change: transform, opacity;
-  animation:
-    pt-rise var(--d) linear var(--delay) infinite,
-    pt-fade var(--d) linear var(--delay) infinite;
 }
 
-.dot,
-.orb {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: var(--s);
-  height: var(--s);
-  border-radius: 50%;
+.arcOuter {
+  fill: var(--hero-outer);
 }
 
-.dot {
-  background: radial-gradient(
-    circle,
-    rgba(var(--c), 1) 0%,
-    rgba(var(--c), 0.7) 40%,
-    rgba(var(--c), 0) 72%
-  );
-  box-shadow: 0 0 calc(var(--s) * 2.6) calc(var(--s) * 0.5) rgba(74, 222, 128, 0.38);
-  animation:
-    pt-sway var(--sd) ease-in-out var(--delay) infinite alternate,
-    pt-twinkle calc(1.6s + var(--sd) / 2) ease-in-out var(--delay) infinite alternate;
+.arcInner {
+  fill: var(--hero-inner);
 }
 
-.orb {
-  filter: blur(8px);
-  background: radial-gradient(
-    circle,
-    rgba(74, 222, 128, 0.5),
-    rgba(34, 197, 94, 0.16) 45%,
-    rgba(34, 197, 94, 0) 70%
-  );
-  animation: pt-sway var(--sd) ease-in-out var(--delay) infinite alternate;
+.heroSlab {
+  fill: var(--hero-slab);
 }
 
-@keyframes pt-rise {
-  from {
-    transform: translate3d(0, 101%, 0);
-  }
-  to {
-    transform: translate3d(0, calc(-1 * var(--s) - 12px), 0);
-  }
-}
-
-@keyframes pt-fade {
-  0% {
-    opacity: 0;
-  }
-  14% {
-    opacity: var(--o);
-  }
-  78% {
-    opacity: var(--o);
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes pt-sway {
-  from {
-    translate: calc(var(--sx) * -1) 0;
-  }
-  to {
-    translate: var(--sx) 0;
-  }
-}
-
-@keyframes pt-twinkle {
-  from {
-    scale: 0.55;
-    opacity: 0.5;
-  }
-  to {
-    scale: 1.15;
-    opacity: 1;
-  }
-}
-
-/* Fewer particles on smaller screens. */
-@media (max-width: 1099px) {
-  .pt:nth-child(n + 33) {
-    display: none;
-  }
-}
-@media (max-width: 639px) {
-  .pt:nth-child(n + 25) {
-    display: none;
-  }
-}
-
-/* KUAS MEDA, set huge and faint behind the title: a dark green watermark
-   in light, a soft glow in dark, drifting sideways over a minute. */
-.heroWord {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: -2;
-  font-family: var(--km-display);
-  font-weight: 900;
-  font-size: clamp(6rem, 24vw, 26rem);
-  line-height: 0.8;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  text-transform: uppercase;
-  color: rgba(2, 44, 20, 0.22);
-  mix-blend-mode: multiply;
-  translate: -50% -46%;
-  animation: hero-word 60s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+.heroPlayers {
+  display: block;
+  width: min(100%, 69rem);
+  /* The pictures keep headroom for the jumps, so they start a little higher. */
+  margin: -0.4rem 0 -1px;
   pointer-events: none;
-  user-select: none;
 }
 
-:global(.dark) .heroWord {
-  color: rgba(74, 222, 128, 0.06);
-  mix-blend-mode: normal;
-  text-shadow:
-    0 0 28px rgba(74, 222, 128, 0.28),
-    0 0 90px rgba(34, 197, 94, 0.22);
+.heroPlayers img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
-@keyframes hero-word {
-  from {
-    transform: translateX(-6%);
-  }
-  to {
-    transform: translateX(6%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .heroWord {
-    animation: none;
-  }
-}
-
-.hero[data-still] .heroWord,
-.hero[data-still] .heroPhoto,
-.hero[data-still] .pt,
-.hero[data-still] .dot,
-.hero[data-still] .orb {
-  animation-play-state: paused;
+/* The players move once, when the picture first paints, so it waits for the
+   logo intro to clear. */
+:global(.km-intro-pending) .heroPlayers {
+  visibility: hidden;
 }
 
 .crumbs {
@@ -331,66 +157,34 @@
   margin-bottom: 1.25rem;
   font-size: 0.9rem;
   font-weight: 600;
-  color: #4ade80;
+  color: #d5dbe1;
 }
 
 .crumbs a {
-  color: #e2e8f0;
+  color: inherit;
   text-decoration: none;
   transition: color 0.2s ease;
 }
 
 .crumbs a:hover {
-  color: #4ade80;
+  color: #ffffff;
 }
 
-/* The landing hero's title tier (landing.module.css .heroTitle): Anton,
-   uppercase, a gradient first line and a second line of its own colour.
-   Light sits on a bright pitch, so its second line is a sunlit lime where
-   green would sink; dark takes the landing's mint into pitch green. */
+/* The landing hero's title face: Anton, uppercase, white in both themes. */
 .title {
-  --grad-from: #ffffff;
   margin: 0;
   max-width: 64rem;
   font-family: var(--font-anton), system-ui, sans-serif;
   font-weight: 400;
-  font-size: clamp(2.6rem, 7.6vw, 7.5rem);
-  line-height: 0.86;
+  font-size: clamp(2.6rem, 5.4vw, 6.2rem);
+  /* Clears the dotted İ of the second line. */
+  line-height: 1.02;
   letter-spacing: 0.005em;
   text-transform: uppercase;
-  filter: drop-shadow(0 3px 18px rgba(7, 12, 16, 0.38));
-}
-
-:global(.dark) .title {
-  --grad-to: #cfe6da;
-  filter: drop-shadow(0 0 2px rgba(3, 32, 16, 0.95)) drop-shadow(0 6px 24px rgba(2, 24, 12, 0.85));
 }
 
 .title [lang] > span {
   display: block;
-  /* Room above the caps for the dotted İ, which the clipped gradient
-     would otherwise leave transparent. */
-  margin-top: -0.14em;
-  padding-top: 0.14em;
-}
-
-/* Plain white in light; dark keeps white into mint over pitch green. */
-.title [lang] > span {
-  color: #ffffff;
-}
-
-:global(.dark) .title [lang] > span:first-child {
-  background: linear-gradient(180deg, var(--grad-from) 28%, var(--grad-to) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-:global(.dark) .title [lang] > span + span {
-  background: linear-gradient(180deg, #86efac 0%, #22c55e 55%, #15803d 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
 .lead {
@@ -399,17 +193,8 @@
   font-size: clamp(1rem, 1.5vw, 1.2rem);
   font-weight: 600;
   line-height: 1.5;
+  color: #d5dbe1;
   text-wrap: pretty;
-}
-
-@media (max-width: 639px) {
-  .title {
-    font-size: 11.4vw;
-  }
-  .hero {
-    min-height: 0;
-    padding-bottom: 2rem;
-  }
 }
 
 /* ---- 02 search and list -------------------------------------------------- */
@@ -431,8 +216,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
-  width: min(100%, 64rem);
-  margin: clamp(1.75rem, 3vw, 2.5rem) auto 0;
+  width: min(100%, 74rem);
+  margin: 0 auto;
   padding: clamp(0.6rem, 1.2vw, 0.8rem);
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: clamp(1.5rem, 2.6vw, 2.25rem);
@@ -2647,22 +2432,12 @@
   .menu,
   .scrim,
   .preview,
-  .sheet,
-  .heroPhoto {
+  .sheet {
     animation: none;
   }
   .sheet,
   .sheetLayer[data-leaving] .scrim {
     transition: none;
-  }
-  .pt {
-    animation: none;
-    opacity: var(--o);
-    transform: translate3d(0, var(--y), 0);
-  }
-  .dot,
-  .orb {
-    animation: none;
   }
   .deckCard,
   .row,
@@ -2799,29 +2574,37 @@
    the price deck are drawn pieces, so they scale whole. */
 @media (max-width: 639px) {
   .hero {
-    padding-top: 6rem;
-    padding-bottom: 1.5rem;
+    padding-top: 6.6rem;
+    padding-bottom: 1.75rem;
   }
-  .crumbs {
-    margin-bottom: 0.75rem;
-    font-size: 0.75rem;
+  /* The tab bar already says Fields. */
+  .crumbs,
+  .leadMore {
+    display: none;
   }
-  .title {
-    font-size: 8.6vw;
+  /* Both lines run the full width, so the first one is set larger. */
+  .title [lang] > span:first-child {
+    font-size: 15.4vw;
+  }
+  .title [lang] > span + span {
+    font-size: 11.15vw;
   }
   .lead {
+    margin-top: 0.9rem;
+    font-size: 1rem;
+    text-wrap: balance;
+  }
+  /* Narrower on short phones, so the search stays above the tab bar. */
+  .heroPlayers {
+    width: min(100%, 44svh);
     margin-top: 0.75rem;
-    font-size: 0.84rem;
-    line-height: 1.45;
   }
   .searchCard {
-    gap: 0.5rem;
-    margin-top: 1.1rem;
-    padding: 0.45rem;
-    border-radius: 1.35rem;
+    gap: 1rem;
+    padding: 0;
   }
   .search {
-    min-height: 44px;
+    min-height: 48px;
     gap: 0.6rem;
     padding: 0 0.35rem;
   }
@@ -3068,8 +2851,6 @@
   --km-glow-border: var(--one-mark);
   --km-glow-shadow: none;
 }
-/* The hero keeps its abstract pitch, particles and white title in both
-   themes (the user missed them after the ground pass, 2026-12-23). */
 .root .searchCard {
   background: var(--one-card) !important;
   border-color: transparent !important;
@@ -3080,9 +2861,21 @@
 .root .searchCard input { color: var(--one-ink) !important; }
 .root .searchCard input::placeholder { color: var(--one-ink-3) !important; opacity: 1; }
 .root .searchCard :is(.filterBtn, .chipWrap > button) { background: var(--one-raise) !important; color: var(--one-ink) !important; }
+/* On a phone the search is a bar of its own and the pills sit loose under it. */
+@media (max-width: 639px) {
+  .root .searchCard { background: none !important; box-shadow: none !important; }
+  .root .searchCard .searchRow {
+    padding: 0.35rem;
+    border-radius: 999px;
+    background: var(--one-card);
+    box-shadow: inset 0 0 0 1px var(--one-line-2);
+  }
+  .root .quickRow { margin: 0 -1.1rem; padding: 0 1.1rem; scroll-padding-inline: 1.1rem; }
+  .root .quickRow .pill { min-height: 42px; padding: 0 0.95rem 0 0.35rem; font-size: 0.88rem; }
+}
 @media (max-width: 1023px) {
   .root .quickRow .pill { border-color: var(--one-line-2); background: var(--one-raise); color: var(--one-ink); }
-  .root .quickRow .pill[aria-pressed="true"] { border-color: rgba(var(--hue, 22, 163, 74), 0.55); background: rgba(var(--hue, 22, 163, 74), 0.1); }
+  .root .quickRow .pill[aria-pressed="true"] { border-color: rgba(var(--hue, 22, 163, 74), 0.55); background: color-mix(in srgb, rgb(var(--hue, 22, 163, 74)) 16%, var(--one-raise)); }
   .root .quickRow .pill:not([aria-pressed="true"]) .pillIc {
     background: rgba(var(--hue, 22, 163, 74), 0.13);
     color: color-mix(in srgb, rgb(var(--hue, 22, 163, 74)) 82%, #0f172a);

@@ -72,46 +72,6 @@ const PEEK_EDGE = 14;
 const huddleLoader: ImageLoader = ({ src, width }) =>
   width <= 800 ? src.replace(/\.webp$/, "-800.webp") : src;
 
-/* ---- hero particles: lanes rise through the hero, dots sway and twinkle ---- */
-
-type Particle = { orb: boolean; style: CSSProperties };
-
-// Seeded, and rounded to two places, so the server and the browser draw the
-// same 40 and hydration agrees. CSS shows 24 on a phone and 32 below 1100px.
-const PARTICLES: Particle[] = (() => {
-  let seed = 20261118;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const r2 = (n: number) => Math.round(n * 100) / 100;
-  const out: Particle[] = [];
-  for (let i = 0; i < 40; i++) {
-    const orb = i % 13 === 0;
-    const size = orb ? 90 + rnd() * 120 : rnd() < 0.7 ? 2 + rnd() * 3 : 5 + rnd() * 5;
-    const d = orb ? 34 + rnd() * 22 : 11 + rnd() * 17;
-    const delay = -rnd() * d;
-    const tone = rnd();
-    const o = orb ? 0.16 + rnd() * 0.16 : 0.35 + rnd() * 0.6;
-    const x = 2 + rnd() * 96;
-    const y = 6 + rnd() * 86;
-    const sway = orb ? 40 + rnd() * 70 : 8 + rnd() * 34;
-    const sd = 3 + rnd() * 5;
-    out.push({
-      orb,
-      style: {
-        "--x": `${r2(x)}%`,
-        "--y": `${r2(y)}%`,
-        "--s": `${r2(size)}px`,
-        "--o": r2(o),
-        "--d": `${r2(d)}s`,
-        "--delay": `${r2(delay)}s`,
-        "--sx": `${r2(sway)}px`,
-        "--sd": `${r2(orb ? sd * 3 : sd)}s`,
-        "--c": tone < 0.5 ? "255, 255, 255" : tone < 0.82 ? "187, 247, 208" : "74, 222, 128",
-      } as CSSProperties,
-    });
-  }
-  return out;
-})();
-
 /* ---- filters ---- */
 
 type Sort = "rec" | "dist" | "price" | "dear" | "rating" | "open" | "name";
@@ -277,7 +237,6 @@ export function FieldsGuest({
   // Set when the guest picks a place with no fields: distances are measured from it.
   const [nearName, setNearName] = useState<string | null>(null);
   const [geo, setGeo] = useState<"idle" | "asking" | "denied">("idle");
-  const [heroStill, setHeroStill] = useState(false);
   // Once the hero's search has scrolled away, the header offers a search
   // icon and a filter bar rides under it; the header itself leaves on the
   // way down and comes back on the way up.
@@ -705,14 +664,11 @@ export function FieldsGuest({
   }, [locked]);
 
   // The site header wears its on-dark look over the hero, then hands back to
-  // the theme once the hero has gone under it, as on the landing. The hero's
-  // particles and drift pause while it is off screen.
+  // the theme once the hero has gone under it, as on the landing.
   useEffect(() => {
     const hero = heroRef.current;
     if (!hero) return;
     const body = document.body;
-    const still = new IntersectionObserver(([e]) => setHeroStill(!e.isIntersecting));
-    still.observe(hero);
     let chrome: IntersectionObserver | null = null;
     const watch = () => {
       chrome?.disconnect();
@@ -727,7 +683,6 @@ export function FieldsGuest({
     watch();
     window.addEventListener("resize", watch);
     return () => {
-      still.disconnect();
       chrome?.disconnect();
       window.removeEventListener("resize", watch);
       body.removeAttribute("data-chrome-released");
@@ -874,24 +829,15 @@ export function FieldsGuest({
       <section
         ref={heroRef}
         data-hero-stage="pitch"
-        data-still={heroStill || undefined}
         className={styles.hero}
       >
-        {/* Photo, scrim and particles are clipped in their own stage, so the
-            filter menus can open past the hero's edge. */}
-        <div aria-hidden className={styles.heroStage}>
-          {/* A CSS background, so each theme loads only its own photo. */}
-          <div className={styles.heroPhoto} />
-          <span className={styles.heroWord}>{t("Kuas Meda")}</span>
-          <span className={styles.heroScrim} />
-          <span className={styles.particles}>
-            {PARTICLES.map((p, i) => (
-              <span key={i} className={styles.pt} style={p.style}>
-                <span className={p.orb ? styles.orb : styles.dot} />
-              </span>
-            ))}
-          </span>
-        </div>
+        {/* Clipped in its own box, so the filter menus can open past the hero's edge. */}
+        <svg aria-hidden className={styles.heroStage} viewBox="0 0 1850 800" preserveAspectRatio="xMidYMax slice">
+          <circle cx="925" cy="816" r="720" className={styles.arcOuter} />
+          <circle cx="925" cy="816" r="500" className={styles.arcInner} />
+          <path d="M0 0H330L120 800H0Z" className={styles.arcOuter} />
+          <path d="M1550 0H1850V800H1760Z" className={styles.heroSlab} />
+        </svg>
 
         <nav aria-label={t("Breadcrumb")} className={`${styles.crumbs} ${styles.rise}`} style={{ "--i": 0 } as CSSProperties}>
           <Link href="/">{t("Home")}</Link>
@@ -907,10 +853,24 @@ export function FieldsGuest({
           <span className="sr-only">{t("Find the field you're looking for")}</span>
         </h1>
         <p className={`${styles.lead} ${styles.rise}`} style={{ "--i": 2 } as CSSProperties}>
-          {t(
-            "Every bookable pitch in Addis Ababa in one place. Compare sizes, prices and open slots, then book the hour in seconds.",
-          )}
+          {t("Every bookable pitch in Addis Ababa in one place.")}{" "}
+          <span className={styles.leadMore}>
+            {t("Compare sizes, prices and open slots, then book the hour in seconds.")}
+          </span>
         </p>
+        {/* From heartbreak to joy, standing on the search card. */}
+        <picture aria-hidden className={`${styles.heroPlayers} ${styles.rise}`} style={{ "--i": 3 } as CSSProperties}>
+          {/* The players move inside the files; #still holds them for reduced motion. */}
+          <source
+            media="(max-width: 639px) and (prefers-reduced-motion: reduce)"
+            srcSet="/fields-page/players-phone.svg#still"
+            width={780}
+            height={636}
+          />
+          <source media="(prefers-reduced-motion: reduce) and (min-width: 640px)" srcSet="/fields-page/players.svg#still" width={1240} height={356} />
+          <source media="(max-width: 639px)" srcSet="/fields-page/players-phone.svg" width={780} height={636} />
+          <img src="/fields-page/players.svg" alt="" width={1240} height={356} fetchPriority="high" />
+        </picture>
         <div ref={searchRef} className={`${styles.searchCard} ${styles.rise}`} style={{ "--i": 3 } as CSSProperties}>
           <div className={styles.searchRow}>
             <label className={styles.search}>
