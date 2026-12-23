@@ -315,7 +315,7 @@ a.infoValue:hover {
 .chip svg {
   width: 16px;
   height: 16px;
-  opacity: 0.8;
+  color: color-mix(in srgb, rgb(var(--hue, 46, 224, 111)) 70%, #ffffff);
 }
 .chip:active {
   scale: 0.96;
@@ -326,17 +326,14 @@ a.infoValue:hover {
 }
 @media (hover: hover) and (pointer: fine) {
   .chip:hover {
-    border-color: rgba(46, 224, 111, 0.45);
+    border-color: rgba(var(--hue, 46, 224, 111), 0.5);
     color: #eef1ff;
   }
 }
 .chipOn {
-  border-color: rgba(46, 224, 111, 0.65);
-  background: rgba(46, 224, 111, 0.12);
-  color: #7df0a9;
-}
-.chipOn svg {
-  opacity: 1;
+  border-color: rgba(var(--hue, 46, 224, 111), 0.65);
+  background: rgba(var(--hue, 46, 224, 111), 0.16);
+  color: #eef1ff;
 }
 .fields {
   display: grid;
@@ -624,9 +621,9 @@ a.infoValue:hover {
   width: 44px;
   height: 44px;
   border-radius: 14px;
-  border: 1px solid rgba(148, 163, 255, 0.16);
-  background: rgba(255, 255, 255, 0.03);
-  color: rgba(210, 218, 245, 0.75);
+  border: 1px solid rgba(var(--hue, 148, 163, 255), 0.28);
+  background: rgba(var(--hue, 148, 163, 255), 0.12);
+  color: color-mix(in srgb, rgb(var(--hue, 148, 163, 255)) 70%, #ffffff);
   transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
 }
 .faqIc svg {
@@ -634,9 +631,8 @@ a.infoValue:hover {
   height: 19px;
 }
 .faqOpen .faqIc {
-  border-color: rgba(46, 224, 111, 0.4);
-  background: rgba(46, 224, 111, 0.12);
-  color: #7df0a9;
+  border-color: rgba(var(--hue, 46, 224, 111), 0.55);
+  background: rgba(var(--hue, 46, 224, 111), 0.22);
 }
 .faqQText {
   font-size: 16.5px;
@@ -813,10 +809,12 @@ a.infoValue:hover {
   color: #52606f;
 }
 :global(html:not(.dark)) .chipOn {
-  border-color: rgba(22, 163, 74, 0.55);
-  background: #e7f6ec;
-  color: #15803d;
-  box-shadow: 0 0 18px rgba(22, 163, 74, 0.15);
+  border-color: rgba(var(--hue, 22, 163, 74), 0.55);
+  background: rgba(var(--hue, 22, 163, 74), 0.1);
+  color: #16202b;
+}
+:global(html:not(.dark)) .chip svg {
+  color: color-mix(in srgb, rgb(var(--hue, 22, 163, 74)) 85%, #0f172a);
 }
 :global(html:not(.dark)) .fieldLabel {
   color: #64748b;
@@ -894,14 +892,13 @@ a.infoValue:hover {
   background: #ffffff;
 }
 :global(html:not(.dark)) .faqIc {
-  border-color: rgba(15, 23, 42, 0.1);
-  background: #f4f7f5;
-  color: #475569;
+  border-color: rgba(var(--hue, 15, 23, 42), 0.22);
+  background: rgba(var(--hue, 15, 23, 42), 0.08);
+  color: color-mix(in srgb, rgb(var(--hue, 71, 85, 105)) 85%, #0f172a);
 }
 :global(html:not(.dark)) .faqOpen .faqIc {
-  border-color: rgba(22, 163, 74, 0.35);
-  background: #e7f6ec;
-  color: #15803d;
+  border-color: rgba(var(--hue, 22, 163, 74), 0.45);
+  background: rgba(var(--hue, 22, 163, 74), 0.16);
 }
 :global(html:not(.dark)) .faqSign {
   background: #f1f5f3;

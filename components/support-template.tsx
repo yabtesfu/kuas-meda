@@ -104,17 +104,19 @@ export function SupportTemplate({
   const [sendError, setSendError] = React.useState<string | null>(null);
   const [openFaq, setOpenFaq] = React.useState(0);
 
-  const topics: { key: Topic; label: string; icon: LucideIcon }[] = [
-    { key: "booking", label: t("Booking"), icon: CalendarCheck },
-    { key: "payment", label: t("Payment"), icon: Wallet },
-    { key: "account", label: t("Account"), icon: UserRound },
-    { key: "safety", label: t("Safety"), icon: ShieldAlert },
-    { key: "feedback", label: t("Feedback"), icon: MessageSquareText },
+  // Hues label the topics and questions; pitch green stays the page's accent.
+  const topics: { key: Topic; label: string; icon: LucideIcon; hue: string }[] = [
+    { key: "booking", label: t("Booking"), icon: CalendarCheck, hue: "14, 165, 233" },
+    { key: "payment", label: t("Payment"), icon: Wallet, hue: "245, 158, 11" },
+    { key: "account", label: t("Account"), icon: UserRound, hue: "59, 130, 246" },
+    { key: "safety", label: t("Safety"), icon: ShieldAlert, hue: "225, 29, 72" },
+    { key: "feedback", label: t("Feedback"), icon: MessageSquareText, hue: "13, 148, 136" },
   ];
 
   const faqs = [
     {
       icon: CalendarX2,
+      hue: "234, 88, 12",
       q: t("Can I cancel a field booking?"),
       a: t(
         "That depends on the field operator's policy and on how close kick off is. Send us the field, the date and your booking reference, and we will check it with the operator.",
@@ -122,6 +124,7 @@ export function SupportTemplate({
     },
     {
       icon: Users,
+      hue: "59, 130, 246",
       q: t("What if a group organizer does not answer?"),
       a: t(
         "Check your application's status first. If the match is close and you still have no answer, send us the group's name and the match date and we will look into it.",
@@ -129,6 +132,7 @@ export function SupportTemplate({
     },
     {
       icon: ShieldAlert,
+      hue: "225, 29, 72",
       q: t("How do I report unsafe behaviour?"),
       a: t(
         "Pick Safety above and tell us who was involved, where it happened and when. Leave out any personal details the report does not need.",
@@ -136,6 +140,7 @@ export function SupportTemplate({
     },
     {
       icon: Clock,
+      hue: "14, 165, 233",
       q: t("How fast will I get a reply?"),
       a: t(
         "Support runs Monday to Saturday, 8:00 to 20:00 EAT, and most requests get a reply within one business day.",
@@ -324,6 +329,7 @@ export function SupportTemplate({
                       onClick={() => setTopic(item.key)}
                       aria-pressed={topic === item.key}
                       className={`${styles.chip} ${topic === item.key ? styles.chipOn : ""}`}
+                      style={{ "--hue": item.hue } as React.CSSProperties}
                     >
                       <item.icon aria-hidden />
                       {item.label}
@@ -391,9 +397,9 @@ export function SupportTemplate({
                       menuMinWidth={300}
                       hintInTrigger={false}
                       options={[
-                        { value: "player", label: t("Player"), hint: t("I book fields or join groups"), icon: UserRound },
-                        { value: "organizer", label: t("Organizer"), hint: t("I run a group"), icon: Users },
-                        { value: "operator", label: t("Field operator"), hint: t("I run a pitch"), icon: LandPlot },
+                        { value: "player", label: t("Player"), hint: t("I book fields or join groups"), icon: UserRound, hue: "16, 185, 129" },
+                        { value: "organizer", label: t("Organizer"), hint: t("I run a group"), icon: Users, hue: "59, 130, 246" },
+                        { value: "operator", label: t("Field operator"), hint: t("I run a pitch"), icon: LandPlot, hue: "245, 158, 11" },
                       ]}
                     />
                   </div>
@@ -476,7 +482,7 @@ export function SupportTemplate({
               const open = openFaq === index;
               const id = `faq-${index}`;
               return (
-                <div key={item.q} className={`${styles.faqItem} ${open ? styles.faqOpen : ""}`}>
+                <div key={item.q} className={`${styles.faqItem} ${open ? styles.faqOpen : ""}`} style={{ "--hue": item.hue } as React.CSSProperties}>
                   <button
                     type="button"
                     id={`${id}-q`}

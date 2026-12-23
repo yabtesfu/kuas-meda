@@ -147,6 +147,19 @@ type MenuKey = "sub" | "dist" | "when" | "part" | "size" | "price" | "rating" | 
 
 // Each filter option wears an icon on a two colour chip. The hues only
 // tell the options apart; selection is still marked in pitch green.
+// Each filter keeps its own hue on its pill's chip; hues label the filters, pitch green stays the accent.
+const PILL_HUES: Record<string, string> = {
+  when: "14, 165, 233",
+  part: "245, 158, 11",
+  open: "16, 185, 129",
+  near: "59, 130, 246",
+  size: "101, 163, 13",
+  price: "234, 88, 12",
+  sub: "225, 29, 72",
+  rating: "202, 138, 4",
+  sort: "13, 148, 136",
+};
+
 const OPTION_ICONS: Record<MenuKey, Record<string, LucideIcon> & { _: LucideIcon }> = {
   sub: { all: MapIcon, near: LocateFixed, _: MapPin },
   dist: { all: Route, "2": Footprints, "5": Bike, "10": Car, _: Route },
@@ -567,6 +580,7 @@ export function FieldsGuest({
       aria-haspopup={p.menu ? "dialog" : undefined}
       onClick={p.menu ? () => setSheet(p.menu!) : p.onClick}
       className={styles.pill}
+      style={{ "--hue": PILL_HUES[p.key] } as React.CSSProperties}
     >
       <span className={styles.pillIc} aria-hidden>
         <p.icon />
@@ -954,6 +968,7 @@ export function FieldsGuest({
                 aria-pressed={f.openOnly}
                 onClick={() => set({ openOnly: !f.openOnly })}
                 className={`${styles.pill} ${styles.openOnly}`}
+                style={{ "--hue": PILL_HUES.open } as React.CSSProperties}
               >
                 <span className={styles.pillIc} aria-hidden>
                   <DoorOpen />
