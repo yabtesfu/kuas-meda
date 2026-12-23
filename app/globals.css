@@ -11028,20 +11028,34 @@ body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .site-na
 }
 /* The guest pages (landing, fields, about, support: each root carries
    data-site-page) run smaller on wide screens, since at 100% they read
-   oversized: 80% on a small laptop, 70% from 1280px, where 70% still leaves
-   body text near 11px at the narrow end. The zoom sits on html so the
-   header, the footer, fixed bars and portalled menus scale with the page;
-   --km-zoom lets a rule sized by the window's height divide it back out. */
+   oversized: 88% on a small laptop, 78% from 1280px, since the lower zoom
+   would leave body text near 11px at the narrow end. The zoom sits on html
+   so the header, the footer, fixed bars and portalled menus scale with the
+   page; --km-zoom lets a rule sized by the window's height divide it back
+   out. */
 @media (min-width: 1024px) {
   html:has([data-site-page]) {
-    zoom: 0.8;
-    --km-zoom: 0.8;
+    zoom: 0.88;
+    --km-zoom: 0.88;
   }
 }
 @media (min-width: 1280px) {
   html:has([data-site-page]) {
-    zoom: 0.7;
-    --km-zoom: 0.7;
+    zoom: 0.78;
+    --km-zoom: 0.78;
+  }
+}
+
+/* A guest's header runs to the window's edges from 1024px: the logo in the
+   top left corner, the theme switch and Join now in the top right, the links
+   pill still on the page's centre axis. */
+@media (min-width: 1024px) {
+  .site-header:has(.site-nav-shell--bare) {
+    padding-inline: clamp(0.9rem, 1.4vw, 1.5rem);
+  }
+  .site-nav-shell.site-nav-shell--bare {
+    max-width: none;
+    padding-inline: 0;
   }
 }
 

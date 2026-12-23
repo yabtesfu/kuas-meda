@@ -10,19 +10,30 @@ import { useEasedScroll } from "@/lib/use-eased-scroll";
 import { cn } from "@/lib/utils";
 import styles from "./landing.module.css";
 
-const BADGES: [LucideIcon, string, string, string, string][] = [
-  [MapPin, "#bbf7d0", "#052e16", "/fields?filter=area", "Filter fields by sub city"],
-  [Users, "#67e8f9", "#083344", "/login", "Join Kuas Meda"],
-  [Clock, "#0f2e17", "#86efac", "/fields?filter=day", "Pick a time"],
-  [CalendarDays, "#fdba74", "#431407", "/fields?filter=day", "Pick a day"],
-  [ShieldCheck, "#0b1220", "#4ade80", "/about#how-it-works", "How fair booking works"],
-  [Star, "#fde68a", "#422006", "/fields?filter=rating", "Filter fields by rating"],
-  [MapPin, "#22c55e", "#052e16", "/fields?filter=area", "Filter fields by sub city"],
-  [Users, "#1e1b4b", "#c4b5fd", "/login", "Join Kuas Meda"],
-  [Clock, "#d9f99d", "#1a2e05", "/fields?filter=day", "Pick a time"],
-  [CalendarDays, "#164e63", "#a5f3fc", "/fields?filter=day", "Pick a day"],
-  [ShieldCheck, "#fecdd3", "#4c0519", "/about#how-it-works", "How fair booking works"],
-  [Star, "#14532d", "#bbf7d0", "/fields?filter=rating", "Filter fields by rating"],
+// Badge hues come from the /fields filter pills (Location rose, Date sky, Time
+// of day amber, Rating gold; blue and teal for joining and fair booking), as
+// "r, g, b". Deep swaps the pastel face for a dark one, so the row alternates
+// while each kind keeps its colour.
+const ROSE = "225, 29, 72";
+const BLUE = "59, 130, 246";
+const AMBER = "245, 158, 11";
+const SKY = "14, 165, 233";
+const TEAL = "13, 148, 136";
+const GOLD = "202, 138, 4";
+
+const BADGES: [LucideIcon, string, boolean, string, string][] = [
+  [MapPin, ROSE, false, "/fields?filter=area", "Filter fields by sub city"],
+  [Users, BLUE, true, "/login", "Join Kuas Meda"],
+  [Clock, AMBER, false, "/fields?filter=day", "Pick a time"],
+  [CalendarDays, SKY, true, "/fields?filter=day", "Pick a day"],
+  [ShieldCheck, TEAL, false, "/about#how-it-works", "How fair booking works"],
+  [Star, GOLD, true, "/fields?filter=rating", "Filter fields by rating"],
+  [MapPin, ROSE, true, "/fields?filter=area", "Filter fields by sub city"],
+  [Users, BLUE, false, "/login", "Join Kuas Meda"],
+  [Clock, AMBER, true, "/fields?filter=day", "Pick a time"],
+  [CalendarDays, SKY, false, "/fields?filter=day", "Pick a day"],
+  [ShieldCheck, TEAL, true, "/about#how-it-works", "How fair booking works"],
+  [Star, GOLD, false, "/fields?filter=rating", "Filter fields by rating"],
 ];
 
 /**
@@ -99,12 +110,12 @@ export function LandingReady({ fields }: { fields: LandingField[] }) {
         </Link>
         <div ref={trackRef} className={styles.track}>
           {photos.map((field, i) => {
-            const [Icon, bg, ink, href, label] = BADGES[i];
+            const [Icon, hue, deep, href, label] = BADGES[i];
             return [
               <Link key={`field-${i}`} href={`/fields/${field.id}`} aria-label={field.name} className={styles.dot}>
                 <Image src={field.image_url} alt="" fill sizes="7rem" className={styles.cover} />
               </Link>,
-              <Link key={`badge-${i}`} href={href} aria-label={t(label)} className={cn(styles.dot, styles.badge)} style={{ background: bg, color: ink }}>
+              <Link key={`badge-${i}`} href={href} aria-label={t(label)} className={cn(styles.dot, styles.badge, deep && styles.badgeDeep)} style={{ "--hue": hue } as CSSProperties}>
                 <Icon aria-hidden />
               </Link>,
             ];

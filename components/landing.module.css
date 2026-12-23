@@ -428,11 +428,22 @@
 }
 
 @media (min-width: 760px) {
-  /* The floor stands clear of the entry cards that rise over the hero's
-     bottom edge. */
+  /* A little over half the window (the user found a full screen hero too
+     long, 2026-12-23), so the entry cards show on the first screen. The
+     floor stands clear of the cards that rise over the hero's bottom edge. */
   .hero {
-    min-height: max(100svh / var(--km-zoom, 1), 40rem);
-    padding: 7rem clamp(1rem, 4vw, 3rem) calc(clamp(1.4rem, 3.6vh, 2.4rem) + 3.5rem);
+    min-height: max(58svh / var(--km-zoom, 1), 30rem);
+    padding: 6.6rem clamp(1rem, 4vw, 3rem) calc(clamp(1rem, 2.4vh, 1.8rem) + 3.5rem);
+  }
+  .heroTitle {
+    font-size: clamp(2.7rem, 7.4vw, 8.25rem);
+  }
+  .heroCopy {
+    gap: clamp(0.75rem, 1.6vh, 1.25rem);
+  }
+  .heroFloor {
+    gap: clamp(0.75rem, 1.6vh, 1.1rem);
+    margin-top: clamp(1rem, 2.4vh, 1.75rem);
   }
 }
 
@@ -3280,10 +3291,32 @@
 .root .stripPill { background: var(--one-raise) !important; box-shadow: none !important; }
 .root .stripPill span { background: var(--one-card) !important; }
 .root .stripPill svg { color: var(--one-mark) !important; }
+/* Badges label kinds with their filter's hue (never the lit green): a pastel
+   face with deep ink, or a deep face with pastel ink. */
 .root .dot.badge {
-  background: var(--one-raise) !important;
-  color: var(--one-ink-2) !important;
-  box-shadow: inset 0 0 0 1px var(--one-line-2) !important;
+  --h: rgb(var(--hue));
+  background: color-mix(in srgb, var(--h) 20%, #ffffff);
+  color: color-mix(in srgb, var(--h) 62%, #000000);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--h) 26%, transparent),
+    0 10px 24px -16px color-mix(in srgb, var(--h) 70%, transparent);
+}
+.root .dot.badge.badgeDeep {
+  background: color-mix(in srgb, var(--h) 46%, #0b1220);
+  color: color-mix(in srgb, var(--h) 34%, #ffffff);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--h) 40%, transparent),
+    0 10px 24px -16px rgba(11, 18, 32, 0.6);
+}
+:global(.dark) .root .dot.badge {
+  background: color-mix(in srgb, var(--h) 24%, var(--one-ground));
+  color: color-mix(in srgb, var(--h) 48%, #ffffff);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--h) 34%, transparent);
+}
+:global(.dark) .root .dot.badge.badgeDeep {
+  background: color-mix(in srgb, var(--h) 50%, #ffffff);
+  color: color-mix(in srgb, var(--h) 44%, #000000);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--h) 60%, #ffffff);
 }
 .root .bannerAccent { color: #ffffff !important; }
 .root .bannerShade {
