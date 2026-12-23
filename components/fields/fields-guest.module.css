@@ -3006,3 +3006,84 @@
   padding: 0.6rem;
   overscroll-behavior: contain;
 }
+
+/* One ground, one light: green fills only the main action. Jobs are in app/theme.css. */
+.root,
+:global(.dark) .root {
+  --km-bg: var(--one-ground);
+  --km-card: var(--one-card);
+  --km-soft: var(--one-raise);
+  --km-ink: var(--one-ink);
+  --km-ink-2: var(--one-ink-2);
+  --km-muted: var(--one-ink-3);
+  --km-line: var(--one-line);
+  --km-line-strong: var(--one-line-2);
+  --km-open: var(--one-mark);
+  --km-glow-border: var(--one-mark);
+  --km-glow-shadow: none;
+}
+.root .hero { background: var(--one-ground) !important; color: var(--one-ink); }
+.root .heroStage { display: none !important; }
+.root .hero h1,
+.root .hero h1 span {
+  background: none !important;
+  color: var(--one-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+.root .hero p,
+.root .crumbs,
+.root .crumbs :is(a, span) { color: var(--one-ink-2) !important; text-shadow: none !important; }
+.root .searchCard {
+  background: var(--one-card) !important;
+  border-color: transparent !important;
+  box-shadow: inset 0 0 0 1px var(--one-line-2) !important;
+}
+.root .searchCard :is(.search, .searchRow) { background: transparent; }
+.root .searchCard .searchIcon { background: var(--one-raise) !important; color: var(--one-ink-2) !important; }
+.root .searchCard input { color: var(--one-ink) !important; }
+.root .searchCard input::placeholder { color: var(--one-ink-3) !important; opacity: 1; }
+.root .searchCard :is(.filterBtn, .chipWrap > button) { background: var(--one-raise) !important; color: var(--one-ink) !important; }
+@media (max-width: 1023px) {
+  .root .quickRow .pill { border-color: var(--one-line-2); background: var(--one-raise); color: var(--one-ink); }
+  .root .quickRow .pill[aria-pressed="true"] { border-color: rgba(var(--hue, 22, 163, 74), 0.55); background: rgba(var(--hue, 22, 163, 74), 0.1); }
+  .root .quickRow .pill:not([aria-pressed="true"]) .pillIc {
+    background: rgba(var(--hue, 22, 163, 74), 0.13);
+    color: color-mix(in srgb, rgb(var(--hue, 22, 163, 74)) 82%, #0f172a);
+  }
+  :global(.dark) .root .quickRow .pill:not([aria-pressed="true"]) .pillIc {
+    background: rgba(var(--hue, 34, 197, 94), 0.18);
+    color: color-mix(in srgb, rgb(var(--hue, 34, 197, 94)) 72%, #ffffff);
+  }
+}
+.root .size,
+.root .openPill { background: var(--one-raise) !important; color: var(--one-ink-2) !important; box-shadow: none !important; }
+.root .openPill[data-open] { color: var(--one-mark) !important; }
+
+.root .opsAccent { background: none !important; color: var(--one-ink) !important; text-shadow: none !important; }
+.root .opsShade { background: linear-gradient(180deg, rgba(7, 12, 16, 0.1), rgba(7, 12, 16, 0.72)) !important; }
+.root .deepBtn {
+  background: var(--one-raise) !important;
+  color: var(--one-ink) !important;
+  border-color: var(--one-line-2) !important;
+  box-shadow: inset 0 0 0 1px var(--one-line-2) !important;
+}
+.root .deepBtn svg { color: var(--one-mark); }
+.root :is(.ticketCheck, .deckIcon) { background: var(--one-raise) !important; color: var(--one-ink) !important; }
+/* The ticket stays white in both themes. */
+.root .factLabel { color: #475569 !important; }
+
+.root .players { background: #070c10 !important; }
+.root .playersPhoto { filter: grayscale(1); }
+.root .playersTint { background: rgba(7, 12, 16, 0.78) !important; }
+.root .playersAccent { color: #ffffff !important; }
+.root .playersBtn {
+  background: var(--one-lit) !important;
+  color: var(--one-on-lit) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  .root .playersBtn:hover { background: var(--one-lit-press) !important; }
+}

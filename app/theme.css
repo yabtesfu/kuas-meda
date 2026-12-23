@@ -1,0 +1,302 @@
+html:root {
+  /* One job each. --one-lit fills the main action only; --one-mark is a word, icon, line or point, never an area. */
+  --one-ground: #f4f7f5;
+  --one-ground-rgb: 244, 247, 245;
+  --one-card: #ffffff;
+  --one-raise: #f1f4f2;
+  --one-well: #f7f9f7;
+  --one-line: #e4e9e6;
+  --one-line-2: #c7cdca;
+  --one-ink: #0b1220;
+  --one-ink-2: #475569;
+  --one-ink-3: #526071;
+  --one-mark: #15803d;
+  --one-lit: var(--km-green);
+  --one-lit-press: var(--km-green-press);
+  --one-on-lit: #0a0d0b;
+  --background: 140 16% 96.3%;
+  --foreground: 220 49% 8.4%;
+  --card: 0 0% 100%;
+  --card-foreground: 220 49% 8.4%;
+  --border: 144 10% 90.4%;
+  --input: 144 10% 90.4%;
+  --muted: 140 12% 95.1%;
+  --muted-foreground: 213 16% 38.2%;
+}
+html.dark {
+  --one-ground: #070c10;
+  --one-ground-rgb: 7, 12, 16;
+  --one-card: #0f1720;
+  --one-raise: #1a2430;
+  --one-well: #0b1017;
+  --one-line: #243040;
+  --one-line-2: rgba(255, 255, 255, 0.2);
+  --one-ink: #e9f0f2;
+  --one-ink-2: #b6c2c9;
+  --one-ink-3: #8b9aa4;
+  --one-mark: #4ade80;
+  --background: 207 39% 4.5%;
+  --foreground: 193 26% 93.1%;
+  --card: 212 36% 9.2%;
+  --card-foreground: 193 26% 93.1%;
+  --border: 214 28% 19.6%;
+  --input: 214 28% 19.6%;
+  --muted: 213 30% 14.5%;
+  --muted-foreground: 204 12% 59.4%;
+}
+html body { background: var(--one-ground); }
+
+/* The scoped palettes read the same jobs. */
+html .km-fields,
+html.dark .km-fields {
+  --kmf-ground: var(--background);
+  --kmf-panel: var(--background);
+  --kmf-card: var(--card);
+  --kmf-raise: var(--muted);
+  --kmf-line: var(--border);
+  --kmf-line-soft: var(--border);
+  --kmf-ink: var(--foreground);
+  --kmf-muted: var(--muted-foreground);
+  --kmf-faint: var(--muted-foreground);
+  --kmf-inner: 120 14% 97.3%;
+}
+html.dark .km-fields { --kmf-inner: 215 35% 6.7%; }
+html body .pk,
+html.dark body .pk {
+  --pk-bg: var(--one-ground);
+  --pk-side: var(--one-card);
+  --pk-card: var(--one-card);
+  --pk-line: var(--one-line);
+  --pk-line-2: var(--one-line);
+  --pk-ink: var(--one-ink);
+  --pk-ink-2: var(--one-ink);
+  --pk-muted: var(--one-ink-2);
+  --pk-faint: var(--one-ink-3);
+  --pk-dim: var(--one-ink-3);
+  --pk-hover: var(--one-raise);
+  --pk-active: var(--one-raise);
+  --pk-on: var(--one-raise);
+  --pk-input: var(--one-well);
+  --pk-track: var(--one-line);
+  --pk-green: var(--one-mark);
+  --pk-ring: var(--one-mark);
+  --pk-pitch-bg: var(--one-raise);
+  --pk-pitch-ink: var(--one-ink);
+}
+html body .pk-rail,
+html.dark body .pk-rail {
+  --pk-rail-chip: var(--one-raise);
+  --pk-rail-chip-hover: var(--one-line);
+  --pk-rail-on-icon: var(--one-mark);
+}
+html body .ad-console,
+html.dark body .ad-console {
+  --ax-rail: var(--one-card);
+  --ax-rail-top: linear-gradient(var(--one-card), var(--one-card));
+  --ax-rail-ink: var(--one-ink);
+  --ax-rail-muted: var(--one-ink-2);
+  --ax-rail-faint: var(--one-ink-3);
+  --ax-rail-line: var(--one-line);
+  --ax-foot: linear-gradient(var(--one-ground), var(--one-ground));
+  --ax-rings: transparent;
+  --ax-chip: var(--one-raise);
+  --ax-chip-hover: var(--one-line);
+  --ax-chip-ink: var(--one-ink-2);
+  --ax-on: var(--one-raise);
+  --ax-on-ink: var(--one-mark);
+  --ax-on-glow: transparent;
+  --ax-mark: var(--one-line);
+}
+html body .kf-layer,
+html.dark body .kf-layer {
+  --kf-panel: var(--one-card);
+  --kf-field: var(--one-well);
+  --kf-sunk: var(--one-well);
+  --kf-line: var(--one-line);
+  --kf-line-2: var(--one-line-2);
+  --kf-ink: var(--one-ink);
+  --kf-muted: var(--one-ink-2);
+  --kf-faint: var(--one-ink-3);
+  --kf-hover: var(--one-raise);
+  --kf-soft: var(--one-raise);
+  --kf-green-ink: var(--one-mark);
+}
+html body .pk-foot2,
+html.dark body .pk-foot2 {
+  --f-bg: var(--one-ground);
+  --f-bg-rgb: var(--one-ground-rgb);
+  --f-ink: var(--one-ink);
+  --f-soft: var(--one-ink-2);
+  --f-faint: var(--one-ink-3);
+  --f-line: var(--one-line);
+  --f-haze: transparent;
+  --f-fog: linear-gradient(180deg, var(--one-line-2), var(--one-line));
+}
+
+/* Main actions */
+html .pk-btn--primary,
+html :is(a, button).bg-pitch,
+html .pk button[class*="from-[#3BBE74]"],
+html .pk-hm3__heroacts > :is(a, button):first-child,
+html .pk-hm3__heroacts > :first-child > a {
+  background: var(--one-lit) !important;
+  color: var(--one-on-lit) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html .pk-btn--primary:hover,
+  html :is(a, button).bg-pitch:hover,
+  html .pk button[class*="from-[#3BBE74]"]:hover,
+  html .pk-hm3__heroacts > :is(a, button):first-child:hover,
+  html .pk-hm3__heroacts > :first-child > a:hover { background: var(--one-lit-press) !important; }
+}
+
+/* Header and footer */
+html .site-header .site-nav-cta {
+  background: var(--one-raise) !important;
+  color: var(--one-ink) !important;
+  border-color: var(--one-line-2) !important;
+  box-shadow: inset 0 0 0 1px var(--one-line-2) !important;
+}
+html body:has([data-hero-stage=""], [data-hero-stage="true"]):not([data-chrome-released]) .site-header .site-nav-cta {
+  background: rgba(7, 12, 16, 0.5) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4) !important;
+}
+html body .gnav-link.gnav-link[data-active],
+html.dark body .gnav-link.gnav-link[data-active] {
+  background: rgba(139, 154, 164, 0.2) !important;
+  color: inherit !important;
+  border-color: rgba(139, 154, 164, 0.5) !important;
+}
+html .gnav-link.gnav-link[data-active]::before { background: var(--one-mark) !important; }
+/* The fields hero is plain ground, so its header takes the theme's ink. */
+html:not(.dark) body:has([data-hero-stage="pitch"]) .site-header { background: var(--one-ground) !important; }
+html:not(.dark) body:has([data-hero-stage="pitch"]) .site-header:is(::before, ::after) { display: none !important; }
+html:not(.dark) body:has([data-hero-stage="pitch"]) .site-header,
+html:not(.dark) body:has([data-hero-stage="pitch"]) .site-header :is(.gnav, .site-nav-control, .site-nav-menu-button, .site-nav-shell, .site-nav-auth-link, .tracking-tight:not(.text-pitch)) { color: var(--one-ink) !important; }
+html:not(.dark) body:has([data-hero-stage="pitch"]) .site-header .gnav { background: var(--one-card) !important; border-color: var(--one-line-2) !important; }
+html .site-footer-heading { color: rgba(226, 232, 240, 0.66) !important; }
+html .site-footer-legal a { color: rgba(226, 232, 240, 0.7) !important; opacity: 1 !important; }
+html .site-footer--console { background: var(--one-ground) !important; border-top: 1px solid var(--one-line); }
+html .site-footer--console :is(.site-footer-heading, .site-footer-legal a) { color: var(--one-ink-3) !important; }
+html:not(.dark) .site-footer--console .text-pitch { color: var(--one-mark) !important; }
+html .site-footer--console .site-footer-wordmark span { background-image: linear-gradient(180deg, var(--one-line-2), var(--one-ink-3)) !important; }
+html .pk-foot2__word::after { opacity: 0.6; }
+
+/* About and auth */
+html :is(.kx-canvas-light, .kx-canvas-dark, .about-hero, .about-matchboard),
+html section.hiw-font { background: var(--one-ground) !important; }
+html .about-hero__glow { display: none !important; }
+html .about-matchboard__panel {
+  --fs-c: var(--one-line);
+  --km-scale-tint: 139 154 164;
+  background: var(--one-card) !important;
+}
+html .about-matchboard__panel::after { display: none; }
+html :is(.kx-editorial__accent, .kx-editorial .text-pitch, .about-matchboard .text-pitch, .hiw-font .text-pitch) {
+  background: none !important;
+  color: var(--one-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+}
+html .hiw-sub { color: var(--one-ink-2) !important; }
+html :is(.about-live-pill, .about-console__check) { background: var(--one-raise) !important; }
+html:not(.dark) .about-console__row { --row-ink: #334155 !important; }
+html:not(.dark) .about-console__row-meta { color: var(--one-ink-2) !important; }
+html .auth-stage { background: var(--one-ground); }
+html .auth-stage__veil { background: linear-gradient(180deg, rgba(var(--one-ground-rgb), 0.55), rgba(var(--one-ground-rgb), 0.97)) !important; }
+html .auth-stage__rings { display: none; }
+html .auth-card { background: var(--one-card) !important; border-color: var(--one-line) !important; }
+html .auth-card__icon { background: var(--one-raise) !important; color: var(--one-ink) !important; box-shadow: none !important; }
+html:not(.dark) a.text-pitch { color: var(--one-mark) !important; }
+
+/* Consoles */
+html .ad-console .pk-row { background: var(--one-ground) !important; }
+html .fo-scene::before { display: none !important; }
+html .fo-bar { background: var(--one-line-2) !important; }
+html .pk .fo-dot,
+html .pk span.absolute.-right-2 { color: #0b1220 !important; }
+html :is(.pk-tile--mint, .pk-tile--pitch) {
+  background: var(--one-card) !important;
+  color: var(--one-ink) !important;
+  box-shadow: inset 0 0 0 1px var(--one-line) !important;
+}
+html .pk-tile *,
+html .uc-chip__n { color: inherit !important; }
+html :is(.pk-hm3__face, .ov2-face, .uo-avatar, .ax-sb__avatar, .pk-chip__avatar, .pk-ms__storyface, .pk-msg__avatar, .pk-chip--avatar, .pk-modal__avatar) {
+  background: var(--one-raise) !important;
+  color: var(--one-ink) !important;
+}
+html .pk-chip__avatar { box-shadow: inset 0 0 0 1px var(--one-line-2) !important; }
+html .pk-fr__count { color: var(--one-ink) !important; opacity: 1 !important; }
+html .pk-nv__avatar { background: var(--one-ink) !important; color: var(--one-ground) !important; }
+html .pk-nv__pill { background: var(--one-raise) !important; }
+html .pk-nv__pill :is(.pk-nv__label, .pk-nv__label small) { color: var(--one-ink) !important; }
+html .uc-card__art { background: var(--one-raise) !important; }
+html :is(.ov2-act--green, .ov2-tag--booking, .ov2-chip--booking, .uo-pill--player, .uc-chip--all) { background: var(--one-raise) !important; color: var(--one-ink) !important; }
+html .op-tag { background: var(--one-raise) !important; color: var(--one-ink-2) !important; }
+html .pk :is(.fo-ic, .fo-brand__chip, .bg-green-100, .bg-emerald-50),
+html .pk [class*="bg-[rgba(34,197,94"],
+html .pk [class*="bg-pitch/"] { background-color: var(--one-raise) !important; }
+html .pk .bg-emerald-100 { background-color: transparent !important; box-shadow: inset 0 0 0 1px var(--one-line-2); }
+html .pk span.absolute[class*="-left-[55px]"] { display: none; }
+html .pk svg :is(polygon, path):is([fill*="34,197,94"], [fill*="34, 197, 94"]) { fill: rgba(139, 154, 164, 0.22) !important; }
+html .pk :is([class*="h-[30px]"], [class*="w-9"])[class*="text-pitch"] { color: var(--one-ink) !important; }
+
+/* Selected is ink, so it never reads as the action. */
+html .pk button.border-pitch.bg-pitch,
+html.dark .pk button.aspect-square.text-white,
+html.dark .pk span.rounded-full.text-white[class*="bg-[var(--pk-green)]"],
+html.dark .pk :is(span, button).bg-pitch-light,
+html :is(.pk-pro__tabs, .pk-pr__tabs) button.is-on,
+html .af-tab[aria-pressed="true"],
+html .uc-chip[aria-selected="true"],
+html .pk-fb__chip.is-on {
+  background: var(--one-ink) !important;
+  color: var(--one-ground) !important;
+  box-shadow: none !important;
+}
+html :is(.pk-pro__tabs, .pk-pr__tabs) button.is-on span { color: inherit !important; }
+html .af-tab[aria-pressed="true"] span,
+html .uc-chip[aria-selected="true"] .uc-chip__n { background: rgba(139, 154, 164, 0.3) !important; color: inherit !important; }
+html .af-card.is-selected { border-color: var(--one-ink) !important; box-shadow: 0 0 0 1px var(--one-ink) !important; }
+html .af-status__opt input:checked + .af-status__face { background: var(--one-raise) !important; }
+html .pk-pl__time.is-on { background: var(--one-raise) !important; color: var(--one-ink) !important; border-color: var(--one-ink-3) !important; }
+html .pk-pl__time.is-on > :is(span, svg) { background: transparent !important; color: var(--one-ink) !important; box-shadow: none !important; }
+
+html .op-bars__bar { background: var(--one-ink-3) !important; }
+html li.is-lead .op-bars__bar { background: var(--one-ink) !important; }
+html .op-bars__tip { background: var(--one-ink) !important; color: var(--one-ground) !important; }
+html:not(.dark) .op-donut { background: var(--one-card) !important; color: var(--one-ink) !important; border: 1px solid var(--one-line); }
+html:not(.dark) .op-donut * { color: inherit !important; }
+html .op-donut .op-card__head > span { color: var(--one-ink-2) !important; }
+html .pk-pr__track > span { background: var(--one-ink-3) !important; }
+
+/* Field names sit on a photo, so the card carries its own shade. */
+html .pk-pl__cardtext { isolation: isolate; }
+html .pk-pl__cardtext::before {
+  content: "";
+  position: absolute;
+  inset: -56px -11px -11px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(transparent, rgba(7, 12, 16, 0.8) 44%, rgba(7, 12, 16, 0.9));
+}
+html .pk-pl__cardfacts { color: #e9f0f2; }
+html .pk-hm3__size { background: rgba(7, 12, 16, 0.78) !important; color: #ffffff !important; }
+html .pk-pl__cat { color: var(--one-ink-2); }
+html :is(.pk-pl__catname, .pk-pl__catn) { opacity: 1 !important; }
+
+/* Small text that missed 4.5 to 1 */
+html .ov2-tile__note { color: var(--one-ink-2) !important; }
+html .ov2-tile__delta.is-up { background: transparent !important; }
+html:not(.dark) .pk-badge--success { color: #047857 !important; }
+html:not(.dark) :is(.ov2-tag--field_operator, .ov2-tag--approve, .pk .text-amber-600) { color: #92400e !important; }
+html:not(.dark) :is(.ov2-tag--dispute, .af-danger) { color: #b91c1c !important; }
+html:not(.dark) .pk section[class*="1a2a45"] [class*="bg-emerald"] { color: #6ee7b7 !important; }
+
+/* A truncated row was widening the operator home to 520px on a 390px phone. */
+html .pk .grid > .reveal,
+html .pk .fo-card .grid > .admin-row-in { min-width: 0; }

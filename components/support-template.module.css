@@ -953,3 +953,25 @@ a.infoValue:hover {
     transition: none;
   }
 }
+
+/* One ground, one light: Send is the only filled green. Jobs are in app/theme.css. */
+.page:not(.embedded),
+.page { background: var(--one-ground) !important; color: var(--one-ink); }
+.page :is(.aurora, .glow) { display: none !important; }
+.page .accent {
+  background: none !important;
+  color: var(--one-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+}
+.page :is(.card, .faqItem) { background: var(--one-card) !important; border-color: var(--one-line) !important; }
+.page :is(.label, .kicker, .muted, .fieldLabel, .cardHeadText, .faqA p) { color: var(--one-ink-2) !important; }
+.page :is(input, textarea)::placeholder { color: var(--one-ink-3) !important; opacity: 1; }
+.page .chipOn { color: var(--one-ink) !important; }
+.page .faqSign { background: var(--one-raise) !important; box-shadow: none !important; }
+.page .pinShadow { background: radial-gradient(closest-side, rgba(11, 18, 32, 0.18), transparent) !important; }
+.page .send { background: var(--one-lit) !important; color: var(--one-on-lit) !important; }
+.page .sendIc { background: transparent !important; color: inherit !important; }
+@media (hover: hover) and (pointer: fine) {
+  .page .send:hover { background: var(--one-lit-press) !important; }
+}

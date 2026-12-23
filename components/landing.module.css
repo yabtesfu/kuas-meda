@@ -3192,3 +3192,102 @@
     opacity: 1;
   }
 }
+
+/* One ground, one light: green fills only the booking buttons. Jobs are in app/theme.css. */
+.root,
+:global(.dark) .root {
+  --km-bg: var(--one-ground);
+  --km-card: var(--one-card);
+  --km-soft: var(--one-raise);
+  --km-soft-hover: var(--one-line);
+  --km-ink: var(--one-ink);
+  --km-ink-2: var(--one-ink-2);
+  --km-muted: var(--one-ink-3);
+  --km-deep: var(--one-mark);
+  --km-line: var(--one-line);
+  --km-line-strong: var(--one-line-2);
+  --km-stage-base: var(--one-ground);
+  --km-stage-bg: none;
+  --km-stage-vig: transparent;
+  --km-glass: var(--one-card);
+  --km-pitch-line: var(--one-line);
+  --km-ripple-a: transparent;
+  --km-ripple-b: transparent;
+  --km-glow-border: var(--one-mark);
+  --km-glow-shadow: none;
+}
+.root .heroPrimary,
+.root .bookBtn,
+.root .readyBtn {
+  background: var(--one-lit) !important;
+  color: var(--one-on-lit) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.root :is(.heroPrimary, .bookBtn) * { color: inherit !important; }
+@media (hover: hover) and (pointer: fine) {
+  .root :is(.heroPrimary, .bookBtn, .readyBtn):hover { background: var(--one-lit-press) !important; }
+}
+.root .heroGhost { background: rgba(7, 12, 16, 0.62) !important; color: #ffffff !important; }
+.root .heroTitle [lang] > span,
+.root .heroTitle [lang] > span + span {
+  background: linear-gradient(180deg, #fbfcfd 28%, #c2d0d5 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+.root .pitchBand { background: var(--one-raise) !important; }
+.root .pitchBand,
+.root .pitchBand * { color: var(--one-ink) !important; }
+.root .pitchBand::before,
+.root .pitchBand::after { opacity: 0.35; }
+.root .where { background: var(--one-card) !important; }
+.root .change { background: var(--one-raise) !important; }
+.root .factIcon { background: var(--one-raise) !important; color: var(--one-ink-2) !important; }
+.root .slotChip,
+.root .openTag { background: var(--one-raise) !important; border-color: transparent !important; }
+
+.root .queueStage { --q-line: var(--one-line) !important; background: var(--one-ground) !important; }
+.root .queueStage > .flow,
+.root .queueGlowA,
+.root .queueGlowB,
+.root .app .flow,
+.root .appStage :is(.ripple, .rippleA, .rippleB),
+.root .vignette { display: none !important; }
+.root .queueBall { background-color: var(--one-line) !important; opacity: 0.5; }
+.root .queueTitle,
+.root .queueTitle span,
+.root .appTitle span { color: var(--one-ink) !important; }
+.root .queueLede { color: var(--one-ink-2) !important; }
+.root .deepBtn {
+  background: var(--one-raise) !important;
+  color: var(--one-ink) !important;
+  border-color: var(--one-line-2) !important;
+  box-shadow: inset 0 0 0 1px var(--one-line-2) !important;
+}
+.root .deepBtn svg { color: var(--one-mark); }
+.root .barTop { background: var(--one-raise) !important; box-shadow: inset 0 0 0 1.5px var(--one-mark) !important; }
+.root .barTop,
+.root .barTop * { color: var(--one-ink) !important; }
+.root .barTop .barValue { color: var(--one-mark) !important; }
+.root .barTop .barSub { color: var(--one-ink-2) !important; }
+
+.root section.app,
+.root .appStage { background: var(--one-ground) !important; }
+.root .appCard,
+.root .compare { border-color: transparent; box-shadow: inset 0 0 0 1px var(--one-line) !important; }
+.root .scanArrow { background: var(--one-raise); color: var(--one-mark); }
+.root .stripPill { background: var(--one-raise) !important; box-shadow: none !important; }
+.root .stripPill span { background: var(--one-card) !important; }
+.root .stripPill svg { color: var(--one-mark) !important; }
+.root .dot.badge {
+  background: var(--one-raise) !important;
+  color: var(--one-ink-2) !important;
+  box-shadow: inset 0 0 0 1px var(--one-line-2) !important;
+}
+.root .bannerAccent { color: #ffffff !important; }
+.root .bannerShade {
+  background:
+    linear-gradient(180deg, rgba(8, 13, 24, 0) 45%, rgba(8, 13, 24, 0.7) 80%, #080d18 100%),
+    radial-gradient(60% 90% at 50% 45%, rgba(7, 12, 16, 0.66), rgba(7, 12, 16, 0.3) 80%) !important;
+}

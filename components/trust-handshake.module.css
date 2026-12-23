@@ -149,3 +149,11 @@
 @keyframes fist-show {0%,17.4%{opacity:1}17.8%,98%{opacity:0}98.4%,100%{opacity:1}}
 @keyframes open-show {0%,17.4%{opacity:0}17.8%,28.6%{opacity:1}29%,82%{opacity:0}82.4%,98%{opacity:1}98.4%,100%{opacity:0}}
 @keyframes clasp-show {0%,28.6%{opacity:0}29%,82%{opacity:1}82.4%,100%{opacity:0}}
+
+.svg {
+  --pitch: var(--one-raise) !important;
+  --pitch-stripe: transparent !important;
+  --pitch-line: var(--one-line-2) !important;
+  --pitch-word: var(--one-line) !important;
+}
+.svg text { fill: var(--one-line-2) !important; }

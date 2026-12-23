@@ -133,3 +133,6 @@
   .row, .back { transition: background-color 140ms ease; }
   .row:active:not(:disabled), .back:active { transform: none; }
 }
+
+.root,
+:global(.dark) .root { --pf-on: var(--one-raise); --pf-on-ink: var(--one-ink); }

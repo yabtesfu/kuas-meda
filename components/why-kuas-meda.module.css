@@ -1090,3 +1090,32 @@
     transition: none;
   }
 }
+
+/* One ground, one light: green fills only Get started. Jobs are in app/theme.css. */
+.section { background: var(--one-ground) !important; }
+.section .mint { background: var(--one-card) !important; }
+.section .heading span,
+.section :is(.mint, .stageCard) h3 span { color: var(--one-ink) !important; }
+.section .mint .body { color: var(--one-ink-2); }
+.section .pitchPanel {
+  --pitch: var(--one-raise);
+  --pitch-stripe: transparent;
+  --pitch-line: var(--one-line-2);
+  --pitch-word: var(--one-line);
+  background: var(--one-raise) !important;
+  box-shadow: none !important;
+}
+.section .groupHead { background: var(--one-raise) !important; }
+.section .groupHead,
+.section .groupHead * { color: var(--one-ink) !important; }
+.section .slot.booked { background: var(--one-raise) !important; }
+.section .ctaReady {
+  background: var(--one-lit) !important;
+  color: var(--one-on-lit) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.section .ctaReady * { color: inherit !important; }
+@media (hover: hover) and (pointer: fine) {
+  .section .ctaReady:hover { background: var(--one-lit-press) !important; }
+}

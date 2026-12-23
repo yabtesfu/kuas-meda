@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Anton, Inter, Archivo } from "next/font/google";
 import "./globals.css";
+import "./theme.css";
 import { SiteHeader } from "@/components/site-header";
 import { GuestTabBar } from "@/components/guest-tab-bar";
 import { GlobalFooter } from "@/components/global-footer";
