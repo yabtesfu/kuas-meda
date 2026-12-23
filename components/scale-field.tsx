@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { pageZoom } from "@/lib/utils";
 
 type Scale = {
   x: number;
@@ -110,10 +111,11 @@ export function ScaleField({
     };
 
     const build = () => {
-      const rect = host.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, dprCap(rect.width));
-      w = Math.max(1, Math.round(rect.width));
-      h = Math.max(1, Math.round(rect.height));
+      // Page px, not getBoundingClientRect: under the guest pages' zoom the
+      // rect is screen px and the canvas would cover only part of the card.
+      w = Math.max(1, Math.round(host.clientWidth));
+      h = Math.max(1, Math.round(host.clientHeight));
+      dpr = Math.min((window.devicePixelRatio || 1) * pageZoom(), dprCap(w));
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       canvas.style.width = `${w}px`;
@@ -428,8 +430,9 @@ export function ScaleField({
 
     const onMove = (e: PointerEvent) => {
       const rect = host.getBoundingClientRect();
-      targetX = e.clientX - rect.left;
-      targetY = e.clientY - rect.top;
+      const z = pageZoom();
+      targetX = (e.clientX - rect.left) / z;
+      targetY = (e.clientY - rect.top) / z;
       over = true;
       if (ambient) lastTouch = performance.now();
       wake();
@@ -450,8 +453,9 @@ export function ScaleField({
       if (ambient) {
         // Burst from the tap point: snap the virtual pointer there.
         const rect = host.getBoundingClientRect();
-        targetX = e.clientX - rect.left;
-        targetY = e.clientY - rect.top;
+        const z = pageZoom();
+        targetX = (e.clientX - rect.left) / z;
+        targetY = (e.clientY - rect.top) / z;
         px = targetX;
         py = targetY;
         over = true;

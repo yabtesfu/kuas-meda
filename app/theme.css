@@ -170,15 +170,50 @@ html.dark body .gnav-link.gnav-link[data-active] {
   color: inherit !important;
   border-color: rgba(139, 154, 164, 0.5) !important;
 }
+html.dark .gnav { background: color-mix(in srgb, var(--one-card) 80%, transparent); }
 html .gnav-link.gnav-link[data-active]::before { background: var(--one-mark) !important; }
-/* The fields hero is plain ground, so its header takes the theme's ink. */
-html:not(.dark) body:has([data-hero-stage="pitch"]) .site-header { background: var(--one-ground) !important; }
-html:not(.dark) body:has([data-hero-stage="pitch"]) .site-header:is(::before, ::after) { display: none !important; }
-html:not(.dark) body:has([data-hero-stage="pitch"]) .site-header,
-html:not(.dark) body:has([data-hero-stage="pitch"]) .site-header :is(.gnav, .site-nav-control, .site-nav-menu-button, .site-nav-shell, .site-nav-auth-link, .tracking-tight:not(.text-pitch)) { color: var(--one-ink) !important; }
-html:not(.dark) body:has([data-hero-stage="pitch"]) .site-header .gnav { background: var(--one-card) !important; border-color: var(--one-line-2) !important; }
-html .site-footer-heading { color: rgba(226, 232, 240, 0.66) !important; }
-html .site-footer-legal a { color: rgba(226, 232, 240, 0.7) !important; opacity: 1 !important; }
+/* Every footer sits on the page's own ground: near black in dark, near white
+   in light, never the old navy. */
+html body .site-footer-surface,
+html.dark body .site-footer-surface,
+html body .site-footer--support {
+  background: var(--one-ground) !important;
+  border-top: 1px solid var(--one-line) !important;
+  color: var(--one-ink) !important;
+}
+html body:has([data-hero-stage]) .site-footer-surface { border-top-color: transparent !important; }
+html .site-footer-logo { color: var(--one-ink) !important; }
+html:not(.dark) .site-footer-logo .text-pitch { color: var(--one-mark) !important; }
+html .site-footer-heading { color: var(--one-ink-3) !important; }
+html .site-footer-heading-lg { color: var(--one-ink) !important; }
+html .site-footer-legal a { color: var(--one-ink-3) !important; opacity: 1 !important; }
+html .site-footer-link:is(:hover, :focus-visible),
+html .site-footer-social a:is(:hover, :focus-visible) { color: var(--one-mark) !important; }
+html .site-footer-social a { color: var(--one-ink-2) !important; }
+html .site-footer-bottom { border-top-color: var(--one-line) !important; color: var(--one-ink-3) !important; }
+html .site-footer-icons a { border-color: var(--one-line-2) !important; color: var(--one-ink-2) !important; }
+@media (hover: hover) and (pointer: fine) {
+  html .site-footer-icons a:hover { border-color: var(--one-mark) !important; background: transparent !important; color: var(--one-mark) !important; }
+}
+html .site-footer-wordmark::after { background: var(--one-line) !important; }
+html .site-footer-surface:not(.site-footer--console) .site-footer-wordmark span {
+  background-image: radial-gradient(
+    ellipse 100% 100% at var(--sx, 50%) var(--sy, 30%),
+    var(--one-ink-3) 0%,
+    var(--one-line-2) 50%,
+    var(--one-line) 100%
+  ) !important;
+}
+html .gtab-room,
+html .gtab-room[data-tone="support"] { background: var(--one-ground) !important; }
+html .pk-footbar {
+  background: var(--one-ground) !important;
+  border-top-color: var(--one-line) !important;
+  color: var(--one-ink-2) !important;
+}
+html .pk-footbar__brand { color: var(--one-ink) !important; }
+html .pk-footbar__social a { color: var(--one-ink-3) !important; }
+html .pk-footbar__social a:hover { color: var(--one-mark) !important; }
 html .site-footer--console { background: var(--one-ground) !important; border-top: 1px solid var(--one-line); }
 html .site-footer--console :is(.site-footer-heading, .site-footer-legal a) { color: var(--one-ink-3) !important; }
 html:not(.dark) .site-footer--console .text-pitch { color: var(--one-mark) !important; }
@@ -189,10 +224,15 @@ html .pk-foot2__word::after { opacity: 0.6; }
 html :is(.kx-canvas-light, .kx-canvas-dark, .about-hero, .about-matchboard),
 html section.hiw-font { background: var(--one-ground) !important; }
 html .about-hero__glow { display: none !important; }
+/* The scale field is drawn in green lines, a mark, never a fill. */
 html .about-matchboard__panel {
-  --fs-c: var(--one-line);
-  --km-scale-tint: 139 154 164;
-  background: var(--one-card) !important;
+  --fs-c: rgba(22, 163, 74, 0.13);
+  --km-scale-tint: 22 163 74;
+  background-color: var(--one-card) !important;
+}
+html.dark .about-matchboard__panel {
+  --fs-c: rgba(74, 222, 128, 0.1);
+  --km-scale-tint: 74 222 128;
 }
 html .about-matchboard__panel::after { display: none; }
 html :is(.kx-editorial__accent, .kx-editorial .text-pitch, .about-matchboard .text-pitch, .hiw-font .text-pitch) {

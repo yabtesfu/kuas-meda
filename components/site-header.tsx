@@ -131,7 +131,7 @@ function MagneticNavLink({
 export function SiteHeader() {
   const pathname = usePathname();
   const t = useT();
-  const { user } = useSession();
+  const { user, loading } = useSession();
   const [open, setOpen] = useState(false);
   const { theme, toggle } = useTheme();
   const nav = navFor(user?.role);
@@ -167,6 +167,9 @@ export function SiteHeader() {
         "site-header sticky top-0 z-40 w-full",
         (isConsole || (isAuthPage && !!user)) && "hidden",
       )}
+      // Keeps the guest zoom (globals.css) on while a route's loading screen
+      // replaces the page and its data-site-page root.
+      data-guest={!loading && !user ? "" : undefined}
     >
       {/* One cohesive floating pill: brand · links · actions */}
       <div className={cn("site-nav-shell", !user && "site-nav-shell--bare")}>

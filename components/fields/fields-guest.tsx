@@ -882,6 +882,7 @@ export function FieldsGuest({
         <div aria-hidden className={styles.heroStage}>
           {/* A CSS background, so each theme loads only its own photo. */}
           <div className={styles.heroPhoto} />
+          <span className={styles.heroWord}>{t("Kuas Meda")}</span>
           <span className={styles.heroScrim} />
           <span className={styles.particles}>
             {PARTICLES.map((p, i) => (

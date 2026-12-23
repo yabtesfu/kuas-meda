@@ -154,7 +154,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: calc(100svh - 5.3rem);
+  min-height: calc(100svh / var(--km-zoom, 1) - 5.3rem);
   display: grid;
   place-items: center;
   padding: clamp(2rem, 6vh, 4rem) 1rem clamp(3rem, 8vh, 5rem);
@@ -1172,10 +1172,28 @@ html:not(.km-intro-pending) .km-intro { display: none; }
 }
 
 /* Floating site chrome inspired by the magnetic capsule reference. */
+/* No band behind the header, only a soft shade that fades out below it, the
+   way the macOS menu bar sits on the desktop with its background turned off.
+   The links pill carries its own small blur, so the nav stays legible. */
 .site-header {
+  --hdr-shade: var(--one-ground, #f4f7f5);
+  isolation: isolate;
   padding: max(0.7rem, env(safe-area-inset-top)) clamp(0.9rem, 3vw, 2.25rem) 0.7rem;
-  background: linear-gradient(180deg, hsl(var(--background) / 0.92), hsl(var(--background) / 0));
-  backdrop-filter: blur(10px);
+  background: none;
+}
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -60% 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--hdr-shade) 80%, transparent) 0%,
+    color-mix(in srgb, var(--hdr-shade) 52%, transparent) 34%,
+    color-mix(in srgb, var(--hdr-shade) 20%, transparent) 66%,
+    transparent 100%
+  );
 }
 /* ---- chrome over the hero's photography -----------------------------------
  * The header above colours itself from the theme, but what it actually sits on
@@ -1199,9 +1217,12 @@ html:not(.km-intro-pending) .km-intro { display: none; }
  * -------------------------------------------------------------------------- */
 body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-header,
 body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .site-header {
-  /* The photograph is already its own scrim. This only stops the very top edge
-   * competing with the nav, at a third the weight of the theme's sheet. */
-  background: linear-gradient(180deg, rgba(7, 12, 16, 0.55), rgba(7, 12, 16, 0));
+  /* The photograph is already its own scrim; the shade only darkens its top edge. */
+  --hdr-shade: #070c10;
+}
+body:where(:has([data-hero-stage]):not([data-chrome-released])) .site-header::before,
+body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .site-header::before {
+  opacity: 0.7;
 }
 
 /* Colour is what crossfades at the handoff. The scrim swaps under cover of the
@@ -1440,7 +1461,9 @@ body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .site-na
   padding: 0.3rem;
   border-radius: 9999px;
   border: 1px solid rgba(15, 23, 42, 0.1);
-  background: rgba(15, 23, 42, 0.035);
+  background: color-mix(in srgb, var(--one-card, #ffffff) 84%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
 }
 .dark .gnav,
 body:where(:has([data-hero-stage]):not([data-chrome-released])) .gnav,
@@ -2173,10 +2196,12 @@ html:not(.dark) .about-hero__title {
 }
 /* ---- About hero (template): dark canvas, grid + glow + rings, with deep
    bottom padding so the matchboard card can overhang up into it. ---- */
+/* About 62% of the window, so the matchboard card rises into the hero's
+   rings on the first screen instead of a screen of empty canvas below it. */
 .about-hero {
   position: relative;
   overflow: hidden;
-  min-height: calc(100vh / var(--km-zoom, 1));
+  min-height: max(30rem, calc(62svh / var(--km-zoom, 1)));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2419,6 +2444,10 @@ html:not(.dark) .about-hero__ring--dashed {
 }
 /* Stacked layout: centre the copy and let the console fill the width. */
 @media (max-width: 1023.98px) {
+  .about-hero {
+    min-height: 0;
+    padding-bottom: clamp(3rem, 9vw, 4.5rem);
+  }
   .about-matchboard { padding-inline: 4vw; }
   .about-matchboard__panel {
     padding: clamp(1.5rem, 5vw, 2.25rem) clamp(1rem, 4vw, 1.75rem) clamp(1.75rem, 5vw, 2.5rem);
@@ -3357,7 +3386,7 @@ html:not(.dark) .about-hero__ring--dashed {
 
 /* Landing hero: connected journey + staggered field previews */
 .home-hero {
-  min-height: min(860px, calc(100svh - 4rem));
+  min-height: min(860px, calc(100svh / var(--km-zoom, 1) - 4rem));
 }
 .home-hero__beam {
   position: absolute;
@@ -3502,7 +3531,7 @@ html:not(.dark) .about-hero__ring--dashed {
 
 /* Dedicated support page atmosphere and confirmation pulse. */
 .support-stage {
-  min-height: calc(100svh - 4rem);
+  min-height: calc(100svh / var(--km-zoom, 1) - 4rem);
   background-image:
     radial-gradient(circle at 8% 18%, rgba(34,197,94,0.14), transparent 34%),
     radial-gradient(circle at 92% 82%, rgba(16,185,129,0.1), transparent 42%),
@@ -11032,15 +11061,16 @@ body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .site-na
    would leave body text near 11px at the narrow end. The zoom sits on html
    so the header, the footer, fixed bars and portalled menus scale with the
    page; --km-zoom lets a rule sized by the window's height divide it back
-   out. */
+   out. The guest header's data-guest holds the zoom through loading
+   screens and on every other page a guest sees. */
 @media (min-width: 1024px) {
-  html:has([data-site-page]) {
+  html:is(:has([data-site-page]), :has(.site-header[data-guest]:not(.hidden))) {
     zoom: 0.88;
     --km-zoom: 0.88;
   }
 }
 @media (min-width: 1280px) {
-  html:has([data-site-page]) {
+  html:is(:has([data-site-page]), :has(.site-header[data-guest]:not(.hidden))) {
     zoom: 0.78;
     --km-zoom: 0.78;
   }

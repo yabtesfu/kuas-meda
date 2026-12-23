@@ -494,6 +494,16 @@
   animation-play-state: paused;
 }
 
+/* The side cards fan out from the fields card's edges as they scroll. */
+@media (min-width: 960px) {
+  .sidePlay {
+    transform-origin: 100% 85%;
+  }
+  .sideManage {
+    transform-origin: 0% 85%;
+  }
+}
+
 :global(html:not(.dark)) .darkOnly,
 :global(.dark) .lightOnly {
   display: none;
@@ -1672,21 +1682,18 @@
 /* Fair queue -------------------------------------------------------------- */
 
 .queue {
-  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(0.75rem, 3vw, 2rem) 0;
+  padding: clamp(1.5rem, 3vw, 2.5rem) 0 0;
 }
 
-/* The queue sits on a rounded panel: the promise tiles' mint in light under
-   Wise's #163300 type, deep green in dark. Its motion stays quiet: still
-   mowed stripes, two soft glows wandering over half a minute and a
-   football's seams turning over 150s, all by transform alone. */
+/* The queue's pitch runs the full width of the window, edge to edge, while
+   its copy and calculator keep the page's 1360px measure. Its motion stays
+   quiet: still mowed stripes, two soft glows wandering over half a minute
+   and a football's seams turning over 150s, all by transform alone. */
 .queuePanel {
   --q-line: rgba(22, 51, 0, 0.12);
   position: relative;
   isolation: isolate;
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: clamp(2.75rem, 6vw, 5rem) clamp(0.75rem, 4vw, 4rem) clamp(2rem, 5vw, 4rem);
-  border-radius: clamp(1.5rem, 3vw, 2.75rem);
+  padding: clamp(2.75rem, 6vw, 5rem) clamp(0.75rem, 5vw, 5rem) clamp(2rem, 5vw, 4rem);
 }
 
 :global(.dark) .queuePanel {
@@ -1807,6 +1814,9 @@
 /* Scales from the top, so its scroll rise never pushes the title away from
    the cards. */
 .queueBody {
+  width: 100%;
+  max-width: 1232px;
+  margin-inline: auto;
   transform-origin: 50% 0;
   display: grid;
   gap: clamp(1.75rem, 3vw, 2.5rem);
@@ -3319,8 +3329,9 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--h) 60%, #ffffff);
 }
 .root .bannerAccent { color: #ffffff !important; }
+/* The photo's foot fades into the footer, which sits on the page ground. */
 .root .bannerShade {
   background:
-    linear-gradient(180deg, rgba(8, 13, 24, 0) 45%, rgba(8, 13, 24, 0.7) 80%, #080d18 100%),
+    linear-gradient(180deg, rgba(var(--one-ground-rgb), 0) 62%, rgba(var(--one-ground-rgb), 0.6) 86%, var(--one-ground) 100%),
     radial-gradient(60% 90% at 50% 45%, rgba(7, 12, 16, 0.66), rgba(7, 12, 16, 0.3) 80%) !important;
 }

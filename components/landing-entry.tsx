@@ -124,11 +124,13 @@ export function LandingEntry({ fields }: { fields: LandingField[] }) {
     };
   }, [open]);
 
-  // Each card drifts with its distance from the middle of the screen, the
-  // side cards shrinking a little more, so the row settles into place as it
-  // scrolls up and spreads again on the way back. They move the same
-  // distance, so the side cards always sit lower than the fields card.
-  useEasedScroll(rowRef, () => {
+  // The row follows its distance from the middle of the screen, both ways:
+  // below it the side cards hang lower, smaller and fanned out from the
+  // fields card, they gather into place at the middle, then lift and lean in
+  // as the row leaves. The fields card drifts less, so the three read as
+  // depth. The spot follows the eased scroll (scrollY is screen px), so the
+  // row trails the wheel a little instead of snapping with it.
+  useEasedScroll(rowRef, (y) => {
     const row = rowRef.current;
     if (!row) return;
     const cards = [...row.querySelectorAll<HTMLElement>("[data-card]")];
@@ -137,15 +139,24 @@ export function LandingEntry({ fields }: { fields: LandingField[] }) {
       cards.forEach((card) => {
         card.style.translate = "";
         card.style.scale = "";
+        card.style.rotate = "";
       });
       return;
     }
-    const spots = cards.map(screenSpot);
+    const lag = (window.scrollY - y) / (window.innerHeight / 2);
+    const spots = cards.map((card) => Math.max(-1, Math.min(1, screenSpot(card) + lag)));
     cards.forEach((card, i) => {
       const d = spots[i];
-      const side = card.dataset.card !== "mid";
-      card.style.translate = `0 ${(d * 22).toFixed(1)}px`;
-      card.style.scale = (1 - Math.abs(d) * (side ? 0.03 : 0.015)).toFixed(4);
+      const kind = card.dataset.card;
+      if (kind === "mid") {
+        card.style.translate = `0 ${(d * 30).toFixed(1)}px`;
+        card.style.scale = (1 - Math.abs(d) * 0.02).toFixed(4);
+        return;
+      }
+      const dir = kind === "play" ? -1 : 1;
+      card.style.translate = `${(dir * Math.abs(d) * 34).toFixed(1)}px ${(d * 76).toFixed(1)}px`;
+      card.style.rotate = `${(dir * d * 3).toFixed(2)}deg`;
+      card.style.scale = (1 - Math.abs(d) * 0.07).toFixed(4);
     });
   });
 
