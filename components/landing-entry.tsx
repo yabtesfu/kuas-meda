@@ -125,11 +125,11 @@ export function LandingEntry({ fields }: { fields: LandingField[] }) {
   }, [open]);
 
   // The row follows its distance from the middle of the screen, both ways:
-  // below it the side cards hang lower, smaller and fanned out from the
-  // fields card, they gather into place at the middle, then lift and lean in
-  // as the row leaves. The fields card drifts less, so the three read as
-  // depth. The spot follows the eased scroll (scrollY is screen px), so the
-  // row trails the wheel a little instead of snapping with it.
+  // below it the side cards hang lower and a little smaller than the fields
+  // card, they gather into place at the middle, then lift as the row leaves.
+  // The fields card drifts less, so the three read as depth. The spot follows
+  // the eased scroll (scrollY is screen px), so the row trails the wheel a
+  // little instead of snapping with it.
   useEasedScroll(rowRef, (y) => {
     const row = rowRef.current;
     if (!row) return;
@@ -139,7 +139,6 @@ export function LandingEntry({ fields }: { fields: LandingField[] }) {
       cards.forEach((card) => {
         card.style.translate = "";
         card.style.scale = "";
-        card.style.rotate = "";
       });
       return;
     }
@@ -153,10 +152,8 @@ export function LandingEntry({ fields }: { fields: LandingField[] }) {
         card.style.scale = (1 - Math.abs(d) * 0.02).toFixed(4);
         return;
       }
-      const dir = kind === "play" ? -1 : 1;
-      card.style.translate = `${(dir * Math.abs(d) * 34).toFixed(1)}px ${(d * 76).toFixed(1)}px`;
-      card.style.rotate = `${(dir * d * 3).toFixed(2)}deg`;
-      card.style.scale = (1 - Math.abs(d) * 0.07).toFixed(4);
+      card.style.translate = `0 ${(d * 64).toFixed(1)}px`;
+      card.style.scale = (1 - Math.abs(d) * 0.05).toFixed(4);
     });
   });
 

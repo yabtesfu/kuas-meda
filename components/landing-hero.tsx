@@ -52,7 +52,9 @@ function useHeroBox(ref: RefObject<HTMLElement | null>) {
     const measure = () => {
       const el = ref.current;
       if (!el) return;
-      const next = { w: el.offsetWidth, h: el.offsetHeight, dpr: Math.min(window.devicePixelRatio || 1, 3) };
+      // The photo stage can run past the hero's box (landing.module.css).
+      const stage = el.querySelector<HTMLElement>("[data-stage]") ?? el;
+      const next = { w: stage.offsetWidth, h: stage.offsetHeight, dpr: Math.min(window.devicePixelRatio || 1, 3) };
       setBox((prev) => (prev && prev.w === next.w && prev.h === next.h && prev.dpr === next.dpr ? prev : next));
     };
     measure();
@@ -242,7 +244,7 @@ export function LandingHero() {
         imageSizes="max(100vw, 150vh, 60rem)"
         fetchPriority="high"
       />
-      <div aria-hidden className={styles.heroStage}>
+      <div aria-hidden data-stage className={styles.heroStage}>
         <div ref={photosRef} className={styles.heroPhotos}>
           {PHOTOS.map((photo) => (
             <div

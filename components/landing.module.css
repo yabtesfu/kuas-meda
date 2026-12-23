@@ -447,6 +447,35 @@
   }
 }
 
+/* The photo reaches past the header's foot at the top, so no strip of page
+   shows above it, and runs on under the entry cards, fading into the page,
+   so the cards rise out of it with about 40% of them over the photo. */
+@media (min-width: 960px) {
+  .hero {
+    --hero-bleed: 22rem;
+    overflow: visible;
+  }
+  .heroStage,
+  .heroPeople {
+    top: -2rem;
+    bottom: calc(-1 * var(--hero-bleed));
+    -webkit-mask-image: linear-gradient(
+      180deg,
+      #000 calc(100% - var(--hero-bleed) * 0.85),
+      rgba(0, 0, 0, 0.6) calc(100% - var(--hero-bleed) * 0.45),
+      rgba(0, 0, 0, 0.18) calc(100% - var(--hero-bleed) * 0.18),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      180deg,
+      #000 calc(100% - var(--hero-bleed) * 0.85),
+      rgba(0, 0, 0, 0.6) calc(100% - var(--hero-bleed) * 0.45),
+      rgba(0, 0, 0, 0.18) calc(100% - var(--hero-bleed) * 0.18),
+      transparent 100%
+    );
+  }
+}
+
 /* Entry cards ------------------------------------------------------------- */
 
 /* The three cards sit on a 375 / 514 / 375 grid whose first row lines the
@@ -492,16 +521,6 @@
 
 .entry[data-wait] .rise {
   animation-play-state: paused;
-}
-
-/* The side cards fan out from the fields card's edges as they scroll. */
-@media (min-width: 960px) {
-  .sidePlay {
-    transform-origin: 100% 85%;
-  }
-  .sideManage {
-    transform-origin: 0% 85%;
-  }
 }
 
 :global(html:not(.dark)) .darkOnly,
@@ -1606,16 +1625,18 @@
    user's reference, 2026-11-18): the side cards start lower, end a little
    below it, stretch to its height and tuck their inner edges under it. */
 @media (min-width: 960px) {
+  /* Side cards at 400 / 559 and 82% of the fields card's height (the user
+     asked for bigger side cards that stay smaller than it, 2026-12-23). */
   .entryRow {
-    max-width: 1250px;
-    grid-template-columns: minmax(0, 345fr) minmax(0, 559fr) minmax(0, 345fr);
+    max-width: 1360px;
+    grid-template-columns: minmax(0, 400fr) minmax(0, 559fr) minmax(0, 400fr);
     align-items: stretch;
     column-gap: 0;
   }
   .side {
     z-index: 1;
     align-self: center;
-    height: 60%;
+    height: 82%;
   }
   .sidePlay {
     margin-right: -1.9cqw;
@@ -1661,9 +1682,10 @@
   .mid {
     z-index: 2;
   }
+  /* The fields card is 41% of the row beside the larger side cards. */
   .panel,
   .pitchBand {
-    font-size: clamp(12px, 1.23cqw, 16px);
+    font-size: clamp(12px, 1.13cqw, 16px);
   }
   .sideCopy {
     padding: clamp(1.25rem, 2.31cqw, 30px) clamp(1.25rem, 2.31cqw, 30px) clamp(1rem, 1.85cqw, 24px);
@@ -3329,9 +3351,25 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--h) 60%, #ffffff);
 }
 .root .bannerAccent { color: #ffffff !important; }
-/* The photo's foot fades into the footer, which sits on the page ground. */
+/* The Ready photo is the section's background, not a band: the shade melts
+   it into the page ground above, below and at the sides in both themes, and
+   a pool of shade holds the title and button in its middle. The fade lives
+   on the shade, not as a mask on the photo, since the photo's slow zoom would
+   carry a mask's soft edges out of the clip. */
+.root .banner {
+  min-height: clamp(26rem, 40vw, 36rem);
+  align-content: center;
+  padding-block: clamp(5rem, 9vw, 8rem);
+}
 .root .bannerShade {
   background:
-    linear-gradient(180deg, rgba(var(--one-ground-rgb), 0) 62%, rgba(var(--one-ground-rgb), 0.6) 86%, var(--one-ground) 100%),
-    radial-gradient(60% 90% at 50% 45%, rgba(7, 12, 16, 0.66), rgba(7, 12, 16, 0.3) 80%) !important;
+    linear-gradient(180deg, rgb(var(--one-ground-rgb)) 0%, rgba(var(--one-ground-rgb), 0.55) 14%, rgba(var(--one-ground-rgb), 0) 34%, rgba(var(--one-ground-rgb), 0) 66%, rgba(var(--one-ground-rgb), 0.55) 86%, rgb(var(--one-ground-rgb)) 100%),
+    linear-gradient(90deg, rgba(var(--one-ground-rgb), 0.5), rgba(var(--one-ground-rgb), 0) 22%, rgba(var(--one-ground-rgb), 0) 78%, rgba(var(--one-ground-rgb), 0.5)),
+    radial-gradient(52% 46% at 50% 50%, rgba(7, 12, 16, 0.62), rgba(7, 12, 16, 0.28) 62%, rgba(7, 12, 16, 0) 100%) !important;
+}
+:global(.dark) .root .bannerShade {
+  background:
+    linear-gradient(180deg, rgb(var(--one-ground-rgb)) 0%, rgba(var(--one-ground-rgb), 0.55) 14%, rgba(var(--one-ground-rgb), 0) 34%, rgba(var(--one-ground-rgb), 0) 66%, rgba(var(--one-ground-rgb), 0.55) 86%, rgb(var(--one-ground-rgb)) 100%),
+    linear-gradient(90deg, rgba(var(--one-ground-rgb), 0.6), rgba(var(--one-ground-rgb), 0) 24%, rgba(var(--one-ground-rgb), 0) 76%, rgba(var(--one-ground-rgb), 0.6)),
+    radial-gradient(52% 46% at 50% 50%, rgba(7, 12, 16, 0.55), rgba(7, 12, 16, 0.3) 62%, rgba(7, 12, 16, 0) 100%) !important;
 }
