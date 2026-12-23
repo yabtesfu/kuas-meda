@@ -869,7 +869,7 @@ export function FieldsGuest({
         : null;
 
   return (
-    <div ref={rootRef} className={styles.root}>
+    <div ref={rootRef} data-site-page className={styles.root}>
       {/* ---- 01 hero ---- */}
       <section
         ref={heroRef}

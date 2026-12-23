@@ -124,7 +124,7 @@
      dashes stand on its floor. */
   display: flex;
   flex-direction: column;
-  min-height: calc(100svh - 12.5rem - var(--gtab-room, 0px));
+  min-height: calc(100svh / var(--km-zoom, 1) - 12.5rem - var(--gtab-room, 0px));
   padding: 6.8rem 1.25rem 2.75rem;
 }
 
@@ -431,7 +431,7 @@
   /* The floor stands clear of the entry cards that rise over the hero's
      bottom edge. */
   .hero {
-    min-height: max(100svh, 40rem);
+    min-height: max(100svh / var(--km-zoom, 1), 40rem);
     padding: 7rem clamp(1rem, 4vw, 3rem) calc(clamp(1.4rem, 3.6vh, 2.4rem) + 3.5rem);
   }
 }

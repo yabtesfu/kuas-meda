@@ -176,6 +176,16 @@ export function sizeRange(field: { field_type: FieldType; field_sizes?: FieldTyp
   return list.length > 1 ? `${list[0]} to ${list[list.length - 1]}` : list[0] ?? field.field_type;
 }
 
+/**
+ * The zoom the page is drawn at (the guest pages run at 0.85 from 1024px).
+ * getBoundingClientRect and innerHeight are screen px, while offsetTop,
+ * offsetHeight and the px written to styles are the page's own, so code that
+ * mixes them multiplies or divides by this.
+ */
+export function pageZoom(): number {
+  return (typeof document !== "undefined" && document.documentElement.currentCSSZoom) || 1;
+}
+
 export const DEFAULT_FIELD_PHOTO = "/field-photos/default/pitch.webp";
 
 /** The field's cover, or the plain pitch while it has no photo of its own. */

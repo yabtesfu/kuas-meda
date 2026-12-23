@@ -8,7 +8,7 @@ import type { LandingField } from "@/lib/landing-content";
 import { useT } from "@/lib/i18n";
 import { useEasedScroll } from "@/lib/use-eased-scroll";
 import { screenSpot } from "./landing-motion";
-import { cn, formatBirr } from "@/lib/utils";
+import { cn, formatBirr, pageZoom } from "@/lib/utils";
 import styles from "./landing.module.css";
 
 const TAGS = [
@@ -182,7 +182,7 @@ export function LandingEntry({ fields }: { fields: LandingField[] }) {
         // A card taller than the room under its slot would be covered before
         // its foot shows, so on a short screen it sticks once its foot meets
         // the tab bar instead.
-        const fit = Math.min(top, window.innerHeight - room - card.offsetHeight - 12);
+        const fit = Math.min(top, window.innerHeight / pageZoom() - room - card.offsetHeight - 12);
         card.style.setProperty("--deck-top", `${fit}px`);
         // How far the card rises while the header is away (landing-hero.tsx).
         card.style.setProperty("--deck-lift", `${fit - Math.min(fit, top - head)}px`);

@@ -17,7 +17,7 @@ import { TrustHandshake } from "@/components/trust-handshake";
 import { useSession } from "@/lib/auth";
 import { dashboardPathForRole } from "@/lib/auth/roles";
 import { useT } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
+import { cn, pageZoom } from "@/lib/utils";
 import styles from "./why-kuas-meda.module.css";
 
 const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
@@ -104,8 +104,9 @@ export function WhyKuasMeda() {
       const boxes = cards.map((card) => card.getBoundingClientRect());
       const scrollable = document.documentElement.scrollHeight > window.innerHeight + 40;
       let active = 0;
+      const z = pageZoom();
       boxes.forEach((box, i) => {
-        if (box.top <= tops[i] + 2) active = i;
+        if (box.top <= tops[i] * z + 2) active = i;
       });
       boxes.forEach((box, i) => {
         const next = boxes[i + 1];
@@ -125,7 +126,7 @@ export function WhyKuasMeda() {
     // before it pins.
     const layout = () => {
       const narrow = window.innerWidth < 860;
-      const room = window.innerHeight - bottomRoom();
+      const room = (window.innerHeight - bottomRoom()) / pageZoom();
       const heights = cards.map((card) => card.offsetHeight);
       cards.forEach((card, i) => {
         const base = (narrow ? 76 : 104) + i * (narrow ? 12 : 18);

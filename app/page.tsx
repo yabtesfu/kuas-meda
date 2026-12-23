@@ -51,7 +51,7 @@ export default async function HomePage() {
   const phoneField = fields.find((f) => f.image_url.startsWith("/")) ?? fields[0];
 
   return (
-    <div className={`${styles.root} ${walpay.variable} ${numerals.variable}`}>
+    <div data-site-page className={`${styles.root} ${walpay.variable} ${numerals.variable}`}>
       <main>
         <LandingHero />
         <LandingEntry fields={fields} />

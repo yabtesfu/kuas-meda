@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, Search, type LucideIcon } from "lucide-react";
 import { useT } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
+import { cn, pageZoom } from "@/lib/utils";
 
 export interface SelectMenuOption {
   value: string;
@@ -95,17 +95,23 @@ export function SelectMenu({
       setPlace(null);
       return;
     }
-    const r = triggerRef.current.getBoundingClientRect();
-    const below = window.innerHeight - r.bottom - 12;
+    // The list is fixed inside a page that may be zoomed (the guest pages run at 85%), so
+    // the trigger's screen position is divided into the page's own px.
+    const z = pageZoom();
+    const b = triggerRef.current.getBoundingClientRect();
+    const r = { left: b.left / z, top: b.top / z, bottom: b.bottom / z, width: b.width / z };
+    const vw = window.innerWidth / z;
+    const vh = window.innerHeight / z;
+    const below = vh - r.bottom - 12;
     const above = r.top - 12;
     const up = below < 200 && above > below;
     const width = Math.max(r.width, menuMinWidth);
     setPlace({
-      left: Math.max(12, Math.min(r.left, window.innerWidth - width - 12)),
+      left: Math.max(12, Math.min(r.left, vw - width - 12)),
       width,
       maxHeight: Math.min(320, up ? above : below),
       up,
-      ...(up ? { bottom: window.innerHeight - r.top + 6 } : { top: r.bottom + 6 }),
+      ...(up ? { bottom: vh - r.top + 6 } : { top: r.bottom + 6 }),
     });
   }, [open, menuMinWidth]);
 

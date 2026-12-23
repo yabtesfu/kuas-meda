@@ -228,7 +228,7 @@ export function SupportTemplate({
   }
 
   return (
-    <Root className={embedded ? `${styles.page} ${styles.embedded}` : styles.page}>
+    <Root data-site-page={embedded ? undefined : ""} className={embedded ? `${styles.page} ${styles.embedded}` : styles.page}>
       <div aria-hidden className={styles.aurora} />
 
       <div className={styles.wrap}>

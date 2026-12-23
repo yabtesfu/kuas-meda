@@ -1,7 +1,10 @@
+import { pageZoom } from "@/lib/utils";
+
 export function screenSpot(el: HTMLElement) {
-  const top = (el.offsetParent?.getBoundingClientRect().top ?? 0) + el.offsetTop;
+  const z = pageZoom();
+  const top = (el.offsetParent?.getBoundingClientRect().top ?? 0) + el.offsetTop * z;
   const half = window.innerHeight / 2;
-  return Math.max(-1, Math.min(1, (top + el.offsetHeight / 2 - half) / half));
+  return Math.max(-1, Math.min(1, (top + (el.offsetHeight * z) / 2 - half) / half));
 }
 
 /**
