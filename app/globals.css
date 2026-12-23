@@ -11027,14 +11027,21 @@ body:where(:has([data-hero-stage="pitch"]):not([data-chrome-released])) .site-na
   }
 }
 /* The guest pages (landing, fields, about, support: each root carries
-   data-site-page) run at 85% from 1024px, since at 100% they read oversized
-   on a laptop. The zoom sits on html so the header, the footer, fixed bars
-   and portalled menus scale with the page; --km-zoom lets a rule sized by
-   the window's height divide it back out. */
+   data-site-page) run smaller on wide screens, since at 100% they read
+   oversized: 80% on a small laptop, 70% from 1280px, where 70% still leaves
+   body text near 11px at the narrow end. The zoom sits on html so the
+   header, the footer, fixed bars and portalled menus scale with the page;
+   --km-zoom lets a rule sized by the window's height divide it back out. */
 @media (min-width: 1024px) {
   html:has([data-site-page]) {
-    zoom: 0.85;
-    --km-zoom: 0.85;
+    zoom: 0.8;
+    --km-zoom: 0.8;
+  }
+}
+@media (min-width: 1280px) {
+  html:has([data-site-page]) {
+    zoom: 0.7;
+    --km-zoom: 0.7;
   }
 }
 
