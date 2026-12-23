@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { LandPlot, LayoutGrid, Moon, Sun, Sunrise } from "lucide-react";
 import { SelectMenu } from "@/components/ui/select-menu";
 import type { LandingField, LandingSlot } from "@/lib/landing-content";
 import { useT } from "@/lib/i18n";
@@ -12,10 +13,11 @@ import styles from "./landing.module.css";
 import { riseWithScroll, screenSpot } from "./landing-motion";
 
 const weekday = (s: LandingSlot) => s.weekday >= 1 && s.weekday <= 5;
+// Each hint states the window its `fits` test checks.
 const WINDOWS = {
-  evening: { label: "Weekday evening", fits: (s: LandingSlot) => weekday(s) && s.start >= "17:00" },
-  weekend: { label: "Weekend morning", fits: (s: LandingSlot) => !weekday(s) && s.start < "12:00" },
-  midday: { label: "Weekday midday", fits: (s: LandingSlot) => weekday(s) && s.start >= "11:00" && s.start < "15:00" },
+  evening: { label: "Weekday evening", hint: "Monday to Friday, from 17:00", icon: Moon, hue: "59, 130, 246", fits: (s: LandingSlot) => weekday(s) && s.start >= "17:00" },
+  weekend: { label: "Weekend morning", hint: "Saturday and Sunday, before 12:00", icon: Sunrise, hue: "217, 119, 6", fits: (s: LandingSlot) => !weekday(s) && s.start < "12:00" },
+  midday: { label: "Weekday midday", hint: "Monday to Friday, 11:00 to 15:00", icon: Sun, hue: "14, 165, 233", fits: (s: LandingSlot) => weekday(s) && s.start >= "11:00" && s.start < "15:00" },
 };
 type When = keyof typeof WINDOWS;
 
@@ -124,9 +126,12 @@ export function LandingQueue({ fields }: { fields: LandingField[] }) {
                   aria-label={t("Pitch")}
                   value={size}
                   onChange={setSize}
+                  title={t("Pick a pitch size")}
+                  menuMinWidth={240}
+                  hintInTrigger={false}
                   options={[
-                    { value: "any", label: t("Any size") },
-                    ...sizes.map((s) => ({ value: s, label: `${s} ${t("pitch")}` })),
+                    { value: "any", label: t("Any size"), hint: t("Every listed pitch"), icon: LayoutGrid },
+                    ...sizes.map((s) => ({ value: s, label: `${s} ${t("pitch")}`, hint: t(`${parseInt(s, 10) * 2} players`), icon: LandPlot })),
                   ]}
                   className={styles.pillSelect}
                 />
@@ -137,7 +142,10 @@ export function LandingQueue({ fields }: { fields: LandingField[] }) {
                   aria-label={t("When")}
                   value={when}
                   onChange={(v) => setWhen(v as When)}
-                  options={Object.entries(WINDOWS).map(([value, w]) => ({ value, label: t(w.label) }))}
+                  title={t("When you play")}
+                  menuMinWidth={270}
+                  hintInTrigger={false}
+                  options={Object.entries(WINDOWS).map(([value, w]) => ({ value, label: t(w.label), hint: t(w.hint), icon: w.icon, hue: w.hue }))}
                   className={styles.pillSelect}
                 />
               </div>

@@ -30,6 +30,9 @@ import {
   Gem,
   LayoutGrid,
   LocateFixed,
+  CalendarX2,
+  RotateCcw,
+  DoorOpen,
   Map as MapIcon,
   MapPin,
   Medal,
@@ -527,17 +530,20 @@ export function FieldsGuest({
   // others switch on and off in place.
   const menuPill = (key: MenuKey) => {
     const m = menus.find((x) => x.key === key)!;
-    return { key, label: chipLabel(key, m.title, m.options), on: f[key] !== NO_FILTERS[key], menu: key };
+    const on = f[key] !== NO_FILTERS[key];
+    const icons = OPTION_ICONS[key];
+    return { key, label: chipLabel(key, m.title, m.options), on, menu: key, icon: (on && icons[f[key] as string]) || icons._ };
   };
   const nearOn = f.sub === "near" || f.dist !== "all" || f.sort === "dist";
-  const phonePills: { key: string; label: string; on: boolean; menu?: MenuKey; onClick?: () => void }[] = [
+  const phonePills: { key: string; label: string; on: boolean; icon: LucideIcon; menu?: MenuKey; onClick?: () => void }[] = [
     menuPill("when"),
     menuPill("part"),
-    { key: "open", label: `${t("Open")} ${dayWord}`, on: f.openOnly, onClick: () => set({ openOnly: !f.openOnly }) },
+    { key: "open", label: `${t("Open")} ${dayWord}`, on: f.openOnly, icon: DoorOpen, onClick: () => set({ openOnly: !f.openOnly }) },
     {
       key: "near",
       label: t("Distance"),
       on: nearOn,
+      icon: LocateFixed,
       onClick: () => {
         if (nearOn) set({ sub: "all", dist: "all", sort: f.sort === "dist" ? "rec" : f.sort });
         else {
@@ -562,8 +568,11 @@ export function FieldsGuest({
       onClick={p.menu ? () => setSheet(p.menu!) : p.onClick}
       className={styles.pill}
     >
+      <span className={styles.pillIc} aria-hidden>
+        <p.icon />
+      </span>
       {p.label}
-      {p.menu && <ChevronDown className="h-4 w-4" aria-hidden />}
+      {p.menu && <ChevronDown className={styles.pillChev} aria-hidden />}
     </button>
   ));
 
@@ -946,9 +955,13 @@ export function FieldsGuest({
                 onClick={() => set({ openOnly: !f.openOnly })}
                 className={`${styles.pill} ${styles.openOnly}`}
               >
+                <span className={styles.pillIc} aria-hidden>
+                  <DoorOpen />
+                </span>
                 {t("Open")} {dayWord}
               </button>
               <button type="button" onClick={clearAll} data-idle={!filtering || undefined} className={styles.clear}>
+                <RotateCcw aria-hidden />
                 {t("Clear all")}
               </button>
             </div>
@@ -970,6 +983,7 @@ export function FieldsGuest({
                 const paused = PAUSED[field.status];
                 const openPill = (
                   <span className={styles.openPill} data-open={open.length > 0 || undefined}>
+                    {open.length > 0 ? <CalendarCheck aria-hidden /> : <CalendarX2 aria-hidden />}
                     {/* Guests only ever receive open slots, so none open is all the page knows. */}
                     {paused ? t(paused) : open.length > 0 ? `${open.length} ${t("open")}` : t("None open")}
                   </span>

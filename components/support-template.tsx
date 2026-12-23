@@ -2,9 +2,22 @@
 
 import * as React from "react";
 import {
+  CalendarCheck,
+  CalendarX2,
+  ChevronDown,
+  Clock,
+  LandPlot,
+  Loader2,
+  MessageSquareText,
   Send,
+  ShieldAlert,
+  UserRound,
+  Users,
+  Wallet,
+  type LucideIcon,
 } from "lucide-react";
 import { LogoMark } from "@/components/logo";
+import { SelectMenu } from "@/components/ui/select-menu";
 import { useT } from "@/lib/i18n";
 import styles from "./support-template.module.css";
 import { submitSupportRequest } from "@/app/support/actions";
@@ -91,37 +104,41 @@ export function SupportTemplate({
   const [sendError, setSendError] = React.useState<string | null>(null);
   const [openFaq, setOpenFaq] = React.useState(0);
 
-  const topics: { key: Topic; label: string }[] = [
-    { key: "booking", label: t("Booking") },
-    { key: "payment", label: t("Payment") },
-    { key: "account", label: t("Account") },
-    { key: "safety", label: t("Safety") },
-    { key: "feedback", label: t("Feedback") },
+  const topics: { key: Topic; label: string; icon: LucideIcon }[] = [
+    { key: "booking", label: t("Booking"), icon: CalendarCheck },
+    { key: "payment", label: t("Payment"), icon: Wallet },
+    { key: "account", label: t("Account"), icon: UserRound },
+    { key: "safety", label: t("Safety"), icon: ShieldAlert },
+    { key: "feedback", label: t("Feedback"), icon: MessageSquareText },
   ];
 
   const faqs = [
     {
+      icon: CalendarX2,
       q: t("Can I cancel a field booking?"),
       a: t(
-        "Cancellation depends on the field operator's policy and how close the booking is to kick off. Include the field, date, and booking reference in your request.",
+        "That depends on the field operator's policy and on how close kick off is. Send us the field, the date and your booking reference, and we will check it with the operator.",
       ),
     },
     {
-      q: t("What if a group organizer does not respond?"),
+      icon: Users,
+      q: t("What if a group organizer does not answer?"),
       a: t(
-        "Check your application status first. If the match is getting close, send us the group name and match date so the request can be reviewed.",
+        "Check your application's status first. If the match is close and you still have no answer, send us the group's name and the match date and we will look into it.",
       ),
     },
     {
-      q: t("How do I report unsafe behavior?"),
+      icon: ShieldAlert,
+      q: t("How do I report unsafe behaviour?"),
       a: t(
-        "Describe who was involved, where it happened, and when. Do not include sensitive information that is not necessary for the report.",
+        "Pick Safety above and tell us who was involved, where it happened and when. Leave out any personal details the report does not need.",
       ),
     },
     {
-      q: t("How fast will I get a response?"),
+      icon: Clock,
+      q: t("How fast will I get a reply?"),
       a: t(
-        "Support runs Mon to Sat, 8:00 to 20:00 EAT. Most requests get a reply within one business day.",
+        "Support runs Monday to Saturday, 8:00 to 20:00 EAT, and most requests get a reply within one business day.",
       ),
     },
   ];
@@ -308,6 +325,7 @@ export function SupportTemplate({
                       aria-pressed={topic === item.key}
                       className={`${styles.chip} ${topic === item.key ? styles.chipOn : ""}`}
                     >
+                      <item.icon aria-hidden />
                       {item.label}
                     </button>
                   ))}
@@ -364,17 +382,20 @@ export function SupportTemplate({
                         {t("I use Kuas Meda as...")}
                       </label>
                     </div>
-                    <select
+                    <SelectMenu
                       id="support-role"
                       name="role"
-                      required
                       defaultValue="player"
-                      className={styles.select}
-                    >
-                      <option value="player">{t("Player")}</option>
-                      <option value="organizer">{t("Organizer")}</option>
-                      <option value="operator">{t("Field operator")}</option>
-                    </select>
+                      className={styles.roleSelect}
+                      title={t("How you use Kuas Meda")}
+                      menuMinWidth={300}
+                      hintInTrigger={false}
+                      options={[
+                        { value: "player", label: t("Player"), hint: t("I book fields or join groups"), icon: UserRound },
+                        { value: "organizer", label: t("Organizer"), hint: t("I run a group"), icon: Users },
+                        { value: "operator", label: t("Field operator"), hint: t("I run a pitch"), icon: LandPlot },
+                      ]}
+                    />
                   </div>
                 </div>
 
@@ -398,7 +419,7 @@ export function SupportTemplate({
                 </div>
 
                 <label className={styles.consent}>
-                  <input type="checkbox" name="consent" required />
+                  <input type="checkbox" name="consent" required className={styles.check} />
                   {t(
                     "I agree that Kuas Meda may use these details to review and respond to this request.",
                   )}
@@ -422,9 +443,10 @@ export function SupportTemplate({
                 )}
 
                 <button type="submit" className={styles.send} disabled={submitting}>
-                  {submitting
-                    ? t("Sending...")
-                    : t("Send support request")}
+                  {submitting ? t("Sending") : t("Send support request")}
+                  <span className={styles.sendIc} aria-hidden>
+                    {submitting ? <Loader2 className={styles.spin} /> : <Send />}
+                  </span>
                 </button>
               </>
             )}
@@ -452,24 +474,29 @@ export function SupportTemplate({
           <div className={styles.faqList}>
             {faqs.map((item, index) => {
               const open = openFaq === index;
+              const id = `faq-${index}`;
               return (
-                <button
-                  key={item.q}
-                  type="button"
-                  className={`${styles.faqItem} ${open ? styles.faqOpen : ""}`}
-                  aria-expanded={open}
-                  onClick={() => setOpenFaq(open ? -1 : index)}
-                >
-                  <span className={styles.faqQ}>
-                    <span aria-hidden className={styles.sq} />
-                    <span className={styles.faqQText}>{item.q}</span>
-                    {/* One glyph, two meanings: the + rotates into an x. */}
-                    <span aria-hidden className={styles.faqSign}>
-                      +
+                <div key={item.q} className={`${styles.faqItem} ${open ? styles.faqOpen : ""}`}>
+                  <button
+                    type="button"
+                    id={`${id}-q`}
+                    className={styles.faqQ}
+                    aria-expanded={open}
+                    aria-controls={`${id}-a`}
+                    onClick={() => setOpenFaq(open ? -1 : index)}
+                  >
+                    <span aria-hidden className={styles.faqIc}>
+                      <item.icon />
                     </span>
-                  </span>
-                  {open && <span className={styles.faqA}>{item.a}</span>}
-                </button>
+                    <span className={styles.faqQText}>{item.q}</span>
+                    <span aria-hidden className={styles.faqSign}>
+                      <ChevronDown />
+                    </span>
+                  </button>
+                  <div id={`${id}-a`} role="region" aria-labelledby={`${id}-q`} className={styles.faqA} inert={!open}>
+                    <p>{item.a}</p>
+                  </div>
+                </div>
               );
             })}
           </div>

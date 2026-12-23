@@ -9890,9 +9890,30 @@ html.kf-locked body { padding-right: var(--kf-gap, 0px); }
 .kx-sel__opt { justify-content: space-between; gap: 12px; min-height: 40px; padding: 8px 10px 8px 12px; }
 .kx-sel__opt.is-active { background: rgba(15, 23, 42, 0.05); }
 .dark .kx-sel__opt.is-active { background: rgba(255, 255, 255, 0.07); }
-.kx-sel__check { width: 16px; height: 16px; flex-shrink: 0; stroke-width: 2.6; opacity: 0; transform: scale(0.6); transition: opacity 0.15s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
-.kx-sel__opt[aria-selected="true"] .kx-sel__check { opacity: 1; transform: none; }
-.kx-sel__opt[aria-selected="true"] { box-shadow: inset 3px 0 0 #16a34a; }
+/* The picked option carries a small green tick badge; no bar down its side. */
+.kx-sel__tick { display: grid; place-items: center; width: 20px; height: 20px; flex-shrink: 0; margin-left: auto; border-radius: 999px; background: #16a34a; color: #fff; opacity: 0; scale: 0.5; transition: opacity 0.15s ease, scale 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+.dark .kx-sel__tick { background: #22c55e; color: #052e14; }
+.kx-sel__tick svg { width: 12px; height: 12px; stroke-width: 3; }
+.kx-sel__opt[aria-selected="true"] .kx-sel__tick { opacity: 1; scale: 1; }
+.kx-sel__list { border-radius: 18px; }
+.kx-sel__list[data-side="down"] { transform-origin: 50% 0; }
+.kx-sel__list[data-side="up"] { transform-origin: 50% 100%; }
+.kx-sel__title { margin: 4px 6px 8px; padding: 0 6px 9px; border-bottom: 1px solid rgba(15, 23, 42, 0.08); font: 600 0.78rem/1.3 var(--font-sans); color: #64748b; }
+.dark .kx-sel__title { border-color: rgba(255, 255, 255, 0.08); color: rgba(233, 240, 242, 0.6); }
+/* An option with an icon: a quiet tile that takes its hue when hovered or picked, the label over its hint. */
+.kx-sel__tile { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 11px; border: 1px solid rgba(15, 23, 42, 0.08); background: rgba(15, 23, 42, 0.03); color: #475569; transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, scale 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+.dark .kx-sel__tile { border-color: rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.04); color: rgba(233, 240, 242, 0.72); }
+.kx-sel__tile svg { width: 17px; height: 17px; }
+.has-icons .kx-sel__opt { min-height: 52px; padding: 7px 10px 7px 7px; gap: 12px; }
+.has-icons .kx-sel__text small { margin-top: 1px; }
+.kx-sel__opt:is(:hover, .is-active, :focus-visible) .kx-sel__tile,
+.kx-sel__opt[aria-selected="true"] .kx-sel__tile { border-color: rgba(var(--hue, 22, 163, 74), 0.35); background: rgba(var(--hue, 22, 163, 74), 0.14); color: rgb(var(--hue, 22, 163, 74)); }
+.dark .kx-sel__opt:is(:hover, .is-active, :focus-visible) .kx-sel__tile,
+.dark .kx-sel__opt[aria-selected="true"] .kx-sel__tile { background: rgba(var(--hue, 34, 197, 94), 0.18); color: color-mix(in srgb, rgb(var(--hue, 34, 197, 94)) 70%, white); }
+.kx-sel__opt:active .kx-sel__tile { scale: 0.94; }
+@media (prefers-reduced-motion: reduce) {
+  .kx-sel__tick, .kx-sel__tile { transition: none; }
+}
 .kx-sel__none { margin: 0; padding: 14px 12px; font-size: 0.85rem; color: #6b7788; }
 .kx-area-list { position: absolute; top: calc(100% + 6px); right: 0; left: 0; z-index: 20; max-height: 18rem; margin: 0; overflow-y: auto; list-style: none; }
 .kx-area-list .kx-sel__opt { cursor: pointer; }

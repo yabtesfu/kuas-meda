@@ -499,12 +499,15 @@
 }
 
 /* Pills: the phone's quick row, the sheet, and Open today. */
+/* Filter pills: the filter's icon in a round chip, its label, and a chevron when it opens a menu.
+   A set filter fills the chip green and shows the picked option's icon. */
 .pill {
   display: inline-flex;
   flex: none;
   align-items: center;
+  gap: 0.55rem;
   min-height: 44px;
-  padding: 0 1rem;
+  padding: 0 0.95rem 0 0.32rem;
   border: 1px solid var(--km-line-strong);
   border-radius: 999px;
   background: var(--km-card);
@@ -515,7 +518,7 @@
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, scale 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .pill[aria-pressed="true"] {
@@ -524,9 +527,66 @@
   color: var(--km-open);
 }
 
-.pill svg {
-  margin: 0 -0.2rem 0 0.4rem;
-  opacity: 0.75;
+.pill:active {
+  scale: 0.97;
+}
+
+.pill:focus-visible {
+  outline: 2px solid #22c55e;
+  outline-offset: 2px;
+}
+
+.pillIc {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--km-ink) 7%, transparent);
+  color: var(--km-muted);
+  transition: background-color 0.2s ease, color 0.2s ease, rotate 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pillIc svg {
+  width: 16px;
+  height: 16px;
+}
+
+.pill[aria-pressed="true"] .pillIc {
+  background: #16a34a;
+  color: #fff;
+}
+
+:global(.dark) .pill[aria-pressed="true"] .pillIc {
+  background: #22c55e;
+  color: #052e14;
+}
+
+.pillChev {
+  width: 15px;
+  height: 15px;
+  margin-left: -0.15rem;
+  opacity: 0.6;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover {
+    border-color: rgba(34, 197, 94, 0.55);
+  }
+  .pill:hover .pillIc {
+    rotate: -8deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill,
+  .pillIc {
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .pill:hover .pillIc {
+    rotate: none;
+  }
 }
 
 .quickRow {
@@ -755,6 +815,10 @@
     background: rgba(34, 197, 94, 0.22);
     color: #bbf7d0;
   }
+  .quickRow .pillIc {
+    background: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.85);
+  }
 }
 
 /* One straight row: the chips share the card's width and never wrap. */
@@ -961,22 +1025,42 @@
 }
 
 .clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   min-height: 44px;
   padding: 0 1rem;
-  border: 0;
+  border: 1px dashed var(--km-line-strong);
   border-radius: 999px;
   background: transparent;
   color: var(--km-muted);
   font: inherit;
   font-weight: 700;
   font-size: 0.9rem;
-  text-decoration: underline;
-  text-underline-offset: 3px;
   cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
 }
 
 .clear:hover {
+  border-style: solid;
   color: var(--km-ink);
+}
+
+.clear svg {
+  width: 15px;
+  height: 15px;
+  transition: rotate 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .clear:hover svg {
+    rotate: -50deg;
+  }
+}
+
+.clear:focus-visible {
+  outline: 2px solid #22c55e;
+  outline-offset: 2px;
 }
 
 /* The list, and the preview beside it once a row is picked (900px up). */
@@ -1173,6 +1257,7 @@
 .openPill {
   display: inline-flex;
   align-items: center;
+  gap: 0.35rem;
   padding: 0.35rem 0.8rem;
   border-radius: 999px;
   background: var(--km-soft);
@@ -1180,6 +1265,13 @@
   font-weight: 700;
   font-size: 0.85rem;
   white-space: nowrap;
+}
+
+.openPill svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.8;
 }
 
 .openPill[data-open] {
@@ -2689,11 +2781,16 @@
     height: 15px;
   }
   .pill {
-    min-height: 34px;
-    padding: 0 0.8rem;
+    min-height: 36px;
+    gap: 0.45rem;
+    padding: 0 0.75rem 0 0.25rem;
     font-size: 0.8rem;
   }
-  .pill svg {
+  .pillIc {
+    width: 28px;
+    height: 28px;
+  }
+  .pillIc svg {
     width: 14px;
     height: 14px;
   }

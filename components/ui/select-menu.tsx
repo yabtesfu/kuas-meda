@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown, Search } from "lucide-react";
+import { Check, ChevronDown, Search, type LucideIcon } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +11,10 @@ export interface SelectMenuOption {
   label: string;
   /** Quieter text after the label, such as an operator's sub city. */
   hint?: string;
+  /** Drawn in a tile before the label; a menu gives every option one or none. */
+  icon?: LucideIcon;
+  /** The tile's own hue as an RGB triple ("56, 189, 248"); hues label kinds, never a second accent. */
+  hue?: string;
 }
 
 type Placement = {
@@ -19,6 +23,7 @@ type Placement = {
   maxHeight: number;
   top?: number;
   bottom?: number;
+  up: boolean;
 };
 
 /**
@@ -40,6 +45,7 @@ export function SelectMenu({
   className,
   hintInTrigger = true,
   menuMinWidth = 176,
+  title,
   "aria-label": ariaLabel,
 }: {
   id?: string;
@@ -54,6 +60,8 @@ export function SelectMenu({
   hintInTrigger?: boolean;
   /** The list is at least this wide, and never narrower than the trigger. */
   menuMinWidth?: number;
+  /** A short heading over the options, such as "Pick a pitch size". */
+  title?: string;
   "aria-label"?: string;
 }) {
   const t = useT();
@@ -95,7 +103,8 @@ export function SelectMenu({
     setPlace({
       left: Math.max(12, Math.min(r.left, window.innerWidth - width - 12)),
       width,
-      maxHeight: Math.min(288, up ? above : below),
+      maxHeight: Math.min(320, up ? above : below),
+      up,
       ...(up ? { bottom: window.innerHeight - r.top + 6 } : { top: r.bottom + 6 }),
     });
   }, [open, menuMinWidth]);
@@ -204,9 +213,11 @@ export function SelectMenu({
             aria-label={ariaLabel}
             aria-labelledby={ariaLabel ? undefined : id}
             onKeyDown={onListKey}
-            style={place}
-            className="km-menu-pop kx-sel__list"
+            style={{ left: place.left, width: place.width, maxHeight: place.maxHeight, top: place.top, bottom: place.bottom }}
+            data-side={place.up ? "up" : "down"}
+            className={cn("km-menu-pop kx-sel__list", options.some((o) => o.icon) && "has-icons")}
           >
+            {title && <p className="kx-sel__title">{title}</p>}
             {searchable && (
               <label className="kx-sel__search">
                 <Search className="h-4 w-4 shrink-0" aria-hidden />
@@ -239,12 +250,20 @@ export function SelectMenu({
                     aria-selected={on}
                     onClick={() => pick(o.value)}
                     className="kx-sel__opt"
+                    style={o.hue ? ({ "--hue": o.hue } as CSSProperties) : undefined}
                   >
+                    {o.icon && (
+                      <span className="kx-sel__tile" aria-hidden>
+                        <o.icon />
+                      </span>
+                    )}
                     <span className="kx-sel__text">
                       <span>{o.label}</span>
                       {o.hint && <small>{o.hint}</small>}
                     </span>
-                    <Check className="kx-sel__check" aria-hidden />
+                    <span className="kx-sel__tick" aria-hidden>
+                      <Check />
+                    </span>
                   </button>
                 );
               })}

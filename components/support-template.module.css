@@ -298,22 +298,45 @@ a.infoValue:hover {
   margin-bottom: 24px;
 }
 .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   border: 1px solid rgba(148, 163, 255, 0.22);
   border-radius: 999px;
-  padding: 9px 18px;
+  padding: 8px 16px 8px 12px;
   background: rgba(255, 255, 255, 0.03);
-  color: rgba(208, 216, 244, 0.72);
+  color: rgba(208, 216, 244, 0.78);
   cursor: pointer;
-  font-size: 13px;
+  font-family: inherit;
+  font-size: 13.5px;
   font-weight: 500;
-  letter-spacing: 0.03em;
-  transition: all 0.22s;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, scale 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.chip svg {
+  width: 16px;
+  height: 16px;
+  opacity: 0.8;
+}
+.chip:active {
+  scale: 0.96;
+}
+.chip:focus-visible {
+  outline: 2px solid #2ee06f;
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover {
+    border-color: rgba(46, 224, 111, 0.45);
+    color: #eef1ff;
+  }
 }
 .chipOn {
   border-color: rgba(46, 224, 111, 0.65);
   background: rgba(46, 224, 111, 0.12);
   color: #7df0a9;
-  box-shadow: 0 0 18px rgba(46, 224, 111, 0.18);
+}
+.chipOn svg {
+  opacity: 1;
 }
 .fields {
   display: grid;
@@ -328,7 +351,6 @@ a.infoValue:hover {
   text-transform: uppercase;
 }
 .input,
-.select,
 .textarea {
   width: 100%;
   border: none;
@@ -348,13 +370,11 @@ a.infoValue:hover {
 /* 16px on phones: under that, iOS Safari zooms the page when a field is focused. */
 @media (max-width: 639px) {
   .input,
-  .select,
   .textarea {
     font-size: 16px;
   }
 }
 .input:focus,
-.select:focus,
 .textarea:focus {
   border-bottom-color: #2ee06f;
 }
@@ -362,9 +382,25 @@ a.infoValue:hover {
 .textarea::placeholder {
   color: rgba(168, 178, 214, 0.38);
 }
-.select option {
-  background: #0a0e24;
-  color: #e8ecff;
+/* The role picker's trigger reads as one more underlined field of the form. */
+:global(.kx-sel).roleSelect {
+  height: auto;
+  min-height: 42px;
+  padding: 9px 2px;
+  border: 0;
+  border-bottom: 1px solid rgba(148, 163, 255, 0.28);
+  border-radius: 0;
+  background: transparent;
+  color: #eef1ff;
+  font-family: inherit;
+  font-size: 15px;
+  box-shadow: none;
+}
+:global(.kx-sel).roleSelect:focus-visible,
+:global(.kx-sel.is-open).roleSelect {
+  border-bottom-color: #2ee06f;
+  outline: none;
+  box-shadow: none;
 }
 .messageRow {
   margin-top: 22px;
@@ -379,28 +415,100 @@ a.infoValue:hover {
   font-size: 12.5px;
   font-weight: 300;
 }
-.consent input {
-  margin-top: 1px;
-  accent-color: #2ee06f;
-}
-.send {
-  width: 100%;
-  border: none;
-  border-radius: 11px;
-  padding: 14px;
-  background: #f2f4ff;
-  color: #0a0f24;
+.check {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid rgba(148, 163, 255, 0.4);
+  border-radius: 6px;
+  background: transparent;
   cursor: pointer;
-  font-family: inherit;
-  font-size: 14.5px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  transition: all 0.25s;
+  appearance: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
-.send:hover:not(:disabled) {
-  background: #fff;
-  transform: translateY(-1px);
-  box-shadow: 0 10px 34px rgba(180, 196, 255, 0.22);
+.check::after {
+  content: "";
+  width: 6px;
+  height: 10px;
+  margin-top: -2px;
+  border: solid #04130a;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  scale: 0;
+  transition: scale 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.check:checked {
+  border-color: #2ee06f;
+  background: #2ee06f;
+}
+.check:checked::after {
+  scale: 1;
+}
+.check:focus-visible {
+  outline: 2px solid #2ee06f;
+  outline-offset: 2px;
+}
+/* The house action: a pitch green pill whose arrow chip slides on hover. */
+.send {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 6px 6px 26px;
+  background: #2ee06f;
+  color: #04130a;
+  cursor: pointer;
+  font-family: var(--font-archivo), var(--font-sans), sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease, translate 0.2s cubic-bezier(0.16, 1, 0.3, 1), scale 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sendIc {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  background: #04130a;
+  color: #2ee06f;
+}
+.sendIc svg {
+  width: 17px;
+  height: 17px;
+  transition: translate 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.spin {
+  animation: send-spin 0.9s linear infinite;
+}
+@keyframes send-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.send:active:not(:disabled) {
+  scale: 0.98;
+}
+.send:focus-visible {
+  outline: 2px solid #2ee06f;
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .send:hover:not(:disabled) {
+    background: #4ae884;
+    translate: 0 -2px;
+  }
+  .send:hover:not(:disabled) .sendIc svg {
+    translate: 2px -2px;
+  }
 }
 .send:disabled {
   cursor: progress;
@@ -475,96 +583,141 @@ a.infoValue:hover {
 .faqList {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   max-width: 880px;
   margin-inline: auto;
 }
 .faqItem {
-  width: 100%;
-  border: 1px solid rgba(148, 163, 255, 0.18);
-  border-radius: 14px;
-  padding: 20px 24px;
+  border: 1px solid rgba(148, 163, 255, 0.16);
+  border-radius: 20px;
   background: rgba(12, 16, 44, 0.5);
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+.faqOpen {
+  border-color: rgba(46, 224, 111, 0.4);
+  background: rgba(15, 21, 52, 0.66);
+}
+/* Icon, question and chevron share a row; the answer sits in the question's column. */
+.faqQ {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 18px;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
   color: inherit;
   cursor: pointer;
   font-family: inherit;
   text-align: left;
-  translate: 0 0;
-  transition:
-    translate 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.35s ease,
-    box-shadow 0.35s ease,
-    background-color 0.35s ease;
   -webkit-tap-highlight-color: transparent;
 }
-.faqItem:hover,
-.faqItem:active {
-  translate: 0 -3px;
-  border-color: rgba(46, 224, 111, 0.5);
-  background: rgba(15, 21, 52, 0.62);
-  box-shadow:
-    0 14px 34px -18px rgba(0, 0, 0, 0.8),
-    0 0 22px rgba(46, 224, 111, 0.14);
+.faqQ:focus-visible {
+  outline: 2px solid #2ee06f;
+  outline-offset: -2px;
 }
-.faqItem:hover .sq,
-.faqItem:active .sq,
-.faqOpen .sq {
-  box-shadow: 0 0 18px #2ee06f;
-  animation: faq-dot 1.2s ease-in-out infinite alternate;
+.faqIc {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 255, 0.16);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(210, 218, 245, 0.75);
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
 }
-.faqOpen {
-  border-color: rgba(46, 224, 111, 0.45);
+.faqIc svg {
+  width: 19px;
+  height: 19px;
 }
-@keyframes faq-dot {
-  from {
-    scale: 1;
-  }
-  to {
-    scale: 1.45;
-  }
-}
-.faqQ {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+.faqOpen .faqIc {
+  border-color: rgba(46, 224, 111, 0.4);
+  background: rgba(46, 224, 111, 0.12);
+  color: #7df0a9;
 }
 .faqQText {
-  flex: 1;
   font-size: 16.5px;
   font-weight: 500;
+  line-height: 1.35;
 }
 .faqSign {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
   color: rgba(210, 218, 245, 0.7);
-  font-size: 22px;
-  font-weight: 300;
-  line-height: 1;
-  transition: rotate 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease;
-  rotate: 0deg;
+  transition: rotate 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease, color 0.3s ease;
 }
-.faqItem:hover .faqSign {
-  color: #7df0a9;
+.faqSign svg {
+  width: 18px;
+  height: 18px;
 }
-/* The plus turns into a close cross. */
 .faqOpen .faqSign {
+  rotate: 180deg;
+  background: rgba(46, 224, 111, 0.14);
   color: #7df0a9;
-  rotate: 45deg;
 }
-.faqA {
-  padding: 12px 22px 4px;
-  color: rgba(198, 207, 238, 0.62);
-  font-size: 14.5px;
-  font-weight: 300;
-  line-height: 1.65;
-  animation: faq-open 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-@keyframes faq-open {
-  from {
-    opacity: 0;
-    translate: 0 -8px;
+@media (hover: hover) and (pointer: fine) {
+  .faqItem:not(.faqOpen):hover {
+    border-color: rgba(148, 163, 255, 0.3);
   }
-  to {
-    opacity: 1;
-    translate: 0 0;
+  .faqQ:hover .faqSign {
+    color: #7df0a9;
+  }
+}
+/* The answer opens by its own height through a grid row, so the text never jumps. */
+.faqA {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.faqOpen .faqA {
+  grid-template-rows: 1fr;
+}
+.faqA p {
+  min-height: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 0 70px 0 78px;
+  color: rgba(198, 207, 238, 0.7);
+  font-size: 15px;
+  line-height: 1.65;
+  opacity: 0;
+  transition: opacity 0.25s ease, padding-bottom 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.faqOpen .faqA p {
+  padding-bottom: 20px;
+  opacity: 1;
+  transition-delay: 0.08s, 0s;
+}
+@media (max-width: 639px) {
+  .faqQ {
+    grid-template-columns: 38px minmax(0, 1fr) 32px;
+    gap: 12px;
+    padding: 14px;
+  }
+  .faqIc {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+  }
+  .faqSign {
+    width: 32px;
+    height: 32px;
+  }
+  .faqQText {
+    font-size: 15.5px;
+  }
+  .faqA p {
+    padding: 0 18px 0 64px;
+  }
+  .faqOpen .faqA p {
+    padding-bottom: 18px;
   }
 }
 
@@ -669,13 +822,11 @@ a.infoValue:hover {
   color: #64748b;
 }
 :global(html:not(.dark)) .input,
-:global(html:not(.dark)) .select,
 :global(html:not(.dark)) .textarea {
   border-bottom-color: rgba(15, 23, 42, 0.2);
   color: #16202b;
 }
 :global(html:not(.dark)) .input:focus,
-:global(html:not(.dark)) .select:focus,
 :global(html:not(.dark)) .textarea:focus {
   border-bottom-color: #16a34a;
 }
@@ -683,20 +834,42 @@ a.infoValue:hover {
 :global(html:not(.dark)) .textarea::placeholder {
   color: rgba(100, 116, 139, 0.55);
 }
-:global(html:not(.dark)) .select option {
-  background: #ffffff;
+:global(html:not(.dark)) :global(.kx-sel).roleSelect {
+  border-bottom-color: rgba(15, 23, 42, 0.2);
   color: #16202b;
+}
+:global(html:not(.dark)) :global(.kx-sel.is-open).roleSelect,
+:global(html:not(.dark)) :global(.kx-sel).roleSelect:focus-visible {
+  border-bottom-color: #16a34a;
+}
+:global(html:not(.dark)) .chip:hover {
+  color: #16202b;
+}
+:global(html:not(.dark)) .check {
+  border-color: rgba(15, 23, 42, 0.3);
+}
+:global(html:not(.dark)) .check:checked {
+  border-color: #16a34a;
+  background: #16a34a;
+}
+:global(html:not(.dark)) .check::after {
+  border-color: #fff;
 }
 :global(html:not(.dark)) .consent {
   color: #52606f;
 }
 :global(html:not(.dark)) .send {
-  background: #0b1220;
+  background: #16a34a;
   color: #ffffff;
 }
-:global(html:not(.dark)) .send:hover:not(:disabled) {
-  background: #16202b;
-  box-shadow: 0 10px 34px rgba(15, 23, 42, 0.22);
+:global(html:not(.dark)) .sendIc {
+  background: #ffffff;
+  color: #15803d;
+}
+@media (hover: hover) and (pointer: fine) {
+  :global(html:not(.dark)) .send:hover:not(:disabled) {
+    background: #15803d;
+  }
 }
 :global(html:not(.dark)) .sentMsg {
   border-color: rgba(22, 163, 74, 0.45);
@@ -720,13 +893,21 @@ a.infoValue:hover {
   border-color: rgba(15, 23, 42, 0.1);
   background: #ffffff;
 }
-:global(html:not(.dark)) .faqItem:hover {
-  border-color: rgba(15, 23, 42, 0.22);
+:global(html:not(.dark)) .faqIc {
+  border-color: rgba(15, 23, 42, 0.1);
+  background: #f4f7f5;
+  color: #475569;
+}
+:global(html:not(.dark)) .faqOpen .faqIc {
+  border-color: rgba(22, 163, 74, 0.35);
+  background: #e7f6ec;
+  color: #15803d;
 }
 :global(html:not(.dark)) .faqSign {
+  background: #f1f5f3;
   color: #64748b;
 }
-:global(html:not(.dark)) .faqA {
+:global(html:not(.dark)) .faqA p {
   color: #52606f;
 }
 
@@ -739,20 +920,21 @@ a.infoValue:hover {
     0 0 0 1px rgba(22, 163, 74, 0.2),
     0 0 30px rgba(22, 163, 74, 0.16);
 }
-:global(html:not(.dark)) .faqItem:hover,
-:global(html:not(.dark)) .faqItem:active {
-  border-color: rgba(22, 163, 74, 0.45);
-  background: #ffffff;
-  box-shadow:
-    0 14px 34px -18px rgba(15, 23, 42, 0.35),
-    0 0 22px rgba(22, 163, 74, 0.12);
-}
 :global(html:not(.dark)) .faqOpen {
   border-color: rgba(22, 163, 74, 0.4);
+  background: #ffffff;
 }
-:global(html:not(.dark)) .faqItem:hover .faqSign,
 :global(html:not(.dark)) .faqOpen .faqSign {
+  background: #e7f6ec;
   color: #15803d;
+}
+@media (hover: hover) and (pointer: fine) {
+  :global(html:not(.dark)) .faqItem:not(.faqOpen):hover {
+    border-color: rgba(15, 23, 42, 0.2);
+  }
+  :global(html:not(.dark)) .faqQ:hover .faqSign {
+    color: #15803d;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -764,10 +946,13 @@ a.infoValue:hover {
     rotate: 0deg;
   }
   .card,
-  .faqItem {
+  .faqItem,
+  .faqA,
+  .faqA p,
+  .faqSign,
+  .chip,
+  .send,
+  .sendIc svg {
     transition: none;
-  }
-  .faqA {
-    animation: none;
   }
 }
