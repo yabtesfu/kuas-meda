@@ -594,8 +594,10 @@
   cursor: pointer;
 }
 
+/* The page's ceiling once the hero's search has gone; the header slides over it only when called. */
 .filterBar {
   position: fixed;
+  top: 0;
   right: 0;
   left: 0;
   z-index: 39;
@@ -632,6 +634,21 @@
 .filterBar .pill {
   min-height: 40px;
   font-size: 0.86rem;
+}
+
+/* From 1024px the pills share the bar's width evenly; where they cannot fit, the row still scrolls. */
+@media (min-width: 1024px) {
+  .filterBarRow > .pill {
+    flex: 1 1 0;
+    min-width: max-content;
+    justify-content: center;
+  }
+}
+@media (min-width: 1280px) {
+  .filterBarRow {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }
 
 .navSearch:focus-within {
@@ -2165,6 +2182,10 @@
     justify-items: center;
     text-align: center;
   }
+  /* The cards behind rise about 3rem above the stage, so it keeps that clear of the button above. */
+  .deckStage {
+    margin-top: 2.75rem;
+  }
 }
 
 .deckStage {
@@ -2192,13 +2213,31 @@
   padding: 1.25rem 1.4rem 1.4rem;
   border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 1.6rem;
-  background: rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(14px) saturate(1.3);
+  /* No live backdrop blur: three stacked blurs repainted on every scroll and went clear while the deck faded in. */
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.18));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
   color: #fff;
   transform-origin: 50% 0;
   transition:
     transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    clip-path 0.9s cubic-bezier(0.16, 1, 0.3, 1),
     opacity 0.7s ease;
+}
+
+/* Only the front card shows its price and place, and a card behind it is clipped to the strip that peeks
+   above it, so nothing reads through the front card's glass. */
+.deckCard {
+  clip-path: inset(0 0 0 0 round 1.35rem);
+}
+.deckCard:is([data-pos="1"], [data-pos="2"], [data-pos="back"]) {
+  clip-path: inset(0 0 calc(100% - 3.6rem) 0 round 1.35rem);
+}
+.deckCard .deckBottom {
+  transition: opacity 0.35s ease 0.2s;
+}
+.deckCard:not([data-pos="0"]) .deckBottom {
+  opacity: 0;
+  transition: opacity 0.2s ease;
 }
 
 .deckCard[data-pos="0"] {
@@ -2219,6 +2258,10 @@
 .deckCard[data-pos="out"] {
   z-index: 5;
   opacity: 0;
+  transition:
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    clip-path 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.35s ease;
   transform: translate(-14%, 8rem) scale(1.02) rotate(-6deg);
   pointer-events: none;
 }
@@ -2282,7 +2325,8 @@
 }
 :global(.dark) .deckStage .deckCard {
   border-color: rgba(233, 240, 242, 0.16);
-  background: rgba(15, 23, 32, 0.42);
+  background: linear-gradient(180deg, rgba(15, 23, 32, 0.62), rgba(15, 23, 32, 0.74));
+  box-shadow: inset 0 1px 0 rgba(233, 240, 242, 0.08);
 }
 
 .deckTop {

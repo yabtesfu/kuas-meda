@@ -63,6 +63,9 @@ import { comparePrice, fieldPhoto, fieldSizes, formatBirr, hasPrice, takesSize }
 import { FIELD_TYPES } from "@/types/database";
 import styles from "./fields-guest.module.css";
 
+// How close to the top of the window the mouse has to come before the hidden header slides back.
+const PEEK_EDGE = 14;
+
 const huddleLoader: ImageLoader = ({ src, width }) =>
   width <= 800 ? src.replace(/\.webp$/, "-800.webp") : src;
 
@@ -263,10 +266,8 @@ export function FieldsGuest({
   // icon and a filter bar rides under it; the header itself leaves on the
   // way down and comes back on the way up.
   const [pastSearch, setPastSearch] = useState(false);
-  const [navHidden, setNavHidden] = useState(false);
+  const [peek, setPeek] = useState(false);
   const [navSearch, setNavSearch] = useState(false);
-  const [barTop, setBarTop] = useState(0);
-  const holdNav = useRef(false);
   const set = (patch: Partial<Filters>) => setF((p) => ({ ...p, ...patch }));
 
   const week = useMemo(() => bookableWeek(todayIso), [todayIso]);
@@ -600,47 +601,50 @@ export function FieldsGuest({
     if (!pastSearch) setNavSearch(false);
   }, [pastSearch]);
 
-  // Keep the header up while its search is open.
+  // Once the hero's search has scrolled away the filter bar is the page's ceiling and the header
+  // stays out of the way whichever way the page scrolls (globals.css slides it on body[data-nav-hidden]).
+  // It comes back over the bar only while the pointer rests at the top edge or on the header,
+  // while focus is inside it, or while its search is open.
+  const navHidden = pastSearch && !peek && !navSearch;
   useEffect(() => {
-    holdNav.current = navSearch;
-    if (navSearch) {
-      document.body.removeAttribute("data-nav-hidden");
-      setNavHidden(false);
-    }
-  }, [navSearch]);
+    document.body.toggleAttribute("data-nav-hidden", navHidden);
+  }, [navHidden]);
+  useEffect(() => () => document.body.removeAttribute("data-nav-hidden"), []);
 
-  // The header leaves on the way down and comes back on the way up
-  // (globals.css slides it on body[data-nav-hidden]); the filter bar
-  // tucks in under its foot.
   useEffect(() => {
-    const body = document.body;
+    if (!pastSearch) {
+      setPeek(false);
+      return;
+    }
     const header = document.querySelector<HTMLElement>(".site-header");
-    const measure = () => setBarTop(header?.offsetHeight ?? 0);
-    measure();
-    let last = window.scrollY;
-    let frame = 0;
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const y = window.scrollY;
-        const dy = y - last;
-        if (Math.abs(dy) < 6) return;
-        last = y;
-        const hide = dy > 0 && y > 120 && !holdNav.current;
-        body.toggleAttribute("data-nav-hidden", hide);
-        setNavHidden(hide);
-      });
+    let leave = 0;
+    const show = () => {
+      window.clearTimeout(leave);
+      leave = 0;
+      setPeek(true);
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", measure);
+    const hideSoon = () => {
+      if (!leave) leave = window.setTimeout(() => ((leave = 0), setPeek(false)), 260);
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      if (e.clientY <= PEEK_EDGE || header?.contains(e.target as Node)) show();
+      else hideSoon();
+    };
+    const onFocusIn = () => show();
+    const onFocusOut = (e: FocusEvent) => {
+      if (!header?.contains(e.relatedTarget as Node)) hideSoon();
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    header?.addEventListener("focusin", onFocusIn);
+    header?.addEventListener("focusout", onFocusOut);
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", measure);
-      body.removeAttribute("data-nav-hidden");
+      window.clearTimeout(leave);
+      window.removeEventListener("pointermove", onMove);
+      header?.removeEventListener("focusin", onFocusIn);
+      header?.removeEventListener("focusout", onFocusOut);
     };
-  }, []);
+  }, [pastSearch]);
 
   // One click outside closes an open menu.
   useEffect(() => {
@@ -1063,11 +1067,10 @@ export function FieldsGuest({
 
       {/* The filter bar under the header once the hero's search is gone. */}
       <div
-        aria-hidden={!(pastSearch && !navHidden)}
-        inert={!(pastSearch && !navHidden)}
-        data-shown={(pastSearch && !navHidden) || undefined}
+        aria-hidden={!pastSearch}
+        inert={!pastSearch}
+        data-shown={pastSearch || undefined}
         className={styles.filterBar}
-        style={{ top: barTop }}
       >
         <div className={styles.filterBarRow}>{pillRow}</div>
       </div>
@@ -1624,7 +1627,7 @@ function PlayersSection({ fields, signedIn }: { fields: FieldWithWeek[]; signedI
           )}
         </div>
 
-        <div data-reveal className={styles.deckStage}>
+        <div className={styles.deckStage}>
           <div className={styles.deck}>
             {deck.map((d, i) => {
               const k = (i - front + deck.length) % deck.length;
