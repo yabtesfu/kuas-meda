@@ -388,7 +388,9 @@ export function ConfirmDialog({
   tone = "danger",
   icon: Icon = AlertTriangle,
   busy = false,
+  busyLabel,
   hold = false,
+  art,
   error,
   onConfirm,
   onCancel,
@@ -400,8 +402,12 @@ export function ConfirmDialog({
   tone?: "danger" | "default";
   icon?: LucideIcon;
   busy?: boolean;
+  /** The confirm button's words while the action runs. */
+  busyLabel?: string;
   /** Confirm by pressing and holding, for what cannot be undone. */
   hold?: boolean;
+  /** Drawn in the icon tile in place of `icon`, such as an animated mark. */
+  art?: ReactNode;
   error?: string | null;
   onConfirm: () => void;
   onCancel: () => void;
@@ -415,11 +421,11 @@ export function ConfirmDialog({
       labelledBy={`${id}-t`}
       describedBy={`${id}-d`}
       onDismiss={() => !busy && onCancel()}
-      className="kf-dialog kf-dialog--confirm"
+      className={cn("kf-dialog kf-dialog--confirm", busy && "is-busy")}
     >
       <div className="kf-confirm">
         <span className={cn("kf-confirm__icon", tone === "danger" && "is-danger")} aria-hidden>
-          <Icon />
+          {art ?? <Icon />}
         </span>
         <h2 id={`${id}-t`}>{title}</h2>
         <div id={`${id}-d`} className="kf-confirm__body">
@@ -436,7 +442,7 @@ export function ConfirmDialog({
         ) : (
           <button type="button" className={cn("pk-btn", tone === "danger" ? "pk-btn--danger" : "pk-btn--primary")} disabled={busy} onClick={onConfirm}>
             {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-            {confirmLabel}
+            {busy ? (busyLabel ?? confirmLabel) : confirmLabel}
           </button>
         )}
       </footer>

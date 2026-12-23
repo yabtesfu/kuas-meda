@@ -20,6 +20,8 @@ import {
   Sun,
   UserRound,
   Users,
+  ImageIcon,
+  ShieldAlert,
   type LucideIcon,
   Banknote,
   ClipboardCheck,
@@ -426,7 +428,7 @@ export default function AdminFieldsClient({
           </button>
           <button
             type="button"
-            className="af-danger"
+            className="pk-btn af-danger"
             onClick={() => {
               setDeleteError(null);
               setConfirmingDelete(true);
@@ -646,11 +648,40 @@ export default function AdminFieldsClient({
       {confirmingDelete && sel && (
         <ConfirmDialog
           title={t("Delete this field?")}
-          body={t(
-            `${sel.name} goes away for good, and its photos, time slots, groups and their bookings go with it. This cannot be undone.`,
-          )}
+          body={
+            <div className="kd">
+              <div className="kd-field">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={fieldPhoto(sel)} alt="" />
+                <p>
+                  <b>{sel.name}</b>
+                  <small>{`${fieldPlace(sel)}, ${sizeRange(sel)}`}</small>
+                </p>
+              </div>
+              <p className="kd-lead">{t("Goes away for good, and these go with it:")}</p>
+              <ul className="kd-loses">
+                <li>
+                  <ImageIcon aria-hidden />
+                  {sel.images.length ? t(`${sel.images.length} ${sel.images.length === 1 ? "photo" : "photos"}`) : t("No photos")}
+                </li>
+                <li>
+                  <CalendarClock aria-hidden />
+                  {sel.total_slots ? t(`${sel.total_slots} upcoming ${sel.total_slots === 1 ? "slot" : "slots"}`) : t("No upcoming slots")}
+                </li>
+                <li>
+                  <Users aria-hidden />
+                  {t("Its groups and their bookings")}
+                </li>
+              </ul>
+              <p className="kd-warn">
+                <ShieldAlert aria-hidden />
+                {t("This cannot be undone.")}
+              </p>
+            </div>
+          }
           confirmLabel={t("Hold to delete")}
-          icon={Trash2}
+          busyLabel={t("Deleting")}
+          art={<TrashMark />}
           hold
           busy={deleting}
           error={deleteError}
@@ -664,7 +695,21 @@ export default function AdminFieldsClient({
 
 // --- One field card --------------------------------------------------------
 
-/** Players can book it right now: open for play and at least one free slot. */
+// Lucide's trash can with its lid drawn apart, so the lid can open while the admin holds and lift while it deletes.
+function TrashMark() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="kd-trash" aria-hidden>
+      <g className="kd-trash__lid">
+        <path d="M3 6h18" />
+        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+      </g>
+      <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+      <line x1="10" x2="10" y1="11" y2="17" />
+      <line x1="14" x2="14" y1="11" y2="17" />
+    </svg>
+  );
+}
+
 // The detail panel renders twice (side panel and drawer), so each copy needs its own radio group name.
 function StatusRadios({ value, disabled, onChange }: { value: FieldStatus; disabled: boolean; onChange: (v: FieldStatus) => void }) {
   const t = useT();
@@ -691,6 +736,7 @@ function StatusRadios({ value, disabled, onChange }: { value: FieldStatus; disab
   );
 }
 
+/** Players can book it right now: open for play and at least one free slot. */
 function bookable(field: AdminFieldRow) {
   return field.status === "available" && field.open_slots > 0;
 }

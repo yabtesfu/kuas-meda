@@ -8556,10 +8556,17 @@ html:not(.dark) .about-hero__ring--dashed {
 .af-panel__control { margin-top: 14px; }
 .af-panel__control > label { display: block; margin-bottom: 6px; font-size: 0.9rem; }
 .af-panel__foot { display: grid; gap: 8px; flex-shrink: 0; padding: 14px 18px 16px; border-top: 1px solid var(--pk-line); background: var(--pk-card); }
-.af-panel__row { display: flex; gap: 8px; }
-.af-panel__row .pk-btn { flex: 1; }
-.af-danger { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 14px; border-radius: 999px; font-size: 0.9rem; font-weight: 600; color: var(--pk-danger); }
-.af-danger:hover { background: rgba(220, 38, 38, 0.08); }
+/* Edit and Delete share one row at one size; Delete is told apart by its red tint, not by shrinking it to a link. */
+.af-panel__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.af-panel__row .pk-btn { width: 100%; min-height: 44px; }
+.af-panel__foot .pk-btn:not(:disabled):active { scale: 0.97; }
+.af-panel__foot .pk-btn { transition: transform 0.15s, background-color 0.15s, border-color 0.15s, scale 0.16s cubic-bezier(0.16, 1, 0.3, 1); }
+.af-danger.pk-btn { border-color: rgba(220, 38, 38, 0.32); background: rgba(220, 38, 38, 0.06); color: var(--pk-danger); }
+.af-danger.pk-btn svg { transition: rotate 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .af-danger.pk-btn:hover { border-color: rgba(220, 38, 38, 0.55); background: rgba(220, 38, 38, 0.1); }
+  .af-danger.pk-btn:hover svg { rotate: -10deg; }
+}
 
 .af-drawer { position: fixed; inset: 0; z-index: 60; display: flex; justify-content: flex-end; background: rgba(5, 10, 18, 0.55); }
 .af-panel--drawer { width: min(440px, 100%); height: 100%; border-radius: 0; border-width: 0 0 0 1px; animation: af-drawer-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
@@ -9391,6 +9398,38 @@ html.kf-locked body { padding-right: var(--kf-gap, 0px); }
 .kf-confirm h2 { margin: 0 0 8px; font: 600 1.18rem/1.25 var(--font-sans); letter-spacing: -0.015em; overflow-wrap: break-word; }
 .kf-confirm__body { font-size: 0.9rem; line-height: 1.55; color: var(--kf-muted); }
 .kf-confirm .kf-notice { margin: 14px 0 0; }
+
+/* Delete field: the field itself, what goes with it, and a can whose lid opens as the admin holds. */
+.kd { display: grid; gap: 14px; margin-top: 4px; }
+.kd-field { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px; overflow: hidden; border: 1px solid var(--kf-line); border-radius: 14px; background: var(--kf-sunk); }
+.kd-field::before { content: ""; position: absolute; inset: 0; background: var(--kf-danger-soft); transform: scaleX(0); transform-origin: left center; pointer-events: none; }
+.kd-field img { position: relative; width: 64px; height: 46px; flex-shrink: 0; border-radius: 10px; object-fit: cover; }
+.kd-field p { position: relative; display: grid; gap: 2px; min-width: 0; margin: 0; }
+.kd-field b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.95rem; font-weight: 600; color: var(--kf-ink); }
+.kd-field small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; color: var(--kf-faint); }
+.kd-lead { margin: 0; font-size: 0.88rem; color: var(--kf-muted); }
+.kd-loses { display: grid; gap: 2px; margin: -6px 0 0; padding: 0; list-style: none; }
+.kd-loses li { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 0.88rem; color: var(--kf-ink); }
+.kd-loses li + li { border-top: 1px dashed var(--kf-line); }
+.kd-loses svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--kf-danger); }
+.kd-warn { display: flex; align-items: center; gap: 8px; margin: 0; padding: 9px 12px; border-radius: 12px; background: var(--kf-danger-soft); font-size: 0.84rem; font-weight: 600; color: var(--kf-danger); }
+.kd-warn svg { width: 16px; height: 16px; flex-shrink: 0; }
+.kf-confirm__icon .kd-trash { width: 22px; height: 22px; overflow: visible; }
+.kd-trash__lid { transform-box: view-box; transform-origin: 4px 6px; transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+.kf-dialog:has(.kb-hold.is-holding) .kd-trash__lid { transform: translateY(-1.5px) rotate(-28deg); transition: transform var(--kd-hold, 1500ms) linear; }
+.kf-dialog:has(.kb-hold.is-holding) .kd-field::before { transform: scaleX(0.12); transition: transform var(--kd-hold, 1500ms) linear; }
+.kf-dialog.is-busy .kd-trash__lid { animation: kd-lid 0.5s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate; }
+.kf-dialog.is-busy .kd-field::before { transform: scaleX(1); transition: transform 0.9s cubic-bezier(0.77, 0, 0.175, 1); }
+.kf-dialog.is-busy .kd-field > * { opacity: 0.35; translate: 10px 0; transition: opacity 0.5s ease 0.25s, translate 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.25s; }
+.kf-dialog.is-busy .kd-loses li { opacity: 0.4; translate: 6px 0; transition: opacity 0.35s ease, translate 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+.kf-dialog.is-busy .kd-loses li:nth-child(2) { transition-delay: 0.07s; }
+.kf-dialog.is-busy .kd-loses li:nth-child(3) { transition-delay: 0.14s; }
+@keyframes kd-lid { from { transform: translateY(-1.5px) rotate(-28deg); } to { transform: translateY(-0.5px) rotate(-12deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .kd-trash__lid, .kd-field::before, .kd-field > *, .kd-loses li { transition: none; }
+  .kf-dialog.is-busy .kd-trash__lid { animation: none; transform: rotate(-20deg); }
+  .kf-dialog.is-busy .kd-field > *, .kf-dialog.is-busy .kd-loses li { translate: none; }
+}
 
 @media (max-width: 600px) {
   .kf-layer { padding: 8px; }
